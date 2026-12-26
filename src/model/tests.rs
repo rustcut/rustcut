@@ -2627,7 +2627,7 @@ fn a_first_shape_fits_what_it_is_on() {
 fn a_shape_moves_as_a_whole() {
     let (mut p, a, b) = masked();
     let slot = p.clip(7).unwrap().mask(a).unwrap().shape_slot(0).unwrap();
-    assert_eq!((slot.parts().len(), slot.kind(), slot.name().as_str()), (24, ValueKind::Path, "Shape"));
+    assert_eq!((slot.parts().len(), slot.kind(), &*slot.name()), (24, ValueKind::Path, "Shape"));
     let c = p.clip_mut(7).unwrap();
     // without keys it is the same at all times
     c.mask_mut(a).unwrap().reshape(30, |all| all[1][0] += 0.1);

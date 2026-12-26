@@ -21,6 +21,8 @@ fn a_file_says_what_our_tables_say() {
     crate::lang::speak("ru");
     assert_eq!((t!(k.name), t!("Glow") != "Glow"), ("Glow", true));
     assert!(k.found("glow orange"));
+    let slot = Slot::Effect(1, &values("//! value: a number name \"Size\"")[0], 0);
+    assert_eq!((t!(&slot.name()), t!("Size") != "Size"), ("Size", true));
     crate::lang::speak("en");
 
     let all = values(
