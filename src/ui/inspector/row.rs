@@ -264,6 +264,12 @@ pub fn num(s: impl Into<Slot>) -> Num {
         || matches!(s, Slot::Sound(_, v) if v.scale == Scale::Log);
     let fine = own && max - min <= 100.0;
     let (step, decimals) = if fine { (((max - min) / 400.0).max(0.01), 2) } else { (0.5, 1) };
+    // as many figures as its steps have
+    let whole = |x: f64| (x - x.round()).abs() < 1e-3;
+    let decimals = match s {
+        Slot::Effect(_, v, _) if v.step > 0.0 => (0..3).find(|n| whole(v.step as f64 * show * 10f64.powi(*n))).unwrap_or(3) as usize,
+        _ => decimals,
+    };
     Num { min, max, slide, log, step, decimals, unit: if s == Slot::Clip(Param::Pan) { SIDES } else { i.unit } }
 }
 
@@ -398,7 +404,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel, name: &str, s: impl Into<Sl
         }
         _ => {
             if let Some(v) = row.slider(now(ed, sel, s), &num(s)) {
-                set(ed, sel, s, (v / show) as f32);
+                let step = if let Slot::Effect(_, v, _) = s { v.step } else { 0.0 };
+                let v = (v / show) as f32;
+                set(ed, sel, s, if step > 0.0 { (v / step).round() * step } else { v });
             }
         }
     }

@@ -197,6 +197,7 @@ impl Project {
             markers: vec![],
             script: String::new(),
             luts: vec![],
+            effect_files: vec![],
             ..*self
         };
         p.swap(&mut t);

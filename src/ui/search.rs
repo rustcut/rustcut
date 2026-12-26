@@ -231,7 +231,7 @@ fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<
         let (kind, long) = (t!(media::kind(m)), if m.still { String::new() } else { format!(", {}", widgets::length(m.dur)) });
         out.push(Entry::own(What::File(m.id), m.shown().into(), &lang::both(media::kind(m)), format!("{kind}{long}")));
     }
-    out.extend(EffectKind::all().map(|k| Entry::new(What::Effect(k), k.name, &[k.group, k.search, "effect"], k.group)));
+    out.extend(EffectKind::every().map(|k| Entry::new(What::Effect(k), k.name, &[k.group, k.search, "effect"], k.group)));
     for l in Look::ALL {
         out.push(Entry::new(What::Look(l.key.into(), l.effects()), l.name, &[l.group, l.search, "look filter"], l.group));
     }
@@ -242,7 +242,7 @@ fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<
     for (name, path) in luts::all(ed) {
         out.push(Entry::own(What::Lut(name.clone(), path), name, &lang::both("lut look cube grade"), "LUT".into()));
     }
-    out.extend(TransKind::all().map(|k| Entry::new(What::Turn(k), k.look.name, &[k.look.search, "transition"], k.look.group)));
+    out.extend(TransKind::every().map(|k| Entry::new(What::Turn(k), k.look.name, &[k.look.search, "transition"], k.look.group)));
     out.extend(text::styles().iter().enumerate().map(|(i, s)| Entry::new(What::Text(i), s.0, &[&s.1.text, "text title style"], "")));
     out.extend(SHAPE_PRESETS.iter().map(|s| Entry::new(What::Shape(s), s.name, &[s.search, "shape"], "")));
     for m in &MATERIAL_PRESETS {

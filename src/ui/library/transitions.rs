@@ -4,7 +4,7 @@ use crate::ui::editor::Msg;
 use crate::ui::library::effects::{RATE, stand_in};
 use crate::ui::library::ready;
 use crate::ui::widgets::{CARD_NAME, Card, empty, grid, ring};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, effect_files, theme};
 use eframe::egui::{self, Color32, ColorImage, DragValue, Painter, Rect, TextEdit, TextureHandle, Ui, pos2};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -22,12 +22,23 @@ pub struct Cut {
     moving: Option<(&'static str, TextureHandle, f64)>,
 }
 
+/// Writes a word into the search of the transitions.
+pub fn look_for(ctx: &egui::Context, word: &str) {
+    ctx.data_mut(|d| d.insert_temp(asked(), word.to_string()));
+}
+fn asked() -> egui::Id {
+    egui::Id::unique("transition to look for")
+}
+
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
     let id = egui::Id::unique("transition to add");
     let (mut picked, mut word): (&'static str, String) = ui.data(|d| d.get_temp(id)).unwrap_or(("to_dissolve", String::new()));
+    if let Some(new) = ui.data_mut(|d| d.remove_temp::<String>(asked())) {
+        word = new;
+    }
     let all = cuts(&ed.p);
     ui.horizontal(|ui| {
-        let field = (ui.available_width() - 118.0).max(60.0);
+        let field = (ui.available_width() - 152.0).max(60.0);
         ui.add_sized([field, theme::ROW], TextEdit::singleline(&mut word).hint_text(t!("Search transitions")));
         ui.weak(t!("Length"));
         let mut secs = ed.settings.transition;
@@ -37,7 +48,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         if r.drag_stopped() || r.lost_focus() {
             _ = ed.settings.save();
         }
+        effect_files::button(ed, ui, true);
     });
+    effect_files::mistakes(ui, true);
     ui.add_space(2.0);
     let name = TransKind::find(picked).map_or("", |k| t!(k.look.name));
     let size = [ui.available_width() - 4.0, theme::BAR];
@@ -48,7 +61,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     }
     ui.add_space(4.0);
 
-    let kinds: Vec<&'static TransKind> = TransKind::all().filter(|k| k.look.found(&word)).collect();
+    let kinds: Vec<&'static TransKind> = TransKind::every().filter(|k| k.look.found(&word)).collect();
     if kinds.is_empty() {
         let area = ui.available_rect_before_wrap();
         empty(ui, area, "", "No transition with that name", "Try another word");
@@ -60,7 +73,11 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         let kind = kinds[i];
         let card = Card::new(ui, rect, t!(kind.look.name));
         over |= card.over;
+        let own = kind.look.group == YOURS;
         let mut tex = still(ed, ui, kind, &mut left);
+        if own && !card.over {
+            tex = effect_files::picture(ed, kind.look.key).or(tex);
+        }
         if card.over && tex.is_some() {
             tex = moving(ed, ui, kind);
         }
@@ -78,6 +95,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         }
         if card.plus(ui, ed.settings.one_click, "Put it before the selected clip, or on the cut closest to the playhead") {
             add = Some(kind);
+        }
+        if own {
+            card.r.context_menu(|ui| effect_files::menu(ed, ui, kind.look.key));
         }
         card.drag(ui, kind, t!(kind.look.name), draw);
     });
@@ -181,6 +201,10 @@ fn film(ed: &mut Editor) {
 }
 
 impl Cut {
+    /// draw the cards anew
+    pub fn forget(&mut self) {
+        self.cards.clear();
+    }
     fn show(&mut self, frames: [Vec<Frame>; 2]) {
         self.frames = frames.map(|f| f.into_iter().map(Arc::new).collect());
         self.cards.clear();

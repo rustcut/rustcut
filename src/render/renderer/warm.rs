@@ -3,7 +3,7 @@
 use super::*;
 
 /// what many projects need and is made in no time, but on some drivers not
-pub(super) type Basics = (wgpu::RenderPipeline, [wgpu::RenderPipeline; 2], MaskPainter, Blur, HashMap<&'static str, chain::Pipes>);
+pub(super) type Basics = (wgpu::RenderPipeline, [wgpu::RenderPipeline; 2], MaskPainter, Blur, chain::Made);
 
 fn kinds<'a>(clips: impl Iterator<Item = &'a Clip>) -> impl Iterator<Item = &'static EffectKind> {
     clips.filter(|c| !c.off).flat_map(|c| {

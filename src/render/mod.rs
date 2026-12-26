@@ -4,6 +4,7 @@ mod bake;
 mod between;
 mod blur;
 mod chain;
+mod effect_file;
 mod follow;
 #[cfg(test)]
 mod footage;
@@ -55,6 +56,7 @@ mod work_tests;
 
 pub use bake::*;
 pub use chain::*;
+pub use effect_file::try_effect;
 pub use follow::*;
 pub use gpu::*;
 pub use grab::*;

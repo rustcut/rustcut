@@ -9,6 +9,7 @@ src/
     keyframe (Key, Anim)   ease (curves)   param (every number that can be keyframed)
     mask     shapes that say what is seen, on a clip or an effect, and `Matte`: one track cuts another
     effect   what an effect is, effects/ the table of all of them    blend   blend modes
+    effect_file  effects and transitions that people wrote as one text file: reading its first lines, and which there are
     curve    curves for tones, a value of an effect with up to eight points
     lut      tables of colours from .cube files, an effect refers to one and a project file has each once
     looks    ready-made looks: effects with values, a table like the one of the effects
@@ -60,6 +61,7 @@ src/
     renderer/deep  light, shadows, focus and cuts: what a layer in space needs besides a place
     people   tells "No background" where people are, and which pictures the project needs
     chain    runs a picture through effects      effects/  one shader per effect, header.wgsl is in front of all      chain/lut  tables on the card, and a grade as a table
+    effect_file  what a shader of a stranger may do, and trying it out
     scopes   waveform, parade, vectorscope and histogram of a finished picture, counted on the card
   audio/     pcm (decoded sound), bank (all of them), player, scrub (heard while the playhead is moved), meter (levels for the ui), loudness (LUFS)
     mix      Mixer: tracks, groups and sends into the sound of player and export
@@ -87,6 +89,7 @@ src/
     alike    "Find sounds like this": the bar above the timeline and the lines on the wave
     listen   the rows of a loop that listens, with the equaliser
     tracing  things that are followed: jobs, corrections, blur and names. The player marks them in preview/trace, the list is in inspector/trace
+    effect_files  the folder with effects of ones own: a thread looks into it and has a second rustcut try what is new
     layouts  several pictures on one canvas, clips that change places
     shared   files that all windows write, the settings and the layout: each puts in only what it has changed
     files/   saving, drafts, watch: which files are there and which came back, start: the page with the last projects, their pictures are made in the background
@@ -138,6 +141,7 @@ Lower folders never use higher ones: `model` knows nothing else, `ui` may use ev
 - **A few sounds are decoded at a time** (`hire` in audio/bank.rs), what is heard or waited for goes first. Who waits for other sounds while one is being made does that in `Seat::aside`, or all seats wait for each other.
 - **Whoever writes a project into a file writes `p.packed()`.** Effects only know the number of their LUT, `packed` puts the tables beside them.
 - **What can be made can be saved.** `Editor::commit` sends every step through `Project::as_saved`, the same `check` that opens a file. A list that gets too long is refused there with the sentence in `limits.rs`, so opening never drops what the window took.
+- **An effect can change while the program runs,** when somebody saves its file. `EffectKind::find` gives the entry of now, the old one stays valid, and pipelines are kept by entry and not by key. `effect_files_changed()` is another number then. Lists for people take `every()`, tables and tests `all()`, which has only ours.
 - **A project is left in one place:** `Editor::leave_project` names every field of the editor, also those that stay.
 - **New fields in saved structs** need `#[serde(default)]`, so older projects still open.
 - **Finished files replace old ones by rename.** A failed save or export leaves the old file alone.

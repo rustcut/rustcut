@@ -58,6 +58,8 @@ pub struct Value {
     /// stored value * show = value on screen
     pub show: f32,
     pub scale: Scale,
+    /// what is set by hand goes in steps of this, 0: any number
+    pub step: f32,
     pub more: bool,
     /// a part of the canvas height, it grows with what it lies on
     pub length: bool,
@@ -126,7 +128,20 @@ pub static MIX: Value = Value::share("mix", "Mix", 1.0);
 
 impl Value {
     const fn new(key: &'static str, name: &'static str, kind: ValueKind, min: f32, max: f32, default: f32) -> Value {
-        Value { key, name, kind, min, max, default: [default; 4], unit: "", show: 1.0, scale: Scale::Even, more: false, length: false }
+        Value {
+            key,
+            name,
+            kind,
+            min,
+            max,
+            default: [default; 4],
+            unit: "",
+            show: 1.0,
+            scale: Scale::Even,
+            step: 0.0,
+            more: false,
+            length: false,
+        }
     }
     pub const fn number(key: &'static str, name: &'static str, min: f32, max: f32, default: f32) -> Value {
         Value::new(key, name, ValueKind::Number, min, max, default)
@@ -229,6 +244,9 @@ impl EffectKind {
         ["glow", "bloom", "shadow", "long_shadow", "rays", "blur", "reflection"].contains(&self.key)
     }
     pub fn find(key: &str) -> Option<&'static EffectKind> {
+        if key.starts_with(FROM_FILE) {
+            return made_from_file(key).map(Made::look);
+        }
         EffectKind::all().chain(&MATERIALS).chain(&SHAPES).chain(&STAGES).chain([&SOLID, &VIEW]).find(|k| k.key == key)
     }
     /// every word has to be somewhere in the name, the group or what else people call it
@@ -247,6 +265,8 @@ impl EffectKind {
 /// What is in this group only looks at one pixel at a time, so all of it fits into a LUT. Untouched it leaves the picture
 /// exactly as it is, see `EffectNow::idle`.
 pub const COLOUR: &str = "Colour";
+/// the group of effects from files
+pub const YOURS: &str = "Yours";
 /// The switch with which `selective` shows what it is about. The player turns it on for a look, it is in no list and no project.
 pub const SHOW: &str = "show";
 /// This one is not drawn on its clip but as a layer of its own below it, that covers the canvas.

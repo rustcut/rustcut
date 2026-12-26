@@ -79,7 +79,8 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     ui.add_space(4.0);
     let all = line(ui, theme::BAR);
     let r = ui.interact(all, id, Sense::click_and_drag());
-    let name = e.kind().map_or(e.kind.as_str(), |k| t!(k.name));
+    let lost = effect_files().into_iter().find(|f| f.key == e.kind && f.made.is_none()).map(|f| f.name);
+    let name = e.kind().map_or(lost.as_deref().unwrap_or(&e.kind), |k| t!(k.name));
     r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, name));
     let hot = r.hovered() || r.dragged() || r.has_focus();
     ui.painter().rect_filled(all, theme::ROUND, if hot { theme::HOVER } else { theme::RAISED });
@@ -123,8 +124,12 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     if !open {
         return (all, drag);
     }
-    if e.kind().is_none() {
-        ui.weak(t!("This version does not know this effect. It stays in the project for one that does."));
+    let file = effect_files().into_iter().find(|f| f.key == e.kind);
+    match &file {
+        Some(f) if f.waits() => _ = ui.weak(t!("It is being tried on this computer")),
+        Some(EffectFile { wrong: Some(e), .. }) => _ = ui.label(RichText::new(e).color(theme::KEY)),
+        None if e.kind().is_none() => _ = ui.weak(t!("This version does not know this effect. It stays in the project for one that does.")),
+        _ => {}
     }
     if e.kind().is_some_and(|k| k.knows_footage()) {
         footage(ed, ui, first);
@@ -266,7 +271,7 @@ fn bar(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip) {
     let add = ui.put(take(&mut rest, toggle_room(ui, "Add effect", 104.0)), Button::new(t!("Add effect")));
     let mut pick = None;
     Popup::menu(&add).show(|ui| {
-        let all: Vec<&'static EffectKind> = EffectKind::all().collect();
+        let all: Vec<&'static EffectKind> = EffectKind::every().collect();
         for group in all.chunk_by(|a, b| a.group == b.group) {
             ui.menu_button(t!(group[0].group), |ui| {
                 for k in group {

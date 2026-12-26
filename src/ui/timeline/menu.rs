@@ -117,8 +117,8 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
         // sound only knows one, a crossfade
         let sound = kind != TrackKind::Video;
         let now = c.trans.as_ref().map(|t| t.kind().look.key);
-        for k in TransKind::all().take(if sound { 1 } else { usize::MAX }).map(|k| &k.look) {
-            if ui.selectable_label(now == Some(k.key), if sound { t!("Crossfade") } else { k.name }).clicked() {
+        for k in TransKind::every().take(if sound { 1 } else { usize::MAX }).map(|k| &k.look) {
+            if ui.selectable_label(now == Some(k.key), if sound { t!("Crossfade") } else { t!(k.name) }).clicked() {
                 let usual = ed.usual_turn();
                 each(ed, |x| x.turn_into(k.key, usual));
             }
