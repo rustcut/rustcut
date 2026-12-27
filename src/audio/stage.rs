@@ -94,13 +94,14 @@ pub struct Stage {
     /// only plugins have one
     state: Option<PluginState>,
     turned: Vec<(u32, f32)>,
+    settings: u64,
     seat: Option<crate::plugins::Seat>,
 }
 
 impl Stage {
     pub fn new(fx: &Fx, off: bool, at: i64) -> Stage {
         let on = Glide(if off { 0.0 } else { wet(fx) });
-        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at, state: None, turned: vec![], seat: None }
+        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at, state: None, turned: vec![], settings: 0, seat: None }
     }
     pub fn fits(&self, fx: &Fx) -> bool {
         self.now.same_kind(fx) && late(&self.now) == late(fx)
@@ -155,6 +156,7 @@ impl Stage {
             if let Dsp::Plugin(d) = dsp {
                 d.state.clone_from(&self.state);
                 d.turned.clone_from(&self.turned);
+                d.settings = self.settings;
                 d.seat = self.seat.filter(|_| p == 0);
             }
             let low = (p == 1 && !plain(fx)).then(|| {
@@ -205,6 +207,7 @@ impl Chain {
             self.0[i].state.clone_from(&e.state);
             self.0[i].seat = Some((whose, i));
             // these go to the plugin with what comes in, and it is late itself
+            self.0[i].settings = e.settings();
             self.0[i].turned = e.turned_at(t + late(&e.fx) as f64 * per);
             work(i, self.0[i].run(&e.at(t), e.off, bufs));
         }

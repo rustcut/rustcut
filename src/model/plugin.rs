@@ -132,6 +132,12 @@ impl From<Turned> for TurnedSaved {
 
 impl Effect {
     /// The values of a plugin at a moment, in frames, each once.
+    /// A number for how somebody has set the plugin. Keys that move a value do not change it.
+    pub fn settings(&self) -> u64 {
+        let still = self.turned.iter().filter(|x| self.lines.get(x.of.key).is_none_or(|a| a.keys.is_empty()));
+        let values = still.flat_map(|x| [x.id().to_le_bytes(), x.v.to_le_bytes()]).flatten();
+        fnv(&self.state.as_ref().map_or(0, PluginState::id).to_le_bytes().into_iter().chain(values).collect::<Vec<u8>>())
+    }
     pub fn turned_at(&self, t: f64) -> Vec<(u32, f32)> {
         let now = |x: &Turned| self.lines.get(x.of.key).map_or(x.v, |a| a.at(t)).clamp(x.of.min, x.of.max);
         self.turned.iter().map(|x| (x.id(), now(x))).collect()
@@ -299,7 +305,7 @@ impl Effect {
 
 impl Project {
     /// every effect on sound, in all timelines
-    fn sound_effects(&self) -> impl Iterator<Item = &Effect> {
+    pub fn sound_effects(&self) -> impl Iterator<Item = &Effect> {
         let closed = self.media.iter().filter(|m| m.id != self.open).filter_map(|m| m.line.as_ref()).flat_map(|l| &l.0.buses);
         let strips = self.all_tracks().chain(&self.buses).chain(closed);
         strips.flat_map(|t| t.effects.iter().chain(t.clips.iter().flat_map(|c| &c.sound_effects)))
