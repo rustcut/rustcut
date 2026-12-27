@@ -30,6 +30,7 @@ mod music;
 #[cfg(debug_assertions)]
 mod names;
 mod paste;
+mod plugins;
 mod preview;
 mod prompter;
 mod record;
@@ -61,4 +62,5 @@ pub use actions::Action;
 pub use app::start;
 pub use editor::{Ask, Drop, Editor, Msg, Swap};
 pub use effect_files::now as effect_files_now;
+pub use plugins::load as load_plugins;
 pub use settings::{Settings, config_dir};

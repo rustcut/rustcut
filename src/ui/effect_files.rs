@@ -229,13 +229,23 @@ fn allow(ed: &mut Editor, texts: impl Iterator<Item = Arc<str>>) {
     }
 }
 
-/// Asks about the effects of strangers.
-pub fn show(ed: &mut Editor, ctx: &egui::Context) {
-    if ed.effect_files.asked == Some(ed.opened()) || !LOOKED.load(Ordering::Relaxed) {
-        return;
+/// the effects of strangers that somebody still has to be asked about
+pub fn waiting(ed: &Editor) -> Vec<EffectFile> {
+    let asks = ed.effect_files.asked != Some(ed.opened()) && LOOKED.load(Ordering::Relaxed);
+    if asks { ed.p.strange_effects() } else { vec![] }
+}
+pub fn answer(ed: &mut Editor, all: Vec<EffectFile>, yes: bool) {
+    if yes {
+        allow(ed, all.into_iter().map(|f| f.text));
+    } else {
+        ed.effect_files.asked = Some(ed.opened());
     }
-    let all = ed.p.strange_effects();
-    if all.is_empty() {
+}
+
+/// Asks about the effects of strangers. With plugins in the project their question is about both.
+pub fn show(ed: &mut Editor, ctx: &egui::Context) {
+    let all = waiting(ed);
+    if all.is_empty() || ed.plugins.asks {
         return;
     }
     let names: Vec<_> = all.iter().map(|f| (f.name.as_str(), "")).collect();
@@ -244,10 +254,8 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         "They're small programs for your graphics card, made by someone else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust the person who sent you the project."
     );
     let without = t!("Clips are shown without them, and they stay in the project");
-    match trust(ctx, title, "strange effects", &names, why, without) {
-        Some(true) => allow(ed, all.into_iter().map(|f| f.text)),
-        Some(false) => ed.effect_files.asked = Some(ed.opened()),
-        None => {}
+    if let Some(yes) = trust(ctx, title, "strange effects", &names, why, without) {
+        answer(ed, all, yes);
     }
 }
 

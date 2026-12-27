@@ -99,10 +99,12 @@ struct Own {
     picture: Option<Arc<Mutex<HashMap<(Id, usize), Answer>>>>,
     /// who waits here gives up when it says so
     stop: Arc<AtomicBool>,
+    /// it is for an export, which says itself what it lacks
+    export: bool,
 }
 impl Clone for Own {
     fn clone(&self) -> Own {
-        Own { old: AtomicBool::default(), picture: self.picture.clone(), stop: self.stop.clone() }
+        Own { old: AtomicBool::default(), picture: self.picture.clone(), stop: self.stop.clone(), export: self.export }
     }
 }
 
@@ -234,9 +236,10 @@ impl Bank {
         });
     }
 
-    /// Try again what did not work. `lines`: also make the mixes of timelines anew, one of their files is back that was silent.
+    /// Try again what did not work, or lacks a plugin. `lines`: also make the mixes of timelines anew, one of their files is back that was silent.
     pub fn forget_failures(&self, lines: bool) {
-        self.0.0.lock().unwrap().retain(|_, s| s.got.as_ref().is_none_or(|g| g.is_ok() && !(lines && s.line)));
+        let whole = |g: &Result<Arc<Pcm>, String>| g.as_ref().is_ok_and(|p| p.lacks.is_none());
+        self.0.0.lock().unwrap().retain(|_, s| s.got.as_ref().is_none_or(|g| whole(g) && !(lines && s.line)));
     }
 
     /// This file was written over: forget how it sounded, and the mixes of timelines it can be in.
@@ -249,7 +252,7 @@ impl Bank {
     pub fn fork(&self) -> Bank {
         let slots = self.0.0.lock().unwrap();
         let ready = slots.iter().filter_map(|(k, s)| {
-            let got = Some(Ok(s.got.as_ref()?.as_ref().ok()?.clone()));
+            let got = Some(Ok(s.got.as_ref()?.as_ref().ok().filter(|p| p.lacks.is_none())?.clone()));
             Some((k.clone(), Slot { n: s.n, got, job: None, turn: Turn::Off, wanted: [None; 2], line: s.line, told: false }))
         });
         Bank(Arc::new((Mutex::new(ready.collect()), Default::default(), Default::default())), Own::default())
@@ -289,6 +292,16 @@ impl Bank {
         Ok(all)
     }
 
+    /// The same for an export: an error when a compound clip lacks a plugin.
+    pub fn wait_whole(&self, p: &Project, stop: &AtomicBool) -> Result<Vec<Arc<Pcm>>, String> {
+        let all = self.wait_all(p, stop)?;
+        all.iter().find_map(|p| p.lacks.as_ref()).map_or(Ok(()), |why| Err(crate::plugins::without(why)))?;
+        Ok(all)
+    }
+    pub(super) fn exports(&self) -> bool {
+        self.1.export
+    }
+
     pub(super) fn wait(&self, p: &Project, m: &Media, how: Heard, repairs: &[Repair], stop: &AtomicBool) -> Result<Arc<Pcm>, String> {
         let key = (m.path.clone(), how);
         while !stop.load(Ordering::Relaxed) {
@@ -308,7 +321,7 @@ impl Bank {
 
     /// The same one, but nobody waits for a sound in it any more once `stop` says so.
     pub fn until(&self, stop: Arc<AtomicBool>) -> Bank {
-        Bank(self.0.clone(), Own { stop, ..Own::default() })
+        Bank(self.0.clone(), Own { stop, export: true, ..Own::default() })
     }
 
     /// From here to `picture_ends` the project stays as it is, so a track is compared once.

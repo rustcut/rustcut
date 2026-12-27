@@ -8,7 +8,7 @@ impl Studio {
         let mut out = vec![vec![]; all.len()];
         for i in 0..13 {
             let mut now = vec![vec![0f32; 2 * 7001]; all.len()];
-            s.mix(&self.p, &self.bank, i * 7001, &mut now, 2);
+            s.mix(&self.p, &self.bank, i * 7001, &mut now, 2).unwrap();
             out.iter_mut().zip(now).for_each(|(o, n)| o.extend(n));
         }
         all.into_iter().zip(out).map(|(s, o)| (s.name, bytemuck::cast_slice(&o).to_vec())).collect()
@@ -106,14 +106,14 @@ fn stems_of_a_surround_project_and_the_limiter() {
     assert!(s.off(By::Track) < 1e-5);
     let all = stems(&s.p, By::Track);
     let mut six = vec![vec![0f32; 6 * 9000]; 2];
-    Splitter::new(&s.p, &all, By::Track, 1.0).mix(&s.p, &s.bank, 48000, &mut six, 6);
+    Splitter::new(&s.p, &all, By::Track, 1.0).mix(&s.p, &s.bank, 48000, &mut six, 6).unwrap();
     let mut whole = vec![0f32; 6 * 9000];
     Mixer::new(None).mix_to(&s.p, &s.bank, 48000, 1, &mut whole, 6);
     assert!(whole.iter().zip(six[0].iter().zip(&six[1])).all(|(w, (a, b))| (w - a - b).abs() < 1e-5));
     s.p.speakers = Speakers::Stereo;
     s.p.master.limiter = true;
     let mut out = vec![vec![0f32; 2 * 48000]; 2];
-    Splitter::new(&s.p, &all, By::Track, 2.0).mix(&s.p, &s.bank, 0, &mut out, 2);
+    Splitter::new(&s.p, &all, By::Track, 2.0).mix(&s.p, &s.bank, 0, &mut out, 2).unwrap();
     for o in &out {
         near(peak(bytemuck::cast_slice(o)), 0.8, 0.02);
     }

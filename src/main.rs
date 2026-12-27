@@ -16,6 +16,7 @@ mod lock;
 mod media;
 mod memory;
 mod model;
+mod plugins;
 mod presence;
 mod render;
 mod speech;
@@ -25,6 +26,12 @@ mod update;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // it is there to die instead of rustcut, whoever has started it says so
+    match &args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["plugin", "look", file] => std::process::exit(plugins::look(file.as_ref()).is_err() as i32),
+        ["plugin", file] => std::process::exit(plugins::run(file.as_ref()).is_err() as i32),
+        _ => {}
+    }
     // it is there to die instead of the others, nobody has to hear of that
     let tries = args.first().is_some_and(|a| a == "effect");
     crash::watch(Some(&ui::config_dir()).filter(|_| !tries).map(|d| d.as_path()));

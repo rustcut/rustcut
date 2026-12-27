@@ -403,7 +403,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Plugins run isolated, ask before touching files or the network, and cannot take the editor down
 - [ ] Stable plugin interface with version checks, documentation, examples and a starter template
 - [ ] Plugin manager: install, update, switch off, and safe mode without plugins
-- [ ] OpenFX video plugins, and VST3 and CLAP audio plugins in the mixer
+- [ ] OpenFX video plugins, and VST3 and CLAP audio plugins in the mixer. *So far: CLAP and VST3 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*
 
 **Library**
 - [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets

@@ -200,6 +200,7 @@ impl Project {
             markers: vec![],
             script: String::new(),
             luts: vec![],
+            plugins: Default::default(),
             effect_files: vec![],
             ..*self
         };

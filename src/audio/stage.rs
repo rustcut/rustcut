@@ -18,6 +18,7 @@ pub fn late(fx: &Fx) -> usize {
         Fx::Isolate(_) => IsolateDsp::LATE,
         Fx::Aged(_) => TapeDsp::LATE,
         Fx::Enhance(e) => e.chain().iter().map(late).sum(),
+        Fx::Plugin(p) => PluginDsp::late(p),
         _ => 0,
     }
 }
@@ -79,7 +80,7 @@ dsps! {
     Expander: ExpandDsp, Transients: HitDsp, Exciter: ExciteDsp, Width: WidthDsp,
     Chorus: ChorusDsp, Flanger: FlangeDsp, Phaser: PhaseDsp, Tremolo: TremoloDsp, Distortion: DirtDsp,
     Voice: VoiceDsp, Noise: NoiseDsp, Hum: HumDsp, Clicks: ClickDsp, Mouth: ClickDsp, Echo: EchoDsp, Wind: WindDsp,
-    Enhance: EnhanceDsp, Declip: DeclipDsp, Isolate: IsolateDsp, Aged: TapeDsp,
+    Enhance: EnhanceDsp, Declip: DeclipDsp, Isolate: IsolateDsp, Aged: TapeDsp, Plugin: PluginDsp,
 }
 
 pub struct Stage {
@@ -90,15 +91,19 @@ pub struct Stage {
     dry: std::collections::VecDeque<Box<Pairs>>,
     warm: usize,
     at: i64,
+    /// only plugins have one
+    state: Option<PluginState>,
+    turned: Vec<(u32, f32)>,
+    seat: Option<crate::plugins::Seat>,
 }
 
 impl Stage {
     pub fn new(fx: &Fx, off: bool, at: i64) -> Stage {
         let on = Glide(if off { 0.0 } else { wet(fx) });
-        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at }
+        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at, state: None, turned: vec![], seat: None }
     }
     pub fn fits(&self, fx: &Fx) -> bool {
-        std::mem::discriminant(&self.now) == std::mem::discriminant(fx) && late(&self.now) == late(fx)
+        self.now.same_kind(fx) && late(&self.now) == late(fx)
     }
     pub fn run(&mut self, fx: &Fx, off: bool, bufs: &mut [Chunk]) -> Work {
         let was_off = std::mem::replace(&mut self.off, off);
@@ -147,6 +152,11 @@ impl Stage {
         }
         let mut work = NO_WORK;
         for (p, (dsp, b)) in self.dsp.iter_mut().zip(bufs.iter_mut()).enumerate() {
+            if let Dsp::Plugin(d) = dsp {
+                d.state.clone_from(&self.state);
+                d.turned.clone_from(&self.turned);
+                d.seat = self.seat.filter(|_| p == 0);
+            }
             let low = (p == 1 && !plain(fx)).then(|| {
                 // the subwoofer is not the other side of the middle speaker
                 let low = if late > 0 { dry(1).map(|v| v[1]) } else { b.map(|v| v[1]) };
@@ -179,8 +189,23 @@ impl Chain {
     pub fn fits(&self, effects: &[Effect]) -> bool {
         self.0.len() == effects.len() && self.0.iter().zip(effects).all(|(s, e)| s.fits(&e.fx))
     }
-    pub fn run(&mut self, effects: &[Effect], t: f64, bufs: &mut [Chunk], part: std::ops::Range<usize>, work: &impl Fn(usize, Work)) {
+    /// `t` is the frame that comes out at the end, `per` how many frames later or, backwards, earlier the next chunk is. Before an
+    /// effect that is late the sound is further on, and so are the settings.
+    pub fn run(
+        &mut self,
+        effects: &[Effect],
+        (t, per): (f64, f64),
+        bufs: &mut [Chunk],
+        part: std::ops::Range<usize>,
+        whose: Whose,
+        work: &impl Fn(usize, Work),
+    ) {
         for (i, e) in effects.iter().enumerate().take(part.end).skip(part.start) {
+            let t = t + chain_late(&effects[i + 1..]) as f64 * per;
+            self.0[i].state.clone_from(&e.state);
+            self.0[i].seat = Some((whose, i));
+            // these go to the plugin with what comes in, and it is late itself
+            self.0[i].turned = e.turned_at(t + late(&e.fx) as f64 * per);
             work(i, self.0[i].run(&e.at(t), e.off, bufs));
         }
     }

@@ -116,7 +116,7 @@ impl Project {
         let says = self.all_tracks().flat_map(|t| &t.clips).any(says);
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let needs = match () {
-            _ if text.contains("\"kind\":\"Ticker\"") => TICKER,
+            _ if text.contains("\"fx\":{\"Plugin\"") || text.contains("\"kind\":\"Ticker\"") => PLUG_OR_TICKER,
             _ if !p.effect_files.is_empty() => OWN_EFFECTS,
             _ if self.media.iter().any(|m| m.cams) => TEMPLATE,
             _ if self.all_tracks().flat_map(|t| &t.clips).any(|c| c.opening.is_some()) => TEMPLATE,
@@ -224,6 +224,8 @@ impl Project {
             p.tidy_follow();
         });
         p.unpack();
+        p.plugins.tidy();
+        p.unpack_plugins();
         // above are the bits the renderer needs
         if p.next_id < 1 << 46 { Ok(()) } else { Err(t!("is damaged").into()) }
     }

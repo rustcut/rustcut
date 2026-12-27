@@ -45,6 +45,11 @@ msgstr "на диске мало места, для этого звука нуж
 msgid "ffmpeg stopped responding, the file may be on a drive that is gone"
 msgstr "ffmpeg перестал отвечать. Возможно, диск с этим файлом отключён"
 
+# ---------- audio/plugin.rs ----------
+
+msgid "The plugin {} changed its delay during the export, so its sound would no longer be in sync. It helps to keep the values that change its delay the same"
+msgstr "Плагин {} изменил свою задержку во время экспорта, и его звук разошёлся бы с остальным. Поможет, если параметры, от которых зависит задержка, не меняются"
+
 # ---------- audio/record.rs ----------
 
 msgid "To record the computer's sound, rustcut needs the program parec. It is in the package pulseaudio-utils, or libpulse."
@@ -1077,9 +1082,6 @@ msgstr "Наклон"
 msgid "Carousel"
 msgstr "Карусель"
 
-msgid "Ticker"
-msgstr "Бегущая строка"
-
 msgid "Bounce"
 msgstr "Отскок"
 
@@ -1115,6 +1117,9 @@ msgstr "Волна"
 
 msgid "Jitter"
 msgstr "Дрожание"
+
+msgid "Ticker"
+msgstr "Бегущая строка"
 
 # ---------- model/automation.rs ----------
 
@@ -5141,6 +5146,71 @@ msgstr "Изменено размытие движения"
 msgid "Changed the mix"
 msgstr "Изменён микс"
 
+# ---------- plugins/clap.rs ----------
+
+msgid "This isn't a CLAP plugin"
+msgstr "Это не плагин CLAP"
+
+msgid "The plugin didn't start"
+msgstr "Плагин не запустился"
+
+msgid "The plugin doesn't accept its saved settings"
+msgstr "Плагин не принимает свои настройки"
+
+# ---------- plugins/mod.rs ----------
+
+msgid "The plugin {name} has stopped responding"
+msgstr "Плагин {name} перестал отвечать"
+
+msgid "The plugin {name} isn't installed here"
+msgstr "Плагин {name} здесь не установлен"
+
+msgid "The plugin {name} has crashed"
+msgstr "В плагине {name} произошёл сбой"
+
+msgid "The plugin {name} is waiting for your yes, because this project comes from another computer. Open the project in rustcut to switch it on"
+msgstr "Плагин {name} ждёт вашего разрешения: этот проект сделан на другом компьютере. Откройте его в окне rustcut"
+
+msgid "The plugin reports an error"
+msgstr "Плагин сообщает об ошибке"
+
+msgid "The plugin {name} has crashed{how} and was restarted"
+msgstr "В плагине {name} произошёл сбой{how}. Он запущен заново"
+
+msgid "The plugin {name} has crashed again{how}, so it stays off until you restart rustcut"
+msgstr "В плагине {name} снова произошёл сбой{how}, он отключён до перезапуска rustcut"
+
+msgid "The plugin {name} has crashed{how}"
+msgstr "В плагине {name} произошёл сбой{how}"
+
+msgid "Its settings are larger than {} MB"
+msgstr "Его настройки занимают больше {} МБ"
+
+msgid "Its settings are missing from the project"
+msgstr "В проекте нет его настроек"
+
+msgid "{why}. You hear the sound without it"
+msgstr "{why}. Звук идёт без него"
+
+msgid "The plugin hangs or crashes when it's opened"
+msgstr "Плагин зависает или падает при открытии"
+
+msgid "The plugin {name} is too slow for this computer, so it's off during playback. Your export will have it"
+msgstr "Плагин {name} слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет"
+
+msgid "{why}. Switch the effect off to export without it"
+msgstr "{why}. Чтобы экспортировать без этого эффекта, выключите его"
+
+# ---------- plugins/vst3.rs ----------
+
+msgid "This isn't a VST3 plugin"
+msgstr "Это не плагин VST3"
+
+# ---------- plugins/window.rs ----------
+
+msgid "It has no window of its own"
+msgstr "У него нет своего окна"
+
 # ---------- render/effect_file.rs ----------
 
 msgid "Words with rustcut_ are taken, choose others"
@@ -5568,6 +5638,9 @@ msgstr "Экспорт"
 msgid "Settings"
 msgstr "Настройки"
 
+msgid "Plugins for sound"
+msgstr "Плагины для звука"
+
 msgid "Search everything"
 msgstr "Найти что угодно"
 
@@ -5979,6 +6052,9 @@ msgstr "рендер вывод сохранить видео поделитьс
 
 msgid "preferences options"
 msgstr "параметры опции"
+
+msgid "vst vst3 clap audio effects manager scan"
+msgstr "вст vst vst3 clap плагины звук эффекты поиск"
 
 msgid "help learn how to start guide tour introduction lesson example"
 msgstr "помощь справка научиться обучение как начать урок пример туториал инструкция новичок"
@@ -10421,6 +10497,9 @@ msgstr "клип"
 msgid "Ready-made"
 msgstr "Готовые"
 
+msgid "Open its window"
+msgstr "Открыть его окно"
+
 msgid "Use this band"
 msgstr "Использовать эту полосу"
 
@@ -10438,6 +10517,12 @@ msgstr "Голос, а вокруг шумно"
 
 msgid "Double click: back to the start value"
 msgstr "Двойной щелчок: к начальному значению"
+
+msgid "Search {} values"
+msgstr "Поиск среди {} параметров"
+
+msgid "You can change up to 255 values of a plugin here"
+msgstr "У одного плагина здесь можно менять не больше 255 параметров"
 
 msgid "Key for {}"
 msgstr "Ключ: {}"
@@ -10948,6 +11033,91 @@ msgstr "каждом 2-м"
 
 msgid "every 4th"
 msgstr "каждом 4-м"
+
+# ---------- ui/paste.rs ----------
+
+msgid "There's nothing to paste"
+msgstr "Вставлять нечего"
+
+msgid "Those clips were copied in another rustcut window, and they can't go from one to the other yet"
+msgstr "Эти клипы скопированы в другом окне rustcut, а переносить их между окнами пока нельзя"
+
+msgid "This file is on the computer {name}. Drag it into the window once, then rustcut may open files from there"
+msgstr "Этот файл на компьютере {name}. Один раз перетащите его в окно, и rustcut сможет открывать файлы оттуда"
+
+msgid "This text is too long for a clip, up to {} characters fit"
+msgstr "Для клипа текст слишком длинный, помещается до {} символов"
+
+msgid "The copied picture can't be read"
+msgstr "Не удалось прочитать скопированную картинку"
+
+# ---------- ui/plugins.rs ----------
+
+msgid "No plugins found. Add the folder yours are in"
+msgstr "Плагины не нашлись. Добавьте папку, где они лежат"
+
+msgid "Found one plugin"
+msgstr "Найден один плагин"
+
+msgid "Found {n} plugins"
+msgstr "{n|Найден|Найдено|Найдено} {n} {n|плагин|плагина|плагинов}"
+
+msgid "Plugins"
+msgstr "Плагины"
+
+msgid "Look for plugins"
+msgstr "Найти плагины"
+
+msgid "All plugins..."
+msgstr "Все плагины..."
+
+msgid "Search plugins"
+msgstr "Поиск плагинов"
+
+msgid "CLAP and VST3 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."
+msgstr "Плагины CLAP и VST3 для звука. Каждый из них это чужая программа, поэтому ставьте только те, которым доверяете. Если плагин упадёт, пропадёт только его звук."
+
+msgid "In the folders where plugins are usually installed, and in yours"
+msgstr "В папках, куда их обычно ставят, и в ваших"
+
+msgid "Add a folder..."
+msgstr "Добавить папку..."
+
+msgid "No plugins yet"
+msgstr "Плагинов пока нет"
+
+msgid "Install some, then look for them here"
+msgstr "Установите их, а потом найдите здесь"
+
+msgid "This project uses plugins"
+msgstr "В этом проекте есть плагины"
+
+msgid "This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. Switch them on if you trust the person who sent you the project."
+msgstr "Проект сделан на другом компьютере. В нём сохранены настройки, которые прочитают ваши плагины, а плагин может всё то же, что и любая программа. Включайте их, если доверяете тому, кто прислал проект."
+
+msgid "You hear the project without them, and they stay in it"
+msgstr "Проект будет звучать без них, но в нём они останутся"
+
+msgid "This project uses plugins and brings its own effects"
+msgstr "В этом проекте есть плагины и свои эффекты"
+
+msgid "This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. The effects are small programs for your graphics card, and a bad one can slow your computer down. Switch them on if you trust the person who sent you the project."
+msgstr "Проект сделан на другом компьютере. В нём сохранены настройки, которые прочитают ваши плагины, а плагин может всё то же, что и любая программа. Эффекты это небольшие программы для видеокарты, и плохая может замедлить компьютер. Включайте их, если доверяете тому, кто прислал проект."
+
+msgid "You see and hear the project without them, and they stay in it"
+msgstr "Картинка и звук будут без них, но в проекте они останутся"
+
+msgid "It isn't installed here, so you hear the sound without it. It stays in the project."
+msgstr "Здесь он не установлен, поэтому звук идёт без него. В проекте он останется."
+
+msgid "The project comes from another computer, and nobody has switched on its plugins yet."
+msgstr "Проект сделан на другом компьютере, и его плагины ещё не включены."
+
+msgid "It crashed or was too slow, so it's off during playback."
+msgstr "Произошёл сбой, или он слишком медленный, поэтому при воспроизведении он отключён."
+
+msgid "Switch them on..."
+msgstr "Включить..."
 
 # ---------- ui/preview/draw.rs ----------
 
@@ -11659,21 +11829,6 @@ msgstr "ещё {n}"
 
 msgid "Copy something first"
 msgstr "Сначала что-нибудь скопируйте"
-
-msgid "There's nothing to paste"
-msgstr "Вставлять нечего"
-
-msgid "Those clips were copied in another rustcut window, and they can't go from one to the other yet"
-msgstr "Эти клипы скопированы в другом окне rustcut, а переносить их между окнами пока нельзя"
-
-msgid "This file is on the computer {name}. Drag it into the window once, then rustcut may open files from there"
-msgstr "Этот файл на компьютере {name}. Один раз перетащите его в окно, и rustcut сможет открывать файлы оттуда"
-
-msgid "This text is too long for a clip, up to {} characters fit"
-msgstr "Для клипа текст слишком длинный, помещается до {} символов"
-
-msgid "The copied picture can't be read"
-msgstr "Не удалось прочитать скопированную картинку"
 
 msgid "This is the outermost timeline"
 msgstr "Это самый внешний таймлайн"
