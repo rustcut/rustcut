@@ -208,9 +208,10 @@ impl Walk {
 }
 
 /// names of keys, and what the project of the test has
-const OURS: [&str; 25] = [
+const OURS: [&str; 26] = [
     "English",
     "Ctrl",
+    "Cmd",
     "Shift",
     "Alt",
     "Enter",

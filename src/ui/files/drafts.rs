@@ -126,8 +126,15 @@ fn hashes(path: &Path) -> [u64; 2] {
 /// older version.
 pub fn claim(dir: &Path, project: &Path) -> Option<[File; 2]> {
     let _ = std::fs::create_dir_all(dir);
-    let [a, b] = hashes(project).map(|h| lock(&dir.join(format!("open-{h:016x}.lock"))).ok());
-    Some([a?, b?])
+    let both = || {
+        let [a, b] = hashes(project).map(|h| lock(&dir.join(format!("open-{h:016x}.lock"))).ok());
+        Some([a?, b?])
+    };
+    // an ffmpeg that is just being started holds a copy of a lock this window has let go of
+    (0..5).find_map(|n| {
+        std::thread::sleep(Duration::from_millis(30 * n.min(1)));
+        both()
+    })
 }
 
 /// Keep a copy of a project file, and the last ten of them. A folder per project name, and the place of
