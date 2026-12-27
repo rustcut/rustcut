@@ -137,7 +137,7 @@ impl Project {
         let fps = self.fps;
         let new = self.id();
         let left = &mut self.tracks[t].clips[i];
-        let d = at - left.start;
+        let (d, whole) = (at - left.start, left.len);
         // a cut changes nothing one can see, only trims move keys
         let timing = std::mem::take(&mut left.timing).cut(d, left.len);
         let loops = left.anim_loop.clone();
@@ -158,6 +158,9 @@ impl Project {
         left.set_tail(d, fps);
         left.fade_out = 0;
         left.cut_after.clear();
+        // only the second half can get its end back
+        left.moved.iter_mut().filter(|m| m.text.is_none()).for_each(|m| m.len = (d, if m.len.1 == whole { d } else { 0 }));
+        right.moved.iter_mut().filter(|m| m.text.is_none() && m.len.1 == whole).for_each(|m| m.join(-d, 0));
         left.anim_out.clear();
         (left.timing, right.timing) = (timing[0], timing[1]);
         // one that goes over the whole clip goes on over the cut, only a trim fits it anew

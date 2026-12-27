@@ -391,23 +391,33 @@ impl Seat {
             if touches {
                 let back = m.words.extract_if(.., |w| !shut(&step.shut, w.t + w.len / 2).1);
                 let back = back.filter(|w| said.insert((w.t, w.text.clone())));
-                words = back.map(|w| Word { t: place(w.t) - start, ..w }).collect();
+                words = back.map(|w| Word { t: place(w.t) - start, len: (place(w.t + w.len) - place(w.t)).max(1), ..w }).collect();
             }
         }
         if (start, till) == (was, end) && words.is_empty() {
             return;
         }
+        let text = rec.filter(|_| wrote.is_none()).and_then(|i| self.moved[i].text.as_mut()).filter(|t| self.c.words() == Some(&t.left));
         let c = &mut self.c;
         c.start = start;
         c.set_tail((till - start).max(1), fps);
-        c.retime(|w| w.t = begins(was + w.t) - start);
-        match wrote.filter(|t| c.words() == Some(&t.left)) {
+        // a word can begin before the cut that it belongs to
+        c.retime(|w| w.t = begins(was + w.t + w.len / 2) - w.len / 2 - start);
+        // the same text can be another part of it when words are repeated
+        let there = |w: &Word, all: &[Word]| all.iter().any(|o| o.text == w.text && (o.t - w.t).abs() <= o.len);
+        let same = |t: &Wrote| {
+            let count = t.said.len() == c.said.len() + words.len();
+            count && c.words() == Some(&t.left) && c.said.iter().chain(&words).all(|w| there(w, &t.said))
+        };
+        match wrote.filter(same) {
             Some(t) => {
                 c.said = t.said.into();
                 c.write(t.was);
             }
             None => c.say_again(&words),
         }
+        // nobody has written in it, and when the rest of the words comes back that still counts
+        text.into_iter().for_each(|t| t.left = c.words().unwrap_or("").into());
         (self.start, self.len) = (start, c.len);
     }
 }
@@ -417,13 +427,13 @@ impl Clip {
     pub(super) fn say_again(&mut self, words: &[Word]) {
         for w in words {
             let mut text = self.words().unwrap_or("").to_string();
-            let next = self.spoken().into_iter().find(|s| s.t > w.t).map(|s| s.at.start);
+            let next = self.spoken().into_iter().find(|s| s.t + s.len / 2 > w.t + w.len / 2).map(|s| s.at.start);
             match next {
                 Some(at) => text.insert_str(at, &format!("{} ", w.text)),
                 None => text = format!("{} {}", text.trim_end(), w.text).trim_start().into(),
             }
             let mut said = self.said.to_vec();
-            said.insert(said.partition_point(|s| s.t <= w.t), w.clone());
+            said.insert(said.partition_point(|s| s.t + s.len / 2 <= w.t + w.len / 2), w.clone());
             self.said = said.into();
             self.write(text);
         }
@@ -438,7 +448,8 @@ impl Project {
         let mut out = vec![];
         for t in (0..self.tracks.len()).filter(|t| !own.whole.contains(t)) {
             let track = &mut self.tracks[t];
-            if track.lock || track.clips.is_empty() {
+            // one whose clips were all cut out has a number, they come back to it
+            if track.lock || track.clips.is_empty() && track.id == 0 {
                 continue;
             }
             let clips = std::mem::take(&mut track.clips);

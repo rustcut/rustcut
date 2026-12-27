@@ -208,6 +208,7 @@ impl Project {
         if ranges.is_empty() {
             return;
         }
+        self.know_hands();
         let was = self.split_at(&ranges.iter().flat_map(|r| [r.0, r.1]).collect::<Vec<_>>(), self.belongs());
         let (own, voices, fps) = (self.belongs(), self.voices_on(), self.fps);
         let cuts = Cuts::new(ranges);
@@ -361,6 +362,7 @@ impl Project {
             return;
         }
         let own = self.with_grouped(whole.iter().map(|w| w.0).collect());
+        self.know_hands();
         self.split_at(
             &all.iter().map(|x| x.1).collect::<BTreeSet<_>>().into_iter().collect::<Vec<_>>(),
             self.with_grouped(own.whole.clone()),

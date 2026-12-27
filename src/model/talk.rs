@@ -415,8 +415,9 @@ impl Transcript {
                 if high >= last as f64 && ((last - end) as f64) < f(SLIVER) {
                     end = last;
                 }
-                let start = start.clamp(first, last - 1);
-                cuts.push((start, end.clamp(start + 1, last)));
+                // a word is where its middle is
+                let start = start.min(a.middle().floor() as i64).clamp(first, last - 1);
+                cuts.push((start, end.max(b.middle().floor() as i64 + 1).clamp(start + 1, last)));
             }
         }
         in_order(cuts)
