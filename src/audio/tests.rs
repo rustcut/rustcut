@@ -9,6 +9,7 @@ mod files;
 mod listen;
 mod mixing;
 mod nested;
+mod quiet;
 mod room;
 mod scrub;
 mod stems;

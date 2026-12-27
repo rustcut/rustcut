@@ -141,6 +141,40 @@ fn music_is_not_listened_to() {
     assert!(only(&s.p, &Who::Clips([9999].into())).is_none());
 }
 
+#[test]
+fn whole_files_are_heard_once() {
+    let mut s = Studio::new("unheard");
+    let (one, two, song) = (tone(&mut s, 200.0), tone(&mut s, 300.0), tone(&mut s, 400.0));
+    s.p.media.iter_mut().find(|m| m.id == song).unwrap().beats.at = vec![0.0, 0.5];
+    s.clip(0, one, 0, 30, 60);
+    s.clip(0, one, 30, 30, 0);
+    s.clip(0, two, 60, 30, 0).side = Channel::Left;
+    s.clip(1, song, 0, 90, 0);
+    let all = unheard(&s.p, false);
+    assert_eq!(all, [(one, 0, Channel::Both), (two, 0, Channel::Left)]);
+    let q = in_a_row(&s.p, &all);
+    assert_eq!(
+        q.tracks[0].clips.iter().map(|c| (c.start, c.len, c.src_in, c.side)).collect::<Vec<_>>(),
+        [(0, 150, 0.0, Channel::Both), (210, 150, 0.0, Channel::Left)]
+    );
+    let said = |text: &str, start, end| Said { text: text.into(), start, end, sure: 90 };
+    let talks = by_file(&q, &[said("a", 100, 400), said("b", 4900, 5050), said("c", 7100, 7500)]);
+    let words = |t: &Talk| t.words.iter().map(|w| (w.text.clone(), w.start, w.end)).collect::<Vec<_>>();
+    assert_eq!(words(&talks[0]), [("a".to_string(), 100, 400), ("b".into(), 4900, 5000)]);
+    assert_eq!((words(&talks[1]), talks[1].side), (vec![("c".to_string(), 100, 500)], Channel::Left));
+    for ((id, ..), t) in all.iter().zip(talks) {
+        s.p.media.iter_mut().find(|m| m.id == *id).unwrap().talks.push(t);
+    }
+    assert_eq!((unheard(&s.p, false), unheard(&s.p, true)), (vec![], all));
+    // the two sides apart are heard already when all of it was
+    s.p.tracks[0].clips[0].side = Channel::Right;
+    assert_eq!(unheard(&s.p, false), []);
+    let new = s.p.make_compound(&s.p.tracks[0].clips.iter().map(|c| c.id).collect()).unwrap().0;
+    s.p.media.iter_mut().find(|m| m.id == two).unwrap().talks.clear();
+    assert!(s.p.clip(new).is_some());
+    assert_eq!(unheard(&s.p, false), [(two, 0, Channel::Left)]);
+}
+
 /// A program that stands in for the engine. On a graphics card it breaks after the first word.
 #[cfg(unix)]
 #[test]
@@ -213,4 +247,66 @@ fn really_listens() {
     let text = words.iter().map(|w| w.text.to_lowercase()).collect::<Vec<_>>().join(" ");
     assert!(text.contains(&get("SPOKEN").to_lowercase()));
     assert!(words.windows(2).all(|w| w[0].start <= w[1].start && w[0].end <= w[1].start.max(w[0].start + 1)));
+}
+
+/// Real speech, every third word cut out, and what one hears at the cuts. Set as for `really_listens`.
+#[test]
+#[ignore]
+fn really_cuts() {
+    use crate::audio::{Mixer, level};
+    let get = |n: &str| std::env::var(n).unwrap_or_else(|_| panic!("{n} says which"));
+    let mut p = Project::load(&PathBuf::from(get("PROJECT"))).unwrap();
+    let bank = Bank::default();
+    let order = Order { who: Who::Tracks([0].into()), model: PathBuf::from(get("MODEL")), language: "auto".into(), card: false };
+    let voices = unheard(&p, false);
+    let talks = listen_to(&p, &voices, &bank, &order, &Progress::default()).unwrap();
+    for (v, t) in voices.iter().zip(talks) {
+        p.media.iter_mut().find(|m| m.id == v.0).unwrap().talks.push(t);
+    }
+    // only the voice, or the music would hide what happens to it
+    p.tracks.retain(|t| t.kind == TrackKind::Video);
+    let t = p.transcript();
+    bank.wait_all(&p, &AtomicBool::new(false)).unwrap();
+    let near = |c: &Clip, k: f64| level(&p, &bank, c, k);
+    let loud = |f: i64| {
+        let (track, i) = (&p.tracks[0], p.tracks[0].at(f).or(p.tracks[0].at(f - 1)).unwrap());
+        level(&p, &bank, &track.clips[i], (f - track.clips[i].start) as f64).unwrap()
+    };
+    let sorted = |mut v: Vec<f32>| {
+        v.sort_by(f32::total_cmp);
+        v
+    };
+    let voice = sorted(t.words.iter().filter(|w| w.gone.is_none()).map(|w| loud(((w.from + w.to) / 2.0) as i64)).collect());
+    let voice = voice[voice.len() / 2];
+    let cuts = t.without(&p, &|i| i % 3 == 1, true, &near);
+    let at = sorted(cuts.iter().flat_map(|c| [loud(c.0), loud(c.1)]).collect());
+    // the same without listening: the middle between the times of two words
+    let blind = t.without(&p, &|i| i % 3 == 1, true, &|_, _| None);
+    let deaf = sorted(blind.iter().flat_map(|c| [loud(c.0), loud(c.1)]).collect());
+    println!("{} words, {} cuts, a voice of {voice:.1} dB", t.words.len(), cuts.len());
+    for (name, v) in [("listening", &at), ("by the times alone", &deaf)] {
+        println!(
+            "{name}: half of the edges below {:.1} dB, nine of ten below {:.1}, the loudest {:.1}",
+            v[v.len() / 2],
+            v[v.len() * 9 / 10],
+            v[v.len() - 1]
+        );
+    }
+    let sound = |p: &Project| {
+        let mut out = vec![[0f32; 2]; p.fps.sample(p.end()) as usize];
+        let mut m = Mixer::new(None);
+        for (i, b) in out.chunks_mut(4096).enumerate() {
+            assert!(m.mix(p, &bank, i as i64 * 4096, 1, b));
+        }
+        out
+    };
+    let jump = |v: &[[f32; 2]]| v.windows(2).map(|w| (w[1][0] - w[0][0]).abs()).fold(0.0, f32::max);
+    let whole = jump(&sound(&p));
+    let mut q = p.clone();
+    q.cut_out(&cuts);
+    let out = sound(&q);
+    let edges = q.tracks[0].clips.iter().skip(1).map(|c| q.fps.sample(c.start) as usize);
+    let steps = sorted(edges.map(|s| jump(&out[s - 200..s + 200])).collect());
+    println!("largest step at a cut {:.4}, anywhere in the voice as it was {whole:.4}", steps[steps.len() - 1]);
+    assert!(steps[steps.len() - 1] <= whole);
 }

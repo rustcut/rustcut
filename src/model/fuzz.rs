@@ -94,6 +94,8 @@ pub fn start() -> Project {
     let id = p.id();
     let at = [[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]];
     let trail = std::sync::Arc::new(Trail { fps: p.fps, first: 2, spots: vec![Sight { at, sure: 1.0 }; 100] });
+    let word = |i: i64| Said { text: format!("word{i}"), start: 200 + i * 450, end: 500 + i * 450, sure: 90 };
+    p.media[0].talks.push(Talk { words: std::sync::Arc::new((0..20).map(word).collect()), ..Default::default() });
     p.media[0].traces.push(Trace { id, name: "Thing".into(), flat: false, smooth: 0.2, hand: [2].into(), trail });
     p
 }
@@ -110,7 +112,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
     let ripple = d.yes();
     let near = p.clip(id).map_or(0, |c| if d.yes() { c.start } else { c.end() }) + d.small();
     let edge = if d.yes() { near } else { at };
-    let what = d.below(66);
+    let what = d.below(68);
     let few = d.small();
     let other = d.pick(&clips).and_then(|id| p.clip(id)).map_or(0, |c| c.family());
     let speed = [0.01, 0.1, 0.37, 1.0, 1.5, 8.0, 100.0, 1000.0][d.below(8)];
@@ -228,6 +230,17 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
         43 => _ = p.close_gaps(d.below(p.tracks.len())),
         44 => _ = p.close_all_gaps(),
         57 => p.end_sound(p.ends().0.max(1)),
+        66 | 67 => {
+            let told = p.transcript();
+            let some: Vec<bool> = told.words.iter().map(|_| d.below(4) == 0).collect();
+            let level = |_: &Clip, k: f64| Some((k * 0.7).sin() as f32 * 30.0);
+            if what == 66 {
+                let cuts = told.without(p, &|i| some[i], d.yes(), &level);
+                p.cut_out(&cuts);
+            } else {
+                p.bring_back(&told, &|i| some[i]);
+            }
+        }
         58 | 59 => {
             let like = Clip::new(0, Kind::Text(TextStyle::default()), 0, 1);
             let cue = |d: &mut Dice| {

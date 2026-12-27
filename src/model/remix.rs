@@ -24,6 +24,7 @@ impl Project {
             // keyframes are reset: they belonged to the old order
             x.anims_mut().for_each(|a| *a = Anim { v: a.at(0.0), ..Default::default() });
             if k > 0 {
+                x.forget_cuts();
                 x.id = self.id();
                 x.fade_in = 0;
                 x.trans = Some(Trans::dissolve(((FADE * fps).round() as i64).clamp(1, x.len)));

@@ -6,7 +6,7 @@ use crate::ui::shared::{Lists, Was, merge};
 use crate::ui::widgets::{icon_button, icons, tab};
 use crate::ui::{
     Editor, captions, history, inspector, keyframes, library, loudness, mixer, prompter, record, scopes, source, spectrum, templates,
-    theme, timeline, transport, tutorial,
+    theme, timeline, transcript, transport, tutorial,
 };
 use eframe::egui::{self, Color32, Frame, Margin, Role, Sense, Stroke, Ui, WidgetInfo, WidgetText, vec2};
 use egui_tiles::{
@@ -34,10 +34,11 @@ pub enum Panel {
     Captions,
     Scopes,
     Template,
+    Transcript,
 }
 
 impl Panel {
-    pub const ALL: [(Panel, &'static str); 15] = [
+    pub const ALL: [(Panel, &'static str); 16] = [
         (Panel::Library, "Library"),
         (Panel::Source, "Source"),
         (Panel::Player, "Player"),
@@ -51,6 +52,7 @@ impl Panel {
         (Panel::History, "History"),
         (Panel::Prompter, "Teleprompter"),
         (Panel::Captions, "Captions"),
+        (Panel::Transcript, "Transcript"),
         (Panel::Scopes, "Scopes"),
         (Panel::Template, "Template"),
     ];
@@ -72,7 +74,7 @@ pub enum Page {
 impl Page {
     pub const ALL: [(Page, &'static str, &'static str); 5] = [
         (Page::Cut, "Cut", "Library, player, details and timeline"),
-        (Page::Assemble, "Assemble", "Source next to the player, to pick the good parts of long footage"),
+        (Page::Assemble, "Assemble", "Transcript and source next to the player, to pick the good parts of long footage"),
         (Page::Animate, "Animate", "Keyframes and curves of the selected clip under the timeline"),
         (Page::Sound, "Sound", "Mixer with faders and meters beside the player"),
         (Page::Colour, "Colour", "Scopes that measure the picture, below the looks and effects"),
@@ -102,7 +104,9 @@ impl Page {
             [Panel::Library, Panel::Player, Panel::Details, Panel::Timeline].map(|p| t.insert_pane(p));
         let (h, v) = (LinearDir::Horizontal, LinearDir::Vertical);
         let root = if self == Page::Assemble {
-            let source = t.insert_pane(Panel::Source);
+            // a file that is opened comes before the text
+            let (transcript, source) = (t.insert_pane(Panel::Transcript), t.insert_pane(Panel::Source));
+            let source = t.insert_tab_tile(vec![transcript, source]);
             let side = t.insert_tab_tile(vec![library, details]);
             let top = row(&mut t, h, &[(source, 0.5), (player, 0.5)]);
             let low = row(&mut t, h, &[(side, 0.25), (timeline, 0.75)]);
@@ -490,7 +494,7 @@ impl Workspace {
             let at = match panel {
                 Panel::Record | Panel::History | Panel::Scopes => Panel::Details,
                 // next to the player, so both pictures can be compared
-                Panel::Source | Panel::Prompter | Panel::Captions | Panel::Template => Panel::Library,
+                Panel::Source | Panel::Prompter | Panel::Captions | Panel::Transcript | Panel::Template => Panel::Library,
                 _ => Panel::Timeline,
             };
             add(tree, panel, at, None);
@@ -641,7 +645,7 @@ impl Workspace {
                 match id {
                     Some(id) => tree.tiles.set_visible(id, on),
                     None => match panel {
-                        Panel::Captions | Panel::Template => add(tree, panel, Panel::Library, None),
+                        Panel::Captions | Panel::Transcript | Panel::Template => add(tree, panel, Panel::Library, None),
                         Panel::Scopes => add(tree, panel, Panel::Library, Some(0.45)),
                         Panel::Keyframes => add(tree, panel, Panel::Timeline, Some(0.55)),
                         _ => add(tree, panel, Panel::Details, None),
@@ -707,6 +711,7 @@ impl Behavior<Panel> for Panes<'_> {
             Panel::History => inside(ui, &mut |ui| history::show(ed, ui)),
             Panel::Prompter => inside(ui, &mut |ui| prompter::show(ed, ui)),
             Panel::Captions => inside(ui, &mut |ui| captions::show(ed, ui)),
+            Panel::Transcript => inside(ui, &mut |ui| transcript::show(ed, ui)),
             Panel::Template => inside(ui, &mut |ui| templates::panel(ed, ui)),
             Panel::Scopes => {
                 let screen = &*self.screen;

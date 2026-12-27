@@ -30,6 +30,8 @@ limits! {
     STROKE_POINTS_MOST 100000 "This stroke is too long, draw it in pieces";
     MARKS_MOST 200000 "A clip can have up to 200000 markers";
     TRACES_MOST 200 "Up to 200 things can be followed in a file";
+    TALKS_MOST 64 "A file can have the words of up to 64 sounds";
+    WORDS_MOST 200000 "Up to 200000 words can be known of a sound";
     SPEEDS_MOST 1000 "A speed curve can have up to 1000 points";
     BEATS_MOST 200000 "A file can have up to 200000 beats";
     LETTERS_MOST 200000 "The script can have up to 200000 characters";
@@ -46,6 +48,8 @@ impl Project {
         for m in &self.media {
             see(&TRACES_MOST, m.traces.len());
             see(&BEATS_MOST, m.beats.at.len());
+            see(&TALKS_MOST, m.talks.len());
+            m.talks.iter().for_each(|t| see(&WORDS_MOST, t.words.len()));
         }
         let closed = self.media.iter().filter(|m| m.id != self.open).filter_map(|m| m.line.as_ref());
         see(&LETTERS_MOST, self.script.chars().count());
@@ -56,7 +60,7 @@ impl Project {
                 see(&SENDS_MOST, b.sends.len());
             });
         }
-        for t in self.all_tracks() {
+        for t in self.kept_tracks() {
             see(&SOUND_EFFECTS_MOST, t.effects.len());
             see(&SENDS_MOST, t.sends.len());
             for c in &t.clips {

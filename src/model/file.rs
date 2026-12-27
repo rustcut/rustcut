@@ -111,24 +111,25 @@ impl Project {
         const NEW: [&str; 4] = ["\"Shape\"", "\"Declip\"", "\"Polygon\"", "\"Bubble\""];
         let hears =
             |c: &Clip| c.anim_loop.iter().any(|m| m.listen.is_some()) || c.drives.iter().any(|d| matches!(d.by, Source::Marks { .. }));
-        let hears = self.all_tracks().flat_map(|t| &t.clips).any(hears);
+        let hears = self.kept_tracks().flat_map(|t| &t.clips).any(hears);
         let says = |c: &Clip| !c.said.is_empty() || matches!(&c.kind, Kind::Text(s) if s.say.is_some());
-        let says = self.all_tracks().flat_map(|t| &t.clips).any(says);
+        let says = self.kept_tracks().flat_map(|t| &t.clips).any(says);
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
-        let rows = self.all_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
+        let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let needs = match () {
+            _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
             _ if rows => TICKER_GAP,
             _ if text.contains("\"fx\":{\"Plugin\"") || text.contains("\"kind\":\"Ticker\"") => PLUG_OR_TICKER,
             _ if !p.effect_files.is_empty() => OWN_EFFECTS,
             _ if self.media.iter().any(|m| m.cams) => TEMPLATE,
-            _ if self.all_tracks().flat_map(|t| &t.clips).any(|c| c.opening.is_some()) => TEMPLATE,
+            _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.opening.is_some()) => TEMPLATE,
             _ if sounds => CLEANED,
-            _ if self.all_tracks().flat_map(|t| &t.clips).any(|c| c.hides_background()) => CLEANED,
-            _ if self.all_tracks().flat_map(|t| &t.clips).any(|c| c.stretches()) => STRETCHED,
+            _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.hides_background()) => CLEANED,
+            _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.stretches()) => STRETCHED,
             _ if says || self.media.iter().any(|m| !m.traces.is_empty()) => TRACED,
             _ if self.media.iter().any(|m| m.credit.as_ref().is_some_and(|c| c.licence != Licence::Zero)) => TRACED,
             _ if self.sound_end || hears => LISTENS,
-            _ if self.all_tracks().any(|t| t.captions) || self.around() => TABLES,
+            _ if self.kept_tracks().any(|t| t.captions) || self.around() => TABLES,
             _ if self.spacious() => SPACE,
             _ if NEW.iter().any(|w| text.contains(w)) => LINES,
             _ => 1,
@@ -198,6 +199,7 @@ impl Project {
         p.effect_files.truncate(EFFECT_FILES_MOST.most);
         p.hold();
         p.tidy_traces();
+        p.media.iter_mut().for_each(|m| m.tidy_talks());
         p.media.iter_mut().filter_map(|m| m.credit.as_mut()).for_each(|c| c.tidy());
         // half of the numbers stay free, or a project from a stranger opens once and is damaged after the first save
         let given = if p.next_id < FAR as Id / 2 { p.next_id } else { 1 };
@@ -234,7 +236,7 @@ impl Project {
     }
 
     /// the timeline that is open, `files` are those of the media `ids` that are not timelines
-    fn check_open(&mut self, ids: &BTreeSet<Id>, files: &BTreeSet<Id>) -> Result<(), String> {
+    pub(super) fn check_open(&mut self, ids: &BTreeSet<Id>, files: &BTreeSet<Id>) -> Result<(), String> {
         let p = self;
         let ok = |x: f64, lo: f64, hi: f64| x.is_finite() && x >= lo && x <= hi;
         let mut bad = p.fps.den == 0 || !ok(p.fps.f64(), 1.0, 480.0) || !(16..=16384).contains(&p.w) || !(16..=16384).contains(&p.h);
@@ -246,6 +248,7 @@ impl Project {
         p.shutter = p.shutter.clamp(0.0, 360.0);
         top = p.buses.iter().map(|b| b.id).fold(top, Id::max);
         p.limit_buses();
+        let thrown = p.check_bin(ids, files)?;
         for t in &mut p.tracks {
             t.sort();
             if t.clips.iter().any(|c| !(0..FAR).contains(&c.start) || !(1..FAR).contains(&c.len)) {
@@ -306,6 +309,7 @@ impl Project {
                 c.marks.retain(|m| (-FAR..FAR).contains(&m.t) && (0..FAR).contains(&m.len));
                 c.marks.truncate(MARKS_MOST.most);
                 c.tidy_said();
+                c.tidy_cuts(thrown);
                 c.opening.iter_mut().for_each(|h| h.tidy(files));
                 tidy_effects(&mut c.effects);
                 tidy_masks(&mut c.masks);

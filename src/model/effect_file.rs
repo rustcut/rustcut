@@ -536,7 +536,7 @@ fn room_of(words: &[String]) -> Result<Room, String> {
 
 impl Project {
     fn keys_from_files(&self) -> std::collections::BTreeSet<&str> {
-        let clips = || self.all_tracks().flat_map(|t| &t.clips);
+        let clips = || self.kept_tracks().flat_map(|t| &t.clips);
         let effects = clips().flat_map(|c| &c.effects).chain(clips().filter_map(|c| Some(&c.trans.as_ref()?.look)));
         effects.map(|e| e.kind.as_str()).filter(|k| k.starts_with(FROM_FILE) || k.starts_with(TURN_FROM_FILE)).collect()
     }

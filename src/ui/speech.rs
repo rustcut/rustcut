@@ -5,6 +5,7 @@ use crate::lang::text_in;
 use crate::model::*;
 use crate::speech::{self, LANGUAGES, MODELS, Order, Progress, Who};
 use crate::ui::widgets::{self, big, choice, clock, dropdown, main, under, window};
+use crate::ui::workspace::Panel;
 use crate::ui::{Editor, Msg, captions, fetching, theme};
 use eframe::egui::{self, AtomExt, Rect, RichText, ScrollArea, Sense, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};
@@ -22,10 +23,13 @@ pub struct Choice {
     pub all: bool,
     pub amount: Amount,
     pub how: Option<How>,
+    /// cleaning up a transcript: pauses longer than so many seconds get as short as the other
+    pub longer: f64,
+    pub keep: f64,
 }
 impl Default for Choice {
     fn default() -> Self {
-        Choice { language: "auto".into(), all: false, amount: Amount::Lines, how: None }
+        Choice { language: "auto".into(), all: false, amount: Amount::Lines, how: None, longer: 1.0, keep: 0.5 }
     }
 }
 
@@ -82,20 +86,24 @@ impl State {
 
 /// a small line in the bar at the top while the window is closed
 pub fn progress(ed: &mut Editor, ui: &mut Ui) {
-    if let Some(part) = ed.speech.part().filter(|_| !ed.speech.open) {
-        if ui
-            .add(big(&tf!("Listening {:.0}%", (part * 100.0).floor())))
-            .on_hover_text(t!("Writes captions from speech. Click to see more"))
-            .clicked()
-        {
-            ed.speech.open = true;
+    let captions = ed.speech.part().filter(|_| !ed.speech.open).map(|p| (p, t!("Writes captions from speech. Click to see more")));
+    let words = ed.transcript.part().map(|p| (p, t!("Speech recognition for the transcript. Click to see more")));
+    for (i, (part, hint)) in [captions, words].into_iter().enumerate().filter_map(|(i, x)| Some((i, x?))) {
+        if ui.add(big(&tf!("Listening {:.0}%", (part * 100.0).floor()))).on_hover_text(hint).clicked() {
+            if i == 0 { ed.speech.open = true } else { ed.show_panel = Some(Panel::Transcript) }
         }
         ui.ctx().request_repaint_after(Duration::from_millis(500));
     }
 }
 
+/// Captions out of words that are known already, in milliseconds of the timeline.
+pub fn write(ed: &mut Editor, words: Vec<Said>) {
+    let (p, c) = (ed.p.clone(), ed.settings.speech.clone());
+    done(ed, &p, words, &c, true);
+}
+
 /// the model for a choice: the fast one, unless it does not know the language
-fn model(c: &Choice) -> usize {
+pub fn model(c: &Choice) -> usize {
     usize::from(c.all || !MODELS[0].knows(&c.language))
 }
 
@@ -138,6 +146,25 @@ fn row(ui: &mut Ui, name: &str, high: f32) -> Rect {
     rect.with_min_x(rect.left() + LABEL * crate::lang::now().room)
 }
 
+/// The list to choose a language from. Returns the name of the one that is chosen.
+pub fn languages(ui: &mut Ui, rect: Rect, c: &mut Choice, find: &mut String) -> &'static str {
+    let now = LANGUAGES.iter().find(|l| l.0 == c.language).map_or(ALONE, |l| l.1);
+    let now = t!(now);
+    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+        dropdown("language", rect.width(), now).show_ui(ui, |ui| {
+            ui.add(egui::TextEdit::singleline(find).hint_text(t!("Search")).desired_width(f32::INFINITY));
+            let low = crate::lang::low(find.trim());
+            let all = [("auto", ALONE)].into_iter().chain(LANGUAGES);
+            for (code, name) in all.filter(|l| crate::lang::both(l.1).contains(&low)) {
+                if ui.selectable_label(c.language == code, t!(name)).clicked() {
+                    (c.language, *find) = (code.into(), String::new());
+                }
+            }
+        });
+    });
+    now
+}
+
 /// first in the list of languages
 const ALONE: &str = "Detect automatically";
 
@@ -152,20 +179,7 @@ fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     let c = &mut ed.settings.speech;
 
     let rect = row(ui, "Language", theme::ROW);
-    let now = LANGUAGES.iter().find(|l| l.0 == c.language).map_or(ALONE, |l| l.1);
-    let now = t!(now);
-    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
-        dropdown("language", rect.width(), now).show_ui(ui, |ui| {
-            ui.add(egui::TextEdit::singleline(&mut st.find).hint_text(t!("Search")).desired_width(f32::INFINITY));
-            let find = crate::lang::low(st.find.trim());
-            let all = [("auto", ALONE)].into_iter().chain(LANGUAGES);
-            for (code, name) in all.filter(|l| crate::lang::both(l.1).contains(&find)) {
-                if ui.selectable_label(c.language == code, t!(name)).clicked() {
-                    (c.language, st.find) = (code.into(), String::new());
-                }
-            }
-        });
-    });
+    let now = languages(ui, rect, c, &mut st.find);
 
     let chosen = model(c);
     for (i, m) in MODELS.iter().enumerate() {
@@ -292,25 +306,28 @@ fn card(ui: &mut Ui, name: &str, about: &str, right: &str, on: bool, enabled: bo
 }
 
 fn running(ui: &mut Ui, st: &mut State) {
-    let Some(run) = &st.run else { return };
-    let (part, all) = (run.prog.part(), run.prog.all.load(Ordering::Relaxed));
-    let left = run.prog.left();
+    let hint = t!("You can close this window and keep editing. The captions appear when it is done.");
+    if let Some(r) = st.run.take_if(|r| how_far(ui, &r.prog, hint)) {
+        r.prog.stop.store(true, Ordering::Relaxed);
+    }
+}
+
+/// How much of the sound was listened to. True when somebody wants no more of it.
+pub fn how_far(ui: &mut Ui, prog: &Progress, hint: &'static str) -> bool {
+    let (part, all) = (prog.part(), prog.all.load(Ordering::Relaxed));
     ui.label(RichText::new(format!("{:.0}%", (part * 100.0).floor())).font(theme::strong(theme::BIG)));
     ui.add(egui::ProgressBar::new(part).desired_height(8.0).corner_radius(theme::ROUND).fill(theme::TEXT));
-    let text = match left {
+    let text = match prog.left() {
         Some(secs) => tf!("{} left", clock(secs.max(1.0))),
         None if all == 0 => t!("Preparing the sound").into(),
         None => t!("Listening").into(),
     };
-    let language = run.prog.language.lock().unwrap().clone();
+    let language = prog.language.lock().unwrap().clone();
     let name = language.and_then(|c| LANGUAGES.iter().find(|l| l.0 == c)).map(|l| t!(l.1));
     ui.label(name.map_or(text.clone(), |n| tf!("{text}. It hears {n}")));
-    ui.weak(t!("You can close this window and keep editing. The captions appear when it is done."));
-    if ui.add(big("Cancel")).clicked() {
-        run.prog.stop.store(true, Ordering::Relaxed);
-        st.run = None;
-    }
+    ui.weak(t!(hint));
     ui.ctx().request_repaint_after(Duration::from_millis(250));
+    ui.add(big("Cancel")).clicked()
 }
 
 /// lists that came from speech, and how many captions each has

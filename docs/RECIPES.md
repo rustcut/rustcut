@@ -16,6 +16,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a value of a clip at a moment | `clip.get(Param::X, t)`, change it: `clip.anim(p).set(t, v)` which respects keyframes |
 | which moment of its file a clip shows, and back | `clip.source_at(k, fps)`, `clip.moment(t, fps)`, `clip.frame_at(secs, fps)`, the part it uses: `clip.part(fps)` |
 | the picture of its file a frame shows, and every use of one | `p.picture_at(clip, k)`, `p.uses_of(media, n)`, show it: `ed.source_open(media, Some(n))` |
+| what is said, and where on the timeline | `p.transcript()`, the text of a word: `p.word(told.word)`. Cut words out: `without` finds the places, `p.cut_out` does it with all tracks that belong together |
+| how loud a clip is at one of its frames | `audio::level` |
 | what a clip is called | `p.called(clip)`, its own name or that of its file |
 | how long the video is, or the timeline | `p.duration()` is where playing and exporting end, with the last picture. `p.length()` has the rest of the music too, `p.end()` also what is switched off. What an export makes: `p.part(range)` |
 | the project as one hears it | `p.ended()`: music that is longer than the video fades out |

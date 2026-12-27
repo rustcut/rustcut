@@ -38,6 +38,13 @@ pub struct Project {
     pub speakers: Speakers,
     #[serde(default, skip_serializing_if = "Tempo::is_off")]
     pub tempo: Tempo,
+    /// What was cut out by its words, one after the other on a timeline that is never shown. Its tracks have the numbers of those
+    /// they were on, clips say what of it is missing beside them. See cut_bin.rs
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bin: Option<Line>,
+    /// A cut in the transcript was just made or taken back, and what lies over it has found its place already.
+    #[serde(skip)]
+    pub in_place: bool,
     /// what somebody wants to say, for the teleprompter
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub script: String,
@@ -56,7 +63,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = TICKER_GAP;
+pub const VERSION: u32 = HEARD;
+/// It knows what is said in its files. An older rustcut would forget that.
+pub const HEARD: u32 = 13;
 /// Something goes through the picture as a row of copies. An older rustcut would show one of them, and too fast.
 pub const TICKER_GAP: u32 = 12;
 /// It has a plugin for sound, or something that goes through the picture like a ticker. An older rustcut can not read that.
@@ -113,6 +122,8 @@ impl Default for Project {
             buses: vec![],
             speakers: Speakers::default(),
             tempo: Tempo::default(),
+            bin: None,
+            in_place: false,
             script: String::new(),
             open: 0,
             luts: vec![],
@@ -276,6 +287,8 @@ impl Project {
     pub fn set_fps(&mut self, fps: Fps) {
         let r = fps.f64() / self.fps.f64();
         let f = |t: i64| (t as f64 * r).round() as i64;
+        self.know_hands();
+        self.bin = self.bin.take().map(|bin| self.with_line(bin.clone(), |p| p.set_fps(fps)).unwrap_or(bin));
         for t in &mut self.tracks {
             let mut wall = 0;
             for c in &mut t.clips {
@@ -296,6 +309,9 @@ impl Project {
                 }
                 c.marks.iter_mut().for_each(|m| (m.t, m.len) = (f(m.t), f(m.len)));
                 c.retime(|w| (w.t, w.len) = (f(w.t), f(w.len)));
+                c.cut_before.iter_mut().chain(&mut c.cut_after).for_each(|x| *x = (f(x.0), f(x.0 + x.1) - f(x.0)));
+                c.late = f(c.late);
+                c.moved.iter_mut().for_each(|m| m.scale(&f));
                 for a in c.anims_mut() {
                     a.keys.iter_mut().for_each(|k| k.t = f(k.t));
                     a.keys.dedup_by_key(|k| k.t);
@@ -319,8 +335,9 @@ impl Project {
             let c = &mut self.tracks[t].clips[i];
             c.len = c.len.min(most.saturating_add(2));
         }
-        self.markers.iter_mut().for_each(|m| (m.t, m.len) = (f(m.t), f(m.len)));
+        self.markers.iter_mut().for_each(|m| (m.t, m.len) = (f(m.t), f(m.t + m.len) - f(m.t)));
         self.range = self.range.map(|(a, b)| (f(a), f(b).max(f(a) + 1)));
+        self.anchor();
     }
 }
 

@@ -41,6 +41,9 @@ pub struct Media {
     /// things in its pictures that were followed, see trace.rs
     #[serde(default, skip_serializing_if = "Vec::is_empty", deserialize_with = "super::trace::sound_ones")]
     pub traces: Vec<Trace>,
+    /// what is said in it, see talk.rs
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub talks: Vec<Talk>,
     /// where its music beats
     #[serde(default)]
     pub beats: Beats,
@@ -62,7 +65,7 @@ impl Media {
     /// The file was found again, maybe as another version. Takes what the file says from `new`, and keeps what somebody did to it.
     pub fn found_as(self, new: Media) -> Media {
         let Media { path, name, dur, w, h, fps, video, audio, still, loops, alpha, hdr, matrix, vcodec, sounds, .. } = new;
-        let Media { id, globe, parts, traces, beats, line, cams, born, credit, .. } = self;
+        let Media { id, globe, parts, traces, talks, beats, line, cams, born, credit, .. } = self;
         // no `..` here, so a new field has to be put on one of the two sides
         Media {
             id,
@@ -84,6 +87,7 @@ impl Media {
             sounds,
             parts,
             traces,
+            talks,
             beats,
             line,
             cams,

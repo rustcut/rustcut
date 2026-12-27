@@ -338,6 +338,9 @@ impl Project {
 
     /// After the main track changed, move what sits on its clips along. Clips moved by hand stay.
     pub fn follow_main(&mut self, before: &Project) {
+        if std::mem::take(&mut self.in_place) {
+            return;
+        }
         let Some(&main) = self.of_kind(TrackKind::Video).first() else { return };
         let Some(old) = before.of_kind(TrackKind::Video).first().map(|&t| &before.tracks[t].clips) else { return };
         if !self.linked {

@@ -327,14 +327,14 @@ impl Effect {
 }
 
 impl Project {
-    /// every effect on sound, in all timelines
+    /// every effect on sound, in all timelines and in what was cut out of them
     pub fn sound_effects(&self) -> impl Iterator<Item = &Effect> {
         let closed = self.media.iter().filter(|m| m.id != self.open).filter_map(|m| m.line.as_ref()).flat_map(|l| &l.0.buses);
-        let strips = self.all_tracks().chain(&self.buses).chain(closed);
+        let strips = self.kept_tracks().chain(&self.buses).chain(closed);
         strips.flat_map(|t| t.effects.iter().chain(t.clips.iter().flat_map(|c| &c.sound_effects)))
     }
     pub fn each_sound_effect(&mut self, mut f: impl FnMut(&mut Effect)) {
-        self.in_all_lines(|p| {
+        self.everywhere(|p| {
             for t in p.tracks.iter_mut().chain(&mut p.buses) {
                 t.effects.iter_mut().chain(t.clips.iter_mut().flat_map(|c| &mut c.sound_effects)).for_each(&mut f);
             }

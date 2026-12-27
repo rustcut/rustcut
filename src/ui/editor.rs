@@ -148,6 +148,7 @@ pub struct Editor {
     pub prompter: crate::ui::prompter::State,
     pub captions: crate::ui::captions::State,
     pub speech: crate::ui::speech::State,
+    pub transcript: crate::ui::transcript::State,
     pub spectrum: crate::ui::spectrum::State,
     pub luts: crate::ui::library::luts::State,
     pub plugins: crate::ui::plugins::State,
@@ -304,6 +305,7 @@ impl Editor {
             prompter: Default::default(),
             captions: Default::default(),
             speech: Default::default(),
+            transcript: Default::default(),
             spectrum: Default::default(),
             luts: Default::default(),
             plugins: Default::default(),
@@ -462,6 +464,7 @@ impl Editor {
             p.keep_a_main();
             p.pack_main();
             p.follow_main(&base);
+            p.keep_cuts(&base);
             let head = self.head();
             self.renderer.orphans(&base, Arc::make_mut(&mut self.p), head);
             if self.settings.drop_empty_tracks {
@@ -571,7 +574,7 @@ impl Editor {
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, pasting, keys, files, export, music, record, lines, prompter, captions, speech, spectrum, loud, skim,
+            trial, tried, typing, pasting, keys, files, export, music, record, lines, prompter, captions, speech, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, pipette, capture, source, lit, viewer, mixer,
             multicam,
         } = self;
@@ -588,6 +591,7 @@ impl Editor {
         record.forget();
         prompter.forget();
         speech.forget();
+        transcript.forget();
         spectrum.forget();
         multicam.forget();
     }

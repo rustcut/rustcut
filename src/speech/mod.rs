@@ -12,6 +12,7 @@ use crate::lock::Mutex;
 use crate::model::*;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::time::Instant;
 
@@ -266,4 +267,62 @@ pub fn listen(p: &Project, bank: &Bank, order: &Order, prog: &Progress) -> Resul
     let mut words = engine::run(&program, sound, order, prog)?;
     words.iter_mut().for_each(|w| (w.start, w.end) = (w.start + start, w.end + start));
     Ok(words)
+}
+
+/// a sound of a file: which file, which of its sounds, and which side
+pub type Voice = (Id, u8, Channel);
+
+/// The sounds that somebody speaks in, as far as one can tell, and that nobody has listened to yet. `again`: also the others.
+pub fn unheard(p: &Project, again: bool) -> Vec<Voice> {
+    fn look(p: &Project, again: bool, seen: &mut BTreeSet<Id>, out: &mut Vec<Voice>) {
+        let clips = speaks(p).into_iter().flat_map(|t| &p.tracks[t].clips).filter(|c| p.sounds(c));
+        for (c, m) in clips.filter_map(|c| Some((c, p.media_of(c)?))) {
+            if m.is_line() {
+                if seen.insert(m.id) {
+                    p.inside(m).iter().for_each(|q| look(q, again, seen, out));
+                }
+                continue;
+            }
+            let known = m.talk(c.sound, c.side).map(|t| &m.talks[t]);
+            let voice = known.map_or((m.id, c.sound, c.side), |t| (m.id, t.sound, t.side));
+            if (again || known.is_none()) && !out.contains(&voice) {
+                out.push(voice);
+            }
+        }
+    }
+    let mut out = vec![];
+    look(p, again, &mut BTreeSet::new(), &mut out);
+    out
+}
+
+/// These sounds one after the other on a timeline of their own, with a pause between them.
+fn in_a_row(p: &Project, voices: &[Voice]) -> Project {
+    let mut q = Project { media: p.media.clone(), fps: Fps { num: 30, den: 1 }, tracks: vec![], magnetic: false, ..Default::default() };
+    q.master.limiter = false;
+    let (t, mut at) = (q.add_track(TrackKind::Audio), 0);
+    for (n, &(media, sound, side)) in voices.iter().enumerate() {
+        let len = p.media(media).map_or(1, |m| (m.dur * q.fps.f64()).ceil() as i64);
+        q.tracks[t].clips.push(Clip { sound, side, ..Clip::new(n as Id + 1, Kind::Media(media), at, len) });
+        at += len + 60;
+    }
+    q
+}
+
+/// The words that were heard on such a timeline, for each of its clips, in the time of its file.
+fn by_file(q: &Project, words: &[Said]) -> Vec<Talk> {
+    let ms = |f: i64| (q.fps.secs(f) * 1000.0).round() as i64;
+    let talk = |c: &Clip| {
+        let (from, to) = (ms(c.start), ms(c.end()));
+        let mine = words.iter().filter(|w| (from..to).contains(&((w.start + w.end) / 2)));
+        let mine = mine.map(|w| Said { start: (w.start - from).max(0), end: w.end.min(to) - from, ..w.clone() });
+        Talk { sound: c.sound, side: c.side, words: Arc::new(mine.collect()) }
+    };
+    q.tracks[0].clips.iter().map(talk).collect()
+}
+
+/// Listen to whole files, so that no cut ever needs it again. Gives what was heard in each of `voices`.
+pub fn listen_to(p: &Project, voices: &[Voice], bank: &Bank, order: &Order, prog: &Progress) -> Result<Vec<Talk>, String> {
+    let q = in_a_row(p, voices);
+    let order = Order { who: Who::Tracks([0].into()), ..order.clone() };
+    Ok(by_file(&q, &listen(&q, bank, &order, prog)?))
 }

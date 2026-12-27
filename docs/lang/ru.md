@@ -47,6 +47,8 @@ What the others say is from memory and from articles, not from their files. Wher
 | follow, track a thing | отследить, вкладка «Трекинг» | After Effects трекинг, CapCut отслеживание |
 | thing, surface (followed) | объект, плоскость | |
 | template, slot | шаблон, место | CapCut шаблон |
+| transcript | расшифровка, «Монтаж по тексту» | Premiere расшифровка |
+| filler words | слова-паразиты | |
 | captions from speech | субтитры из речи | CapCut автосубтитры |
 | captions, title, lower third | субтитры, титр, плашка | |
 | proxy | прокси | the same everywhere |

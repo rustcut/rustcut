@@ -42,6 +42,9 @@ pub struct Timeline {
     pub master: Master,
     #[serde(default)]
     pub speakers: Speakers,
+    /// see `Project::bin`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bin: Option<Line>,
 }
 
 impl Timeline {
@@ -114,10 +117,11 @@ impl Project {
         swap(&mut self.buses, &mut t.buses);
         swap(&mut self.master, &mut t.master);
         swap(&mut self.speakers, &mut t.speakers);
+        swap(&mut self.bin, &mut t.bin);
     }
 
     /// an empty one of the same shape
-    fn blank(&self) -> Timeline {
+    pub(super) fn blank(&self) -> Timeline {
         Timeline {
             w: self.w,
             h: self.h,
@@ -132,6 +136,7 @@ impl Project {
             buses: vec![],
             master: Master::default(),
             speakers: self.speakers,
+            bin: None,
         }
     }
 
@@ -202,6 +207,7 @@ impl Project {
             luts: vec![],
             plugins: Default::default(),
             effect_files: vec![],
+            bin: None,
             ..*self
         };
         p.swap(&mut t);
@@ -266,12 +272,29 @@ impl Project {
     }
 
     /// Change one that is not open. Returns it when it is another one now.
-    fn with_line(&mut self, line: Line, change: impl FnOnce(&mut Project)) -> Option<Line> {
+    pub(super) fn with_line(&mut self, line: Line, change: impl FnOnce(&mut Project)) -> Option<Line> {
         let mut t = (*line.0).clone();
         self.swap(&mut t);
         change(self);
         self.swap(&mut t);
         (t != *line.0).then(|| Line(Arc::new(t)))
+    }
+
+    /// Like `in_all_lines`, and what lies in their bins too. For what has to be true of everything that is saved.
+    pub(super) fn everywhere(&mut self, mut change: impl FnMut(&mut Project)) {
+        self.in_all_lines(|p| {
+            change(p);
+            if let Some(bin) = p.bin.take() {
+                p.bin = Some(p.with_line(bin.clone(), &mut change).unwrap_or_else(|| bin.clone()));
+                p.keep_filled(&bin);
+            }
+        });
+    }
+
+    /// The tracks of all timelines and of their bins.
+    pub fn kept_tracks(&self) -> impl Iterator<Item = &Track> {
+        let closed = self.media.iter().filter(|m| m.id != self.open).filter_map(|m| m.line.as_ref()?.0.bin.as_ref());
+        self.all_tracks().chain(closed.chain(&self.bin).flat_map(|l| &l.0.tracks))
     }
 
     /// the tracks of all timelines
@@ -417,6 +440,7 @@ impl Project {
                     sound_effects: c.sound_effects.clone(),
                     route: c.route.clone(),
                     repairs: c.repairs.clone(),
+                    seam: c.seam,
                     ..bare
                 }
             });
@@ -596,7 +620,7 @@ impl Project {
         self.name_the_open_one();
 
         // the tracks as they are, only those with something to put in
-        let mut t = Timeline { shutter: self.shutter, linked: self.linked, tracks: vec![], ..self.blank() };
+        let mut t = Timeline { shutter: self.shutter, linked: self.linked, tracks: vec![], bin: self.bin.clone(), ..self.blank() };
         t.master.limiter = false;
         let mut lead = None;
         let voices: Vec<Id> = self.tracks.iter().filter(|t| mine(t, &ids)).map(|t| t.id).filter(|id| *id != 0).collect();
@@ -754,6 +778,7 @@ impl Project {
     /// not possible. `known` has what came already. It keeps its id, and what it follows is looked at when all are there.
     pub fn bring(&mut self, from: &Project, c: &Clip, known: &mut HashMap<Id, Id>) -> Option<Clip> {
         let mut c = c.clone();
+        c.forget_cuts();
         if let Kind::Media(m) = c.kind {
             // tracks have other numbers here, so it is the same one in the row
             let nth = c.camera.and_then(|on| from.cameras(from.media(m)?).iter().position(|s| s.track == on));
@@ -876,6 +901,7 @@ impl Project {
             }
             q.next_id = self.next_id;
             q.set_fps(self.fps);
+            let lost = self.take_bin(&mut q);
             let (from, to) = c.part(self.fps);
             let (from, to) = ((from * self.fps.f64()).round() as i64, (to * self.fps.f64()).round() as i64);
             let last = self.uses(m.id) == 1;
@@ -896,7 +922,7 @@ impl Project {
                     self.buses.push(b);
                 }
             }
-            out.extend(self.spread(t, i, &c, q.tracks, c.start - from, locked));
+            out.extend(self.spread(t, i, &c, q.tracks, c.start - from, locked, lost));
             if last && all {
                 self.media.retain(|x| x.id != m.id);
                 self.forget_the_last_line();
@@ -905,8 +931,18 @@ impl Project {
         out
     }
 
-    /// The clips of these tracks go `by` later, on tracks around `home`. `was` is what lay there at place `i`.
-    fn spread(&mut self, home: usize, i: usize, was: &Clip, from: Vec<Track>, by: i64, locked: Vec<bool>) -> BTreeSet<Id> {
+    /// The clips of these tracks go `by` later, on tracks around `home`. `was` is what lay there at place `i`, `lost` what was cut
+    /// out of them.
+    fn spread(
+        &mut self,
+        home: usize,
+        i: usize,
+        was: &Clip,
+        from: Vec<Track>,
+        by: i64,
+        locked: Vec<bool>,
+        lost: Vec<Track>,
+    ) -> BTreeSet<Id> {
         let main = self.of_kind(TrackKind::Video).first() == Some(&home) && self.magnetic;
         let mut out = BTreeSet::new();
         let mut same: HashMap<Id, usize> = HashMap::new();
@@ -986,6 +1022,7 @@ impl Project {
         for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|c| out.contains(&c.id)) {
             c.matte.iter_mut().for_each(|m| m.track = ids.get(&m.track).copied().unwrap_or(m.track));
         }
+        self.join_bin(lost, &ids);
         for at in landed {
             self.tracks[at].duck.by.iter_mut().for_each(|b| *b = ids.get(b).copied().unwrap_or(*b));
         }
@@ -1059,7 +1096,7 @@ impl Project {
     /// how many clips of all timelines show this
     pub fn uses(&self, media: Id) -> usize {
         let takes = |c: &Clip| c.takes.iter().any(|t| t.media == media);
-        self.all_tracks().flat_map(|t| &t.clips).filter(|c| c.kind == Kind::Media(media) || takes(c)).count()
+        self.kept_tracks().flat_map(|t| &t.clips).filter(|c| c.kind == Kind::Media(media) || takes(c)).count()
     }
 
     /// Take a file or a timeline out of the project with all clips that show it, also from locked tracks: a clip without its
@@ -1068,7 +1105,7 @@ impl Project {
         if media == self.open {
             return;
         }
-        self.in_all_lines(|p| {
+        self.everywhere(|p| {
             let before = p.clone();
             p.tracks.iter_mut().for_each(|t| t.clips.retain(|c| c.kind != Kind::Media(media)));
             p.pack_main();
@@ -1081,21 +1118,21 @@ impl Project {
 
     /// Show another file in all clips of all timelines that show this one, see `replace`. Returns how many became shorter.
     pub fn replace_everywhere(&mut self, old: Id, new: Id) -> Result<usize, String> {
-        let mut out = Err(t!("no clip uses this file").to_string());
-        self.in_all_lines(|p| {
+        let out = std::cell::RefCell::new(Err(t!("no clip uses this file").to_string()));
+        self.everywhere(|p| {
             let (ids, before) = (p.users(old), p.clone());
             if ids.is_empty() {
                 return;
             }
             match p.replace(&ids, new, true) {
-                Ok(short) => out = Ok(out.clone().unwrap_or(0) + short.len()),
-                Err(e) => out = out.clone().or(Err(e)),
+                Ok(short) => _ = out.replace_with(|n| Ok(n.clone().unwrap_or(0) + short.len())),
+                Err(e) => _ = out.replace_with(|n| n.clone().or(Err(e))),
             }
             p.pack_main();
             p.follow_main(&before);
         });
         self.settle_around(HashMap::new(), true);
-        out
+        out.into_inner()
     }
 
     /// For a file from a stranger: every timeline has to be in order, none may lie in itself, and not too deep. `check` looks
