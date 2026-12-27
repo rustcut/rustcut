@@ -119,6 +119,9 @@ impl Windows {
     pub fn any(&self) -> bool {
         !self.app.open.is_empty() || !self.app.new.is_empty()
     }
+    pub fn has(&self, n: u32) -> bool {
+        self.app.open.iter().any(|o| o.n == n)
+    }
     pub fn news(&mut self) -> Option<(u32, Result<bool, String>)> {
         self.app.news.pop()
     }

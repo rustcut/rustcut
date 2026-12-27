@@ -384,8 +384,10 @@ pub fn run(file: &Path) -> Result<(), String> {
                     }
                     "show" => {
                         if let Some((all, _)) = mains.get(&n) {
-                            edits.quiet(n);
-                            edits.known.insert(n, all[0].values().iter().map(|v| v.id).collect());
+                            if !windows.has(n) {
+                                edits.quiet(n);
+                                edits.known.insert(n, all[0].values().iter().map(|v| v.id).collect());
+                            }
                             windows.show(n, rest, all[0].clone());
                         }
                     }

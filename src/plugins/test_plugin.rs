@@ -239,7 +239,7 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
             }
         }
         // somebody turns it down in its window
-        if s.id == c"hand" && s.chunks == 20 {
+        if s.id == c"hand" && s.chunks == 40 && s.gain == 0.5 {
             let head = |type_, size| clap_event_header { size, time: 0, space_id: 0, type_, flags: 0 };
             let to = &*(*now).out_events;
             let push = |e: *const clap_event_header| to.try_push.is_some_and(|f| f(to, e));

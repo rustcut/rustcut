@@ -36,7 +36,8 @@ pub fn window(ed: &mut Editor, ctx: &Context) {
         Open::Effect(Whose::Clip(_), _) => "effect of a clip",
         _ => "mixer settings",
     };
-    window_frame(ctx, &title, id, &mut open, 360.0, Some(ed.mixer.at), |ui| match what {
+    let at = Some(ed.mixer.at).filter(|at| *at != egui::Pos2::ZERO); // from the search, before any list was drawn
+    window_frame(ctx, &title, id, &mut open, 360.0, at, |ui| match what {
         Open::Effect(w, i) => settings(ed, ui, w, i),
         Open::Duck(t) => duck(ed, ui, t),
     });

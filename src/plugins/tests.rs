@@ -122,7 +122,7 @@ fn what_crashes_or_hangs_takes_only_itself_with_it() {
         assert_eq!(failed(), None);
     }
     let said = ALL.lock().unwrap().news.clone(); // `news` would take away those of other tests
-    assert!(said.iter().any(|n| n.contains("alone-crash") && n.contains("started again")), "{said:?}");
+    assert!(said.iter().any(|n| n.contains("alone-crash") && n.contains("was restarted")), "{said:?}");
 }
 
 #[test]
@@ -159,7 +159,7 @@ fn a_project_names_an_id_and_never_a_file() {
     for id in ["/usr/lib/evil.clap", "clap:../../evil", "", "clap:not.here"] {
         s.p.tracks[0].effects = vec![Effect::new(Fx::Plugin(Plugin::new(id, "Evil", "")))];
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
-        assert!(failed().unwrap().contains("waits for your yes"));
+        assert!(failed().unwrap().contains("is waiting for your yes"));
         s.p.allow_plugins();
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
         assert_eq!(failed().unwrap(), "The plugin Evil isn't installed here");
@@ -301,7 +301,7 @@ fn a_plugin_is_set_as_the_project_says() {
     assert!(failed().unwrap().contains("doesn't accept its saved"));
     s.p.tracks[0].effects[1].state = serde_json::from_str("5").unwrap();
     mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
-    assert!(failed().unwrap().contains("lacks its settings"));
+    assert!(failed().unwrap().contains("settings are missing"));
 }
 
 #[test]
@@ -316,7 +316,7 @@ fn a_state_of_a_stranger_waits_for_a_yes() {
     // an export stops, a player goes on without it, and nobody has started anything
     let out = s.dir.join("a.wav");
     let why = crate::export::tests::go(&s.p, &out, |x| x.format = crate::export::Format::Wav).unwrap_err();
-    assert!(why.contains("waits for your yes"), "{why}");
+    assert!(why.contains("is waiting for your yes"), "{why}");
     hurry(Duration::from_secs(5));
     let mut m = Mixer::new(None);
     assert!(most(&mix(&mut m, &s, 0, 9000, 1024), &dry, 1.0) < 1e-6);
@@ -438,7 +438,7 @@ fn what_a_hand_does_in_a_window_is_kept() {
     assert!(soon(&mut || both.iter().all(|b| b.state().is_ok())));
     drop(both);
     let mut m = Mixer::new(None);
-    // both are turned after twenty chunks
+    // both are turned after forty chunks
     let mut play = |s: &Studio, from: usize, k: f32| {
         hurry(Duration::from_secs(10));
         let wet = mix(&mut m, s, from as i64, 3072, 1024);
@@ -452,8 +452,16 @@ fn what_a_hand_does_in_a_window_is_kept() {
     let mut why = None;
     assert!(soon(&mut || (why = w.is_open().err(), why.is_some()).1));
     assert!(why.unwrap().contains("no window"));
+    // what is told something is not there for a moment, and too often would be too slow
+    let there = |w: &Window| w.plug.process.plugs.lock().unwrap().values().filter_map(Weak::upgrade).all(|p| p.state().is_ok());
+    assert!(soon(&mut || there(&w) && play(&s, 3072, 0.0625)));
     let mut news = None;
-    assert!(soon(&mut || (play(&s, 3072, 0.0625), news = w.news(), news.is_some()).2));
+    assert!(soon(&mut || {
+        w.plug.hand(&[[0.0; 2]; CHUNK], &[]);
+        wake_all();
+        news = w.news();
+        news.is_some()
+    }));
     let (turned, state) = news.unwrap();
     assert_eq!((turned, state.as_ref()), (vec![(7, 0.25)], set(0.25).as_ref()));
     assert!(w.value(7).is_some_and(|v| v.name == "Gain") && w.news().is_none());
@@ -461,11 +469,11 @@ fn what_a_hand_does_in_a_window_is_kept() {
     s.p.tracks[0].effects[1].state = state;
     s.p.tracks[0].effects[0].state = set(1.0);
     s.p.allow_plugins();
-    assert!(soon(&mut || play(&s, 9216, 0.25)));
+    assert!(soon(&mut || there(&w) && play(&s, 9216, 0.25)));
     assert!(w.plug.said.lock().unwrap().is_empty());
     // a step back is a state it has to be told, and a jump finds the one in the window
     s.p.tracks[0].effects[1] = e;
-    assert!(soon(&mut || play(&s, 30000, 0.5)));
+    assert!(soon(&mut || there(&w) && play(&s, 30000, 0.5)));
     let same = |p: &Arc<Plug>| *p.seat.lock().unwrap() == Some(seat);
     assert_eq!(w.plug.process.plugs.lock().unwrap().values().filter_map(Weak::upgrade).filter(same).count(), 1);
     drop(m);
