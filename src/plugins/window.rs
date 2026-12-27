@@ -80,6 +80,28 @@ fn nothing() -> String {
     t!("It has no window of its own").into()
 }
 
+/// Windows brings a plugin its clocks and calls as messages to windows that nobody sees, on the thread that has made it.
+pub fn messages() {
+    #[cfg(windows)]
+    {
+        #[link(name = "user32")]
+        unsafe extern "system" {
+            fn PeekMessageW(m: *mut usize, window: isize, first: u32, last: u32, how: u32) -> i32;
+            fn TranslateMessage(m: *const usize) -> i32;
+            fn DispatchMessageW(m: *const usize) -> isize;
+        }
+        // more than one takes in any kind of program
+        let mut m = [0usize; 12];
+        // SAFETY: on the main thread, and there is room for a message
+        unsafe {
+            while PeekMessageW(m.as_mut_ptr(), 0, 0, 0, 1) != 0 {
+                TranslateMessage(m.as_ptr());
+                DispatchMessageW(m.as_ptr());
+            }
+        }
+    }
+}
+
 /// what is in a window, and how large that is
 pub struct Inside {
     pub size: (u32, u32),
@@ -110,12 +132,18 @@ struct App {
 
 #[derive(Default)]
 pub struct Windows {
+    /// The plugin knows nothing of screens with more than 96 points an inch, so Windows makes its window larger there.
+    #[cfg_attr(not(windows), expect(dead_code))]
+    old: bool,
     events: Option<EventLoop<()>>,
     app: App,
     turn: Option<Instant>,
 }
 
 impl Windows {
+    pub fn new(old: bool) -> Windows {
+        Windows { old, ..Default::default() }
+    }
     pub fn any(&self) -> bool {
         !self.app.open.is_empty() || !self.app.new.is_empty()
     }
@@ -146,6 +174,8 @@ impl Windows {
                 &mut new,
                 winit::platform::macos::ActivationPolicy::Accessory,
             );
+            #[cfg(windows)]
+            winit::platform::windows::EventLoopBuilderExtWindows::with_dpi_aware(&mut new, !self.old);
             match new.build() {
                 Ok(e) => self.events = Some(e),
                 Err(e) => return self.app.news.push((n, Err(e.to_string()))),

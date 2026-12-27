@@ -5195,11 +5195,22 @@ msgstr "{why}. Звук идёт без него"
 msgid "The plugin hangs or crashes when it's opened"
 msgstr "Плагин зависает или падает при открытии"
 
+msgid "This is a 32 bit plugin, rustcut can't run it yet"
+msgstr "Это 32-битный плагин, rustcut пока не умеет их запускать"
+
 msgid "The plugin {name} is too slow for this computer, so it's off during playback. Your export will have it"
 msgstr "Плагин {name} слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет"
 
 msgid "{why}. Switch the effect off to export without it"
 msgstr "{why}. Чтобы экспортировать без этого эффекта, выключите его"
+
+# ---------- plugins/vst2.rs ----------
+
+msgid "This isn't a VST2 plugin"
+msgstr "Это не плагин VST2"
+
+msgid "This plugin is too old for rustcut"
+msgstr "Этот плагин слишком старый для rustcut"
 
 # ---------- plugins/vst3.rs ----------
 
@@ -6053,8 +6064,8 @@ msgstr "рендер вывод сохранить видео поделитьс
 msgid "preferences options"
 msgstr "параметры опции"
 
-msgid "vst vst3 clap audio effects manager scan"
-msgstr "вст vst vst3 clap плагины звук эффекты поиск"
+msgid "vst vst2 vst3 clap audio effects manager scan"
+msgstr "вст vst vst2 vst3 clap плагины звук эффекты поиск"
 
 msgid "help learn how to start guide tour introduction lesson example"
 msgstr "помощь справка научиться обучение как начать урок пример туториал инструкция новичок"
@@ -11074,8 +11085,8 @@ msgstr "Все плагины..."
 msgid "Search plugins"
 msgstr "Поиск плагинов"
 
-msgid "CLAP and VST3 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."
-msgstr "Плагины CLAP и VST3 для звука. Каждый из них это чужая программа, поэтому ставьте только те, которым доверяете. Если плагин упадёт, пропадёт только его звук."
+msgid "CLAP, VST3 and VST2 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."
+msgstr "Плагины CLAP, VST3 и VST2 для звука. Каждый из них это чужая программа, поэтому ставьте только те, которым доверяете. Если плагин упадёт, пропадёт только его звук."
 
 msgid "In the folders where plugins are usually installed, and in yours"
 msgstr "В папках, куда их обычно ставят, и в ваших"

@@ -20,9 +20,9 @@
 //!
 //! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
 use super::clap::Value;
-use super::kinds::{Library, Main, Running};
+use super::kinds::{Library, Main, Running, is_vst2};
 use super::shared::{ASKED, CHANGES, ERRS, FROM, SLEEPS, SLOTS, Shared, WANTED};
-use super::window::{Windows, call_all};
+use super::window::{Windows, call_all, messages};
 use super::{packed, unpacked};
 use crate::audio::CHUNK;
 use crate::lock::Mutex;
@@ -285,11 +285,11 @@ fn speak() {
 pub fn look(file: &Path) -> Result<(), String> {
     speak();
     let (_, mut out) = private().map_err(|e| e.to_string())?;
-    let all = Library::open(file).map(|l| {
-        let all: Vec<_> = l.all().into_iter().map(|a| format!("plugin\t{}\t{}\t{}\n", a.id, a.name, a.maker)).collect();
+    let all = Library::open(file).and_then(|l| {
+        let all: Vec<_> = l.all()?.into_iter().map(|a| format!("plugin\t{}\t{}\t{}\n", a.id, a.name, a.maker)).collect();
         std::mem::forget(l);
         // stays English. Without it one that has only instruments would be taken for one that crashed
-        all.concat() + "that is all\n"
+        Ok(all.concat() + "that is all\n")
     });
     _ = out.write_all(all.unwrap_or_else(|e| format!("bad\t{}\n", e.lines().next().unwrap_or(""))).as_bytes());
     end()
@@ -380,7 +380,7 @@ pub fn run(file: &Path) -> Result<(), String> {
     // all that needs the plugins ends before it is closed
     let mut library: Option<Result<Library, String>> = None;
     let mut mains: HashMap<u32, (Vec<Main>, Arc<Shared>)> = HashMap::new();
-    let mut windows = Windows::default();
+    let mut windows = Windows::new(is_vst2(file));
     let mut edits = Edits::default();
     // those that are being started again, and whether somebody has asked how late they are meanwhile
     let mut resting: HashMap<u32, bool> = HashMap::new();
@@ -607,7 +607,10 @@ fn next(rx: &Receiver<Msg>, windows: &mut Windows, edits: &mut Edits) -> Msg {
         let most = call_all().min(if edits.all.is_empty() { Duration::MAX } else { Duration::from_millis(20) });
         if windows.any() {
             windows.turn(most);
-        } else if let Ok(m) = rx.recv_timeout(most) {
+            continue;
+        }
+        messages();
+        if let Ok(m) = rx.recv_timeout(if cfg!(windows) { most.min(Duration::from_millis(20)) } else { most }) {
             return m;
         }
     }

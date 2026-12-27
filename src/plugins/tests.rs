@@ -26,6 +26,14 @@ fn vst3(test: &str, id: &str) -> Plugin {
     know(&whole, &Path::new(FILE).join(test).with_extension("vst3"));
     named(whole, id)
 }
+fn vst2(test: &str, id: &str) -> Plugin {
+    let file = Path::new(FILE).join(test).with_extension("vst");
+    let own = look_into(&file).unwrap().into_iter().find(|a| a.name.to_lowercase() == id).unwrap().id;
+    // the same ids are in all files here, what is behind the space is only for this list
+    let whole = format!("{own} {test}");
+    know(&whole, &file);
+    named(whole, id)
+}
 fn named(whole: String, id: &str) -> Plugin {
     let p = Plugin::new(&whole, id, "rustcut");
     allow_plugin(&p, None);
@@ -163,7 +171,7 @@ fn a_project_names_an_id_and_never_a_file() {
         s.p.allow_plugins();
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
         assert_eq!(failed().unwrap(), "The plugin Evil isn't installed here");
-        assert!(!ALL.lock().unwrap().running.keys().any(|f| f.to_string_lossy().contains("evil")));
+        assert!(!ALL.lock().unwrap().running.keys().any(|f| f.0.to_string_lossy().contains("evil")));
     }
     let huge = text.replace("\"delay\":77", "\"delay\":4000000000");
     let Fx::Plugin(p) = Project::read(&huge, "a").unwrap().tracks[0].effects[0].fx else { panic!() };
@@ -174,7 +182,7 @@ fn a_project_names_an_id_and_never_a_file() {
 fn processes_end_when_nobody_needs_them() {
     let s = studio("plugin-ends", &[plugin("ends", "half")]);
     let file = Path::new(FILE).join("ends");
-    let there = || ALL.lock().unwrap().running.get(&file).and_then(Weak::upgrade).is_some();
+    let there = || ALL.lock().unwrap().running.get(&(file.clone(), 0)).and_then(Weak::upgrade).is_some();
     mix(&mut Mixer::new(None), &s, 0, 5000, 1024);
     assert!(there(), "it idles for the next jump");
     let old: Vec<_> = ALL.lock().unwrap().idle.extract_if(.., |i| i.0.process.file == file).collect();
@@ -321,7 +329,7 @@ fn a_state_of_a_stranger_waits_for_a_yes() {
     hurry(Duration::from_secs(5));
     let mut m = Mixer::new(None);
     assert!(most(&mix(&mut m, &s, 0, 9000, 1024), &dry, 1.0) < 1e-6);
-    assert!(!ALL.lock().unwrap().running.contains_key(&Path::new(FILE).join("strange")));
+    assert!(!ALL.lock().unwrap().running.contains_key(&(Path::new(FILE).join("strange"), 0)));
 
     // the yes counts at once, also while it plays
     s.p.allow_plugins();
@@ -716,6 +724,53 @@ fn a_vst3_plugin_does_the_same() {
     assert!(soon(&|| plug.list().is_some()));
     assert!(std::ptr::eq(plug.list().unwrap()[0].of, gain) && plug.list().unwrap()[0].now == 0.5);
     assert!(soon(&|| plug.words(7, 0.75).is_some_and(|w| w == "75 per cent")));
+}
+
+/// The oldest standard: what it can do, and what plugins of that time do wrong.
+#[test]
+fn a_vst2_plugin_does_the_same() {
+    let names =
+        |file: &str| look_into(&Path::new(FILE).join(file)).unwrap().into_iter().map(|a| (a.id, a.name, a.maker)).collect::<Vec<_>>();
+    let shell = names("look.vst");
+    assert_eq!(shell.iter().map(|a| (&*a.1, &*a.2)).collect::<Vec<_>>(), [("Half", "Müller"), ("Late", "Müller")]);
+    assert!(shell[0].0.starts_with("vst2:48616C66-") && shell[1].0.starts_with("vst2:4C617465-"));
+    assert_eq!(names("alone.vst"), shell[..1], "the same one in another file");
+    assert_eq!(names("synth.vst"), []);
+
+    let test = "two";
+    let e = ready(vst2(test, "late")).unwrap();
+    assert_eq!((e.plugin().unwrap().delay, e.state.as_ref().unwrap().bytes().unwrap()), (DELAY as u32, &[b'b', 0, 0, 0, 63][..]));
+    let half = ready(vst2(test, "half")).unwrap();
+    assert_eq!(half.state.as_ref().unwrap().bytes().unwrap(), [b'v', 0, 0, 0, 0, 0, 0, 0, 63]);
+    let dry = whole(&studio("plugin-two-plain", &[]));
+    let mut s = studio("plugin-two", &[]);
+    s.p.tracks[0].effects = vec![e, half];
+    let wet = whole(&s);
+    assert!(most(&wet, &dry, 0.25) < 1e-6 && failed().is_none());
+
+    let plug = desk(s.p.tracks[0].effects[1].plugin().unwrap(), None).unwrap();
+    let soon = |f: &dyn Fn() -> bool| (0..500).any(|_| f() || (std::thread::sleep(Duration::from_millis(10)), false).1);
+    assert!(soon(&|| plug.list().is_some()));
+    let list = plug.list().unwrap();
+    assert_eq!(list.iter().map(|p| (p.of.key, p.of.name, p.now)).collect::<Vec<_>>(), [("1", "Gain", 0.5)]);
+    assert!(soon(&|| plug.words(1, 0.75).is_some_and(|w| w == "75 %")));
+    assert_eq!(plug.saved().unwrap().unwrap().bytes().unwrap()[5..], 0.5f32.to_le_bytes(), "it is set as before");
+
+    // values with keys, a state, and one that jumps
+    let effects = &mut s.p.tracks[0].effects;
+    effects[1].turn(list[0].of, 1.0, 0);
+    effects[0].state = PluginState::new([&b"b"[..], &0.25f32.to_le_bytes()].concat());
+    s.p.allow_plugins();
+    assert!(most(&whole(&s), &dry, 0.25) < 1e-6 && failed().is_none());
+    s.p.tracks[0].effects.iter().for_each(|e| drop(desk(e.plugin().unwrap(), e.state.as_ref()).unwrap()));
+    std::thread::sleep(Duration::from_millis(1500));
+    let mut m = Mixer::new(None);
+    for from in [20480, 5120] {
+        hurry(Duration::from_secs(10));
+        let wet = mix(&mut m, &s, from, 9000, 1024);
+        assert!(most(&wet, &dry[from as usize..], 0.25) < 1e-6, "{from}");
+    }
+    HURRY.set(None);
 }
 
 /// `RUSTCUT_CLAP=file.clap cargo test a_real_plugin -- --ignored --nocapture`

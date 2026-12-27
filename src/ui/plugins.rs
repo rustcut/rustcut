@@ -36,6 +36,18 @@ struct File {
     plugins: Vec<About>,
     /// Why it can not be used. It is not opened again before it changes, or somebody says so.
     wrong: Option<String>,
+    /// it is for a 32 bit program
+    bits32: bool,
+}
+
+/// Makers put the 32 and the 64 bit file of a plugin beside each other. This is a 32 bit one whose other file works.
+fn has_a_twin(f: &File, all: &[File]) -> bool {
+    f.bits32 && all.iter().any(|o| !o.plugins.is_empty() && without_bits(&o.path) == without_bits(&f.path))
+}
+fn without_bits(path: &Path) -> String {
+    let name = path.file_stem().unwrap_or_default().to_string_lossy().to_lowercase();
+    let name: String = name.chars().filter(|c| c.is_alphanumeric()).collect();
+    ["win64", "win32", "64bit", "32bit", "x64", "x86", "64", "32"].iter().fold(name, |n, bits| n.replace(bits, ""))
 }
 
 static KNOWN: Mutex<Known> = Mutex::new(Known { folders: vec![], files: vec![] });
@@ -76,7 +88,7 @@ pub fn all() -> Vec<About> {
     all
 }
 
-/// where plugins of both kinds lie on every system
+/// where plugins of all kinds lie on every system
 fn places() -> Vec<PathBuf> {
     let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
     let mut all = vec![];
@@ -85,16 +97,64 @@ fn places() -> Vec<PathBuf> {
     if cfg!(windows) {
         let both = [var("COMMONPROGRAMFILES"), var("LOCALAPPDATA").map(|d| d.join("Programs").join("Common"))];
         all.extend(both.into_iter().flatten().flat_map(|d| kinds.map(|k| d.join(k))));
+        // VST2 never had one place. Those for 32 bit are looked at so that somebody is told why they are not there
+        // stays English
+        for programs in ["PROGRAMFILES", "PROGRAMFILES(X86)"].into_iter().filter_map(var) {
+            all.extend(["VstPlugins", "Steinberg/VSTPlugins", "Common Files/VST2"].map(|d| programs.join(d)));
+        }
+        all.extend(vst2_folder());
     } else if cfg!(target_os = "macos") {
         let library = |d: PathBuf| kinds.map(|k| d.join("Library").join("Audio").join("Plug-Ins").join(k));
-        all.extend([Some(PathBuf::from("/")), var("HOME")].into_iter().flatten().flat_map(library));
+        let vst2 = |d: &PathBuf| d.join("Library/Audio/Plug-Ins/VST");
+        let both: Vec<PathBuf> = [Some(PathBuf::from("/")), var("HOME")].into_iter().flatten().collect();
+        all.extend(both.iter().map(vst2));
+        all.extend(both.into_iter().flat_map(library));
     } else {
         all.extend(var("HOME").into_iter().flat_map(|h| kinds.map(|k| h.join(format!(".{k}")))));
         all.extend(["/usr/lib", "/usr/lib64", "/usr/local/lib"].into_iter().flat_map(|d| kinds.map(|k| Path::new(d).join(k))));
     }
+    if cfg!(target_os = "linux") {
+        let vst2 = ["vst", "lxvst"];
+        all.extend(var("HOME").into_iter().flat_map(|h| vst2.map(|k| h.join(format!(".{k}")))));
+        all.extend(["/usr/lib", "/usr/lib64", "/usr/local/lib"].into_iter().flat_map(|d| vst2.map(|k| Path::new(d).join(k))));
+    }
     all.extend(std::env::var_os("CLAP_PATH").iter().flat_map(std::env::split_paths));
     all
 }
+
+/// what somebody has chosen for VST2 plugins when one was installed
+fn vst2_folder() -> Option<PathBuf> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::{OsStrExt, OsStringExt};
+        #[link(name = "advapi32")]
+        unsafe extern "system" {
+            fn RegGetValueW(k: isize, sub: *const u16, value: *const u16, flags: u32, kind: *mut u32, data: *mut u16, len: *mut u32)
+            -> i32;
+        }
+        let wide = |s: &str| std::ffi::OsStr::new(s).encode_wide().chain([0]).collect::<Vec<u16>>();
+        // stays English
+        let (sub, value) = (wide(r"SOFTWARE\VST"), wide("VSTPluginsPath"));
+        let mut text = [0u16; 1024];
+        let mut len = size_of_val(&text) as u32;
+        const LOCAL_MACHINE: isize = 0x8000_0002u32 as i32 as isize;
+        const A_TEXT: u32 = 2;
+        // SAFETY: both names end with a zero, and it is told how much room there is
+        let r =
+            unsafe { RegGetValueW(LOCAL_MACHINE, sub.as_ptr(), value.as_ptr(), A_TEXT, std::ptr::null_mut(), text.as_mut_ptr(), &mut len) };
+        let n = text.iter().position(|c| *c == 0)?;
+        (r == 0 && n > 0).then(|| std::ffi::OsString::from_wide(&text[..n]).into())
+    }
+    #[cfg(not(windows))]
+    None
+}
+
+/// how VST2 plugins end here, and many other files too
+const VST2: &str = match () {
+    _ if cfg!(windows) => "dll",
+    _ if cfg!(target_os = "macos") => "vst",
+    _ => "so",
+};
 
 /// All files with plugins below these folders. On some systems such a file is a folder itself.
 fn files_in(folders: Vec<PathBuf>) -> BTreeSet<PathBuf> {
@@ -109,7 +169,7 @@ fn files_in(folders: Vec<PathBuf>) -> BTreeSet<PathBuf> {
         }
         for path in std::fs::read_dir(dir).into_iter().flatten().flatten().map(|f| f.path()) {
             let kind = path.extension().map(|e| e.to_string_lossy().to_lowercase());
-            if matches!(kind.as_deref(), Some("clap" | "vst3")) && (path.is_file() || path.join("Contents").is_dir()) {
+            if kind.as_deref().is_some_and(|k| ["clap", "vst3", VST2].contains(&k)) && (path.is_file() || path.join("Contents").is_dir()) {
                 found.insert(path);
             } else if path.is_dir() {
                 todo.push_back((path, deep + 1));
@@ -174,7 +234,7 @@ fn look_into(path: &Path) {
             k.files.push(f);
         })
     };
-    let now = File { path: path.into(), stamp: stamp(path), ..Default::default() };
+    let now = File { path: path.into(), stamp: stamp(path), bits32: plugins::is_bits32(path), ..Default::default() };
     // when the whole computer stops now, this one is not tried again by itself
     put(File { wrong: Some(t!("The plugin hangs or crashes when it's opened").into()), ..now.clone() });
     let f = match plugins::look_into(path) {
@@ -246,7 +306,11 @@ fn field(ui: &mut Ui, len: usize, width: f32) -> String {
     find
 }
 pub fn kind(a: &About) -> &'static str {
-    if a.id.starts_with("vst3:") { "VST3" } else { "CLAP" }
+    match a.id.split(':').next() {
+        Some("vst3") => "VST3",
+        Some("vst2") => "VST2",
+        _ => "CLAP",
+    }
 }
 fn fits(a: &About, find: &str) -> bool {
     has(&format!("{} {} {}", a.name, a.maker, kind(a)), find)
@@ -260,7 +324,7 @@ fn has(all: &str, find: &str) -> bool {
 fn list_window(ed: &mut Editor, ctx: &Context) {
     let mut open = true;
     window(ctx, t!("Plugins for sound"), "all plugins", &mut open, 560.0, None, |ui| {
-        ui.weak(t!("CLAP and VST3 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."));
+        ui.weak(t!("CLAP, VST3 and VST2 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."));
         ui.add_space(6.0);
         let going = SEARCH.going.load(Relaxed);
         let (here, whole) = (SEARCH.done.load(Relaxed), SEARCH.all.load(Relaxed));
@@ -312,7 +376,7 @@ fn list_window(ed: &mut Editor, ctx: &Context) {
         ui.add_space(4.0);
         ScrollArea::vertical().max_height(360.0).auto_shrink([false, true]).show(ui, |ui| {
             // each counts as broken as long as somebody looks into it
-            let wrong = |f: &&File| !going && f.wrong.is_some() && has(&f.path.to_string_lossy(), &find);
+            let wrong = |f: &&File| !going && f.wrong.is_some() && !has_a_twin(f, &known.files) && has(&f.path.to_string_lossy(), &find);
             for f in known.files.iter().filter(wrong) {
                 ui.horizontal(|ui| {
                     ui.vertical(|ui| {
@@ -640,4 +704,18 @@ fn plugins_are_found_where_they_lie() {
     std::fs::write(&one, "another").unwrap();
     assert!(old.1 == 1 && stamp(&one).1 == 7);
     crate::media::tests::clear(&d);
+}
+
+#[test]
+fn a_32_bit_file_beside_the_other_one_is_not_shown() {
+    let file = |name: &str, bits32: bool| File {
+        path: Path::new("a").join(name),
+        plugins: if bits32 { vec![] } else { vec![About { id: name.into(), name: name.into(), maker: String::new() }] },
+        bits32,
+        ..Default::default()
+    };
+    let all = [("Limiter6.dll", true), ("Limiter6-x64.dll", false), ("OTT_x64.dll", false), ("Glitch.dll", true)].map(|(n, b)| file(n, b));
+    let twins: Vec<bool> = all.iter().map(|f| has_a_twin(f, &all)).collect();
+    assert_eq!(twins, [true, false, false, false]);
+    assert!(has_a_twin(&file("OTT.dll", true), &all) && !has_a_twin(&file("OTT2.dll", true), &all));
 }

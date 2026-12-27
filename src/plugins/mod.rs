@@ -5,15 +5,19 @@
 //! A chunk that is handed out is taken back `AHEAD` chunks later. So the plugins work side by side while the mixer goes on, and
 //! one wake is enough for a block. What waiting for every answer costs is in docs/DECISIONS.md.
 mod clap;
+mod header;
 mod kinds;
 mod shared;
 mod side;
 #[cfg(test)]
 mod test_plugin;
 #[cfg(test)]
+mod test_vst2;
+#[cfg(test)]
 mod test_vst3;
 #[cfg(test)]
 mod tests;
+mod vst2;
 mod vst3;
 mod window;
 
@@ -57,7 +61,8 @@ const TRIES: usize = 20;
 struct All {
     /// In which file the plugin with this id is. A project only knows the id.
     known: BTreeMap<String, PathBuf>,
-    running: BTreeMap<PathBuf, Weak<Process>>,
+    /// By file. VST2 plugins of that time are often not made to be opened twice in one process, so there each has its own number.
+    running: BTreeMap<(PathBuf, u32), Weak<Process>>,
     deaths: BTreeMap<PathBuf, u32>,
     /// these are too slow for playing here
     slow: Vec<String>,
@@ -91,7 +96,7 @@ fn ring() {
     BELL.lock().unwrap().iter().for_each(|f| f());
 }
 
-/// The plugin with this id, "clap:" or "vst3:" and what its maker calls it, is in this file.
+/// The plugin with this id, "clap:", "vst3:" or "vst2:" and what its maker calls it, is in this file.
 pub fn know(id: &str, file: &Path) {
     let mut all = ALL.lock().unwrap();
     all.known.insert(id.into(), file.into());
@@ -731,19 +736,23 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
         return Ok(Hold(plug));
     }
     let broken = |e: std::io::Error| No::Broken(crate::model::plain(&e));
-    let process = match all.running.get(&file).and_then(Weak::upgrade).filter(|p| !p.dead.load(SeqCst)) {
+    static N: AtomicU32 = AtomicU32::new(1);
+    let n = N.fetch_add(1, Relaxed);
+    let alone = if kinds::is_vst2(&file) { n } else { 0 };
+    let place = (file, alone);
+    let process = match all.running.get(&place).and_then(Weak::upgrade).filter(|p| !p.dead.load(SeqCst)) {
         Some(p) => p,
         None => {
-            let p = Process::start(&file).map_err(broken)?;
-            all.running.insert(file, Arc::downgrade(&p));
+            let p = Process::start(&place.0).map_err(broken)?;
+            all.running.retain(|_, p| p.strong_count() > 0);
+            all.running.insert(place, Arc::downgrade(&p));
             p
         }
     };
     drop(all);
-    static N: AtomicU32 = AtomicU32::new(1);
     let plug = Arc::new(Plug {
         id: id.clone(),
-        n: N.fetch_add(1, Relaxed),
+        n,
         process: process.clone(),
         shared: Shared::new().map_err(broken)?,
         state: Mutex::new(Err(No::Loads)),
@@ -1001,6 +1010,11 @@ fn unpacked(text: &str) -> Option<Vec<u8>> {
 
 /// The effects in this file, none when it only has instruments. A process of its own opens it, for the case that it crashes.
 pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
+    match header::look(&program(file), kinds::is_vst2(file)) {
+        header::Is::Other => return Ok(vec![]),
+        header::Is::Bits32 => return Err(bits32()),
+        header::Is::Fine => {}
+    }
     let c = command(file, true).map_err(|e| crate::model::plain(&e))?;
     let out = crate::media::within(c, LOOKS).map_err(|e| e.to_string())?;
     let text = String::from_utf8_lossy(&out.stdout);
@@ -1016,6 +1030,14 @@ pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
     // stays English
     let whole = text.lines().last() == Some("that is all");
     if whole { Ok(all) } else { Err(t!("The plugin hangs or crashes when it's opened").into()) }
+}
+/// it is for a 32 bit program
+pub fn is_bits32(file: &Path) -> bool {
+    header::look(&program(file), kinds::is_vst2(file)) == header::Is::Bits32
+}
+/// what is said about such a plugin
+fn bits32() -> String {
+    t!("This is a 32 bit plugin, rustcut can't run it yet").into()
 }
 /// This one does not keep up while playing. An export has the time for it.
 pub fn too_slow(id: &str, name: &str) {
