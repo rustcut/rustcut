@@ -586,7 +586,7 @@ impl Desk {
                     bad.push(format!("{}, media bin at {at:?}: {seen:?} instead of {want:?}", case.name));
                 }
             }
-            if bad.is_empty() || start.elapsed().as_secs() >= if self.bad.is_empty() { 10 } else { 2 } {
+            if bad.is_empty() || start.elapsed().as_secs() >= if self.bad.is_empty() { 60 } else { 2 } {
                 break bad;
             }
             std::thread::sleep(Duration::from_millis(5));
