@@ -711,7 +711,7 @@ impl Behavior<Panel> for Panes<'_> {
             Panel::History => inside(ui, &mut |ui| history::show(ed, ui)),
             Panel::Prompter => inside(ui, &mut |ui| prompter::show(ed, ui)),
             Panel::Captions => inside(ui, &mut |ui| captions::show(ed, ui)),
-            Panel::Transcript => inside(ui, &mut |ui| at_least(ui, &mut |ui| transcript::show(ed, ui))),
+            Panel::Transcript => inside(ui, &mut |ui| transcript::show(ed, ui)),
             Panel::Template => inside(ui, &mut |ui| templates::panel(ed, ui)),
             Panel::Scopes => {
                 let screen = &*self.screen;

@@ -5,7 +5,7 @@ use crate::lang::text_in;
 use crate::model::*;
 use crate::ui::widgets::{self, icon_at, icons, length};
 use crate::ui::{Editor, theme};
-use eframe::egui::{Align, Checkbox, DragValue, Layout, Ui, vec2};
+use eframe::egui::{Align, Checkbox, DragValue, Label, Layout, RichText, Ui, vec2};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
@@ -38,7 +38,7 @@ pub struct Tidy {
     /// and how long it will be
     pub words: HashMap<usize, bool>,
     pub after: HashMap<usize, (usize, f64, Option<f64>)>,
-    cuts: Vec<(i64, i64)>,
+    pub cuts: Vec<(i64, i64)>,
     places: usize,
 }
 
@@ -74,14 +74,14 @@ impl Tidy {
         (self.words, self.after) = Default::default();
         self.places = 0;
         for f in &self.finds {
-            let on = self.goes(t, Kind::Find(f.why), f.words[0], true);
+            let on = self.goes(t, Kind::Find(f.why), f.words[0], !f.over);
             self.places += on as usize;
             self.words.extend(f.words.iter().map(|w| (*w, on)));
         }
         let out: HashSet<usize> = self.words.iter().filter(|w| *w.1).map(|w| *w.0).collect();
         let is = |i: usize| out.contains(&i);
         self.pauses = t.pauses(p, &is, c.longer.max(c.keep + 0.1), &near);
-        self.cuts = t.without(p, &is, &near);
+        self.cuts = t.without(p, &is, false, &near);
         for (n, x) in self.pauses.iter().enumerate() {
             let on = self.goes(t, Kind::Pause, x.after, x.quiet);
             let part = t.shorten(p, x, c.keep, &near).filter(|_| on);
@@ -127,6 +127,9 @@ pub fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
         let saved: i64 = tidy.cuts.iter().map(|c| c.1 - c.0).sum();
         if saved > 0 {
             ui.weak(tf!("{} shorter", length(sheet.p.fps.secs(saved))));
+        }
+        if let Some(text) = super::also(st.also.1.len()) {
+            ui.add(Label::new(RichText::new(text).color(theme::BAD)).truncate());
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let (id, rect) = ui.allocate_space(vec2(28.0, theme::ROW));
@@ -213,12 +216,11 @@ pub fn foot(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Opti
         cut = ui.add_enabled(tidy.places > 0, widgets::main(&text).min_size(wide).truncate()).clicked();
     });
     if cut {
-        let on = sheet.t.tracks();
-        if on.iter().all(|t| ed.p.tracks.get(*t).is_none_or(|t| t.lock)) {
+        if sheet.t.words.iter().all(|w| ed.p.tracks.get(w.track).is_none_or(|t| t.lock)) {
             ed.say("The track is locked");
             return None;
         }
-        ed.edit().cut_out(&tidy.cuts, &on);
+        ed.edit().cut_out(&tidy.cuts);
         ed.seek(tidy.cuts.first().map_or(0, |c| c.0));
         (st.tidy, st.sel) = (None, None);
         return None;

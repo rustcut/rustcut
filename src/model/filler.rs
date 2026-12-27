@@ -19,6 +19,8 @@ pub struct Find {
     pub why: Why,
     /// places in the transcript, in the order they are said
     pub words: Vec<usize>,
+    /// somebody else speaks at the same time
+    pub over: bool,
 }
 
 struct Tongue {
@@ -88,8 +90,8 @@ fn tongue(words: &[String]) -> &'static Tongue {
     TONGUES.iter().rev().max_by_key(|t| hits(t)).expect("there are some")
 }
 
-/// how many words of `a` come in `b` too, in the same order
-fn alike(a: &[String], b: &[String]) -> usize {
+/// How many words of `a` come in `b` too, in the same order, and how many of `b` it takes for that.
+fn alike(a: &[String], b: &[String]) -> (usize, usize) {
     let mut row = vec![0; b.len() + 1];
     for x in a {
         let mut corner = 0;
@@ -99,7 +101,8 @@ fn alike(a: &[String], b: &[String]) -> usize {
             corner = up;
         }
     }
-    row[b.len()]
+    let most = row[b.len()];
+    (most, row.iter().position(|n| *n == most).unwrap_or(0))
 }
 
 /// How many words before place `i` are said again from there on, and in how many. Both times begin with the same two words.
@@ -107,10 +110,13 @@ fn again(all: &[String], i: usize) -> Option<(usize, usize)> {
     let begins = |n: usize| all[i - n] == all[i] && all[i - n + 1] == all[i + 1];
     let same = |n: usize| {
         let (a, b) = (&all[i - n..i], &all[i..(i + n + n / 4).min(all.len())]);
-        let both = alike(a, b);
-        let long = (1..=b.len()).find(|m| alike(a, &b[..*m]) == both)?;
+        // three short words can be anything
+        if !a.iter().zip(b).any(|(a, b)| a.chars().count() > 3 && a == b) {
+            return None;
+        }
+        let (both, long) = alike(a, b);
         // the first time may have broken off
-        (both * 4 >= n * 3 && a.iter().zip(b).any(|(a, b)| a.chars().count() > 3 && a == b)).then_some((n, long))
+        (both * 4 >= n * 3).then_some((n, long))
     };
     AGAIN.filter(|n| *n <= i && i + 1 < all.len() && begins(*n)).filter_map(same).last()
 }
@@ -131,7 +137,7 @@ impl Transcript {
                 let words: Vec<usize> = r.clone().filter(|i| !taken[*i]).map(|i| lane[i]).collect();
                 taken[r].fill(true);
                 if !words.is_empty() {
-                    out.push(Find { why, words });
+                    out.push(Find { why, words, over: false });
                 }
             };
             let mut i = 0;
@@ -150,6 +156,15 @@ impl Transcript {
                 let long = t.maybe.split(' ').filter(|m| fits(m)).map(|m| m.split('_').count()).max();
                 long.into_iter().for_each(|n| add(Why::Maybe, i..i + n));
             }
+        }
+        let lanes = self.lanes();
+        for f in &mut out {
+            let (a, b) = (&self.words[f.words[0]], &self.words[f.words[f.words.len() - 1]]);
+            let near = 0.05 * p.fps.f64();
+            f.over = lanes.iter().enumerate().filter(|(t, _)| *t != a.track).any(|(_, l)| {
+                let first = l.partition_point(|i| self.words[*i].from < b.to - near);
+                l[..first].iter().rev().take(50).any(|i| self.words[*i].to > a.from + near)
+            });
         }
         out.sort_by(|a, b| self.words[a.words[0]].from.total_cmp(&self.words[b.words[0]].from));
         out

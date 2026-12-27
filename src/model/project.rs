@@ -36,6 +36,10 @@ pub struct Project {
     pub buses: Vec<Track>,
     #[serde(default)]
     pub speakers: Speakers,
+    /// What was cut out by its words, one after the other on a timeline that is never shown. Its tracks have the numbers of those
+    /// they were on, clips say what of it is missing beside them. See cutout.rs
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bin: Option<Line>,
     /// what somebody wants to say, for the teleprompter
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub script: String,
@@ -106,6 +110,7 @@ impl Default for Project {
             master: Master::default(),
             buses: vec![],
             speakers: Speakers::default(),
+            bin: None,
             script: String::new(),
             open: 0,
             luts: vec![],
@@ -268,6 +273,7 @@ impl Project {
     pub fn set_fps(&mut self, fps: Fps) {
         let r = fps.f64() / self.fps.f64();
         let f = |t: i64| (t as f64 * r).round() as i64;
+        self.bin = self.bin.take().map(|bin| self.with_line(bin.clone(), |p| p.set_fps(fps)).unwrap_or(bin));
         for t in &mut self.tracks {
             let mut wall = 0;
             for c in &mut t.clips {
@@ -288,6 +294,7 @@ impl Project {
                 }
                 c.marks.iter_mut().for_each(|m| (m.t, m.len) = (f(m.t), f(m.len)));
                 c.retime(|w| (w.t, w.len) = (f(w.t), f(w.len)));
+                c.cut_before.iter_mut().chain(&mut c.cut_after).for_each(|x| *x = (f(x.0), f(x.0 + x.1) - f(x.0)));
                 for a in c.anims_mut() {
                     a.keys.iter_mut().for_each(|k| k.t = f(k.t));
                     a.keys.dedup_by_key(|k| k.t);

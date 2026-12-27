@@ -148,6 +148,7 @@ impl Project {
         right.start = at;
         right.trans = None;
         right.fade_in = 0;
+        (right.cut_before, right.seam) = (vec![], Seam::None);
         right.anim_in.clear();
         if right.seed == 0 {
             right.seed = id;
@@ -156,6 +157,7 @@ impl Project {
         right.anim_loop.iter_mut().filter(|m| m.seed == 0).for_each(|m| m.seed = id);
         left.set_tail(d, fps);
         left.fade_out = 0;
+        left.cut_after.clear();
         left.anim_out.clear();
         (left.timing, right.timing) = (timing[0], timing[1]);
         // one that goes over the whole clip goes on over the cut, only a trim fits it anew
@@ -300,6 +302,7 @@ impl Project {
         let mut a = c.clone();
         a.marks.clear();
         a.group = Some(group);
+        a.forget_cuts();
         (a.follow, a.kin, a.opening) = (None, 0, None);
         a.drives.retain(|d| matches!(&d.what, Address::Clip(p) if Param::SOUND.contains(p)));
         a.muted = false;
@@ -345,6 +348,7 @@ impl Project {
         c.seed = if c.seed == 0 { c.id } else { c.seed };
         (c.freeze, c.start, c.len, c.trans, c.fade_in, c.fade_out) = (true, at, len, None, 0, 0);
         (c.anim_in, c.anim_out) = (vec![], vec![]);
+        c.forget_cuts();
         c.marks.clear();
         for m in &mut c.anim_loop {
             m.done += k;

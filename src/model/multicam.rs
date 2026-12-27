@@ -384,36 +384,19 @@ impl Project {
         let i = if before { i.checked_sub(1)? } else { i };
         let clips = &self.tracks[t].clips;
         let (a, b) = (&clips[i], clips.get(i + 1)?);
-        let same = self.camera_of(a) == self.camera_of(b) && a.group == b.group;
-        if same && self.is_camera_cut(a, b) { self.join_exactly(t, i) } else { None }
-    }
-
-    /// Make one of clip `i` of a track and the next one, when cutting that again gives the same two. Their groups do not count.
-    pub(super) fn join_exactly(&mut self, t: usize, i: usize) -> Option<Id> {
-        let clips = &self.tracks[t].clips;
-        let (a, b) = (&clips[i], clips.get(i + 1)?);
-        if b.trans.is_some() {
+        let whole = b.trans.is_none() && b.cut_before.is_empty() && a.cut_after.is_empty() && a.group == b.group;
+        if self.camera_of(a) != self.camera_of(b) || !self.is_camera_cut(a, b) || !whole {
             return None;
         }
         // cut it anew and look whether the same comes out
-        let (a, b, fps) = (a.clone(), b.clone(), self.fps);
-        let mut one = Clip { fade_out: b.fade_out, anim_out: b.anim_out.clone(), ..a.clone() };
-        one.set_tail(a.len + b.len, fps);
-        let mut p = Project { fps, next_id: self.next_id, tracks: vec![Track::new(TrackKind::Video, String::new())], ..Default::default() };
-        p.tracks[0].clips.push(one.clone());
-        p.cut(a.id, b.start)?;
-        let bare = |c: &Clip, of: &Clip| {
-            let src_in = if (c.src_in - of.src_in).abs() < 1e-6 { of.src_in } else { c.src_in };
-            let (id, kin, seed, camera, group) = (of.id, of.kin, of.seed, of.camera, of.group);
-            Clip { id, kin, seed, camera, group, src_in, anim_loop: of.anim_loop.clone(), ..c.clone() }
-        };
-        let halves = &p.tracks[0].clips;
-        if bare(&halves[0], &a) != a || bare(&halves[1], &b) != b {
+        let mut one = Clip { fade_out: b.fade_out, anim_out: b.anim_out.clone(), cut_after: b.cut_after.clone(), ..a.clone() };
+        one.set_tail(a.len + b.len, self.fps);
+        if !self.gives(&one, a, b, true, true) {
             return None;
         }
         let clips = &mut self.tracks[t].clips;
         clips.remove(i + 1);
         clips[i] = one;
-        Some(a.id)
+        Some(self.tracks[t].clips[i].id)
     }
 }

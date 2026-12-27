@@ -22,7 +22,7 @@ fn a_word_goes_without_a_click_and_without_a_letter_of_the_next() {
         s.clip(0, m, 0, 3 * fps as i64, 0);
         s.mix(0, 100, 100);
         let t = s.p.transcript();
-        let cuts = t.without(&s.p, &|i| i == 1, &|c, k| level(&s.p, &s.bank, c, k));
+        let cuts = t.without(&s.p, &|i| i == 1, true, &|c, k| level(&s.p, &s.bank, c, k));
         let (a, b) = cuts[0];
         let secs = |f: i64| s.p.fps.secs(f);
         println!("{fps} fps: cut from {:.3} to {:.3} s", secs(a), secs(b));
@@ -30,7 +30,7 @@ fn a_word_goes_without_a_click_and_without_a_letter_of_the_next() {
         for f in [a, b] {
             assert!(level(&s.p, &s.bank, &s.p.tracks[0].clips[0], f as f64).unwrap() < -45.0, "it is cut where it is quiet");
         }
-        s.p.cut_out(&cuts, &t.tracks());
+        s.p.cut_out(&cuts);
         let out = s.mix(0, 2 * SR as usize, 1024);
         let steepest = 0.504 * TAU * 130.0 / SR as f32;
         assert!(jump(&out) < steepest * 1.05, "{} instead of {steepest}", jump(&out));
@@ -44,7 +44,8 @@ fn a_cut_in_the_middle_of_a_wave_does_not_click() {
     let mut s = Studio::new("wavecut");
     let m = s.media(4.0, |i| 0.8 * (TAU * 100.0 * i / SR as f32).sin());
     s.clip(0, m, 0, 30, 0);
-    s.clip(0, m, 30, 30, 0).src_in = 2.0025; // from 0 straight to the top of a wave
+    let c = s.clip(0, m, 30, 30, 0);
+    (c.src_in, c.seam) = (2.0025, Seam::Soft); // from 0 straight to the top of a wave
     let slope = 0.8 * TAU * 100.0 / SR as f32;
     let out = s.mix(0, 2 * SR as usize, 512);
     assert!(jump(&out) < slope + 0.8 / 100.0, "{} instead of {slope}", jump(&out));
@@ -66,3 +67,20 @@ fn a_cut_in_the_middle_of_a_wave_does_not_click() {
         assert!(off < 1e-3, "{speed} {back} {keys}: {off}");
     }
 }
+
+#[test]
+fn a_loop_of_whole_waves_has_no_holes() {
+    // 100 Hz, and each clip begins at the same place of a wave as the one before it ends: only the words of a transcript get a fade
+    let mut s = Studio::new("loops");
+    let wave = |i: f32| 0.8 * (TAU * 100.0 * i / SR as f32 + 1.0).sin();
+    let m = s.media(4.0, wave);
+    for k in 0..4 {
+        s.clip(0, m, k * 15, 15, 30);
+    }
+    let out = s.mix(0, 2 * SR as usize, 512);
+    let first = |i: i64| wave((SR + i % (SR / 2)) as f32);
+    for i in EDGE_OF_A_CLIP..2 * SR - EDGE_OF_A_CLIP {
+        near(out[i as usize][0], first(i), 1e-4);
+    }
+}
+const EDGE_OF_A_CLIP: i64 = 128;

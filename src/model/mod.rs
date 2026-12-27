@@ -10,6 +10,9 @@ mod captions_tests;
 mod clip;
 mod credit;
 mod curve;
+mod cutout;
+#[cfg(test)]
+mod cutout_tests;
 mod drive;
 mod drives;
 mod ease;

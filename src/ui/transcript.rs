@@ -50,6 +50,8 @@ pub struct State {
     tidy: Option<Tidy>,
     /// the mouse has not moved since a cut, so nothing is said about what lies under it
     still: Option<Pos2>,
+    /// words of somebody else that go too when the chosen ones are cut, by their place in the transcript, and for which choice
+    also: (u64, Vec<usize>),
     /// this word comes into view
     reveal: Option<usize>,
     /// somebody has scrolled away while it plays, so the text does not follow
@@ -107,9 +109,11 @@ impl State {
 
 /// Keys that mean something in the text while it has the keyboard. They are taken away before the shortcuts see them.
 pub fn keys(ed: &mut Editor, ctx: &Context) {
-    if !ctx.memory(|m| m.has_focus(focus())) || ed.transcript.fixing.is_some() || Popup::is_any_open(ctx) {
+    if !ctx.memory(|m| m.has_focus(focus())) || ed.transcript.fixing.is_some() {
         return;
     }
+    // the menu of a word is open: Delete is still meant for the word
+    let menu = Popup::is_any_open(ctx);
     let st = &mut ed.transcript;
     let some = !st.chosen().is_empty();
     ctx.input_mut(|i| {
@@ -125,6 +129,7 @@ pub fn keys(ed: &mut Editor, ctx: &Context) {
             };
             let mine = match key {
                 Key::Delete | Key::Backspace => !m.command && !m.alt,
+                _ if menu && !matches!(key, Key::C | Key::X) => false,
                 Key::ArrowLeft | Key::ArrowRight | Key::ArrowUp | Key::ArrowDown | Key::Home | Key::End => !m.alt,
                 Key::A => m.command && !m.shift && !m.alt,
                 Key::C | Key::X => matches!(e, Event::Copy | Event::Cut),
@@ -336,7 +341,7 @@ fn same_place(t: &Transcript, items: &[usize], new: &Sheet, at: usize) -> Option
 fn lay(ui: &Ui, p: &Arc<Project>, key: u64, t: Transcript, unheard: Vec<Voice>, st: &State, wide: f32, old: Vec<Part>) -> Sheet {
     let known: HashMap<u64, f32> = old.iter().map(|p| (print(&p.job), p.high)).collect();
     let media: HashMap<Id, &Media> = p.media.iter().map(|m| (m.id, m)).collect();
-    let many = t.tracks().len() > 1;
+    let many = t.words.iter().any(|w| w.track != t.words[0].track);
     let plain = TextFormat { line_height: Some(LINE), ..TextFormat::simple(theme::BODY, theme::TEXT) };
     let line = |color| Stroke::new(1.0, color);
     let (mut items, mut parts, mut lanes, mut y) = (vec![], vec![], vec![], 0.0);
@@ -407,12 +412,7 @@ fn lay(ui: &Ui, p: &Arc<Project>, key: u64, t: Transcript, unheard: Vec<Voice>, 
             continue;
         }
         let first = &t.words[items[from]];
-        let time = p.clip(first.clip).map_or(0, |c| match first.gone {
-            None => first.from as i64,
-            Some(Gone::Before) => c.start,
-            Some(Gone::After) => c.end(),
-        });
-        let mut label = clock(p.fps.secs(time));
+        let mut label = clock(p.fps.secs(first.from as i64));
         if many {
             label += &format!("  {}", widgets::seen(&crate::lang::given(&p.tracks[first.track].name)));
         }
@@ -446,12 +446,11 @@ impl Sheet {
     /// the frame a click on a word goes to
     fn frame(&self, item: usize) -> i64 {
         let w = self.told(item);
-        let c = self.p.clip(w.clip);
-        match w.gone {
-            None => (w.from.floor() as i64).max(c.map_or(0, |c| c.start)),
-            Some(Gone::Before) => c.map_or(0, |c| c.start),
-            Some(Gone::After) => c.map_or(0, |c| c.end()),
-        }
+        (w.from.floor() as i64).max(self.p.clip(w.clip).filter(|_| w.gone.is_none()).map_or(0, |c| c.start))
+    }
+    /// where the video is cut when these words go
+    fn cuts(&self, ed: &Editor, some: &[usize]) -> Vec<(i64, i64)> {
+        self.t.without(&self.p, &|i| some.binary_search(&i).is_ok(), true, &|c, t| level(&self.p, &ed.bank, c, t))
     }
     /// the words that are said at a frame, one for each voice
     fn lit(&self, head: f64) -> Vec<usize> {
@@ -464,7 +463,7 @@ impl Sheet {
     }
     /// all of a stretch that was cut out together
     fn stretch(&self, item: usize) -> Range<usize> {
-        let of = |i: usize| (self.told(i).clip, self.told(i).gone);
+        let of = |i: usize| (self.told(i).clip, self.told(i).gone.map(|g| g.after));
         let me = of(item);
         let a = (0..item).rev().take_while(|i| of(*i) == me).last().unwrap_or(item);
         a..(item..self.items.len()).take_while(|i| of(*i) == me).last().unwrap_or(item) + 1
@@ -508,6 +507,7 @@ fn text(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
     let foot = ui.available_height() - theme::BAR - 6.0;
     let area = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), foot.max(0.0)));
     let mut out = typed(ui, st, sheet);
+    look_around(ed, ui, st, sheet);
     ui.scope_builder(UiBuilder::new().max_rect(area), |ui| {
         ui.shrink_clip_rect(area);
         out = page(ed, ui, st, sheet).or(out.take());
@@ -523,6 +523,35 @@ fn text(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
     }
 }
 
+/// Whether what is chosen takes words of somebody else along. Not while the mouse is still choosing.
+fn look_around(ed: &Editor, ui: &Ui, st: &mut State, sheet: &Sheet) {
+    let mut h = DefaultHasher::new();
+    let r = st.chosen();
+    (sheet.key, Arc::as_ptr(&sheet.p), &r).hash(&mut h);
+    let key = h.finish();
+    if st.also.0 == key || ui.input(|i| i.pointer.any_down()) {
+        return;
+    }
+    let found = match &st.tidy {
+        Some(t) => sheet.t.others(&sheet.p, &t.cuts, &|i| t.words.get(&i) == Some(&true)),
+        None => {
+            let mut some: Vec<usize> = sheet.items[r].iter().copied().filter(|i| sheet.t.words[*i].gone.is_none()).collect();
+            some.sort();
+            sheet.t.others(&sheet.p, &sheet.cuts(ed, &some), &|i| some.binary_search(&i).is_ok())
+        }
+    };
+    st.also = (key, found);
+}
+
+/// how many words of somebody else go too, None when there are none
+fn also(n: usize) -> Option<String> {
+    match n {
+        0 => None,
+        1 => Some(t!("and 1 of someone else").into()),
+        n => Some(tf!("and {n} of someone else")),
+    }
+}
+
 fn act(ed: &mut Editor, ui: &Ui, st: &mut State, sheet: &Sheet, what: Do) {
     let is = |r: &Range<usize>, gone: bool| {
         let mut all: Vec<usize> = sheet.items[r.clone()].iter().copied().filter(|i| sheet.t.words[*i].gone.is_some() == gone).collect();
@@ -530,8 +559,6 @@ fn act(ed: &mut Editor, ui: &Ui, st: &mut State, sheet: &Sheet, what: Do) {
         all
     };
     let locked = |all: &[usize]| all.iter().all(|i| ed.p.tracks.get(sheet.t.words[*i].track).is_none_or(|t| t.lock));
-    let (p, bank) = (sheet.p.clone(), ed.bank.clone());
-    let near = |c: &Clip, t: f64| level(&p, &bank, c, t);
     match what {
         Do::Go(i) => ed.seek(sheet.frame(i)),
         Do::Copy(r) => ui.ctx().copy_text(sheet.words(r)),
@@ -543,8 +570,9 @@ fn act(ed: &mut Editor, ui: &Ui, st: &mut State, sheet: &Sheet, what: Do) {
             if locked(&some) {
                 return ed.say("The track is locked");
             }
-            let cuts = sheet.t.without(&p, &|i| some.binary_search(&i).is_ok(), &near);
-            ed.edit().cut_out(&cuts, &sheet.t.tracks());
+            let cuts = sheet.cuts(ed, &some);
+            ed.edit().cut_out(&cuts);
+            Popup::close_all(ui.ctx());
             // the cursor stays before the next word, also when the text is another one
             st.sel = Some((r.end, r.end));
             st.still = ui.input(|i| i.pointer.latest_pos());
@@ -557,7 +585,7 @@ fn act(ed: &mut Editor, ui: &Ui, st: &mut State, sheet: &Sheet, what: Do) {
             if locked(&some) {
                 return ed.say("The track is locked");
             }
-            ed.edit().bring_back(&sheet.t, &|i| some.binary_search(&i).is_ok(), &near);
+            ed.edit().bring_back(&sheet.t, &|i| some.binary_search(&i).is_ok());
             ed.seek(sheet.frame(r.start));
         }
     }
@@ -594,6 +622,9 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
                 .on_hover_text(t!("Finds filler words, long pauses and sentences said twice"));
             if clean.clicked() {
                 (st.tidy, st.sel) = (Some(Tidy::new()), None);
+            }
+            if ui.available_width() < 50.0 {
+                return; // no room for the field, the buttons go first
             }
             let field = ui.add(TextEdit::singleline(&mut st.find).hint_text(t!("Search")).desired_width(ui.available_width() - 8.0));
             let next = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
@@ -677,8 +708,13 @@ fn foot_line(ui: &mut Ui, st: &State, sheet: &Sheet) -> Option<Do> {
             ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                 let words = if r.len() == 1 { t!("1 word").into() } else { tf!("{} words", r.len()) };
                 let secs: f64 = left.iter().map(|i| sheet.told(*i)).map(|w| w.to - w.from).sum::<f64>() / sheet.p.fps.f64();
+                let words_of = words.clone();
                 let text = if left.is_empty() { words } else { tf!("{words}, {secs:.1} s") };
-                ui.add(egui::Label::new(egui::RichText::new(text).color(theme::DIM)).truncate());
+                let (text, color) = also(st.also.1.len()).map_or((text, theme::DIM), |a| (format!("{words_of} {a}"), theme::BAD));
+                let label = ui.add(egui::Label::new(egui::RichText::new(text).color(color)).truncate());
+                if !st.also.1.is_empty() {
+                    label.on_hover_text(t!("Another voice says something at the same time, crossed out in red. That goes too"));
+                }
             });
         });
     });
@@ -718,6 +754,8 @@ fn typed(ui: &Ui, st: &mut State, sheet: &Sheet) -> Option<Do> {
                 // without a selection the next word that is still there, or the one before
                 let heard = |i: &usize| sheet.told(*i).gone.is_none();
                 let one = if key == Key::Delete { (r.end..n).find(heard) } else { (0..r.start).rev().find(heard) };
+                // nobody has clicked into the text yet: then nothing goes
+                let one = one.filter(|_| st.sel.is_some());
                 out = if r.is_empty() { one.map(|i| Do::Cut(i..i + 1)) } else { Some(Do::Cut(r)) };
                 continue;
             }
@@ -838,7 +876,7 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
         }
 
         let hit = |pos: Pos2| -> Option<Hit> {
-            let (part, g) = seen.iter().find(|(p, _)| pos.y < top + p.y + HEAD + p.high + APART).or(seen.last())?;
+            let (part, g) = seen.iter().find(|(p, _)| pos.y < top + p.y + HEAD + p.high + APART)?;
             let own = pos - body(part);
             let at = g.cursor_from_pos(own).index.0;
             let over = |r: Rect| r.expand2(vec2(2.0, 0.0)).contains(own.to_pos2());
@@ -862,7 +900,8 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
             let from = st.sel.map_or(i, |s| s.0);
             st.sel = Some(if i >= from { (from, i + 1) } else { (from, i) });
         };
-        if r.is_pointer_button_down_on() && ui.input(|i| i.pointer.primary_pressed()) {
+        // a quick click is pressed and let go in one picture
+        if r.is_pointer_button_down_on() && ui.input(|i| i.pointer.any_pressed()) || r.clicked() || r.secondary_clicked() {
             ui.memory_mut(|m| m.request_focus(focus()));
         }
         if let Some(Hit::Word(i)) = under {
@@ -928,8 +967,7 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
             let filter = EventFilter { tab: false, horizontal_arrows: true, vertical_arrows: true, escape: false };
             ui.memory_mut(|m| m.set_focus_lock_filter(focus(), filter));
         }
-        let menu = Popup::context_menu(&r);
-        menu.show(|ui| {
+        let menu = Popup::context_menu(&r).show(|ui| {
             ui.set_min_width(180.0);
             let c = st.chosen();
             let (gone, left) = (c.clone().any(|i| sheet.told(i).gone.is_some()), c.clone().any(|i| sheet.told(i).gone.is_none()));
@@ -946,6 +984,9 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
                 out = Some(Do::Copy(c));
             }
         });
+        if menu.is_some_and(|m| m.response.clicked() || out.is_some()) {
+            ui.memory_mut(|m| m.request_focus(focus()));
+        }
 
         let sel = st.chosen();
         for (part, g) in &seen {
@@ -972,6 +1013,11 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
                 }
             }
             paint.galley(at, g.clone(), theme::TEXT);
+            // what somebody else says there, and goes too
+            for i in part.items.clone().filter(|i| st.also.1.binary_search(&sheet.items[*i]).is_ok()) {
+                let word = place(g, part, i).translate(at.to_vec2());
+                paint.hline(word.x_range(), word.center().y + 1.0, Stroke::new(1.5, theme::BAD));
+            }
             // the cursor between two words
             if let Some((_, c)) = st.sel.filter(|s| mine && s.0 == s.1) {
                 let last = c == sheet.items.len() && part.items.end == c;

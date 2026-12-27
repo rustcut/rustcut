@@ -23,6 +23,22 @@ pub enum Kind {
     Adjust,
 }
 
+/// How a clip begins where words were cut out.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Seam {
+    #[default]
+    None,
+    /// its sound begins with a short fade, or the cut would click
+    Soft,
+    /// the same, and it was one clip with what came before it until the words were cut
+    Torn,
+}
+impl Seam {
+    fn is_none(&self) -> bool {
+        *self == Seam::None
+    }
+}
+
 impl Kind {
     /// made by rustcut and not from a file: always there and without sound
     pub fn drawn(&self) -> bool {
@@ -145,6 +161,13 @@ pub struct Clip {
     pub said: Arc<[Word]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub camera: Option<Id>,
+    /// What was cut out by its words right before it and right after it: parts of `Project::bin`, from where and how long.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cut_before: Vec<(i64, i64)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cut_after: Vec<(i64, i64)>,
+    #[serde(default, skip_serializing_if = "Seam::is_none")]
+    pub seam: Seam,
     /// what the user calls it, empty: as its file
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub name: String,
@@ -209,6 +232,9 @@ impl Clip {
             marks: vec![],
             said: Arc::default(),
             camera: None,
+            cut_before: vec![],
+            cut_after: vec![],
+            seam: Seam::None,
             name: String::new(),
             color: None,
             off: false,

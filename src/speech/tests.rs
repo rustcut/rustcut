@@ -278,10 +278,10 @@ fn really_cuts() {
     };
     let voice = sorted(t.words.iter().filter(|w| w.gone.is_none()).map(|w| loud(((w.from + w.to) / 2.0) as i64)).collect());
     let voice = voice[voice.len() / 2];
-    let cuts = t.without(&p, &|i| i % 3 == 1, &near);
+    let cuts = t.without(&p, &|i| i % 3 == 1, true, &near);
     let at = sorted(cuts.iter().flat_map(|c| [loud(c.0), loud(c.1)]).collect());
     // the same without listening: the middle between the times of two words
-    let blind = t.without(&p, &|i| i % 3 == 1, &|_, _| None);
+    let blind = t.without(&p, &|i| i % 3 == 1, true, &|_, _| None);
     let deaf = sorted(blind.iter().flat_map(|c| [loud(c.0), loud(c.1)]).collect());
     println!("{} words, {} cuts, a voice of {voice:.1} dB", t.words.len(), cuts.len());
     for (name, v) in [("listening", &at), ("by the times alone", &deaf)] {
@@ -303,7 +303,7 @@ fn really_cuts() {
     let jump = |v: &[[f32; 2]]| v.windows(2).map(|w| (w[1][0] - w[0][0]).abs()).fold(0.0, f32::max);
     let whole = jump(&sound(&p));
     let mut q = p.clone();
-    q.cut_out(&cuts, &t.tracks());
+    q.cut_out(&cuts);
     let out = sound(&q);
     let edges = q.tracks[0].clips.iter().skip(1).map(|c| q.fps.sample(c.start) as usize);
     let steps = sorted(edges.map(|s| jump(&out[s - 200..s + 200])).collect());

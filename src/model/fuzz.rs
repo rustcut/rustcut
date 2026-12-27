@@ -235,10 +235,10 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             let some: Vec<bool> = told.words.iter().map(|_| d.below(4) == 0).collect();
             let level = |_: &Clip, k: f64| Some((k * 0.7).sin() as f32 * 30.0);
             if what == 66 {
-                let cuts = told.without(p, &|i| some[i], &level);
-                p.cut_out(&cuts, &told.tracks());
+                let cuts = told.without(p, &|i| some[i], d.yes(), &level);
+                p.cut_out(&cuts);
             } else {
-                p.bring_back(&told, &|i| some[i] && told.words[i].gone.is_some(), &level);
+                p.bring_back(&told, &|i| some[i]);
             }
         }
         58 | 59 => {

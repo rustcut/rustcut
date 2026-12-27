@@ -275,7 +275,7 @@ impl Project {
     /// As it goes into a file: with every table that some effect uses, once. Whoever writes a project writes this one, the
     /// effects themselves only know a number.
     pub fn packed(&self) -> Project {
-        let effects = self.all_tracks().flat_map(|t| &t.clips).flat_map(|c| &c.effects);
+        let effects = self.kept_tracks().flat_map(|t| &t.clips).flat_map(|c| &c.effects);
         let luts: Vec<&Lut> = effects.filter_map(|e| e.lut.as_ref()).collect();
         let tables: BTreeMap<u64, Arc<Cube>> = luts.iter().filter_map(|l| Some((l.id, l.table.clone()?))).collect();
         let version = if luts.is_empty() { self.version } else { TABLES };
@@ -285,7 +285,7 @@ impl Project {
     }
     pub(super) fn unpack(&mut self) {
         let all: BTreeMap<u64, Arc<Cube>> = std::mem::take(&mut self.luts).into_iter().map(|c| (c.id, c)).collect();
-        self.in_all_lines(|p| {
+        self.everywhere(|p| {
             let effects = p.tracks.iter_mut().flat_map(|t| &mut t.clips).flat_map(|c| &mut c.effects);
             for l in effects.filter_map(|e| e.lut.as_mut()).filter(|l| l.table.is_none()) {
                 l.table = all.get(&l.id).cloned();

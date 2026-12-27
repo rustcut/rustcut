@@ -1,6 +1,7 @@
 //! Cutting by what was said. The words belong to their file and count in its time, so nobody who moves, cuts, speeds up or
 //! turns a clip has to think of them: where each one is heard on the timeline, and which were cut out, is asked anew.
-use super::spoken::{STOPS, ends_with};
+use super::cutout::Return;
+use super::spoken::{STOPS, bare, ends_with};
 use crate::model::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -25,13 +26,14 @@ pub struct WordId {
     pub n: usize,
 }
 
-/// where a word is that nobody hears any more
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Gone {
-    /// it came before the first picture of the clip
-    Before,
-    /// it came after the last one
-    After,
+/// where a word is that was cut out
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Gone {
+    /// after the clip that knows of it, or before it
+    pub after: bool,
+    /// from when to when, in frames of all that is missing there
+    from: f64,
+    to: f64,
 }
 
 /// A word on the timeline.
@@ -39,9 +41,9 @@ pub enum Gone {
 pub struct Told {
     pub word: WordId,
     pub track: usize,
-    /// the clip that says it, or the one it was cut off from
+    /// the clip that says it, or the one beside which it was cut out
     pub clip: Id,
-    /// In frames of the timeline. For one that is gone: where it would be if its clip was longer.
+    /// in frames of the timeline, both are the place of the cut for one that is gone
     pub from: f64,
     pub to: f64,
     pub gone: Option<Gone>,
@@ -68,8 +70,6 @@ type Known = HashMap<(Id, u8, Channel), Rc<Vec<Spot>>>;
 
 /// more than a day of talking, and a nest of compound clips from a stranger can have billions
 const MOST: usize = 200_000;
-/// So many seconds beside a clip are shown of what was cut off, or a short piece of a long recording would bring all of it.
-const REACH: f64 = 30.0;
 /// seconds of silence after which somebody else may have gone on, and after which a new paragraph begins
 const BREATH: f64 = 0.7;
 const PAUSE: f64 = 1.5;
@@ -149,9 +149,8 @@ impl Project {
                 if all.len() > MOST {
                     break;
                 }
-                let inside = |w: &(f64, f64, WordId)| (0.0..c.len as f64).contains(&((w.0 + w.1) / 2.0));
                 let secs = |t: f64| (c.start as f64 + t.clamp(0.0, c.len as f64)) / fps.f64();
-                let words = self.words_on(c, fps, (0.0, 0.0), known).into_iter().filter(inside);
+                let words = self.words_on(c, fps, known).into_iter();
                 all.extend(words.map(|(a, b, word)| Spot { from: secs(a), to: secs(b), word }));
             }
             all.sort_by(|a, b| (a.from + a.to).total_cmp(&(b.from + b.to)));
@@ -166,8 +165,8 @@ impl Project {
         all
     }
 
-    /// The words of a clip in its frames, and those up to so many seconds of its file before and after them.
-    fn words_on(&self, c: &Clip, fps: Fps, reach: (f64, f64), known: &mut Known) -> Vec<(f64, f64, WordId)> {
+    /// The words of a clip in its frames. The first and the last can reach over its ends.
+    fn words_on(&self, c: &Clip, fps: Fps, known: &mut Known) -> Vec<(f64, f64, WordId)> {
         let Some(m) = self.media_of(c).filter(|_| self.sounds(c)) else { return vec![] };
         let all = self.spots(m, c.sound, c.side, known);
         let middle = |s: &Spot| (s.from + s.to) / 2.0;
@@ -177,63 +176,85 @@ impl Project {
             c.when(&at, fps).into_iter().map(|(i, k)| (k - long(i, k), k + long(i, k), all[i].word)).collect()
         } else {
             let (a, b) = c.part(fps);
-            let (low, high) = if c.reverse { (reach.1, reach.0) } else { reach };
-            let part = all.partition_point(|s| middle(s) < a - low)..all.partition_point(|s| middle(s) <= b + high);
+            let part = all.partition_point(|s| middle(s) < a)..all.partition_point(|s| middle(s) <= b);
             let on = |s: &Spot| {
                 let (x, y) = (c.frame_at(s.from, fps)?, c.frame_at(s.to, fps)?);
                 Some((x.min(y), x.max(y), s.word))
             };
             all[part].iter().filter_map(on).collect()
         };
+        out.retain(|w| (0.0..c.len as f64).contains(&((w.0 + w.1) / 2.0)));
         out.sort_by(|a, b| (a.0 + a.1).total_cmp(&(b.0 + b.1)));
         out
     }
 
+    /// The tracks with a voice whose words are known, also those that are switched off right now: they must not lose their place.
+    pub(super) fn voices_on(&self) -> BTreeSet<usize> {
+        let mut known = Known::new();
+        let mut speaks = |t: &Track| {
+            let mut files = t.clips.iter().filter(|c| self.sounds(c)).filter_map(|c| Some((self.media_of(c)?, c.sound, c.side)));
+            files.any(|(m, sound, side)| (m.is_line() || !m.talks.is_empty()) && !self.spots(m, sound, side, &mut known).is_empty())
+        };
+        (0..self.tracks.len()).filter(|&t| speaks(&self.tracks[t])).collect()
+    }
+
+    /// The words in the bin by their time there, with the number of the track they were on.
+    fn thrown(&self, known: &mut Known) -> Vec<(f64, f64, WordId, Id)> {
+        let mut all = vec![];
+        for (t, c) in self.bin.iter().flat_map(|b| &b.0.tracks).flat_map(|t| t.clips.iter().map(move |c| (t, c))) {
+            let edge = |k: f64| c.start as f64 + k.clamp(0.0, c.len as f64);
+            all.extend(self.words_on(c, self.fps, known).into_iter().map(|(a, b, word)| (edge(a), edge(b), word, t.id)));
+        }
+        all.sort_by(|a, b| (a.0 + a.1).total_cmp(&(b.0 + b.1)));
+        all
+    }
+
     /// Everything that is said on the open timeline, and what was cut out of it.
     pub fn transcript(&self) -> Transcript {
-        let (mut known, mut seen, mut twice) = (Known::new(), HashSet::new(), HashSet::new());
-        let mut all: Vec<(usize, Vec<Told>)> = vec![];
+        let (mut known, mut twice) = (Known::new(), HashSet::new());
+        let thrown = self.thrown(&mut known);
+        let by_number: HashMap<Id, usize> = self.tracks.iter().enumerate().filter(|(_, t)| t.id != 0).map(|(n, t)| (t.id, n)).collect();
+        let mut tracks: Vec<Vec<Told>> = vec![vec![]; self.tracks.len()];
+        let mut count = 0;
         for (track, t) in self.tracks.iter().enumerate().filter(|(_, t)| !t.mute) {
             for (i, c) in t.clips.iter().enumerate() {
-                let (start, len) = (c.start as f64, c.len as f64);
-                // What nobody hears any more belongs to the clip before it, as far as the next one goes on with the same file.
-                let far = |o: Option<&Clip>, after| o.and_then(|o| self.apart(c, o, after)).map_or(REACH, |x| x.0.min(REACH));
-                let reach = (far(i.checked_sub(1).map(|k| &t.clips[k]), false), far(t.clips.get(i + 1), true));
-                let words = self.words_on(c, self.fps, reach, &mut known).into_iter().map(|(a, b, word)| {
-                    let mid = (a + b) / 2.0;
-                    let gone = if mid < 0.0 { Some(Gone::Before) } else { (mid >= len).then_some(Gone::After) };
-                    let edge = |t: f64| start + if gone.is_none() { t.clamp(0.0, len) } else { t };
-                    Told { word, track, clip: c.id, from: edge(a), to: edge(b), gone }
-                });
-                // the two sides of one recording can be on two tracks
-                let words: Vec<Told> =
-                    words.filter(|w| w.gone.is_some() || twice.insert((w.word, (w.middle() / 2.0).round() as i64))).collect();
-                seen.extend(words.iter().filter(|w| w.gone.is_none()).map(|w| w.word));
-                if !words.is_empty() {
-                    all.push((track, words));
+                for (after, missing) in [(false, &c.cut_before), (true, &c.cut_after)] {
+                    let (mut at, place) = (0, if after { c.end() } else { c.start } as f64);
+                    let mut here = HashSet::new();
+                    for &(from, len) in missing {
+                        let middle = |w: &(f64, f64, WordId, Id)| (w.0 + w.1) / 2.0;
+                        let (a, b) = (from as f64, (from + len) as f64);
+                        let part = thrown.partition_point(|w| middle(w) < a)..thrown.partition_point(|w| middle(w) < b);
+                        for &(x, y, word, number) in &thrown[part] {
+                            let track = by_number.get(&number).copied().unwrap_or(track);
+                            if count > MOST || self.tracks[track].mute || !here.insert(word) {
+                                continue;
+                            }
+                            let inside = |t: f64| (t.clamp(a, b) - a) + at as f64;
+                            let gone = Some(Gone { after, from: inside(x), to: inside(y) });
+                            tracks[track].push(Told { word, track, clip: c.id, from: place, to: place, gone });
+                            count += 1;
+                        }
+                        at += len;
+                    }
+                }
+                // a word goes on over a cut that changes nothing
+                let on = |o: Option<&Clip>, f: &dyn Fn(&Clip) -> bool| o.filter(|o| f(o)).map_or(0.0, |o| o.len as f64);
+                let low = -on(i.checked_sub(1).map(|k| &t.clips[k]), &|o| self.goes_on(o, c));
+                let high = c.len as f64 + on(t.clips.get(i + 1), &|o| self.goes_on(c, o));
+                let edge = |k: f64| c.start as f64 + k.clamp(low, high);
+                for (a, b, word) in self.words_on(c, self.fps, &mut known) {
+                    let told = Told { word, track, clip: c.id, from: edge(a), to: edge(b), gone: None };
+                    // the two sides of one recording can be on two tracks
+                    if twice.insert((word, (told.middle() / 2.0).round() as i64)) {
+                        tracks[track].push(told);
+                        count += 1;
+                    }
                 }
             }
         }
-        let mut tracks: Vec<Vec<Told>> = vec![vec![]; self.tracks.len()];
-        for (track, words) in all {
-            let of = |g: Option<Gone>| words.iter().copied().filter(move |w| w.gone == g);
-            let before: Vec<Told> = of(Some(Gone::Before)).collect();
-            let mut before: Vec<Told> = before.into_iter().rev().take_while(|w| seen.insert(w.word)).collect();
-            before.reverse();
-            let after: Vec<Told> = of(Some(Gone::After)).take_while(|w| seen.insert(w.word)).collect();
-            tracks[track].extend(before.into_iter().chain(of(None)).chain(after));
-        }
+        tracks.iter_mut().for_each(|t| t.sort_by(|a, b| a.from.total_cmp(&b.from).then(b.gone.is_some().cmp(&a.gone.is_some()))));
         self.paragraphs(tracks)
-    }
-
-    /// What is missing of the file between `c` and `o`, the clip after or before it: in seconds of the file, and in frames of `c`.
-    /// None when that is another recording, or not further on in this one.
-    fn apart(&self, c: &Clip, o: &Clip, after: bool) -> Option<(f64, f64)> {
-        let same = c.kind == o.kind && (c.sound, c.reverse, c.freeze) == (o.sound, o.reverse, o.freeze) && !c.remapped() && !o.remapped();
-        let at = o.moment(if after { 0.0 } else { o.len as f64 }, self.fps);
-        let end = if after { c.len as f64 } else { 0.0 };
-        let frames = (c.frame_at(at, self.fps).filter(|_| same)? - end) * if after { 1.0 } else { -1.0 };
-        (frames >= -0.5).then(|| ((at - c.moment(end, self.fps)).abs(), frames.max(0.0)))
     }
 
     fn paragraphs(&self, tracks: Vec<Vec<Told>>) -> Transcript {
@@ -245,13 +266,6 @@ impl Project {
         };
         // some write no full stops
         let full = |n: usize, last: &Told| n >= LONG && stops(last) || n >= 3 * LONG;
-        // one that is gone stands at the edge it was cut off from
-        let edges: HashMap<Id, (i64, i64)> = self.tracks.iter().flat_map(|t| &t.clips).map(|c| (c.id, (c.start, c.end()))).collect();
-        let place = |w: &Told| match (w.gone, edges.get(&w.clip)) {
-            (Some(Gone::Before), Some(c)) => (c.0 as f64, c.0 as f64),
-            (Some(Gone::After), Some(c)) => (c.1 as f64, c.1 as f64),
-            _ => (w.from, w.to),
-        };
         // What was between two words in their file counts too, or the text would flow together once its pauses are cut. Another
         // recording is always a new paragraph.
         let paused = |a: &Told, b: &Told, now: f64| {
@@ -272,7 +286,7 @@ impl Project {
         for words in tracks {
             let mut open = false;
             for w in words {
-                let (from, to) = place(&w);
+                let (from, to) = (w.from, w.to);
                 match all.last_mut().filter(|p| {
                     let last = &p.words[p.words.len() - 1];
                     open && paused(last, &w, from - p.to) < BREATH * second && !full(p.words.len(), last)
@@ -331,14 +345,16 @@ impl Transcript {
         out
     }
 
-    pub fn tracks(&self) -> BTreeSet<usize> {
-        self.words.iter().map(|w| w.track).collect()
-    }
-
     /// The parts of the timeline to take out so that the words `out` says are gone. Each cut goes into the quietest frame between
-    /// two words, close to the one that goes: a long pause around it stays.
-    pub fn without(&self, p: &Project, out: &dyn Fn(usize) -> bool, level: Level) -> Vec<(i64, i64)> {
+    /// two words, close to the one that goes: a long pause around it stays. What lies between two of them that go stays too when
+    /// it is long, unless somebody chose them `by_hand` and it is known to be silent.
+    pub fn without(&self, p: &Project, out: &dyn Fn(usize) -> bool, by_hand: bool, level: Level) -> Vec<(i64, i64)> {
         let f = |secs: f64| secs * p.fps.f64();
+        let places = places(p);
+        let voice = std::cell::OnceCell::new();
+        // what is still heard before and after a word, whoever says it
+        let mut rest: Vec<&Told> = self.words.iter().enumerate().filter(|(i, w)| w.gone.is_none() && !out(*i)).map(|x| x.1).collect();
+        rest.sort_by(|a, b| a.from.total_cmp(&b.from));
         let mut cuts = vec![];
         for lane in self.lanes() {
             let mut i = 0;
@@ -348,35 +364,84 @@ impl Transcript {
                     continue;
                 }
                 let from = i;
+                i += 1;
                 while i < lane.len() && out(lane[i]) {
+                    let (a, b) = (&self.words[lane[i - 1]], &self.words[lane[i]]);
+                    let short = b.from - a.to <= f(PAUSE);
+                    let silent = || by_hand && self.silent(p, a, b, &[], *voice.get_or_init(|| self.voice(p, level)), level);
+                    if !linked(p, &places, a, b) || !(short || silent()) {
+                        break;
+                    }
                     i += 1;
                 }
                 let (a, b) = (&self.words[lane[from]], &self.words[lane[i - 1]]);
-                let (Some(x), Some(y)) = (p.clip(a.clip), p.clip(b.clip)) else { continue };
-                let low = from.checked_sub(1).map(|k| &self.words[lane[k]]).filter(|w| w.clip == a.clip);
-                let high = lane.get(i).map(|k| &self.words[*k]).filter(|w| w.clip == b.clip);
-                let (before, after) = (low.map_or(x.start as f64, |w| w.to), high.map_or(y.end() as f64, |w| w.from));
+                let (Some(&(t, x)), Some(&(_, y))) = (places.get(&a.clip), places.get(&b.clip)) else { continue };
+                let (first, last) = p.goes_through(t, x, y);
+                let next = rest.partition_point(|w| w.from < a.from);
+                let own = |w: &&&Told| w.track == a.track;
+                let low = rest[..next].iter().rev().take(20);
+                let before = low.clone().filter(|w| w.to <= a.from + f(LOOSE)).map(|w| w.to).fold(first as f64, f64::max);
+                let low = low.filter(own).map(|w| w.middle()).fold(first as f64, f64::max);
+                let next = rest.partition_point(|w| w.from < b.middle());
+                let high = rest[next..].iter().take(20);
+                let after = high.clone().filter(|w| w.from >= b.to - f(LOOSE)).map(|w| w.from).fold(last as f64, f64::min);
+                let high = high.filter(own).map(|w| w.middle()).fold(last as f64, f64::min);
 
                 let gap = (a.from - before).max(0.0);
-                let window =
-                    ((a.from - gap.min(f(2.0 * NEAR)) - f(LOOSE)).max(low.map_or(x.start as f64, Told::middle)), a.from + f(LOOSE));
-                let window = (window.0, window.1.min(a.middle()));
-                let mut start = quietest(x, window, a.from - (gap / 2.0).min(f(NEAR)), f(NEAR), level);
+                let window = ((a.from - gap.min(f(2.0 * NEAR)) - f(LOOSE)).max(low), (a.from + f(LOOSE)).min(a.middle()));
+                let mut start = quietest(p, t, window, a.from - (gap / 2.0).min(f(NEAR)), f(NEAR), level);
                 let gap = (after - b.to).max(0.0);
-                let window = (b.to - f(LOOSE), (b.to + gap.min(f(2.0 * NEAR)) + f(LOOSE)).min(high.map_or(y.end() as f64, Told::middle)));
-                let window = (window.0.max(b.middle()), window.1);
-                let mut end = quietest(y, window, b.to + (gap / 2.0).min(f(NEAR)), f(NEAR), level);
-                if low.is_none() && ((start - x.start) as f64) < f(SLIVER) {
-                    start = x.start;
+                let window = ((b.to - f(LOOSE)).max(b.middle()), (b.to + gap.min(f(2.0 * NEAR)) + f(LOOSE)).min(high));
+                let mut end = quietest(p, t, window, b.to + (gap / 2.0).min(f(NEAR)), f(NEAR), level);
+                if low <= first as f64 && ((start - first) as f64) < f(SLIVER) {
+                    start = first;
                 }
-                if high.is_none() && ((y.end() - end) as f64) < f(SLIVER) {
-                    end = y.end();
+                if high >= last as f64 && ((last - end) as f64) < f(SLIVER) {
+                    end = last;
                 }
-                end = end.max(start + 1).min(y.end().max(start + 1));
-                cuts.push((start, end));
+                let start = start.clamp(first, last - 1);
+                cuts.push((start, end.clamp(start + 1, last)));
             }
         }
         in_order(cuts)
+    }
+
+    /// The words of other voices that these cuts take along, by their place. One that says the same at the same time is the same
+    /// voice in another microphone.
+    pub fn others(&self, p: &Project, cuts: &[(i64, i64)], out: &dyn Fn(usize) -> bool) -> Vec<usize> {
+        let mut going: HashMap<String, Vec<f64>> = HashMap::new();
+        let text = |w: &Told| p.word(w.word).map_or(String::new(), |s| bare(&s.text));
+        if cuts.is_empty() {
+            return vec![];
+        }
+        for w in self.words.iter().enumerate().filter(|(i, w)| w.gone.is_none() && out(*i)).map(|x| x.1) {
+            going.entry(text(w)).or_default().push(w.from);
+        }
+        let lost = |w: &Told| {
+            let first = cuts.partition_point(|c| (c.1 as f64) <= w.from);
+            let part = cuts[first..].iter().take_while(|c| (c.0 as f64) < w.to);
+            let part: f64 = part.map(|c| (c.1 as f64).min(w.to) - (c.0 as f64).max(w.from)).sum();
+            part * 3.0 > w.to - w.from
+        };
+        let echo = |w: &Told| going.get(&text(w)).is_some_and(|all| all.iter().any(|t| (t - w.from).abs() < 0.5 * p.fps.f64()));
+        (0..self.words.len()).filter(|&i| self.words[i].gone.is_none() && !out(i) && lost(&self.words[i]) && !echo(&self.words[i])).collect()
+    }
+
+    /// How loud most of the words are.
+    fn voice(&self, p: &Project, level: Level) -> Option<f32> {
+        let heard: Vec<&Told> = self.words.iter().filter(|w| w.gone.is_none()).collect();
+        let some = heard.iter().step_by((heard.len() / 200).max(1));
+        let mut all: Vec<f32> = some.filter_map(|w| loud(p, w.track, w.middle(), level)).collect();
+        all.sort_by(f32::total_cmp);
+        all.get(all.len() / 2).copied()
+    }
+
+    /// Nothing is heard between two words but the ones in `but`. False too when nobody knows, because a sound is missing.
+    fn silent(&self, p: &Project, a: &Told, b: &Told, but: &[&Told], voice: Option<f32>, level: Level) -> bool {
+        let steps = ((b.from - a.to) / p.fps.f64() * 20.0) as usize;
+        let part = (3..steps.saturating_sub(2)).map(|s| a.to + (b.from - a.to) * s as f64 / steps as f64);
+        let mut part = part.filter(|t| !but.iter().any(|w| w.from - 3.0 <= *t && *t <= w.to + 3.0));
+        voice.is_some_and(|v| part.all(|t| loud(p, a.track, t, level).is_some_and(|l| l < v - 14.0)))
     }
 
     /// The pauses longer than `longer` seconds, as if the words `out` says were gone already. One in which another voice speaks
@@ -384,11 +449,7 @@ impl Transcript {
     pub fn pauses(&self, p: &Project, out: &dyn Fn(usize) -> bool, longer: f64, level: Level) -> Vec<Pause> {
         let mut heard: Vec<usize> = (0..self.words.len()).filter(|&i| self.words[i].gone.is_none()).collect();
         heard.sort_by(|a, b| self.words[*a].from.total_cmp(&self.words[*b].from));
-        // a voice is as loud as most of its words
-        let some = heard.iter().step_by((heard.len() / 200).max(1)).map(|&i| &self.words[i]);
-        let mut voice: Vec<f32> = some.filter_map(|w| loud(p, w, w.middle(), level)).collect();
-        voice.sort_by(f32::total_cmp);
-        let voice = voice.get(voice.len() / 2).copied();
+        let (voice, places) = (self.voice(p, level), places(p));
         let (mut last, mut between, mut all) = (None, vec![], vec![]);
         for i in heard {
             let b = &self.words[i];
@@ -405,52 +466,54 @@ impl Transcript {
                 last = Some(was);
             }
             let secs = (b.from - a.to) / p.fps.f64();
-            if secs <= longer || !self.goes_on(p, a, b) {
+            if secs <= longer || !linked(p, &places, a, b) {
                 continue;
             }
-            let steps = (secs * 20.0) as usize;
-            let part = (3..steps.saturating_sub(2)).map(|s| a.to + (b.from - a.to) * s as f64 / steps as f64);
-            let part = part.filter(|t| !gone.iter().any(|(_, w)| w.from - 3.0 <= *t && *t <= w.to + 3.0));
-            let heard = |t: f64| loud(p, a, t, level).or_else(|| loud(p, b, t, level));
-            let quiet = voice.is_none_or(|v| part.filter_map(heard).all(|l| l < v - 14.0));
+            let but: Vec<&Told> = gone.iter().map(|w| w.1).collect();
+            let quiet = self.silent(p, a, b, &but, voice, level);
             all.push(Pause { after: was, before: i, secs, quiet });
         }
         all
     }
 
-    /// both in one piece of a recording, or in pieces of it that touch
-    fn goes_on(&self, p: &Project, a: &Told, b: &Told) -> bool {
-        if a.clip == b.clip {
-            return true;
-        }
-        let (Some((t, i)), Some((u, k))) = (p.find(a.clip), p.find(b.clip)) else { return false };
-        let clips = &p.tracks[t].clips;
-        t == u && i < k && clips[i..=k].windows(2).all(|w| w[0].kind == w[1].kind && w[0].end() == w[1].start)
-    }
-
     /// what to take out of a pause so that `keep` seconds are left
     pub fn shorten(&self, p: &Project, pause: &Pause, keep: f64, level: Level) -> Option<(i64, i64)> {
         let (a, b) = (&self.words[pause.after], &self.words[pause.before]);
-        let (x, y) = (p.clip(a.clip)?, p.clip(b.clip)?);
+        let (t, _) = p.find(a.clip)?;
         let (half, slack) = (keep * p.fps.f64() / 2.0, 0.05 * p.fps.f64());
         let (from, to) = (a.to + half, b.from - half);
-        let start = quietest(x, (from - slack, from + slack), from, slack * 4.0, level);
-        let end = quietest(y, (to - slack, to + slack), to, slack * 4.0, level);
+        let start = quietest(p, t, (from - slack, from + slack), from, slack * 4.0, level);
+        let end = quietest(p, t, (to - slack, to + slack), to, slack * 4.0, level);
         (end > start).then_some((start, end))
     }
 }
 
-/// how loud the clip of a word is at a frame of the timeline
-fn loud(p: &Project, w: &Told, t: f64, level: Level) -> Option<f32> {
-    let c = p.clip(w.clip)?;
-    (c.start as f64..c.end() as f64).contains(&t).then(|| level(c, t - c.start as f64)).flatten()
+/// track and place of every clip
+fn places(p: &Project) -> HashMap<Id, (usize, usize)> {
+    p.tracks.iter().enumerate().flat_map(|(t, tr)| tr.clips.iter().enumerate().map(move |(i, c)| (c.id, (t, i)))).collect()
 }
 
-/// The frame between two others at which a clip is quietest. Of several that are alike the one closest to `want`.
-fn quietest(c: &Clip, (low, high): (f64, f64), want: f64, near: f64, level: Level) -> i64 {
+/// Is there nothing between two words but the clips that say them and more of the same recording?
+fn linked(p: &Project, places: &HashMap<Id, (usize, usize)>, a: &Told, b: &Told) -> bool {
+    let (Some(&(t, i)), Some(&(u, k))) = (places.get(&a.clip), places.get(&b.clip)) else { return false };
+    let clips = &p.tracks[t].clips;
+    t == u
+        && i <= k
+        && clips[i..=k].windows(2).all(|w| w[0].end() == w[1].start)
+        && clips[i..=k].iter().all(|c| c.kind == clips[i].kind || c.kind == clips[k].kind)
+}
+
+/// how loud a track is at a frame of the timeline
+fn loud(p: &Project, track: usize, t: f64, level: Level) -> Option<f32> {
+    let clips = &p.tracks[track].clips;
+    let c = &clips[clips.partition_point(|c| c.start as f64 <= t).checked_sub(1)?];
+    (t <= c.end() as f64).then(|| level(c, t - c.start as f64)).flatten()
+}
+
+/// The frame between two others at which a track is quietest. Of several that are alike the one closest to `want`.
+fn quietest(p: &Project, track: usize, (low, high): (f64, f64), want: f64, near: f64, level: Level) -> i64 {
     let cost = |t: i64| {
-        let k = (t - c.start) as f64;
-        let level = level(c, k).unwrap_or(-60.0).max(-60.0) as f64;
+        let level = loud(p, track, t as f64, level).unwrap_or(-60.0).max(-60.0) as f64;
         level + 9.0 * (t as f64 - want).abs() / near
     };
     let all = low.ceil() as i64..=high.floor() as i64;
@@ -472,183 +535,62 @@ pub fn in_order(mut all: Vec<(i64, i64)>) -> Vec<(i64, i64)> {
 }
 
 impl Project {
-    /// The tracks that are cut together with the voices on `on`: the main one, and what is grouped with a clip on any of them.
-    fn together(&self, on: &BTreeSet<usize>) -> BTreeSet<usize> {
-        let mut all = on.clone();
-        all.extend(self.of_kind(TrackKind::Video).first());
-        loop {
-            let groups: HashSet<Id> =
-                all.iter().filter_map(|&t| self.tracks.get(t)).flat_map(|t| &t.clips).filter_map(|c| c.group).collect();
-            let joins = |t: &Track| t.clips.iter().any(|c| c.group.is_some_and(|g| groups.contains(&g)));
-            let more: BTreeSet<usize> = (0..self.tracks.len()).filter(|t| all.contains(t) || joins(&self.tracks[*t])).collect();
-            if more == all {
-                break;
-            }
-            all = more;
+    /// From where to where a recording goes on without a jump around the clips `i` to `k` of a track.
+    fn goes_through(&self, t: usize, mut i: usize, mut k: usize) -> (i64, i64) {
+        let clips = &self.tracks[t].clips;
+        while i > 0 && self.goes_on(&clips[i - 1], &clips[i]) {
+            i -= 1;
         }
-        all.retain(|&t| self.tracks.get(t).is_some_and(|t| !t.lock));
-        all
+        while k + 1 < clips.len() && self.goes_on(&clips[k], &clips[k + 1]) {
+            k += 1;
+        }
+        (clips[i].start, clips[k].end())
     }
 
-    fn split_across(&mut self, on: &BTreeSet<usize>, at: i64) {
-        for &t in on {
-            let across = self.tracks[t].at(at).map(|i| &self.tracks[t].clips[i]).filter(|c| c.start < at).map(|c| c.id);
-            across.and_then(|id| self.split(id, at));
-        }
-    }
-
-    /// Take these parts of the time out of the voices on the tracks `on` and of all that belongs to them, and close the gaps.
-    /// What sits on the main track moves along as after every other edit, and captions lose the words that went.
-    /// `ranges` as `in_order` gives them.
-    pub fn cut_out(&mut self, ranges: &[(i64, i64)], on: &BTreeSet<usize>) {
-        let on = self.together(on);
-        ranges.iter().flat_map(|r| [r.0, r.1]).for_each(|at| self.split_across(&on, at));
-        let before = self.clone();
-        let mut sum = 0;
-        let sums: Vec<(i64, i64, i64)> = ranges
-            .iter()
-            .map(|&(a, b)| {
-                (a, b, {
-                    sum += b - a;
-                    sum - (b - a)
-                })
-            })
-            .collect();
-        // where a frame is afterwards, and whether it is gone
-        let to = |t: i64| match sums.partition_point(|r| r.0 <= t).checked_sub(1).map(|i| sums[i]) {
-            Some((a, b, gone)) if t < b => (a - gone, true),
-            Some((a, b, gone)) => (t - (b - a) - gone, false),
-            None => (t, false),
-        };
-        for &t in &on {
-            // the transition into a clip that lost its first words
-            let mut turn: Option<(i64, Trans)> = None;
-            self.tracks[t].clips.retain_mut(|c| {
-                let gone;
-                (c.start, gone) = to(c.start);
-                if gone {
-                    turn = turn.take().or(c.trans.take().map(|t| (c.start, t)));
-                } else if let Some((_, t)) = turn.take().filter(|t| t.0 == c.start) {
-                    c.trans = c.trans.take().or(Some(t));
-                }
-                !gone
+    /// Words that were cut out come back, all that are missing at a cut or some of them. The pauses around them are shared.
+    pub fn bring_back(&mut self, told: &Transcript, back: &dyn Fn(usize) -> bool) {
+        let mut cuts: Vec<((Id, bool), Vec<(Gone, bool)>)> = vec![];
+        let mut which = HashMap::new();
+        for (i, (w, g)) in told.words.iter().enumerate().filter_map(|(i, w)| Some((i, (w, w.gone?)))) {
+            let n = *which.entry((w.clip, g.after)).or_insert_with(|| {
+                cuts.push(((w.clip, g.after), vec![]));
+                cuts.len() - 1
             });
+            cuts[n].1.push((g, back(i)));
         }
-        let fps = self.fps;
-        let captions = self.tracks.iter_mut().enumerate().filter(|(t, tr)| tr.captions && !tr.lock && !on.contains(t));
-        captions.for_each(|(_, t)| t.clips.retain_mut(|c| c.lose(&to, fps)));
-        self.follow_main(&before);
-        self.pack_main();
-    }
-
-    /// Words that were cut out come back, all of a stretch or some of it.
-    pub fn bring_back(&mut self, told: &Transcript, back: &dyn Fn(usize) -> bool, level: Level) {
-        let (on, second) = (told.tracks(), self.fps.f64());
-        let mut i = 0;
-        let mut stretches = vec![];
-        while i < told.words.len() {
-            let w = told.words[i];
-            let same = |o: &Told| w.gone.is_some() && (o.clip, o.gone) == (w.clip, w.gone);
-            let end = i + told.words[i..].iter().take_while(|o| same(o)).count().max(1);
-            if (i..end).any(back) {
-                stretches.push(i..end);
+        let places = places(self);
+        let mut all = vec![];
+        for ((clip, after), mut words) in cuts.into_iter().filter(|c| c.1.iter().any(|w| w.1)) {
+            let Some(c) = places.get(&clip).map(|&(t, i)| &self.tracks[t].clips[i]) else { continue };
+            let whole = super::cutout::long(if after { &c.cut_after } else { &c.cut_before });
+            // the frame a word is counted by. Two voices can have a word in the same one, then both come
+            let frame = |g: &Gone| ((g.from + g.to) / 2.0).floor() as i64;
+            words.sort_by_key(|w| frame(&w.0));
+            words.dedup_by(|b, a| frame(&a.0) == frame(&b.0) && (a.1 |= b.1) == ());
+            let mut edges = vec![0];
+            for w in words.windows(2) {
+                let (a, b) = (&w[0].0, &w[1].0);
+                edges.push((((a.to + b.from) / 2.0).round() as i64).clamp(frame(a) + 1, frame(b)));
             }
-            i = end;
-        }
-        // from the last to the first, so that the places of the others stay right
-        stretches.sort_by(|a, b| told.words[b.start].from.total_cmp(&told.words[a.start].from));
-        let mut not = HashSet::new();
-        for s in stretches {
-            let (id, after) = (told.words[s.start].clip, told.words[s.start].gone == Some(Gone::After));
-            let Some((t, i)) = self.edit(id) else { continue };
-            let clips = &self.tracks[t].clips;
-            let c = &clips[i];
-            let (start, end) = (c.start as f64, c.end() as f64);
-            let other = if after { clips.get(i + 1) } else { i.checked_sub(1).map(|k| &clips[k]) };
-            let limit = other.and_then(|o| self.apart(c, o, after));
-            let wanted = s.clone().filter(|i| back(*i)).map(|i| &told.words[i]);
-            let far = wanted.map(|w| if after { w.to - end } else { start - w.from }).fold(0.0, f64::max);
-            // half of the pause behind it comes too
-            let rest = s.clone().filter(|i| !back(*i)).map(|i| &told.words[i]);
-            let rest = rest.map(|w| if after { w.from - end } else { start - w.to }).filter(|x| *x >= far).fold(f64::MAX, f64::min);
-            // more can be gone there than is shown
-            let whole = limit.filter(|x| rest == f64::MAX && x.0 <= REACH).map(|x| x.1);
-            let n = whole.unwrap_or_else(|| far + ((rest.min(limit.map_or(f64::MAX, |x| x.1)) - far) / 2.0).clamp(0.0, NEAR * second));
-            self.give_back(id, after, n.round() as i64, &on);
-            not.extend(s.filter(|i| !back(*i)).map(|i| told.words[i].word));
-        }
-        // the ones between those that were asked for go again
-        if !not.is_empty() {
-            let now = self.transcript();
-            let cuts = now.without(self, &|i| not.contains(&now.words[i].word), level);
-            self.cut_out(&cuts, &on);
-        }
-    }
-
-    /// `n` more frames of its file at the end or at the start of a clip. All that is cut together gets them too.
-    fn give_back(&mut self, id: Id, after: bool, n: i64, on: &BTreeSet<usize>) {
-        let (Some(c), on, fps) = (self.clip(id), self.together(on), self.fps) else { return };
-        let at = if after { c.end() } else { c.start };
-        let own = self.find(id).map_or(0, |f| f.0);
-        if n <= 0 || !on.contains(&own) {
-            return;
-        }
-        self.split_across(&on, at);
-        let before = self.clone();
-        let mut longer = vec![];
-        for &t in &on {
-            let clips = &self.tracks[t].clips;
-            let ends = clips.iter().position(|c| c.end() == at);
-            let begins = clips.iter().position(|c| c.start == at);
-            let front = !after && begins.is_some();
-            let one = if front { begins } else { ends };
-            let room = one.map_or(0, |i| if front { self.room(&clips[i]).0 } else { self.room(&clips[i]).1 }).min(n);
-            let clips = &mut self.tracks[t].clips;
-            for (i, c) in clips.iter_mut().enumerate().filter(|(_, c)| c.start >= at) {
-                c.start += if front && Some(i) == one { n - room } else { n };
-            }
-            if let Some(c) = one.map(|i| &mut clips[i]) {
-                if front {
-                    c.shift_head(-room, fps)
-                } else {
-                    c.set_tail(c.len + room, fps)
-                }
-                longer.push(c.id);
-            }
-        }
-        for (t, track) in self.tracks.iter_mut().enumerate().filter(|(_, t)| t.captions && !t.lock) {
-            for c in track.clips.iter_mut().filter(|_| !on.contains(&t)) {
-                if c.start >= at {
-                    c.start += n;
-                } else if c.end() > at {
-                    let k = at - c.start;
-                    c.set_tail(c.len + n, fps);
-                    c.retime(|w| w.t += if w.t >= k { n } else { 0 });
+            edges.push(whole);
+            let parts = (0..words.len()).filter(|i| words[*i].1).map(|i| edges[i]..edges[i + 1]);
+            let mut runs: Vec<Range<i64>> = vec![];
+            for r in parts {
+                match runs.last_mut().filter(|l| l.end == r.start) {
+                    Some(l) => l.end = r.end,
+                    None => runs.push(r),
                 }
             }
+            all.push(Return { clip, after, parts: runs });
         }
-        self.follow_main(&before);
-        self.pack_main();
-        for id in longer {
-            self.heal(id, false);
-            self.heal(id, true);
-        }
-    }
-
-    /// Take away a cut that nobody can see any more.
-    fn heal(&mut self, id: Id, before: bool) {
-        let Some((t, i)) = self.edit(id) else { return };
-        let i = if before { i.checked_sub(1) } else { Some(i) };
-        if let Some(i) = i.filter(|i| self.tracks[t].clips.get(i + 1).is_some_and(|b| self.goes_on(&self.tracks[t].clips[*i], b))) {
-            self.join_exactly(t, i);
-        }
+        self.bring_in(all);
     }
 }
 
 impl Clip {
     /// A caption after parts of the time were taken out: `to` says where a frame is then, and whether it is gone. False when
     /// nothing is left of it.
-    fn lose(&mut self, to: &dyn Fn(i64) -> (i64, bool), fps: Fps) -> bool {
+    pub(super) fn lose(&mut self, to: &dyn Fn(i64) -> (i64, bool), fps: Fps) -> bool {
         let (start, end) = (to(self.start).0, to(self.end()).0);
         if end <= start {
             return false;

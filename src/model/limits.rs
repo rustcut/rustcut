@@ -60,7 +60,7 @@ impl Project {
                 see(&SENDS_MOST, b.sends.len());
             });
         }
-        for t in self.all_tracks() {
+        for t in self.kept_tracks() {
             see(&SOUND_EFFECTS_MOST, t.effects.len());
             see(&SENDS_MOST, t.sends.len());
             for c in &t.clips {
