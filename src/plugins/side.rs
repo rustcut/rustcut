@@ -25,7 +25,7 @@ use super::shared::{ASKED, CHANGES, ERRS, FROM, SLEEPS, SLOTS, Shared, WANTED};
 use super::window::{Windows, call_all, messages};
 use crate::audio::CHUNK;
 use crate::lock::Mutex;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::File;
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
@@ -161,13 +161,20 @@ impl Unit {
         let mut turned = std::mem::take(&mut self.turned);
         self.flush = self.shows.then(|| Instant::now() + SILENT);
         if asked - self.next > SLOTS / 2 {
-            // what was turned in them counts all the same
-            (self.next.max(asked.saturating_sub(SLOTS))..asked - 1).for_each(|k| turned.extend(self.shared.turned(k)));
+            // What was turned in them counts all the same. The oldest may be written over in this moment, rustcut says that again.
+            let there = self.next.max(asked.saturating_sub(SLOTS * 3 / 4));
+            if there > self.next {
+                self.shared.lose(self.next..there);
+            }
+            (there..asked).for_each(|k| turned.extend(self.shared.turned(k)));
+            // each once, many begin anew with every value they are told
+            turned = turned.into_iter().collect::<BTreeMap<_, _>>().into_iter().collect();
             self.next = asked - 1;
+        } else {
+            turned.extend(self.shared.turned(self.next));
         }
         let k = self.next;
         let mut chunk = self.shared.handed(k);
-        turned.extend(self.shared.turned(k));
         let two = self.all.len() == 2;
         let mut good = true;
         for (i, r) in self.all.iter_mut().enumerate() {

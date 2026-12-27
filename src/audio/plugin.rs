@@ -20,8 +20,8 @@ pub struct PluginDsp {
     pub settings: u64,
     /// where it is, for the window of the plugin
     pub seat: Option<plugins::Seat>,
-    /// what it knows of that already
-    told: BTreeMap<u32, f32>,
+    /// what it knows of that already, and with which chunk it was told
+    told: BTreeMap<u32, (f32, u32)>,
     /// None before the first chunk, and when it is worth looking again
     hold: Option<Result<Hold, No>>,
     /// what was handed out and is not back
@@ -91,6 +91,13 @@ impl PluginDsp {
         self.state.as_ref().map(PluginState::id)
     }
 
+    fn is_changed(&mut self) -> bool {
+        let changed = std::mem::replace(&mut self.known, self.settings) != self.settings;
+        if changed {
+            (self.grace, self.excused) = (GRACE, true);
+        }
+        changed
+    }
     /// has one that suits what the project says now
     fn look(&mut self, p: &Plugin) {
         // one that somebody has let go of is as the state has it, and only a new plugin knows how that is
@@ -103,10 +110,7 @@ impl PluginDsp {
         if matches!(self.hold, Some(Err(No::Broken(_) | No::Errs))) && self.tried != self.state_id() {
             self.hold = None;
         }
-        let changed = std::mem::replace(&mut self.known, self.settings) != self.settings;
-        if changed {
-            self.grace = GRACE;
-        }
+        let changed = self.is_changed();
         // somebody has pressed Play or wants it to be tried again, or it may be fast enough like this
         let again = std::mem::replace(&mut self.tries, plugins::tries()) != self.tries;
         if again && matches!(self.hold, Some(Err(_))) || changed && self.hold.as_ref().is_some_and(|h| h.as_ref().err() == Some(&No::Slow))
@@ -114,7 +118,14 @@ impl PluginDsp {
             self.hold = None;
         }
         match &self.hold {
-            Some(Ok(h)) => h.tell(self.state.as_ref()),
+            Some(Ok(h)) => {
+                if h.tell(self.state.as_ref()) {
+                    self.told.clear();
+                }
+                // Only what it has never seen: many work something out again with each value, and would never get done.
+                let lost = h.lost();
+                self.told.values_mut().filter(|t| lost.contains(&t.1)).for_each(|t| t.0 = f32::NAN);
+            }
             Some(Err(_)) => {}
             None => {
                 self.told.clear();
@@ -156,10 +167,10 @@ impl PluginDsp {
 
         self.look(p);
         let told = &self.told;
-        let new: Vec<(u32, f32)> = self.turned.iter().copied().filter(|(id, v)| told.get(id) != Some(v)).collect();
+        let new: Vec<(u32, f32)> = self.turned.iter().copied().filter(|(id, v)| told.get(id).map(|t| t.0) != Some(*v)).collect();
         let handed = self.plug().map(|h| h.hand(buf, &new));
-        if handed.is_some() {
-            self.told.extend(new);
+        if let Some(k) = handed {
+            self.told.extend(new.into_iter().map(|(id, v)| (id, (v, k))));
         }
         self.out.push_back(handed);
         if self.out.len() > AHEAD {
@@ -252,9 +263,11 @@ impl PluginDsp {
     fn went_wrong(&mut self, p: &Plugin, why: No) {
         match why {
             No::Loads | No::Errs if plugins::hurries() => {
-                self.seen.2 += (why == No::Errs) as u32;
-                // it may never see what was turned in a chunk that it leaves out
-                self.told.values_mut().for_each(|v| *v = f32::NAN);
+                if why == No::Errs {
+                    self.seen.2 += 1;
+                    // nobody knows what it has looked at before it said that
+                    self.told.values_mut().for_each(|t| t.0 = f32::NAN);
+                }
                 if self.plug().is_some_and(|h| h.state().is_ok()) {
                     self.count(p, false);
                 }
@@ -288,6 +301,8 @@ impl PluginDsp {
         self.gone(Some(No::Slow));
     }
     fn count(&mut self, p: &Plugin, came: bool) {
+        #[cfg(test)]
+        COUNTED.with_borrow_mut(|all| all.push((came, self.rests)));
         if self.seen.0 == 0 {
             self.excused = self.grace > 0;
         }
@@ -321,6 +336,12 @@ impl PluginDsp {
     }
 }
 
+#[cfg(test)]
+thread_local! {
+    /// for each chunk whether it came in time, and whether it was quiet then
+    pub static COUNTED: std::cell::RefCell<Vec<(bool, bool)>> = const { std::cell::RefCell::new(vec![]) };
+}
+
 /// In an export it is asked once more at the end, or a change in the last moment would go unseen.
 impl Drop for PluginDsp {
     fn drop(&mut self) {
@@ -351,4 +372,18 @@ fn one_that_was_quiet_is_heard_again_or_somebody_is_told() {
     assert!(secs < 0.6 && !off, "{secs} s, {off}");
     let (secs, off) = after(|k| k % 5 < 2);
     assert!(secs < 1.6 && off, "{secs} s, {off}");
+}
+
+#[test]
+fn a_change_is_excused_wherever_the_count_is() {
+    for before in (0..LOOKS).step_by(20) {
+        let p = Plugin::new("clap:changed", "Changed", "");
+        let mut d = PluginDsp::new(&p, 0);
+        plugins::hurry(std::time::Duration::ZERO);
+        (0..GRACE + LOOKS + before).for_each(|_| d.count(&p, true));
+        d.settings = 1;
+        d.is_changed();
+        (0..LOOKS * 3 / 2).for_each(|_| d.count(&p, false));
+        assert!(d.hold.is_none(), "{before} chunks into a second");
+    }
 }

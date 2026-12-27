@@ -18,6 +18,8 @@ pub const WANTED: usize = 2;
 pub const SLEEPS: usize = 3;
 /// 1 while the plugin is being told something: the chunks that wait are for how it is afterwards
 pub const CHANGES: usize = 4;
+/// The last piece the plugin was too busy for, from this chunk to before that one: what was turned in them it has never seen.
+const LOST: [usize; 2] = [5, 6];
 /// for each place in the ring the number of the chunk that came back, plus one
 const MADE: usize = 16;
 /// for each place how many samples the plugin was late when it made that chunk, or `ERRS`
@@ -118,6 +120,15 @@ impl Shared {
         // SAFETY: any bytes are numbers, and `hand` has written them before it said that the chunk is there
         let all = unsafe { self.turns(k).read_volatile() };
         all[1..].iter().take(all[0][0] as usize).map(|t| (t[0], f32::from_bits(t[1]))).collect()
+    }
+    /// Only the side of the plugin says this, and the end last: whoever reads it in between finds nothing.
+    pub fn lose(&self, chunks: std::ops::Range<u32>) {
+        self.at(LOST[0]).store(chunks.start, SeqCst);
+        self.at(LOST[1]).store(chunks.end, SeqCst);
+    }
+    pub fn lost(&self) -> std::ops::Range<u32> {
+        let end = self.at(LOST[1]).load(SeqCst);
+        self.at(LOST[0]).load(SeqCst)..end
     }
     /// `late` in samples, or `ERRS`.
     pub fn give(&self, k: u32, chunk: &Chunk, late: u32) {

@@ -200,12 +200,16 @@ fn what_is_slow_after_a_change_stays_on() {
     let dry = whole_of(&s);
     s.p.tracks[0].effects[0].turn(gain(), 0.5, 0);
     let mut m = Mixer::new(None);
-    play(&mut m, &s, 0, 2.5);
+    let blocks = |secs: f32| (secs * 48000.0 / 1024.0) as i64 * 1024;
+    play(&mut m, &s, 0, 1.5);
+    // it is busy with the first one when the second comes, and for so long that it never sees that chunk
+    s.p.tracks[0].effects[0].turn(gain(), 0.4, 0);
+    play(&mut m, &s, blocks(1.5), 0.3);
     s.p.tracks[0].effects[0].turn(gain(), 0.25, 0);
-    let from = (2.5 * 48000.0 / 1024.0) as i64 * 1024;
-    let out = play(&mut m, &s, from, 3.4);
+    let from = blocks(1.5) + blocks(0.3);
+    let out = play(&mut m, &s, from, 4.0);
     let secs = heard(&out, &dry[from as usize..], 0.25);
-    assert!(secs > 0.1, "it is heard again, {secs} s");
+    assert!(secs > 0.1, "it is heard again, {secs} s, {}", story(&s, &out, &dry[from as usize..]));
 }
 
 #[test]
@@ -224,6 +228,18 @@ fn heard(out: &[Frame], dry: &[Frame], k: f32) -> f32 {
     let is = |i: usize| most(&out[i * CHUNK..][..CHUNK], &dry[i * CHUNK..], k) < 1e-6;
     let (longest, _) = (0..out.len() / CHUNK).fold((0, 0), |(most, n), i| if is(i) { (most.max(n + 1), n + 1) } else { (most, 0) });
     (longest * CHUNK) as f32 / 48000.0
+}
+
+/// What there is to know when it was not: how the chunks sounded, how many of them came in time, and what is said about it.
+fn story(s: &Studio, out: &[Frame], dry: &[Frame]) -> String {
+    fn runs<T: PartialEq + std::fmt::Debug>(all: impl Iterator<Item = T>) -> String {
+        let all: Vec<T> = all.collect();
+        all.chunk_by(|a, b| a == b).map(|r| format!("{}x{:?} ", r.len(), r[0])).collect()
+    }
+    let is = |i: usize| [0.25, 0.5, 1.0].into_iter().find(|k| most(&out[i * CHUNK..][..CHUNK], &dry[i * CHUNK..], *k) < 1e-6);
+    let came = crate::audio::plugin::COUNTED.take();
+    let e = &s.p.tracks[0].effects[0];
+    format!("gain {}\n(came, quiet) {}\n{:?}", runs((0..out.len() / CHUNK).map(is)), runs(came.into_iter()), trouble(e))
 }
 
 /// six seconds with this on the track

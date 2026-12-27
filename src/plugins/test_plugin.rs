@@ -292,9 +292,9 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
             if e.type_ == CLAP_EVENT_PARAM_VALUE && e.size as usize == size_of::<clap_event_param_value>() {
                 let e = &*std::ptr::from_ref(e).cast::<clap_event_param_value>();
                 if e.param_id == 7 {
-                    // it works out something for the new value first
-                    if s.id == c"thinks" && s.chunks > 1 && s.gain != e.value as f32 {
-                        std::thread::sleep(Duration::from_millis(1600));
+                    // it works out something each time it is told, also when that is what it knows
+                    if s.id == c"thinks" && s.chunks > 1 {
+                        std::thread::sleep(Duration::from_millis(1000));
                     }
                     s.gain = e.value as f32;
                     if let (true, Some(f)) = (s.id == c"later" && s.wants() != s.late, (*s.host).request_restart) {
