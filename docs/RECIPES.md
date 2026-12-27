@@ -327,7 +327,7 @@ Nobody here has a Windows. `the_screen_of_windows` records two seconds on the ma
 
 ## The download for Linux
 
-`tools/remote.sh tools/ffmpeg.sh linux` builds our ffmpeg into `~/rustcut/ffmpeg-small-linux`, and `package.sh` puts it beside rustcut. That, rustcut and the engine for speech are linked with `tools/zig.sh`, so they start from glibc 2.28 on. `fits_old` in there stops all three when a file asks for a newer one, for a library that not everybody has, or names a folder of the build machine. A development build has no ffmpeg beside it and takes the one of the system.
+`tools/remote.sh tools/ffmpeg.sh linux` builds our ffmpeg into `~/rustcut/ffmpeg-small-linux`, and `package.sh` puts it beside rustcut. The tests at GitHub take theirs from the release `ffmpeg-small`, so a new one has to go there too. That, rustcut and the engine for speech are linked with `tools/zig.sh`, so they start from glibc 2.28 on. `fits_old` in there stops all three when a file asks for a newer one, for a library that not everybody has, or names a folder of the build machine. A development build has no ffmpeg beside it and takes the one of the system.
 
 ## The Mac
 
