@@ -3,6 +3,7 @@ use crate::export::*;
 use crate::lock::Mutex;
 use crate::model::*;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicI64};
 
 #[derive(Clone, PartialEq, Debug)]
@@ -81,7 +82,7 @@ impl Progress {
 pub struct Progress {
     pub done: AtomicI64,
     pub total: AtomicI64,
-    pub stop: AtomicBool,
+    pub stop: Arc<AtomicBool>,
     pub encoder: Mutex<String>,
     /// what ffmpeg said when it gave up
     pub said: Mutex<String>,

@@ -16,6 +16,7 @@ use std::time::Duration;
 
 /// Runs to the end on the calling thread. `gpu` can be shared with the window.
 pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progress) {
+    let bank = &bank.until(prog.stop.clone());
     let _awake = Awake::new(false);
     bank.forget_failures(false);
     crate::media::forget_failures();

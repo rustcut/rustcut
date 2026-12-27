@@ -97,10 +97,12 @@ struct Own {
     old: AtomicBool,
     /// Tracks that were asked for in this picture, by the open timeline and their place in it. Its clones know them too.
     picture: Option<Arc<Mutex<HashMap<(Id, usize), Answer>>>>,
+    /// who waits here gives up when it says so
+    stop: Arc<AtomicBool>,
 }
 impl Clone for Own {
     fn clone(&self) -> Own {
-        Own { old: AtomicBool::default(), picture: self.picture.clone() }
+        Own { old: AtomicBool::default(), picture: self.picture.clone(), stop: self.stop.clone() }
     }
 }
 
@@ -123,7 +125,7 @@ impl Bank {
     /// The sound a clip plays, with its repairs, at the speed of the file. With `wait` only a failed one is None.
     pub fn sound(&self, p: &Project, m: &Media, c: &Clip, wait: bool) -> Option<Arc<Pcm>> {
         if wait {
-            return self.wait(p, m, Heard::by(c), &c.repairs, &AtomicBool::new(false)).ok();
+            return self.wait(p, m, Heard::by(c), &c.repairs, &self.1.stop).ok();
         }
         self.want(p, m, Heard::by(c), &c.repairs, SEEN)
     }
@@ -304,6 +306,11 @@ impl Bank {
         Err("cancelled".into())
     }
 
+    /// The same one, but nobody waits for a sound in it any more once `stop` says so.
+    pub fn until(&self, stop: Arc<AtomicBool>) -> Bank {
+        Bank(self.0.clone(), Own { stop, ..Own::default() })
+    }
+
     /// From here to `picture_ends` the project stays as it is, so a track is compared once.
     pub fn picture_begins(&mut self) {
         self.1.picture = Some(Arc::default());
@@ -349,7 +356,7 @@ impl Bank {
         let Some(made) = made else { return Ok(None) };
         let ((q, m), how) = (&*made, Heard::plain());
         if wait {
-            return Ok(self.wait(q, m, how, &[], &AtomicBool::new(false)).ok());
+            return Ok(self.wait(q, m, how, &[], &self.1.stop).ok());
         }
         // while a knob is turned one mix is made after the other, not all at once
         let busy =

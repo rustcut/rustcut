@@ -146,6 +146,28 @@ fn a_picture_asks_for_a_track_once() {
     assert!(get(&bank, &s.p) > first + 0.1);
 }
 
+/// Nobody waits for the mix of a long track that was cancelled.
+#[test]
+fn a_cancelled_export_does_not_wait_for_a_mix() {
+    let mut s = Studio::new("level-stop");
+    let m = s.media(4.0, |i| 0.25 * (TAU * 100.0 * i / SR as f32).sin());
+    // five minutes with effects that take their time
+    s.clip(0, m, 0, 120, 0);
+    s.clip(0, m, 9000, 120, 0);
+    s.p.tracks[0].effects = (0..30).map(|_| effect(Fx::Reverb(Reverb::default()))).collect();
+    let stop = Arc::new(AtomicBool::new(false));
+    let bank = s.bank.until(stop.clone());
+    let hand = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        std::time::Instant::now()
+    });
+    _ = bank.level(&s.p, Hear::Mix, Tones::Low, 0.0, 60.0, true);
+    let late = hand.join().unwrap().elapsed();
+    println!("{late:?} after the stop");
+    assert!(late < std::time::Duration::from_secs(1));
+}
+
 #[test]
 fn painting_repairs_the_sound() {
     let mut s = Studio::new("repair");
