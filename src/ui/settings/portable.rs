@@ -162,7 +162,7 @@ pub(super) fn merge(s: &mut Settings, file: &Value, path: &Path) -> Result<bool,
 fn read(path: &Path) -> Result<Value, String> {
     const LIMIT: u64 = 256 * 1024;
     let bad = t!("Choose a settings file exported by rustcut.");
-    if !path.symlink_metadata().map_err(|e| plain(&e))?.is_file() {
+    if !path.metadata().map_err(|e| plain(&e))?.is_file() {
         return Err(bad.into());
     }
     let mut bytes = vec![];
@@ -268,7 +268,7 @@ mod tests {
         {
             let link = d.join("link.json");
             std::os::unix::fs::symlink(&p, &link).unwrap();
-            assert!(write(&link, "json", "replace").is_err() && read(&link).is_err());
+            assert!(write(&link, "json", "replace").is_err() && read(&link).is_ok());
         }
         for bad in ["{", "[]", "{}", r#"{"rustcut_settings":2,"ui_scale":2}"#, &" ".repeat(262145)] {
             std::fs::write(&p, bad).unwrap();

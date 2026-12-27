@@ -511,7 +511,7 @@ fn what_people_do_instead() {
     w.app.ed.learn(0);
     w.app.ed.open(&mine);
     w.look("opened");
-    assert!(w.app.ed.tutorial.tour.is_none() && w.app.ed.p.w == 640);
+    assert!(w.app.ed.tutorial.tour.is_none() && w.app.ed.p.w == 640, "{:?}", w.app.ed.toasts);
     w.app.ed.learn(0);
     w.look("again");
     w.key(Key::Escape);
@@ -645,7 +645,7 @@ fn no_text_names_what_people_can_change() {
     crate::lang::speak("en");
     w.app.ed.settings.keys.insert(Action::Undo, "Alt+U".into());
     w.start_at("undo_by_key");
-    assert!(w.now.iter().any(|n| n.0.contains("with the keys: Alt+U")), "{:?}", w.now);
+    assert!(w.now.iter().any(|n| n.0.contains(&format!("with the keys: {}", crate::ui::keys::pretty("Alt+U")))), "{:?}", w.now);
     w.app.ed.settings.keys.insert(Action::Undo, String::new());
     w.look("without a key");
     assert!(w.now.iter().any(|n| n.0 == "And once more."), "{:?}", w.now);
