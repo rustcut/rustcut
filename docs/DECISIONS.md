@@ -266,5 +266,6 @@ New ones go on top of their section. If you want to change one, bring a reason t
 ## Working
 
 - **Tests on a real Windows** run at GitHub for every change of the code, and on a Mac too. Wine let a broken file lock through that stopped all saving on Windows.
+- **Our own crate is not optimised while we work on it,** the libraries are. (December 2026) After one changed line the tests were built in 91 s, now in 13, and the window in 9 instead of 55: nearly all of that went into optimising the whole crate again, linking takes one second. The window plays as before, 14 pictures a second instead of 15 without a graphics card. Sums over sound and looking for people take four to twenty times as long, so all tests together, at GitHub and in `tools/check.sh`, run with `CARGO_PROFILE_DEV_OPT_LEVEL=1`, and so does whoever works on such a sum.
 - **Features are split over people by area,** the foundation is built first and merged before others build on it.
 - **Mathematical exactness is checked, taste is checked by eye.** Both, not one of them.
