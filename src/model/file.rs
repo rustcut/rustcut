@@ -99,7 +99,12 @@ impl Project {
 
     /// what a project file has in it
     pub fn text(&self) -> Result<String, String> {
-        let p = self.packed();
+        self.for_a_file().map(|(_, text)| text)
+    }
+
+    /// The project with the version that an older rustcut has to know to read it, and as text.
+    pub fn for_a_file(&self) -> Result<(Project, String), String> {
+        let mut p = self.packed();
         let mut text = serde_json::to_string(&p).map_err(|e| e.to_string())?;
         // Older versions can not read these. With the number they say "made with a newer rustcut" and not "no project".
         // A text with one of the words in it costs nothing.
@@ -112,7 +117,7 @@ impl Project {
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let needs = match () {
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
-            _ if text.contains("\"kind\":\"Ticker\"") => TICKER,
+            _ if text.contains("\"fx\":{\"Plugin\"") || text.contains("\"kind\":\"Ticker\"") => PLUG_OR_TICKER,
             _ if !p.effect_files.is_empty() => OWN_EFFECTS,
             _ if self.media.iter().any(|m| m.cams) => TEMPLATE,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.opening.is_some()) => TEMPLATE,
@@ -128,9 +133,10 @@ impl Project {
             _ => 1,
         };
         if p.version < needs {
-            text = serde_json::to_string(&Project { version: needs, ..p }).map_err(|e| e.to_string())?;
+            p.version = needs;
+            text = serde_json::to_string(&p).map_err(|e| e.to_string())?;
         }
-        Ok(text)
+        Ok((p, text))
     }
 
     pub fn load(path: &Path) -> Result<Project, String> {
@@ -154,6 +160,11 @@ impl Project {
         Project::read_and_tell(text, name).map(|r| r.0)
     }
 
+    /// Its version while it is open, `for_a_file` gives it the one it needs.
+    pub fn at_least(&self) -> u32 {
+        if self.open == 0 { 1 } else { LINES }
+    }
+
     fn read_and_tell(text: &str, name: &str) -> Result<(Project, Vec<String>), String> {
         let newer = |v: &serde_json::Value| v["version"].as_u64().is_some_and(|v| v > VERSION as u64);
         let mut p: Project = numbers(text).map_err(|e| {
@@ -163,8 +174,7 @@ impl Project {
             tf!("{} is not a rustcut project: {e}", name)
         })?;
         let lost = p.check_and_tell().map_err(|e| if e == NEWER { e } else { format!("{name} {e}") })?;
-        // more is only written for older versions, see `save`
-        p.version = if p.open == 0 { 1 } else { LINES };
+        p.version = p.at_least();
         Ok((p, lost))
     }
 
@@ -216,6 +226,8 @@ impl Project {
             p.tidy_follow();
         });
         p.unpack();
+        p.plugins.tidy();
+        p.unpack_plugins();
         // above are the bits the renderer needs
         if p.next_id < 1 << 46 { Ok(()) } else { Err(t!("is damaged").into()) }
     }

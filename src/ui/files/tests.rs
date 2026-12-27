@@ -1,7 +1,7 @@
 use super::drafts::*;
 use super::saver::{CHANGED, Known, Saver};
 use crate::media::tests::dir;
-use crate::model::{Project, replace_file};
+use crate::model::{Clip, Kind, Motion, MotionKind, PLUG_OR_TICKER, Project, TextStyle, replace_file};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -50,12 +50,31 @@ fn a_draft_that_can_not_be_opened_is_shown_all_the_same() {
     put(3, &good.replace("\"version\":1,", "\"version\":999,\"unheard\":[],"));
     put(4, "{\"path\":");
     let mut all = lost(&d);
-    all.sort_by_key(|l| l.slot_name());
+    all.sort_by_key(|l| l.slot.name());
     let name = |l: &Lost| l.work.path.as_deref() == Some(film);
     assert_eq!(all.iter().map(name).collect::<Vec<_>>(), [true, true, true, false]);
     let words: Vec<_> = all.iter().map(|l| l.trouble.clone().unwrap_or_default()).collect();
     assert_eq!(words, ["", "it is damaged", "it needs a newer rustcut", "it is damaged"]);
     drop(all);
+    crate::media::tests::clear(&d);
+}
+
+#[test]
+fn a_draft_says_which_rustcut_it_needs() {
+    let d = dir("draftversion");
+    let mut p = Project::default();
+    let mut c = Clip::new(5, Kind::Text(TextStyle::default()), 0, 90);
+    c.anim_loop = vec![Motion::new(MotionKind::Ticker, p.fps)];
+    p.tracks[0].clips.push(c);
+    let slot = Slot::new(&d).unwrap();
+    slot.write(&Work { path: None, project: Arc::new(p), apart: false }).unwrap();
+    let file = slot.name();
+    let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+    assert_eq!(v["project"]["version"], PLUG_OR_TICKER);
+    drop(slot);
+    let back = soon(|| lost(&d).pop());
+    assert_eq!((back.trouble.clone(), back.work.project.version), (None, 1), "without the ticker it needs no new one any more");
+    drop(back);
     crate::media::tests::clear(&d);
 }
 

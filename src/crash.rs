@@ -205,6 +205,8 @@ mod system {
             } else if let Some(old) = &(*BEFORE.0.get())[i] {
                 // the same instruction fails again as soon as this returns, and is told to whoever would have heard it without us
                 libc::sigaction(signal, old, std::ptr::null_mut());
+                // Rust aborts when a stack was too small. This handler does not fit a second time into the 8 kB it has then
+                libc::signal(libc::SIGABRT, libc::SIG_DFL);
             }
         }
     }

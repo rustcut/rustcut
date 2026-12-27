@@ -205,6 +205,7 @@ impl Project {
             markers: vec![],
             script: String::new(),
             luts: vec![],
+            plugins: Default::default(),
             effect_files: vec![],
             bin: None,
             ..*self
@@ -280,11 +281,11 @@ impl Project {
     }
 
     /// Like `in_all_lines`, and what lies in their bins too. For what has to be true of everything that is saved.
-    pub(super) fn everywhere(&mut self, change: impl Fn(&mut Project)) {
+    pub(super) fn everywhere(&mut self, mut change: impl FnMut(&mut Project)) {
         self.in_all_lines(|p| {
             change(p);
             if let Some(bin) = p.bin.take() {
-                p.bin = Some(p.with_line(bin.clone(), &change).unwrap_or_else(|| bin.clone()));
+                p.bin = Some(p.with_line(bin.clone(), &mut change).unwrap_or_else(|| bin.clone()));
                 p.keep_filled(&bin);
             }
         });

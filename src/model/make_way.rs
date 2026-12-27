@@ -52,11 +52,13 @@ impl Moved {
             self.len = (self.len.0 + before + after, self.len.1 + before + after);
         }
     }
-    /// Something else has moved the clip or the cut, so both ends of the way are meant from here on.
-    pub(super) fn anchor(&mut self, start: i64, len: i64, cut: i64) {
+    /// Something else has moved the clip or the cut, so both ends of the way are meant from here on. A caption is long as its words
+    /// are, a picture wants to be as long as it was before all cuts.
+    pub(super) fn anchor(&mut self, start: i64, len: i64, cut: i64, caption: bool) {
         if self.len.1 != 0 {
             let (start, by) = (start - cut, start - cut - self.start.1);
-            (self.start, self.len) = ((self.start.0 + by, start), (self.len.0 + len - self.len.1, len));
+            let more = if caption { len - self.len.1 } else { 0 };
+            (self.start, self.len) = ((self.start.0 + by, start), (self.len.0 + more, len));
         }
     }
 }
@@ -181,8 +183,11 @@ impl Row {
             }
             let goes = s.kind == Sort::Grouped || self.linked;
             let back = if goes && s.start >= a { s.start + b - a } else { s.start };
-            if (back, s.len) != s.was || stood && s.away.is_some() {
-                let (start, len) = ((s.was.0 - a, s.start - a), (s.was.1, s.len));
+            // over a cut it is remembered in any case: what comes back may need room
+            let picture = s.kind == Sort::Picture || s.kind == Sort::Sound && s.c.group.is_some();
+            let over = picture && s.was.0 < a && s.was.0 + s.was.1 > a;
+            if (back, s.len) != s.was || stood && s.away.is_some() || over {
+                let (start, len) = ((s.was.0 - a, s.start - a), (s.wants().unwrap_or(s.was.1), s.len));
                 let home = s.away.filter(|_| stood).unwrap_or(NOBODY);
                 s.moved.push(Moved { cut, start, len, home, words: vec![], text: None });
             }
@@ -194,8 +199,9 @@ impl Row {
         let mut said = HashSet::new();
         for s in &mut self.seats {
             let i = s.moved.iter().position(|m| m.cut == step.cut);
+            let wants = s.wants();
             let from = if s.kind == Sort::Picture || s.kind == Sort::Sound { step.from.1 } else { step.from.0 };
-            i.into_iter().for_each(|i| s.moved[i].anchor(s.start, s.len, from));
+            i.into_iter().for_each(|i| s.moved[i].anchor(s.start, s.len, from, s.kind == Sort::Caption));
             let own = i.map(|i| &s.moved[i]).filter(|m| m.len.1 != 0);
             s.was = (s.start, s.len);
             match s.kind {
@@ -205,28 +211,31 @@ impl Row {
                     s.start += if s.start >= step.at.0 { partner(s.c.group) } else { 0 };
                 }
                 _ if !self.linked => {}
-                _ => match own {
-                    Some(m) => {
-                        s.start = step.from.1 + shut(&step.shut, m.start.0).0;
-                        s.len = if step.shut.is_empty() { m.len.0 } else { m.len.0.min(s.len + step.long.1) };
-                    }
-                    None => s.start += if s.start >= step.at.1 { step.long.1 } else { 0 },
-                },
+                _ => {
+                    s.start = match own {
+                        Some(m) => step.from.1 + shut(&step.shut, m.start.0).0,
+                        None => s.start + if s.start >= step.at.1 { step.long.1 } else { 0 },
+                    };
+                    s.len = wants.unwrap_or(s.len);
+                }
             }
         }
-        self.no_overlaps(step.cut);
+        self.no_overlaps();
         for s in &mut self.seats {
             let from = if s.kind == Sort::Picture || s.kind == Sort::Sound { step.from.1 } else { step.from.0 };
             s.moved.retain_mut(|m| {
                 if m.cut == step.cut && m.len.1 != 0 {
-                    (m.start.1, m.len.1) = (s.start - from, s.len);
+                    m.start.1 = s.start - from;
+                }
+                if m.len.1 != 0 && (m.cut == step.cut || s.kind != Sort::Caption) {
+                    m.len.1 = s.len;
                 }
                 m.cut != step.cut || !step.shut.is_empty()
             });
         }
     }
 
-    pub(super) fn no_overlaps(&mut self, cut: (i64, i64)) {
+    fn no_overlaps(&mut self) {
         self.seats.sort_by_key(|s| s.start);
         // one that goes with a clip elsewhere gives way to those that belong here
         let here = |s: &Seat| s.kind != Sort::Grouped && s.away.is_none();
@@ -259,7 +268,7 @@ impl Row {
                 continue;
             }
             // what somebody has put there since stays as it is, only what gets longer again is kept short
-            let longer = s.moved.iter().any(|m| m.cut == cut && m.len.1 != 0);
+            let longer = s.wants().is_some();
             if let Some(x) = next.filter(|x| longer && *x > s.start && s.start + s.len > *x) {
                 s.len = x - s.start;
             }
@@ -273,13 +282,13 @@ impl Row {
         moved.retain(|m| m.cut != step.cut || !step.shut.is_empty());
         let (start, len) = (c.start, c.len);
         // those that had to make way are kept shorter than they were, but not what somebody has put there since
-        let made_way = |s: &Seat| s.start < start && s.moved.iter().any(|m| m.cut == step.cut && m.len.1 != 0);
+        let made_way = |s: &Seat| s.start < start && s.wants().is_some();
         let over = |s: &&mut Seat| s.away.is_none() && s.start < start + len && s.start + s.len > start;
         let taken = self.seats.iter_mut().filter(over).any(|s| !made_way(s));
         if !taken {
             for s in self.seats.iter_mut().filter(over) {
                 s.len = start - s.start;
-                s.moved.iter_mut().filter(|m| m.cut == step.cut).for_each(|m| m.len.1 = s.len);
+                s.moved.iter_mut().filter(|m| m.len.1 != 0).for_each(|m| m.len.1 = s.len);
             }
         } else if kind == Sort::Caption {
             return;
@@ -287,6 +296,17 @@ impl Row {
         let away = taken.then_some(self.id);
         self.seats.push(Seat { c, kind, start, len, was: (start, len), gone: None, away, moved });
         self.seats.sort_by_key(|s| s.start);
+    }
+}
+
+/// While some of the time is still missing, a picture can have less room than its own sound.
+pub(super) fn with_their_pictures(lanes: &mut [Row]) {
+    let of = |s: &Seat, kind: Sort| s.c.group.filter(|_| s.kind == kind && s.wants().is_some()).map(|g| (g, s.start));
+    let long: HashMap<(Id, i64), i64> = lanes.iter().flat_map(|l| &l.seats).filter_map(|s| Some((of(s, Sort::Picture)?, s.len))).collect();
+    for s in lanes.iter_mut().flat_map(|l| &mut l.seats) {
+        if let Some(len) = of(s, Sort::Sound).and_then(|k| long.get(&k)) {
+            s.len = s.len.min(*len);
+        }
     }
 }
 
@@ -324,6 +344,11 @@ pub(super) fn guest(c: &Clip, captions: bool, step: &Back, fps: Fps) -> Option<C
 }
 
 impl Seat {
+    /// how long it was before it made way for anything
+    fn wants(&self) -> Option<i64> {
+        self.moved.iter().find(|m| m.len.1 != 0).map(|m| m.len.0)
+    }
+
     /// A caption when time goes: its words in there go, and it with the last of them.
     pub(super) fn lose(&mut self, (a, b): (i64, i64), cut: (i64, i64), fps: Fps) {
         let (start, len, n) = (self.start, self.len, b - a);
@@ -450,9 +475,9 @@ impl Project {
     /// And after everything has its place.
     pub(super) fn anchor(&mut self) {
         let places = self.cut_places();
-        for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips) {
+        for (caption, c) in self.tracks.iter_mut().flat_map(|t| t.clips.iter_mut().map(|c| (t.captions, c))) {
             let (start, len) = (c.start, c.len);
-            let place = |m: &mut Moved| places.get(&m.cut).map(|at| m.anchor(start, len, *at));
+            let place = |m: &mut Moved| places.get(&m.cut).map(|at| m.anchor(start, len, *at, caption));
             c.moved.iter_mut().for_each(|m| _ = place(m));
         }
     }

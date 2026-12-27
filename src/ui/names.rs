@@ -3,17 +3,25 @@
 use eframe::egui::{self, Context, FullOutput, RawInput, Rect, Shape};
 use std::{collections::HashMap, path::PathBuf};
 
-pub struct Names(PathBuf);
+/// the file, and which windows are being drawn: one can be inside of another
+pub struct Names(PathBuf, Vec<egui::ViewportId>);
 
 impl Names {
     pub fn wanted() -> Option<Names> {
-        Some(Names(std::env::var_os("RUSTCUT_NAMES")?.into()))
+        Some(Names(std::env::var_os("RUSTCUT_NAMES")?.into(), vec![]))
     }
 }
 
-fn painted(s: &Shape, clip: Rect, out: &mut Vec<(Rect, String)>) {
+/// Takes the texts out of what is painted, from the back to the front. The first `named` in `out` are widgets.
+fn painted(s: &Shape, clip: Rect, named: usize, out: &mut Vec<(Rect, String)>) {
     match s {
-        Shape::Vec(all) => all.iter().for_each(|s| painted(s, clip, out)),
+        Shape::Vec(all) => all.iter().for_each(|s| painted(s, clip, named, out)),
+        // a menu or a dialog covers the texts under it
+        Shape::Rect(r) if r.fill.a() == 255 => {
+            let over = r.rect.intersect(clip);
+            let mut i = 0;
+            out.retain(|(at, _)| (i < named || !over.contains(at.center()), i += 1).0);
+        }
         Shape::Text(t) => {
             let at = t.visual_bounding_rect().intersect(clip);
             let text = t.galley.text();
@@ -31,10 +39,14 @@ impl egui::Plugin for Names {
     fn debug_name(&self) -> &'static str {
         "names"
     }
-    fn input_hook(&mut self, ctx: &Context, _: &mut RawInput) {
+    fn input_hook(&mut self, ctx: &Context, input: &mut RawInput) {
+        self.1.push(input.viewport_id);
         ctx.enable_accesskit(); // it has the names of buttons that only show a sign
     }
     fn output_hook(&mut self, ctx: &Context, out: &mut FullOutput) {
+        if self.1.pop() != Some(egui::ViewportId::ROOT) {
+            return;
+        }
         let windows = |n: &egui::accesskit::Node| matches!(n.role(), egui::Role::Window | egui::Role::Dialog);
         let nodes = out.platform_output.accesskit_update.iter().flat_map(|u| &u.nodes).filter(|(_, n)| !windows(n));
         let names: HashMap<_, _> = nodes.filter_map(|(id, n)| Some((*id, n.label().or(n.value())?.to_string()))).collect();
@@ -48,7 +60,8 @@ impl egui::Plugin for Names {
             Some((on_top(w), (w.interact_rect, name.clone())))
         };
         let (front, mut all): (Vec<bool>, Vec<_>) = widgets.iter().filter_map(named).unzip();
-        out.shapes.iter().for_each(|s| painted(&s.shape, s.clip_rect, &mut all));
+        let count = all.len();
+        out.shapes.iter().for_each(|s| painted(&s.shape, s.clip_rect, count, &mut all));
         // what lies under a menu or a dialog goes only now, or its painted name would count as a text of its own
         let mut front = front.into_iter();
         all.retain(|_| front.next().unwrap_or(true));

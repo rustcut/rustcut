@@ -86,6 +86,9 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         ed.updated();
         std::env::var(NOT_UPDATED).into_iter().for_each(|e| ed.complain(e));
         ed.look_for_ffmpeg();
+        crate::ui::plugins::load();
+        let ctx = ed.ctx.clone();
+        crate::plugins::on_news(move || ctx.request_repaint());
         effect_files::watch(&ed);
         if let Some(path) = open {
             // a project, or a video dropped on the program
@@ -214,6 +217,7 @@ impl App {
         let ctx = ui.ctx().clone();
         let ed = &mut self.ed;
         ed.tick();
+        crate::ui::plugins::tick(ed);
         effect_files::tick(ed);
         presence::set(ed.settings.discord.then(|| {
             let part = ed.export.progress().map(|p| Doing::Exporting((p * 100.0) as u8));
@@ -259,6 +263,7 @@ impl App {
         inspector::attributes::show(ed, &ctx);
         export::show(ed, &ctx);
         mixer::window(ed, &ctx);
+        crate::ui::plugins::show(ed, &ctx);
         settings::show(ed, &ctx);
         search::show(ed, &ctx);
         music::show(ed, &ctx);
@@ -349,6 +354,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                     Action::ImportCaptions,
                     Action::Export,
                     Action::Settings,
+                    Action::Plugins,
                 ] {
                     item(ed, ui, a, true);
                 }

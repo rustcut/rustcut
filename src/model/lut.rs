@@ -253,14 +253,14 @@ pub fn unhalf(h: u16) -> f32 {
 const LETTERS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 /// without filling up at the end: tables have six bytes for each colour, and trails 36 for each picture
-pub(super) fn to_base64(bytes: &[u8]) -> String {
+pub fn to_base64(bytes: &[u8]) -> String {
     let four = |b: &[u8]| {
         let n = u32::from_be_bytes([0, b[0], b[1], b[2]]);
         [18, 12, 6, 0].map(|by| LETTERS[(n >> by) as usize & 63] as char)
     };
     bytes.chunks_exact(3).flat_map(four).collect()
 }
-pub(super) fn from_base64(text: &str) -> Option<Vec<u8>> {
+pub fn from_base64(text: &str) -> Option<Vec<u8>> {
     let mut back = [255u8; 256];
     LETTERS.iter().zip(0..).for_each(|(c, i)| back[*c as usize] = i);
     let mut out = Vec::with_capacity(text.len() / 4 * 3);
@@ -279,7 +279,13 @@ impl Project {
         let luts: Vec<&Lut> = effects.filter_map(|e| e.lut.as_ref()).collect();
         let tables: BTreeMap<u64, Arc<Cube>> = luts.iter().filter_map(|l| Some((l.id, l.table.clone()?))).collect();
         let version = if luts.is_empty() { self.version } else { TABLES };
-        let mut p = Project { version, luts: tables.into_values().collect(), effect_files: self.needed_files(), ..self.clone() };
+        let mut p = Project {
+            version,
+            luts: tables.into_values().collect(),
+            plugins: self.plugin_parts(),
+            effect_files: self.needed_files(),
+            ..self.clone()
+        };
         p.media.iter_mut().for_each(|m| m.path = away::shown(&m.path));
         p
     }

@@ -11,6 +11,8 @@ description = "Video editor with a GPU renderer and no export paywall"
 # comes with eframe anyway: files and pictures that another program has copied
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
 bytemuck = { version = "1", features = ["derive"] }
+# sound plugins: what the functions of a .clap file look like
+clap-sys = "0.6"
 cosmic-text = "0.19"
 cpal = "0.18"
 eframe = { version = "0.38", default-features = false, features = ["wgpu", "default_fonts", "x11", "clipboard"] }
@@ -22,6 +24,8 @@ epaint = { version = "0.38", default-features = false, features = ["color_fonts"
 epaint_default_fonts = "0.38"
 # comes with eframe anyway: writes the PNG of a pasted picture
 image = { version = "0.25", default-features = false, features = ["png"] }
+# opens them, wgpu brings it along
+libloading = "0.8"
 memmap2 = "0.9"
 minisign-verify = "0.3"
 pollster = "1"
@@ -33,6 +37,10 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 unicode-bidi = "0.3"
 # the type cosmic-text asks for a list of fallback fonts with
 unicode-script = "0.5"
+# the same as clap-sys for .vst3, made from the headers of the SDK 3.8, which are MIT
+vst3 = "0.3"
+# comes with eframe: the frames of the windows of plugins
+winit = { version = "0.30", default-features = false, features = ["x11"] }
 # the path renderer cosmic-text draws letters with
 zeno = "0.3"
 zune-jpeg = "0.5"
@@ -64,8 +72,12 @@ unsafe_op_in_unsafe_fn = "deny"
 [lints.clippy]
 undocumented_unsafe_blocks = "warn"
 
+# Our own crate is not optimised, that takes a minute after every edit. For heavy sums CARGO_PROFILE_DEV_OPT_LEVEL=1 does it, and
+# then lto = "off" keeps rustc from optimising all parts of the crate together once more.
 [profile.dev]
 debug = "line-tables-only"
+lto = "off"
+[profile.dev.package."*"]
 opt-level = 1
 
 # pictures of proxies are decoded while the mouse moves

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run the linux build in a virtual screen and take pictures of it. Runs on the build machine:
 #   tools/remote.sh "tools/shot.sh name [project] <<'X'
-#   press "Add text"
+#   press 'Add text'
 #   shot after-click
 #   xdotool mousemove 700 600 click 1
 #   X"

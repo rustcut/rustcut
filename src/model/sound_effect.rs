@@ -18,11 +18,18 @@ pub struct Effect {
     /// belongs to this ready-made voice, and goes when another one is chosen
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub voice: String,
+    /// what a plugin wants to be told again, None as long as it is as it came
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<PluginState>,
+    /// The values of a plugin that somebody has turned, all others are as its state has them. Their places never change, a line
+    /// of a track is known by it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub turned: Vec<Turned>,
 }
 
 impl Effect {
     pub fn new(fx: Fx) -> Effect {
-        Effect { id: 0, off: false, fx, lines: BTreeMap::new(), voice: String::new() }
+        Effect { id: 0, off: false, fx, lines: BTreeMap::new(), voice: String::new(), state: None, turned: vec![] }
     }
     /// the settings at a moment, in frames
     pub fn at(&self, t: f64) -> Fx {
@@ -37,15 +44,22 @@ impl Effect {
         }
         fx
     }
+    /// all settings that are numbers, also those of a plugin
+    pub fn knobs(&mut self) -> Vec<Knob<'_>> {
+        match &mut self.fx {
+            Fx::Plugin(_) => self.turned.iter_mut().map(|t| Knob { v: &mut t.v, of: t.of }).collect(),
+            fx => fx.knobs(),
+        }
+    }
     pub fn plain(&self, key: &str) -> Option<f32> {
-        self.fx.clone().knobs().into_iter().find(|k| k.key == key).map(|k| *k.v)
+        self.clone().knobs().into_iter().find(|k| k.key == key).map(|k| *k.v)
     }
     pub fn set_plain(&mut self, key: &str, v: f32) {
         self.lines.remove(key);
-        self.fx.knobs().into_iter().filter(|k| k.key == key).for_each(|k| *k.v = v);
+        self.knobs().into_iter().filter(|k| k.key == key).for_each(|k| *k.v = v);
     }
     pub fn slots(&self) -> Vec<Slot> {
-        self.fx.clone().knobs().iter().map(|k| Slot::Sound(self.id, k.of)).collect()
+        self.clone().knobs().iter().map(|k| Slot::Sound(self.id, k.of)).collect()
     }
     /// the line of a setting, made when it is not there
     pub fn line(&mut self, key: &str) -> Option<&mut Anim> {
@@ -69,13 +83,15 @@ impl Effect {
     }
     pub(super) fn limit(&mut self) {
         // a line without keys is only a number
-        for k in self.fx.knobs() {
-            if let Some(a) = self.lines.get(k.key).filter(|a| a.keys.is_empty()) {
-                *k.v = a.v;
+        self.turned.truncate(TURNED_MOST);
+        let plain: Vec<(String, f32)> = self.lines.iter().filter(|(_, a)| a.keys.is_empty()).map(|(k, a)| (k.clone(), a.v)).collect();
+        for k in self.knobs() {
+            if let Some((_, v)) = plain.iter().find(|p| p.0 == k.key) {
+                *k.v = *v;
             }
             limit(k.v, k.min, k.max);
         }
-        let known: Vec<&str> = self.fx.clone().knobs().iter().map(|k| k.key).collect();
+        let known: Vec<&str> = self.clone().knobs().iter().map(|k| k.key).collect();
         self.lines.retain(|k, a| known.contains(&&**k) && !a.keys.is_empty());
         self.lines.values_mut().for_each(Anim::tidy);
         if let Fx::Noise(Noise { profile, .. }) | Fx::Enhance(Enhance { profile, .. }) = &mut self.fx {
@@ -121,6 +137,7 @@ pub enum Fx {
     Declip(Declip),
     Isolate(Isolate),
     Aged(Aged),
+    Plugin(Plugin),
 }
 
 pub struct Knob<'a> {
@@ -607,14 +624,15 @@ pub const GROUPS: [(&str, &[&str]); 6] = [
 macro_rules! every {
     ($($v:ident, $name:literal, $hint:literal;)*) => {
         impl Fx {
+            /// ours, without plugins
             pub fn all() -> Vec<Fx> {
                 vec![$(Fx::$v($v::default())),*]
             }
             pub fn name(&self) -> &'static str {
-                match self { $(Fx::$v(_) => $name),* }
+                match self { $(Fx::$v(_) => $name,)* Fx::Plugin(p) => &p.of.name }
             }
             pub fn hint(&self) -> &'static str {
-                match self { $(Fx::$v(_) => $hint),* }
+                match self { $(Fx::$v(_) => $hint,)* Fx::Plugin(p) => &p.of.maker }
             }
         }
     };
@@ -655,6 +673,13 @@ impl Fx {
         use Fx::*;
         matches!(self, Eq(_) | Reverb(_) | Delay(_) | Width(_) | Chorus(_) | Flanger(_) | Phaser(_) | Tremolo(_))
     }
+    /// the same effect, set in another way perhaps
+    pub fn same_kind(&self, o: &Fx) -> bool {
+        match (self, o) {
+            (Fx::Plugin(a), Fx::Plugin(b)) => a.of == b.of,
+            _ => std::mem::discriminant(self) == std::mem::discriminant(o),
+        }
+    }
     pub fn by_name(name: &str) -> Option<Fx> {
         Fx::all().into_iter().find(|f| f.name() == name)
     }
@@ -686,6 +711,7 @@ impl Fx {
             Fx::Declip(x) => x.knobs(),
             Fx::Isolate(x) => x.knobs(),
             Fx::Aged(x) => x.knobs(),
+            Fx::Plugin(_) => vec![],
         }
     }
     /// what sorts of this effect there are, and which it is
@@ -713,6 +739,8 @@ impl Fx {
         match self {
             Fx::Reverb(r) if r.mix > 0.0 => r.decay as f64,
             Fx::Delay(d) if d.mix > 0.0 => (d.time as f64 * 0.001 * (1.0 + 3.0 / -(d.feedback.max(0.001) as f64).log10())).min(15.0),
+            // ponytail: ask the plugin once its values are known here
+            Fx::Plugin(_) => 3.0,
             _ => 0.0,
         }
     }
@@ -783,6 +811,7 @@ impl Fx {
         let echo = |amount, length| Fx::Echo(Echo { amount, length });
         let wind = |amount, freq| Fx::Wind(Wind { amount, freq });
         match self {
+            Fx::Plugin(_) => vec![],
             Fx::Eq(_) => vec![
                 ("Clear voice", eq(&[(0, 90.0, 0.0), (2, 300.0, -3.0), (3, 3500.0, 3.0), (4, 9000.0, 2.0)])),
                 ("Warm voice", eq(&[(0, 60.0, 0.0), (1, 180.0, 3.0), (2, 400.0, -2.0), (4, 9000.0, -1.5)])),

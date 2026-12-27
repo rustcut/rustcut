@@ -190,6 +190,7 @@ impl Mixer {
             if let Some(m) = &self.meters {
                 m.clear();
             }
+            crate::plugins::jumped();
             ready &= self.warm_up(p, bank, Plan::new(p));
             ready &= self.chunk(p, bank);
             self.used = LATE;
@@ -206,6 +207,7 @@ impl Mixer {
             self.used += n;
             out = rest;
         }
+        crate::plugins::wake_all();
         ready
     }
 
@@ -325,7 +327,7 @@ impl Mixer {
                 }
             };
             let mut clips = std::mem::take(&mut s.clips);
-            s.run(p, t, frame(lead), &|fx, w| work(Whose::Strip(i), fx, w), |buf, used| {
+            s.run(p, (i, t), (frame(lead), frame(1) - frame(0)), &|fx, w| work(Whose::Strip(i), fx, w), |buf, used| {
                 let any = clips.add(p, t, bank, (shown + ahead, way), buf, used, &mut ready, &|id, fx, w| work(Whose::Clip(id), fx, w));
                 if way < 0 {
                     buf[..*used].iter_mut().for_each(|b| b.reverse());
@@ -371,7 +373,7 @@ impl Mixer {
                     m.work(shown, Whose::Strip(tracks + b), fx, work);
                 }
             };
-            s.run(p, t, frame(self.plan.lead[tracks + b]), &work, |buf, used| {
+            s.run(p, (tracks + b, t), (frame(self.plan.lead[tracks + b]), frame(1) - frame(0)), &work, |buf, used| {
                 *used = pairs;
                 buf[..pairs].copy_from_slice(&input[..pairs]);
                 fed
@@ -508,7 +510,14 @@ fn tops(b: &[Chunk]) -> Wide {
 }
 
 impl Strip {
-    fn run(&mut self, p: &Project, t: &Track, frame: f64, work: &impl Fn(usize, Work), fill: impl FnOnce(&mut Pairs, &mut usize) -> bool) {
+    fn run(
+        &mut self,
+        p: &Project,
+        (nth, t): (usize, &Track),
+        (frame, per): (f64, f64),
+        work: &impl Fn(usize, Work),
+        fill: impl FnOnce(&mut Pairs, &mut usize) -> bool,
+    ) {
         let heard = p.hears(t);
         let volume = if heard { t.value(Lane::Volume, frame) } else { 0.0 };
         let side = t.value(Lane::Pan, frame);
@@ -539,7 +548,7 @@ impl Strip {
         let at = (frame / p.fps.f64() * SR as f64).round() as i64;
         let chain = self.chain.get_or_insert_with(|| Chain::new(&t.effects, at));
         let fade = if chain.fits(&t.effects) {
-            chain.run(&t.effects, frame, &mut self.buf[..self.pairs], 0..t.effects.len(), work);
+            chain.run(&t.effects, (frame, per), &mut self.buf[..self.pairs], 0..t.effects.len(), Whose::Strip(nth), work);
             self.fade.to(1.0)
         } else {
             chain.run_old(&mut self.buf[..self.pairs]);

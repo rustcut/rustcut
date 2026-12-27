@@ -29,7 +29,7 @@ pub(super) fn write(
         return Err(t!("there is no sound to export").into());
     }
     *prog.stage.lock().unwrap() = "Preparing the sound";
-    let _all = bank.wait_all(p, &prog.stop)?;
+    let _all = bank.wait_whole(p, &prog.stop)?;
     let (mut at, end) = (p.fps.sample(from), p.fps.sample(to));
     let boost = matched(p, bank, (at, end), &prog.stop);
     let mut split = Splitter::new(p, &all, by, boost);
@@ -54,10 +54,14 @@ pub(super) fn write(
     *prog.stage.lock().unwrap() = "";
     let channels = speakers.channels();
     let mut out = vec![vec![]; all.len()];
+    let mut lost = None;
     'all: while at < end && !stopped() {
         let n = (end - at).min(48000) as usize;
         out.iter_mut().for_each(|o| o.resize(n * channels, 0.0));
-        split.mix(p, bank, at, &mut out, channels);
+        if let Err(e) = split.mix(p, bank, at, &mut out, channels) {
+            lost = Some(e);
+            break;
+        }
         for ((child, _, top), out) in files.iter_mut().zip(&out) {
             *top = out.iter().fold(*top, |t, v| t.max(v.abs()));
             if child.stdin.as_mut().unwrap().write_all(bytemuck::cast_slice(out)).is_err() {
@@ -67,7 +71,9 @@ pub(super) fn write(
         at += n as i64;
         prog.done.store(p.fps.frame_of_sample(at) - from, Ordering::Relaxed);
     }
-    let (mut silent, mut loud, mut failed) = (vec![], vec![], None);
+    drop(split);
+    let lost = lost.or(crate::plugins::failed()).map(|why| crate::plugins::without(&why));
+    let (mut silent, mut loud, mut failed) = (vec![], vec![], lost);
     let count = files.len();
     for ((mut child, path, top), s) in files.into_iter().zip(&all) {
         if stopped() {

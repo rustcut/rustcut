@@ -8,8 +8,8 @@ mod pictures;
 mod settings;
 mod ways;
 
-pub use effects::{for_clip, lower_music, make_old};
-pub use settings::window;
+pub use effects::{for_clip, lower_music, make_old, put_effect};
+pub use settings::{by_window, moment, title, window};
 pub use ways::lines;
 
 use crate::audio::{Whose, pan};

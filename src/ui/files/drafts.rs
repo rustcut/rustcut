@@ -40,7 +40,7 @@ impl Slot {
         Ok(Slot { file, _lock })
     }
     pub fn write(&self, w: &Work) -> Result<(), String> {
-        let w = Work { project: Arc::new(w.project.packed()), ..w.clone() };
+        let w = Work { project: Arc::new(w.project.for_a_file()?.0), ..w.clone() };
         let text = serde_json::to_vec(&w).map_err(|e| e.to_string())?;
         replace_file(&self.file, &text).map_err(|e| tf!("could not write {}: {e}", self.file.display()))
     }
@@ -70,14 +70,19 @@ fn read(file: &Path) -> Result<(Work, Vec<String>), (Option<PathBuf>, String)> {
     let newer = v["project"]["version"].as_u64().is_some_and(|n| n > VERSION as u64);
     let why = if newer { t!("it needs a newer rustcut") } else { t!("it is damaged") };
     let work = serde_json::from_slice::<Work>(&bytes).ok();
-    let checked = |mut w: Work| Arc::make_mut(&mut w.project).check_and_tell().ok().map(|told| (w, told));
+    let checked = |mut w: Work| {
+        let p = Arc::make_mut(&mut w.project);
+        let told = p.check_and_tell().ok()?;
+        p.version = p.at_least();
+        Some((w, told))
+    };
     work.and_then(checked).ok_or((path, why.into()))
 }
 
 #[cfg(test)]
-impl Lost {
-    pub fn slot_name(&self) -> PathBuf {
-        self.slot.file.clone()
+impl Slot {
+    pub fn name(&self) -> PathBuf {
+        self.file.clone()
     }
 }
 

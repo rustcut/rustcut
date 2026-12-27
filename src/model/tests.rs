@@ -3019,7 +3019,7 @@ fn a_ticker_asks_for_a_rustcut_that_knows_it() {
     let before = version(&p);
     let m = Motion::new(MotionKind::Ticker, p.fps);
     p.clip_mut(id[0]).unwrap().anim_loop.push(m);
-    assert!(before != TICKER && version(&p) == TICKER);
+    assert!(before != PLUG_OR_TICKER && version(&p) == PLUG_OR_TICKER);
 }
 
 #[test]

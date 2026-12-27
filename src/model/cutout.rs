@@ -579,6 +579,7 @@ impl Project {
                 moved = (moved.0 + long.0, moved.1 + long.1);
             }
         }
+        with_their_pictures(&mut lanes);
         fresh.extend(self.sit_down(lanes, &own));
         self.pack_main();
         let mut one = HashMap::new();
