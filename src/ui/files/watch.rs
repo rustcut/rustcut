@@ -140,8 +140,8 @@ impl Editor {
         let name = old.shown();
         match n {
             0 => {}
-            1 => self.say(tf!("{name} is shorter now, and a clip goes on after its end")),
-            n => self.say(tf!("{name} is shorter now, and {n} clips go on after its end")),
+            1 => self.say(tf!("{name} is shorter now, and a clip runs past its end")),
+            n => self.say(tf!("{name} is shorter now, and {n} clips run past its end")),
         }
     }
 }

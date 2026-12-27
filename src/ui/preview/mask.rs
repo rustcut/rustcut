@@ -874,7 +874,7 @@ pub fn paint(ed: &mut Editor, v: View, area: Rect, ui: &Ui, painter: &Painter) -
         painter.rect(frame, 0.0, theme::TEXT.gamma_multiply(0.08), Stroke::new(1.0, theme::DIM), StrokeKind::Inside);
     }
     let hint = match (m.shape, m.open) {
-        (Form::Path, true) if m.path.is_empty() => t!("Click for a corner, press and pull for a curve"),
+        (Form::Path, true) if m.path.is_empty() => t!("Click for a corner, press and drag for a curve"),
         (Form::Path, true) if at.0 == SHAPE => t!("Enter or a double click ends the line, a click on the first point closes it"),
         (Form::Path, true) => t!("Click the first point or press Enter to close the shape"),
         (Form::Path, false) => t!("Click the line for a new point, double click a point to bend it"),

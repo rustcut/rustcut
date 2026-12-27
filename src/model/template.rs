@@ -199,7 +199,7 @@ impl Project {
         }
         let (t, i) = self.edit(id).ok_or(t!("this clip is locked"))?;
         if !m.video {
-            return Err(t!("a sound can not take the place of a picture").into());
+            return Err(t!("a sound can't take the place of a picture").into());
         }
         let mut c = self.tracks[t].clips[i].clone();
         let picture = self.tracks[t].kind == TrackKind::Video && c.media().is_some();

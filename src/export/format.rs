@@ -18,8 +18,8 @@ impl Format {
         (Format::H264, "H.264, plays everywhere", "mp4"),
         (Format::Hevc, "HEVC, smaller files", "mp4"),
         (Format::Av1, "AV1, smallest files", "mp4"),
-        (Format::ProRes, "ProRes, to go on in another program", "mov"),
-        (Format::Dnxhr, "DNxHR, to go on in another program", "mov"),
+        (Format::ProRes, "ProRes, for another editing program", "mov"),
+        (Format::Dnxhr, "DNxHR, for another editing program", "mov"),
         (Format::Gif, "GIF", "gif"),
         (Format::Mp3, "MP3, sound only", "mp3"),
         (Format::Wav, "WAV, sound only", "wav"),
@@ -89,12 +89,12 @@ pub const PROFILES: [Profile; 9] = {
         p(P, false, ["proxy", "Proxy", "0", "yuv422p10le", "Small, only for a rough cut"], 0.72),
         p(P, false, ["lt", "LT", "1", "yuv422p10le", "Good, two thirds of 422"], 1.6),
         p(P, true, ["422", "422", "2", "yuv422p10le", "Looks like the original, the usual choice"], 2.4),
-        p(P, false, ["hq", "422 HQ", "3", "yuv422p10le", "For grading and more rounds of work"], 3.5),
-        p(P, false, ["4444", "4444", "4", "yuva444p10le", "All colours, and what is empty stays transparent"], 5.3),
+        p(P, false, ["hq", "422 HQ", "3", "yuv422p10le", "For grading and further editing"], 3.5),
+        p(P, false, ["4444", "4444", "4", "yuva444p10le", "All colours, and empty areas stay transparent"], 5.3),
         p(D, false, ["lb", "LB", "dnxhr_lb", "yuv422p", "Small, only for a rough cut"], 0.72),
         p(D, false, ["sq", "SQ", "dnxhr_sq", "yuv422p", "Good, two thirds of HQ"], 2.3),
         p(D, true, ["hq", "HQ", "dnxhr_hq", "yuv422p", "Looks like the original, the usual choice"], 3.5),
-        p(D, false, ["hqx", "HQX", "dnxhr_hqx", "yuv422p10le", "As large as HQ. The file has 10 bit, the pictures in it are made with 8"], 3.5),
+        p(D, false, ["hqx", "HQX", "dnxhr_hqx", "yuv422p10le", "As large as HQ. The file is 10-bit, the picture in it is made with 8"], 3.5),
     ]
 };
 

@@ -94,7 +94,7 @@ impl Channel {
     pub fn about(self) -> &'static str {
         match self {
             Channel::Release => "Finished and tested versions",
-            Channel::Staging => "Nearly finished ones, in their last checks",
+            Channel::Staging => "Nearly finished, in their last checks",
             Channel::Beta => "New things early. They mostly work",
             Channel::Alpha => "The newest of everything. Things will break, keep copies of your projects",
         }
@@ -216,7 +216,7 @@ pub fn proxy(p: &str) -> Result<String, String> {
         "socks" | "socks5" | "socks5h" => "socks5h",
         "socks4" | "socks4a" => "socks4a",
         "http" | "https" => "http",
-        _ => return Err(t!("This has to begin with http:// or socks5://").into()),
+        _ => return Err(t!("This has to start with http:// or socks5://").into()),
     };
     let rest = rest.trim_end_matches('/');
     let port = rest.rsplit_once(':').filter(|(host, _)| !host.is_empty()).and_then(|(_, port)| port.parse::<u16>().ok());
@@ -381,13 +381,13 @@ fn load(dir: &Path, offer: &Offer, key: &str) -> Result<Ready, String> {
     let name = format!("rustcut-{version}-{SYSTEM}");
     let blocked = |e| match dir.to_string_lossy().contains("/AppTranslocation/") {
         // until it is moved by hand, a Mac runs a downloaded program from a place that can not be changed
-        true => tf!("Version {version} can not be installed yet. Move rustcut into the Applications folder first, then start it there"),
+        true => tf!("Version {version} can't be installed yet. Move rustcut into the Applications folder first, then start it there"),
         false => {
-            tf!("Version {version} can not be installed, {} can not be written to: {e}", dir.to_string_lossy().trim_start_matches(r"\\?\"))
+            tf!("Version {version} can't be installed, {} can't be written to: {e}", dir.to_string_lossy().trim_start_matches(r"\\?\"))
         }
     };
     std::fs::create_dir_all(&work).map_err(blocked)?;
-    let mine = take(dir).ok_or(t!("Another window of rustcut has the update already. Close that one, then it goes in"))?;
+    let mine = take(dir).ok_or(t!("Another rustcut window already has the update. Close that one, then it gets installed"))?;
     empty(dir);
     let r = (|| -> Result<(), String> {
         let packed = part(dir);
@@ -400,14 +400,14 @@ fn load(dir: &Path, offer: &Offer, key: &str) -> Result<Ready, String> {
         c.arg("-xf").arg(&packed).arg("-C").arg(&work);
         run(c)?;
         // the name inside is signed too, so an old release can not be handed out as a new one
-        std::fs::rename(work.join(&name), work.join("new")).map_err(|_| t!("it is another version than it says").to_string())?;
+        std::fs::rename(work.join(&name), work.join("new")).map_err(|_| t!("it is a different version than it says").to_string())?;
         flush(&work.join("new")).map_err(|e| plain(&e))?;
         let _ = std::fs::remove_file(packed);
         Ok(())
     })();
     if let Err(e) = r {
         empty(dir);
-        return Err(tf!("Version {version} could not be fetched: {e}"));
+        return Err(tf!("Version {version} could not be downloaded: {e}"));
     }
     Ok(Ready { version: version.clone(), dir: dir.into(), mine: Some(Arc::new(mine)) })
 }
@@ -694,7 +694,7 @@ pub mod tests {
         let get = |app: &Path, list: &str, key: &str| load(app, &find(list, "0.1.3", Channel::Release).unwrap().unwrap(), key).unwrap_err();
         assert!(get(&app, &list, &key).contains("signature"));
         let (old, relabelled, _) = setup("relabelled", "v10.0.0", |_| {});
-        assert!(get(&old, &relabelled, &key).contains("another version"));
+        assert!(get(&old, &relabelled, &key).contains("a different version"));
         assert!(get(&old, &relabelled, KEY).contains("signature"));
         for app in [app, old] {
             let left = std::fs::read_dir(&app).unwrap().chain(std::fs::read_dir(app.join(FOLDER)).unwrap());

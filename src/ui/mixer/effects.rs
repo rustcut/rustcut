@@ -185,7 +185,7 @@ fn add(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
             ed.mixer.open = Some(Open::Effect(whose, whose.effects(&ed.p).map_or(0, |l| l.len().saturating_sub(1))));
         }
         if let Whose::Strip(t) = whose
-            && ui.button(t!(LOWERED)).on_hover_text(t!("Turns this down while others sound, for music under a voice")).clicked()
+            && ui.button(t!(LOWERED)).on_hover_text(t!("Turns this down while others play, for music under a voice")).clicked()
         {
             ed.mixer.open = Some(Open::Duck(t));
             ui.close();

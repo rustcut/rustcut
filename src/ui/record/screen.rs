@@ -67,7 +67,7 @@ impl Editor {
         let (screen, webcam) = (chosen(self).filter(|_| c.desktop), camera(self).filter(|_| c.webcam));
         if c.desktop && screen.is_none() {
             let why = self.record.screen.screens.as_ref().and_then(|s| s.as_ref().err().cloned());
-            return self.complain(why.unwrap_or(t!("The screens are not found yet, try again in a moment.").into()));
+            return self.complain(why.unwrap_or(t!("The screens have not been found yet, try again in a moment.").into()));
         }
         if c.webcam && webcam.is_none() {
             return self.complain("No webcam was found. Plug one in and look again.");
@@ -121,7 +121,7 @@ impl Editor {
             self.complain(e.clone());
         }
         if run.badge_seen.load(Relaxed) {
-            self.say("Windows did not leave the small window with the time out of the picture, so it is in the video");
+            self.say("Windows did not keep the small window with the time out of the picture, so it is in the video");
         }
         if self.opened() != opened {
             return self.say(tf!("The recording is in {}", self.recordings().display()));
@@ -284,7 +284,7 @@ fn choose_screen(ed: &mut Editor, ui: &mut Ui, now: Option<&Screen>) {
     let mut names = all.iter().enumerate().map(|(i, s)| (called(i + 1, s), Some(s) == now)).collect::<Vec<_>>();
     let open = ed.record.screen.windows.clone();
     names.extend(open.iter().map(|w| (w.name.clone(), Some(w) == now)));
-    if let Some(i) = list(ed, ui, "screen", (&names, all.len()), t!("Look at the screens and windows again")) {
+    if let Some(i) = list(ed, ui, "screen", (&names, all.len()), t!("Look for screens and windows again")) {
         ed.record.screen.window = i.checked_sub(all.len()).map(|i| open[i].clone());
         if let Some(s) = all.get(i) {
             ed.settings.record.screen = s.name.clone();
@@ -312,7 +312,7 @@ fn choose_webcam(ed: &mut Editor, ui: &mut Ui, now: Option<&Webcam>) {
         return;
     };
     if cfg!(target_os = "macos") {
-        ui.weak(t!("rustcut can not record the webcam of a Mac yet."));
+        ui.weak(t!("rustcut can't record the webcam of a Mac yet."));
         return;
     }
     if all.is_empty() {
@@ -423,7 +423,7 @@ fn part(ed: &mut Editor, ui: &Ui, rect: Rect, r: egui::Response) {
         ui.painter().rect_stroke(kept, 0.0, Stroke::new(1.5, theme::accent()), StrokeKind::Inside);
     }
     r.on_hover_cursor(egui::CursorIcon::Crosshair)
-        .on_hover_text(t!("Drag over the picture to record only a part of the screen, a double click takes all of it"));
+        .on_hover_text(t!("Drag over the picture to record only part of the screen, double click to take all of it"));
 }
 
 fn switches(ed: &mut Editor, ui: &mut Ui) {
@@ -467,7 +467,7 @@ fn button(ed: &mut Editor, ui: &mut Ui, running: &Option<Now>) {
         if ed.filming() { ed.film_act(true) } else { ed.film_start() }
     }
     for (_, e) in running.iter().flat_map(|s| &s.trouble) {
-        ui.add(egui::Label::new(RichText::new(tf!("{e}\nThe rest goes on.")).color(theme::BAD)).wrap());
+        ui.add(egui::Label::new(RichText::new(tf!("{e}\nThe rest keeps recording.")).color(theme::BAD)).wrap());
     }
     let line = match running {
         _ if key.is_empty() => t!("Set a key for \"Record the screen\" in the settings, it stops the recording from every program.").into(),
@@ -512,7 +512,7 @@ fn space(ed: &mut Editor, ui: &mut Ui, screen: Option<Screen>, dir: &std::path::
     };
     let r = ui.weak(text);
     if film {
-        r.on_hover_text(t!("A calm screen takes a tenth of that"));
+        r.on_hover_text(t!("A still screen takes a tenth of that"));
     }
     if let Some(free) = free {
         let secs = free.saturating_sub(300 << 20) as f64 / rate.max(1.0);
@@ -538,12 +538,12 @@ fn options(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
         s.fps = [30, 60][i];
     }
     ui.checkbox(&mut s.cursor, t!("Show the mouse"));
-    ui.checkbox(&mut s.away, t!("Put rustcut away while it records")).on_hover_text(t!("It comes back when the recording has ended"));
+    ui.checkbox(&mut s.away, t!("Hide rustcut while it records")).on_hover_text(t!("It comes back when the recording ends"));
     let hint = t!("A small window that is always in front, with the time and a button to stop");
     ui.checkbox(&mut s.badge, t!("Show the time on the screen")).on_hover_text(hint);
     if s.badge && cfg!(target_os = "linux") {
         ui.add(
-            egui::Label::new(RichText::new(t!("On Linux it can be seen in the video, drag it to where it does not matter.")).weak()).wrap(),
+            egui::Label::new(RichText::new(t!("On Linux it is visible in the video, drag it to where it does not matter.")).weak()).wrap(),
         );
     }
     ui.add(egui::Label::new(RichText::new(tf!("Files go to {}", dir.display())).weak()).wrap());

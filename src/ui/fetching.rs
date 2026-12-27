@@ -29,7 +29,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, item: &'static Item) -> bool {
             let (part, text) = progress(got, item.size, Some((now - began.0, began.1)));
             bar(ui, part, wide.x);
             ui.label(text);
-            if ui.add(big("Stop").min_size(wide)).on_hover_text(t!("What is here stays, you can go on later")).clicked() {
+            if ui.add(big("Stop").min_size(wide)).on_hover_text(t!("What is downloaded stays, you can continue later")).clicked() {
                 item.stop();
             }
             ui.ctx().request_repaint_after(Duration::from_millis(200));
@@ -42,17 +42,17 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, item: &'static Item) -> bool {
             return false;
         }
         State::Absent => {
-            go = ui.add(main(&tf!("Fetch {all}")).min_size(wide)).clicked();
+            go = ui.add(main(&tf!("Download {all}")).min_size(wide)).clicked();
         }
         State::Part(got) => {
-            go |= ui.add(main(&tf!("Fetch the other {}", size_name(item.size - got))).min_size(wide)).clicked();
+            go |= ui.add(main(&tf!("Download the other {}", size_name(item.size - got))).min_size(wide)).clicked();
         }
         State::Failed(e) => {
             ui.label(RichText::new(e).color(theme::KEY));
             go |= ui.add(main("Try again").min_size(wide)).clicked();
         }
     }
-    ui.weak(tf!("From {}, once. After that it works without the internet", item.host()));
+    ui.weak(tf!("From {}, only once. After that it works without the internet", item.host()));
     if go {
         ui.data_mut(|d| d.remove::<(f64, u64)>(id));
         let ctx = ed.ctx.clone();

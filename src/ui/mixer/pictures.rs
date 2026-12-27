@@ -284,7 +284,7 @@ fn transfer(ui: &mut Ui, out: impl Fn(f32) -> f32, level: f32) {
 fn reduction(ui: &mut Ui, cut: f32, height: f32) {
     let stand = height > 0.0;
     ui.with_layout(if stand { egui::Layout::top_down(egui::Align::Min) } else { *ui.layout() }, |ui| {
-        ui.weak(tf!("Takes off {cut:.1} dB"));
+        ui.weak(tf!("Reduces by {cut:.1} dB"));
         let size = if stand { vec2(16.0, height - 24.0) } else { vec2(ui.available_width(), 8.0) };
         let rect = ui.allocate_exact_size(size, Sense::hover()).0;
         ui.painter().rect_filled(rect, 0.0, theme::BACK);

@@ -119,7 +119,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             Err(e) => ed.complain(match e.kind() {
                 ErrorKind::AlreadyExists => t!("The existing rustcut-cache folder does not belong to rustcut.").into(),
                 ErrorKind::InvalidInput => t!("Choose a valid folder with no links or unexpected folders inside rustcut-cache.").into(),
-                _ => tf!("This folder can not be used: {e}", e = crate::model::plain(&e)),
+                _ => tf!("This folder can't be used: {e}", e = crate::model::plain(&e)),
             }),
         }
     }
@@ -302,8 +302,8 @@ fn pick<T: PartialEq + Copy>(ui: &mut Ui, id: &str, value: &mut T, all: &[(T, &s
 
 fn general(ed: &mut Editor, find: Find, ui: &mut Ui) {
     let s = &mut ed.settings;
-    row(ui, find, "Language", "Of the program. Your projects and files stay as they are", |ui| {
-        let mut all = vec![(0, t!("As the system"))];
+    row(ui, find, "Language", "The language of rustcut. Your projects and files stay as they are", |ui| {
+        let mut all = vec![(0, t!("Same as system"))];
         all.extend(lang::ALL.iter().enumerate().map(|(i, l)| (i + 1, l.name)));
         let was = lang::ALL.iter().position(|l| l.code == s.language).map_or(0, |i| i + 1);
         let mut now = was;
@@ -320,13 +320,13 @@ fn general(ed: &mut Editor, find: Find, ui: &mut Ui) {
     row(
         ui,
         find,
-        "Begin with the last projects",
-        "When you open rustcut, choose what to go on with. Off: it opens an empty project",
+        "Start with the last projects",
+        "When you open rustcut, choose which one to continue. Off: it opens an empty project",
         |ui| {
             ui.checkbox(&mut s.start_page, "");
         },
     );
-    let about = t!("Your profile there says what you do, how long the video is, and since when. Never a name or a picture of it");
+    let about = t!("Your profile there says what you are doing, how long the video is, and since when. Never its name or a picture of it");
     row(ui, find, "Show rustcut in Discord", about, |ui| {
         ui.checkbox(&mut s.discord, "");
     });
@@ -395,7 +395,7 @@ fn updates(ed: &mut Editor, find: Find, ui: &mut Ui) {
         State::Idle => tf!("This is version {}", env!("CARGO_PKG_VERSION")),
         State::Looking => t!("Looking for a new version").into(),
         State::Newest => tf!("Version {} is the newest", env!("CARGO_PKG_VERSION")),
-        State::Ready(r) => tf!("Version {} is ready and goes in when you close rustcut", r.version),
+        State::Ready(r) => tf!("Version {} is ready and will be installed when you close rustcut", r.version),
         State::Found(o) => tf!("Version {} is out", o.version),
         State::Loading(o) => updating::progress(&o.version, crate::update::progress(o)).1,
         State::Failed(e) => e.clone(),
@@ -434,7 +434,8 @@ fn updates(ed: &mut Editor, find: Find, ui: &mut Ui) {
     group(ui, find, "Internet");
     let wrong = update::proxy(&ed.settings.proxy).err();
     let hint = wrong.unwrap_or(
-        t!("For updates, models and Freesound, when their address is slow or blocked for you. Empty: as your system is set up").into(),
+        t!("For updates, models and Freesound, when their address is slow or blocked for you. Empty: uses the settings of your system")
+            .into(),
     );
     row(ui, find, "Proxy for downloads", &hint, |ui| {
         ui.add(TextEdit::singleline(&mut ed.settings.proxy).hint_text("socks5://127.0.0.1:1080").desired_width(190.0));
@@ -458,7 +459,7 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
         let all: Vec<(f32, &str)> = all.into_iter().zip(names.iter().map(|n| n.as_str())).collect();
         pick(ui, "scale", &mut s.ui_scale, &all);
     });
-    row(ui, find, "Accent colour", "Playhead, selection and the export button. Dark colours are made lighter so they show", |ui| {
+    row(ui, find, "Accent colour", "Playhead, selection and the export button. Dark colours are made lighter so they stay visible", |ui| {
         ui.color_edit_button_srgb(&mut s.accent).on_hover_text(t!("Any other colour"));
         for (c, name) in theme::ACCENTS.iter().rev() {
             let (rect, r) = ui.allocate_exact_size(vec2(18.0, theme::BAR), egui::Sense::click());
@@ -489,14 +490,14 @@ fn playback(ed: &mut Editor, find: Find, ui: &mut Ui) {
             [(360, t!("360p, fastest")), (540, "540p"), (720, "720p"), (1080, "1080p"), (1440, "1440p"), (2160, t!("2160p, sharpest"))];
         pick(ui, "preview", &mut s.preview_height, &all);
     });
-    row(ui, find, "Smooth before sharp", "Playing gets less sharp when your computer can not keep up, until you stop", |ui| {
+    row(ui, find, "Smooth before sharp", "The player gets less sharp when your computer can't keep up, until you stop", |ui| {
         ui.checkbox(&mut s.smooth, "");
     });
-    row(ui, find, "Sound while moving the playhead", "A short piece wherever it gets to, silence as soon as it rests", |ui| {
+    row(ui, find, "Sound while moving the playhead", "A short piece wherever the playhead goes, silence as soon as it rests", |ui| {
         ui.checkbox(&mut s.scrub_sound, "");
     });
     group(ui, find, "Reading videos");
-    row(ui, find, "Proxies", "Small copies of your videos, so moving through them is instant. Exports never use them", |ui| {
+    row(ui, find, "Proxies", "Small copies of your videos, so scrubbing through them is instant. Exports never use them", |ui| {
         let all = [(UseProxies::Auto, t!("Automatic")), (UseProxies::Always, t!("Always play them")), (UseProxies::Never, t!("Off"))];
         pick(ui, "proxies", &mut s.proxies, &all);
     });
@@ -521,7 +522,7 @@ fn storage(ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) {
         }
         ui.label(if busy { t!("counting").into() } else { size });
     });
-    row(ui, find, "Use at most", "What was not used for longest is deleted first", |ui| {
+    row(ui, find, "Use at most", "Whatever has gone unused the longest is deleted first", |ui| {
         ui.add(DragValue::new(&mut ed.settings.cache_gb).range(1..=2000).suffix(t!(" GB")));
     });
     let dir = cache_dir();
@@ -544,11 +545,11 @@ fn storage(ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) {
     });
     let here: Vec<_> = fetch::ALL.iter().filter(|i| i.state() != fetch::State::Absent).collect();
     let about = if here.is_empty() {
-        t!("Some tools need a large file. They fetch it when you say so, none is here yet")
+        t!("Some tools need a large file. They only download it when you say so, none is here yet")
     } else {
-        t!("Large files that tools have fetched. Deleting one only means that it has to be fetched again")
+        t!("Large files that tools have downloaded. If you delete one, it only has to be downloaded again")
     };
-    group(ui, find, "Fetched files");
+    group(ui, find, "Downloaded files");
     row(ui, find, "Models", about, |ui| {
         if ui.button(t!("Show folder")).clicked() {
             export::open_with_system(&fetch::folder());

@@ -42,7 +42,7 @@ impl Part {
     // speed first, it moves the keyframes that are there
     const ALL: [(Part, &'static str); 12] = [
         (Part::Speed, "Speed, changes the length"),
-        (Part::Place, "Position, size and turn"),
+        (Part::Place, "Position, size and rotation"),
         (Part::Crop, "Crop"),
         (Part::Mask, "Masks"),
         (Part::Look, "Opacity and blending"),
@@ -234,7 +234,7 @@ pub fn ask(ed: &mut Editor) {
     let Some((from, ids)) = ed.clipboard.clone() else { return ed.say("Copy a clip first, then select those that should be like it") };
     let to = Sel::new(&ed.p, &ed.selected(), |_, _, _| true);
     if to.ids.is_empty() {
-        return ed.say("Select the clips that should get the settings");
+        return ed.say("Select the clips that should get these settings");
     }
     let mut from = from;
     if from.fps != ed.p.fps {
@@ -272,7 +272,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
                 if !changed {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.weak(t!("not changed")))
                         .response
-                        .on_hover_text(t!("The copied clip has nothing special there. With a tick these are reset too"));
+                        .on_hover_text(t!("The copied clip has nothing special here. Tick these to reset them too"));
                 }
             });
         }

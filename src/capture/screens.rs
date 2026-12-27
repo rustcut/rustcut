@@ -249,7 +249,7 @@ mod system {
         let has = |k: &str| std::env::var(k).unwrap_or_default();
         if has("XDG_SESSION_TYPE") == "wayland" || !has("WAYLAND_DISPLAY").is_empty() {
             return Err(t!(
-                "This desktop runs on Wayland, where rustcut can not record the screen yet. Log in with an X11 (Xorg) session for that."
+                "This desktop runs on Wayland, where rustcut can't record the screen yet. Log in with an X11 (Xorg) session to do that."
             )
             .into());
         }
@@ -342,7 +342,7 @@ mod system {
     use super::*;
 
     pub fn screens() -> Result<Vec<Screen>, String> {
-        Err(t!("rustcut can not record the screen of a Mac yet. Record it with Cmd+Shift+5 and drop the video here.").into())
+        Err(t!("rustcut can't record the screen on a Mac yet. Record it with Cmd+Shift+5 and drop the video here.").into())
     }
 
     pub fn windows() -> Vec<Screen> {

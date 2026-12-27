@@ -65,7 +65,7 @@ fn voice(ed: &mut Editor, ui: &mut Ui) {
 fn music(ed: &mut Editor, ui: &mut Ui) {
     ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
         for (a, sign, name, about) in [
-            (Action::FitMusic, icons::ARROWS_HORIZONTAL, t!("Fit the length"), t!("Shorter or longer, its beginning and end stay")),
+            (Action::FitMusic, icons::ARROWS_HORIZONTAL, t!("Fit the length"), t!("Shorter or longer, its start and end stay the same")),
             (Action::FindBeats, icons::WAVEFORM, t!("Find the beat"), t!("Marks every beat, and cuts snap to it")),
             (Action::FindAlike, icons::CROSSHAIR_SIMPLE, t!("Find sounds like one"), t!("Point at a kick, and every kick gets a marker")),
             (Action::CutBeats, icons::SCISSORS, t!("Cut on the beat"), t!("The selected video gets a cut on every beat")),
@@ -74,7 +74,7 @@ fn music(ed: &mut Editor, ui: &mut Ui) {
                 ed.act(a);
             }
         }
-        if job(ui, icons::SPEAKER_HIGH, "Quieter under a voice", "The music goes down while somebody speaks") {
+        if job(ui, icons::SPEAKER_HIGH, "Quieter under a voice", "The music gets quieter while someone speaks") {
             let at = ui.max_rect().right_top();
             mixer::lower_music(ed, at);
         }

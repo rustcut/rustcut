@@ -360,12 +360,12 @@ impl Project {
             around.insert(more);
         }
         if around.contains(&self.open) {
-            return Some("A timeline can not lie in itself");
+            return Some("A timeline can't contain itself");
         }
         // too deep somewhere, also when it is a timeline around this one
         let mut known = HashMap::new();
         let fits = inside.keys().all(|id| deep(*id, &inside, &mut known, 1000).is_some_and(|d| d <= NESTING));
-        (!fits).then_some("Timelines can lie ten deep in each other, not more")
+        (!fits).then_some("Timelines can be nested ten deep, no more")
     }
 
     /// what the item of the open timeline says about it
@@ -561,7 +561,7 @@ impl Project {
             let at = |c: &Clip| ids.contains(&c.id);
             let (first, last) = (clips.iter().position(at).unwrap(), clips.iter().rposition(at).unwrap());
             if !clips[first..=last].iter().all(at) {
-                return Err("Select clips of the main track that follow each other");
+                return Err("Select clips on the main track that follow each other");
             }
             // behind the last one there is room
             let after = if last + 1 < clips.len() { clips[last].end() } else { FAR };
@@ -680,7 +680,7 @@ impl Project {
         track.clips.push(new);
         track.sort();
         if self.depths().is_none_or(|d| d.iter().any(|d| d.1 > NESTING)) {
-            return Err("Timelines can lie ten deep in each other, not more");
+            return Err("Timelines can be nested ten deep, no more");
         }
         Ok((clip, left_out))
     }
@@ -1079,7 +1079,7 @@ impl Project {
 
     /// Show another file in all clips of all timelines that show this one, see `replace`. Returns how many became shorter.
     pub fn replace_everywhere(&mut self, old: Id, new: Id) -> Result<usize, String> {
-        let mut out = Err(t!("no clip shows this file").to_string());
+        let mut out = Err(t!("no clip uses this file").to_string());
         self.in_all_lines(|p| {
             let (ids, before) = (p.users(old), p.clone());
             if ids.is_empty() {
@@ -1112,8 +1112,8 @@ impl Project {
             new.into_iter().for_each(|l| self.keep_line(id, l));
         }
         match self.depths() {
-            None => Err(t!("is damaged: a timeline lies in itself").into()),
-            Some(d) if d.iter().any(|d| d.1 > NESTING) => Err(t!("is damaged: its timelines lie too deep in each other").into()),
+            None => Err(t!("is damaged: a timeline contains itself").into()),
+            Some(d) if d.iter().any(|d| d.1 > NESTING) => Err(t!("is damaged: its timelines are nested too deep").into()),
             Some(d) => {
                 // these numbers follow from the clips, and a wrong length would show nothing
                 for (id, _) in d {

@@ -53,7 +53,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         let mut rest = line(ui, theme::BAR);
         let w = ((rest.width() - GAP) / 2.0).min(140.0);
         let (sides, both) = (look(&sel, |v| v.sides).0, look(&sel, |v| v.both).0);
-        let hint = t!("The deep tones in the middle, the same to both sides");
+        let hint = t!("The low tones in the middle, the same on both sides");
         if toggle(ui, take(&mut rest, w), icons::FLIP_HORIZONTAL, "Mirrored", sides).on_hover_text(hint).clicked() {
             change(ed, &sel, |v| v.sides = !sides);
         }
@@ -130,9 +130,9 @@ fn source(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         _ if mixed => t!("mixed").into(),
         Hear::Mix => t!("Everything").into(),
         Hear::Track(id) => {
-            p.tracks.iter().find(|t| t.id == id).map_or(t!("A track that is gone").into(), |t| crate::lang::given(&t.name).into())
+            p.tracks.iter().find(|t| t.id == id).map_or(t!("A track that no longer exists").into(), |t| crate::lang::given(&t.name).into())
         }
-        Hear::Clip(id) => p.clip(id).and_then(|c| p.media_of(c)).map_or(t!("A clip that is gone").into(), |m| m.name.clone()),
+        Hear::Clip(id) => p.clip(id).and_then(|c| p.media_of(c)).map_or(t!("A clip that no longer exists").into(), |m| m.name.clone()),
     };
     let mut row = Row::new(ui, "Sound");
     let area = row.wide();
@@ -145,7 +145,7 @@ fn source(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
             for (i, t) in p.tracks.iter().enumerate().filter(|(_, t)| sounding(t)) {
                 if ui
                     .selectable_label(t.id != 0 && hear == Hear::Track(t.id), &*crate::lang::given(&t.name))
-                    .on_hover_text(t!("Also when the track is muted"))
+                    .on_hover_text(t!("Even when the track is muted"))
                     .clicked()
                 {
                     pick = Some(Some(i));

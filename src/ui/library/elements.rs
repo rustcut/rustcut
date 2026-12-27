@@ -8,7 +8,7 @@ type Show = fn(&mut Editor, &mut Ui);
 
 /// name, sign where there is no room for it, and what is there
 const PARTS: [(&str, &str, &str, Show); 6] = [
-    ("Shapes", icons::SHAPES, "Arrows, boxes, circles, and a pen for any other form", shapes::show),
+    ("Shapes", icons::SHAPES, "Arrows, boxes, circles, and a pen for any other shape", shapes::show),
     ("Draw", icons::PENCIL_SIMPLE, "Draw on the video by hand", shapes::draw),
     ("Emoji", icons::SMILEY, "All emoji, as large as you like", emoji::show),
     ("Materials", icons::SWATCHES, "Backgrounds, colours, patterns, light, countdowns", materials::show),

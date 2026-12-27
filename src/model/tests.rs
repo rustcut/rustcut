@@ -2520,10 +2520,10 @@ fn steps_have_words() {
     say(words(&[], &|p| p.trim_start(1, 40, false)), "Trimmed Beach.mp4");
     say(words(&[], &|p| p.slip(1, 9)), "Slipped Beach.mp4");
     let behind = |to| Some(Follow::all(to));
-    say(clip(&|c| c.follow = behind(1)), "Let Beach.mp4 follow another clip");
-    say(clip(&|c| c.orient = true), "Let Beach.mp4 turn along its path");
+    say(clip(&|c| c.follow = behind(1)), "Made Beach.mp4 follow another clip");
+    say(clip(&|c| c.orient = true), "Made Beach.mp4 turn along its path");
     let d = Drive { what: Address::Clip(Param::X), by: Source::Formula("1".into()), factor: 1.0, offset: 0.0, replace: true };
-    say(clip(&|c| c.set_drive(Param::X.into(), Some(d.clone()))), "Let something move a value of Beach.mp4");
+    say(clip(&|c| c.set_drive(Param::X.into(), Some(d.clone()))), "Made something move a value of Beach.mp4");
     say(words(&[], &|p| _ = p.split(1, 40)), "Split Beach.mp4");
     say(words(&[], &|p| [(1, 20), (1, 15), (2, 120)].into_iter().for_each(|(id, at)| _ = p.split(id, at))), "Split 2 clips");
     say(words(&[], &|p| p.delete(&set(&[1, 2]), true)), "Deleted 2 clips");
@@ -2549,7 +2549,7 @@ fn steps_have_words() {
     say(clip(&|c| _ = c.add_effect(EffectKind::find("blur").unwrap())), "Added Gaussian blur to Beach.mp4");
     say(clip(&|c| c.trans = Some(Trans::new("to_zoom", 5))), "Added Zoom to Beach.mp4");
     say(clip(&|c| c.matte = Some(Matte { track: 1, luma: false, invert: false })), "Changed track matte of Beach.mp4");
-    say(clip(&|c| c.turn_around()), "Turned Beach.mp4 around");
+    say(clip(&|c| c.turn_around()), "Reversed Beach.mp4");
     say(clip(&|c| c.off = true), "Switched off Beach.mp4");
     say(clip(&|c| c.name = "Sunset".into()), "Renamed a clip to Sunset");
     say(words(&[], &|p| [1, 2].into_iter().for_each(|id| p.clip_mut(id).unwrap().name = "Day 1".into())), "Renamed 2 clips");
@@ -2566,7 +2566,7 @@ fn steps_have_words() {
     say(words(&[], &|p| _ = p.close_all_gaps()), "Closed the gaps in all tracks");
     say(words(&[], &|p| _ = p.close_gaps(0)), "Closed the gaps on Video 1");
     let marked = Project { range: Some((30, 120)), ..first.clone() };
-    for (close, want) in [(true, "Took out a range of 3 s"), (false, "Took out a range of 3 s, left a gap")] {
+    for (close, want) in [(true, "Removed a range of 3 s"), (false, "Removed a range of 3 s, left a gap")] {
         let mut p = marked.clone();
         p.take_out((30, 120), close);
         p.range = None;
@@ -2583,7 +2583,7 @@ fn steps_have_words() {
     say(words(&[], &|p| p.media.push(Media { id: 98, name: "Dog.png".into(), ..Default::default() })), "Imported Dog.png");
     say(words(&[], &|p| p.media.retain(|m| m.id != 99)), "Removed Song.mp3 from the project");
     say(words(&[], &|p| p.set_fps(Fps { num: 60, den: 1 })), "Frame rate from 30 to 60");
-    say(words(&[], &|p| (p.w, p.h) = (1080, 1920)), "Size of the video 1080 x 1920");
+    say(words(&[], &|p| (p.w, p.h) = (1080, 1920)), "Video size 1080 x 1920");
     say(words(&[], &|p| p.magnetic = true), "Magnet on");
     say(words(&[], &|p| p.master.volume = 0.5), "Changed the mix");
     assert!(wrong.borrow().is_empty(), "{:#?}", wrong.borrow());

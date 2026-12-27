@@ -29,9 +29,9 @@ pub fn choices(ed: &mut Editor, ui: &mut Ui, sel: &Sel, s: Slot) {
     };
     let sound = Source::Sound { hear: Hear::Mix, tones: Tones::Low, smooth: 0.15 };
     if !s.heard() {
-        item(ui, true, t!("Follow the music"), t!("More when it is loud, first of all the bass"), sound);
+        item(ui, true, t!("Follow the music"), t!("More when it is loud, above all the bass"), sound);
     }
-    item(ui, true, t!("Follow the beat"), t!("A push on every beat"), Source::Beat { hear: Hear::Mix, every: 1, fall: 0.4 });
+    item(ui, true, t!("Follow the beat"), t!("A pulse on every beat"), Source::Beat { hear: Hear::Mix, every: 1, fall: 0.4 });
     let other = others(&ed.p, sel, s).into_iter().next();
     let by = other.map(|(of, v)| Source::Value(of, v)).unwrap_or(Source::Formula("value".into()));
     item(ui, matches!(by, Source::Value(..)), t!("Follow another value"), t!("Of this clip or of another one"), by);
@@ -205,7 +205,7 @@ fn one(ed: &mut Editor, ui: &mut Ui, sel: &Sel, s: Slot, c: &Clip, old: &Drive) 
             let edit = TextEdit::multiline(text).desired_rows(2).desired_width(ui.available_width()).char_limit(LONGEST);
             ui.add(edit.font(theme::BODY).hint_text(t!("value + wiggle(3, 20)")));
             if let Err(e) = &now {
-                ui.add(egui::Label::new(RichText::new(tf!("{e}. Until then its own value counts")).color(theme::BAD)).wrap());
+                ui.add(egui::Label::new(RichText::new(tf!("{e}. Until then its own value is used")).color(theme::BAD)).wrap());
             }
             fold(ui, "What it can use", "formula", |ui| help(ui, text));
         }
@@ -263,8 +263,8 @@ fn add(ui: &mut Ui, replace: &mut bool) {
     let mut rect = line(ui, theme::ROW);
     take(&mut rect, 72.0);
     let all = [
-        (t!("Add"), t!("To the value and its keyframes"), !*replace),
-        (t!("Replace"), t!("The value and its keyframes do not count"), *replace),
+        (t!("Add"), t!("Added to the value and its keyframes"), !*replace),
+        (t!("Replace"), t!("The value and its keyframes are ignored"), *replace),
     ];
     if let Some(i) = choice(ui, rect, &all) {
         *replace = i == 1;
@@ -307,13 +307,13 @@ fn link(ui: &mut Ui, p: &Project, sel: &Sel, s: Slot, head: i64, of: &mut Id, wh
 /// names and functions, a click writes them at the end
 fn help(ui: &mut Ui, text: &mut String) {
     const WORDS: [(&str, &str); 14] = [
-        ("value", "what it is by itself, with its keyframes"),
+        ("value", "the value itself, with its keyframes"),
         ("time", "seconds since the start of the video"),
         ("since", "seconds since the start of the clip"),
         ("left", "seconds until its end"),
         ("start", "when the clip starts, in seconds"),
         ("length", "how long it is, in seconds"),
-        ("frame", "number of the frame"),
+        ("frame", "the number of the frame"),
         ("beat", "1 on every beat, then down to 0"),
         ("sound", "how loud it is, 0 to 1"),
         ("bass", "the same for kick and bass"),

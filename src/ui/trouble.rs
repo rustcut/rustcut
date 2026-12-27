@@ -74,14 +74,14 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     let report = before.as_ref().map_or_else(|| report(&seen, &ed.renderer.gpu.name), |b| format!("{b}\n\n{}", ed.renderer.gpu.name));
     let r = modal(ctx, "trouble", 460.0, |ui| {
         if before.is_some() {
-            ui.heading(t!("rustcut crashed the last time"));
+            ui.heading(t!("rustcut crashed last time"));
             ui.add_space(4.0);
-            ui.label(t!("Your projects save themselves, so at most the last few seconds are gone."));
-            ui.label(t!("This is what is known about the crash. It has no names, files or folders in it, and helps to find the reason."));
+            ui.label(t!("Your projects save themselves, so at most the last few seconds are lost."));
+            ui.label(t!("This is what is known about the crash. It has no names, files or folders in it, and helps to find the cause."));
         } else {
-            ui.heading(t!("Ooops, we have just encountered a problem!"));
+            ui.heading(t!("Oops, something went wrong"));
             ui.add_space(4.0);
-            ui.label(t!("rustcut will try its best to continue working as intended, but some things may not work right."));
+            ui.label(t!("rustcut will do its best to keep working, but some things may not work right."));
             ui.label(t!("It is best to undo your last change and restart rustcut."));
         }
         ui.add_space(6.0);
@@ -121,7 +121,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
 pub fn no_ffmpeg(ed: &mut Editor, ctx: &egui::Context) {
     let Some(l) = ed.lacks.clone() else { return };
     let r = modal(ctx, "no ffmpeg", 460.0, |ui| {
-        ui.heading(t!("rustcut can not open videos yet"));
+        ui.heading(t!("rustcut can't open videos yet"));
         ui.add_space(4.0);
         ui.label(&l.why);
         ui.add_space(6.0);
@@ -135,7 +135,7 @@ pub fn no_ffmpeg(ed: &mut Editor, ctx: &egui::Context) {
         }
         ui.add_space(10.0);
         ui.horizontal(|ui| {
-            if ui.add(main("Try again")).on_hover_text(t!("Closes this window when it works now")).clicked() {
+            if ui.add(main("Try again")).on_hover_text(t!("Closes this window if it works now")).clicked() {
                 ed.look_for_ffmpeg();
             }
             if let Some(c) = l.command

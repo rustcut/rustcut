@@ -209,7 +209,7 @@ fn pick(ed: &mut Editor, r: &Response, v: View, ui: &Ui) -> bool {
     if let Some(q) = made {
         ed.tracing.pick = None;
         if !worth(&q, aspect) {
-            ed.say("That is too small to be followed. Draw the box around all of it");
+            ed.say("That is too small to follow. Draw the box around all of it");
             return true;
         }
         ed.mark_thing(clip, q, flat, then);
@@ -252,7 +252,7 @@ pub fn paint(ed: &mut Editor, r: &Response, v: View, area: Rect, painter: &Paint
             edged(&|s| Shape::line(line.clone(), s), accent);
         }
         let hint = match (flat, pick.corners.len()) {
-            (false, _) => t!("Draw a box around what should be followed, or click it"),
+            (false, _) => t!("Draw a box around what you want to follow, or click it"),
             (true, 0) => t!("Click the four corners of a screen, a sign or a wall, or draw a box around it"),
             (true, 1) => t!("Three more corners"),
             (true, 2) => t!("Two more corners"),

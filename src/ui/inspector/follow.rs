@@ -30,14 +30,14 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     };
     let shown = if mixed { "mixed".into() } else { now.map_or(t!("Nothing").into(), name) };
     let mut pick = None;
-    let mut row = Row::new(ui, "Goes with");
+    let mut row = Row::new(ui, "Follows");
     let area = row.wide();
     let mut list = row.ui.new_child(UiBuilder::new().max_rect(area).id_salt("follow"));
     dropdown("clips", area.width() - 8.0, shown).height(360.0).show_ui(&mut list, |ui| {
         if ui.selectable_label(now.is_none() && !mixed, t!("Nothing")).clicked() {
             pick = Some(Pick::Nobody);
         }
-        let hint = t!("An invisible point on a track of its own. Move, turn or scale it, and everything that follows goes along");
+        let hint = t!("An invisible point on a track of its own. Move, rotate or scale it, and everything that follows it goes along");
         if ui.selectable_label(false, t!("New controller")).on_hover_text(hint).clicked() {
             pick = Some(Pick::New);
         }
@@ -66,7 +66,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         let f = sel.clips().next().and_then(|c| c.follow).unwrap();
         let rect = line(ui, theme::ROW);
         let parts = [
-            (t!("Position"), t!("Goes where it goes"), f.place),
+            (t!("Position"), t!("Moves where it moves"), f.place),
             (t!("Size"), t!("Grows and shrinks with it"), f.size),
             (t!("Turn"), t!("Turns with it"), f.turn),
         ];
@@ -80,7 +80,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         }
         if f.trace.and_then(|t| p.trace(t)).is_some_and(|t| t.1.flat) {
             let rect = line(ui, theme::ROW);
-            let hint = t!("Laid onto its four corners, like a picture on a screen. Size and position count from there");
+            let hint = t!("Pinned to its four corners, like a picture on a screen. Size and position are measured from there");
             if toggle(ui, rect.with_max_x(rect.left() + 130.0), icons::CORNERS_OUT, "Covers it", f.fill).on_hover_text(hint).clicked() {
                 sel.change(ed, |c| c.follow.iter_mut().for_each(|x| x.fill = !f.fill));
             }

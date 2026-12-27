@@ -106,7 +106,7 @@ pub const LANGUAGES: [(&str, &str); 71] = [
 ];
 
 pub static MODELS: [Model; 2] = [
-    Model { item: &fetch::ALL[0], name: "Fast", about: "For 25 languages of Europe, and the most exact for them", languages: &EUROPE },
+    Model { item: &fetch::ALL[0], name: "Fast", about: "For 25 European languages, and the most accurate for them", languages: &EUROPE },
     Model { item: &fetch::ALL[1], name: "All languages", about: "99 languages, but about eight times slower", languages: &[] },
 ];
 
@@ -257,7 +257,7 @@ impl Iterator for Feed<'_> {
 
 /// Listen to a part of the project. The words have their times on the timeline. Takes as long as it takes, `prog` says how far it is.
 pub fn listen(p: &Project, bank: &Bank, order: &Order, prog: &Progress) -> Result<Vec<Said>, String> {
-    let program = engine::program().ok_or(t!("This rustcut came without the part that listens"))?;
+    let program = engine::program().ok_or(t!("This copy of rustcut came without speech recognition"))?;
     let (p, from, to) = only(p, &order.who).ok_or(t!("There is nothing to hear on these tracks"))?;
     let _all = bank.wait_all(&p, &prog.stop)?;
     let (from, to) = (p.fps.sample(from), p.fps.sample(to));

@@ -244,10 +244,10 @@ fn record(
         sounds.iter_mut().for_each(|(role, s)| s.trouble().into_iter().for_each(|e| lost(*role, e)));
         for (role, f) in films.iter().filter(|f| f.1.over()) {
             let e = match (role, f.said()) {
-                (Role::Webcam, why) if why.is_empty() => t!("The picture of the webcam has stopped.").into(),
-                (Role::Webcam, why) => tf!("The picture of the webcam has stopped: {why}"),
-                (_, why) if why.is_empty() => t!("The picture of the screen has stopped.").into(),
-                (_, why) => tf!("The picture of the screen has stopped: {why}"),
+                (Role::Webcam, why) if why.is_empty() => t!("The picture from the webcam has stopped.").into(),
+                (Role::Webcam, why) => tf!("The picture from the webcam has stopped: {why}"),
+                (_, why) if why.is_empty() => t!("The picture from the screen has stopped.").into(),
+                (_, why) => tf!("The picture from the screen has stopped: {why}"),
             };
             lost(*role, e);
         }
@@ -263,7 +263,7 @@ fn record(
             drop(s);
             news();
             if free.is_some_and(|f| f < SPARE) {
-                trouble.push(t!("The disk is nearly full, so the recording has ended.").into());
+                trouble.push(t!("The disk is nearly full, so the recording was stopped.").into());
                 break;
             }
         }
@@ -359,9 +359,9 @@ pub fn check(dir: &Path) -> Vec<Line> {
                     let _ = std::fs::remove_file(&f.path);
                     // the small ones come five times a second, also when nothing moves
                     if count < 3 || m.dur < 0.8 {
-                        return Err(tf!("{count} pictures in {:.1} s", m.dur));
+                        return Err(tf!("{count} frames in {:.1} s", m.dur));
                     }
-                    Ok(tf!("Works, the first picture after {first:.1} s"))
+                    Ok(tf!("Works, the first frame after {first:.1} s"))
                 });
                 all.push(line(&tf!("The screen, {}", t!(name)), r));
             }
@@ -373,6 +373,6 @@ pub fn check(dir: &Path) -> Vec<Line> {
         Ok(_) => (Good::Good, t!("Works").into()),
         Err(e) => (Good::NotHere, e),
     };
-    all.push(Line { what: t!("The sound of the computer").into(), state, result, said: String::new() });
+    all.push(Line { what: t!("The computer's sound").into(), state, result, said: String::new() });
     all
 }

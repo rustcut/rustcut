@@ -10,8 +10,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             ui,
             ui.available_rect_before_wrap(),
             icons::ARROW_COUNTER_CLOCKWISE,
-            "Nothing was changed yet",
-            "Every step shows up here, and a click goes back to it",
+            "Nothing has been changed yet",
+            "Every step shows up here, click one to go back to it",
         );
         return;
     }

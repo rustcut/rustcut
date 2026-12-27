@@ -75,7 +75,7 @@ pub fn probe(path: &Path) -> Result<Media, String> {
         if m.w.max(m.h) > MOST_PIXELS {
             let (w, h, most) = (m.w, m.h, MOST_PIXELS);
             return Err(tf!(
-                "{}: the picture is too large, {w} x {h} pixels. More than {most} on a side do not work, so make it smaller first",
+                "{}: the picture is too large, {w} x {h} pixels. The limit is {most} on each side, so make it smaller first",
                 m.name
             ));
         }
@@ -110,7 +110,7 @@ fn refused(path: &Path, format: &str, said: &str, streams: &[serde_json::Value])
     let why = if path.metadata().is_ok_and(|m| m.len() == 0) {
         "this file is empty"
     } else if format == "svg_pipe" || ["svg", "svgz"].contains(&ext.as_str()) {
-        "SVG drawings can not be opened. Save it as PNG first, as large as you need it"
+        "SVG drawings can't be opened. Save it as a PNG first, as large as you need it"
     } else if format == "tty" || said.contains("not on whitelist") {
         "this is a text file, not a video, sound or picture"
     } else if &head[4..8] == b"ftyp"
@@ -121,11 +121,11 @@ fn refused(path: &Path, format: &str, said: &str, streams: &[serde_json::Value])
     } else if said.contains("moov atom not found")
         && [b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip"].contains(&head[4..8].try_into().unwrap())
     {
-        "this recording was cut off before it was finished, so it can not be read"
+        "this recording was cut off before it was finished, so it can't be read"
     } else if let Some(v) = one.filter(|v| v["codec_name"].as_str().is_none_or(|c| c == "unknown")) {
-        return Some(tf!("it was made with {}, which can not be read", v["codec_tag_string"].as_str().unwrap_or(t!("something unknown"))));
+        return Some(tf!("it was made with {}, which can't be read", v["codec_tag_string"].as_str().unwrap_or(t!("something unknown"))));
     } else if one.is_some_and(|v| v["codec_name"] == "webp") && one.filter(sized).is_none() {
-        "moving WebP pictures need a newer ffmpeg"
+        "animated WebP pictures need a newer ffmpeg"
     } else if one.is_none() {
         "this is not a video, sound or picture, or it is damaged"
     } else {

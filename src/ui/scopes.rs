@@ -43,7 +43,7 @@ pub fn show(ed: &mut Editor, screen: &Screen, ui: &mut Ui) {
     ui.add_space(4.0);
     let area = ui.available_rect_before_wrap();
     if ed.p.end() == 0 {
-        return empty(ui, area, icons::EQUALIZER, "Here you see how bright and colourful the picture is", "Put a video on the timeline");
+        return empty(ui, area, icons::EQUALIZER, "This shows how bright and colourful the picture is", "Put a video on the timeline");
     }
     ed.scopes.seen = Some(ui.ctx().cumulative_pass_nr());
     if open < EACH {

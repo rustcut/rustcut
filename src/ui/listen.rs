@@ -14,7 +14,7 @@ const PARTS: [(&str, &str, Tones, f32); 5] = [
     ("Snare or claps", "1 to 5 kHz", Tones::From(1000.0, 5000.0), 6.0),
     ("Voice", "300 Hz to 3 kHz", Tones::Mid, 5.0),
     ("Hats", "Above 7 kHz", Tones::From(7000.0, 16000.0), 5.0),
-    ("Everything", "However deep or high", Tones::All, 5.0),
+    ("Everything", "At any pitch", Tones::All, 5.0),
 ];
 /// seconds in the strip below
 const SECS: f64 = 4.0;
@@ -92,7 +92,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, m: &mut Motion, ids: &BTreeSet<Id>) ->
             chosen |= hit;
             hit
         };
-        if chip(ui, l.auto, "Automatic", "Finds the part in which the beat of this song stands out most") {
+        if chip(ui, l.auto, "Automatic", "Finds the part where the beat of this song stands out most") {
             (l.auto, l.marks) = (true, None);
             look(ed, m, ids, l.hear);
         }
@@ -103,7 +103,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, m: &mut Motion, ids: &BTreeSet<Id>) ->
             }
         }
         for (name, _, count) in p.found_marks() {
-            let hint = tf!("The {count} markers {name}, the most exact way");
+            let hint = tf!("The {count} markers called {name}, the most exact way");
             if chip(ui, l.marks.as_ref() == Some(&name), &tf!("Markers {name}"), &hint) {
                 (l.marks, l.auto) = (Some(name), false);
             }
@@ -122,8 +122,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, m: &mut Motion, ids: &BTreeSet<Id>) ->
             ui.add_space(4.0);
             let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), theme::ROW), Sense::hover());
             let all = [
-                (t!("Each hit"), t!("Every hit starts the movement anew, a louder one is stronger"), !l.level),
-                (t!("As loud as it is"), t!("The movement is as strong as the sound is loud right now"), l.level),
+                (t!("Each hit"), t!("Every hit starts the movement again, a louder one is stronger"), !l.level),
+                (t!("Follow the volume"), t!("The movement is as strong as the sound is loud at that moment"), l.level),
             ];
             if let Some(i) = choice(ui, rect, &all) {
                 (l.level, chosen) = (i == 1, true);

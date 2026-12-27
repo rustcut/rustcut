@@ -122,7 +122,7 @@ impl Freesound {
         // stays English
         let header = format!("Authorization: Token {}", self.key);
         let answer = update::ask(&self.address(a), &header, 4_000_000).map_err(|e| words(&e))?;
-        let odd = "Freesound said something that rustcut does not understand. There may be a newer version of rustcut";
+        let odd = "Freesound sent something rustcut does not understand. There may be a newer version of rustcut";
         let answer: Value = serde_json::from_slice(&answer).map_err(|_| odd)?;
         let all = answer["results"].as_array().ok_or(odd)?;
         let sounds = all.iter().take(PAGE).filter_map(|v| self.read(v)).filter(|f| a.all_licences || f.credit.licence.sells()).collect();
@@ -184,7 +184,7 @@ impl Freesound {
         }
         // it may be from a settings file
         if !self.is_theirs(&f.sound) {
-            return Err(t!("This sound has no address at Freesound any more").into());
+            return Err(t!("This sound no longer has an address on Freesound").into());
         }
         let part = at.with_extension(format!("{}.part", std::process::id()));
         let r = update::get(&[(f.sound.clone(), part.clone())], MOST)
@@ -192,7 +192,7 @@ impl Freesound {
                 Trouble::Said(s) => s,
                 Trouble::Key(_) => "Freesound does not hand out this sound".into(),
             })
-            .and_then(|_| probe(&part).ok().filter(|m| m.audio && !m.video).ok_or(t!("What came from Freesound is not a sound").into()))
+            .and_then(|_| probe(&part).ok().filter(|m| m.audio && !m.video).ok_or(t!("What Freesound sent is not a sound").into()))
             .and_then(|_| std::fs::rename(&part, at).map_err(|e| plain(&e)));
         if r.is_err() {
             let _ = std::fs::remove_file(part);
@@ -213,7 +213,7 @@ impl Freesound {
             return Ok(m);
         }
         let from = self.cached(f, cache)?;
-        let bad = |e: std::io::Error| tf!("Could not write into {}: {}", dir.display(), plain(&e));
+        let bad = |e: std::io::Error| tf!("Could not write to {}: {}", dir.display(), plain(&e));
         static N: AtomicUsize = AtomicUsize::new(0);
         let part = at.with_extension(format!("{}-{}.part", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(dir).map_err(bad)?;
@@ -227,7 +227,7 @@ impl Freesound {
 
 impl Found {
     fn media(&self, file: &Path) -> Result<Media, String> {
-        let m = probe(file).map_err(|_| t!("This sound can not be read"))?;
+        let m = probe(file).map_err(|_| t!("This sound can't be read"))?;
         Ok(Media { name: self.credit.name.clone(), credit: Some(self.credit.clone()), ..m })
     }
     /// what it will be in a project, to show where it goes before it is fetched
@@ -249,7 +249,7 @@ fn alone(id: u64, fetch: impl FnOnce() -> Result<PathBuf, String>) -> Result<Pat
     r.unwrap_or_else(|| Err(t!("rustcut hit a bug with this file").into()))
 }
 
-const WRONG: &str = "Freesound does not know this key. Is all of it there?";
+const WRONG: &str = "Freesound does not recognise this key. Did you copy all of it?";
 
 /// What curl said, for people. Its own words stay out: they may have anything in them.
 fn words(e: &str) -> Trouble {
@@ -261,23 +261,23 @@ fn words(e: &str) -> Trouble {
     let said = (number("curl: ("), number("returned error:"));
     match said {
         (Some(22), Some(401)) => Trouble::Key(WRONG),
-        (Some(22), Some(403)) => "Freesound does not let you in. That can be your network, a proxy in the settings may help".into(),
+        (Some(22), Some(403)) => "Freesound won't let you in. It may be your network, a proxy in the settings can help".into(),
         (Some(22), Some(404)) => "Freesound does not have this any more".into(),
         (Some(22), Some(429)) => {
-            "That was a lot for one key: Freesound allows 60 questions a minute and 2000 a day. Try again in a minute".into()
+            "That was a lot for one key: Freesound allows 60 requests a minute and 2000 a day. Try again in a minute".into()
         }
-        (Some(22), Some(500..)) => "Freesound has trouble of its own right now. Try again later".into(),
-        (Some(5 | 97), _) => "The proxy can not be reached. It is in the settings, or in those of your system".into(),
+        (Some(22), Some(500..)) => "Freesound is having trouble right now. Try again later".into(),
+        (Some(5 | 97), _) => "The proxy can't be reached. Check it in the settings, or in those of your system".into(),
         (Some(6 | 7 | 28), _) => {
-            "Freesound can not be reached. Are you online? If it is blocked where you are, a proxy in the settings helps".into()
+            "Freesound can't be reached. Are you online? If it is blocked where you are, a proxy in the settings helps".into()
         }
         (Some(35 | 52 | 56 | 60), _) => {
             "The connection to Freesound was cut off. If it is blocked where you are, a proxy in the settings helps".into()
         }
         (Some(23), _) => "The sound could not be written to the disk. Is it full?".into(),
         (Some(63), _) => "This sound is too large".into(),
-        (Some(n), _) => Trouble::Said(tf!("Freesound could not be asked (curl {n})")),
-        (None, _) => "Freesound could not be asked: the program curl did not start".into(),
+        (Some(n), _) => Trouble::Said(tf!("Freesound could not be reached (curl {n})")),
+        (None, _) => "Freesound could not be reached: the program curl did not start".into(),
     }
 }
 

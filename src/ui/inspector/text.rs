@@ -176,7 +176,7 @@ fn sticker(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let edge = |s: &TextStyle| s.outline > 0.0 && s.outline_color == [255; 4];
     let on = look(sel, edge) == (true, false);
     let rect = take(&mut line(ui, theme::ROW), 118.0);
-    if toggle(ui, rect, icons::SMILEY, "White edge", on).on_hover_text(t!("As if it was cut out of paper")).clicked() {
+    if toggle(ui, rect, icons::SMILEY, "White edge", on).on_hover_text(t!("As if it were cut out of paper")).clicked() {
         reset(ed, sel, &[Param::Outline, Param::OutlineR, Param::Shadow]);
         if !on {
             style(ed, sel, |s| (s.outline, s.outline_color, s.shadow) = (14.0, [255; 4], 10.0));
@@ -205,7 +205,7 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     let p = ed.p.clone();
     if sel.clips().any(|c| p.clip(c.id).is_some_and(|c| ed.renderer.too_long(&p, c))) {
-        let text = t!("This text is so long that it gets softer. Put it into several clips to keep it sharp.");
+        let text = t!("This text is so long that it gets softer. Split it into several clips to keep it sharp.");
         ui.add(egui::Label::new(egui::RichText::new(text).color(theme::KEY)).wrap());
         ui.add_space(4.0);
     }
@@ -216,7 +216,7 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         .id(id)
         .desired_width(f32::INFINITY)
         .desired_rows(3)
-        .hint_text(if mixed { t!("Different texts, typing replaces all") } else { t!("Text") })
+        .hint_text(if mixed { t!("Different texts, typing replaces them all") } else { t!("Text") })
         .show(ui);
     crate::ui::tutorial::spot(ui, "words", out.response.rect);
     if out.response.changed() {
@@ -237,7 +237,7 @@ fn ready(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let row = line(ui, theme::ROW);
     let parts = [
         (t!("Flat"), t!("On the canvas, with outline, shadow and box"), !deep && !mixed),
-        ("3D", t!("Thick letters of gold, glass or neon, turned to any side"), deep && !mixed),
+        ("3D", t!("Thick letters of gold, glass or neon, turned any way"), deep && !mixed),
     ];
     if let Some(i) = choice(ui, row.with_max_x(row.left() + row.width().min(160.0)), &parts) {
         space::stand(ed, sel, i == 1);

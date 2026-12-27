@@ -172,7 +172,7 @@ impl Project {
     pub fn stack_to_multicam(&mut self, ids: &BTreeSet<Id>) -> Result<Id, &'static str> {
         let on = |p: &Project| p.tracks.iter().filter(|t| films(t) && t.clips.iter().any(|c| ids.contains(&c.id))).count();
         if on(self) < 2 {
-            return Err("Put the cameras on tracks above each other first, so that the same moment is at the same place");
+            return Err("Stack the cameras on tracks first, so that the same moment is at the same place");
         }
         let id = self.make_compound(ids)?.0;
         let m = self.media_of(self.clip(id).unwrap()).unwrap().id;

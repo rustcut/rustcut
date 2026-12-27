@@ -103,7 +103,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             all,
             icons::WAVEFORM,
             "Select a clip with sound to see its tones.",
-            "Then paint over a cough or a phone to take it out.",
+            "Then paint over a cough or a phone to remove it.",
         );
     };
     let m = ed.p.media_of(&c).unwrap().clone();
@@ -173,8 +173,8 @@ fn tools(ed: &mut Editor, ui: &mut Ui, c: &Clip, own: (f64, f64)) {
             _ => i == 0,
         };
         let all = [
-            (crate::lang::text_in("place", "Fill"), t!("Put what is heard around it in its place"), is(0)),
-            (t!("Remove"), t!("Take it out completely"), is(1)),
+            (crate::lang::text_in("place", "Fill"), t!("Fill it with what is heard around it"), is(0)),
+            (t!("Remove"), t!("Remove it completely"), is(1)),
             (t!("Lower"), t!("Only make it quieter"), is(2)),
         ];
         if let Some(i) = choice(ui, area, &all) {
@@ -197,7 +197,7 @@ fn tools(ed: &mut Editor, ui: &mut Ui, c: &Clip, own: (f64, f64)) {
         }
         whole = icon_button(ui, icons::CORNERS_OUT, None, "Show the whole clip").on_hover_text(t!("Show the whole clip")).clicked();
         if count > 0 {
-            back = ui.button(t!("Take all back")).on_hover_text(t!("Right click a single one to take only that back")).clicked();
+            back = ui.button(t!("Undo all of them")).on_hover_text(t!("Right click a single one to undo only that")).clicked();
             ui.weak(if count == 1 { t!("1 repair").into() } else { tf!("{count} repairs") });
         }
     });
@@ -354,12 +354,12 @@ fn paint_over(ed: &mut Editor, ui: &Ui, r: &egui::Response, map: Map, c: &Clip) 
     }
     r.context_menu(|ui| {
         let on: Option<usize> = ui.data(|d| d.get_temp(id)).flatten();
-        if ui.add_enabled(on.is_some(), egui::Button::new(t!("Take this repair back"))).clicked()
+        if ui.add_enabled(on.is_some(), egui::Button::new(t!("Undo this repair"))).clicked()
             && let Some(c) = ed.edit().clip_mut(c.id)
         {
             c.repairs.remove(on.unwrap_or(0).min(c.repairs.len() - 1));
         }
-        ui.weak(tf!("Wheel: closer. {} and wheel: closer to a tone. Middle button: move", keys::ALT));
+        ui.weak(tf!("Wheel: zoom. {} and wheel: zoom in on the tones. Middle button: move", keys::ALT));
     });
 }
 

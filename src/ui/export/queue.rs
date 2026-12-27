@@ -156,7 +156,7 @@ pub(super) fn above(st: &mut State, ui: &mut Ui) {
             st.more = false;
         }
         let text = match (&st.run, st.jobs.get(st.now())) {
-            (Some(_), Some(j)) => tf!("{} is being written. This one begins after it.", seen(&name(&j.set.path))),
+            (Some(_), Some(j)) => tf!("{} is being exported. This one starts after it.", seen(&name(&j.set.path))),
             _ => t!("The others are done.").into(),
         };
         ui.add(Label::new(RichText::new(text).weak()).truncate());
@@ -249,7 +249,7 @@ fn row(j: &Job, can: (bool, bool), ui: &mut Ui, mut act: impl FnMut(Do)) {
     ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::BAR), Layout::right_to_left(Align::Center), |ui| {
         let about = match &j.done {
             None => {
-                if icon_button(ui, icons::X, None, "Remove").on_hover_text(t!("Take it out of the list")).clicked() {
+                if icon_button(ui, icons::X, None, "Remove").on_hover_text(t!("Remove it from the list")).clicked() {
                     act(Do::Remove);
                 }
                 for (on, icon, word, a) in

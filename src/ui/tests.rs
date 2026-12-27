@@ -291,7 +291,7 @@ fn into_a_compound_clip_and_back() {
     ed.enter(clip);
     let before = ed.p.clone();
     done(&mut ed, Action::Paste);
-    assert!(same(&ed.p, &before) && ed.toasts.iter().any(|t| t.0.contains("lie in itself")), "{:?}", ed.toasts);
+    assert!(same(&ed.p, &before) && ed.toasts.iter().any(|t| t.0.contains("contain itself")), "{:?}", ed.toasts);
     done(&mut ed, Action::LeaveTimeline);
     ed.sel = [clip].into();
     done(&mut ed, Action::MakeIndependent);

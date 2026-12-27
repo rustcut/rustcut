@@ -62,7 +62,7 @@ impl Editor {
     pub fn leave(&mut self) {
         match self.way()[..] {
             [.., to, _] => self.open_line(to),
-            _ => self.say("This is the main timeline already"),
+            _ => self.say("This is already the main timeline"),
         }
     }
 
@@ -156,7 +156,7 @@ impl Editor {
                         notes.into_iter().for_each(|n| self.say(n));
                         self.sel = [id].into();
                         if outside {
-                            self.say("What reaches past the clips of the main track stayed outside");
+                            self.say("What reached past the clips on the main track was left outside");
                         }
                     }
                     Err(e) => self.say(e),
@@ -203,7 +203,7 @@ impl Editor {
                     return self.say(NONE);
                 }
                 if !self.edit().make_independent(&ids) {
-                    self.say("No other clip shows this timeline, so it is independent already");
+                    self.say("No other clip shows this timeline, so it is already independent");
                 }
             }
             _ => {

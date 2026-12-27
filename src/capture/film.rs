@@ -150,7 +150,7 @@ impl Shoot {
     fn words(&self, said: &str) -> String {
         match &self.lens {
             Lens::Webcam(_) => webcam_words(said),
-            _ if said.is_empty() => t!("The screen could not be recorded: no picture came").into(),
+            _ if said.is_empty() => t!("The screen could not be recorded: no picture arrived").into(),
             _ => tf!("The screen could not be recorded: {said}"),
         }
     }

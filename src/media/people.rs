@@ -437,8 +437,8 @@ fn look(net: &mut Net, path: &Path, first: usize) -> Result<(), String> {
                 break;
             }
             done = match () {
-                _ if k == 0 => Err(t!("there are no pictures in it that can be read").into()),
-                _ if !whole => Err(t!("it could not be read to its end").into()),
+                _ if k == 0 => Err(t!("it has no frames that can be read").into()),
+                _ if !whole => Err(t!("it could not be read to the end").into()),
                 _ => Ok(()),
             };
             if done.is_ok()

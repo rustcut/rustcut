@@ -156,8 +156,8 @@ pub fn unread<T: Saved>(ui: &mut Ui) {
     let bad = shelf::<T>(ui.ctx()).bad;
     let Some((name, why)) = bad.first() else { return };
     let text = match bad.len() {
-        1 => tf!("{name} is saved but can not be used: {why}", name = widgets::seen(name)),
-        n => tf!("{n} saved ones can not be used"),
+        1 => tf!("{name} is saved but can't be used: {why}", name = widgets::seen(name)),
+        n => tf!("{n} saved ones can't be used"),
     };
     let r = ui.add(egui::Label::new(egui::RichText::new(text).color(theme::BAD)).wrap());
     r.on_hover_ui(|ui| {
@@ -198,7 +198,7 @@ pub fn field<T: Saved>(ui: &mut Ui, what: Option<&T>) {
             }
         });
         let (rid, rect) = ui.allocate_space(vec2(28.0, theme::ROW));
-        let hint = t!("Add one from a file somebody gave you");
+        let hint = t!("Add one from a file someone gave you");
         if icon_at(ui, rect, rid, icons::FOLDER_OPEN, None, hint).on_hover_text(hint).clicked() {
             let ctx = ctx.clone();
             std::thread::spawn(move || {
