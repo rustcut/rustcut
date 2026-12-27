@@ -26,7 +26,7 @@ mod window;
 use crate::audio::{Chunk, Whose};
 use crate::lock::{Condvar, Mutex};
 use crate::model::{Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, plugin_allowed, plugin_value};
-use shared::{CHANGES, FROM, SLEEPS, Shared, WANTED};
+use shared::{CHANGES, ERRS, FROM, SLEEPS, Shared, WANTED};
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Write};
@@ -121,8 +121,10 @@ pub enum No {
     Missing,
     /// it came with a project of somebody else, and nobody has said yes
     Stranger,
-    /// it was switched off, `news` has said why
+    /// it crashed too often, `news` has said so
     Off,
+    /// it does not keep up while playing
+    Slow,
     /// it said that it could not make this chunk
     Errs,
     /// a sentence
@@ -135,6 +137,7 @@ impl No {
             No::Loads => tf!("The plugin {name} has stopped responding"),
             No::Missing => tf!("The plugin {name} isn't installed here"),
             No::Off => tf!("The plugin {name} has crashed"),
+            No::Slow => tf!("The plugin {name} is too slow for this computer"),
             No::Stranger => tf!(
                 "The plugin {name} is waiting for your yes, because this project comes from another computer. Open the project in rustcut to switch it on"
             ),
@@ -205,9 +208,14 @@ impl Process {
         // starting a program takes longer than a block of sound
         std::thread::spawn(move || {
             let child = command(&file, false).and_then(|mut c| c.spawn());
-            let Ok(mut child) = child else {
-                me.upgrade().iter().for_each(|p| p.died(None));
-                return;
+            let mut child = match child {
+                Ok(c) => c,
+                Err(e) => {
+                    if let Some(p) = me.upgrade() {
+                        p.died(Err(e));
+                    }
+                    return;
+                }
             };
             #[cfg(test)]
             me.upgrade().iter().for_each(|p| p.pid.store(child.id(), SeqCst));
@@ -224,7 +232,7 @@ impl Process {
                 p.heard(&l);
             }
             match me.upgrade() {
-                Some(p) => p.died(Some(child)),
+                Some(p) => p.died(Ok(child)),
                 // the last plug was pulled, its input is closed
                 None => ends(child),
             }
@@ -253,14 +261,13 @@ impl Process {
         let Some(plug) = n.and_then(|n| self.plug(n)) else { return };
         match what {
             Some("here") => plug.set(match rest.parse().unwrap_or(0) {
-                d if d > Plugin::LATEST => Err(No::Broken(t!("It says that it's more than 10 seconds late").into())),
+                d if d > Plugin::LATEST => Err(too_late()),
                 d => Ok(d),
             }),
-            // the small program knows only English
-            Some("bad") => plug.set(Err(No::Broken(t!(rest).into()))),
+            Some("bad") => plug.set(Err(No::Broken(translated(rest)))),
             Some("woke") => plug.set_nothing(),
             Some("state") => {
-                *plug.says.lock().unwrap() = Some(unpacked(rest).ok_or(()));
+                *plug.says.lock().unwrap() = Some(unpacked(rest).ok_or(rest == "large"));
                 plug.set_nothing();
             }
             Some("value") => {
@@ -304,41 +311,51 @@ impl Process {
                     plug.said.lock().unwrap().push(s.id());
                 }
                 if state.is_none() {
-                    ALL.lock().unwrap().news.push(plug.too_large());
+                    plug.not_saved(rest == "large");
                 }
                 plug.hand.lock().unwrap().state = state;
                 ring();
             }
             Some("window") => {
                 let (there, why) = rest.split_once(' ').unwrap_or((rest, ""));
-                plug.hand.lock().unwrap().window = Some(if why.is_empty() { Ok(there == "1") } else { Err(t!(why).into()) });
+                plug.hand.lock().unwrap().window = Some(if why.is_empty() { Ok(there == "1") } else { Err(translated(why)) });
                 ring();
             }
             _ => return,
         }
         [&plug.shared, &self.shared].into_iter().for_each(Shared::is_open);
     }
-    /// It ended by itself.
-    fn died(&self, child: Option<Child>) {
-        let how = child.and_then(|mut c| c.wait().ok()).map_or(String::new(), |s| format!(" ({s})"));
+    /// It ended by itself, or could not even begin.
+    fn died(&self, child: std::io::Result<Child>) {
         self.dead.store(true, SeqCst);
         let name = self.file.file_stem().unwrap_or_default().to_string_lossy().into_owned();
         let mut all = ALL.lock().unwrap();
         let deaths = all.deaths.entry(self.file.clone()).or_default();
         *deaths += 1;
         let again = *deaths < LIVES;
-        all.news.push(if again {
-            tf!("The plugin {name} has crashed{how} and was restarted")
-        } else {
-            tf!("The plugin {name} has crashed again{how}, so it stays off until you restart rustcut")
-        });
+        let (news, why) = match child {
+            Err(e) => {
+                let why = tf!("Its program couldn't be started: {}", crate::model::plain(&e));
+                (No::Broken(why.clone()).says(&name), why)
+            }
+            Ok(mut c) => {
+                let how = c.wait().map_or(String::new(), |s| format!(" ({s})"));
+                let news = if again {
+                    tf!("The plugin {name} has crashed{how} and was restarted")
+                } else {
+                    tf!("The plugin {name} has crashed again{how}, so it stays off until you restart rustcut")
+                };
+                (news, tf!("The plugin {name} has crashed{how}"))
+            }
+        };
+        all.news.push(news);
         // what idles in it is of no use any more
         let gone: Vec<_> = all.idle.extract_if(.., |i| std::ptr::eq(&*i.0.process, self)).collect();
         drop(all);
         drop(gone);
         ring();
         let plugs: Vec<_> = self.plugs.lock().unwrap().values().filter_map(Weak::upgrade).collect();
-        plugs.iter().for_each(|p| p.set(Err(No::Broken(tf!("The plugin {name} has crashed{how}")))));
+        plugs.iter().for_each(|p| p.set(Err(No::Broken(why.clone()))));
     }
 }
 
@@ -389,7 +406,7 @@ pub struct Plug {
     news: Condvar,
     /// which state it was told last, and the one it has said itself, see `saved`
     told: Mutex<Option<u64>>,
-    says: Mutex<Option<Result<Vec<u8>, ()>>>,
+    says: Mutex<Option<Result<Vec<u8>, bool>>>,
     /// the values that were turned in it, they stay so when it idles
     turned: Mutex<BTreeMap<u32, f32>>,
     /// Which effect it plays. Two can be alike, and only one of them is in the window.
@@ -532,7 +549,16 @@ impl Plug {
         loop {
             let state = self.state.lock().unwrap();
             if let Some(s) = self.says.lock().unwrap().take() {
-                let bytes = s.map_err(|()| No::Broken(most()))?;
+                drop(state);
+                let bytes = match s {
+                    Ok(b) => b,
+                    Err(true) => return Err(No::Broken(most())),
+                    // it works all the same
+                    Err(false) => {
+                        self.not_saved(false);
+                        vec![]
+                    }
+                };
                 return Ok(if bytes.is_empty() { None } else { PluginState::new(bytes) });
             }
             state.clone()?;
@@ -580,9 +606,11 @@ impl Plug {
         None
     }
 
-    fn too_large(&self) -> String {
+    /// Says that its settings are not in the project, because they are too large or because it could not say them.
+    fn not_saved(&self, large: bool) {
         let name = self.process.file.file_stem().unwrap_or_default().to_string_lossy().into_owned();
-        No::Broken(most()).says(&name)
+        let why = if large { most() } else { t!("It couldn't save its settings, so the project doesn't have them").into() };
+        ALL.lock().unwrap().news.push(No::Broken(why).says(&name));
     }
 
     /// Hands out the next chunk and gives its number.
@@ -602,7 +630,11 @@ impl Plug {
 
     /// The chunk with this number, and how many samples late the plugin was. `No::Loads` when it is not there in time.
     pub fn take(&self, k: u32) -> Result<(Chunk, u32), No> {
-        self.taken(k).and_then(|c| if c.1 > Plugin::LATEST { Err(No::Errs) } else { Ok(c) })
+        self.taken(k).and_then(|c| match c.1 {
+            ERRS => Err(No::Errs),
+            d if d > Plugin::LATEST => Err(too_late()),
+            _ => Ok(c),
+        })
     }
     fn taken(&self, k: u32) -> Result<(Chunk, u32), No> {
         if let Some(c) = self.shared.back(k) {
@@ -625,6 +657,9 @@ impl Plug {
         if HURRY.get().is_none() {
             let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
             state = self.news.wait_timeout_while(state, LOADS, loads).unwrap().0;
+            if *state == Err(No::Loads) {
+                return Err(too_long());
+            }
         }
         state.clone()?;
         let begin = Instant::now();
@@ -652,6 +687,19 @@ impl Drop for Plug {
     }
 }
 
+/// What the process of a plugin says is English when it is the small program, and the name of a step may be behind it.
+fn translated(why: &str) -> String {
+    match why.rsplit_once(" (") {
+        Some((why, step)) => format!("{} ({step}", t!(why)),
+        None => t!(why).into(),
+    }
+}
+fn too_late() -> No {
+    No::Broken(t!("It says that it's more than 10 seconds late").into())
+}
+fn too_long() -> No {
+    No::Broken(tf!("It took longer than {} seconds to start", LOADS.as_secs()))
+}
 fn most() -> String {
     tf!("Its settings are larger than {} MB", STATE_MOST >> 20)
 }
@@ -709,7 +757,7 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
     let told = state.map(PluginState::id);
     let mut all = ALL.lock().unwrap();
     if HURRY.get().is_some() && all.slow.iter().any(|s| s == id) {
-        return Err(No::Off);
+        return Err(No::Slow);
     }
     let file = loop {
         let files = all.known.get_mut(id).ok_or(No::Missing)?;
@@ -882,7 +930,8 @@ pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
 fn loaded(p: &Plugin, state: Option<&PluginState>, offline: bool) -> Result<Hold, No> {
     let plug = hold_as(p, state, &[], offline, None)?;
     let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
-    plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone()?;
+    let state = plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone();
+    state.map_err(|no| if no == No::Loads { too_long() } else { no })?;
     Ok(plug)
 }
 /// A plugin that somebody puts into a project now, as an effect.
@@ -1011,8 +1060,11 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
     if let Some(b) = all.broken.iter().find(|b| (&b.0.0, b.0.1) == (&p.of.id, of)) {
         return Some(No::Broken(b.1.clone()));
     }
-    let off = all.slow.contains(&p.of.id) || all.deaths.get(file).is_some_and(|d| *d >= LIVES);
-    off.then_some(No::Off)
+    match () {
+        _ if all.deaths.get(file).is_some_and(|d| *d >= LIVES) => Some(No::Off),
+        _ if all.slow.contains(&p.of.id) => Some(No::Slow),
+        _ => None,
+    }
 }
 
 /// The effects in this file, none when it only has instruments. A process of its own opens it, for the case that it crashes.
@@ -1026,20 +1078,27 @@ pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
         _ => {}
     }
     let c = command(file, true).map_err(|e| crate::model::plain(&e))?;
+    let begin = Instant::now();
     let out = crate::media::within(c, LOOKS).map_err(|e| e.to_string())?;
     let text = String::from_utf8_lossy(&out.stdout);
     if let Some(why) = text.lines().find_map(|l| l.strip_prefix("bad\t")) {
-        return Err(t!(why).into());
+        return Err(translated(why));
     }
     let mut all = vec![];
     for l in text.lines() {
         if let ["plugin", id, name, maker] = l.split('\t').collect::<Vec<_>>()[..] {
-            all.push(About { id: id.into(), name: name.into(), maker: maker.into() });
+            // some say no name
+            let name = if name.is_empty() { file.file_stem().unwrap_or_default().to_string_lossy().into() } else { name.into() };
+            all.push(About { id: id.into(), name, maker: maker.into() });
         }
     }
     // stays English
     let whole = text.lines().last() == Some("that is all");
-    if whole { Ok(all) } else { Err(t!("The plugin hangs or crashes when it's opened").into()) }
+    match () {
+        _ if whole => Ok(all),
+        _ if begin.elapsed() >= LOOKS => Err(t!("The plugin hangs when it's opened").into()),
+        _ => Err(t!("The plugin crashes when it's opened").into()),
+    }
 }
 /// it is for a 32 bit program
 pub fn is_bits32(file: &Path) -> bool {

@@ -5,7 +5,7 @@
 // SAFETY, for all of this file: from the moment a plugin is loaded it keeps to the interface or brings down only this process. Its
 // functions are called in the order and on the threads it expects, with pointers that are good until the call is over
 #![allow(clippy::undocumented_unsafe_blocks)]
-use super::parts::{About, Port, VALUES_MOST, Value, places, put_in, take_out, without_bits};
+use super::parts::*;
 use super::side::Msg;
 use super::vst2_api::*;
 use super::window::{self, Inside};
@@ -233,8 +233,11 @@ impl Library {
     fn create(&self, number: i32) -> Result<Made, String> {
         CURRENT.store(number, SeqCst);
         let e = (self.entry)(called);
-        if e.is_null() || unsafe { (*e).magic } != MAGIC {
-            return Err(t!("The plugin didn't start").into());
+        if e.is_null() {
+            return Err(refused("VSTPluginMain"));
+        }
+        if unsafe { (*e).magic } != MAGIC {
+            return Err(t!("This isn't a VST2 plugin").into());
         }
         Ok(Made(e))
     }
@@ -280,8 +283,7 @@ impl Library {
 
     /// One of them, ready to get sound. `n` is what it is called in `Msg`.
     pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>, state: Option<&[u8]>, offline: bool) -> Result<Running, String> {
-        let gone = || t!("The plugin didn't start").to_string();
-        let number = id.split('-').next().and_then(|h| u32::from_str_radix(h, 16).ok()).ok_or_else(gone)? as i32;
+        let number = id.split('-').next().and_then(|h| u32::from_str_radix(h, 16).ok()).ok_or_else(not_in_file)? as i32;
         let e = self.create(number)?;
         let hooks = Arc::new(Hooks {
             n,
@@ -302,18 +304,14 @@ impl Library {
         let whole = format!("vst2:{id}");
         let named = [ask::EFFECT_NAME, ask::PRODUCT].into_iter().any(|w| own(w) == whole);
         if unsafe { (*e.0).id } != number || !named && !self.names()?.named.iter().any(|a| a.1.id == whole) {
-            return Err(gone());
+            return Err(not_in_file());
         }
         if !e.has(flags::REPLACES) || unsafe { (*e.0).process }.is_none() {
             return Err(t!("This plugin is too old for rustcut").into());
         }
         r.main.start = (0..e.count()).map(|i| e.get(i)).collect();
-        if !r.activate() {
-            return Err(gone());
-        }
-        if state.is_some_and(|s| !r.main.load(s)) {
-            return Err(t!("The plugin doesn't accept its saved settings").into());
-        }
+        r.activate()?;
+        state.map_or(Ok(()), |s| r.main.load(s))?;
         Ok(r)
     }
 }
@@ -364,22 +362,22 @@ impl Main {
         }
         if unit.is_empty() || text.ends_with(&unit) { text } else { format!("{text} {unit}") }
     }
-    pub fn save(&self) -> Option<Vec<u8>> {
+    pub fn save(&self) -> Saved {
         if self.e.has(flags::CHUNKS) {
             let mut data: *mut c_void = null_mut();
             let n = self.e.ask(ask::SAVE, 0, 0, (&raw mut data).cast(), 0.0);
             if n > 0 && !data.is_null() {
                 if n as usize >= STATE_MOST {
-                    return None;
+                    return Err(Unsaved::TooLarge);
                 }
                 let bytes = unsafe { std::slice::from_raw_parts(data.cast::<u8>(), n as usize) };
-                return Some([&[BYTES], bytes].concat());
+                return Ok([&[BYTES], bytes].concat());
             }
         }
         let values = (0..self.e.count()).flat_map(|i| self.e.get(i).to_le_bytes());
-        Some([VALUES].into_iter().chain(values).collect())
+        Ok([VALUES].into_iter().chain(values).collect())
     }
-    pub fn load(&self, state: &[u8]) -> bool {
+    pub fn load(&self, state: &[u8]) -> Result<(), String> {
         match state.split_first() {
             Some((&BYTES, bytes)) if self.e.has(flags::CHUNKS) && !bytes.is_empty() => {
                 // it may change them while it reads
@@ -387,15 +385,16 @@ impl Main {
                 TELLS.set(true);
                 self.e.ask(ask::LOAD, 0, bytes.len() as isize, bytes.as_mut_ptr().cast(), 0.0);
                 TELLS.set(false);
-                true
+                Ok(())
             }
             // with fewer values it was made with an older version, more belong to something else
             Some((&VALUES, values)) if values.len().is_multiple_of(4) && values.len() / 4 <= self.e.count() as usize => {
                 let values = values.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b));
                 values.enumerate().filter(|v| v.1.is_finite()).for_each(|(i, v)| self.e.set(i as u32, v));
-                true
+                Ok(())
             }
-            _ => false,
+            Some((&BYTES, [_, ..])) | Some((&VALUES, _)) => Err(t!("Its settings were saved by another version of the plugin").into()),
+            _ => Err(damaged_settings()),
         }
     }
 
@@ -410,18 +409,18 @@ impl Main {
         let [top, left, bottom, right] = unsafe { rect.as_ref() }?.map(i32::from);
         (right > left && bottom > top).then_some(((right - left) as u32, (bottom - top) as u32))
     }
-    /// Puts what it shows into this window. None when it does not work.
-    pub fn open(&self, parent: usize, _: f64) -> Option<Inside> {
+    /// Puts what it shows into this window.
+    pub fn open(&self, parent: usize, _: f64) -> Result<Inside, String> {
         // some want to be asked before, and some only know it afterwards
         let before = self.size();
         self.e.ask(ask::SHOW, 0, 0, parent as *mut c_void, 0.0);
         let Some(size) = self.size().or(before) else {
             self.e.plain(ask::HIDE);
-            return None;
+            return Err(window::refused("effEditGetRect"));
         };
         let e = self.e;
         window::call_every((self.n, IDLE), Duration::from_millis(30), move |_| _ = e.plain(ask::IDLE));
-        Some(Inside { size, resizes: false })
+        Ok(Inside { size, resizes: false })
     }
     pub fn fit(&self, size: (u32, u32)) -> (u32, u32) {
         size
@@ -466,7 +465,7 @@ impl Running {
         self.hooks.restarts.load(SeqCst)
     }
     /// on the main thread
-    pub fn activate(&mut self) -> bool {
+    pub fn activate(&mut self) -> Result<(), String> {
         let e = self.main.e;
         e.ask(ask::RATE, 0, 0, null_mut(), SR as f32);
         e.ask(ask::BLOCK, 0, CHUNK as isize, null_mut(), 0.0);
@@ -475,10 +474,10 @@ impl Running {
         let now = e.shape();
         self.hooks.known.iter().zip(now).for_each(|(k, v)| k.store(v, SeqCst));
         if now[1..].iter().any(|n| !(0..=CHANNELS_MOST).contains(n)) {
-            return false;
+            return Err(t!("The plugin has too many channels for rustcut").into());
         }
         self.ports = [now[1], now[2]].map(|n| vec![(0..n).map(|_| Box::new([0.0; CHUNK])).collect()]);
-        true
+        Ok(())
     }
     /// on the main thread, after `rest`
     pub fn deactivate(&mut self) {

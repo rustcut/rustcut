@@ -7,7 +7,7 @@
 //! | `load N` and a state | `here`, chunks wait meanwhile |
 //! | `delay N` | `here`, and `delay N` once it is not being started again |
 //! | `catch N` | what somebody has just done in its window, see below, and `catch N` |
-//! | `save N` | `state N` and how it is set now |
+//! | `save N` | `state N` and how it is set now, or `large` or `refused` |
 //! | `values N` | `value N` for each, with tabs: number, least, most, start, now, step, name, part. Then `values N` |
 //! | `text N ID BITS` | the same with a tab and what the plugin writes for this value |
 //! | `end N` | |
@@ -20,7 +20,7 @@
 //!
 //! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
 use super::kinds::{Library, Main, Running, is_vst2};
-use super::parts::{Value, packed, unpacked};
+use super::parts::{Saved, Unsaved, Value, damaged_settings, packed, unpacked};
 use super::shared::{ASKED, CHANGES, ERRS, FROM, SLEEPS, SLOTS, Shared, WANTED};
 use super::window::{Windows, call_all, messages};
 use crate::audio::CHUNK;
@@ -358,8 +358,16 @@ fn turned(n: u32, id: u32, v: f32) -> String {
     format!("turned {n} {id} {v}")
 }
 // stays English
-fn own(n: u32, state: Option<Vec<u8>>) -> String {
-    state.map_or(format!("own {n} -"), |s| format!("own {n} {}", packed(&s)))
+fn own(n: u32, state: Saved) -> String {
+    format!("own {n} {}", saved(state))
+}
+// stays English
+fn saved(state: Saved) -> String {
+    match state {
+        Ok(s) => packed(&s),
+        Err(Unsaved::TooLarge) => "large".into(),
+        Err(Unsaved::Refused) => "refused".into(),
+    }
 }
 // stays English
 fn shown(n: u32, r: Result<bool, String>) -> String {
@@ -368,10 +376,9 @@ fn shown(n: u32, r: Result<bool, String>) -> String {
         Err(why) => format!("window {n} 0 {}", why.lines().next().unwrap_or("")),
     }
 }
-/// None is too much
 // stays English
-fn says(n: u32, state: Option<Vec<u8>>) -> String {
-    state.map_or(format!("state {n} -"), |s| format!("state {n} {}", packed(&s)))
+fn says(n: u32, state: Saved) -> String {
+    format!("state {n} {}", saved(state))
 }
 
 pub fn run(file: &Path) -> Result<(), String> {
@@ -446,17 +453,17 @@ pub fn run(file: &Path) -> Result<(), String> {
                     "load" => {
                         let Some((all, shared)) = mains.get(&n) else { continue };
                         edits.quiet(n);
-                        let took = unpacked(rest).is_some_and(|s| all.iter().all(|m| m.load(&s)));
+                        let took = unpacked(rest).ok_or_else(damaged_settings).and_then(|s| all.iter().try_for_each(|m| m.load(&s)));
                         give(Job::Late(n, all[0].delay()));
                         shared.at(CHANGES).store(0, SeqCst);
                         worker.unpark();
-                        say(&if took { here(n, all[0].delay()) } else { bad(n, t!("The plugin doesn't accept its saved settings")) });
+                        say(&took.map_or_else(|e| bad(n, &e), |()| here(n, all[0].delay())));
                     }
                     "delay" => _ = tx.send(Msg::Delay(n, true)),
                     "catch" => give(Job::Tell(n)),
                     "save" => {
                         let state = mains.get(&n).map(|(all, _)| all[0].save());
-                        say(&says(n, state.unwrap_or(Some(vec![]))));
+                        say(&says(n, state.unwrap_or(Ok(vec![]))));
                     }
                     "values" => {
                         let all = mains.get(&n).map(|(all, _)| all[0].values()).unwrap_or_default();
@@ -516,19 +523,20 @@ pub fn run(file: &Path) -> Result<(), String> {
                     edits.forget(u.n);
                     continue;
                 }
-                if u.all.iter_mut().all(Running::activate) {
+                let goes = u.all.iter_mut().try_for_each(Running::activate);
+                if let Err(why) = goes {
+                    // nothing may reach it after it was closed
+                    windows.hide(u.n);
+                    mains.remove(&u.n);
+                    edits.forget(u.n);
+                    say(&bad(u.n, &why));
+                } else {
                     u.late = u.all[0].main().delay();
                     say(&here(u.n, u.late));
                     if asked {
                         say(&late(u.n));
                     }
                     give(Job::Add(u));
-                } else {
-                    // nothing may reach it after it was closed
-                    windows.hide(u.n);
-                    mains.remove(&u.n);
-                    edits.forget(u.n);
-                    say(&bad(u.n, t!("The plugin didn't start")));
                 }
             }
             Msg::Turned(n, id, v) => {
@@ -559,9 +567,11 @@ pub fn run(file: &Path) -> Result<(), String> {
 }
 
 /// How a plugin is set after a hand was on it. The other channel has no window of its own and gets the same.
-fn keep(all: &[Main]) -> Option<Vec<u8>> {
+fn keep(all: &[Main]) -> Saved {
     let state = all[0].save();
-    if let Some(s) = state.as_ref().filter(|s| !s.is_empty()) {
+    if let Ok(s) = &state
+        && !s.is_empty()
+    {
         all[1..].iter().for_each(|m| _ = m.load(s));
     }
     state

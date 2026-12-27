@@ -20,7 +20,7 @@ use clap_sys::stream::{clap_istream, clap_ostream};
 use clap_sys::version::CLAP_VERSION;
 use std::collections::VecDeque;
 use std::ffi::{CStr, c_char, c_void};
-use std::ptr::null;
+use std::ptr::{null, null_mut};
 use std::time::Duration;
 
 pub const FILE: &str = "/rustcut-test-plugin";
@@ -28,8 +28,8 @@ pub const DELAY: usize = 1000;
 /// samples "later" is late once its gain is 1 or more
 pub const LATER: usize = 3000;
 
-const IDS: [&CStr; 13] =
-    [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays"];
+const IDS: [&CStr; 14] =
+    [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays", c"mute"];
 
 pub static ENTRY: clap_plugin_entry =
     clap_plugin_entry { clap_version: CLAP_VERSION, init: Some(init), deinit: Some(deinit), get_factory: Some(factory) };
@@ -214,6 +214,9 @@ unsafe extern "C" fn save(p: *const clap_plugin, to: *const clap_ostream) -> boo
             let block = vec![7u8; 1 << 20];
             return (0..40).all(|_| write(to, block.as_ptr().cast(), block.len() as u64) > 0);
         }
+        if s.id == c"mute" {
+            return false;
+        }
         // in pieces, as the standard allows, and real ones write lists that are empty
         write(to, std::ptr::null(), 0) == 0 && bytes.iter().all(|b| write(to, (&raw const *b).cast(), 1) == 1)
     }
@@ -223,7 +226,10 @@ unsafe extern "C" fn load(p: *const clap_plugin, from: *const clap_istream) -> b
     unsafe {
         let mut bytes = [0u8; 100];
         let Some(read) = (*from).read else { return false };
-        if read(from, bytes.as_mut_ptr().cast(), 100) != 4 || read(from, bytes.as_mut_ptr().cast(), 100) != 0 {
+        if read(from, bytes.as_mut_ptr().cast(), 100) != 4
+            || read(from, bytes.as_mut_ptr().cast(), 100) != 0
+            || read(from, null_mut(), 0) != 0
+        {
             return false;
         }
         state(p).gain = f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);

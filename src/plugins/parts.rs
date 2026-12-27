@@ -23,6 +23,29 @@ pub struct Value {
     pub numbers: [f32; 5],
 }
 
+/// It said no at this step, whose name in the standard tells its maker where to look.
+pub fn refused(step: &str) -> String {
+    format!("{} ({step})", t!("The plugin didn't start"))
+}
+pub fn not_in_file() -> String {
+    t!("This plugin isn't in its file any more").into()
+}
+pub fn refused_settings() -> String {
+    t!("The plugin doesn't accept its saved settings").into()
+}
+pub fn damaged_settings() -> String {
+    t!("Its saved settings are damaged").into()
+}
+
+/// why there is nothing to save
+pub enum Unsaved {
+    TooLarge,
+    /// the plugin said that it did not work
+    Refused,
+}
+/// How it is set, empty when it has nothing to say about that.
+pub type Saved = Result<Vec<u8>, Unsaved>;
+
 /// The letters of a name without what says that it is for 32 or 64 bit.
 pub fn without_bits(name: &str) -> String {
     let name: String = name.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect();

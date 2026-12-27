@@ -252,7 +252,7 @@ impl PluginDsp {
                     self.gone(Some(No::Errs));
                 } else {
                     plugins::too_slow(&p.of.id, p.of.name);
-                    self.gone(Some(No::Off));
+                    self.gone(Some(No::Slow));
                 }
             }
             self.seen = (0, 0, 0);

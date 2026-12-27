@@ -76,8 +76,12 @@ fn ready(_: (i32, i16)) -> Option<i16> {
     None
 }
 
-fn nothing() -> String {
+pub fn nothing() -> String {
     t!("It has no window of its own").into()
+}
+/// it has one and said no at this step
+pub fn refused(step: &str) -> String {
+    format!("{} ({step})", t!("Its window didn't open"))
 }
 
 /// Windows brings a plugin its clocks and calls as messages to windows that nobody sees, on the thread that has made it.
@@ -245,7 +249,7 @@ impl App {
             RawWindowHandle::AppKit(h) => h.ns_view.as_ptr() as usize,
             _ => 0,
         };
-        let inside = main.open(parent, frame.scale_factor()).ok_or_else(nothing)?;
+        let inside = main.open(parent, frame.scale_factor())?;
         _ = frame.request_inner_size(exactly(inside.size));
         frame.set_resizable(inside.resizes);
         frame.set_visible(true);

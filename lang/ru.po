@@ -5151,11 +5151,14 @@ msgstr "Изменён микс"
 msgid "This isn't a CLAP plugin"
 msgstr "Это не плагин CLAP"
 
-msgid "The plugin didn't start"
-msgstr "Плагин не запустился"
+msgid "The plugin was made for another version of CLAP"
+msgstr "Плагин сделан для другой версии CLAP"
 
-msgid "The plugin doesn't accept its saved settings"
-msgstr "Плагин не принимает свои настройки"
+msgid "There's no plugin in this file"
+msgstr "В этом файле нет плагина"
+
+msgid "The plugin can't load settings any more"
+msgstr "Плагин больше не умеет загружать настройки"
 
 # ---------- plugins/mod.rs ----------
 
@@ -5168,14 +5171,17 @@ msgstr "Плагин {name} здесь не установлен"
 msgid "The plugin {name} has crashed"
 msgstr "В плагине {name} произошёл сбой"
 
+msgid "The plugin {name} is too slow for this computer"
+msgstr "Плагин {name} слишком медленный для этого компьютера"
+
 msgid "The plugin {name} is waiting for your yes, because this project comes from another computer. Open the project in rustcut to switch it on"
 msgstr "Плагин {name} ждёт вашего разрешения: этот проект сделан на другом компьютере. Откройте его в окне rustcut"
 
 msgid "The plugin reports an error"
 msgstr "Плагин сообщает об ошибке"
 
-msgid "It says that it's more than 10 seconds late"
-msgstr "По его словам, он опаздывает больше чем на 10 секунд"
+msgid "Its program couldn't be started: {}"
+msgstr "Не удалось запустить его программу: {}"
 
 msgid "The plugin {name} has crashed{how} and was restarted"
 msgstr "В плагине {name} произошёл сбой{how}. Он запущен заново"
@@ -5185,6 +5191,15 @@ msgstr "В плагине {name} снова произошёл сбой{how}, о
 
 msgid "The plugin {name} has crashed{how}"
 msgstr "В плагине {name} произошёл сбой{how}"
+
+msgid "It couldn't save its settings, so the project doesn't have them"
+msgstr "Он не смог сохранить свои настройки, в проекте их нет"
+
+msgid "It says that it's more than 10 seconds late"
+msgstr "По его словам, он опаздывает больше чем на 10 секунд"
+
+msgid "It took longer than {} seconds to start"
+msgstr "За {} секунд он так и не запустился"
 
 msgid "Its settings are larger than {} MB"
 msgstr "Его настройки занимают больше {} МБ"
@@ -5198,8 +5213,11 @@ msgstr "{why}. Звук идёт без него"
 msgid "This is a 32 bit plugin. rustcut can only run those when they're VST2"
 msgstr "Это 32-битный плагин. rustcut умеет запускать такие, только если это VST2"
 
-msgid "The plugin hangs or crashes when it's opened"
-msgstr "Плагин зависает или падает при открытии"
+msgid "The plugin hangs when it's opened"
+msgstr "Плагин зависает при открытии"
+
+msgid "The plugin crashes when it's opened"
+msgstr "Плагин падает при открытии"
 
 msgid "This is a 32 bit plugin, and rustcut-plugin32.exe is missing. It is the program that runs those."
 msgstr "Это 32-битный плагин, а программы rustcut-plugin32.exe, которая запускает такие, нет на месте."
@@ -5213,6 +5231,20 @@ msgstr "Плагин {name} слишком медленный для этого 
 msgid "{why}. Switch the effect off to export without it"
 msgstr "{why}. Чтобы экспортировать без этого эффекта, выключите его"
 
+# ---------- plugins/parts.rs ----------
+
+msgid "The plugin didn't start"
+msgstr "Плагин не запустился"
+
+msgid "This plugin isn't in its file any more"
+msgstr "В файле больше нет этого плагина"
+
+msgid "The plugin doesn't accept its saved settings"
+msgstr "Плагин не принимает свои настройки"
+
+msgid "Its saved settings are damaged"
+msgstr "Его сохранённые настройки повреждены"
+
 # ---------- plugins/vst2.rs ----------
 
 msgid "This isn't a VST2 plugin"
@@ -5220,6 +5252,12 @@ msgstr "Это не плагин VST2"
 
 msgid "This plugin is too old for rustcut"
 msgstr "Этот плагин слишком старый для rustcut"
+
+msgid "Its settings were saved by another version of the plugin"
+msgstr "Его настройки сохранены другой версией плагина"
+
+msgid "The plugin has too many channels for rustcut"
+msgstr "У плагина слишком много каналов для rustcut"
 
 # ---------- plugins/vst3.rs ----------
 
@@ -5230,6 +5268,9 @@ msgstr "Это не плагин VST3"
 
 msgid "It has no window of its own"
 msgstr "У него нет своего окна"
+
+msgid "Its window didn't open"
+msgstr "Его окно не открылось"
 
 # ---------- render/effect_file.rs ----------
 
@@ -11082,6 +11123,9 @@ msgstr "Найден один плагин"
 msgid "Found {n} plugins"
 msgstr "{n|Найден|Найдено|Найдено} {n} {n|плагин|плагина|плагинов}"
 
+msgid "The plugin hangs or crashes when it's opened"
+msgstr "Плагин зависает или падает при открытии"
+
 msgid "Plugins"
 msgstr "Плагины"
 
@@ -11133,8 +11177,11 @@ msgstr "Здесь он не установлен, поэтому звук ид�
 msgid "The project comes from another computer, and nobody has switched on its plugins yet."
 msgstr "Проект сделан на другом компьютере, и его плагины ещё не включены."
 
-msgid "It crashed or was too slow, so it's off during playback."
-msgstr "Произошёл сбой, или он слишком медленный, поэтому при воспроизведении он отключён."
+msgid "It's too slow for this computer, so it's off during playback. Your export will have it."
+msgstr "Он слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет."
+
+msgid "It crashed, so it's off until you restart rustcut."
+msgstr "В нём произошёл сбой, он отключён до перезапуска rustcut."
 
 msgid "Switch them on..."
 msgstr "Включить..."

@@ -197,7 +197,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 13);
+    assert_eq!(all.len(), 14);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -816,6 +816,63 @@ fn nothing_is_lost_when_a_plugin_is_started_again_at_the_beginning() {
 fn nobody_waits_hours_for_a_plugin() {
     let why = ready(wrong("late")).unwrap_err();
     assert!(why.contains("10 seconds"), "{why}");
+}
+
+#[test]
+fn a_vst2_plugin_with_one_channel_that_is_there_once_gets_both_sides() {
+    let (wet, dry) = with(ready(wrong("mono")).unwrap(), "plugin-once");
+    let sum: Vec<Frame> = dry.iter().map(|v| [(v[0] + v[1]) * 0.5; 2]).collect();
+    assert!(most(&wet, &sum, 0.5) < 1e-6 && failed().is_none());
+}
+
+/// Whoever reports a sentence has to report the right one, or nobody finds out what it was.
+#[test]
+fn every_cause_has_a_sentence_of_its_own() {
+    let look = |name: &str| look_into(&Path::new(FILE).join(name)).unwrap_err();
+    let start = |p: Plugin, state: Option<&[u8]>| {
+        let state = state.and_then(|s| PluginState::new(s.to_vec()));
+        allow_plugin(&p, state.as_ref());
+        loaded(&p, state.as_ref(), false).err().expect("it does not start").says("X")
+    };
+    let half = vst2("causes", "half");
+    let other = |id: &str, file: &str| {
+        know(id, &Path::new(FILE).join(file), false);
+        named(id.into(), "x")
+    };
+    let all = [
+        ("(VSTPluginMain)", look("wrong-null.vst")),
+        ("isn't a VST2 plugin", look("wrong-magic.vst")),
+        ("too many channels", ready(wrong("many")).unwrap_err()),
+        ("(init)", ready(plugin("causes", "broken")).unwrap_err()),
+        ("isn't in its file", start(other("clap:other", "causes"), None)),
+        ("isn't in its file", start(other("vst3:other", "causes.vst3"), None)),
+        ("isn't in its file", start(other("vst2:48616C66-0000000000000000", "causes.vst"), None)),
+        ("another version", start(half, Some(b"bany"))),
+        ("another version", start(half, Some(&[&b"v"[..], &[0; 12]].concat()))),
+        ("are damaged", start(half, Some(b"what"))),
+        ("are damaged", start(vst3("causes", "half"), Some(b"no"))),
+        ("doesn't accept its saved", start(vst3("causes", "half"), Some(&[1, 0, 0, 0, 7]))),
+    ];
+    for (says, why) in all {
+        assert!(why.contains(says), "{says}: {why}");
+    }
+    // it asks for more than anybody has while it plays
+    with(ready(wrong("bursts")).unwrap(), "plugin-bursts");
+    let why = failed().unwrap();
+    assert!(why.contains("too many channels"), "{why}");
+    // the program that should run it is not one
+    let p = Process::start(Path::new(FILE)).unwrap();
+    p.died(Err(std::io::ErrorKind::PermissionDenied.into()));
+    assert!(news().iter().any(|n| n.contains("couldn't be started")));
+}
+
+#[test]
+fn settings_that_are_empty_or_not_said_do_not_stop_a_plugin() {
+    let e = ready(wrong("empty")).unwrap();
+    assert_eq!(e.state.unwrap().bytes().unwrap(), [b'v', 0, 0, 0, 0, 0, 0, 0, 63], "no bytes of its own, so its values");
+    assert_eq!(ready(plugin("mute", "mute")).unwrap().state, None);
+    let all = ALL.lock().unwrap().news.clone();
+    assert!(all.iter().any(|n| n.contains("mute") && n.contains("couldn't save its settings")), "{all:?}");
 }
 
 #[cfg(unix)]

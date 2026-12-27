@@ -1,6 +1,6 @@
 //! The three standards behind one face, for side.rs.
 use super::clap;
-use super::parts::{self, About, Value};
+use super::parts::{self, About, Saved, Value};
 use super::side::Msg;
 use super::vst2;
 use super::vst3;
@@ -86,7 +86,7 @@ impl Running {
     pub fn restarts(&self) -> bool {
         either!(Running, self, x => x.restarts())
     }
-    pub fn activate(&mut self) -> bool {
+    pub fn activate(&mut self) -> Result<(), String> {
         either!(Running, self, x => x.activate())
     }
     pub fn deactivate(&mut self) {
@@ -110,7 +110,7 @@ impl Main {
     pub fn shows(&self) -> bool {
         either!(Main, self, x => x.shows())
     }
-    pub fn open(&self, parent: usize, scale: f64) -> Option<Inside> {
+    pub fn open(&self, parent: usize, scale: f64) -> Result<Inside, String> {
         either!(Main, self, x => x.open(parent, scale))
     }
     pub fn fit(&self, size: (u32, u32)) -> (u32, u32) {
@@ -125,10 +125,10 @@ impl Main {
     pub fn call(&self) {
         either!(Main, self, x => x.call())
     }
-    pub fn load(&self, state: &[u8]) -> bool {
+    pub fn load(&self, state: &[u8]) -> Result<(), String> {
         either!(Main, self, x => x.load(state))
     }
-    pub fn save(&self) -> Option<Vec<u8>> {
+    pub fn save(&self) -> Saved {
         either!(Main, self, x => x.save())
     }
     pub fn values(&self) -> Vec<Value> {

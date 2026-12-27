@@ -7,6 +7,7 @@ use crate::audio::CHUNK;
 use std::collections::VecDeque;
 use std::ffi::{CStr, c_void};
 use std::ptr::null_mut;
+use std::sync::atomic::{AtomicU32, Ordering::SeqCst};
 
 /// samples "Late" is late
 const DELAY: usize = 1000;
@@ -37,6 +38,11 @@ pub extern "C" fn alone(host: Ask) -> *mut Effect {
 }
 /// What it does wrong is the end of the name of its file.
 pub extern "C" fn wrong(host: Ask) -> *mut Effect {
+    static MADE: AtomicU32 = AtomicU32::new(0);
+    // one process has room for one
+    if is("null") || is("mono") && MADE.fetch_add(1, SeqCst) > 0 {
+        return null_mut();
+    }
     let e = effect(host, HALF);
     unsafe {
         (*e).ask = Some(wrong_answer);
@@ -44,7 +50,10 @@ pub extern "C" fn wrong(host: Ask) -> *mut Effect {
         match () {
             _ if is("number") => (*e).id = 0,
             _ if is("late") => (*e).delay = i32::MAX,
-            _ if is("mono") || is("shrinks") => ((*e).inputs, (*e).outputs) = (1, 1),
+            _ if is("magic") => (*e).magic = 0,
+            _ if is("many") => (*e).outputs = 100,
+            _ if is("empty") => (*e).flags |= flags::CHUNKS,
+            _ if is("mono") => ((*e).inputs, (*e).outputs) = (1, 1),
             _ => {}
         }
     }
@@ -65,6 +74,8 @@ extern "C" fn wrong_answer(e: *mut Effect, what: i32, i: i32, value: isize, ptr:
             s.line = vec![[0.0; 2]; DELAY].into();
             (s.host)(e, host::IO_CHANGED, 0, 0, null_mut(), 0.0);
         }
+        // nothing to say, and that without an address
+        ask::SAVE if is("empty") => return 0,
         _ => {}
     }
     answer(e, what, i, value, ptr, opt)
@@ -72,9 +83,9 @@ extern "C" fn wrong_answer(e: *mut Effect, what: i32, i: i32, value: isize, ptr:
 extern "C" fn wrong_process(e: *mut Effect, from: *const *const f32, to: *mut *mut f32, n: i32) {
     let s = state(e);
     s.chunks += 1;
-    let grows = is("grows") && s.chunks == 50;
-    if grows {
-        unsafe { (*e).outputs = 8 };
+    let grows = [("grows", 8), ("bursts", 100)].into_iter().find(|g| is(g.0) && s.chunks == 50);
+    if let Some((_, n)) = grows {
+        unsafe { (*e).outputs = n };
         (s.host)(e, host::IO_CHANGED, 0, 0, null_mut(), 0.0);
     }
     for i in 0..n as usize {

@@ -675,7 +675,8 @@ pub fn why_silent(e: &Effect) -> Option<String> {
         No::Missing => t!("It isn't installed here, so you hear the sound without it. It stays in the project.").into(),
         No::Stranger => t!("The project comes from another computer, and nobody has switched on its plugins yet.").into(),
         No::Broken(why) => tf!("{why}. You hear the sound without it"),
-        _ => t!("It crashed or was too slow, so it's off during playback.").into(),
+        No::Slow => t!("It's too slow for this computer, so it's off during playback. Your export will have it.").into(),
+        _ => t!("It crashed, so it's off until you restart rustcut.").into(),
     })
 }
 /// The same in the window of the effect.
