@@ -560,6 +560,9 @@ msgstr "Изучаем движение камеры"
 msgid "there are too many files with this name"
 msgstr "слишком много файлов с таким именем"
 
+msgid "could not write to {}: {}"
+msgstr "не удалось записать в {}: {}"
+
 msgid "everything is written, but it could not get its name: {why}. It is {}"
 msgstr "всё записано, но переименовать не удалось: {why}. Результат лежит здесь: {}"
 
@@ -586,9 +589,6 @@ msgstr "для DNxHR нужно хотя бы 256 x 120. ProRes подходит
 
 msgid "ProRes and DNxHR go into a file that ends with .mov"
 msgstr "ProRes и DNxHR записываются в файл .mov"
-
-msgid "could not write to {}: {}"
-msgstr "не удалось записать в {}: {}"
 
 msgid "Preparing the sound"
 msgstr "Подготовка звука"
@@ -6173,6 +6173,9 @@ msgstr "Убрать все"
 msgid "no graphics"
 msgstr "нет графики"
 
+msgid "The chosen cache folder is unavailable, so rustcut is using the default folder for now."
+msgstr "Выбранная папка кэша недоступна, поэтому rustcut пока использует папку по умолчанию."
+
 msgid "could not open the window: {e}"
 msgstr "не удалось открыть окно: {e}"
 
@@ -6475,12 +6478,6 @@ msgstr "Новый файл короче, поэтому и клип стал к
 msgid "The new file is shorter, so {n} clips are too"
 msgstr "Новый файл короче, поэтому {n} {n|клип стал|клипа стали|клипов стали} короче"
 
-msgid "{name} is shorter now, and a clip goes on after its end"
-msgstr "Файл {name} стал короче, и клип длится дольше него"
-
-msgid "{name} is shorter now, and {n} clips go on after its end"
-msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
-
 msgid "Not replaced: {e}"
 msgstr "Не заменено: {e}"
 
@@ -6489,6 +6486,9 @@ msgstr "В этом файле {n} {n|звуковая дорожка|звуко
 
 msgid "Found {n} more in the same folder"
 msgstr "В той же папке {n|найден|найдено|найдено} ещё {n}"
+
+msgid "Another project is open now, so nothing was done with the file you chose"
+msgstr "Сейчас открыт другой проект, поэтому выбранный файл не использован"
 
 # ---------- ui/export/choice.rs ----------
 
@@ -7248,9 +7248,6 @@ msgstr "Искать"
 msgid "Look"
 msgstr "Вид"
 
-msgid "Another project is open now, so nothing was done with the file you chose"
-msgstr "Сейчас открыт другой проект, поэтому выбранный файл не использован"
-
 msgid "None of them are in this folder"
 msgstr "В этой папке их нет"
 
@@ -7339,6 +7336,12 @@ msgstr "Щёлкните, чтобы дать проекту имя"
 
 msgid "{} has no sound: {e}"
 msgstr "{}: нет звука, {e}"
+
+msgid "{name} is shorter now, and a clip goes on after its end"
+msgstr "Файл {name} стал короче, и клип длится дольше него"
+
+msgid "{name} is shorter now, and {n} clips go on after its end"
+msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
 
 # ---------- ui/history.rs ----------
 
@@ -8532,6 +8535,9 @@ msgstr "Их слова в списке субтитров."
 
 msgid "Different texts, typing replaces all"
 msgstr "Разные тексты, ввод заменит все"
+
+msgid "This text is so long that it gets softer. Put it into several clips to keep it sharp."
+msgstr "Текст слишком длинный и теряет резкость. Разделите его на несколько клипов, чтобы он остался чётким."
 
 msgid "Flat"
 msgstr "Плоский"
@@ -11406,6 +11412,12 @@ msgstr "Обновления и интернет"
 msgid "Check this computer"
 msgstr "Проверка компьютера"
 
+msgid "The existing rustcut-cache folder does not belong to rustcut."
+msgstr "Папка rustcut-cache уже существует и не принадлежит rustcut."
+
+msgid "Choose a valid folder with no links or unexpected folders inside rustcut-cache."
+msgstr "Выберите подходящую папку без ссылок и посторонних папок внутри rustcut-cache."
+
 msgid "Search"
 msgstr "Поиск"
 
@@ -11571,24 +11583,6 @@ msgstr "Быстрее. Выключите, если картинка мерца
 msgid "Cache"
 msgstr "Кэш"
 
-msgid "Cache folder"
-msgstr "Папка кэша"
-
-msgid "The existing rustcut-cache folder does not belong to rustcut."
-msgstr "Папка rustcut-cache уже существует и не принадлежит rustcut."
-
-msgid "Choose a valid folder with no links or unexpected folders inside rustcut-cache."
-msgstr "Выберите подходящую папку без ссылок и посторонних папок внутри rustcut-cache."
-
-msgid "After restart: {}"
-msgstr "После перезапуска: {}"
-
-msgid "Restart to use the new folder. Old files stay where they are."
-msgstr "Перезапустите rustcut, чтобы использовать новую папку. Старые файлы останутся на месте."
-
-msgid "The chosen cache folder is unavailable, so rustcut is using the default folder for now."
-msgstr "Выбранная папка кэша недоступна, поэтому rustcut пока использует папку по умолчанию."
-
 msgid "rustcut keeps the sound of your files and small copies of your videos ready. It makes them again when they are needed."
 msgstr "rustcut держит наготове звук ваших файлов и маленькие копии видео. Если они понадобятся, он сделает их снова."
 
@@ -11609,6 +11603,15 @@ msgstr "Сначала удаляется то, что дольше всего �
 
 msgid " GB"
 msgstr " ГБ"
+
+msgid "After restart: {}"
+msgstr "После перезапуска: {}"
+
+msgid "Cache folder"
+msgstr "Папка кэша"
+
+msgid "Restart to use the new folder. Old files stay where they are."
+msgstr "Перезапустите rustcut, чтобы использовать новую папку. Старые файлы останутся на месте."
 
 msgid "Some tools need a large file. They fetch it when you say so, none is here yet"
 msgstr "Некоторым инструментам нужен большой файл. Они загружают его только по вашей команде. Пока ни один не загружен"

@@ -376,6 +376,7 @@ impl Pool {
     /// this file was written over
     pub fn forget_file(&mut self, path: &Path) {
         self.streams.retain(|_, s| s.spec.path != path);
+        self.past = None;
         self.late.remove(path);
         self.rest.clear();
         self.forget();

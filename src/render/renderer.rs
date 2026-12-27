@@ -331,9 +331,9 @@ pub struct Renderer {
     films: (u32, u32),
     /// playing goes around between these frames, so the other end has to be ready in time
     pub round: Option<(i64, i64)>,
-    text: Text,
+    pub(super) text: Text,
     /// by clip and canvas size, the preview and `natural` ask for different ones
-    texts: HashMap<(Id, u32, u32), (TextStyle, Arc<Frame>)>,
+    texts: HashMap<(Id, u32, u32), (TextStyle, Arc<Frame>, f32)>,
     /// texts that move letter by letter right now, with the boxes of the letters and the font size
     letters: HashMap<Id, (TextStyle, u32, u32, Arc<Frame>, Vec<[f32; 4]>, f32)>,
     /// shapes with the pixels asked for in a canvas height, and how many they got
@@ -521,6 +521,7 @@ impl Renderer {
             steady: Steady::default(),
             gpu,
         };
+        r.text.most = r.limit();
         ASKED.call_once(|| FOUR.store(r.red([102, 240]) == Some(false), Ordering::Relaxed));
         r
     }
@@ -565,15 +566,23 @@ impl Renderer {
         *self.keys.entry((self.inside, id)).or_insert(new)
     }
 
-    fn text_frame(&mut self, key: u64, s: &TextStyle, size: (u32, u32), sharp: f32) -> Arc<Frame> {
+    /// The picture of a text, `sharp` times as large as on this canvas. Less when that is too large to draw, it says how much.
+    fn text_frame(&mut self, key: u64, s: &TextStyle, size: (u32, u32), sharp: f32) -> (Arc<Frame>, f32) {
         let h = (size.1 as f32 * sharp) as u32;
         let w = (size.0 as f32 * sharp) as u32;
         if let Some(t) = self.texts.get(&(key, w, h)).filter(|t| t.0 == *s) {
-            return t.1.clone();
+            return (t.1.clone(), sharp * t.2);
         }
-        let f = Arc::new(self.text.draw(s, w, h));
-        self.texts.insert((key, w, h), (s.clone(), f.clone()));
-        f
+        let (f, k) = self.text.fitting(s, w, h);
+        let f = Arc::new(f);
+        self.texts.insert((key, w, h), (s.clone(), f.clone(), k));
+        (f, sharp * k)
+    }
+
+    /// Is a text so long that an export has it softer than it could be?
+    pub fn too_long(&mut self, p: &Project, c: &Clip) -> bool {
+        let (sharp, (w, h)) = (detail(p, c).clamp(0.5, 4.0), self.natural(p, c));
+        !self.text.fits(w * sharp, h * sharp)
     }
 
     fn shape(&mut self, id: Id, now: ShapeNow, unit: f32) -> (Arc<Frame>, f32) {
@@ -605,8 +614,8 @@ impl Renderer {
             Kind::Text(_) => {
                 let k = p.h as f32 / 540.0;
                 let Some(s) = c.style((self.now - c.start) as f64) else { return (1.0, 1.0) };
-                let f = self.text_frame(c.id, &s, ((p.w as f32 / k) as u32, 540), 1.0);
-                (f.w as f32 * k, f.h as f32 * k)
+                let (f, sharp) = self.text_frame(c.id, &s, ((p.w as f32 / k) as u32, 540), 1.0);
+                (f.w as f32 * k / sharp, f.h as f32 * k / sharp)
             }
         }
     }
@@ -620,7 +629,7 @@ impl Renderer {
     /// How far down in its picture a clip ends, as a part of its height: below the letters of a text there is empty room.
     pub fn ground(&mut self, p: &Project, c: &Clip) -> f32 {
         let Some(s) = c.style((self.now - c.start) as f64) else { return 1.0 };
-        let f = self.text_frame(c.id, &s, ((p.w as f32 / p.h as f32 * 540.0) as u32, 540), 1.0);
+        let (f, _) = self.text_frame(c.id, &s, ((p.w as f32 / p.h as f32 * 540.0) as u32, 540), 1.0);
         let row = f.w as usize * 4;
         let last = f.data.chunks_exact(row.max(1)).take(f.h as usize).rposition(|r| r.iter().skip(3).step_by(4).any(|a| *a > 127));
         last.map_or(1.0, |y| (y + 1) as f32 / f.h as f32)
@@ -850,7 +859,7 @@ impl Renderer {
                     Kind::Text(s) => {
                         let s = style.as_deref().unwrap_or(s);
                         let sharp = detail(p, c).clamp(0.5, 4.0);
-                        let f = self.text_frame(key, s, size, sharp);
+                        let (f, sharp) = self.text_frame(key, s, size, sharp);
                         let n = (f.w as f32 / sharp, f.h as f32 / sharp);
                         (Some(f), n)
                     }
@@ -1962,7 +1971,7 @@ impl Renderer {
         let same = self.pictures.get(&id).is_some_and(|p| (p.frame.w, p.frame.h, p.frame.data.len()) == (f.w, f.h, f.data.len()));
         let d = &self.gpu.device;
         if !same {
-            let tex = planes(d, &f);
+            let tex = planes(d, &f, self.text.most);
             let views = [tex[0].create_view(&Default::default()), tex[1].create_view(&Default::default())];
             let bind = self.bind([&views[0], &views[1]]);
             self.pictures.insert(id, Picture { frame: f.clone(), tex, bind });
@@ -2068,7 +2077,13 @@ impl Renderer {
 }
 
 /// textures for a picture: brightness and colour, or rgba and the map of the letters
-pub(super) fn planes(d: &wgpu::Device, f: &Frame) -> [wgpu::Texture; 2] {
+/// How a text that is higher than a texture may be lies in one: in columns side by side, each `most` high, with a line of its
+/// neighbours above and below. How many there are, one when it fits as it is. The other end is `folded` in shader.wgsl.
+fn fold(f: &Frame, most: u32) -> u32 {
+    if f.rgba && f.h > most { f.h.div_ceil(most - 2) } else { 1 }
+}
+
+pub(super) fn planes(d: &wgpu::Device, f: &Frame, most: u32) -> [wgpu::Texture; 2] {
     use wgpu::TextureFormat::*;
     let make = |w, h, format| {
         d.create_texture(&wgpu::TextureDescriptor {
@@ -2085,8 +2100,9 @@ pub(super) fn planes(d: &wgpu::Device, f: &Frame) -> [wgpu::Texture; 2] {
     let two = if loses_two_channels() { Rgba8Unorm } else { Rg8Unorm };
     if f.rgba {
         // a text split into letters brings a map of them
-        let map = f.data.len() as u32 > f.w * f.h * 4;
-        [make(f.w, f.h, Rgba8Unorm), if map { make(f.w, f.h, two) } else { make(1, 1, two) }]
+        let map = f.data.len() > f.w as usize * f.h as usize * 4;
+        let (w, h) = (f.w * fold(f, most), if fold(f, most) > 1 { most } else { f.h });
+        [make(w, h, Rgba8Unorm), if map { make(w, h, two) } else { make(1, 1, two) }]
     } else {
         [make(f.w, f.h, R8Unorm), make(f.w / 2, f.h / 2, two)]
     }
@@ -2097,7 +2113,17 @@ pub(super) fn fill(q: &wgpu::Queue, tex: &[wgpu::Texture; 2], f: &Frame) {
     work_tests::count(|w| w.sent += f.data.len());
     let write = |tex: &wgpu::Texture, data: &[u8], row: u32| {
         let layout = wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: None };
-        q.write_texture(tex.as_image_copy(), data, layout, tex.size());
+        if !f.rgba || f.h <= tex.height() {
+            return q.write_texture(tex.as_image_copy(), data, layout, tex.size());
+        }
+        let own = tex.height() - 2;
+        for n in 0..f.h.div_ceil(own) {
+            let (from, to) = ((n * own).saturating_sub(1), ((n + 1) * own + 1).min(f.h));
+            let origin = wgpu::Origin3d { x: n * f.w, y: (n == 0) as u32, z: 0 };
+            let to_texture = wgpu::TexelCopyTextureInfo { origin, ..tex.as_image_copy() };
+            let size = wgpu::Extent3d { width: f.w, height: to - from, depth_or_array_layers: 1 };
+            q.write_texture(to_texture, &data[from as usize * row as usize..to as usize * row as usize], layout, size);
+        }
     };
     let pairs = |tex: &wgpu::Texture, data: &[u8], row: u32| {
         if tex.format() == wgpu::TextureFormat::Rg8Unorm {
@@ -2107,7 +2133,7 @@ pub(super) fn fill(q: &wgpu::Queue, tex: &[wgpu::Texture; 2], f: &Frame) {
         write(tex, &four, row * 2);
     };
     if f.rgba {
-        let (rgba, map) = f.data.split_at((f.w * f.h * 4) as usize);
+        let (rgba, map) = f.data.split_at(f.w as usize * f.h as usize * 4);
         write(&tex[0], rgba, f.w * 4);
         if !map.is_empty() {
             pairs(&tex[1], map, f.w * 2);

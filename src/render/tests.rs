@@ -1946,6 +1946,49 @@ fn colours_come_through_a_texture_with_four_channels() {
     clear(&d);
 }
 
+/// Credits that are higher than a texture may be: every line looks as in a short text, also where a column ends.
+#[test]
+fn long_credits_have_every_line() {
+    let gpu = Gpu::headless().unwrap();
+    let mut r = Renderer::new(gpu.clone());
+    r.text.most = 2048;
+    // the lines around `n`, with others in their place when they are further away
+    let project = |lines: std::ops::Range<usize>, n: f32, change: &dyn Fn(&mut Clip)| {
+        let text: Vec<String> = lines.clone().map(|i| format!("Mxg person {:03} gxM", i)).collect();
+        let s = TextStyle { text: text.join("\n"), size: 60.0, outline: 3.0, ..Default::default() };
+        let mut p = Project { w: 640, h: 360, magnetic: false, ..Default::default() };
+        let mut c = Clip::new(1, Kind::Text(s), 0, 30);
+        let middle = (lines.start + lines.end) as f32 / 2.0;
+        // a line is 72 of 1080 high
+        c.anim(Param::Y).v = (middle - n) * 72.0 / 1080.0;
+        change(&mut c);
+        p.tracks[0].clips.push(c);
+        p
+    };
+    let mut shot = |p: &Project| {
+        assert!(r.draw(p, 5, (640, 360), true));
+        r.grab(false).read(&gpu).unwrap()
+    };
+    let plain = |_: &mut Clip| {};
+    let effect = |c: &mut Clip| _ = c.add_effect(EffectKind::find("sharpen").unwrap());
+    let letters = |c: &mut Clip| c.add_motion(When::Loop, Motion::new(MotionKind::Wave, Fps { num: 30, den: 1 }));
+    let mut seen = 0;
+    for n in (10..290).step_by(7) {
+        // twenty lines more on both sides than the fifteen one sees
+        let (long, short) = (project(0..300, n as f32, &plain), project(n.max(20) - 20..n.max(20) + 20, n as f32, &plain));
+        let off = far(&shot(&long), &shot(&short), 640, 1);
+        assert!(off < 0.6, "line {n}: {off}");
+        seen += 1;
+    }
+    assert_eq!(seen, 40);
+    // the last line in the middle, as it is, through an effect and letter by letter
+    for (name, change) in [("plain", &plain as &dyn Fn(&mut Clip)), ("effect", &effect), ("letters", &letters)] {
+        let lit = shot(&project(0..300, 299.0, change)).chunks(4).take(640 * 200).filter(|p| p[0] > 150).count();
+        println!("{name}: {lit} bright pixels");
+        assert!(lit > 3000, "{name}: {lit}");
+    }
+}
+
 #[test]
 fn a_long_picture_fits_on_the_graphics_card() {
     let d = dir("long");

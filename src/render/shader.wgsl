@@ -43,12 +43,27 @@ fn spreads() -> bool {
     return o;
 }
 
+// A picture that is higher than a texture may be lies in columns side by side, see `fold`. Each has a line of its neighbours
+// above and below. From pixels of the picture to those of the texture.
+fn folded(p: vec2f) -> vec2f {
+    let high = f32(textureDimensions(t0).y) - 2.0;
+    let n = clamp(floor(p.y / high), 0.0, ceil(l.texel.y / high) - 1.0);
+    return vec2f(clamp(p.x, 0.5, l.texel.x - 0.5) + n * l.texel.x, p.y - n * high + 1.0);
+}
+fn is_folded() -> bool {
+    return l.more.y == 1.0 && l.texel.y > f32(textureDimensions(t0).y);
+}
+
 fn picture(uv: vec2f) -> vec4f {
     if l.more.y > 1.5 {
         return textureSampleLevel(t0, smp, uv, 0.0);
     }
     if l.more.y > 0.5 {
-        let c = textureSampleLevel(t0, smp, uv, 0.0);
+        var at = uv;
+        if is_folded() {
+            at = folded(uv * l.texel.xy) / vec2f(textureDimensions(t0));
+        }
+        let c = textureSampleLevel(t0, smp, at, 0.0);
         return vec4f(c.rgb * c.a, c.a);
     }
     let y = (textureSampleLevel(t0, smp, uv, 0.0).r * 255.0 - 16.0) / 219.0;
@@ -66,7 +81,11 @@ fn tap(at: vec2f) -> vec4f {
     var uv = clamp(at, l.crop.xy, l.crop.zw);
     uv = select(uv, 1.0 - uv, l.more.zw > vec2f(0.5));
     if l.depth.w > 0.5 {
-        let n = textureLoad(t1, clamp(vec2i(floor(uv * l.texel.xy)), vec2i(0), vec2i(l.texel.xy) - 1), 0).rg * 255.0;
+        var at = clamp(floor(uv * l.texel.xy), vec2f(0.0), l.texel.xy - 1.0);
+        if is_folded() {
+            at = floor(folded(at + 0.5));
+        }
+        let n = textureLoad(t1, vec2i(at), 0).rg * 255.0;
         if abs(n.r + n.g * 256.0 - l.depth.w) > 0.5 {
             return vec4f(0.0);
         }
