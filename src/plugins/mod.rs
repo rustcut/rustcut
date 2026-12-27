@@ -46,6 +46,8 @@ const LOOKS: Duration = Duration::from_secs(20);
 const HANGS: Duration = Duration::from_secs(10);
 /// how long a process may take to end
 const ENDS: Duration = Duration::from_secs(3);
+/// so long somebody who waits may not notice that he should stop
+const STOPS: Duration = Duration::from_millis(100);
 /// so long one that nobody uses stays, for the next jump of the playhead
 const IDLE: Duration = Duration::from_secs(30);
 /// A plugin that dies is started again once.
@@ -441,6 +443,15 @@ impl Plug {
         // stays English
         self.process.say(&format!("load {} {}\n", self.n, packed(bytes)));
     }
+    /// Waits until it is there.
+    fn loaded(&self) -> Result<(), No> {
+        let begin = Instant::now();
+        let mut state = self.state.lock().unwrap();
+        while *state == Err(No::Loads) && begin.elapsed() < LOADS && !stopped() {
+            state = self.news.wait_timeout(state, STOPS).unwrap().0;
+        }
+        state.clone().map(|_| ())
+    }
     /// Its process has ended by itself.
     pub fn died(&self) -> bool {
         self.process.dead.load(SeqCst)
@@ -464,10 +475,10 @@ impl Plug {
                 return Err(no.clone());
             }
             let left = most.saturating_sub(begin.elapsed());
-            if left.is_zero() {
+            if left.is_zero() || stopped() {
                 return Err(No::Loads);
             }
-            state = self.news.wait_timeout(state, left).unwrap().0;
+            state = self.news.wait_timeout(state, left.min(STOPS)).unwrap().0;
         }
         Ok(())
     }
@@ -516,10 +527,10 @@ impl Plug {
             }
             state.clone()?;
             let left = HANGS.saturating_sub(begin.elapsed());
-            if left.is_zero() {
+            if left.is_zero() || stopped() {
                 return Err(No::Loads);
             }
-            drop(self.news.wait_timeout(state, left).unwrap());
+            drop(self.news.wait_timeout(state, left.min(STOPS)).unwrap());
         }
     }
 
@@ -600,11 +611,10 @@ impl Plug {
         r
     }
     fn wait(&self, k: u32) -> Result<(Chunk, u32), No> {
-        let mut state = self.state.lock().unwrap();
         if HURRY.get().is_none() {
-            let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
-            state = self.news.wait_timeout_while(state, LOADS, loads).unwrap().0;
+            self.loaded()?;
         }
+        let mut state = self.state.lock().unwrap();
         state.clone()?;
         let begin = Instant::now();
         let most = HURRY.get().unwrap_or(HANGS);
@@ -615,10 +625,10 @@ impl Plug {
             }
             state.clone()?;
             let left = most.saturating_sub(begin.elapsed());
-            if left.is_zero() {
+            if left.is_zero() || stopped() {
                 return Err(No::Loads);
             }
-            state = self.news.wait_timeout(state, left).unwrap().0;
+            state = self.news.wait_timeout(state, left.min(STOPS)).unwrap().0;
         }
     }
 }
@@ -774,7 +784,8 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
 
 /// Loads every plugin that is heard in these frames of the open timeline and writes down how late each is, all others are switched
 /// off. What does not work is switched off too, and comes back with its state and the reason. This takes its time.
-pub fn settle(p: &mut Project, frames: (i64, i64)) -> Vec<(Plugin, Option<u64>, No)> {
+/// `all`: go on after the first one that does not work.
+pub fn settle(p: &mut Project, frames: (i64, i64), all: bool) -> Vec<(Plugin, Option<u64>, No)> {
     let mut failed: Vec<(Plugin, Option<u64>, No)> = vec![];
     p.each_heard_plugin(frames, |e, heard| {
         let state = e.state.clone();
@@ -786,7 +797,9 @@ pub fn settle(p: &mut Project, frames: (i64, i64)) -> Vec<(Plugin, Option<u64>, 
         values.dedup();
         let step = values.len().div_ceil(MOMENTS).max(1);
         let Fx::Plugin(p) = &mut e.fx else { return };
-        if !heard {
+        // one that hangs does so again, and each time that takes a while
+        let known = failed.iter().any(|f| f.0.of == p.of && f.2 == No::Loads);
+        if !heard || known || stopped() || !all && !failed.is_empty() {
             e.off = true;
             return;
         }
@@ -850,8 +863,7 @@ pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
 /// Loads a plugin and waits until it is there.
 fn loaded(p: &Plugin, state: Option<&PluginState>, offline: bool) -> Result<Hold, No> {
     let plug = hold_as(p, state, &[], offline, None)?;
-    let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
-    plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone()?;
+    plug.loaded()?;
     Ok(plug)
 }
 /// A plugin that somebody puts into a project now, as an effect.
@@ -1046,9 +1058,28 @@ pub fn too_slow(id: &str, name: &str) {
 thread_local! {
     /// How long this thread may still wait for all plugins together, None for as long as it takes.
     static HURRY: Cell<Option<Duration>> = const { Cell::new(None) };
+    static STOP: RefCell<Option<Arc<AtomicBool>>> = const { RefCell::new(None) };
     static TOUCHED: RefCell<Vec<Arc<Process>>> = const { RefCell::new(vec![]) };
     /// which, and a sentence
     static FAILED: RefCell<Option<(Plugin, String)>> = const { RefCell::new(None) };
+}
+
+/// As long as this is there, whoever waits for a plugin on this thread gives up when `stop` says so.
+pub struct Until(Option<Arc<AtomicBool>>);
+pub fn until(stop: Option<Arc<AtomicBool>>) -> Until {
+    Until(STOP.replace(stop))
+}
+impl Drop for Until {
+    fn drop(&mut self) {
+        STOP.set(self.0.take());
+    }
+}
+/// for another thread that works for this one
+pub fn stop() -> Option<Arc<AtomicBool>> {
+    STOP.with_borrow(Clone::clone)
+}
+pub fn stopped() -> bool {
+    STOP.with_borrow(|s| s.as_ref().is_some_and(|s| s.load(Relaxed)))
 }
 
 /// For the player: the sound that this thread mixes next is heard in a moment, so it goes on without what comes too late.

@@ -189,7 +189,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 13);
+    assert_eq!(all.len(), 14);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -200,7 +200,7 @@ fn a_file_says_what_is_in_it() {
     // an export finds out by itself how late they are
     let mut s = studio("plugin-settle", &[plugin("settle", "late")]);
     s.p.tracks[0].clips[0].sound_effects.push(Effect::new(Fx::Plugin(plugin("settle", "late"))));
-    assert!(settle(&mut s.p, (0, 90)).is_empty());
+    assert!(settle(&mut s.p, (0, 90), true).is_empty());
     let late = |e: &Effect| matches!(e.fx, Fx::Plugin(p) if p.delay == DELAY as u32);
     assert!(late(&s.p.tracks[0].effects[0]) && late(&s.p.tracks[0].clips[0].sound_effects[0]));
 }
@@ -495,7 +495,7 @@ fn an_export_is_in_sync_with_a_plugin_that_gets_later() {
     let mut s = studio("plugin-later", &[of]);
     let delay = |s: &Studio| s.p.tracks[0].effects[0].plugin().unwrap().delay;
     let right = |s: &mut Studio, late: u32| {
-        assert!(settle(&mut s.p, (0, 90)).is_empty());
+        assert!(settle(&mut s.p, (0, 90), true).is_empty());
         assert_eq!(delay(s), late);
         let (a, b) = (whole(s), whole(s));
         assert_eq!(failed(), None);
@@ -558,11 +558,12 @@ fn one_that_reports_errors_stops_an_export_and_is_told_once() {
     for (test, id, state) in
         [("told-errs", "errs", None), ("told-half", "half", bad), ("told-broken", "broken", None), ("gone", "late", None)]
     {
-        let of = plugin(test, id);
+        // under a name of its own, other tests have plugins that fail too
+        let of = Plugin::new(&plugin(test, id).of.id, test, "rustcut");
         let mut s = studio(test, &[of]);
         s.p.tracks[0].effects[0].state = state.clone();
         s.p.allow_plugins();
-        let about = [format!("{id}: "), format!("The plugin {id} isn't installed")];
+        let about = [format!("{test}: "), format!("The plugin {test} isn't installed")];
         let said = || ALL.lock().unwrap().news.iter().filter(|n| about.iter().any(|a| n.starts_with(a))).count();
         let before = said();
         let mut m = Mixer::new(None);
@@ -581,6 +582,26 @@ fn one_that_reports_errors_stops_an_export_and_is_told_once() {
         assert_eq!(said(), before + 1, "{id}");
         assert!(ALL.lock().unwrap().idle.iter().filter(|x| x.0.id == of.of.id).count() < 2, "{id} is started again and again");
     }
+}
+
+/// Four that hang before the first sound, and somebody who does not want to wait for them.
+#[test]
+fn an_export_can_be_stopped_while_plugins_hang() {
+    use crate::export::*;
+    let s = studio("plugin-stuck", &[plugin("stuck", "stuck"); 4]);
+    let out = s.dir.join("a.wav");
+    let set = Settings { replace: true, ..Settings::new(&s.p, out.clone(), Format::Wav) };
+    let prog = Progress::default();
+    let begin = Instant::now();
+    std::thread::scope(|x| {
+        x.spawn(|| {
+            std::thread::sleep(Duration::from_millis(1500));
+            prog.stop.store(true, SeqCst);
+        });
+        run(&s.p, &set, crate::render::Gpu::headless().unwrap(), &crate::audio::Bank::default(), &prog);
+    });
+    assert_eq!(prog.end.lock().unwrap().take().unwrap(), Err(CANCELLED.into()));
+    assert!(begin.elapsed() < Duration::from_secs(6) && !out.exists(), "{:?}", begin.elapsed());
 }
 
 #[test]
@@ -661,7 +682,7 @@ fn playing_after_an_export_is_not_done_as_in_an_export() {
     let of = plugin("render", "offline");
     let mut s = studio("plugin-render", &[of]);
     let dry = whole(&studio("plugin-render-plain", &[]));
-    assert!(settle(&mut s.p, (0, 90)).is_empty());
+    assert!(settle(&mut s.p, (0, 90), true).is_empty());
     assert!(most(&whole(&s), &dry, 0.125) < 1e-6);
     let mut m = Mixer::new(None);
     let soon = (0..100).any(|_| {

@@ -185,13 +185,14 @@ pub(super) fn mixed(seat: &Seat, q: &Project, path: &Path, how: Heard, channels:
             return Err(t!("this timeline is longer than a day").into());
         }
         room_for(part, end as f64 / SR as f64, count)?;
+        let _until = plugins::until(Some(seat.bank.stop()));
         let mut lost = |p: &Plugin, state: Option<u64>, why: String, asks: bool| {
             if !seat.bank.exports() && !asks {
                 plugins::does_not_work(p, state, why.clone());
             }
             _ = lacks.get_or_insert(why);
         };
-        for (p, state, no) in plugins::settle(&mut q, (0, i64::MAX / 4)) {
+        for (p, state, no) in plugins::settle(&mut q, (0, i64::MAX / 4), true) {
             lost(&p, state, no.says(p.of.name), no == plugins::No::Stranger);
         }
         // one that fails on the way is left out from the beginning
@@ -216,6 +217,9 @@ fn mix_into(q: &Project, seat: &Seat, part: &Path, end: i64, count: usize) -> st
     let mut block = vec![0f32; SR as usize / 2 * count];
     _ = plugins::failed();
     for at in (0..end).step_by(SR as usize / 2) {
+        if plugins::stopped() {
+            return Err(std::io::ErrorKind::Interrupted.into());
+        }
         let now = &mut block[..(end - at).min(SR / 2) as usize * count];
         mixer.mix_to(q, &seat.bank, at, 1, now, count);
         if let Some(f) = plugins::which_failed() {

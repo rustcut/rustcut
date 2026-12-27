@@ -28,8 +28,8 @@ pub const DELAY: usize = 1000;
 /// samples "later" is late once its gain is 1 or more
 pub const LATER: usize = 3000;
 
-const IDS: [&CStr; 13] =
-    [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays"];
+const IDS: [&CStr; 14] =
+    [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays", c"stuck"];
 
 pub static ENTRY: clap_plugin_entry =
     clap_plugin_entry { clap_version: CLAP_VERSION, init: Some(init), deinit: Some(deinit), get_factory: Some(factory) };
@@ -259,7 +259,7 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
         s.chunks += 1;
         match s.id {
             i if i == c"crash" && s.chunks > 100 => std::process::abort(),
-            i if i == c"hang" && s.chunks > 100 => loop {
+            i if i == c"stuck" || i == c"hang" && s.chunks > 100 => loop {
                 std::thread::sleep(Duration::from_secs(1));
             },
             i if i == c"errs" => return CLAP_PROCESS_ERROR,

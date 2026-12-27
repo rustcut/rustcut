@@ -65,11 +65,13 @@ impl Splitter {
             self.each.iter_mut().for_each(|m| m.ducks.extend(w.ducks.iter().cloned()));
             w.ducks.clear();
         }
-        let own = crate::plugins::failed();
+        let (own, stop) = (crate::plugins::failed(), crate::plugins::stop());
         std::thread::scope(|s| {
             let mut all = vec![];
             for (m, out) in self.each.iter_mut().zip(out) {
+                let stop = stop.clone();
                 all.push(s.spawn(move || {
+                    let _until = crate::plugins::until(stop);
                     m.mix_to(p, bank, at, 1, out, channels);
                     crate::plugins::failed()
                 }));
