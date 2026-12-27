@@ -378,6 +378,8 @@ pub struct State {
     /// when somebody looked last which plugins will be needed
     expected: Option<Instant>,
     desk: Option<Desk>,
+    /// messages with a button that tries the plugin with this id again
+    offers: Vec<(String, String)>,
 }
 
 /// One that only answers questions, for the settings that are open.
@@ -524,7 +526,13 @@ fn numbers_of_a_plugin_are_short() {
 
 /// In every picture: what went wrong with one, ending those nobody uses, and the question about those of a stranger.
 pub fn tick(ed: &mut Editor) {
-    plugins::news().into_iter().for_each(|n| ed.complain(n));
+    for (text, again) in plugins::news() {
+        if let Some(id) = again {
+            take_back(ed, &id);
+            ed.plugins.offers.push((text.clone(), id));
+        }
+        ed.complain(text);
+    }
     plugins::tidy();
     for (seat, of, delay) in plugins::later() {
         ed.in_every_step(|p| {
@@ -606,24 +614,48 @@ fn question(ed: &mut Editor, ctx: &Context) {
     }
 }
 
-fn no(e: &Effect) -> Option<No> {
-    plugins::trouble(e.plugin()?, e.state.as_ref())
-}
 /// Why the plugin with these settings is not heard.
 pub fn why_silent(e: &Effect) -> Option<String> {
-    Some(match no(e)? {
+    Some(match plugins::trouble(e)? {
         No::Missing => t!("It isn't installed here, so you hear the sound without it. It stays in the project.").into(),
         No::Stranger => t!("The project comes from another computer, and nobody has switched on its plugins yet.").into(),
         No::Broken(why) => tf!("{why}. You hear the sound without it"),
-        _ => t!("It crashed or was too slow, so it's off during playback.").into(),
+        No::Slow => {
+            t!("It can't keep up, so you hear the sound without it. Your export will have it. It can help to switch off other effects.")
+                .into()
+        }
+        _ => t!("It crashed twice, so it's off until you try it again.").into(),
     })
 }
 /// The same in the window of the effect.
 pub fn trouble(ed: &mut Editor, ui: &mut Ui, e: &Effect) {
     let Some(text) = why_silent(e) else { return };
     ui.label(RichText::new(text).color(theme::KEY));
-    if no(e) == Some(No::Stranger) && ui.add(big("Switch them on...")).clicked() {
-        ed.plugins.asks = true;
+    match (plugins::trouble(e), e.plugin()) {
+        (Some(No::Stranger), _) if ui.add(big("Switch them on...")).clicked() => ed.plugins.asks = true,
+        (Some(No::Slow | No::Off | No::Broken(_)), Some(p)) if ui.button(t!("Try again")).clicked() => try_again(ed, &p.of.id),
+        _ => {}
+    }
+}
+/// What was said about this one before is not true any more.
+fn take_back(ed: &mut Editor, id: &str) {
+    let old: Vec<_> = ed.plugins.offers.extract_if(.., |o| o.1 == id).collect();
+    ed.toasts.retain(|t| !old.iter().any(|o| o.0 == t.0));
+}
+fn try_again(ed: &mut Editor, id: &str) {
+    plugins::try_again(id);
+    take_back(ed, id);
+    // compound clips were mixed without it
+    ed.bank.forget_failures(false);
+}
+pub fn offers(ed: &Editor, text: &str) -> bool {
+    ed.plugins.offers.iter().any(|o| o.0 == text)
+}
+/// The button beside a message about a plugin, which goes away with it.
+pub fn offer(ed: &mut Editor, ui: &mut Ui, text: &str) {
+    let Some(id) = ed.plugins.offers.iter().find(|o| o.0 == text).map(|o| o.1.clone()) else { return };
+    if ui.button(t!("Try again")).clicked() {
+        try_again(ed, &id);
     }
 }
 

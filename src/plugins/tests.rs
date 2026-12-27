@@ -22,7 +22,7 @@ pub fn plugin(test: &str, id: &str) -> Plugin {
     named(whole, id)
 }
 fn vst3(test: &str, id: &str) -> Plugin {
-    let whole = format!("vst3:{} {test}", test_vst3::IDS[(id == "late") as usize]);
+    let whole = format!("vst3:{} {test}", test_vst3::id(id));
     know(&whole, &Path::new(FILE).join(test).with_extension("vst3"));
     named(whole, id)
 }
@@ -121,30 +121,114 @@ fn what_crashes_or_hangs_takes_only_itself_with_it() {
         assert!(out.iter().skip(20000).any(|v| v[0].abs() > 0.3), "{id}");
         assert_eq!(failed(), None);
     }
-    let said = ALL.lock().unwrap().news.clone(); // `news` would take away those of other tests
+    let said = ALL.lock().unwrap().news.clone();
     assert!(said.iter().any(|n| n.contains("alone-crash") && n.contains("was restarted")), "{said:?}");
+    // once in the export and once in the player, and only somebody can say that it is worth another try
+    let mut p = Project::default();
+    p.tracks[0].effects = vec![Effect::new(Fx::Plugin(plugin("alone-crash", "crash")))];
+    again(&p);
+    let e = &p.tracks[0].effects[0];
+    assert_eq!(trouble(e), Some(No::Off));
+    let (text, id) = ALL.lock().unwrap().offers.iter().find(|o| o.0.contains("alone-crash")).cloned().unwrap();
+    assert!(text.contains("try it again") && id.contains("alone-crash"), "{text} {id}");
+    try_again(&id);
+    assert_eq!(trouble(e), None);
+}
+
+/// Plays for so long as a player does it, one block after the other in its time.
+fn play(m: &mut Mixer, s: &Studio, from: i64, secs: f32) -> Vec<Frame> {
+    let begin = Instant::now();
+    let mut out = vec![];
+    for i in 0..(secs * 48000.0 / 1024.0) as u64 {
+        std::thread::sleep((begin + Duration::from_micros(i * 21333)).saturating_duration_since(Instant::now()));
+        hurry(Duration::from_millis(5));
+        out.extend(mix(m, s, from + i as i64 * 1024, 1024, 1024));
+    }
+    HURRY.set(None);
+    out
+}
+/// seconds from the first to the last chunk with the plugin in it
+fn stutters(out: &[Frame], dry: &[Frame]) -> f32 {
+    let loud = |i: &usize| dry[i * CHUNK..][..CHUNK].iter().any(|v| v[0].abs() > 0.1);
+    let has = |i: &usize| most(&out[i * CHUNK..][..CHUNK], &dry[i * CHUNK..], 1.0) > 0.02;
+    let mut all = (0..out.len() / CHUNK).filter(loud).filter(has);
+    let first = all.next().unwrap_or(0);
+    (all.last().unwrap_or(first) - first) as f32 * CHUNK as f32 / 48000.0
 }
 
 #[test]
 fn what_is_too_slow_is_off_while_playing_and_there_in_an_export() {
-    let s = studio("plugin-slow", &[plugin("slow", "slow")]);
-    let plain = studio("plugin-slow-plain", &[]);
-    let dry = mix(&mut Mixer::new(None), &plain, 0, 72000, 1024);
-    let mut m = Mixer::new(None);
-    let begin = Instant::now();
-    let mut out = vec![];
-    for i in 0..72000 / 1024 {
-        std::thread::sleep((begin + Duration::from_micros(i * 21333)).saturating_duration_since(Instant::now()));
-        hurry(Duration::from_millis(5));
-        out.extend(mix(&mut m, &s, i as i64 * 1024, 1024, 1024));
+    let mut s = long("plugin-slow", plugin("slow", "slow"));
+    let dry = whole_of(&s);
+    let of = *s.p.tracks[0].effects[0].plugin().unwrap();
+    let said = |what: &str| ALL.lock().unwrap().news.iter().filter(|n| n.contains("slow ") && n.contains(what)).count();
+    let slow = |s: &Studio| trouble(&s.p.tracks[0].effects[0]) == Some(No::Slow);
+    // it is given up for a while three times, and then for good
+    for i in 1..=3 {
+        again(&s.p);
+        let out = play(&mut Mixer::new(None), &s, 0, 4.2);
+        assert!(stutters(&out, &dry) < 0.5, "{i}: {} s", stutters(&out, &dry));
+        assert!(slow(&s));
+        assert_eq!((said("next time you press Play"), said("three times")), (i.min(2), i / 3));
     }
-    HURRY.set(None);
-    let end = out.len() - 4096;
-    assert!(most(&out[end..], &dry[end..], 1.0) < 1e-6, "the sound without it");
-    let said = ALL.lock().unwrap().news.clone(); // `news` would take away those of other tests
-    assert!(said.iter().any(|n| n.contains("too slow")), "{said:?}");
+    again(&s.p);
+    assert!(slow(&s) && stutters(&play(&mut Mixer::new(None), &s, 0, 0.5), &dry) == 0.0);
+    // another setting may be one it is fast with, and somebody may know better
+    let as_before = s.p.tracks[0].effects[0].clone();
+    s.p.tracks[0].effects[0].turn(gain(), 0.25, 0);
+    assert!(!slow(&s));
+    s.p.tracks[0].effects[0] = as_before;
+    assert!(slow(&s));
+    try_again(&of.of.id);
+    assert!(!slow(&s));
     let wet = mix(&mut Mixer::new(None), &s, 0, 9000, 9000);
     assert!(most(&wet, &dry[..9000], 0.5) < 1e-6 && failed().is_none());
+}
+
+#[test]
+fn what_is_slow_after_a_change_stays_on() {
+    let mut s = long("plugin-thinks", plugin("thinks", "thinks"));
+    let dry = whole_of(&s);
+    s.p.tracks[0].effects[0].turn(gain(), 0.5, 0);
+    let mut m = Mixer::new(None);
+    play(&mut m, &s, 0, 2.5);
+    s.p.tracks[0].effects[0].turn(gain(), 0.25, 0);
+    let from = (2.5 * 48000.0 / 1024.0) as i64 * 1024;
+    let out = play(&mut m, &s, from, 2.5);
+    let end = out.len() - 9600;
+    assert!(most(&out[end..], &dry[from as usize + end..], 0.25) < 1e-6, "it is heard again");
+    assert_eq!(trouble(&s.p.tracks[0].effects[0]), None);
+}
+
+#[test]
+fn what_was_slow_once_is_there_with_the_next_play() {
+    let s = long("plugin-tired", plugin("tired", "tired"));
+    let dry = whole_of(&s);
+    play(&mut Mixer::new(None), &s, 0, 4.6);
+    assert_eq!(trouble(&s.p.tracks[0].effects[0]), Some(No::Slow));
+    again(&s.p);
+    let out = play(&mut Mixer::new(None), &s, 0, 1.5);
+    let end = out.len() - 9600;
+    assert!(most(&out[end..], &dry[end..], 0.5) < 1e-6);
+    assert_eq!(trouble(&s.p.tracks[0].effects[0]), None);
+}
+
+/// six seconds with this on the track
+fn long(name: &str, of: Plugin) -> Studio {
+    let mut s = Studio::new(name);
+    let m = s.media(6.0, |i| ((i * 0.7).sin() + (i * 0.013).sin()) * 0.4);
+    s.clip(0, m, 0, 180, 0);
+    s.p.tracks[0].effects = vec![Effect::new(Fx::Plugin(of))];
+    s.bank.wait_all(&s.p, &AtomicBool::new(false)).unwrap();
+    s
+}
+/// and what it is without that
+fn whole_of(s: &Studio) -> Vec<Frame> {
+    let mut p = s.p.clone();
+    p.tracks[0].effects.clear();
+    let mut out = vec![[0f32; 2]; 288_000];
+    Mixer::new(None).mix(&p, &s.bank, 0, 1, &mut out);
+    out
 }
 
 #[test]
@@ -189,7 +273,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 15);
+    assert_eq!(all.len(), 17);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -312,7 +396,7 @@ fn a_state_of_a_stranger_waits_for_a_yes() {
     let dry = mix(&mut Mixer::new(None), &studio("plugin-strange-plain", &[]), 0, 9000, 1024);
     s.p.tracks[0].effects[0].state = set(0.125);
     assert_eq!(s.p.strange_plugins().len(), 1);
-    assert_eq!(trouble(&of, set(0.125).as_ref()), Some(No::Stranger));
+    assert_eq!(trouble(&Effect { state: set(0.125), ..Effect::new(Fx::Plugin(of)) }), Some(No::Stranger));
 
     // an export stops, a player goes on without it, and nobody has started anything
     let out = s.dir.join("a.wav");
@@ -571,7 +655,8 @@ fn one_that_reports_errors_stops_an_export_and_is_told_once() {
             hurry(Duration::from_millis(5));
             mix(&mut m, &s, i * 1024 % 48000, 1024, 1024);
             std::thread::sleep(Duration::from_millis(10));
-            matches!(trouble(&of, state.as_ref()), Some(No::Broken(_) | No::Missing)) && said() > before
+            matches!(trouble(&Effect { state: state.clone(), ..Effect::new(Fx::Plugin(of)) }), Some(No::Broken(_) | No::Missing))
+                && said() > before
         });
         (0..300).for_each(|i| {
             hurry(Duration::from_millis(5));
@@ -733,7 +818,7 @@ fn playing_after_an_export_is_not_done_as_in_an_export() {
 fn a_vst3_plugin_does_the_same() {
     let all = look_into(&Path::new(FILE).join("look.vst3")).unwrap();
     assert_eq!(
-        all.iter().map(|a| (&*a.id, &*a.name, &*a.maker)).collect::<Vec<_>>(),
+        all[..2].iter().map(|a| (&*a.id, &*a.name, &*a.maker)).collect::<Vec<_>>(),
         [("vst3:01010101010101010101010101010101", "Half", "rustcut"), ("vst3:02020202020202020202020202020202", "Late", "rustcut")]
     );
     let test = "three";

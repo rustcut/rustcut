@@ -62,7 +62,7 @@ struct All {
     running: BTreeMap<PathBuf, Weak<Process>>,
     deaths: BTreeMap<PathBuf, u32>,
     /// these are too slow for playing here
-    slow: Vec<String>,
+    slow: Vec<Slow>,
     /// Those that do not work while playing with this state, and why. Somebody was told.
     broken: Vec<((String, Option<u64>), String)>,
     /// effects whose plugin is later than the project says: where, which with which state, and samples
@@ -71,7 +71,24 @@ struct All {
     starting: Vec<(String, Option<u64>)>,
     idle: Vec<(Arc<Plug>, Instant)>,
     news: Vec<String>,
+    /// Which of these are about a plugin that somebody may want to try again.
+    offers: Vec<(String, String)>,
 }
+/// A plugin that did not keep up while playing.
+struct Slow {
+    id: String,
+    /// see `Effect::settings`
+    settings: u64,
+    /// how often, one after the other
+    times: u32,
+    /// not to be tried before somebody presses Play
+    off: bool,
+}
+/// so often one is tried again with the next Play when nobody has changed it
+const TIRED: u32 = 3;
+/// Another number each time that those are worth a try which do not work.
+static AGAIN: AtomicU32 = AtomicU32::new(0);
+
 static ALL: Mutex<All> = Mutex::new(All {
     known: BTreeMap::new(),
     running: BTreeMap::new(),
@@ -82,6 +99,7 @@ static ALL: Mutex<All> = Mutex::new(All {
     starting: vec![],
     idle: vec![],
     news: vec![],
+    offers: vec![],
 });
 
 /// where an effect is: on what, and the how manieth there
@@ -102,9 +120,16 @@ pub fn know(id: &str, file: &Path) {
     all.known.insert(id.into(), file.into());
     all.broken.retain(|b| b.0.0 != id);
 }
-/// what went wrong since somebody asked last, each a sentence for the window
-pub fn news() -> Vec<String> {
-    std::mem::take(&mut ALL.lock().unwrap().news)
+/// What went wrong since somebody asked last, each a sentence for the window, and the id for `try_again` when that may help.
+pub fn news() -> Vec<(String, Option<String>)> {
+    // tests run side by side, and the window of one would take away what another looks for
+    if cfg!(test) {
+        return vec![];
+    }
+    let mut all = ALL.lock().unwrap();
+    let offers = std::mem::take(&mut all.offers);
+    let id = |text: &str| offers.iter().find(|o| o.0 == text).map(|o| o.1.clone());
+    std::mem::take(&mut all.news).into_iter().map(|n| (n.clone(), id(&n))).collect()
 }
 /// Ends those nobody has used for a while. Now and then, from any thread.
 pub fn tidy() {
@@ -119,8 +144,10 @@ pub enum No {
     Missing,
     /// it came with a project of somebody else, and nobody has said yes
     Stranger,
-    /// it was switched off, `news` has said why
+    /// it crashed too often, `news` has said so
     Off,
+    /// it does not keep up while playing
+    Slow,
     /// it said that it could not make this chunk
     Errs,
     /// a sentence
@@ -133,6 +160,7 @@ impl No {
             No::Loads => tf!("The plugin {name} has stopped responding"),
             No::Missing => tf!("The plugin {name} isn't installed here"),
             No::Off => tf!("The plugin {name} has crashed"),
+            No::Slow => tf!("The plugin {name} is too slow for this computer"),
             No::Stranger => tf!(
                 "The plugin {name} is waiting for your yes, because this project comes from another computer. Open the project in rustcut to switch it on"
             ),
@@ -324,8 +352,12 @@ impl Process {
         all.news.push(if again {
             tf!("The plugin {name} has crashed{how} and was restarted")
         } else {
-            tf!("The plugin {name} has crashed again{how}, so it stays off until you restart rustcut")
+            tf!("The plugin {name} has crashed again{how}, so it's off until you try it again")
         });
+        let id = all.known.iter().find(|k| *k.1 == self.file).map(|k| k.0.clone());
+        if let (false, Some(id), Some(text)) = (again, id, all.news.last().cloned()) {
+            all.offers.push((text, id));
+        }
         // what idles in it is of no use any more
         let gone: Vec<_> = all.idle.extract_if(.., |i| std::ptr::eq(&*i.0.process, self)).collect();
         drop(all);
@@ -700,9 +732,6 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
     }
     let told = state.map(PluginState::id);
     let mut all = ALL.lock().unwrap();
-    if HURRY.get().is_some() && all.slow.iter().any(|s| s == id) {
-        return Err(No::Off);
-    }
     let file = all.known.get(id).cloned().ok_or(No::Missing)?;
     // somebody has removed it since it was found
     if !file.exists() && !in_tests(&file) {
@@ -888,7 +917,7 @@ pub fn expect(needs: Vec<Need>, held: bool) {
     };
     for need in needs.into_iter().filter(can).take(NEEDS) {
         let of = key(&need);
-        let works = !all.slow.contains(&of.0) && !all.broken.iter().any(|b| b.0 == of);
+        let works = !all.slow.iter().any(|s| s.off && s.id == of.0) && !all.broken.iter().any(|b| b.0 == of);
         let file = all.known.get(&of.0).filter(|f| all.deaths.get(*f).is_none_or(|d| *d < LIVES));
         if !works || file.is_none() {
             continue;
@@ -914,8 +943,11 @@ pub fn expect(needs: Vec<Need>, held: bool) {
         std::thread::spawn(move || {
             let start = || {
                 let h = hold_as(&need.of, need.state.as_ref(), &[], false, None)?;
-                h.loaded()?;
-                h.prepare(&need.turned)
+                match h.loaded().and_then(|_| h.prepare(&need.turned)) {
+                    // `died` has said so
+                    Err(_) if h.died() => Ok(()),
+                    done => done,
+                }
             };
             let done = start();
             let mut all = ALL.lock().unwrap();
@@ -1070,8 +1102,9 @@ impl Drop for Window {
         self.plug.process.say(&format!("hide {}\n", self.plug.n));
     }
 }
-/// Why this effect is not heard while playing, None when it is.
-pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
+/// Why this effect is not heard while playing, None when it is or has no plugin.
+pub fn trouble(e: &Effect) -> Option<No> {
+    let (p, state) = (e.plugin()?, e.state.as_ref());
     if !plugin_allowed(p, state) {
         return Some(No::Stranger);
     }
@@ -1081,8 +1114,16 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
     if let Some(b) = all.broken.iter().find(|b| (&b.0.0, b.0.1) == (&p.of.id, of)) {
         return Some(No::Broken(b.1.clone()));
     }
-    let off = all.slow.contains(&p.of.id) || all.deaths.get(file).is_some_and(|d| *d >= LIVES);
-    off.then_some(No::Off)
+    match () {
+        _ if all.deaths.get(file).is_some_and(|d| *d >= LIVES) => Some(No::Off),
+        _ if all.is_slow(&p.of.id, e.settings()) => Some(No::Slow),
+        _ => None,
+    }
+}
+impl All {
+    fn is_slow(&self, id: &str, settings: u64) -> bool {
+        self.slow.iter().any(|s| s.off && s.id == id && s.settings == settings)
+    }
 }
 
 /// bytes in a line: how many, and base64 filled up with zeros
@@ -1119,12 +1160,58 @@ pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
     if whole { Ok(all) } else { Err(t!("The plugin hangs or crashes when it's opened").into()) }
 }
 /// This one does not keep up while playing. An export has the time for it.
-pub fn too_slow(id: &str, name: &str) {
+pub fn too_slow(p: &Plugin, settings: u64) {
+    let (id, name) = (&p.of.id, p.of.name);
     let mut all = ALL.lock().unwrap();
-    if !all.slow.iter().any(|s| s == id) {
-        all.slow.push(id.into());
-        all.news.push(tf!("The plugin {name} is too slow for this computer, so it's off during playback. Your export will have it"));
+    let i = all.slow.iter().position(|s| s.id == *id && s.settings == settings).unwrap_or_else(|| {
+        all.slow.push(Slow { id: id.clone(), settings, times: 0, off: false });
+        all.slow.len() - 1
+    });
+    let s = &mut all.slow[i];
+    // two of the same may find out at the same time
+    if std::mem::replace(&mut s.off, true) {
+        return;
     }
+    s.times += 1;
+    let text = if s.times < TIRED {
+        tf!(
+            "The plugin {name} can't keep up, so you hear the sound without it for now. It gets another try the next time you press Play, and your export will have it"
+        )
+    } else {
+        tf!(
+            "The plugin {name} couldn't keep up three times, so it stays off during playback. Your export will have it. To hear it now, change its settings or switch off other effects and try again"
+        )
+    };
+    all.offers.push((text.clone(), id.clone()));
+    all.news.push(text);
+    drop(all);
+    ring();
+}
+/// It has not missed a chunk for a second.
+pub fn keeps_up(id: &str, settings: u64) {
+    ALL.lock().unwrap().slow.retain(|s| s.id != id || s.settings != settings);
+}
+pub fn is_slow(id: &str, settings: u64) -> bool {
+    ALL.lock().unwrap().is_slow(id, settings)
+}
+/// Somebody presses Play: those in this project that were too slow get another try, but not for ever.
+pub fn again(p: &Project) {
+    let has = |id: &str| p.sound_effects().filter_map(Effect::plugin).any(|p| p.of.id == id);
+    ALL.lock().unwrap().slow.iter_mut().filter(|s| s.times < TIRED && has(&s.id)).for_each(|s| s.off = false);
+    AGAIN.fetch_add(1, SeqCst);
+}
+/// Somebody wants to hear this one whatever has happened.
+pub fn try_again(id: &str) {
+    let mut all = ALL.lock().unwrap();
+    all.slow.retain(|s| s.id != id);
+    all.broken.retain(|b| b.0.0 != id);
+    if let Some(file) = all.known.get(id).cloned() {
+        all.deaths.remove(&file);
+    }
+    AGAIN.fetch_add(1, SeqCst);
+}
+pub fn tries() -> u32 {
+    AGAIN.load(Relaxed)
 }
 
 thread_local! {
