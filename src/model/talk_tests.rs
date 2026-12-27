@@ -429,7 +429,7 @@ fn words_of_files_are_saved_and_limited() {
     p.save(&f).unwrap();
     let file = std::fs::read_to_string(&f).unwrap();
     assert!(file.contains(r#""words":[["one",1000,1300,90],["two",1400,1700,90]]"#), "{file}");
-    assert!(file.contains(r#""version":12"#));
+    assert!(file.contains(&format!(r#""version":{HEARD}"#)));
     assert_eq!(Project::load(&f).unwrap().media, p.media);
     std::fs::remove_dir_all(d).unwrap();
 

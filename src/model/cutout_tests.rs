@@ -728,6 +728,21 @@ fn words_come_back_into_a_caption_corrected_since() {
     assert_eq!(lines(&p, t)[0], (20, 160, "one and two then THREE!".into()));
 }
 
+#[test]
+fn words_come_back_into_one_half_of_a_caption() {
+    for by in [-20, 0, 20] {
+        let mut p = show(&[]);
+        let t = subtitles(&mut p, &[(20, 160, "one and two then three")]);
+        cut(&mut p, "two");
+        let (id, at) = (p.tracks[t].clips[0].id, p.tracks[0].clips[0].end());
+        change(&mut p, |p| _ = p.split(id, at + by));
+        back(&mut p, "two");
+        let count = lines(&p, t).iter().filter(|l| l.2.contains("two")).count();
+        assert_eq!((p.tracks[t].clips.len(), count), (2, 1), "{by}: {:?}", lines(&p, t));
+        assert_eq!((p.tracks[t].clips[0].start, p.tracks[t].clips[1].end()), (20, 160), "{by}");
+    }
+}
+
 /// two cameras in one clip and two files on the main track, a microphone, a second voice, and music with one clip that is grouped
 fn studio(d: &mut Dice) -> Project {
     let mut at = 0.3;

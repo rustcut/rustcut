@@ -23,7 +23,8 @@ fn like(c: &Clip, of: &Clip) -> bool {
     let (id, kin, seed, camera, group, seam) = (of.id, of.kin, of.seed, of.camera, of.group, of.seam);
     let (cut_before, cut_after, moved) = (of.cut_before.clone(), of.cut_after.clone(), of.moved.clone());
     let anim_loop = of.anim_loop.clone();
-    Clip { id, kin, seed, camera, group, seam, src_in, anim_loop, cut_before, cut_after, moved, ..c.clone() } == *of
+    let late = of.late;
+    Clip { id, late, kin, seed, camera, group, seam, src_in, anim_loop, cut_before, cut_after, moved, ..c.clone() } == *of
 }
 
 /// parts of the time that go, in order
@@ -704,6 +705,7 @@ impl Project {
                 cut_before: vec![],
                 cut_after: vec![],
                 moved: vec![],
+                late: 0,
                 ..o
             },
             None => c,

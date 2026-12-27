@@ -37,7 +37,7 @@ pub struct Project {
     #[serde(default)]
     pub speakers: Speakers,
     /// What was cut out by its words, one after the other on a timeline that is never shown. Its tracks have the numbers of those
-    /// they were on, clips say what of it is missing beside them. See cutout.rs
+    /// they were on, clips say what of it is missing beside them. See cut_bin.rs
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bin: Option<Line>,
     /// A cut in the transcript was just made or taken back, and what lies over it has found its place already.
@@ -63,7 +63,7 @@ pub struct Project {
 /// the newest version a file can have
 pub const VERSION: u32 = HEARD;
 /// It knows what is said in its files. An older rustcut would forget that.
-pub const HEARD: u32 = 12;
+pub const HEARD: u32 = 13;
 /// It has a plugin for sound, or something that goes through the picture like a ticker. An older rustcut can not read that.
 pub const PLUG_OR_TICKER: u32 = 11;
 /// It has effects from files in it. An older rustcut would forget the files.
@@ -305,6 +305,7 @@ impl Project {
                 c.marks.iter_mut().for_each(|m| (m.t, m.len) = (f(m.t), f(m.len)));
                 c.retime(|w| (w.t, w.len) = (f(w.t), f(w.len)));
                 c.cut_before.iter_mut().chain(&mut c.cut_after).for_each(|x| *x = (f(x.0), f(x.0 + x.1) - f(x.0)));
+                c.late = f(c.late);
                 c.moved.iter_mut().for_each(|m| m.scale(&f));
                 for a in c.anims_mut() {
                     a.keys.iter_mut().for_each(|k| k.t = f(k.t));

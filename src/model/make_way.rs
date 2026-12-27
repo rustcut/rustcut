@@ -4,7 +4,7 @@ use super::cut_bin::*;
 use super::cutout::*;
 use crate::model::*;
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 /// What a cut did to a clip that only made way for it: a picture or a caption over the talk. It is taken back with the cut.
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -59,6 +59,25 @@ impl Moved {
             let (start, by) = (start - cut, start - cut - self.start.1);
             let more = if caption { len - self.len.1 } else { 0 };
             (self.start, self.len) = ((self.start.0 + by, start), (self.len.0 + more, len));
+        }
+    }
+}
+
+/// A clip of `whole` frames was cut in two at `d`. Only the second half can get its end back, and lost words go to the half that
+/// touches the place they were cut out at.
+pub(super) fn halve(left: &mut Clip, right: &mut Clip, d: i64, whole: i64) {
+    for m in &mut left.moved {
+        if m.text.is_none() {
+            m.len = (d, if m.len.1 == whole { d } else { 0 });
+        } else if d + m.start.1 < 0 {
+            m.words.clear();
+        }
+    }
+    for m in &mut right.moved {
+        if m.text.is_none() && m.len.1 == whole {
+            m.join(-d, 0);
+        } else if m.text.is_some() && d + m.start.1 >= 0 {
+            m.words.clear();
         }
     }
 }
@@ -163,7 +182,7 @@ impl Row {
         }
     }
 
-    /// Sounds follow what their pictures did, nobody lies over another, and what does not go back by itself is written down.
+    /// Sounds follow what their pictures did, and what does not go back by itself is written down.
     pub(super) fn settle(&mut self, (a, b): (i64, i64), cut: (i64, i64), less: &Less) {
         let mut free = 0;
         for s in self.seats.iter_mut().filter(|s| s.gone.is_none() && s.kind != Sort::Caption) {
@@ -172,14 +191,11 @@ impl Row {
                 s.len = (s.len - with).max(1);
             }
             let stood = s.away.is_none();
-            if s.start < free && stood {
-                match s.kind {
-                    Sort::Grouped => s.away = Some(self.id),
-                    _ => s.start = free,
-                }
+            if s.start < free && s.kind == Sort::Grouped {
+                s.away.get_or_insert(self.id);
             }
             if s.away.is_none() {
-                free = s.start + s.len;
+                free = s.start.max(free) + s.len;
             }
             let goes = s.kind == Sort::Grouped || self.linked;
             let back = if goes && s.start >= a { s.start + b - a } else { s.start };
@@ -196,7 +212,6 @@ impl Row {
 
     /// The way back for those who made way.
     pub(super) fn back(&mut self, step: &Back, partner: &dyn Fn(Option<Id>) -> i64, fps: Fps) {
-        let mut said = HashSet::new();
         for s in &mut self.seats {
             let i = s.moved.iter().position(|m| m.cut == step.cut);
             let wants = s.wants();
@@ -205,7 +220,7 @@ impl Row {
             let own = i.map(|i| &s.moved[i]).filter(|m| m.len.1 != 0);
             s.was = (s.start, s.len);
             match s.kind {
-                Sort::Caption => s.say(step, i, &mut said, fps),
+                Sort::Caption => s.say(step, i, fps),
                 Sort::Grouped => {
                     s.away = own.map(|m| m.home).filter(|h| *h != NOBODY && step.shut.is_empty()).or(s.away);
                     s.start += if s.start >= step.at.0 { partner(s.c.group) } else { 0 };
@@ -242,7 +257,7 @@ impl Row {
         let (mut free, mut next) = (i64::MIN, i64::MAX);
         for s in &mut self.seats {
             if here(s) {
-                free = free.max(s.start + s.len);
+                free = free.max(s.start) + s.len;
             } else if s.start < free {
                 s.away.get_or_insert(self.id);
             }
@@ -261,6 +276,8 @@ impl Row {
             if s.away.is_none() && s.start < free {
                 match s.kind {
                     Sort::Grouped => s.away = Some(self.id),
+                    // see `Clip::late`
+                    Sort::Sound => {}
                     _ => s.start = free,
                 }
             }
@@ -268,11 +285,11 @@ impl Row {
                 continue;
             }
             // what somebody has put there since stays as it is, only what gets longer again is kept short
-            let longer = s.wants().is_some();
+            let longer = s.wants().is_some() && (s.kind != Sort::Sound || s.c.group.is_some());
             if let Some(x) = next.filter(|x| longer && *x > s.start && s.start + s.len > *x) {
                 s.len = x - s.start;
             }
-            free = s.start + s.len;
+            free = s.start.max(free) + s.len;
         }
     }
 
@@ -374,8 +391,8 @@ impl Seat {
         }
     }
 
-    /// And when time comes back. `said` has what other captions on this track have taken already.
-    pub(super) fn say(&mut self, step: &Back, rec: Option<usize>, said: &mut HashSet<(i64, String)>, fps: Fps) {
+    /// And when time comes back.
+    pub(super) fn say(&mut self, step: &Back, rec: Option<usize>, fps: Fps) {
         let (at, n, was) = (step.at.0, step.long.0, self.start);
         let begins = |t: i64| if t >= at { t + n } else { t };
         let place = |t: i64| step.from.0 + shut(&step.shut, t).0;
@@ -390,7 +407,6 @@ impl Seat {
             }
             if touches {
                 let back = m.words.extract_if(.., |w| !shut(&step.shut, w.t + w.len / 2).1);
-                let back = back.filter(|w| said.insert((w.t, w.text.clone())));
                 words = back.map(|w| Word { t: place(w.t) - start, len: (place(w.t + w.len) - place(w.t)).max(1), ..w }).collect();
             }
         }
@@ -460,7 +476,8 @@ impl Project {
                 _ => Sort::Sound,
             };
             let seats = clips.into_iter().map(|mut c| {
-                let (start, len, moved) = (c.start, c.len, std::mem::take(&mut c.moved));
+                let (start, len, moved) = (c.start - c.late, c.len, std::mem::take(&mut c.moved));
+                c.late = 0;
                 Seat { kind: sort(&c), start, len, was: (start, len), gone: None, away: None, moved, c }
             });
             let seats: Vec<Seat> = seats.collect();
@@ -475,10 +492,17 @@ impl Project {
     /// See which of the clips that made way for a cut were moved or trimmed since. Before anything else changes them.
     pub(super) fn know_hands(&mut self) {
         let places = self.cut_places();
-        for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips) {
-            for m in &mut c.moved {
-                if places.get(&m.cut) != Some(&(c.start - m.start.1)) || m.len.1 != c.len {
-                    m.len.1 = 0;
+        for t in &mut self.tracks {
+            let mut free = 0;
+            for c in &mut t.clips {
+                if c.start != free {
+                    c.late = 0;
+                }
+                free = c.end();
+                for m in &mut c.moved {
+                    if places.get(&m.cut) != Some(&(c.start - c.late - m.start.1)) || m.len.1 != c.len {
+                        m.len.1 = 0;
+                    }
                 }
             }
         }
@@ -487,7 +511,7 @@ impl Project {
     pub(super) fn anchor(&mut self) {
         let places = self.cut_places();
         for (caption, c) in self.tracks.iter_mut().flat_map(|t| t.clips.iter_mut().map(|c| (t.captions, c))) {
-            let (start, len) = (c.start, c.len);
+            let (start, len) = (c.start - c.late, c.len);
             let place = |m: &mut Moved| places.get(&m.cut).map(|at| m.anchor(start, len, *at, caption));
             c.moved.iter_mut().for_each(|m| _ = place(m));
         }
@@ -499,8 +523,17 @@ impl Project {
         let fps = self.fps;
         let (mut away, mut later, mut others) = (vec![], vec![], vec![]);
         for l in lanes {
-            for s in l.seats {
-                let mut c = Clip { start: s.start, moved: s.moved, ..s.c };
+            let mut free = 0;
+            for mut s in l.seats {
+                let late = (free - s.start).max(0);
+                if late > 0 && s.kind == Sort::Grouped {
+                    s.away.get_or_insert(l.id);
+                }
+                let late = if s.kind == Sort::Sound && s.away.is_none() { late } else { 0 };
+                let mut c = Clip { start: s.start + late, late, moved: s.moved, ..s.c };
+                if s.away.is_none() {
+                    free = c.start + s.len;
+                }
                 if c.len != s.len {
                     c.set_tail(s.len, fps);
                 }

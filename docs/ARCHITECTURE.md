@@ -27,7 +27,11 @@ src/
     multicam  several cameras in one compound clip, and a clip of it that says which one is seen
     inner    what in a compound clip still counts outside: beats, named markers, voices that others are lowered under
     spoken   when each word of a caption is said, which one is said now, and how speech is cut into captions
-    talk     the words of a file, where each is heard on the timeline, and where to cut so that some are gone     cutout  takes parts out of all tracks that belong together, keeps them and brings them back     filler  what one would cut anyway: "um", sentences said twice
+    talk     the words of a file, where each is heard on the timeline, and where to cut so that some are gone
+    cutout   takes parts out of all tracks that belong together, and brings them back
+    cut_bin  what was cut out by its words, and which clip remembers it
+    make_way  how pictures, titles and captions over a cut make way for it, and go back
+    filler   what one would cut anyway: "um", sentences said twice
     captions  tracks for captions: put them there, split, join, shift, and what of them is seen through compound clips
     words    what happened between two states of a project, for the history
     gaps     select one side of the playhead, close gaps, take a range out of all tracks

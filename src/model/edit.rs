@@ -158,9 +158,7 @@ impl Project {
         left.set_tail(d, fps);
         left.fade_out = 0;
         left.cut_after.clear();
-        // only the second half can get its end back
-        left.moved.iter_mut().filter(|m| m.text.is_none()).for_each(|m| m.len = (d, if m.len.1 == whole { d } else { 0 }));
-        right.moved.iter_mut().filter(|m| m.text.is_none() && m.len.1 == whole).for_each(|m| m.join(-d, 0));
+        super::make_way::halve(left, &mut right, d, whole);
         left.anim_out.clear();
         (left.timing, right.timing) = (timing[0], timing[1]);
         // one that goes over the whole clip goes on over the cut, only a trim fits it anew

@@ -92,7 +92,7 @@ impl Clip {
     }
     /// a copy of it is somewhere else, where nothing is missing
     pub(super) fn forget_cuts(&mut self) {
-        (self.cut_before, self.cut_after, self.moved) = (vec![], vec![], vec![]);
+        (self.cut_before, self.cut_after, self.moved, self.late) = (vec![], vec![], vec![], 0);
     }
     /// `thrown`: how much is in the bin
     pub(super) fn tidy_cuts(&mut self, thrown: i64) {
@@ -117,6 +117,7 @@ impl Clip {
                 && m.len.0 > 0
                 && words.into_iter().all(|w| sane((w.t, w.len)) && w.text.len() <= 400)
         });
+        self.late = self.late.clamp(0, self.start.max(0));
         self.moved.truncate(2000);
     }
 }
