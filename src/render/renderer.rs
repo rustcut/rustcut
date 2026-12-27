@@ -629,7 +629,9 @@ impl Renderer {
         self.films = self.footage.unwrap_or(size);
         self.chain.quick = self.quick;
         self.pool.turn_page();
+        self.chain.begin_picture(Some(size));
         let ready = self.scene(p, frame, size, wait);
+        self.chain.begin_picture(None);
         if !wait {
             self.pool.thin_out();
         }

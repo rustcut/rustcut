@@ -1,16 +1,18 @@
 //! Shaders of strangers. wgsl can only read the pictures it is given and write its own pixel, and naga refuses what reaches
 //! further. What it does not stop is work without an end, which hangs the graphics card and with it all that is drawn. So
-//! every loop pays for each round out of a sum that a pixel has, and what is not in a loop is counted beforehand.
+//! every loop pays for each round out of a sum that a pixel has, and what is not in a loop is counted beforehand. Both is done
+//! in what naga has read and wgpu gets, never in the text: a second reader of it sees other loops than the first sooner or later.
 use crate::model::*;
 use crate::render::chain::{Chain, DEEP, Scene, around};
 use crate::render::{Gpu, Grab, canvas};
 use eframe::wgpu::{self, naga};
-use naga::{AddressSpace, Block, Expression, Function, Handle, Module, Statement};
+use naga::valid::FunctionInfo;
+use naga::{AddressSpace, Arena, Block, Expression, Function, Handle, Literal, Module, Span, Statement};
 use std::collections::HashMap;
 
 /// What all passes of an effect may do for one pixel together. A sum counts 1 and a look at a picture `LOOK`, so that is a
 /// thousand looks. A slow card draws a picture in 4K within a second with it, systems restart a driver after two.
-const WORK: u64 = 32 << 10;
+pub(super) const WORK: u64 = 32 << 10;
 const LOOK: u64 = 32;
 /// bytes of a variable, there can be a copy for every pixel
 const LARGEST: u32 = 16 << 10;
@@ -28,19 +30,25 @@ fn wrong(says: &str) -> Wrong {
     Wrong { line: None, says: says.into() }
 }
 
-/// The whole shader of an effect from a file, with an end for every loop. Err when it can not be let run.
-pub(super) fn guarded(kind: &EffectKind) -> Result<String, Wrong> {
-    measured(kind).map(|m| m.0)
+/// The whole shader of an effect from a file, with an end for every loop, and what its heaviest pass costs without them.
+/// Err when it can not be let run.
+pub(super) fn guarded(kind: &EffectKind) -> Result<(Module, u64), Wrong> {
+    measured(kind).map(|(module, cost)| (module, cost.once))
 }
 
-/// the same, with what the heaviest pass costs
-fn measured(kind: &EffectKind) -> Result<(String, Cost), Wrong> {
+/// What the loops of a pass may cost for one pixel, when the whole effect may cost `work`. None: there is not even enough for
+/// what it does without them.
+pub(super) fn for_loops(work: u64, kind: &EffectKind, once: u64) -> Option<u32> {
+    let left = (work / kind.passes.len() as u64).checked_sub(once)?;
+    (left > 0).then_some(left as u32)
+}
+
+fn measured(kind: &EffectKind) -> Result<(Module, Cost), Wrong> {
     if kind.shader.contains("rustcut_") {
         return Err(wrong(t!("Words with rustcut_ are taken, choose others")));
     }
-    let share = WORK / kind.passes.len() as u64;
     let more = format!(
-        "var<private> rustcut_left: u32 = {share}u;\n\
+        "var<private> rustcut_left: u32;\n\
          fn rustcut_spent(n: u32) -> bool {{\n\
              if rustcut_left <= n {{\n rustcut_left = 0u;\n return true;\n }}\n\
              rustcut_left -= n;\n return false;\n}}\n\
@@ -50,14 +58,13 @@ fn measured(kind: &EffectKind) -> Result<(String, Cost), Wrong> {
              return textureSampleLevel(orig, smp, uv, 0.0);\n}}\n"
     );
     let around = around(kind, &more);
-    // first every loop gets its number, then what one of its rounds costs
-    let text = around.join(&with_ends(kind.shader, |n| n as u64));
+    let text = around.join(kind.shader);
     let user = around[0].len()..text.len() - around[1].len();
     let line = |spans: &[std::ops::Range<usize>]| {
         let at = spans.iter().find(|s| user.contains(&s.start))?.start;
         Some(text[user.start..at].matches('\n').count() + 1)
     };
-    let module = naga::front::wgsl::parse_str(&text).map_err(|e| {
+    let mut module = naga::front::wgsl::parse_str(&text).map_err(|e| {
         let spans: Vec<_> = e.labels().filter_map(|l| l.0.to_range()).collect();
         let taken = |s: &std::ops::Range<usize>| kind.values.iter().find(|v| text.get(s.clone()) == Some(v.key));
         match (line(&spans), spans.iter().find_map(taken)) {
@@ -65,25 +72,27 @@ fn measured(kind: &EffectKind) -> Result<(String, Cost), Wrong> {
             (line, _) => Wrong { line, says: e.message().into() },
         }
     })?;
-    let limit = |line, says: &str| Wrong { line, says: says.into() };
     for (_, v) in module.global_variables.iter() {
         let ours = ["e", "v", "src", "orig", "smp", "mask"].contains(&v.name.as_deref().unwrap_or(""));
         if !ours && (v.binding.is_some() || v.space != AddressSpace::Private) {
-            return Err(limit(None, t!("An effect can only read the pictures it is given, so it can not have a variable of that kind")));
+            return Err(wrong(t!("An effect can only read the pictures it is given, so it can not have a variable of that kind")));
         }
     }
     if module.overrides.iter().next().is_some() {
-        return Err(limit(None, t!("Write const instead of override")));
+        return Err(wrong(t!("Write const instead of override")));
     }
     let bytes = |ty: Handle<naga::Type>| module.types[ty].inner.try_size(module.to_ctx()).unwrap_or(u32::MAX);
     if module.types.iter().any(|(ty, _)| bytes(ty) > LARGEST) {
-        return Err(limit(None, t!("A variable is too large, 16 KB are the limit")));
+        return Err(wrong(t!("A variable is too large, 16 KB are the limit")));
     }
-    if module.global_variables.iter().map(|(_, v)| bytes(v.ty) as u64).sum::<u64>() > 2 * LARGEST as u64 {
-        return Err(limit(None, t!("Its variables are too large together, 16 KB are the limit")));
+    // no function can call itself, so this is the most that is there at a time
+    let locals = module.functions.iter().flat_map(|(_, f)| f.local_variables.iter()).map(|(_, v)| v.ty);
+    let all = module.global_variables.iter().map(|(_, v)| v.ty).chain(locals);
+    if all.map(|ty| bytes(ty) as u64).sum::<u64>() > 2 * LARGEST as u64 {
+        return Err(wrong(t!("Its variables are too large together, 16 KB are the limit")));
     }
     let checks = naga::valid::ValidationFlags::all();
-    naga::valid::Validator::new(checks, naga::valid::Capabilities::empty()).validate(&module).map_err(|e| {
+    let info = naga::valid::Validator::new(checks, naga::valid::Capabilities::empty()).validate(&module).map_err(|e| {
         let spans: Vec<_> = e.spans().filter_map(|s| s.0.to_range()).collect();
         // the first ones only say in which function it is
         let mut last: &dyn std::error::Error = e.as_inner();
@@ -93,72 +102,24 @@ fn measured(kind: &EffectKind) -> Result<(String, Cost), Wrong> {
         Wrong { line: line(&spans), says: last.to_string() }
     })?;
 
-    let mut count = Count { module: &module, done: HashMap::new(), rounds: HashMap::new() };
+    let (mut functions, mut passes) = (module.functions.take(), std::mem::take(&mut module.entry_points));
+    let spent = functions.iter().find(|f| f.1.name.as_deref() == Some("rustcut_spent")).unwrap().0;
+    let mut guard = Guard { module: &module, share: WORK / kind.passes.len() as u64, spent, done: HashMap::new() };
     // whoever is called stands before the one who calls
-    for (h, f) in module.functions.iter() {
-        let cost = count.function(f)?;
-        count.done.insert(h, cost);
+    for (h, f) in functions.iter_mut() {
+        let cost = guard.function(&info[h], f)?;
+        guard.done.insert(h, cost);
     }
+    // each pixel begins with fresh ones
+    let private = module.global_variables.iter().filter(|(_, v)| v.space == AddressSpace::Private);
+    let fresh = private.map(|(_, v)| guard.steps(&module.types[v.ty].inner)).sum();
     let mut most = Cost::default();
-    for f in &module.entry_points {
-        let c = count.function(&f.function)?;
+    for (i, f) in passes.iter_mut().enumerate() {
+        let c = guard.function(info.get_entry_point(i), &mut f.function)?.and(Cost::both(fresh));
         most = Cost { once: most.once.max(c.once), long: most.long.max(c.long) };
     }
-    if most.once > share || most.long > LONGEST {
-        return Err(limit(None, t!("This is too much work for one pixel")));
-    }
-    let rounds = count.rounds;
-    Ok((around.join(&with_ends(kind.shader, |n| rounds.get(&(n as u32)).copied().unwrap_or(WORK))), most))
-}
-
-/// The same shader with a way out at the begin of the body of every loop. `cost` gets the number of the loop.
-// stays English
-fn with_ends(text: &str, cost: impl Fn(usize) -> u64) -> String {
-    let mut out = String::with_capacity(text.len() * 2);
-    let (mut rest, mut loops) = (text, 0);
-    // a loop has begun and its body has not, and how many round brackets are open since
-    let mut head: Option<i32> = None;
-    while let Some(c) = rest.chars().next() {
-        let word = rest.find(|c: char| !c.is_alphanumeric() && c != '_').unwrap_or(rest.len());
-        let n = if rest.starts_with("//") {
-            rest.find('\n').unwrap_or(rest.len())
-        } else if rest.starts_with("/*") {
-            block_comment(rest)
-        } else {
-            word.max(c.len_utf8())
-        };
-        let (now, after) = rest.split_at(n);
-        rest = after;
-        out += now;
-        match (now, &mut head) {
-            ("for" | "while" | "loop", _) => head = Some(0),
-            ("(", Some(open)) => *open += 1,
-            (")", Some(open)) => *open -= 1,
-            ("{", Some(0)) => {
-                out += &format!(" if rustcut_spent({}u) {{ break; }} ", cost(loops));
-                (head, loops) = (None, loops + 1);
-            }
-            _ => {}
-        }
-    }
-    out
-}
-
-/// how long the comment is that `text` begins with, they can stand in each other
-fn block_comment(text: &str) -> usize {
-    let (mut at, mut deep) = (0, 0);
-    while let Some(next) = text[at..].find(['/', '*']).map(|i| at + i) {
-        at = next + 2;
-        match text.get(next..at) {
-            Some("/*") => deep += 1,
-            Some("*/") => deep -= 1,
-            _ => at = next + 1,
-        }
-        if deep == 0 {
-            return at;
-        }
-    }
-    text.len()
+    (module.functions, module.entry_points) = (functions, passes);
+    Ok((module, most))
 }
 
 #[derive(Clone, Copy, Default)]
@@ -170,6 +131,9 @@ struct Cost {
 }
 
 impl Cost {
+    fn both(n: u64) -> Cost {
+        Cost { once: n, long: n }
+    }
     fn and(self, o: Cost) -> Cost {
         Cost { once: self.once.saturating_add(o.once), long: self.long.saturating_add(o.long) }
     }
@@ -179,76 +143,109 @@ impl Cost {
     }
 }
 
-struct Count<'a> {
+/// Counts what everything costs, and has every loop pay for a round before it begins with it.
+struct Guard<'a> {
     module: &'a Module,
+    share: u64,
+    /// `rustcut_spent`
+    spent: Handle<Function>,
     done: HashMap<Handle<Function>, Cost>,
-    /// by the number of a loop, what one round costs
-    rounds: HashMap<u32, u64>,
 }
 
-impl Count<'_> {
-    fn function(&mut self, f: &Function) -> Result<Cost, Wrong> {
-        let bytes = |ty| self.module.types[ty].inner.try_size(self.module.to_ctx()).unwrap_or(u32::MAX) as u64;
-        let own = f.local_variables.iter().map(|(_, v)| bytes(v.ty) / 16).sum();
-        Ok(self.block(f, &f.body)?.and(Cost { once: own, long: own }))
+impl Guard<'_> {
+    fn function(&self, info: &FunctionInfo, f: &mut Function) -> Result<Cost, Wrong> {
+        let own = f.local_variables.iter().map(|(_, v)| self.steps(&self.module.types[v.ty].inner)).sum();
+        // tables of numbers are in none of the statements
+        let numbers = f.expressions.iter().filter(|(_, e)| matches!(e, Expression::Literal(_) | Expression::ZeroValue(_))).count();
+        let own = Cost { once: own, long: own + numbers as u64 };
+        let all = self.block(info, &mut f.expressions, &mut f.body)?.and(own);
+        if all.once >= self.share || all.long > LONGEST { Err(too_much()) } else { Ok(all) }
     }
 
-    fn block(&mut self, f: &Function, block: &Block) -> Result<Cost, Wrong> {
-        let one = |n: u64| Cost { once: n, long: n };
-        let mut all = Cost::default();
-        for s in block.iter() {
-            all = all.and(match s {
-                Statement::Emit(range) => {
-                    let looks = |e: &Expression| matches!(e, Expression::ImageSample { .. } | Expression::ImageLoad { .. });
-                    one(range.clone().map(|h| if looks(&f.expressions[h]) { LOOK } else { 1 }).sum())
+    /// what it costs to copy one of these, nothing for a single number
+    fn steps(&self, ty: &naga::TypeInner) -> u64 {
+        ty.try_size(self.module.to_ctx()).unwrap_or(u32::MAX) as u64 / 16
+    }
+
+    fn block(&self, info: &FunctionInfo, all: &mut Arena<Expression>, block: &mut Block) -> Result<Cost, Wrong> {
+        let copy = |h: Handle<Expression>| self.steps(info[h].ty.inner_with(&self.module.types));
+        let mut sum = Cost::default();
+        for s in block.iter_mut() {
+            sum = sum.and(match s {
+                Statement::Emit(range) => Cost::both(
+                    range
+                        .clone()
+                        .map(|h| match all[h] {
+                            Expression::ImageSample { .. } | Expression::ImageLoad { .. } => LOOK,
+                            // for a place in an array that is no variable drivers get a copy of all of it
+                            Expression::Access { base, .. } => copy(h).max(1) + copy(base),
+                            _ => copy(h).max(1),
+                        })
+                        .sum(),
+                ),
+                Statement::Block(b) => self.block(info, all, b)?,
+                Statement::If { accept, reject, .. } => {
+                    self.block(info, all, accept)?.or(self.block(info, all, reject)?).and(Cost::both(1))
                 }
-                Statement::Block(b) => self.block(f, b)?,
-                Statement::If { accept, reject, .. } => self.block(f, accept)?.or(self.block(f, reject)?).and(one(1)),
                 Statement::Switch { cases, .. } => {
-                    let mut most = one(1);
+                    let mut most = Cost::both(1);
                     for c in cases {
-                        most = most.or(self.block(f, &c.body)?);
+                        most = most.or(self.block(info, all, &mut c.body)?);
                     }
                     most
                 }
                 Statement::Loop { body, continuing, .. } => {
-                    let round = self.block(f, body)?.and(self.block(f, continuing)?);
-                    // one that `with_ends` did not see would have no end
-                    let Some(n) = self.number(f, body) else {
-                        return Err(wrong(t!("This loop is written in a way that rustcut does not understand")));
-                    };
-                    self.rounds.insert(n, round.once.max(1));
+                    let round = self.block(info, all, body)?.and(self.block(info, all, continuing)?).and(Cost::both(1));
+                    // it could never go around once
+                    if round.once >= self.share {
+                        return Err(too_much());
+                    }
+                    body.splice(0..0, self.way_out(all, round.once as u32));
                     Cost { once: 1, long: round.long }
                 }
-                Statement::Call { function, .. } => self.done.get(function).copied().unwrap_or(one(u64::MAX)).and(one(1)),
-                _ => one(1),
+                Statement::Call { function, arguments, result } => {
+                    let given = arguments.iter().chain(result.iter()).map(|h| copy(*h)).sum::<u64>();
+                    self.done.get(function).ok_or_else(too_much)?.and(Cost::both(given + 1))
+                }
+                Statement::Store { value, .. } | Statement::Return { value: Some(value) } => Cost::both(copy(*value).max(1)),
+                _ => Cost::both(1),
             });
         }
-        Ok(all)
+        Ok(sum)
     }
 
-    /// the number `with_ends` gave to the loop with this body
-    fn number(&self, f: &Function, body: &Block) -> Option<u32> {
-        body.iter().find_map(|s| match s {
-            Statement::Block(b) => self.number(f, b),
-            Statement::Call { function, arguments, .. } if self.module.functions[*function].name.as_deref() == Some("rustcut_spent") => {
-                match f.expressions[*arguments.first()?] {
-                    Expression::Literal(naga::Literal::U32(n)) => Some(n),
-                    _ => None,
-                }
-            }
-            _ => None,
-        })
+    /// `if rustcut_spent(cost) { break; }`
+    fn way_out(&self, all: &mut Arena<Expression>, cost: u32) -> Block {
+        let cost = all.append(Expression::Literal(Literal::U32(cost)), Span::default());
+        let over = all.append(Expression::CallResult(self.spent), Span::default());
+        let accept = Block::from_vec(vec![Statement::Break]);
+        Block::from_vec(vec![
+            Statement::Call { function: self.spent, arguments: vec![cost], result: Some(over) },
+            Statement::If { condition: over, accept, reject: Block::new() },
+        ])
     }
+}
+
+fn too_much() -> Wrong {
+    wrong(t!("This is too much work for one pixel"))
+}
+
+/// Can this text be read at all? Constants made of constants can fill any memory while naga works them out, so this ends the
+/// program when it needs too much. For one that was started only to try an effect.
+pub fn read_carefully(text: &str) -> Result<(), Wrong> {
+    const ENOUGH: usize = 256 << 20;
+    let kind = read_effect(text)?.look();
+    crate::memory::limited(ENOUGH, t!("It needs too much memory"), || guarded(kind).map(|_| ()))
 }
 
 /// Reads an effect from a file, has the driver build it, and draws some of it as large as 4K, with its values as they are at the
 /// begin and at both ends. This can hang or kill the program when the driver is bad, so it runs in one of its own.
 pub fn try_effect(gpu: &Gpu, text: &str) -> Result<(), Wrong> {
     let kind = read_effect(text)?.look();
-    guarded(kind)?;
+    let (_, once) = guarded(kind)?;
     let mut chain = Chain::new(gpu, gpu.device.create_sampler(&Default::default()));
-    let pipes = chain.load(gpu, kind).map_err(|e| Wrong { line: None, says: short(&e) })?;
+    chain.left = for_loops(WORK, kind, once).ok_or_else(too_much)?;
+    let pipes = chain.load(gpu, kind).map_err(|e| Wrong { line: None, says: short(&e) })?.passes;
     let most = gpu.device.limits().max_texture_dimension_2d;
     let size = (3840.min(most), 2160.min(most));
     let [input, out] = [(); 2].map(|()| canvas(&gpu.device, size.0, size.1, DEEP));

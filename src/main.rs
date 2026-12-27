@@ -14,6 +14,7 @@ mod fetch;
 mod freesound;
 mod lock;
 mod media;
+mod memory;
 mod model;
 mod presence;
 mod render;

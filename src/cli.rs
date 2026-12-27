@@ -2,8 +2,8 @@ use crate::audio::{Bank, By};
 use crate::checkup;
 use crate::export::{self, Format, Progress, Settings};
 use crate::media::HWACCEL;
-use crate::model::{Fps, Project, read_effect};
-use crate::render::{Gpu, try_effect};
+use crate::model::{Fps, Project};
+use crate::render::{Gpu, read_carefully, try_effect};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 
@@ -79,7 +79,7 @@ fn effect(args: &[&str]) -> Result<(), String> {
     let [file] = args else { return Err(format!("effect needs a file\n\n{HELP}")) };
     std::env::var("RUSTCUT_SPEAK").into_iter().for_each(|l| crate::lang::speak(&l));
     let text = std::fs::read_to_string(file).map_err(|e| e.to_string())?;
-    read_effect(&text).map_err(|e| e.to_string())?;
+    read_carefully(&text).map_err(|e| e.to_string())?;
     try_effect(&Gpu::headless()?, &text).map_err(|e| e.to_string())?;
     println!("it works");
     Ok(())

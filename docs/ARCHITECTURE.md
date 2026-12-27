@@ -89,7 +89,7 @@ src/
     alike    "Find sounds like this": the bar above the timeline and the lines on the wave
     listen   the rows of a loop that listens, with the equaliser
     tracing  things that are followed: jobs, corrections, blur and names. The player marks them in preview/trace, the list is in inspector/trace
-    effect_files  the folder with effects of ones own: a thread looks into it and has a second rustcut try what is new
+    effect_files  the folder with effects of ones own: a thread looks into it and has a second rustcut try what is new, and the question about those of a project
     layouts  several pictures on one canvas, clips that change places
     shared   files that all windows write, the settings and the layout: each puts in only what it has changed
     files/   saving, drafts, watch: which files are there and which came back, start: the page with the last projects, their pictures are made in the background
@@ -100,6 +100,7 @@ src/
   cli.rs     rustcut render ...
   checkup.rs tries every decoder and encoder, for Settings > Check this computer and `rustcut check`
   crash.rs   the note that stays when the program dies without a panic, what is in it no longer allocates or locks
+  memory.rs  the allocator, for a limit that is the same on every system: `limited`, only the rustcut that tries an effect uses it
   update.rs  finds, checks and installs new releases, made by tools/release.sh
   lock.rs    `Mutex` and `Condvar` for everybody: they go on after a panic. `caught` for work that somebody waits for
   fetch.rs   the large files some tools need: a table with address, size and sum, fetched after a click (ui/fetching), kept until somebody deletes them
