@@ -397,7 +397,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 **Plugins**
 - [ ] Plugins for effects, transitions, generators, text styles, importers, exporters, panels and tools
 - [ ] Large transition library, ours and from others
-- [x] Shader effects and transitions as a single file, reloaded while you edit it. They go along in the project, and a bad one can not hang the program
+- [x] Shader effects and transitions as a single file, reloaded while you edit it. They go along in the project, wait there for a yes on another computer, and a bad one can not hang the program
 - [ ] Scripting for automation and batch work
 - [ ] Plugins run isolated, ask before touching files or the network, and cannot take the editor down
 - [ ] Stable plugin interface with version checks, documentation, examples and a starter template

@@ -228,7 +228,7 @@ impl Item {
 }
 
 /// The sum of a file as everybody writes it down (FIPS 180-4).
-fn sha256(mut from: impl Read) -> std::io::Result<String> {
+pub fn sha256(mut from: impl Read) -> std::io::Result<String> {
     // the first 32 bits behind the point of the cube roots of the first 64 primes, and of the square roots of the first 8
     let primes = || (2u32..).filter(|n| (2..*n).take_while(|d| d * d <= *n).all(|d| n % d != 0));
     let bits = |root: f64| (root.fract() * 4_294_967_296.0) as u32;

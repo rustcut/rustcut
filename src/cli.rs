@@ -98,6 +98,9 @@ fn render(args: &[&str]) -> Result<(), String> {
     let gpu = Gpu::headless()?;
     println!("graphics: {}", gpu.name);
     crate::ui::effect_files_now(&p, &gpu);
+    if !p.strange_effects().is_empty() {
+        println!("It brings effects of its own that nobody has allowed on this computer. Open it in the window of rustcut to do that");
+    }
     let prog = Progress::default();
     let start = std::time::Instant::now();
     std::thread::scope(|s| {

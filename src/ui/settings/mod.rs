@@ -95,6 +95,8 @@ pub struct Settings {
     pub recent: Vec<PathBuf>,
     /// computers in the network whose files may be opened
     pub computers: Vec<String>,
+    /// effects out of projects that may run here, by their `effect_sum`
+    pub effects: Vec<String>,
     /// what was used last from the search, by `search::What::key`
     pub searched: Vec<String>,
     /// lessons of the tutorial that were done, by their key
@@ -155,6 +157,7 @@ impl Default for Settings {
             last_version: String::new(),
             recent: vec![],
             computers: vec![],
+            effects: vec![],
             searched: vec![],
             learned: vec![],
             reached: String::new(),
@@ -204,6 +207,7 @@ impl Settings {
         }
         s.was = Was::now(&s);
         s.computers.iter().for_each(|c| crate::model::away::allow(c));
+        s.effects.iter().for_each(|e| crate::model::allow_effect(e));
         crate::media::start_cache(&s.cache_folder);
         s
     }

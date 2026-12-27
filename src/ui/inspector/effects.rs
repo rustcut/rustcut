@@ -3,7 +3,7 @@ use super::{Sel, grading, mask, picture, trace};
 use crate::media::{people_going, people_ready, people_stop};
 use crate::model::*;
 use crate::ui::widgets::{elide, empty, fold, icon_at, icons, toggle_room};
-use crate::ui::{Editor, fetching, saved, theme};
+use crate::ui::{Editor, effect_files, fetching, saved, theme};
 use eframe::egui::{self, Button, Popup, PopupCloseBehavior, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -84,7 +84,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     ui.add_space(4.0);
     let all = line(ui, theme::BAR);
     let r = ui.interact(all, id, Sense::click_and_drag());
-    let lost = effect_files().into_iter().find(|f| f.key == e.kind && f.made.is_none()).map(|f| f.name);
+    let lost = effect_file(&e.kind).filter(|f| f.made.is_none()).map(|f| f.name);
     let name = e.kind().map_or(lost.as_deref().unwrap_or(&e.kind), |k| t!(k.name));
     r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, name));
     let hot = r.hovered() || r.dragged() || r.has_focus();
@@ -129,12 +129,9 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     if !open {
         return (all, drag);
     }
-    let file = effect_files().into_iter().find(|f| f.key == e.kind);
-    match &file {
-        Some(f) if f.waits() => _ = ui.weak(t!("It is being tried on this computer")),
-        Some(EffectFile { wrong: Some(e), .. }) => _ = ui.label(RichText::new(e).color(theme::KEY)),
-        None if e.kind().is_none() => _ = ui.weak(t!("This version does not know this effect. It stays in the project for one that does.")),
-        _ => {}
+    effect_files::trouble(ed, ui, &e.kind);
+    if e.kind().is_none() && effect_file(&e.kind).is_none() {
+        ui.weak(t!("This version does not know this effect. It stays in the project for one that does."));
     }
     if e.kind().is_some_and(|k| k.knows_footage()) {
         footage(ed, ui, first);

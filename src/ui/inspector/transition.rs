@@ -2,7 +2,7 @@ use super::row::{self, Num, Row, group};
 use super::{Sel, picture};
 use crate::model::*;
 use crate::ui::widgets::{choice, dropdown, icons};
-use crate::ui::{Editor, inspector_animation, theme};
+use crate::ui::{Editor, effect_files, inspector_animation, theme};
 use eframe::egui::{self, Ui, UiBuilder};
 
 /// How the clip takes over from the one before it. Shown once it has a transition, they are added on the left.
@@ -25,7 +25,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let mut row = Row::new(ui, "Type");
     let name = |k: &'static TransKind| if sound { t!("Crossfade") } else { t!(k.look.name) };
     let unknown = TransKind::find(&first.look.kind).is_none();
-    let file = effect_files().into_iter().find(|f| f.key == first.look.kind);
+    let file = effect_file(&first.look.kind);
     let area = row.wide();
     let mut pick = None;
     row.ui.scope_builder(UiBuilder::new().max_rect(area), |ui| {
@@ -99,10 +99,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
 
     let around = |c: &Clip| place(c).map_or((0, 0), |(t, i)| t.around(i));
     let missing = |c: &Clip| place(c).map_or((0, 0), |(t, i)| p.missing(t, i));
-    if let Some(e) = file.as_ref().and_then(|f| f.wrong.as_ref()) {
-        ui.label(egui::RichText::new(e).color(theme::KEY));
-    }
-    if unknown {
+    effect_files::trouble(ed, ui, &first.look.kind);
+    if unknown && file.is_none() {
         ui.weak(t!("This version does not know this transition and shows a dissolve. It stays in the project."));
     }
     if !sound && !sel.clips().any(touches) {

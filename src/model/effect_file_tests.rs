@@ -13,7 +13,7 @@ fn a_file_says_what_our_tables_say() {
         //! room: open size 3\r\n\r\nfn soften(uv: vec2f) -> vec4f { return src_at(uv); } //! value: not read";
     let k = read_effect(text).unwrap().look();
     assert_eq!((k.key, k.name, k.search, k.group, k.values.len()), ("file:warm-1", "Glow", "orange frame", YOURS, 1));
-    assert_eq!((k.passes[0].run, k.passes[1].run, k.shader), ("soften", "mixed", text));
+    assert_eq!((k.passes[0].run, k.passes[1].run, k.shader), ("soften", "mixed", &text[3..]), "naga does not know a byte order mark");
     assert!(matches!(k.passes[0].size, PassSize::By("size")) && matches!(k.room, Room::Open(&[("size", 3.0)])));
     let v = &k.values[0];
     assert_eq!((v.name, v.max, v.default[0], v.unit, v.length), ("Size, or so", 0.2, 0.05, "%", true));
@@ -87,11 +87,24 @@ fn with(kind: &str) -> Project {
     p
 }
 
+fn text(id: &str, name: &str) -> String {
+    format!("//! rustcut effect 1\n//! id: {id}\n//! name: {name}\nfn draw() {{}}")
+}
+/// a project with one effect that brings its file, and somebody has said yes to it when `yes`
+fn from_someone(id: &str, name: &str, yes: bool) -> Project {
+    let mut p = with(&format!("file:{id}"));
+    p.effect_files = vec![text(id, name).into()];
+    if yes {
+        allow_effect(&effect_sum(&text(id, name)));
+    }
+    p
+}
+
 #[test]
 fn a_project_has_its_files_with_it_and_loses_none() {
-    let text = |name: &str| format!("//! rustcut effect 1\n//! id: goes-along\n//! name: {name}\nfn draw() {{}}");
+    let text = |name: &str| text("goes-along", name);
     let mut p = with("file:goes-along");
-    assert_eq!(p.missing_effects(), [("goes-along".to_string(), None)]);
+    assert_eq!(p.missing_effects(), [("goes-along".to_string(), Missing::Broken)]);
     assert!(!p.text().unwrap().contains("effect_files") && p.text().unwrap().contains("\"size\""));
 
     // as it came from somebody, and nobody has tried it here: saving keeps it
@@ -100,11 +113,12 @@ fn a_project_has_its_files_with_it_and_loses_none() {
     assert_eq!(q.effect_files, [text("Old").into()]);
     assert_eq!(serde_json::from_str::<serde_json::Value>(&p.text().unwrap()).unwrap()["version"], OWN_EFFECTS);
 
+    allow_effect(&effect_sum(&text("Old")));
     bring_effect_files(&q.effect_files);
-    let find = || effect_files().into_iter().find(|f| f.key == "file:goes-along").unwrap();
-    assert!(find().waits() && q.missing_effects().is_empty() && EffectKind::find("file:goes-along").is_none());
+    let find = || effect_file("file:goes-along").unwrap();
+    assert!(find().waits() && q.missing_effects()[0].1 == Missing::Waits && EffectKind::find("file:goes-along").is_none());
     effect_file_tried(&text("Old"), None, Err("no".into()));
-    assert_eq!(q.missing_effects(), [("Old".to_string(), Some("no".to_string()))]);
+    assert_eq!((q.missing_effects(), find().wrong.as_deref()), (vec![("Old".to_string(), Missing::Broken)], Some("no")));
     assert_eq!(Project::read(&q.text().unwrap(), "a").unwrap().effect_files, q.effect_files);
 
     effect_file_tried("//! rustcut effect 1\n//! id: another\n//! name: A", Some(Path::new("/x/another.wgsl")), Ok(()));
@@ -121,6 +135,8 @@ fn a_project_has_its_files_with_it_and_loses_none() {
     assert_eq!((find().name.as_str(), find().wrong.as_deref()), ("New", Some("Line 4: no")));
     assert!(std::ptr::eq(EffectKind::find("file:goes-along").unwrap(), kind) && q.missing_effects().is_empty());
     assert_eq!(q.packed().effect_files, [text("New").into()]);
+    effect_file_unread(path, "locked".into());
+    assert_eq!((find().name.as_str(), find().wrong.as_deref(), find().made.is_some()), ("New", Some("locked"), true));
 
     // an export goes on with what it began with
     {
@@ -128,7 +144,7 @@ fn a_project_has_its_files_with_it_and_loses_none() {
         effect_file_tried(&text("Later"), Some(path), Ok(()));
         assert!(std::ptr::eq(EffectKind::find("file:goes-along").unwrap(), kind));
     }
-    assert_eq!(EffectKind::find("file:goes-along").unwrap().name, "Later");
+    assert_eq!((EffectKind::find("file:goes-along").unwrap().name, find().wrong), ("Later", None));
 
     // two with one id
     effect_file_tried(&text("Copy"), Some(Path::new("/x/copy.wgsl")), Ok(()));
@@ -138,6 +154,82 @@ fn a_project_has_its_files_with_it_and_loses_none() {
     effect_file_gone(path);
     assert!(find().path.is_none() && EffectKind::find("file:goes-along").is_some());
     assert!(!effect_files().iter().any(|f| f.name == "Copy"));
+}
+
+/// A mistake in the folder never costs the version that works in the project, whichever of them is seen first.
+#[test]
+fn a_mistake_in_the_folder_leaves_the_project_what_it_has() {
+    for folder_first in [true, false] {
+        let id = if folder_first { "folder-first" } else { "project-first" };
+        let (key, path) = (format!("file:{id}"), Path::new("/x/mine.wgsl"));
+        let p = from_someone(id, "Works", true);
+        let broken = || effect_file_tried(&text(id, "Broken"), Some(path), Err("Line 4: no".into()));
+        if folder_first {
+            broken();
+        }
+        bring_effect_files(&p.effect_files);
+        assert_eq!(p.packed().effect_files, p.effect_files, "saved before it was tried");
+        effect_file_tried(&text(id, "Works"), None, Ok(()));
+        if !folder_first {
+            broken();
+        }
+        assert_eq!((p.packed().effect_files, p.missing_effects()), (p.effect_files.clone(), vec![]), "{id}");
+        assert_eq!((EffectKind::find(&key).unwrap().name, effect_file(&key).unwrap().path), ("Works", None));
+        assert_eq!(made_from_files().iter().filter(|m| m.look().key == key).count(), 1);
+        let there = || effect_files().into_iter().find(|f| f.path.as_deref() == Some(path)).unwrap();
+        assert_eq!((there().name.as_str(), there().wrong.as_deref()), ("Broken", Some("Line 4: no")), "and it is said");
+        // repaired, it is the one that counts again
+        effect_file_tried(&text(id, "Repaired"), Some(path), Ok(()));
+        assert_eq!((EffectKind::find(&key).unwrap().name, p.packed().effect_files), ("Repaired", vec![text(id, "Repaired").into()]));
+        effect_file_gone(path);
+    }
+}
+
+#[test]
+fn what_a_project_brings_waits_for_a_yes_that_counts_for_this_text() {
+    let p = from_someone("of-a-stranger", "One", false);
+    bring_effect_files(&p.effect_files);
+    let names = |p: &Project| p.strange_effects().into_iter().map(|f| f.name).collect::<Vec<_>>();
+    assert!(!effect_files().iter().any(EffectFile::waits), "nobody may try it");
+    assert_eq!((names(&p), p.missing_effects()), (vec!["One".to_string()], vec![("One".to_string(), Missing::Asks)]));
+    assert_eq!(p.packed().effect_files, p.effect_files);
+    allow_effect(&effect_sum(&text("of-a-stranger", "One")));
+    assert!(names(&p).is_empty() && p.missing_effects()[0].1 == Missing::Waits);
+    effect_file_tried(&text("of-a-stranger", "One"), None, Ok(()));
+    assert!(p.missing_effects().is_empty());
+
+    let q = from_someone("of-a-stranger", "Another", false);
+    bring_effect_files(&q.effect_files);
+    assert_eq!(names(&q), ["Another"]);
+    assert!(EffectKind::find("file:of-a-stranger").is_none());
+    // the same in the folder is one's own
+    effect_file_tried(&text("of-a-stranger", "Another"), Some(Path::new("/x/own.wgsl")), Ok(()));
+    assert!(names(&q).is_empty() && q.missing_effects().is_empty());
+}
+
+#[test]
+fn an_export_waits_for_as_long_as_effects_are_being_tried() {
+    let mut p = with("file:slow-0");
+    let texts: Vec<Arc<str>> = (0..6).map(|i| text(&format!("slow-{i}"), "Slow").into()).collect();
+    for i in 1..6 {
+        let c = &mut p.tracks[0].clips[0];
+        c.effects.push(VisualEffect { id: i + 1, kind: format!("file:slow-{i}"), ..c.effects[0].clone() });
+    }
+    texts.iter().for_each(|t| allow_effect(&effect_sum(t)));
+    bring_effect_files(&texts);
+    let (start, most) = (Instant::now(), Duration::from_millis(400));
+    let mut left = texts.iter();
+    p.wait_while(most, || {
+        std::thread::sleep(most / 2);
+        effect_file_tried(left.next().unwrap(), None, Ok(()));
+        true
+    });
+    assert!(start.elapsed() > 2 * most && p.missing_effects().is_empty(), "all together may take longer than one");
+
+    let p = from_someone("never-tried", "Never", true);
+    bring_effect_files(&p.effect_files);
+    p.wait_while(most, || false);
+    assert_eq!(p.missing_effects(), [("Never".to_string(), Missing::Waits)], "an export names it");
 }
 
 #[test]

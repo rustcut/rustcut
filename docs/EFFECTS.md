@@ -96,9 +96,10 @@ The card shows the effect on your video. To have another picture there while the
 
 ## What it can not do
 
-A file from a stranger can not harm you. A shader reads only the pictures it is given and writes only its own pixel. It reaches no files, no network and nothing else in memory. What could hang your graphics card is stopped:
+A shader reads only the pictures it is given and writes only its own pixel. It reaches no files, no network and nothing else in memory. What could hang your graphics card is stopped:
 
-- Each pixel has a budget for its loops, about 32,000 sums or 1,000 looks at the picture for all passes together. Loops end when it is used up, and rustcut says so when you save the file.
+- Each pixel has a budget, about 32,000 sums or 1,000 looks at the picture for all passes together. Copying an array costs as much as it is long. Loops end when the budget is used up, and rustcut says so when you save the file.
+- With more than eight effects from files over the whole picture at the same time, each further one gets less. Heavy ones stop earlier then, or are left out.
 - 64 KB for the file, 16 KB for its variables.
 - Each new version is tried by a second rustcut that nobody sees. When the driver hangs or crashes, only that one ends, and the effect is not used.
 
@@ -106,4 +107,8 @@ A file from a stranger can not harm you. A shader reads only the pictures it is 
 
 ## In projects
 
-A project has the effects it uses in it, so it looks the same on another computer and next year. When the same effect is in your folder, that one is used. Think of it when an effect of somebody else may not be passed on.
+A project has the effects it uses in it, so it looks the same on another computer and next year. When the same effect is in your folder and works, that one is used.
+
+Effects that come with a project of somebody else do not run before you say yes to them, once for each. Until then their clips are shown without them. If the effect changes, rustcut asks again. Whoever gets your project is asked the same.
+
+Think of it when an effect of somebody else may not be passed on.

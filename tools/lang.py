@@ -64,7 +64,7 @@ Text = collections.namedtuple("Text", "file line at end literal key call table w
 # Words for the search of English speakers and names of keys: these have no translation of their own.
 ENGLISH = set("""No space left|os error 112|not enough space|Permission denied|Read-only file system|Access is denied|File too large
 Error while opening encoder|Could not open encoder|OpenEncodeSession|Invalid data|Cannot load|No capable devices|Unknown encoder|Windows-1251|Windows-1252
-export more|missing files|project motion blur|shape parts|camera target|animation numbers|effect of a clip|mixer settings|fit music|lined up
+export more|missing files|strange effects|project motion blur|shape parts|camera target|animation numbers|effect of a clip|mixer settings|fit music|lined up
 Semicolon|Comma|Period|Backtick|Home|Escape|Movies|Videos|Twemoji COLRv0|Slowed + reverb|Nightcore""".replace("\n", "|").split("|"))
 
 

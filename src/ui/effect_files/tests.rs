@@ -16,7 +16,7 @@ fn what_an_editor_saves_is_seen() {
             if text.contains("//! by: me") {
                 asked.push((text.len(), again));
             }
-            if text.contains("broken") { Err("Line 9: no".into()) } else { Ok(()) }
+            Some(if text.contains("broken") { Err("Line 9: no".into()) } else { Ok(()) })
         });
         asked.clone()
     };
@@ -77,12 +77,45 @@ fn a_try_that_dies_is_a_sentence_and_is_not_repeated() {
     let mut w = Watch { exe: program.clone(), dir: d.clone(), backend, seen: BTreeMap::new(), known: BTreeMap::new() };
     let count = || std::fs::read_to_string(d.join("dies.sh.count")).unwrap().lines().count();
     for _ in 0..3 {
-        assert!(w.tried("some text", false).unwrap_err().contains("driver"));
+        assert!(w.tried("some text", false).unwrap().unwrap_err().contains("driver"));
     }
     assert_eq!(count(), 1);
     // saved again
-    assert!(w.tried("some text", true).is_err());
+    assert!(w.tried("some text", true).unwrap().is_err());
     assert_eq!(count(), 2);
+    // that it could not be started says nothing about the text
+    w.exe = d.join("not there");
+    assert!(w.tried("another text", false).is_none());
+    w.exe = program;
+    assert!(w.tried("another text", false).unwrap().is_err());
+    clear(&d);
+}
+
+/// Another program holds a file for a moment, or it is on a disk that sleeps.
+#[test]
+#[cfg(unix)]
+fn a_file_that_can_not_be_read_is_read_later() {
+    let d = dir("effect-later");
+    let mut w = Watch { exe: PathBuf::new(), dir: d.clone(), backend: String::new(), seen: BTreeMap::new(), known: BTreeMap::new() };
+    // a link to nothing yet has no time and size, one to a folder can not be read, not even by root
+    let path = begin(&d, false).unwrap();
+    let text = std::fs::read(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    let real = d.join("real");
+    std::fs::create_dir(&real).unwrap();
+    std::os::unix::fs::symlink(&real, &path).unwrap();
+    let round = |w: &mut Watch, end: Option<Result<(), String>>| w.round(|_, _, _| end.clone());
+    round(&mut w, Some(Ok(())));
+    assert_eq!(find(&path).unwrap().wrong.as_deref(), Some("The file can not be read. Maybe another program has it open"));
+    let changes = |w: &mut Watch| w.seen[&path].is_none();
+    assert!(changes(&mut w), "it is looked at again though its time and size stay");
+    std::fs::remove_dir(&real).unwrap();
+    std::fs::write(&real, text).unwrap();
+    round(&mut w, None);
+    assert!(find(&path).unwrap().wrong.unwrap().contains("keeps trying"));
+    round(&mut w, Some(Ok(())));
+    let f = find(&path).unwrap();
+    assert!(f.made.is_some() && f.wrong.is_none(), "{:?}", f.wrong);
     clear(&d);
 }
 
@@ -101,4 +134,40 @@ fn files_of_others_are_copied_with_their_picture() {
     std::fs::write(&file, "fn main() {}").unwrap();
     assert!(keep(&file, &to).unwrap_err().starts_with("My transition: Line 1"));
     clear(&d);
+}
+
+/// From a project of a stranger to the yes, with the settings.
+#[test]
+fn an_effect_out_of_a_project_waits_for_a_yes() {
+    use crate::render::Renderer;
+    let mut ed = Editor::new(Default::default(), Renderer::new(Gpu::headless().unwrap()));
+    // the settings of the tests stay on the disk
+    let id = format!("strange-{}", std::process::id());
+    let text: Arc<str> =
+        format!("//! rustcut effect 1\n//! id: {id}\n//! name: Strange\nfn draw(uv: vec2f) -> vec4f {{ return src_at(uv); }}").into();
+    let mut c = Clip::new(1, Kind::Text(TextStyle::default()), 0, 30);
+    c.effects.push(VisualEffect { kind: format!("file:{id}"), ..VisualEffect::new(1, EffectKind::find("blur").unwrap()) });
+    let mut p = Project { effect_files: vec![text.clone()], next_id: 5, ..Default::default() };
+    p.tracks[0].clips.push(c);
+    ed.replace_project(p, None);
+    let mut w =
+        Watch { exe: PathBuf::new(), dir: "/not/there".into(), backend: String::new(), seen: BTreeMap::new(), known: BTreeMap::new() };
+    w.round(|_, _, _| panic!("nobody has said yes"));
+    let strange = ed.p.strange_effects();
+    assert_eq!(strange.len(), 1);
+    allow(&mut ed, strange.into_iter().map(|f| f.text));
+    assert!(ed.settings.effects.contains(&effect_sum(&text)));
+    let mut tried = 0;
+    w.round(|_, t, _| {
+        tried += (*t == *text) as u32;
+        Some(Ok(()))
+    });
+    assert!(tried == 1 && EffectKind::find(&format!("file:{id}")).is_some());
+
+    // one that was in the folder and is deleted there is no stranger the next time
+    let own = text.replace("Strange", "Own").replace(&id, &format!("own-{id}"));
+    effect_file_tried(&own, Some(Path::new("/x/own.wgsl")), Ok(()));
+    effect_file_gone(Path::new("/x/own.wgsl"));
+    tick(&mut ed);
+    assert!(ed.settings.effects.contains(&effect_sum(&own)));
 }

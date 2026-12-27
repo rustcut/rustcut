@@ -1,13 +1,18 @@
 //! Effects and transitions that somebody wrote as one text file, see docs/EFFECTS.md. Lines with `//!` at its top say what the
 //! tables in `effects/` say about ours, the rest is the shader. Here they are read and known by their key, for as long as the
 //! program runs. Whether a shader may run is found out in render/effect_file.rs, and ui/effect_files.rs looks into the folder.
+//!
+//! What lies in the folder somebody has put there. What a project brings along does not run before the person has said yes to it,
+//! which counts for exactly this text.
 use crate::lang::foreign;
 use crate::lock::Mutex;
 use crate::model::*;
 use std::cell::RefCell;
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 /// In front of the id, in projects too. Those of transitions begin with `to_` like all of them.
 pub const FROM_FILE: &str = "file:";
@@ -17,6 +22,8 @@ const NEWEST: u32 = 1;
 pub const FILE_LETTERS: usize = 64 << 10;
 const VALUES_MOST: usize = 32;
 const PASSES_MOST: usize = 8;
+/// trying one ends sooner than this, see ui/effect_files.rs
+const NOTHING_HAPPENS: Duration = Duration::from_secs(60);
 
 #[derive(Clone, Copy)]
 pub enum Made {
@@ -49,6 +56,7 @@ impl std::fmt::Display for Wrong {
     }
 }
 
+/// One in the folder, or one that a project brought. There can be both with the same key, see `rank`.
 #[derive(Clone)]
 pub struct EffectFile {
     /// as in projects. Empty when the file does not say it.
@@ -61,13 +69,57 @@ pub struct EffectFile {
     pub wrong: Option<String>,
     /// where it lies in the folder. None: a project brought it, or it was deleted
     pub path: Option<PathBuf>,
+    /// it came with a project, and nobody has said yes to it
+    pub asks: bool,
 }
 
 impl EffectFile {
     /// nobody has tried it yet
     pub fn waits(&self) -> bool {
-        self.made.is_none() && self.wrong.is_none()
+        self.made.is_none() && self.wrong.is_none() && !self.asks
     }
+    /// The highest of those with the same key is used: the one in the folder when it works, then the one of the project.
+    fn rank(&self) -> u8 {
+        match (self.made.is_some(), self.path.is_some()) {
+            (true, true) => 4,
+            (true, false) => 3,
+            _ if self.wrong.is_none() => 2,
+            (false, here) => here as u8,
+        }
+    }
+}
+
+fn best<'a>(all: &'a [EffectFile], key: &str) -> Option<&'a EffectFile> {
+    all.iter().filter(|f| f.key == key).max_by_key(|f| f.rank())
+}
+
+/// What is known about the effect or the transition with this key.
+pub fn effect_file(key: &str) -> Option<EffectFile> {
+    seen(|a| best(a, key).cloned())
+}
+/// the files as this thread sees them, see `Held`
+fn seen<T>(f: impl FnOnce(&[EffectFile]) -> T) -> T {
+    HELD.with_borrow(|h| match h {
+        Some(h) => f(h),
+        None => all(|a| f(a)),
+    })
+}
+
+static ALLOWED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
+/// By this the settings remember a text somebody has said yes to. A stranger can not make another one with the same.
+pub fn effect_sum(text: &str) -> String {
+    crate::fetch::sha256(text.as_bytes()).unwrap_or_default()
+}
+/// From now on the text with this sum is tried and used like those in the folder.
+pub fn allow_effect(sum: &str) {
+    ALLOWED.lock().unwrap().insert(sum.into());
+    if all(|a| a.iter().any(|f| f.asks)) {
+        change(|all| all.iter_mut().filter(|f| f.asks).for_each(|f| f.asks = asks(&f.text)));
+    }
+}
+fn asks(text: &str) -> bool {
+    !ALLOWED.lock().unwrap().contains(&effect_sum(text))
 }
 
 #[cfg(not(test))]
@@ -109,16 +161,12 @@ impl Drop for Held {
 }
 
 pub(super) fn made_from_file(key: &str) -> Option<Made> {
-    let of = |all: &[EffectFile]| all.iter().find(|f| f.key == key)?.made;
-    if let Some(held) = HELD.with_borrow(|h| h.as_deref().map(of)) {
-        return held;
-    }
-    all(|a| of(a))
+    seen(|a| best(a, key)?.made)
 }
 
 /// for lists: those that are in the folder or came with the open project, and work
 pub fn made_from_files() -> Vec<Made> {
-    all(|a| a.iter().filter_map(|f| f.made).collect())
+    all(|a| a.iter().filter(|f| best(a, &f.key).is_some_and(|b| std::ptr::eq(b, *f))).filter_map(|f| f.made).collect())
 }
 
 fn change(f: impl FnOnce(&mut Vec<EffectFile>)) {
@@ -129,28 +177,58 @@ fn change(f: impl FnOnce(&mut Vec<EffectFile>)) {
 /// Say how trying a file ended. `path` is None for one that a project brought.
 pub fn effect_file_tried(text: &str, path: Option<&Path>, end: Result<(), String>) {
     let (key, name) = key_and_name(text);
-    let name = name.or(path.and_then(Path::file_stem).map(|n| n.to_string_lossy().into_owned())).unwrap_or(key.clone());
     let end = end.and_then(|()| read_effect(text).map_err(|e| e.to_string()));
+    let Some(path) = path else {
+        return change(|all| {
+            let Some(f) = all.iter_mut().find(|f| f.path.is_none() && f.key == key && *f.text == *text) else { return };
+            match end {
+                Ok(made) => f.made = Some(made),
+                Err(e) => f.wrong = Some(e),
+            }
+        });
+    };
+    let name = name.unwrap_or_else(|| stem(path));
     change(|all| {
-        let twin = all.iter().find(|f| !key.is_empty() && f.key == key && f.path.is_some() && f.path.as_deref() != path);
+        let twin = all.iter().find(|f| !key.is_empty() && f.key == key && f.path.as_deref().is_some_and(|p| p != path));
         let (key, end) = match twin {
-            // the project gets the one in the folder
-            Some(_) if path.is_none() => return,
             Some(t) => (String::new(), Err(tf!("It has the same id as {}. Give one of them another", t.name))),
             None => (key, end),
         };
         // with another id it is another effect, clips may still use the one before
-        path.into_iter().for_each(|p| let_go(all, p, |f| f.key != key));
-        let same = |f: &EffectFile| if key.is_empty() { path.is_some() && f.path.as_deref() == path } else { f.key == key };
-        let old = all.iter().position(same).map(|i| all.remove(i));
-        let new = EffectFile { key, name, text: text.into(), made: None, wrong: None, path: path.map(Into::into) };
-        all.push(match (end, old) {
-            (Ok(made), _) => EffectFile { made: Some(made), ..new },
+        let_go(all, path, |f| f.key != key);
+        let old = all.iter().position(|f| f.path.as_deref() == Some(path)).map(|i| all.remove(i));
+        let new = EffectFile { key, name, text: text.into(), made: None, wrong: None, path: Some(path.into()), asks: false };
+        let now = match (end, old) {
+            (Ok(made), _) => {
+                // the one of the project is still in the project
+                all.retain(|f| f.key != new.key);
+                EffectFile { made: Some(made), ..new }
+            }
             // it goes on as it was until the mistake is repaired
-            (Err(e), Some(old)) if old.made.is_some() => EffectFile { wrong: Some(e), path: new.path, ..old },
+            (Err(e), Some(old)) if old.made.is_some() => EffectFile { wrong: Some(e), ..old },
             (Err(e), _) => EffectFile { wrong: Some(e), ..new },
-        });
+        };
+        all.push(now);
         all.sort_by_key(|f| f.name.to_lowercase());
+    });
+}
+
+fn stem(path: &Path) -> String {
+    path.file_stem().unwrap_or_default().to_string_lossy().into_owned()
+}
+
+/// Nobody could even read this file in the folder. What it was before goes on.
+pub fn effect_file_unread(path: &Path, why: String) {
+    let here = |f: &EffectFile| f.path.as_deref() == Some(path);
+    if all(|a| a.iter().any(|f| here(f) && f.wrong.as_ref() == Some(&why))) {
+        return;
+    }
+    change(|all| match all.iter_mut().find(|f| here(f)) {
+        Some(f) => f.wrong = Some(why),
+        None => {
+            let (key, name, text) = (String::new(), stem(path), "".into());
+            all.push(EffectFile { key, name, text, made: None, wrong: Some(why), path: Some(path.into()), asks: false });
+        }
     });
 }
 
@@ -164,20 +242,23 @@ fn let_go(all: &mut Vec<EffectFile>, path: &Path, which: impl Fn(&EffectFile) ->
     all.iter_mut().filter(|f| here(f)).for_each(|f| f.path = None);
 }
 
-/// The project that is open now brings these. They wait until they were tried.
+/// The project that is open now brings these. They wait until somebody has said yes, and then until they were tried.
 pub fn bring_effect_files(texts: &[Arc<str>]) {
-    let new: Vec<_> = texts.iter().map(|t| (key_and_name(t), t.clone())).filter(|((key, _), _)| !key.is_empty()).collect();
+    // when two have the same id the first one counts, as in `needed_files`
+    let new: Vec<_> = texts.iter().rev().map(|t| (key_and_name(t), t.clone())).filter(|((key, _), _)| !key.is_empty()).collect();
     if new.is_empty() {
         return;
     }
     change(|all| {
         for ((key, name), text) in new {
-            if all.iter().any(|f| f.key == key && (f.path.is_some() || f.text == text)) {
+            // one in the folder with a mistake in it does not stand in for the one that works in the project
+            let known = |f: &EffectFile| f.key == key && if f.path.is_some() { f.made.is_some() } else { f.text == text };
+            if all.iter().any(known) {
                 continue;
             }
-            all.retain(|f| f.key != key);
-            let name = name.unwrap_or(key.clone());
-            all.push(EffectFile { key, name, text, made: None, wrong: None, path: None });
+            all.retain(|f| f.key != key || f.path.is_some());
+            let (name, asks) = (name.unwrap_or(key.clone()), asks(&text));
+            all.push(EffectFile { key, name, text, made: None, wrong: None, path: None, asks });
         }
     });
 }
@@ -308,7 +389,7 @@ pub fn read_effect(text: &str) -> Result<Made, Wrong> {
         values: values.leak(),
         passes: passes.into_iter().map(|p| p.1).collect::<Vec<_>>().leak(),
         room: room.1,
-        shader: text.to_string().leak(),
+        shader: text.trim_start_matches('\u{feff}').to_string().leak(),
     };
     Ok(if turn {
         Made::Turn(Box::leak(Box::new(TransKind { look, ease, picture, shown })))
@@ -444,37 +525,63 @@ impl Project {
     pub(super) fn count_from_files(&self) -> usize {
         self.keys_from_files().len().max(self.effect_files.len())
     }
-    /// The files of the effects this project uses, for the project file. What is known here goes first, it may have been changed.
+    /// The files of the effects this project uses, for the project file. One that works here goes first, it may have been
+    /// changed. Otherwise the project keeps its own, whatever lies in the folder.
     pub(super) fn needed_files(&self) -> Vec<Arc<str>> {
-        let known = effect_files();
         let own: Vec<_> = self.effect_files.iter().map(|t| (key_and_name(t).0, t)).collect();
         let find = |key: &str| {
-            let known = known.iter().find(|f| f.key == key).map(|f| &f.text);
-            known.or(own.iter().find(|o| o.0 == key).map(|o| o.1)).cloned()
+            let (works, not) = match effect_file(key) {
+                Some(f) if f.made.is_some() => (Some(f.text), None),
+                f => (None, f.map(|f| f.text)),
+            };
+            works.or_else(|| own.iter().find(|o| o.0 == key).map(|o| o.1.clone())).or(not)
         };
         self.keys_from_files().into_iter().filter_map(find).collect()
     }
-    /// Until those that came with it were tried, or for half a minute. Not for the ui thread.
-    pub fn wait_for_effects(&self) {
-        let keys = self.keys_from_files();
-        for _ in 0..600 {
-            if !effect_files().iter().any(|f| f.waits() && keys.contains(f.key.as_str())) {
-                return;
+    /// Until those that came with it were tried, however many there are. Not for the ui thread.
+    pub fn wait_for_effects(&self, stop: &AtomicBool) {
+        self.wait_while(NOTHING_HAPPENS, || {
+            std::thread::sleep(Duration::from_millis(50));
+            !stop.load(Ordering::Relaxed)
+        });
+    }
+    /// Trying each has an end, so it only gives up when nothing has changed for `most`, or `pause` says so.
+    fn wait_while(&self, most: Duration, mut pause: impl FnMut() -> bool) {
+        let (mut last, mut since) = (effect_files_changed(), Instant::now());
+        while self.missing_effects().iter().any(|m| m.1 == Missing::Waits) && since.elapsed() < most && pause() {
+            let now = effect_files_changed();
+            if now != last {
+                (last, since) = (now, Instant::now());
             }
-            std::thread::sleep(std::time::Duration::from_millis(50));
         }
     }
-    /// Names of the effects and transitions from files that can not be shown, and why when that is known. Not those that
-    /// are only waiting to be tried.
-    pub fn missing_effects(&self) -> Vec<(String, Option<String>)> {
-        let known = effect_files();
-        let lacks = |key: &str| match known.iter().find(|f| f.key == key) {
-            Some(f) if f.made.is_some() || f.waits() => None,
-            Some(f) => Some((f.name.clone(), f.wrong.clone())),
-            None => Some((key.trim_start_matches("to_").trim_start_matches(FROM_FILE).to_string(), None)),
+    /// Names of the effects and transitions from files that are not shown.
+    pub fn missing_effects(&self) -> Vec<(String, Missing)> {
+        let lacks = |key: &str| match effect_file(key) {
+            Some(f) if f.made.is_some() => None,
+            Some(f) if f.waits() => Some((f.name, Missing::Waits)),
+            Some(f) if f.wrong.is_none() => Some((f.name, Missing::Asks)),
+            Some(f) => Some((f.name, Missing::Broken)),
+            None => Some((key.trim_start_matches("to_").trim_start_matches(FROM_FILE).to_string(), Missing::Broken)),
         };
         self.keys_from_files().into_iter().filter_map(lacks).collect()
     }
+    /// The effects it uses and brought along that wait for a yes.
+    pub fn strange_effects(&self) -> Vec<EffectFile> {
+        if !all(|a| a.iter().any(|f| f.asks)) {
+            return vec![];
+        }
+        self.keys_from_files().into_iter().filter_map(effect_file).filter(|f| f.asks && f.made.is_none() && f.wrong.is_none()).collect()
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Missing {
+    /// it is being tried
+    Waits,
+    /// nobody has said yes to it
+    Asks,
+    Broken,
 }
 
 #[cfg(test)]
