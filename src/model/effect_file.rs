@@ -115,11 +115,11 @@ pub fn effect_sum(text: &str) -> String {
 pub fn allow_effect(sum: &str) {
     ALLOWED.lock().unwrap().insert(sum.into());
     if all(|a| a.iter().any(|f| f.asks)) {
-        change(|all| all.iter_mut().filter(|f| f.asks).for_each(|f| f.asks = asks(&f.text)));
+        change(|all| all.iter_mut().filter(|f| f.asks).for_each(|f| f.asks = !effect_allowed(&f.text)));
     }
 }
-fn asks(text: &str) -> bool {
-    !ALLOWED.lock().unwrap().contains(&effect_sum(text))
+pub fn effect_allowed(text: &str) -> bool {
+    ALLOWED.lock().unwrap().contains(&effect_sum(text))
 }
 
 #[cfg(not(test))]
@@ -152,6 +152,20 @@ thread_local!(static HELD: RefCell<Option<Vec<EffectFile>>> = const { RefCell::n
 pub struct Held(());
 pub fn hold_effect_files() -> Held {
     HELD.set(Some(effect_files()));
+    Held(())
+}
+/// The same for a project that is not the open one, with what it brings: `works` are those that were tried and may run.
+pub fn hold_effect_files_with(works: impl Iterator<Item = Arc<str>>) -> Held {
+    let mut all = effect_files();
+    for text in works {
+        let Ok(made) = read_effect(&text) else { continue };
+        let (key, name) = (made.look().key.to_string(), made.look().name.to_string());
+        if !all.iter().any(|f| f.key == key && f.path.is_some() && f.made.is_some()) {
+            all.retain(|f| f.key != key || f.path.is_some());
+            all.push(EffectFile { key, name, text, made: Some(made), wrong: None, path: None, asks: false });
+        }
+    }
+    HELD.set(Some(all));
     Held(())
 }
 impl Drop for Held {
@@ -257,7 +271,7 @@ pub fn bring_effect_files(texts: &[Arc<str>]) {
                 continue;
             }
             all.retain(|f| f.key != key || f.path.is_some());
-            let (name, asks) = (name.unwrap_or(key.clone()), asks(&text));
+            let (name, asks) = (name.unwrap_or(key.clone()), !effect_allowed(&text));
             all.push(EffectFile { key, name, text, made: None, wrong: None, path: None, asks });
         }
     });
@@ -267,7 +281,8 @@ pub fn bring_effect_files(texts: &[Arc<str>]) {
 fn key_and_name(text: &str) -> (String, Option<String>) {
     let head: Vec<&str> = head(text).map(|l| l.1).collect();
     let find = |word: &str| Some(head.iter().find_map(|l| l.strip_prefix(word)?.trim_start().strip_prefix(':'))?.trim());
-    let front = if head.first().is_some_and(|l| l.starts_with("rustcut transition")) { TURN_FROM_FILE } else { FROM_FILE };
+    let front =
+        if head.first().is_some_and(|l| l.split_whitespace().take(2).eq(["rustcut", "transition"])) { TURN_FROM_FILE } else { FROM_FILE };
     let key = find("id").filter(|id| good_id(id)).map_or(String::new(), |id| format!("{front}{id}"));
     (key, find("name").map(|n| n.chars().take(60).collect::<String>()).filter(|n| !n.is_empty()))
 }
@@ -338,6 +353,9 @@ pub fn read_effect(text: &str) -> Result<Made, Wrong> {
         let (word, rest) = (word.trim(), rest.trim());
         let short = |most: usize| (1..=most).contains(&rest.chars().count());
         match word {
+            // whoever only looks for the key stops at the first one
+            "id" if id.is_some() => return Err(wrong(t!("There is a second id. An effect can only have one").into())),
+            "name" if name.is_some() => return Err(wrong(t!("There is a second name. An effect can only have one").into())),
             "id" if good_id(rest) => id = Some(rest),
             "id" => return Err(wrong(t!("The id has 3 to 64 small letters from a to z, figures, - or _").into())),
             "name" if short(60) => name = Some(rest),

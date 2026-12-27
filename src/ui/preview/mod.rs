@@ -125,7 +125,11 @@ impl Screen {
         }
         if drawn {
             ed.renderer.quick = quick;
+            let crowded = ed.renderer.crowded().to_vec();
             let ready = ed.renderer.draw(&now.0, head, size, false);
+            if crowded != ed.renderer.crowded() {
+                ed.ctx.request_repaint(); // the panel that says so may be drawn before the player
+            }
             self.shown = (ready && !ed.renderer.looking).then_some(now);
             self.pictures += 1;
             if ed.renderer.looking {

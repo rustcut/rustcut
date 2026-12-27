@@ -79,8 +79,14 @@ pub fn merge(was: &Value, there: &Value, mine: &Value, deep: usize, lists: Lists
 
 /// A list of things used last: mine first, then what others have added.
 pub fn both(was: &[Value], there: &[Value], mine: &[Value]) -> Vec<Value> {
+    let mut all = all_of(was, there, mine);
+    all.truncate(20);
+    all
+}
+/// The same for a list where nothing may get lost.
+pub fn all_of(was: &[Value], there: &[Value], mine: &[Value]) -> Vec<Value> {
     let added = there.iter().filter(|v| !was.contains(v) && !mine.contains(v));
-    mine.iter().chain(added).take(20).cloned().collect()
+    mine.iter().chain(added).cloned().collect()
 }
 
 #[test]

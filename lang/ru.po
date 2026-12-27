@@ -611,6 +611,12 @@ msgstr "Кодировщик искажает цвета или кадры ({nam
 msgid "frame {f} could not be decoded in time"
 msgstr "кадр {f} не успел декодироваться"
 
+msgid "Some frames have too many heavy effects from files, so these are left out there: {out}"
+msgstr "В некоторых кадрах слишком много тяжёлых эффектов из файлов, поэтому этих эффектов там нет: {out}"
+
+msgid "Some frames have many heavy effects from files, so these may stop early there: {short}"
+msgstr "В некоторых кадрах много тяжёлых эффектов из файлов, поэтому эти могли сработать там не полностью: {short}"
+
 msgid "Finishing the file"
 msgstr "Завершение файла"
 
@@ -1407,6 +1413,12 @@ msgstr "Это сделано для более новой версии rustcut"
 
 msgid "The file is too large, the limit is 64 KB"
 msgstr "Файл слишком большой, допустимо не больше 64 КБ"
+
+msgid "There is a second id. An effect can only have one"
+msgstr "Строка id уже есть выше. У эффекта может быть только один id"
+
+msgid "There is a second name. An effect can only have one"
+msgstr "Строка name уже есть выше. У эффекта может быть только одно название"
 
 msgid "The id has 3 to 64 small letters from a to z, figures, - or _"
 msgstr "В id должно быть от 3 до 64 знаков: строчные латинские буквы, цифры, - или _"
@@ -6675,6 +6687,12 @@ msgstr "Это небольшие программы для видеокарты
 
 msgid "Clips are shown without them, and they stay in the project"
 msgstr "Клипы будут показаны без них, а в проекте эффекты останутся"
+
+msgid "There are too many heavy effects from files in this frame, so this one is left out"
+msgstr "В этом кадре слишком много тяжёлых эффектов из файлов, поэтому этот не показан"
+
+msgid "There are many heavy effects from files in this frame, so this one may stop early"
+msgstr "В этом кадре много тяжёлых эффектов из файлов, поэтому этот может сработать не полностью"
 
 msgid "It's being tested on this computer"
 msgstr "Проверяется на этом компьютере"

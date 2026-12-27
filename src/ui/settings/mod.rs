@@ -10,7 +10,7 @@ mod window;
 pub use presets::all as sets;
 pub use window::{Section, View, all, go, show};
 
-use crate::ui::shared::{Lists, Was, both};
+use crate::ui::shared::{Lists, Was, all_of, both};
 use crate::ui::{Action, export, keys, prompter, record, speech};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
@@ -238,7 +238,12 @@ impl Settings {
             (own, now)
         });
         let mut was = std::mem::take(&mut self.was);
-        let lists: Lists = |k, w, t, m| ["recent", "sounds", "searched"].contains(&k).then(|| both(w, t, m));
+        let lists: Lists = |k, w, t, m| match k {
+            "recent" | "sounds" | "searched" => Some(both(w, t, m)),
+            // what somebody has said yes to
+            "computers" | "effects" => Some(all_of(w, t, m)),
+            _ => None,
+        };
         let r = was.save_checked(file, self, lists, check);
         self.was = was;
         if let Some((own, now)) = lent {

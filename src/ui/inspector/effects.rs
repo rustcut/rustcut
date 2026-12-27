@@ -129,7 +129,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     if !open {
         return (all, drag);
     }
-    effect_files::trouble(ed, ui, &e.kind);
+    effect_files::trouble(ed, ui, &e.kind, (first.id, e.id));
     if e.kind().is_none() && effect_file(&e.kind).is_none() {
         ui.weak(t!("This version does not know this effect. It stays in the project for one that does."));
     }

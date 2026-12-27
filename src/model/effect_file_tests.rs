@@ -53,6 +53,11 @@ fn what_is_wrong_in_the_head_is_said_with_its_line() {
     says("//! rustcut effect 2\n", 1, "newer");
     says("//! rustcut effect 1\n//! name: A\n", 1, "id:");
     says("//! rustcut effect 1\n//! id: ab.c\n", 2, "3 to 64");
+    // clips would get another one than the one that was tried
+    says("//! rustcut effect 1\n//! id: first\n//! name: A\n//! id: second\n", 4, "second id");
+    says("//! rustcut effect 1\n//! id: first\n//! name: A\n//! name: B\n", 4, "second name");
+    let spaced = "//! rustcut   transition  1\n//! id : spaced\n//! name: A\n";
+    assert_eq!(key_and_name(spaced).0, read_effect(spaced).unwrap().look().key);
     let value = |v: &str, what: &str| says(&format!("{HEAD}\n//! value: {v}\n"), 5, what);
     value("Size number", "small letters");
     value("mix number", "taken");

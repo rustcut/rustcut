@@ -5,7 +5,7 @@ use crate::media::{
 };
 use crate::model::*;
 use crate::render::{Gpu, Renderer, footage_in, people_in};
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 use std::fs::File;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -435,6 +435,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
         r.sound = bank.clone();
         r.clear = clear;
         r.pool.lean = lean;
+        let mut crowded = BTreeSet::new();
         std::thread::scope(|s| {
             // draw, read back and write overlap: three frames are on the way at any time
             let (tx, rx) = sync_channel::<Vec<u8>>(if lean { 1 } else { 4 });
@@ -467,6 +468,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
                     failed = Some(tf!("frame {f} could not be decoded in time"));
                     break;
                 }
+                crowded.extend(r.crowded().iter().map(|c| (c.out, c.name)));
                 if f % 60 == 0 {
                     r.close_far(&p, f, 10.0);
                 }
@@ -506,6 +508,16 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
                 std::thread::sleep(Duration::from_millis(1));
             }
         });
+        let [short, out] = [false, true].map(|out| {
+            let names = crowded.iter().filter(|c| c.0 == out).map(|c| c.1);
+            names.collect::<Vec<_>>().join(", ")
+        });
+        if !out.is_empty() {
+            prog.note(tf!("Some frames have too many heavy effects from files, so these are left out there: {out}"));
+        }
+        if !short.is_empty() {
+            prog.note(tf!("Some frames have many heavy effects from files, so these may stop early there: {short}"));
+        }
     }
     // encoders hold back many frames, so writing the end takes a while too
     *prog.stage.lock().unwrap() = "Finishing the file";

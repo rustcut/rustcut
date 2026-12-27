@@ -635,6 +635,11 @@ impl Renderer {
         last.map_or(1.0, |y| (y + 1) as f32 / f.h as f32)
     }
 
+    /// Effects from files that had to go without some of their work in the picture `draw` made last.
+    pub fn crowded(&self) -> &[Crowded] {
+        &self.chain.crowded
+    }
+
     /// Draw one frame of the project into `target`. False when some pictures were not ready.
     pub fn draw(&mut self, p: &Project, frame: i64, size: (u32, u32), wait: bool) -> bool {
         (self.now, self.inside, self.room) = (frame, 0, (ROOM, 256));

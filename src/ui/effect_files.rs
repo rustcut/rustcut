@@ -16,8 +16,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, SystemTime};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::{Duration, Instant, SystemTime};
 
 /// how long trying one may take. A driver that has more to think about than that would hold up the window too.
 const PATIENCE: Duration = Duration::from_secs(20);
@@ -45,7 +45,7 @@ pub struct State {
 }
 
 /// Has the folder been looked at since the start? Before that nobody knows what is in it already.
-static LOOKED: AtomicBool = AtomicBool::new(false);
+static LOOKED: AtomicBool = AtomicBool::new(cfg!(test));
 
 struct Watch {
     /// this program as it was started, an update may put another one in its place
@@ -125,8 +125,9 @@ impl Watch {
     }
 
     fn ask(&self, text: &str) -> std::io::Result<Result<(), String>> {
+        static N: AtomicUsize = AtomicUsize::new(0);
         // stays English
-        let file = cache_dir().join(format!("trying-{}.wgsl", std::process::id()));
+        let file = cache_dir().join(format!("trying-{}-{}.wgsl", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
         std::fs::write(&file, text)?;
         let mut c = Command::new(&self.exe);
         c.arg("effect").arg(&file).env("RUSTCUT_SPEAK", crate::lang::now().code).env("WGPU_BACKEND", &self.backend);
@@ -177,6 +178,21 @@ pub fn now(p: &Project, gpu: &Gpu) {
     if let Some(mut w) = Watch::new(gpu, folder()) {
         w.round(Watch::tried);
     }
+}
+
+/// For a picture of a project that is not open: as long as this is there, its thread sees what the project brings and somebody has
+/// said yes to, beside what is in the folder. Can take long, they are tried first.
+pub fn lend(p: &Project, gpu: &Gpu) -> Option<Held> {
+    if p.effect_files.is_empty() {
+        return None;
+    }
+    let start = Instant::now();
+    while !LOOKED.load(Ordering::Relaxed) && start.elapsed() < 3 * PATIENCE {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let mut w = Watch::new(gpu, folder())?;
+    let works = p.effect_files.iter().filter(|t| effect_allowed(t) && w.tried(t, false) == Some(Ok(())));
+    Some(hold_effect_files_with(works.cloned()))
 }
 
 /// In every picture: forgets what was drawn with an older version, and says once what a project lacks.
@@ -235,8 +251,16 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     }
 }
 
-/// Why the effect or the transition with this key is not shown, or not as it is in its file now.
-pub fn trouble(ed: &mut Editor, ui: &mut Ui, key: &str) {
+/// Why the effect or the transition with this key is not shown, or not as it is in its file now. `who` is its clip and its number.
+pub fn trouble(ed: &mut Editor, ui: &mut Ui, key: &str, who: (Id, Id)) {
+    if let Some(c) = ed.renderer.crowded().iter().find(|c| (c.clip, c.effect) == who) {
+        let text = if c.out {
+            t!("There are too many heavy effects from files in this frame, so this one is left out")
+        } else {
+            t!("There are many heavy effects from files in this frame, so this one may stop early")
+        };
+        ui.label(RichText::new(text).color(theme::KEY));
+    }
     let Some(f) = effect_file(key) else { return };
     if f.waits() {
         ui.weak(t!("It's being tested on this computer"));
