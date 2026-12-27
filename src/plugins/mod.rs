@@ -695,9 +695,14 @@ pub fn show(p: &Plugin, state: Option<&PluginState>, seat: Seat, title: &str) ->
         return Err(No::Stranger);
     }
     let here = |p: &Arc<Process>| p.plugs.lock().unwrap().values().filter_map(Weak::upgrade).collect::<Vec<_>>();
-    let running: Vec<_> = ALL.lock().unwrap().running.values().filter_map(Weak::upgrade).filter(|p| !p.dead.load(SeqCst)).collect();
+    let (running, idle) = {
+        let all = ALL.lock().unwrap();
+        let running: Vec<_> = all.running.values().filter_map(Weak::upgrade).filter(|p| !p.dead.load(SeqCst)).collect();
+        (running, all.idle.iter().map(|i| i.0.n).collect::<Vec<_>>())
+    };
     let sits = |x: &Arc<Plug>| x.id == p.of.id && *x.seat.lock().unwrap() == Some(seat);
-    let plug = match running.iter().flat_map(here).find(sits) {
+    // one that idles was there before
+    let plug = match running.iter().flat_map(here).filter(sits).min_by_key(|p| idle.contains(&p.n)) {
         Some(plug) => plug,
         None => {
             let h = hold_as(p, state, &[], false, None)?;
