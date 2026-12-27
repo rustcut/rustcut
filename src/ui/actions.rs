@@ -3,12 +3,13 @@ use crate::ui::tracing::Then;
 use crate::ui::workspace::Panel;
 use crate::ui::{Ask, Editor, keys, theme};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Everything the editor can do by key, menu or button. One list, so all of it can be rebound.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum Action {
     New,
+    NewThumbnail,
     Templates,
     Open,
     Projects,
@@ -33,6 +34,9 @@ pub enum Action {
     SelectBefore,
     SelectAfterHere,
     SelectBeforeHere,
+    SelectSameFile,
+    SelectSameColor,
+    SelectSameEffect,
     Deselect,
     Delete,
     RippleDelete,
@@ -157,6 +161,7 @@ impl Action {
         use Action::*;
         &[
             New,
+            NewThumbnail,
             Templates,
             Open,
             Projects,
@@ -181,6 +186,9 @@ impl Action {
             SelectBefore,
             SelectAfterHere,
             SelectBeforeHere,
+            SelectSameFile,
+            SelectSameColor,
+            SelectSameEffect,
             Deselect,
             Delete,
             RippleDelete,
@@ -314,6 +322,7 @@ impl Action {
     pub fn info(self) -> (&'static str, &'static str) {
         match self {
             Action::New => ("New project", "Ctrl+N"),
+            Action::NewThumbnail => ("New thumbnail", ""),
             Action::Templates => ("New from a template", ""),
             Action::SaveTemplate => ("Save as a template", ""),
             Action::Open => ("Open project", "Ctrl+O"),
@@ -338,6 +347,9 @@ impl Action {
             Action::SelectBefore => ("Select everything before the playhead", "Shift+Y"),
             Action::SelectAfterHere => ("Select after the playhead on this track", "Alt+Y"),
             Action::SelectBeforeHere => ("Select before the playhead on this track", "Shift+Alt+Y"),
+            Action::SelectSameFile => ("Select clips from the same file", ""),
+            Action::SelectSameColor => ("Select clips with the same colour", ""),
+            Action::SelectSameEffect => ("Select clips with the same effect", ""),
             Action::Deselect => ("Select nothing", "Escape"),
             Action::Delete => ("Delete", "Delete"),
             Action::RippleDelete => ("Delete and close the gap", "Ctrl+Shift+D"),
@@ -469,6 +481,9 @@ impl Action {
             Action::Tutorial => "help learn how to start guide tour introduction lesson example",
             Action::PasteSettings => "attributes effects copy grade",
             Action::Duplicate => "clone",
+            Action::SelectSameFile => "source media",
+            Action::SelectSameColor => "color label",
+            Action::SelectSameEffect => "shared effects audio video",
             Action::RippleDelete => "extract ripple",
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
@@ -522,6 +537,7 @@ impl Action {
             Action::ShowTones => "spectrogram spectral",
             Action::ShowLoudness => "lufs meter",
             Action::ShowHistory => "undo list",
+            Action::NewThumbnail => "cover poster snapshot",
             Action::Templates | Action::SaveTemplate => "capcut preset slots placeholder reuse",
             Action::FillRoom => "room tone",
             Action::CopyCredits => "freesound attribution licence author description",
@@ -540,6 +556,7 @@ impl Editor {
         let second = self.p.fps.f64().round() as i64;
         match a {
             Action::New => self.new_project(),
+            Action::NewThumbnail => self.new_thumbnail(),
             Action::Templates => self.show_templates(),
             Action::SaveTemplate => self.save_template(),
             Action::Open => self.ask(Ask::Open),
@@ -570,7 +587,8 @@ impl Editor {
                 let end = self.selected().iter().filter_map(|id| self.p.clip(*id)).map(|c| c.end()).max();
                 self.paste(end.unwrap_or(head));
             }
-            Action::SelectAll => self.sel = self.p.tracks.iter().filter(|t| !t.lock).flat_map(|t| &t.clips).map(|c| c.id).collect(),
+            Action::SelectAll => self.sel = self.selectable().map(|c| c.id).collect(),
+            Action::SelectSameFile | Action::SelectSameColor | Action::SelectSameEffect => self.select_same(a),
             Action::SelectAfter | Action::SelectBefore | Action::SelectAfterHere | Action::SelectBeforeHere => {
                 let after = matches!(a, Action::SelectAfter | Action::SelectAfterHere);
                 let here = matches!(a, Action::SelectAfterHere | Action::SelectBeforeHere).then(|| self.p.tracks_of(&self.sel));
@@ -912,6 +930,9 @@ impl Editor {
         match a {
             Action::Cut
             | Action::Copy
+            | Action::SelectSameFile
+            | Action::SelectSameColor
+            | Action::SelectSameEffect
             | Action::Duplicate
             | Action::Delete
             | Action::RippleDelete
@@ -940,6 +961,47 @@ impl Editor {
             | Action::CloseAllGaps => self.p.tracks.iter().any(|t| !t.clips.is_empty()),
             _ => true,
         }
+    }
+
+    fn selectable(&self) -> impl Iterator<Item = &Clip> {
+        self.p.tracks.iter().filter(|t| !t.lock).flat_map(|t| &t.clips)
+    }
+
+    /// Match any value in the original selection. A match never brings in further effects of its own.
+    fn select_same(&mut self, a: Action) {
+        let selected = || self.selectable().filter(|c| self.sel.contains(&c.id));
+        self.sel = match a {
+            Action::SelectSameFile => {
+                // Two entries in the library can point at the same file. Timelines only have a stand-in path.
+                let files = self.p.media.iter().filter(|m| !m.is_line() && !m.path.as_os_str().is_empty());
+                let paths: BTreeMap<_, _> = files.map(|m| (m.id, &m.path)).collect();
+                let file = |c: &Clip| paths.get(&c.media()?).copied();
+                let same: BTreeSet<_> = selected().filter_map(file).collect();
+                if same.is_empty() {
+                    return self.say("Select a clip from a file first");
+                }
+                self.selectable().filter(|c| file(c).is_some_and(|p| same.contains(p))).map(|c| c.id).collect()
+            }
+            Action::SelectSameColor => {
+                let colors: BTreeSet<_> = selected().filter_map(|c| c.color).collect();
+                if colors.is_empty() {
+                    return self.say("Select a clip with a colour on the timeline first");
+                }
+                self.selectable().filter(|c| c.color.is_some_and(|v| colors.contains(&v))).map(|c| c.id).collect()
+            }
+            Action::SelectSameEffect => {
+                let picture: BTreeSet<_> = selected().flat_map(|c| &c.effects).map(|e| &e.kind).filter(|k| !k.is_empty()).collect();
+                let sound: BTreeSet<_> = selected().flat_map(|c| &c.sound_effects).map(|e| e.fx.name()).collect();
+                if picture.is_empty() && sound.is_empty() {
+                    return self.say("Select a clip with an effect first");
+                }
+                let matches = |c: &&Clip| {
+                    c.effects.iter().any(|e| picture.contains(&e.kind)) || c.sound_effects.iter().any(|e| sound.contains(e.fx.name()))
+                };
+                self.selectable().filter(matches).map(|c| c.id).collect()
+            }
+            _ => return,
+        };
     }
 
     /// The selected clips under the playhead. With none selected the main clip there and what is grouped

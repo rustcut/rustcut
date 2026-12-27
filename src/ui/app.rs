@@ -332,6 +332,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                 ui.set_min_width(220.0);
                 for a in [
                     Action::New,
+                    Action::NewThumbnail,
                     Action::Templates,
                     Action::Open,
                     Action::Projects,
@@ -382,12 +383,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                         item(ed, ui, a, ed.can(a));
                     }
                     ui.separator();
-                    ui.menu_button(t!("Select"), |ui| {
-                        ui.set_min_width(290.0);
-                        for a in [SelectAll, SelectAfter, SelectBefore, SelectAfterHere, SelectBeforeHere] {
-                            item(ed, ui, a, true);
-                        }
-                    });
+                    ui.menu_button(t!("Select"), |ui| crate::ui::timeline::select(ed, ui));
                     ui.menu_button(t!("Gaps and marked range"), |ui| {
                         ui.set_min_width(290.0);
                         for a in [Lift, Extract, CloseGaps, CloseAllGaps] {

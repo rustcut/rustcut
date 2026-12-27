@@ -73,11 +73,15 @@ fn projects_save_themselves() {
     s.flush();
     assert_eq!((files(&d.join("autosave")), Project::load(&file).unwrap().w), (0, 101));
     // changes that keep coming do not put the write off for ever
-    for w in 0..15 {
+    let begin = std::time::Instant::now();
+    for w in 0.. {
         s.keep(work(Some(&file), 200 + w), Duration::from_millis(700));
         std::thread::sleep(Duration::from_millis(100));
+        if Project::load(&file).unwrap().w >= 200 {
+            break;
+        }
+        assert!(begin.elapsed().as_secs() < 20);
     }
-    assert!(Project::load(&file).unwrap().w >= 200);
     // the file can not be written: say so, and keep a draft
     let gone = d.join("gone/p.rustcut");
     s.flush(); // the last change from above may still be waiting

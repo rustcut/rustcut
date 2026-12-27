@@ -9,7 +9,7 @@ mod speed;
 
 pub use clips::{thumbs, wave};
 pub use drag::Level;
-pub use menu::colors;
+pub use menu::{colors, select};
 
 use crate::model::*;
 use crate::ui::transport::timecode;

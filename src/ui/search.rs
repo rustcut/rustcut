@@ -810,6 +810,7 @@ mod tests {
         let all = all_of(&mut ed);
         let mut bad = vec![];
         for (typed, first) in [
+            ("cover", "Commands: New thumbnail"),
             ("blade", "Commands: Blade: click to cut"),
             ("razor", "Commands: Blade: click to cut"),
             ("crop", "Commands: Crop in the player"),
