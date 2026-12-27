@@ -12065,7 +12065,7 @@ msgid "Freesound key"
 msgstr "Ключ Freesound"
 
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
-msgstr "В системе нет связки ключей, поэтому они лежат в файле настроек, прочитать который можете только вы"
+msgstr "В системе нет связки ключей, поэтому ключ и прокси хранятся в файле настроек, который можете прочитать только вы"
 
 msgid "Larger is easier to read, smaller leaves more room for the timeline"
 msgstr "Крупный легче читать, мелкий оставляет больше места таймлайну"
