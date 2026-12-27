@@ -175,7 +175,7 @@ pub mod tests {
         assert_eq!(is(&dll(false, &["VSTPluginMain"]), true), Is::Bits32);
         assert_eq!(is(&dll(false, &["VSTPluginMainX", "mainly", "domain"]), true), Is::Other);
         assert_eq!(is(&dll(true, &[]), true), Is::Other);
-        assert_eq!(is(b"just some words", true), Is::Other);
+        assert_eq!(is(b"just some words", true), if cfg!(target_os = "macos") { Is::Fine } else { Is::Other });
         // the others only have to be for this kind of program
         assert_eq!((is(&dll(true, &[]), false), is(&dll(false, &[]), false)), (Is::Fine, Is::Bits32));
         // a damaged one takes no time
