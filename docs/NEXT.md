@@ -1,6 +1,6 @@
 # Where to go on
 
-Written on 27 December 2026, when work paused after 0.4.0-beta.3. Nothing is half built: every branch is merged. Whoever goes on begins here.
+Written on 27 December 2026, when work paused after 0.4.0-beta.4. Nothing is half built: every branch is merged. Whoever goes on begins here.
 
 ## First: what people report
 
