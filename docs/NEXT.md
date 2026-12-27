@@ -15,6 +15,8 @@ What a person hits goes before anything below. These parts are new and were only
 | Keys kept by the system | An update on a Mac, it will probably ask again |
 | Several cameras, voice recording, beats | Real cameras, microphones and songs |
 
+Reported and not a fault, but the program should explain it: with the magnet on, clips dragged to the empty main track jump to its beginning and can not be moved from there. Say so once, right there, with a button that switches the magnet off. A new track between two others takes a right click and several steps, dropping a clip between two tracks could make one.
+
 ## Then, in this order
 
 1. **It runs on more computers:** Intel graphics, laptops without a graphics card, 8 GB of memory. Lower the preview by itself when it can not keep up.
