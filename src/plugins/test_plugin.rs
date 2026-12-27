@@ -21,15 +21,18 @@ use clap_sys::version::CLAP_VERSION;
 use std::collections::VecDeque;
 use std::ffi::{CStr, c_char, c_void};
 use std::ptr::{null, null_mut};
-use std::time::Duration;
+use std::sync::LazyLock;
+use std::time::{Duration, Instant};
 
 pub const FILE: &str = "/rustcut-test-plugin";
 pub const DELAY: usize = 1000;
 /// samples "later" is late once its gain is 1 or more
 pub const LATER: usize = 3000;
 
-const IDS: [&CStr; 14] =
-    [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays", c"mute"];
+const IDS: [&CStr; 18] = [
+    c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays", c"stuck",
+    c"thinks", c"tired", c"heavy", c"mute",
+];
 
 pub static ENTRY: clap_plugin_entry =
     clap_plugin_entry { clap_version: CLAP_VERSION, init: Some(init), deinit: Some(deinit), get_factory: Some(factory) };
@@ -56,6 +59,10 @@ static ABOUT: [clap_plugin_descriptor; IDS.len()] = {
     }
     all
 };
+
+/// so long "tired" is slow after its first chunk
+const TIRED: Duration = Duration::from_millis(4500);
+static BEGIN: LazyLock<Instant> = LazyLock::new(Instant::now);
 
 struct State {
     id: &'static CStr,
@@ -93,6 +100,9 @@ unsafe extern "C" fn create(_: *const clap_plugin_factory, host: *const clap_hos
     let id = unsafe { CStr::from_ptr(id) };
     let Some(i) = IDS.iter().position(|x| *x == id) else { return null() };
     let state = Box::new(State { id: IDS[i], line: [[0.0; 2]; DELAY].into(), chunks: 0, gain: 0.5, late: 200, offline: false, host });
+    if id == c"heavy" {
+        std::thread::sleep(Duration::from_millis(400));
+    }
     #[cfg(unix)]
     if id == c"stays" {
         extern "C" fn stay() {
@@ -265,11 +275,13 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
         s.chunks += 1;
         match s.id {
             i if i == c"crash" && s.chunks > 100 => std::process::abort(),
-            i if i == c"hang" && s.chunks > 100 => loop {
+            i if i == c"stuck" || i == c"hang" && s.chunks > 100 => loop {
                 std::thread::sleep(Duration::from_secs(1));
             },
             i if i == c"errs" => return CLAP_PROCESS_ERROR,
-            i if i == c"slow" && s.chunks.is_multiple_of(4) => std::thread::sleep(Duration::from_millis(30)),
+            i if (i == c"slow" || i == c"tired" && BEGIN.elapsed() < TIRED) && s.chunks.is_multiple_of(4) => {
+                std::thread::sleep(Duration::from_millis(30))
+            }
             _ => {}
         }
         let (from, to) = (&*(*now).audio_inputs, &*(*now).audio_outputs);
@@ -280,6 +292,10 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
             if e.type_ == CLAP_EVENT_PARAM_VALUE && e.size as usize == size_of::<clap_event_param_value>() {
                 let e = &*std::ptr::from_ref(e).cast::<clap_event_param_value>();
                 if e.param_id == 7 {
+                    // it works out something for the new value first
+                    if s.id == c"thinks" && s.chunks > 1 && s.gain != e.value as f32 {
+                        std::thread::sleep(Duration::from_millis(1600));
+                    }
                     s.gain = e.value as f32;
                     if let (true, Some(f)) = (s.id == c"later" && s.wants() != s.late, (*s.host).request_restart) {
                         f(s.host);

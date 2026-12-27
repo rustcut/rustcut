@@ -6,11 +6,17 @@ use std::collections::{BTreeMap, VecDeque};
 
 /// chunks in a second, so long one may be too slow
 const LOOKS: u32 = SR as u32 / CHUNK as u32;
+/// Two seconds in which it does not count when it is slow: it begins, or works out what a change needs.
+const GRACE: u32 = 2 * LOOKS;
+/// After so many chunks it is quiet when most of them were missing, and heard again when none is. A second of that would be a stutter.
+const SHORT: u32 = LOOKS / 4;
 
 pub struct PluginDsp {
     /// what it should be told, from the project
     pub state: Option<PluginState>,
     pub turned: Vec<(u32, f32)>,
+    /// see `Effect::settings`
+    pub settings: u64,
     /// where it is, for the window of the plugin
     pub seat: Option<plugins::Seat>,
     /// what it knows of that already
@@ -34,6 +40,16 @@ pub struct PluginDsp {
     step: Frame,
     /// chunks since it is there, how many of them did not come in time, and with how many of these it said that it could not
     seen: (u32, u32, u32),
+    /// the first two of these since a moment ago, and that it is quiet because of them
+    short: (u32, u32),
+    rests: bool,
+    /// the settings it had in the last chunk, and chunks until it counts again when it is slow
+    known: u64,
+    grace: u32,
+    /// it was in that time when `seen` began
+    excused: bool,
+    /// see `plugins::tries`
+    tries: u32,
 }
 
 impl PluginDsp {
@@ -45,6 +61,7 @@ impl PluginDsp {
         PluginDsp {
             state: None,
             turned: vec![],
+            settings: 0,
             seat: None,
             told: BTreeMap::new(),
             hold: None,
@@ -58,6 +75,12 @@ impl PluginDsp {
             last: ([0.0; 2], false),
             step: [0.0; 2],
             seen: (0, 0, 0),
+            short: (0, 0),
+            rests: false,
+            known: 0,
+            grace: GRACE,
+            excused: true,
+            tries: plugins::tries(),
         }
     }
     fn state_id(&self) -> Option<u64> {
@@ -76,12 +99,25 @@ impl PluginDsp {
         if matches!(self.hold, Some(Err(No::Broken(_) | No::Errs))) && self.tried != self.state_id() {
             self.hold = None;
         }
+        let changed = std::mem::replace(&mut self.known, self.settings) != self.settings;
+        if changed {
+            self.grace = GRACE;
+        }
+        // somebody has pressed Play or wants it to be tried again, or it may be fast enough like this
+        let again = std::mem::replace(&mut self.tries, plugins::tries()) != self.tries;
+        if again && matches!(self.hold, Some(Err(_))) || changed && self.hold.as_ref().is_some_and(|h| h.as_ref().err() == Some(&No::Slow))
+        {
+            self.hold = None;
+        }
         match &self.hold {
             Some(Ok(h)) => h.tell(self.state.as_ref()),
             Some(Err(_)) => {}
             None => {
                 self.told.clear();
-                let new = plugins::hold(p, self.state.as_ref(), &self.turned, self.seat).and_then(|h| self.prepared(h));
+                (self.grace, self.seen, self.short, self.rests) = (GRACE, (0, 0, 0), (0, 0), false);
+                let slow = plugins::hurries() && plugins::is_slow(&p.of.id, self.settings);
+                let new = if slow { Err(No::Slow) } else { plugins::hold(p, self.state.as_ref(), &self.turned, self.seat) };
+                let new = new.and_then(|h| self.prepared(h));
                 if let Err(no) = &new {
                     PluginDsp::missing(p, no);
                 }
@@ -159,6 +195,7 @@ impl PluginDsp {
             }
             _ => None,
         };
+        let wet = wet.filter(|_| !self.rests);
         let now = wet.unwrap_or(dry);
         // from one to the other without a click
         if wet.is_some() != self.last.1 {
@@ -243,15 +280,27 @@ impl PluginDsp {
     }
 
     fn count(&mut self, p: &Plugin, came: bool) {
+        if self.seen.0 == 0 {
+            self.excused = self.grace > 0;
+        }
+        self.grace = self.grace.saturating_sub(1);
+        self.short = (self.short.0 + 1, self.short.1 + !came as u32);
+        if self.short.0 >= SHORT {
+            self.rests = plugins::hurries() && (self.short.1 > SHORT / 2 || self.rests && self.short.1 > 0);
+            self.short = (0, 0);
+        }
         self.seen = (self.seen.0 + 1, self.seen.1 + !came as u32, self.seen.2);
         if self.seen.0 >= LOOKS {
+            if plugins::hurries() && self.seen.1 == 0 {
+                plugins::keeps_up(&p.of.id, self.settings);
+            }
             if plugins::hurries() && self.seen.1 > LOOKS / 2 {
                 if self.seen.2 > self.seen.1 / 2 {
                     self.tried = self.state_id();
                     plugins::does_not_work(p, self.tried, No::Errs.says(p.of.name));
                     self.gone(Some(No::Errs));
-                } else {
-                    plugins::too_slow(&p.of.id, p.of.name);
+                } else if !self.excused {
+                    plugins::too_slow(p, self.settings);
                     self.gone(Some(No::Slow));
                 }
             }

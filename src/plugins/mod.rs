@@ -17,7 +17,7 @@ mod test_vst2;
 #[cfg(test)]
 mod test_vst3;
 #[cfg(test)]
-mod tests;
+pub mod tests;
 mod vst2;
 mod vst2_api;
 mod vst3;
@@ -51,6 +51,8 @@ const LOOKS: Duration = Duration::from_secs(20);
 const HANGS: Duration = Duration::from_secs(10);
 /// how long a process may take to end
 const ENDS: Duration = Duration::from_secs(3);
+/// so long somebody who waits may not notice that he should stop
+const STOPS: Duration = Duration::from_millis(100);
 /// so long one that nobody uses stays, for the next jump of the playhead
 const IDLE: Duration = Duration::from_secs(30);
 /// A plugin that dies is started again once.
@@ -67,14 +69,33 @@ struct All {
     running: BTreeMap<(PathBuf, u32), Weak<Process>>,
     deaths: BTreeMap<PathBuf, u32>,
     /// these are too slow for playing here
-    slow: Vec<String>,
+    slow: Vec<Slow>,
     /// Those that do not work while playing with this state, and why. Somebody was told.
     broken: Vec<((String, Option<u64>), String)>,
     /// effects whose plugin is later than the project says: where, which with which state, and samples
     late: Vec<(Seat, (String, Option<u64>), u32)>,
+    /// These are being started, for `expect`.
+    starting: Vec<(String, Option<u64>)>,
     idle: Vec<(Arc<Plug>, Instant)>,
     news: Vec<String>,
+    /// Which of these are about a plugin that somebody may want to try again.
+    offers: Vec<(String, String)>,
 }
+/// A plugin that did not keep up while playing.
+struct Slow {
+    id: String,
+    /// see `Effect::settings`
+    settings: u64,
+    /// how often, one after the other
+    times: u32,
+    /// not to be tried before somebody presses Play
+    off: bool,
+}
+/// so often one is tried again with the next Play when nobody has changed it
+const TIRED: u32 = 3;
+/// Another number each time that those are worth a try which do not work.
+static AGAIN: AtomicU32 = AtomicU32::new(0);
+
 static ALL: Mutex<All> = Mutex::new(All {
     known: BTreeMap::new(),
     running: BTreeMap::new(),
@@ -82,8 +103,10 @@ static ALL: Mutex<All> = Mutex::new(All {
     slow: vec![],
     broken: vec![],
     late: vec![],
+    starting: vec![],
     idle: vec![],
     news: vec![],
+    offers: vec![],
 });
 
 /// where an effect is: on what, and the how manieth there
@@ -104,9 +127,16 @@ pub fn know(id: &str, file: &Path, bits32: bool) {
     all.known.entry(id.into()).or_default()[bits32 as usize] = Some(file.into());
     all.broken.retain(|b| b.0.0 != id);
 }
-/// what went wrong since somebody asked last, each a sentence for the window
-pub fn news() -> Vec<String> {
-    std::mem::take(&mut ALL.lock().unwrap().news)
+/// What went wrong since somebody asked last, each a sentence for the window, and the id for `try_again` when that may help.
+pub fn news() -> Vec<(String, Option<String>)> {
+    // tests run side by side, and the window of one would take away what another looks for
+    if cfg!(test) {
+        return vec![];
+    }
+    let mut all = ALL.lock().unwrap();
+    let offers = std::mem::take(&mut all.offers);
+    let id = |text: &str| offers.iter().find(|o| o.0 == text).map(|o| o.1.clone());
+    std::mem::take(&mut all.news).into_iter().map(|n| (n.clone(), id(&n))).collect()
 }
 /// Ends those nobody has used for a while. Now and then, from any thread.
 pub fn tidy() {
@@ -343,12 +373,16 @@ impl Process {
                 let news = if again {
                     tf!("The plugin {name} has crashed{how} and was restarted")
                 } else {
-                    tf!("The plugin {name} has crashed again{how}, so it stays off until you restart rustcut")
+                    tf!("The plugin {name} has crashed again{how}, so it's off until you try it again")
                 };
                 (news, tf!("The plugin {name} has crashed{how}"))
             }
         };
         all.news.push(news);
+        let id = all.known.iter().find(|k| k.1.iter().flatten().any(|f| *f == self.file)).map(|k| k.0.clone());
+        if let (false, Some(id), Some(text)) = (again, id, all.news.last().cloned()) {
+            all.offers.push((text, id));
+        }
         // what idles in it is of no use any more
         let gone: Vec<_> = all.idle.extract_if(.., |i| std::ptr::eq(&*i.0.process, self)).collect();
         drop(all);
@@ -479,6 +513,18 @@ impl Plug {
         // stays English
         self.process.say(&format!("load {} {}\n", self.n, packed(bytes)));
     }
+    /// Waits until it is there.
+    fn loaded(&self) -> Result<(), No> {
+        let begin = Instant::now();
+        let mut state = self.state.lock().unwrap();
+        while *state == Err(No::Loads) && begin.elapsed() < LOADS && !stopped() {
+            state = self.news.wait_timeout(state, STOPS).unwrap().0;
+        }
+        match &*state {
+            Err(No::Loads) if !stopped() => Err(too_long()),
+            now => now.clone().map(|_| ()),
+        }
+    }
     /// Its process has ended by itself.
     pub fn died(&self) -> bool {
         self.process.dead.load(SeqCst)
@@ -502,10 +548,10 @@ impl Plug {
                 return Err(no.clone());
             }
             let left = most.saturating_sub(begin.elapsed());
-            if left.is_zero() {
+            if left.is_zero() || stopped() {
                 return Err(No::Loads);
             }
-            state = self.news.wait_timeout(state, left).unwrap().0;
+            state = self.news.wait_timeout(state, left.min(STOPS)).unwrap().0;
         }
         Ok(())
     }
@@ -563,10 +609,10 @@ impl Plug {
             }
             state.clone()?;
             let left = HANGS.saturating_sub(begin.elapsed());
-            if left.is_zero() {
+            if left.is_zero() || stopped() {
                 return Err(No::Loads);
             }
-            drop(self.news.wait_timeout(state, left).unwrap());
+            drop(self.news.wait_timeout(state, left.min(STOPS)).unwrap());
         }
     }
 
@@ -653,14 +699,10 @@ impl Plug {
         r
     }
     fn wait(&self, k: u32) -> Result<(Chunk, u32), No> {
-        let mut state = self.state.lock().unwrap();
         if HURRY.get().is_none() {
-            let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
-            state = self.news.wait_timeout_while(state, LOADS, loads).unwrap().0;
-            if *state == Err(No::Loads) {
-                return Err(too_long());
-            }
+            self.loaded()?;
         }
+        let mut state = self.state.lock().unwrap();
         state.clone()?;
         let begin = Instant::now();
         let most = HURRY.get().unwrap_or(HANGS);
@@ -671,10 +713,10 @@ impl Plug {
             }
             state.clone()?;
             let left = most.saturating_sub(begin.elapsed());
-            if left.is_zero() {
+            if left.is_zero() || stopped() {
                 return Err(No::Loads);
             }
-            state = self.news.wait_timeout(state, left).unwrap().0;
+            state = self.news.wait_timeout(state, left.min(STOPS)).unwrap().0;
         }
     }
 }
@@ -756,9 +798,6 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
     }
     let told = state.map(PluginState::id);
     let mut all = ALL.lock().unwrap();
-    if HURRY.get().is_some() && all.slow.iter().any(|s| s == id) {
-        return Err(No::Slow);
-    }
     let file = loop {
         let files = all.known.get_mut(id).ok_or(No::Missing)?;
         let Some(file) = files.iter_mut().find(|f| f.is_some()) else {
@@ -853,7 +892,8 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
 
 /// Loads every plugin that is heard in these frames of the open timeline and writes down how late each is, all others are switched
 /// off. What does not work is switched off too, and comes back with its state and the reason. This takes its time.
-pub fn settle(p: &mut Project, frames: (i64, i64)) -> Vec<(Plugin, Option<u64>, No)> {
+/// `all`: go on after the first one that does not work.
+pub fn settle(p: &mut Project, frames: (i64, i64), all: bool) -> Vec<(Plugin, Option<u64>, No)> {
     let mut failed: Vec<(Plugin, Option<u64>, No)> = vec![];
     p.each_heard_plugin(frames, |e, heard| {
         let state = e.state.clone();
@@ -865,7 +905,9 @@ pub fn settle(p: &mut Project, frames: (i64, i64)) -> Vec<(Plugin, Option<u64>, 
         values.dedup();
         let step = values.len().div_ceil(MOMENTS).max(1);
         let Fx::Plugin(p) = &mut e.fx else { return };
-        if !heard {
+        // one that hangs does so again, and each time that takes a while
+        let known = failed.iter().any(|f| f.0.of == p.of && f.2 == No::Loads);
+        if !heard || known || stopped() || !all && !failed.is_empty() {
             e.off = true;
             return;
         }
@@ -922,6 +964,78 @@ fn in_tests(_file: &Path) -> bool {
     #[cfg(not(test))]
     false
 }
+/// a plugin that will be heard soon, as it is set then
+#[derive(Clone)]
+pub struct Need {
+    pub of: Plugin,
+    pub state: Option<PluginState>,
+    pub turned: Vec<(u32, f32)>,
+}
+/// so many are started ahead of time
+const NEEDS: usize = 24;
+
+/// Starts what the player will need in a moment and what is not there yet, or the first sound would be heard without it. What is
+/// there stays. `held`: those that are in use now count too, as nothing plays and they will be free. Does not wait.
+pub fn expect(needs: Vec<Need>, held: bool) {
+    let key = |n: &Need| (n.of.of.id.clone(), n.state.as_ref().map(PluginState::id));
+    let can = |n: &Need| plugin_allowed(&n.of, n.state.as_ref()) && n.state.as_ref().is_none_or(|s| s.bytes().is_some());
+    let mut new = vec![];
+    let mut all = ALL.lock().unwrap();
+    let mut used = std::collections::BTreeSet::new();
+    let mut starting = all.starting.clone();
+    let busy: Vec<Arc<Plug>> = if held {
+        let idle: Vec<u32> = all.idle.iter().map(|i| i.0.n).collect();
+        let running = all.running.values().filter_map(Weak::upgrade).filter(|p| !p.dead.load(SeqCst));
+        let plugs = running.flat_map(|p| p.plugs.lock().unwrap().values().filter_map(Weak::upgrade).collect::<Vec<_>>());
+        plugs.filter(|p| !idle.contains(&p.n) && p.seat.lock().unwrap().is_some()).collect()
+    } else {
+        vec![]
+    };
+    for need in needs.into_iter().filter(can).take(NEEDS) {
+        let of = key(&need);
+        let works = !all.slow.iter().any(|s| s.off && s.id == of.0) && !all.broken.iter().any(|b| b.0 == of);
+        let file = all.known.get(&of.0).and_then(|f| f.iter().flatten().next()).filter(|f| all.deaths.get(*f).is_none_or(|d| *d < LIVES));
+        if !works || file.is_none() {
+            continue;
+        }
+        let suits = |p: &Plug| {
+            let values = p.turned.lock().unwrap().keys().all(|id| need.turned.iter().any(|t| t.0 == *id));
+            !p.offline && p.id == of.0 && *p.told.lock().unwrap() == of.1 && values && !p.died()
+        };
+        if let Some(i) = all.idle.iter_mut().find(|i| !used.contains(&i.0.n) && suits(&i.0)) {
+            i.1 = Instant::now();
+            used.insert(i.0.n);
+        } else if let Some(p) = busy.iter().find(|p| !used.contains(&p.n) && suits(p)) {
+            used.insert(p.n);
+        } else if let Some(i) = starting.iter().position(|s| *s == of) {
+            starting.swap_remove(i);
+        } else {
+            all.starting.push(of.clone());
+            new.push((of, need));
+        }
+    }
+    drop(all);
+    for (of, need) in new {
+        std::thread::spawn(move || {
+            let start = || {
+                let h = hold_as(&need.of, need.state.as_ref(), &[], false, None)?;
+                match h.loaded().and_then(|_| h.prepare(&need.turned)) {
+                    // `died` has said so
+                    Err(_) if h.died() => Ok(()),
+                    done => done,
+                }
+            };
+            let done = start();
+            let mut all = ALL.lock().unwrap();
+            let i = all.starting.iter().position(|s| *s == of);
+            i.into_iter().for_each(|i| _ = all.starting.swap_remove(i));
+            drop(all);
+            if let Err(no @ (No::Broken(_) | No::Errs)) = done {
+                does_not_work(&need.of, of.1, no.says(need.of.of.name));
+            }
+        });
+    }
+}
 /// One that only answers questions.
 pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
     hold_as(p, state, &[], false, None)
@@ -929,9 +1043,7 @@ pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
 /// Loads a plugin and waits until it is there.
 fn loaded(p: &Plugin, state: Option<&PluginState>, offline: bool) -> Result<Hold, No> {
     let plug = hold_as(p, state, &[], offline, None)?;
-    let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
-    let state = plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone();
-    state.map_err(|no| if no == No::Loads { too_long() } else { no })?;
+    plug.loaded()?;
     Ok(plug)
 }
 /// A plugin that somebody puts into a project now, as an effect.
@@ -981,19 +1093,24 @@ pub fn show(p: &Plugin, state: Option<&PluginState>, seat: Seat, title: &str) ->
     Ok(Window { plug, was: false })
 }
 impl Window {
-    /// False when somebody has closed it, or an error when it can not be opened.
+    /// False when somebody has closed it, or an error when it can not be opened. What a hand did last is in `news` then.
     pub fn is_open(&mut self) -> Result<bool, String> {
         if let Err(No::Broken(_)) = self.plug.state() {
             return Ok(false);
         }
         self.plug.list(); // for `value`, which has no time to wait
-        match self.plug.hand.lock().unwrap().window.take() {
+        let window = self.plug.hand.lock().unwrap().window.take();
+        match window {
             Some(Err(why)) => return Err(why),
-            Some(Ok(false)) if self.was => return Ok(false),
-            Some(Ok(there)) => self.was = there,
-            None => {}
+            Some(Ok(false)) if self.was => {}
+            Some(Ok(there)) => {
+                self.was = there;
+                return Ok(true);
+            }
+            None => return Ok(true),
         }
-        Ok(true)
+        self.catch_up();
+        Ok(false)
     }
     /// What somebody has turned in it and how it is set now, once the hand is off.
     pub fn news(&self) -> Option<(Vec<(u32, f32)>, Option<PluginState>)> {
@@ -1042,6 +1159,18 @@ impl Window {
         self.plug.list()?.iter().map(|p| p.of).find(|v| v.key.parse() == Ok(id))
     }
 }
+#[cfg(test)]
+impl Window {
+    /// A hand turns something in it, and then somebody clicks its cross at once. There is no screen in a test.
+    pub fn is_turned_and_closed(&mut self) {
+        while self.plug.hand.lock().unwrap().window.is_none() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        (0..41).for_each(|_| _ = self.plug.take(self.plug.hand(&[[0.0; 2]; crate::audio::CHUNK], &[])));
+        self.was = true;
+        self.plug.hand.lock().unwrap().window = Some(Ok(false));
+    }
+}
 impl Drop for Window {
     // stays English
     fn drop(&mut self) {
@@ -1049,8 +1178,9 @@ impl Drop for Window {
         self.plug.process.say(&format!("hide {}\n", self.plug.n));
     }
 }
-/// Why this effect is not heard while playing, None when it is.
-pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
+/// Why this effect is not heard while playing, None when it is or has no plugin.
+pub fn trouble(e: &Effect) -> Option<No> {
+    let (p, state) = (e.plugin()?, e.state.as_ref());
     if !plugin_allowed(p, state) {
         return Some(No::Stranger);
     }
@@ -1062,8 +1192,13 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
     }
     match () {
         _ if all.deaths.get(file).is_some_and(|d| *d >= LIVES) => Some(No::Off),
-        _ if all.slow.contains(&p.of.id) => Some(No::Slow),
+        _ if all.is_slow(&p.of.id, e.settings()) => Some(No::Slow),
         _ => None,
+    }
+}
+impl All {
+    fn is_slow(&self, id: &str, settings: u64) -> bool {
+        self.slow.iter().any(|s| s.off && s.id == id && s.settings == settings)
     }
 }
 
@@ -1118,20 +1253,84 @@ fn bits32() -> String {
     }
 }
 /// This one does not keep up while playing. An export has the time for it.
-pub fn too_slow(id: &str, name: &str) {
+pub fn too_slow(p: &Plugin, settings: u64) {
+    let (id, name) = (&p.of.id, p.of.name);
     let mut all = ALL.lock().unwrap();
-    if !all.slow.iter().any(|s| s == id) {
-        all.slow.push(id.into());
-        all.news.push(tf!("The plugin {name} is too slow for this computer, so it's off during playback. Your export will have it"));
+    let i = all.slow.iter().position(|s| s.id == *id && s.settings == settings).unwrap_or_else(|| {
+        all.slow.push(Slow { id: id.clone(), settings, times: 0, off: false });
+        all.slow.len() - 1
+    });
+    let s = &mut all.slow[i];
+    // two of the same may find out at the same time
+    if std::mem::replace(&mut s.off, true) {
+        return;
     }
+    s.times += 1;
+    let text = if s.times < TIRED {
+        tf!(
+            "The plugin {name} can't keep up, so you hear the sound without it for now. It gets another try the next time you press Play, and your export will have it"
+        )
+    } else {
+        tf!(
+            "The plugin {name} couldn't keep up three times, so it stays off during playback. Your export will have it. To hear it now, change its settings or switch off other effects and try again"
+        )
+    };
+    all.offers.push((text.clone(), id.clone()));
+    all.news.push(text);
+    drop(all);
+    ring();
+}
+/// It has not missed a chunk for a second.
+pub fn keeps_up(id: &str, settings: u64) {
+    ALL.lock().unwrap().slow.retain(|s| s.id != id || s.settings != settings);
+}
+pub fn is_slow(id: &str, settings: u64) -> bool {
+    ALL.lock().unwrap().is_slow(id, settings)
+}
+/// Somebody presses Play: those in this project that were too slow get another try, but not for ever.
+pub fn again(p: &Project) {
+    let has = |id: &str| p.sound_effects().filter_map(Effect::plugin).any(|p| p.of.id == id);
+    ALL.lock().unwrap().slow.iter_mut().filter(|s| s.times < TIRED && has(&s.id)).for_each(|s| s.off = false);
+    AGAIN.fetch_add(1, SeqCst);
+}
+/// Somebody wants to hear this one whatever has happened.
+pub fn try_again(id: &str) {
+    let mut all = ALL.lock().unwrap();
+    all.slow.retain(|s| s.id != id);
+    all.broken.retain(|b| b.0.0 != id);
+    let files = all.known.get(id).cloned().unwrap_or_default();
+    all.deaths.retain(|f, _| !files.iter().flatten().any(|g| g == f));
+    AGAIN.fetch_add(1, SeqCst);
+}
+pub fn tries() -> u32 {
+    AGAIN.load(Relaxed)
 }
 
 thread_local! {
     /// How long this thread may still wait for all plugins together, None for as long as it takes.
     static HURRY: Cell<Option<Duration>> = const { Cell::new(None) };
+    static STOP: RefCell<Option<Arc<AtomicBool>>> = const { RefCell::new(None) };
     static TOUCHED: RefCell<Vec<Arc<Process>>> = const { RefCell::new(vec![]) };
     /// which, and a sentence
     static FAILED: RefCell<Option<(Plugin, String)>> = const { RefCell::new(None) };
+}
+
+/// As long as this is there, whoever waits for a plugin on this thread gives up when `stop` says so.
+pub struct Until(Option<Arc<AtomicBool>>);
+pub fn until(stop: Option<Arc<AtomicBool>>) -> Until {
+    Until(STOP.replace(stop))
+}
+impl Drop for Until {
+    fn drop(&mut self) {
+        STOP.set(self.0.take());
+    }
+}
+/// for another thread that works for this one
+pub fn stop() -> Option<Arc<AtomicBool>> {
+    STOP.with_borrow(Clone::clone)
+}
+pub fn stopped() -> bool {
+    STOP.with_borrow(|s| s.as_ref().is_some_and(|s| s.load(Relaxed)))
 }
 
 /// For the player: the sound that this thread mixes next is heard in a moment, so it goes on without what comes too late.

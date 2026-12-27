@@ -5186,8 +5186,8 @@ msgstr "Не удалось запустить его программу: {}"
 msgid "The plugin {name} has crashed{how} and was restarted"
 msgstr "В плагине {name} произошёл сбой{how}. Он запущен заново"
 
-msgid "The plugin {name} has crashed again{how}, so it stays off until you restart rustcut"
-msgstr "В плагине {name} снова произошёл сбой{how}, он отключён до перезапуска rustcut"
+msgid "The plugin {name} has crashed again{how}, so it's off until you try it again"
+msgstr "В плагине {name} снова произошёл сбой{how}, он отключён, пока вы не включите его снова"
 
 msgid "The plugin {name} has crashed{how}"
 msgstr "В плагине {name} произошёл сбой{how}"
@@ -5225,8 +5225,11 @@ msgstr "Это 32-битный плагин, а программы rustcut-plugi
 msgid "This is a 32 bit plugin, rustcut can only run those on Windows"
 msgstr "Это 32-битный плагин, rustcut умеет запускать такие только в Windows"
 
-msgid "The plugin {name} is too slow for this computer, so it's off during playback. Your export will have it"
-msgstr "Плагин {name} слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет"
+msgid "The plugin {name} can't keep up, so you hear the sound without it for now. It gets another try the next time you press Play, and your export will have it"
+msgstr "Плагин {name} не успевает, поэтому пока звук идёт без него. При следующем запуске воспроизведения он попробует ещё раз, а в экспорте он будет"
+
+msgid "The plugin {name} couldn't keep up three times, so it stays off during playback. Your export will have it. To hear it now, change its settings or switch off other effects and try again"
+msgstr "Плагин {name} не успел три раза подряд и при воспроизведении отключён. В экспорте он будет. Чтобы услышать его сейчас, измените его настройки или отключите другие эффекты и повторите попытку"
 
 msgid "{why}. Switch the effect off to export without it"
 msgstr "{why}. Чтобы экспортировать без этого эффекта, выключите его"
@@ -11177,11 +11180,11 @@ msgstr "Здесь он не установлен, поэтому звук ид�
 msgid "The project comes from another computer, and nobody has switched on its plugins yet."
 msgstr "Проект сделан на другом компьютере, и его плагины ещё не включены."
 
-msgid "It's too slow for this computer, so it's off during playback. Your export will have it."
-msgstr "Он слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет."
+msgid "It can't keep up, so you hear the sound without it. Your export will have it. It can help to switch off other effects."
+msgstr "Он не успевает, поэтому звук идёт без него. В экспорте он будет. Может помочь отключение других эффектов."
 
-msgid "It crashed, so it's off until you restart rustcut."
-msgstr "В нём произошёл сбой, он отключён до перезапуска rustcut."
+msgid "It crashed twice, so it's off until you try it again."
+msgstr "В нём дважды произошёл сбой, он отключён, пока вы не включите его снова."
 
 msgid "Switch them on..."
 msgstr "Включить..."

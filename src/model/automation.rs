@@ -126,8 +126,10 @@ impl Track {
             Lane::Back => self.place.back = v,
             Lane::Send(_) => self.lane_mut(l).into_iter().for_each(|a| a.v = v),
             Lane::Fx(i, k) => {
-                if let Some(e) = self.effects.get_mut(i) {
-                    e.knobs().into_iter().nth(k as usize).into_iter().for_each(|k| *k.v = v);
+                if let Some(e) = self.effects.get_mut(i)
+                    && let Some(key) = e.knobs().get(k as usize).map(|k| k.key)
+                {
+                    e.set_plain(key, v);
                 }
             }
         }
@@ -137,9 +139,11 @@ impl Track {
         self.lane_value(l).map_or(0.0, |of| a.at(t).clamp(of.min, of.max))
     }
     pub fn set_value(&mut self, l: Lane, t: i64, v: f32) {
-        match self.lane_mut(l).filter(|a| !a.keys.is_empty()) {
-            Some(a) => a.key(t, v),
-            None => self.set_plain(l, v),
+        // lane_mut makes a line where there is none, and one without keys has the old value and wins
+        if self.lane(l).is_some_and(|a| !a.keys.is_empty()) {
+            self.lane_mut(l).into_iter().for_each(|a| a.key(t, v));
+        } else {
+            self.set_plain(l, v);
         }
     }
     pub fn lanes(&self, p: &Project) -> Vec<Lane> {

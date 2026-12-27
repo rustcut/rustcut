@@ -11,6 +11,10 @@ use std::time::{Duration, Instant};
 /// samples until playing is as loud as it should be, 2 ms: too short to hear, and no click
 const SOFT: usize = FADE / 4;
 
+/// How far ahead of the ears plugins are started, in samples, and how often somebody looks for them.
+const PLUGINS: i64 = 2 * SR;
+const EXPECTS: Duration = Duration::from_millis(200);
+
 struct Play {
     project: Arc<Project>,
     playing: bool,
@@ -192,6 +196,7 @@ impl Player {
             let mut block = vec![Wide::default(); 1024];
             let mut mixer = Mixer::new(Some(me.1.clone()));
             let mut wide = vec![];
+            let mut expected = Instant::now();
             let mut tap = Tap::open();
             loop {
                 if broken.swap(false, Ordering::Relaxed) {
@@ -254,6 +259,10 @@ impl Player {
                     continue;
                 };
                 // A bug in here must not end this thread: without it nothing ever plays again, and the picture waits for the sound.
+                if expected.elapsed() > EXPECTS {
+                    expected = Instant::now();
+                    crate::plugins::expect(coming(&project, at, PLUGINS * speed, false), false);
+                }
                 crate::plugins::hurry(PATIENCE);
                 let mix = || mix_at(&mut mixer, &project, &bank, at, speed, channels, &mut wide, &mut block[..n]);
                 if std::panic::catch_unwind(std::panic::AssertUnwindSafe(mix)).is_err() {

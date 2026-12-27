@@ -748,6 +748,9 @@ impl Editor {
         if rate > 0.0 && self.at >= to {
             self.at = from;
         }
+        if self.rate == 0.0 && rate != 0.0 {
+            crate::plugins::again(&self.p);
+        }
         self.rate = rate;
         if rate == 0.0 {
             self.player.pause();
