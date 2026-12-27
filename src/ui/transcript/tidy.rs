@@ -138,11 +138,14 @@ pub fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
         KINDS.iter().for_each(|k| kind(ed, ui, tidy, k));
     } else {
         // beside each other, the text below needs the room
+        let near = std::mem::replace(&mut ui.spacing_mut().item_spacing.x, 32.0);
         ui.columns(2, |ui| {
             for (i, k) in KINDS.iter().enumerate() {
+                ui[i / 2].spacing_mut().item_spacing.x = near;
                 kind(ed, &mut ui[i / 2], tidy, k);
             }
         });
+        ui.spacing_mut().item_spacing.x = near;
     }
     if was != ed.settings.speech {
         ed.save_settings();
