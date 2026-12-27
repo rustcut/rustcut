@@ -46,6 +46,8 @@ pub struct Project {
     /// Only in files: the tables of its LUTs. In memory the effects have them, see `packed`.
     #[serde(default, skip_serializing_if = "Vec::is_empty", deserialize_with = "super::lut::whole")]
     pub luts: Vec<Arc<Cube>>,
+    #[serde(default, skip_serializing_if = "PluginParts::none")]
+    pub plugins: PluginParts,
 }
 
 /// the newest version a file can have
@@ -104,6 +106,7 @@ impl Default for Project {
             script: String::new(),
             open: 0,
             luts: vec![],
+            plugins: Default::default(),
         };
         p.add_track(TrackKind::Video);
         p.add_track(TrackKind::Audio);

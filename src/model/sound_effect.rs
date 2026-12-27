@@ -1,5 +1,4 @@
 //! What an effect on a track, a bus or a clip can be set to. How it sounds is in `audio/`.
-use crate::lock::Mutex;
 use crate::model::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -19,11 +18,14 @@ pub struct Effect {
     /// belongs to this ready-made voice, and goes when another one is chosen
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub voice: String,
+    /// what a plugin wants to be told again, None as long as it is as it came
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<PluginState>,
 }
 
 impl Effect {
     pub fn new(fx: Fx) -> Effect {
-        Effect { id: 0, off: false, fx, lines: BTreeMap::new(), voice: String::new() }
+        Effect { id: 0, off: false, fx, lines: BTreeMap::new(), voice: String::new(), state: None }
     }
     /// the settings at a moment, in frames
     pub fn at(&self, t: f64) -> Fx {
@@ -606,61 +608,6 @@ pub const GROUPS: [(&str, &[&str]); 6] = [
     ),
 ];
 
-/// A plugin of somebody else. The project says which one, where its file is every computer knows for itself.
-#[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
-#[serde(from = "PluginSaved", into = "PluginSaved")]
-pub struct Plugin {
-    pub of: &'static PluginName,
-    /// samples it is late, as it said last
-    pub delay: u32,
-}
-
-#[derive(PartialEq, Debug)]
-pub struct PluginName {
-    /// "clap:" and the id its maker gave it
-    pub id: String,
-    pub name: String,
-    pub maker: String,
-}
-
-#[derive(Serialize, Deserialize)]
-struct PluginSaved {
-    id: String,
-    #[serde(default)]
-    name: String,
-    #[serde(default)]
-    maker: String,
-    #[serde(default)]
-    delay: u32,
-}
-
-impl Plugin {
-    /// ten seconds
-    const LATEST: u32 = 10 * SR as u32;
-
-    pub fn new(id: &str, name: &str, maker: &str) -> Plugin {
-        static ALL: Mutex<Vec<&'static PluginName>> = Mutex::new(vec![]);
-        let short = |s: &str| s.chars().filter(|c| !c.is_control()).take(200).collect::<String>();
-        let new = PluginName { id: short(id), name: short(name), maker: short(maker) };
-        let mut all = ALL.lock().unwrap();
-        let of = all.iter().copied().find(|n| **n == new).unwrap_or_else(|| {
-            all.push(Box::leak(Box::new(new)));
-            all[all.len() - 1]
-        });
-        Plugin { of, delay: 0 }
-    }
-}
-impl From<PluginSaved> for Plugin {
-    fn from(s: PluginSaved) -> Plugin {
-        Plugin { delay: s.delay.min(Plugin::LATEST), ..Plugin::new(&s.id, &s.name, &s.maker) }
-    }
-}
-impl From<Plugin> for PluginSaved {
-    fn from(p: Plugin) -> PluginSaved {
-        PluginSaved { id: p.of.id.clone(), name: p.of.name.clone(), maker: p.of.maker.clone(), delay: p.delay }
-    }
-}
-
 macro_rules! every {
     ($($v:ident, $name:literal, $hint:literal;)*) => {
         impl Fx {
@@ -712,6 +659,13 @@ impl Fx {
     pub fn adds_up(&self) -> bool {
         use Fx::*;
         matches!(self, Eq(_) | Reverb(_) | Delay(_) | Width(_) | Chorus(_) | Flanger(_) | Phaser(_) | Tremolo(_))
+    }
+    /// the same effect, set in another way perhaps
+    pub fn same_kind(&self, o: &Fx) -> bool {
+        match (self, o) {
+            (Fx::Plugin(a), Fx::Plugin(b)) => a.of == b.of,
+            _ => std::mem::discriminant(self) == std::mem::discriminant(o),
+        }
     }
     pub fn by_name(name: &str) -> Option<Fx> {
         Fx::all().into_iter().find(|f| f.name() == name)

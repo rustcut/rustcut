@@ -5036,6 +5036,9 @@ msgstr "Это не плагин CLAP"
 msgid "The plugin did not start"
 msgstr "Плагин не запустился"
 
+msgid "The plugin does not take its settings"
+msgstr "Плагин не принимает свои настройки"
+
 # ---------- plugins/mod.rs ----------
 
 msgid "The plugin {name} does not answer any more"
@@ -5047,6 +5050,9 @@ msgstr "Плагин {name} здесь не установлен"
 msgid "The plugin {name} has crashed"
 msgstr "В плагине {name} произошёл сбой"
 
+msgid "The plugin {name} waits for your yes, as this project comes from another computer. Open it in the window"
+msgstr "Плагин {name} ждёт вашего разрешения: этот проект сделан на другом компьютере. Откройте его в окне rustcut"
+
 msgid "The plugin {name} has crashed{how}. It was started again"
 msgstr "В плагине {name} произошёл сбой{how}. Он запущен заново"
 
@@ -5055,6 +5061,12 @@ msgstr "В плагине {name} снова произошёл сбой{how}, о
 
 msgid "The plugin {name} has crashed{how}"
 msgstr "В плагине {name} произошёл сбой{how}"
+
+msgid "It has more to keep than {} MB"
+msgstr "Его настройки занимают больше {} МБ"
+
+msgid "The project lacks its settings"
+msgstr "В проекте нет его настроек"
 
 msgid "The plugin hangs or crashes when it is opened"
 msgstr "Плагин зависает или падает при открытии"
@@ -5514,15 +5526,6 @@ msgstr "Выделить клипы того же цвета"
 
 msgid "Select clips with the same effect"
 msgstr "Выделить клипы с тем же эффектом"
-
-msgid "Select a clip from a file first"
-msgstr "Сначала выберите клип из файла"
-
-msgid "Select a clip with a colour on the timeline first"
-msgstr "Сначала выберите клип, которому задан цвет на таймлайне"
-
-msgid "Select a clip with an effect first"
-msgstr "Сначала выберите клип с эффектом"
 
 msgid "Select nothing"
 msgstr "Снять выделение"
@@ -6076,6 +6079,15 @@ msgstr "Сначала выберите видео или фото или пос
 msgid "Select a title or a picture that lies above a video"
 msgstr "Выберите титр или картинку, которая лежит над видео"
 
+msgid "Select a clip from a file first"
+msgstr "Сначала выберите клип из файла"
+
+msgid "Select a clip with a colour on the timeline first"
+msgstr "Сначала выберите клип, которому задан цвет на таймлайне"
+
+msgid "Select a clip with an effect first"
+msgstr "Сначала выберите клип с эффектом"
+
 msgid "Not pasted: {}"
 msgstr "Не вставлено: {}"
 
@@ -6239,6 +6251,9 @@ msgstr "Убрать все"
 
 msgid "no graphics"
 msgstr "нет графики"
+
+msgid "The chosen cache folder is unavailable, so rustcut is using the default folder for now."
+msgstr "Выбранная папка кэша недоступна, поэтому rustcut пока использует папку по умолчанию."
 
 msgid "could not open the window: {e}"
 msgstr "не удалось открыть окно: {e}"
@@ -6541,12 +6556,6 @@ msgstr "Новый файл короче, поэтому и клип стал к
 
 msgid "The new file is shorter, so {n} clips are too"
 msgstr "Новый файл короче, поэтому {n} {n|клип стал|клипа стали|клипов стали} короче"
-
-msgid "{name} is shorter now, and a clip goes on after its end"
-msgstr "Файл {name} стал короче, и клип длится дольше него"
-
-msgid "{name} is shorter now, and {n} clips go on after its end"
-msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
 
 msgid "Not replaced: {e}"
 msgstr "Не заменено: {e}"
@@ -7390,6 +7399,9 @@ msgstr "Чтобы создать обложку, сначала заверши�
 msgid "Thumbnail"
 msgstr "Обложка"
 
+msgid "the picture was not saved"
+msgstr "картинка не сохранена"
+
 msgid "The project changed. Please make the thumbnail again."
 msgstr "Проект изменился. Создайте обложку ещё раз."
 
@@ -7438,6 +7450,12 @@ msgstr "Щёлкните, чтобы дать проекту имя"
 
 msgid "{} has no sound: {e}"
 msgstr "{}: нет звука, {e}"
+
+msgid "{name} is shorter now, and a clip goes on after its end"
+msgstr "Файл {name} стал короче, и клип длится дольше него"
+
+msgid "{name} is shorter now, and {n} clips go on after its end"
+msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
 
 # ---------- ui/history.rs ----------
 
@@ -10754,6 +10772,33 @@ msgstr "Добавить плагин CLAP..."
 msgid "A plugin is a program of somebody else. Add only those you trust."
 msgstr "Плагин это чужая программа. Добавляйте только те, которым доверяете."
 
+msgid "This project uses plugins"
+msgstr "В этом проекте есть плагины"
+
+msgid "The project was made on another computer. It has settings in it that your plugins would read, and a plugin can do what any program can. Switch them on when you trust whoever sent it."
+msgstr "Проект сделан на другом компьютере. В нём сохранены настройки, которые прочитают ваши плагины, а плагин может всё то же, что и любая программа. Включайте их, если доверяете тому, кто прислал проект."
+
+msgid "Switch them on"
+msgstr "Включить"
+
+msgid "Leave them off"
+msgstr "Не включать"
+
+msgid "You hear the project without them, and they stay in it"
+msgstr "Проект будет звучать без них, но в нём они останутся"
+
+msgid "It is not installed here, so you hear the sound without it. It stays in the project."
+msgstr "Здесь он не установлен, поэтому звук идёт без него. В проекте он останется."
+
+msgid "The project comes from another computer, and nobody has switched its plugins on."
+msgstr "Проект сделан на другом компьютере, и его плагины ещё не включены."
+
+msgid "It has crashed or was too slow, so it is off while you play."
+msgstr "Произошёл сбой, или он слишком медленный, поэтому при воспроизведении он отключён."
+
+msgid "Switch them on..."
+msgstr "Включить..."
+
 # ---------- ui/preview/draw.rs ----------
 
 msgid "There is no drawing here to rub out"
@@ -11560,6 +11605,12 @@ msgstr "Обновления и интернет"
 msgid "Check this computer"
 msgstr "Проверка компьютера"
 
+msgid "The existing rustcut-cache folder does not belong to rustcut."
+msgstr "Папка rustcut-cache уже существует и не принадлежит rustcut."
+
+msgid "Choose a valid folder with no links or unexpected folders inside rustcut-cache."
+msgstr "Выберите подходящую папку без ссылок и посторонних папок внутри rustcut-cache."
+
 msgid "Search"
 msgstr "Поиск"
 
@@ -11725,24 +11776,6 @@ msgstr "Быстрее. Выключите, если картинка мерца
 msgid "Cache"
 msgstr "Кэш"
 
-msgid "Cache folder"
-msgstr "Папка кэша"
-
-msgid "The existing rustcut-cache folder does not belong to rustcut."
-msgstr "Папка rustcut-cache уже существует и не принадлежит rustcut."
-
-msgid "Choose a valid folder with no links or unexpected folders inside rustcut-cache."
-msgstr "Выберите подходящую папку без ссылок и посторонних папок внутри rustcut-cache."
-
-msgid "After restart: {}"
-msgstr "После перезапуска: {}"
-
-msgid "Restart to use the new folder. Old files stay where they are."
-msgstr "Перезапустите rustcut, чтобы использовать новую папку. Старые файлы останутся на месте."
-
-msgid "The chosen cache folder is unavailable, so rustcut is using the default folder for now."
-msgstr "Выбранная папка кэша недоступна, поэтому rustcut пока использует папку по умолчанию."
-
 msgid "rustcut keeps the sound of your files and small copies of your videos ready. It makes them again when they are needed."
 msgstr "rustcut держит наготове звук ваших файлов и маленькие копии видео. Если они понадобятся, он сделает их снова."
 
@@ -11763,6 +11796,15 @@ msgstr "Сначала удаляется то, что дольше всего �
 
 msgid " GB"
 msgstr " ГБ"
+
+msgid "After restart: {}"
+msgstr "После перезапуска: {}"
+
+msgid "Cache folder"
+msgstr "Папка кэша"
+
+msgid "Restart to use the new folder. Old files stay where they are."
+msgstr "Перезапустите rustcut, чтобы использовать новую папку. Старые файлы останутся на месте."
 
 msgid "Some tools need a large file. They fetch it when you say so, none is here yet"
 msgstr "Некоторым инструментам нужен большой файл. Они загружают его только по вашей команде. Пока ни один не загружен"
@@ -12455,9 +12497,6 @@ msgstr "Не делает их и экономит место, перемотк�
 
 msgid "Saved {} ({})"
 msgstr "Сохранено {} ({})"
-
-msgid "the picture was not saved"
-msgstr "картинка не сохранена"
 
 msgid "Type a time and press Enter to go there. 1512 is 15 seconds and 12 frames."
 msgstr "Введите время и нажмите Enter, чтобы перейти к нему. 1512 это 15 секунд и 12 кадров."

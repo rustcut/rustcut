@@ -57,4 +57,5 @@ mod workspace;
 pub use actions::Action;
 pub use app::start;
 pub use editor::{Ask, Drop, Editor, Msg, Swap};
+pub use plugins::load as load_plugins;
 pub use settings::{Settings, config_dir};

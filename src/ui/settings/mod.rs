@@ -204,6 +204,7 @@ impl Settings {
         }
         s.was = Was::now(&s);
         s.computers.iter().for_each(|c| crate::model::away::allow(c));
+        crate::ui::plugins::secret();
         crate::media::start_cache(&s.cache_folder);
         s
     }

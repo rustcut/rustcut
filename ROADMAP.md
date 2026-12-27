@@ -402,7 +402,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Plugins run isolated, ask before touching files or the network, and cannot take the editor down
 - [ ] Stable plugin interface with version checks, documentation, examples and a starter template
 - [ ] Plugin manager: install, update, switch off, and safe mode without plugins
-- [ ] OpenFX video plugins, and VST3 and CLAP audio plugins in the mixer. *So far: CLAP plugins run in processes of their own, on tracks and clips. Their values, windows and states are missing.*
+- [ ] OpenFX video plugins, and VST3 and CLAP audio plugins in the mixer. *So far: CLAP plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved. Their values and windows are missing.*
 
 **Library**
 - [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets

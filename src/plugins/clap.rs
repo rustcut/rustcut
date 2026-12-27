@@ -1,17 +1,19 @@
 //! Opens .clap files and runs what is in them. Only in the process of a plugin, see side.rs.
 use super::side::Msg;
 use crate::audio::{CHUNK, Chunk};
-use crate::model::SR;
+use crate::model::{SR, STATE_MOST};
 use clap_sys::audio_buffer::clap_audio_buffer;
 use clap_sys::entry::clap_plugin_entry;
 use clap_sys::events::{clap_event_header, clap_input_events, clap_output_events};
 use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
 use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_host_latency, clap_plugin_latency};
+use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
 use clap_sys::ext::thread_check::{CLAP_EXT_THREAD_CHECK, clap_host_thread_check};
 use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
 use clap_sys::host::clap_host;
 use clap_sys::plugin::clap_plugin;
 use clap_sys::process::{CLAP_PROCESS_ERROR, clap_process};
+use clap_sys::stream::{clap_istream, clap_ostream};
 use clap_sys::version::{CLAP_VERSION, clap_version_is_compatible};
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::{Path, PathBuf};
@@ -100,7 +102,7 @@ impl Library {
     }
 
     /// One of them, ready to get sound. `n` is what it is called in `Msg`.
-    pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>) -> Result<Running, String> {
+    pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>, state: Option<&[u8]>) -> Result<Running, String> {
         let hooks = Box::new(Hooks { n, tx, main: std::thread::current().id() });
         let host = Box::new(clap_host {
             clap_version: CLAP_VERSION,
@@ -124,7 +126,13 @@ impl Library {
                 return Err(gone());
             }
             let mut r = Running { plugin, ports: [vec![], vec![]], works: false, _host: host, _hooks: hooks };
-            if !(*plugin).init.is_some_and(|f| f(plugin)) || !r.activate() {
+            if !(*plugin).init.is_some_and(|f| f(plugin)) {
+                return Err(gone());
+            }
+            if state.is_some_and(|s| !r.main().load(s)) {
+                return Err(t!("The plugin does not take its settings").into());
+            }
+            if !r.activate() {
                 return Err(gone());
             }
             Ok(r)
@@ -213,17 +221,11 @@ pub struct Running {
 unsafe impl Send for Running {}
 
 impl Running {
-    /// what it is asked about, null when it knows nothing of that
-    fn ask<T>(&self, what: &CStr) -> Option<&T> {
-        // SAFETY: the standard says which struct belongs to the name, and it lives as long as the plugin
-        unsafe { (*self.plugin).get_extension?(self.plugin, what.as_ptr()).cast::<T>().as_ref() }
-    }
-
     /// on the main thread
     pub fn activate(&mut self) -> bool {
         for (side, ports) in [true, false].into_iter().zip(&mut [vec![], vec![]]) {
             if let Some(clap_plugin_audio_ports { count: Some(count), get: Some(get) }) =
-                self.ask::<clap_plugin_audio_ports>(CLAP_EXT_AUDIO_PORTS)
+                ask::<clap_plugin_audio_ports>(self.plugin, CLAP_EXT_AUDIO_PORTS)
             {
                 // SAFETY: the plugin fills in the struct when it says yes, zeros are a good one until then
                 unsafe {
@@ -245,11 +247,6 @@ impl Running {
     pub fn deactivate(&mut self) {
         // SAFETY: it is active and gets no sound now
         unsafe { (*self.plugin).deactivate.iter().for_each(|f| f(self.plugin)) }
-    }
-    /// samples it is late, on the main thread
-    pub fn delay(&self) -> u32 {
-        // SAFETY: it is active
-        self.ask::<clap_plugin_latency>(CLAP_EXT_LATENCY).and_then(|l| l.get).map_or(0, |f| unsafe { f(self.plugin) })
     }
     pub fn main(&self) -> Main {
         Main(self.plugin)
@@ -333,6 +330,12 @@ impl Running {
     }
 }
 
+/// What it has to say about this, None when it knows nothing of it.
+fn ask<'a, T>(plugin: *const clap_plugin, what: &CStr) -> Option<&'a T> {
+    // SAFETY: the standard says which struct belongs to the name, and it lives as long as the plugin
+    unsafe { (*plugin).get_extension?(plugin, what.as_ptr()).cast::<T>().as_ref() }
+}
+
 /// What the main thread may do with a plugin while another thread has it for sound. It ends before the plugin does.
 pub struct Main(*const clap_plugin);
 
@@ -341,6 +344,51 @@ impl Main {
     pub fn call(&self) {
         // SAFETY: on the main thread, which is the only one that destroys it
         unsafe { (*self.0).on_main_thread.iter().for_each(|f| f(self.0)) }
+    }
+    /// samples it is late
+    pub fn delay(&self) -> u32 {
+        // SAFETY: on the main thread, and it is active
+        ask::<clap_plugin_latency>(self.0, CLAP_EXT_LATENCY).and_then(|l| l.get).map_or(0, |f| unsafe { f(self.0) })
+    }
+    /// Be set like this. False when it does not take it.
+    pub fn load(&self, state: &[u8]) -> bool {
+        let mut rest = state;
+        let from = clap_istream { ctx: (&raw mut rest).cast(), read: Some(read) };
+        let Some(load) = ask::<clap_plugin_state>(self.0, CLAP_EXT_STATE).and_then(|s| s.load) else { return false };
+        // SAFETY: on the main thread, and the stream lives until it is done
+        unsafe { load(self.0, &from) }
+    }
+    /// How it is set. Empty when it does not say, None when that is more than `STATE_MOST`.
+    pub fn save(&self) -> Option<Vec<u8>> {
+        let mut all: Vec<u8> = vec![];
+        let to = clap_ostream { ctx: (&raw mut all).cast(), write: Some(write) };
+        let Some(save) = ask::<clap_plugin_state>(self.0, CLAP_EXT_STATE).and_then(|s| s.save) else { return Some(vec![]) };
+        // SAFETY: as above
+        let done = unsafe { save(self.0, &to) };
+        if done { Some(all) } else { (all.len() < STATE_MOST).then(Vec::new) }
+    }
+}
+
+unsafe extern "C" fn read(from: *const clap_istream, to: *mut c_void, most: u64) -> i64 {
+    // SAFETY: `load` has put it there, and the plugin has room for `most` bytes
+    unsafe {
+        let rest = &mut *(*from).ctx.cast::<&[u8]>();
+        let n = rest.len().min(most as usize);
+        std::ptr::copy_nonoverlapping(rest.as_ptr(), to.cast(), n);
+        *rest = &rest[n..];
+        n as i64
+    }
+}
+unsafe extern "C" fn write(to: *const clap_ostream, from: *const c_void, n: u64) -> i64 {
+    // SAFETY: `save` has put it there, and the plugin has `n` bytes at `from`
+    unsafe {
+        let all = &mut *(*to).ctx.cast::<Vec<u8>>();
+        if from.is_null() || n as usize > STATE_MOST - all.len() {
+            all.resize(STATE_MOST, 0); // so that `save` knows why
+            return -1;
+        }
+        all.extend_from_slice(std::slice::from_raw_parts(from.cast(), n as usize));
+        n as i64
     }
 }
 

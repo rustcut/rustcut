@@ -12,6 +12,8 @@ rustcut opens files that other people made. A project, a video, a font, a LUT, a
 - send anything to anybody, or make your computer log in somewhere,
 - damage or lose your own work.
 
+Plugins for sound are programs of somebody else, and you choose them. But a project of a stranger must not reach them before you have said yes.
+
 A file that only closes rustcut is a bug and belongs into the [issues](https://github.com/rustcut/rustcut/issues/new/choose).
 
 ffmpeg reads the videos and has holes of its own now and then. We build it ourselves without network, and [tools/holes.py](tools/holes.py) asks every day whether something is known about it or any other library we ship.

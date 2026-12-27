@@ -8,7 +8,10 @@ use std::collections::VecDeque;
 const LOOKS: u32 = SR as u32 / CHUNK as u32;
 
 pub struct PluginDsp {
-    hold: Result<Hold, No>,
+    /// what it should be told, from the project
+    pub state: Option<PluginState>,
+    /// None before the first chunk, and when it is worth looking again
+    hold: Option<Result<Hold, No>>,
     /// what was handed out and is not back
     out: VecDeque<Option<u32>>,
     /// what came back, the newest last. None where it did not.
@@ -26,19 +29,31 @@ impl PluginDsp {
         AHEAD + p.delay.div_ceil(CHUNK as u32) as usize
     }
 
-    pub fn new(p: &Plugin, _: i64) -> PluginDsp {
-        let hold = plugins::hold(&p.of.id);
-        if let Err(no) = &hold {
-            PluginDsp::missing(p, no);
-        }
+    pub fn new(_: &Plugin, _: i64) -> PluginDsp {
         PluginDsp {
-            hold,
+            state: None,
+            hold: None,
             out: VecDeque::new(),
             back: VecDeque::new(),
             dry: VecDeque::new(),
             last: ([0.0; 2], false),
             step: [0.0; 2],
             seen: (0, 0),
+        }
+    }
+
+    /// has one that suits what the project says now
+    fn look(&mut self, p: &Plugin) {
+        match &self.hold {
+            Some(Ok(h)) => h.tell(self.state.as_ref()),
+            Some(Err(_)) => {}
+            None => {
+                let new = plugins::hold(p, self.state.as_ref());
+                if let Err(no) = &new {
+                    PluginDsp::missing(p, no);
+                }
+                self.hold = Some(new);
+            }
         }
     }
 
@@ -55,13 +70,14 @@ impl PluginDsp {
         self.dry.push_back(*buf);
         let dry = if self.dry.len() > late { self.dry.pop_front().unwrap() } else { [[0.0; 2]; CHUNK] };
 
-        let handed = self.hold.as_ref().ok().map(|h| h.hand(buf));
+        self.look(p);
+        let handed = self.plug().map(|h| h.hand(buf));
         self.out.push_back(handed);
         if self.out.len() > AHEAD {
             let k = self.out.pop_front().unwrap();
             let got = match (&self.hold, k) {
-                (Ok(h), Some(k)) => h.take(k),
-                (Err(no), _) => Err(no.clone()),
+                (Some(Ok(h)), Some(k)) => h.take(k),
+                (Some(Err(no)), _) => Err(no.clone()),
                 _ => Err(No::Loads),
             };
             let came = match got {
@@ -78,7 +94,7 @@ impl PluginDsp {
         }
 
         // `delay` samples behind what went in is what the plugin made of it. The rest up to whole chunks we wait ourselves.
-        let delay = self.hold.as_ref().map_or(Ok(0), |h| h.state()).unwrap_or(0) as usize;
+        let delay = self.plug().map_or(Ok(0), |h| h.state()).unwrap_or(0) as usize;
         let wait = ((late - AHEAD) * CHUNK).saturating_sub(delay);
         let (whole, rest) = (wait / CHUNK, wait % CHUNK);
         while self.back.len() > (late - AHEAD) + 2 {
@@ -111,19 +127,34 @@ impl PluginDsp {
         NO_WORK
     }
 
+    fn plug(&self) -> Option<&Hold> {
+        self.hold.as_ref()?.as_ref().ok()
+    }
+    fn gone(&mut self, why: Option<No>) {
+        self.hold = why.map(Err);
+        self.out.iter_mut().for_each(|k| *k = None);
+    }
+
     fn went_wrong(&mut self, p: &Plugin, why: No) {
         match why {
             No::Loads if plugins::hurries() => {
-                if self.hold.as_ref().is_ok_and(|h| h.state().is_ok()) {
+                if self.plug().is_some_and(|h| h.state().is_ok()) {
                     self.count(p, false);
                 }
             }
+            // somebody may say yes, or add it, while it plays
+            No::Stranger | No::Missing if plugins::hurries() => {
+                self.seen.0 += 1;
+                if self.seen.0 >= LOOKS {
+                    self.seen = (0, 0);
+                    self.gone(None);
+                }
+            }
             why => {
-                // one that has crashed may be there again
-                let again = plugins::hurries() && matches!(why, No::Broken(_)) && self.hold.is_ok();
                 PluginDsp::missing(p, &why);
-                self.hold = if again { plugins::hold(&p.of.id) } else { Err(why) };
-                self.out.iter_mut().for_each(|k| *k = None);
+                // one that has crashed may be there again
+                let again = plugins::hurries() && matches!(why, No::Broken(_)) && self.plug().is_some();
+                self.gone((!again).then_some(why));
             }
         }
     }
@@ -133,8 +164,7 @@ impl PluginDsp {
         if self.seen.0 >= LOOKS {
             if plugins::hurries() && self.seen.1 > LOOKS / 2 {
                 plugins::too_slow(&p.of.id, &p.of.name);
-                self.hold = Err(No::Off);
-                self.out.iter_mut().for_each(|k| *k = None);
+                self.gone(Some(No::Off));
             }
             self.seen = (0, 0);
         }

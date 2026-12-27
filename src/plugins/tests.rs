@@ -18,7 +18,12 @@ fn the_other_side() {
 fn plugin(test: &str, id: &str) -> Plugin {
     let whole = format!("clap:{test}.{id}");
     know(&whole, id, &Path::new(FILE).join(test));
-    Plugin::new(&whole, id, "rustcut")
+    let p = Plugin::new(&whole, id, "rustcut");
+    allow_plugin(&p, None);
+    p
+}
+fn set(gain: f32) -> Option<PluginState> {
+    PluginState::new(gain.to_le_bytes().to_vec())
 }
 
 /// A second of noise with this on its track.
@@ -145,6 +150,9 @@ fn a_project_names_an_id_and_never_a_file() {
     for id in ["/usr/lib/evil.clap", "clap:../../evil", "", "clap:not.here"] {
         s.p.tracks[0].effects = vec![Effect::new(Fx::Plugin(Plugin::new(id, "Evil", "")))];
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
+        assert!(failed().unwrap().contains("waits for your yes"));
+        s.p.allow_plugins();
+        mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
         assert_eq!(failed().unwrap(), "The plugin Evil is not installed here");
         assert!(!ALL.lock().unwrap().running.keys().any(|f| f.to_string_lossy().contains("evil")));
     }
@@ -171,10 +179,12 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 7);
-    assert_eq!(all[1], About { id: "late".into(), name: "Test".into(), maker: "rustcut".into() });
+    assert_eq!(all.len(), 8);
+    assert_eq!(all[2], About { id: "late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
-    assert_eq!(ready(plugin("ready", "late")).unwrap().delay, DELAY as u32);
+    let e = ready(plugin("ready", "late")).unwrap();
+    assert_eq!((e.plugin().unwrap().delay, e.state), (DELAY as u32, set(0.5)));
+    assert!(ready(plugin("ready", "huge")).unwrap_err().contains("more to keep than 16 MB"));
     assert!(ready(plugin("ready", "broken")).unwrap_err().contains("did not start"));
 
     // an export finds out by itself how late they are
@@ -255,6 +265,67 @@ fn a_plugin_in_a_compound_clip_is_heard_or_the_export_stops() {
     }
 }
 
+#[test]
+fn a_plugin_is_set_as_the_project_says() {
+    let of = plugin("state", "half");
+    let mut s = studio("plugin-state", &[of, of]);
+    let dry = mix(&mut Mixer::new(None), &studio("plugin-state-plain", &[]), 0, 30000, 1024);
+    for (gain, e) in [0.25, 0.75].into_iter().zip(&mut s.p.tracks[0].effects) {
+        e.state = set(gain);
+    }
+    s.p.allow_plugins();
+    let wet = mix(&mut Mixer::new(None), &s, 0, 30000, 1024);
+    assert!(most(&wet, &dry, 0.25 * 0.75) < 1e-6 && failed().is_none());
+
+    // turned while it plays: from some chunk on it is the new one, and nothing is lost in between
+    let mut m = Mixer::new(None);
+    mix(&mut m, &s, 0, 10240, 1024);
+    s.p.tracks[0].effects[1].state = set(-1.0);
+    s.p.allow_plugins();
+    let wet = mix(&mut m, &s, 10240, 10240, 1024);
+    assert!(most(&wet[4096..], &dry[14336..], -0.25) < 1e-6 && failed().is_none());
+
+    // what it does not take, and what the file did not have
+    s.p.tracks[0].effects[1].state = PluginState::new(vec![1, 2, 3]);
+    s.p.allow_plugins();
+    mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
+    assert!(failed().unwrap().contains("does not take its settings"));
+    s.p.tracks[0].effects[1].state = serde_json::from_str("5").unwrap();
+    mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
+    assert!(failed().unwrap().contains("lacks its settings"));
+}
+
+#[test]
+fn a_state_of_a_stranger_waits_for_a_yes() {
+    let of = plugin("strange", "half");
+    let mut s = studio("plugin-strange", &[of]);
+    let dry = mix(&mut Mixer::new(None), &studio("plugin-strange-plain", &[]), 0, 9000, 1024);
+    s.p.tracks[0].effects[0].state = set(0.125);
+    assert_eq!(s.p.strange_plugins().len(), 1);
+    assert_eq!(trouble(&of, set(0.125).as_ref()), Some(No::Stranger));
+
+    // an export stops, a player goes on without it, and nobody has started anything
+    let out = s.dir.join("a.wav");
+    let why = crate::export::tests::go(&s.p, &out, |x| x.format = crate::export::Format::Wav).unwrap_err();
+    assert!(why.contains("waits for your yes"), "{why}");
+    hurry(Duration::from_secs(5));
+    let mut m = Mixer::new(None);
+    assert!(most(&mix(&mut m, &s, 0, 9000, 1024), &dry, 1.0) < 1e-6);
+    assert!(!ALL.lock().unwrap().running.contains_key(&Path::new(FILE).join("strange")));
+
+    // the yes counts at once, also while it plays
+    s.p.allow_plugins();
+    let mut wet = vec![];
+    for i in 0..60 {
+        hurry(Duration::from_secs(5));
+        wet = mix(&mut m, &s, 9000 + i * 1024, 1024, 1024);
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    HURRY.set(None);
+    let dry = mix(&mut Mixer::new(None), &studio("plugin-strange-plain2", &[]), 9000 + 59 * 1024, 1024, 1024);
+    assert!(most(&wet, &dry, 0.125) < 1e-6);
+}
+
 /// `RUSTCUT_CLAP=file.clap cargo test a_real_plugin -- --ignored --nocapture`
 #[test]
 #[ignore = "needs a plugin of somebody else"]
@@ -264,21 +335,23 @@ fn a_real_plugin() {
     let dry = mix(&mut Mixer::new(None), &plain, 0, 48000, 48000);
     for a in look_into(&file).unwrap() {
         know(&a.id, &a.id, &file);
-        let p = match ready(Plugin::new(&a.id, &a.name, &a.maker)) {
-            Ok(p) => p,
+        let e = match ready(Plugin::new(&a.id, &a.name, &a.maker)) {
+            Ok(e) => e,
             Err(e) => {
                 println!("{}: {e}", a.name);
                 continue;
             }
         };
-        let s = studio("plugin-real", &[p]);
+        let (p, kept) = (*e.plugin().unwrap(), e.state.as_ref().and_then(|s| s.bytes()).map_or(0, |b| b.len()));
+        let mut s = studio("plugin-real", &[p]);
+        s.p.tracks[0].effects = vec![e];
         let begin = Instant::now();
         let wet = mix(&mut Mixer::new(None), &s, 0, 48000, 48000);
         let took = begin.elapsed();
         let again = mix(&mut Mixer::new(None), &s, 0, 48000, 1024);
         let loud = |v: &[Frame]| v.iter().fold(0f32, |m, v| m.max(v[0].abs()).max(v[1].abs()));
         println!(
-            "{} by {}: {} samples late, {took:?} for a second, loud {:.2} from {:.2}, differs by {:.3}, twice the same within {:.6}, {:?}",
+            "{} by {}: {} samples late, {kept} bytes of state, {took:?} for a second, loud {:.2} from {:.2}, differs by {:.3}, twice the same within {:.6}, {:?}",
             a.name,
             a.maker,
             p.delay,

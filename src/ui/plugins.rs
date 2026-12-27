@@ -2,11 +2,12 @@
 use crate::audio::Whose;
 use crate::lock::Mutex;
 use crate::model::*;
-use crate::plugins::{self, About};
+use crate::plugins::{self, About, No};
 use crate::ui::editor::Msg;
 use crate::ui::settings::config_dir;
-use crate::ui::{Editor, mixer};
-use eframe::egui::Ui;
+use crate::ui::widgets::{big, main, seen, window};
+use crate::ui::{Editor, mixer, theme};
+use eframe::egui::{RichText, Ui};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -67,7 +68,7 @@ pub fn menu(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
             if ui.button(&a.name).on_hover_text(&a.maker).clicked() {
                 let p = Plugin::new(&whole(&a.id), &a.name, &a.maker);
                 ed.spawn_here(move || match plugins::ready(p) {
-                    Ok(p) => Msg::Do(Box::new(move |ed| mixer::put_effect(ed, whose, Fx::Plugin(p)))),
+                    Ok(e) => Msg::Do(Box::new(move |ed| mixer::put_effect(ed, whose, e))),
                     Err(e) => Msg::Said(Err(e)),
                 });
                 ui.close();
@@ -84,8 +85,78 @@ pub fn menu(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
     });
 }
 
-/// In every picture: what went wrong with one, and ending those nobody uses.
+/// The secret with which this computer knows its own projects again, see model/plugin.rs. Before one is opened.
+pub fn secret() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let file = config_dir().join("plugins.key");
+        let two = |t: String| t.trim().split_once(' ').and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)));
+        let there = std::fs::read_to_string(&file).ok().and_then(two);
+        set_secret(there.unwrap_or_else(|| {
+            let new = new_secret();
+            // the folder is closed to others. Without the file the projects of today are those of a stranger tomorrow
+            _ = replace_file(&file, format!("{} {}", new.0, new.1).as_bytes());
+            new
+        }));
+    });
+}
+
+#[derive(Default)]
+pub struct State {
+    /// the project that was looked at, and whether its question is open
+    seen: usize,
+    asks: bool,
+}
+
+/// In every picture: what went wrong with one, ending those nobody uses, and the question about those of a stranger.
 pub fn tick(ed: &mut Editor) {
     plugins::news().into_iter().for_each(|n| ed.complain(n));
     plugins::tidy();
+    let now = ed.opened();
+    if std::mem::replace(&mut ed.plugins.seen, now) != now {
+        ed.plugins.asks = !ed.p.strange_plugins().is_empty();
+    }
+    if ed.plugins.asks {
+        question(ed);
+    }
+}
+
+fn question(ed: &mut Editor) {
+    let all = ed.p.strange_plugins();
+    let (mut open, mut yes) = (!all.is_empty(), false);
+    window(&ed.ctx.clone(), t!("This project uses plugins"), "strange plugins", &mut open, 460.0, None, |ui| {
+        for p in &all {
+            ui.label(seen(&p.of.name)).on_hover_text(seen(&p.of.maker));
+        }
+        ui.add_space(6.0);
+        ui.label(t!("The project was made on another computer. It has settings in it that your plugins would read, and a plugin can do what any program can. Switch them on when you trust whoever sent it."));
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            yes = ui.add(main("Switch them on")).clicked();
+            if ui.add(big("Leave them off")).on_hover_text(t!("You hear the project without them, and they stay in it")).clicked() {
+                ed.plugins.asks = false;
+            }
+        });
+    });
+    if yes {
+        ed.p.allow_plugins();
+        // now it differs from its file, so the yes is saved with it
+        ed.in_every_step(|p| Some(p.marked()));
+    }
+    ed.plugins.asks &= open && !yes;
+}
+
+/// Why the plugin with these settings is not heard, in the window of the effect.
+pub fn trouble(ed: &mut Editor, ui: &mut Ui, e: &Effect) {
+    let Some(p) = e.plugin() else { return };
+    let Some(no) = plugins::trouble(p, e.state.as_ref()) else { return };
+    let text = match no {
+        No::Missing => t!("It is not installed here, so you hear the sound without it. It stays in the project."),
+        No::Stranger => t!("The project comes from another computer, and nobody has switched its plugins on."),
+        _ => t!("It has crashed or was too slow, so it is off while you play."),
+    };
+    ui.label(RichText::new(text).color(theme::KEY));
+    if no == No::Stranger && ui.add(big("Switch them on...")).clicked() {
+        ed.plugins.asks = true;
+    }
 }

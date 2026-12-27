@@ -16,6 +16,8 @@ pub const FROM: usize = 1;
 pub const WANTED: usize = 2;
 /// nobody works, a line has to wake them. Only in the memory of a process.
 pub const SLEEPS: usize = 3;
+/// 1 while the plugin is being told something: the chunks that wait are for how it is afterwards
+pub const CHANGES: usize = 4;
 /// for each place in the ring the number of the chunk that came back, plus one
 const MADE: usize = 16;
 const NUMBERS: usize = 256;

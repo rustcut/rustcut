@@ -238,8 +238,8 @@ fn joined(a: &Clip, b: &Clip, fps: Fps) -> bool {
         && a.repairs == b.repairs
         && b.trans.is_none();
     let goes_on = (a.moment(a.len as f64, fps) - b.moment(0.0, fps)).abs() < 0.001;
-    let kinds = |c: &Clip| c.sound_effects.iter().map(|e| std::mem::discriminant(&e.fx)).collect::<Vec<_>>();
-    same && sound && goes_on && kinds(a) == kinds(b)
+    let kinds = |a: &[Effect], b: &[Effect]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.fx.same_kind(&b.fx));
+    same && sound && goes_on && kinds(&a.sound_effects, &b.sound_effects)
 }
 
 impl ClipChains {

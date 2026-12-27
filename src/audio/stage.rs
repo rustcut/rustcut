@@ -91,16 +91,17 @@ pub struct Stage {
     dry: std::collections::VecDeque<Box<Pairs>>,
     warm: usize,
     at: i64,
+    /// only plugins have one
+    state: Option<PluginState>,
 }
 
 impl Stage {
     pub fn new(fx: &Fx, off: bool, at: i64) -> Stage {
         let on = Glide(if off { 0.0 } else { wet(fx) });
-        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at }
+        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at, state: None }
     }
     pub fn fits(&self, fx: &Fx) -> bool {
-        let another = |a: &Fx| matches!((a, fx), (Fx::Plugin(a), Fx::Plugin(b)) if a.of != b.of);
-        !another(&self.now) && std::mem::discriminant(&self.now) == std::mem::discriminant(fx) && late(&self.now) == late(fx)
+        self.now.same_kind(fx) && late(&self.now) == late(fx)
     }
     pub fn run(&mut self, fx: &Fx, off: bool, bufs: &mut [Chunk]) -> Work {
         let was_off = std::mem::replace(&mut self.off, off);
@@ -149,6 +150,9 @@ impl Stage {
         }
         let mut work = NO_WORK;
         for (p, (dsp, b)) in self.dsp.iter_mut().zip(bufs.iter_mut()).enumerate() {
+            if let Dsp::Plugin(d) = dsp {
+                d.state.clone_from(&self.state);
+            }
             let low = (p == 1 && !plain(fx)).then(|| {
                 // the subwoofer is not the other side of the middle speaker
                 let low = if late > 0 { dry(1).map(|v| v[1]) } else { b.map(|v| v[1]) };
@@ -183,6 +187,7 @@ impl Chain {
     }
     pub fn run(&mut self, effects: &[Effect], t: f64, bufs: &mut [Chunk], part: std::ops::Range<usize>, work: &impl Fn(usize, Work)) {
         for (i, e) in effects.iter().enumerate().take(part.end).skip(part.start) {
+            self.0[i].state.clone_from(&e.state);
             work(i, self.0[i].run(&e.at(t), e.off, bufs));
         }
     }

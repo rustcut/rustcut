@@ -95,6 +95,7 @@ fn settings(ed: &mut Editor, ui: &mut Ui, whose: Whose, i: usize) {
         }
     });
     ui.weak(t!(fx.hint()));
+    crate::ui::plugins::trouble(ed, ui, e);
     if let Some((names, now)) = fx.sorts() {
         let rect = ui.allocate_exact_size(vec2(360.0, theme::ROW), Sense::hover()).0;
         let items: Vec<_> = names.iter().enumerate().map(|(k, n)| (*n, "", k == now)).collect();

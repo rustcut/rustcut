@@ -14,8 +14,8 @@ mod tests;
 
 use crate::audio::Chunk;
 use crate::lock::{Condvar, Mutex};
-use crate::model::{Fx, Plugin, Project};
-use shared::{FROM, SLEEPS, Shared, WANTED};
+use crate::model::{Effect, Fx, Plugin, PluginState, Project, STATE_MOST, allow_plugin, from_base64, plugin_allowed, to_base64};
+use shared::{CHANGES, FROM, SLEEPS, Shared, WANTED};
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Write};
@@ -74,6 +74,8 @@ pub fn tidy() {
 pub enum No {
     Loads,
     Missing,
+    /// it came with a project of somebody else, and nobody has said yes
+    Stranger,
     /// it was switched off, `news` has said why
     Off,
     /// a sentence
@@ -86,6 +88,7 @@ impl No {
             No::Loads => tf!("The plugin {name} does not answer any more"),
             No::Missing => tf!("The plugin {name} is not installed here"),
             No::Off => tf!("The plugin {name} has crashed"),
+            No::Stranger => tf!("The plugin {name} waits for your yes, as this project comes from another computer. Open it in the window"),
             No::Broken(why) => tf!("{name}: {why}"),
         }
     }
@@ -196,6 +199,10 @@ impl Process {
             Some("here") => plug.set(Ok(rest.parse().unwrap_or(0))),
             Some("bad") => plug.set(Err(No::Broken(rest.into()))),
             Some("woke") => plug.set_nothing(),
+            Some("state") => {
+                *plug.says.lock().unwrap() = Some(unpacked(rest).ok_or(()));
+                plug.set_nothing();
+            }
             _ => return,
         }
         [&plug.shared, &self.shared].into_iter().for_each(Shared::is_open);
@@ -248,6 +255,9 @@ pub struct Plug {
     /// its delay in samples once it is there
     state: Mutex<Result<u32, No>>,
     news: Condvar,
+    /// which state it was told last, and the one it has said itself, see `saved`
+    told: Mutex<Option<u64>>,
+    says: Mutex<Option<Result<Vec<u8>, ()>>>,
     /// the number of the next chunk, numbers never come again
     next: AtomicU32,
     /// Its last chunk came too late. Until it has caught up nobody who is in a hurry waits for it, the others need that time.
@@ -267,6 +277,39 @@ impl Plug {
     /// its delay in samples
     pub fn state(&self) -> Result<u32, No> {
         self.state.lock().unwrap().clone()
+    }
+
+    /// It has to be set like this from the next chunk on.
+    pub fn tell(&self, state: Option<&PluginState>) {
+        let Some((id, bytes)) = state.and_then(|s| Some((s.id(), s.bytes()?))) else { return };
+        if self.told.lock().unwrap().replace(id) == Some(id) {
+            return;
+        }
+        // chunks that are handed out meanwhile wait for it on the other side
+        self.shared.at(CHANGES).store(1, SeqCst);
+        self.set(Err(No::Loads));
+        // stays English
+        self.process.say(&format!("load {} {}\n", self.n, packed(bytes)));
+    }
+    /// How it is set now. None when it has nothing to say about that.
+    fn saved(&self) -> Result<Option<PluginState>, No> {
+        *self.says.lock().unwrap() = None;
+        // stays English
+        self.process.say(&format!("save {}\n", self.n));
+        let begin = Instant::now();
+        loop {
+            let state = self.state.lock().unwrap();
+            if let Some(s) = self.says.lock().unwrap().take() {
+                let bytes = s.map_err(|()| No::Broken(tf!("It has more to keep than {} MB", STATE_MOST >> 20)))?;
+                return Ok(if bytes.is_empty() { None } else { PluginState::new(bytes) });
+            }
+            state.clone()?;
+            let left = HANGS.saturating_sub(begin.elapsed());
+            if left.is_zero() {
+                return Err(No::Loads);
+            }
+            drop(self.news.wait_timeout(state, left).unwrap());
+        }
     }
 
     /// Hands out the next chunk and gives its number.
@@ -347,7 +390,15 @@ impl Drop for Hold {
 }
 
 /// One of these plugins, for a new piece of sound. It may still be loading.
-pub fn hold(id: &str) -> Result<Hold, No> {
+pub fn hold(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
+    let id = &p.of.id;
+    if !plugin_allowed(p, state) {
+        return Err(No::Stranger);
+    }
+    if state.is_some_and(|s| s.bytes().is_none()) {
+        return Err(No::Broken(t!("The project lacks its settings").into()));
+    }
+    let told = state.map(PluginState::id);
     let mut all = ALL.lock().unwrap();
     if HURRY.get().is_some() && all.slow.iter().any(|s| s == id) {
         return Err(No::Off);
@@ -358,7 +409,8 @@ pub fn hold(id: &str) -> Result<Hold, No> {
     }
     // Many plugins keep something of the sound before when they are told to forget it. An export has to be the same every time, so
     // it gets a new one.
-    let idles = |i: &(Arc<Plug>, Instant)| hurries() && i.0.id == id && !i.0.process.dead.load(SeqCst);
+    let idles =
+        |i: &(Arc<Plug>, Instant)| hurries() && i.0.id == *id && *i.0.told.lock().unwrap() == told && !i.0.process.dead.load(SeqCst);
     if let Some(i) = all.idle.iter().rposition(idles) {
         let plug = all.idle.swap_remove(i).0;
         plug.shared.at(FROM).store(plug.next.load(SeqCst), SeqCst);
@@ -376,7 +428,7 @@ pub fn hold(id: &str) -> Result<Hold, No> {
     drop(all);
     static N: AtomicU32 = AtomicU32::new(1);
     let plug = Arc::new(Plug {
-        id: id.into(),
+        id: id.clone(),
         n: N.fetch_add(1, Relaxed),
         process: process.clone(),
         shared: Shared::new().map_err(broken)?,
@@ -384,34 +436,71 @@ pub fn hold(id: &str) -> Result<Hold, No> {
         news: Condvar::new(),
         next: AtomicU32::new(0),
         behind: AtomicBool::new(false),
+        told: Mutex::new(told),
+        says: Mutex::new(None),
     });
     process.plugs.lock().unwrap().insert(plug.n, Arc::downgrade(&plug));
+    let state = state.and_then(|s| s.bytes()).map_or(String::new(), packed);
     // stays English
-    process.say(&format!("new {} {own}\t{}\n", plug.n, plug.shared.path().display()));
+    process.say(&format!("new {} {own}\t{}\t{state}\n", plug.n, plug.shared.path().display()));
     Ok(Hold(plug))
 }
 
 /// Loads every plugin of a project and writes down how late each is. Err when one can not be had. This takes its time.
 pub fn settle(p: &mut Project) -> Result<(), String> {
     let mut end = Ok(());
-    p.in_all_lines(|p| {
-        let strips = p.tracks.iter_mut().chain(&mut p.buses).flat_map(|t| {
-            let clips = t.clips.iter_mut().flat_map(|c| &mut c.sound_effects);
-            t.effects.iter_mut().chain(clips)
-        });
-        for e in strips.filter(|e| !e.off) {
-            let Fx::Plugin(plugin) = &mut e.fx else { continue };
-            if end.is_ok() {
-                end = delay(&plugin.of.id).map(|d| plugin.delay = d).map_err(|no| no.says(&plugin.of.name));
-            }
+    p.each_sound_effect(|e| {
+        let state = e.state.clone();
+        if let (Fx::Plugin(p), false, Ok(())) = (&mut e.fx, e.off, &end) {
+            end = loaded(p, state.as_ref()).map(|(_, d)| p.delay = d).map_err(|no| no.says(&p.of.name));
         }
     });
     end
 }
-/// The same for a plugin that is to be put into a project.
-pub fn ready(p: Plugin) -> Result<Plugin, String> {
-    delay(&p.of.id).map(|delay| Plugin { delay, ..p }).map_err(|no| no.says(&p.of.name))
+/// Loads a plugin, and says how many samples late it is.
+fn loaded(p: &Plugin, state: Option<&PluginState>) -> Result<(Hold, u32), No> {
+    let plug = hold(p, state)?;
+    let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
+    let delay = plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone()?;
+    Ok((plug, delay))
 }
+/// A plugin that somebody puts into a project now, as an effect.
+pub fn ready(p: Plugin) -> Result<Effect, String> {
+    allow_plugin(&p, None);
+    let of = || {
+        let (plug, delay) = loaded(&p, None)?;
+        let state = plug.saved()?;
+        allow_plugin(&p, state.as_ref());
+        Ok(Effect { state, ..Effect::new(Fx::Plugin(Plugin { delay, ..p })) })
+    };
+    of().map_err(|no: No| no.says(&p.of.name))
+}
+/// Why this effect is not heard while playing, None when it is.
+pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
+    if !plugin_allowed(p, state) {
+        return Some(No::Stranger);
+    }
+    let all = ALL.lock().unwrap();
+    let Some((_, file)) = all.known.get(&p.of.id) else { return Some(No::Missing) };
+    let off = all.slow.contains(&p.of.id) || all.deaths.get(file).is_some_and(|d| *d >= LIVES);
+    off.then_some(No::Off)
+}
+
+/// bytes in a line: how many, and base64 filled up with zeros
+fn packed(bytes: &[u8]) -> String {
+    let mut whole = bytes.to_vec();
+    whole.resize(bytes.len().next_multiple_of(3), 0);
+    // stays English
+    format!("{}:{}", bytes.len(), to_base64(&whole))
+}
+fn unpacked(text: &str) -> Option<Vec<u8>> {
+    let (len, data) = text.split_once(':')?;
+    let mut bytes = from_base64(data)?;
+    let len = len.parse().ok().filter(|l| *l <= bytes.len())?;
+    bytes.truncate(len);
+    Some(bytes)
+}
+
 /// What is in this file. A process of its own opens it, for the case that it crashes.
 pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
     let c = command(file, true).map_err(|e| crate::model::plain(&e))?;
@@ -428,13 +517,6 @@ pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
     }
     if all.is_empty() { Err(t!("The plugin hangs or crashes when it is opened").into()) } else { Ok(all) }
 }
-/// Loads a plugin and asks how many samples late it is.
-fn delay(id: &str) -> Result<u32, No> {
-    let plug = hold(id)?;
-    let state = plug.state.lock().unwrap();
-    plug.news.wait_timeout_while(state, LOADS, |s| *s == Err(No::Loads)).unwrap().0.clone()
-}
-
 /// This one does not keep up while playing. An export has the time for it.
 pub fn too_slow(id: &str, name: &str) {
     let mut all = ALL.lock().unwrap();

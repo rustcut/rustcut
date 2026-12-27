@@ -161,8 +161,8 @@ fn row(ui: &mut Ui, i: usize, name: &str, on: bool, open: bool) -> Row {
 }
 
 /// at the end of the list, with its settings open
-pub fn put_effect(ed: &mut Editor, whose: Whose, fx: Fx) {
-    change(ed, whose, |l| l.push(Effect::new(fx)));
+pub fn put_effect(ed: &mut Editor, whose: Whose, new: Effect) {
+    change(ed, whose, |l| l.push(new.clone()));
     ed.mixer.open = Some(Open::Effect(whose, whose.effects(&ed.p).map_or(0, |l| l.len().saturating_sub(1))));
 }
 
@@ -187,7 +187,7 @@ fn add(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
             });
         }
         if let Some(fx) = new {
-            put_effect(ed, whose, fx);
+            put_effect(ed, whose, Effect::new(fx));
         }
         crate::ui::plugins::menu(ed, ui, whose);
         if let Whose::Strip(t) = whose

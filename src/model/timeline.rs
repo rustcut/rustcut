@@ -200,6 +200,7 @@ impl Project {
             markers: vec![],
             script: String::new(),
             luts: vec![],
+            plugins: Default::default(),
             ..*self
         };
         p.swap(&mut t);

@@ -211,6 +211,8 @@ impl Project {
             p.tidy_follow();
         });
         p.unpack();
+        p.plugins.tidy();
+        p.unpack_plugins();
         // above are the bits the renderer needs
         if p.next_id < 1 << 46 { Ok(()) } else { Err(t!("is damaged").into()) }
     }

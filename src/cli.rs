@@ -75,6 +75,7 @@ pub fn run(args: &[String]) -> i32 {
 fn render(args: &[&str]) -> Result<(), String> {
     let [project, out, rest @ ..] = args else { return Err(format!("render needs a project and an output file\n\n{HELP}")) };
     crate::ui::Settings::load(); // it knows which computers may be asked for files
+    crate::ui::load_plugins();
     let mut p = Project::load(Path::new(project))?;
     // it may have been saved with another timeline open
     p.open_line(p.main_line());

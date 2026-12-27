@@ -3,12 +3,16 @@
 //! | rustcut says | and gets back |
 //! |---|---|
 //! | `new N ID` and, behind a tab, the memory for its sound | `here N DELAY` in samples, or `bad N` and a sentence |
+//! | the same with a state behind another tab | |
+//! | `load N` and a state | `here`, chunks wait meanwhile |
+//! | `save N` | `state N` and how it is set now |
 //! | `end N` | |
 //! | `wake` | `woke N` whenever a chunk is done that somebody waits for |
 //!
-//! `here` comes again when the delay changes. When its input ends the process does too.
+//! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
 use super::clap::{Library, Main, Running};
-use super::shared::{ASKED, FROM, SLEEPS, SLOTS, Shared, WANTED};
+use super::shared::{ASKED, CHANGES, FROM, SLEEPS, SLOTS, Shared, WANTED};
+use super::{packed, unpacked};
 use crate::lock::Mutex;
 use std::collections::HashMap;
 use std::fs::File;
@@ -40,7 +44,7 @@ enum Job {
 /// one plugin on one strip
 pub struct Unit {
     n: u32,
-    shared: Shared,
+    shared: Arc<Shared>,
     /// two when it has only one channel
     all: Vec<Running>,
     /// the chunk that is next, and where this piece of sound began
@@ -51,6 +55,9 @@ pub struct Unit {
 impl Unit {
     /// chunks that wait
     fn waiting(&self) -> u32 {
+        if self.shared.at(CHANGES).load(SeqCst) == 1 {
+            return 0;
+        }
         let from = self.shared.at(FROM).load(SeqCst);
         self.shared.at(ASKED).load(SeqCst).wrapping_sub(self.next.max(from)).min(i32::MAX as u32)
     }
@@ -185,6 +192,12 @@ fn bad(n: u32, why: &str) -> String {
     format!("bad {n} {}", why.lines().next().unwrap_or(""))
 }
 
+/// None is too much
+// stays English
+fn says(n: u32, state: Option<Vec<u8>>) -> String {
+    state.map_or(format!("state {n} -"), |s| format!("state {n} {}", packed(&s)))
+}
+
 pub fn run(file: &Path) -> Result<(), String> {
     speak();
     let (input, out) = private().map_err(|e| e.to_string())?;
@@ -222,26 +235,40 @@ pub fn run(file: &Path) -> Result<(), String> {
     };
     // all that needs the plugins ends before it is closed
     let mut library: Option<Result<Library, String>> = None;
-    let mut mains: HashMap<u32, Vec<Main>> = HashMap::new();
+    let mut mains: HashMap<u32, (Vec<Main>, Arc<Shared>)> = HashMap::new();
     while let Ok(m) = rx.recv() {
         match m {
             Msg::Line(l) => {
                 let mut words = l.splitn(3, ' ');
                 let (what, n) = (words.next().unwrap_or(""), words.next().and_then(|n| n.parse::<u32>().ok()).unwrap_or(0));
-                match (what, words.next().and_then(|r| r.split_once('\t'))) {
-                    ("new", Some((id, memory))) => {
+                let rest = words.next().unwrap_or("");
+                match what {
+                    "new" => {
+                        let mut parts = rest.split('\t');
+                        let (id, memory, state) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""), parts.next().and_then(unpacked));
                         let library = library.get_or_insert_with(|| Library::open(file));
-                        let made = library.as_ref().map_err(|e| e.clone()).and_then(|l| unit(l, id, n, &tx, Path::new(memory)));
-                        match made {
+                        let unit = |l: &Library| unit(l, id, n, &tx, Path::new(memory), state.as_deref());
+                        match library.as_ref().map_err(|e| e.clone()).and_then(unit) {
                             Ok((u, delay)) => {
-                                mains.insert(n, u.all.iter().map(Running::main).collect());
+                                mains.insert(n, (u.all.iter().map(Running::main).collect(), u.shared.clone()));
                                 give(Job::Add(Box::new(u)));
                                 say(&here(n, delay));
                             }
                             Err(e) => say(&bad(n, &e)),
                         }
                     }
-                    ("end", _) => give(Job::Rest(n, false)),
+                    "load" => {
+                        let Some((all, shared)) = mains.get(&n) else { continue };
+                        let took = unpacked(rest).is_some_and(|s| all.iter().all(|m| m.load(&s)));
+                        shared.at(CHANGES).store(0, SeqCst);
+                        worker.unpark();
+                        say(&if took { here(n, all[0].delay()) } else { bad(n, t!("The plugin does not take its settings")) });
+                    }
+                    "save" => {
+                        let state = mains.get(&n).map(|(all, _)| all[0].save());
+                        say(&says(n, state.unwrap_or(Some(vec![]))));
+                    }
+                    "end" => give(Job::Rest(n, false)),
                     _ => {}
                 }
             }
@@ -253,13 +280,13 @@ pub fn run(file: &Path) -> Result<(), String> {
                     continue;
                 }
                 if u.all.iter_mut().all(Running::activate) {
-                    say(&here(u.n, u.all[0].delay()));
+                    say(&here(u.n, u.all[0].main().delay()));
                     give(Job::Add(u));
                 } else {
                     say(&bad(u.n, t!("The plugin did not start")));
                 }
             }
-            Msg::Callback(n) => mains.get(&n).into_iter().flatten().for_each(Main::call),
+            Msg::Callback(n) => mains.get(&n).into_iter().flat_map(|m| &m.0).for_each(Main::call),
             Msg::End => break,
         }
     }
@@ -267,12 +294,12 @@ pub fn run(file: &Path) -> Result<(), String> {
     std::process::exit(0);
 }
 
-fn unit(library: &Library, id: &str, n: u32, tx: &Sender<Msg>, memory: &Path) -> Result<(Unit, u32), String> {
-    let shared = Shared::open(memory).map_err(|e| e.to_string())?;
-    let mut all = vec![library.make(id, n, tx.clone())?];
+fn unit(library: &Library, id: &str, n: u32, tx: &Sender<Msg>, memory: &Path, state: Option<&[u8]>) -> Result<(Unit, u32), String> {
+    let shared = Arc::new(Shared::open(memory).map_err(|e| e.to_string())?);
+    let mut all = vec![library.make(id, n, tx.clone(), state)?];
     if all[0].channels() == [1, 1] {
-        all.push(library.make(id, n, tx.clone())?);
+        all.push(library.make(id, n, tx.clone(), state)?);
     }
-    let delay = all[0].delay();
+    let delay = all[0].main().delay();
     Ok((Unit { n, shared, all, next: 0, from: 0 }, delay))
 }

@@ -3,10 +3,12 @@ use crate::audio::CHUNK;
 use clap_sys::entry::clap_plugin_entry;
 use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
 use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_plugin_latency};
+use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
 use clap_sys::factory::plugin_factory::clap_plugin_factory;
 use clap_sys::host::clap_host;
 use clap_sys::plugin::{clap_plugin, clap_plugin_descriptor};
 use clap_sys::process::{CLAP_PROCESS_CONTINUE, clap_process};
+use clap_sys::stream::{clap_istream, clap_ostream};
 use clap_sys::version::CLAP_VERSION;
 use std::collections::VecDeque;
 use std::ffi::{CStr, c_char, c_void};
@@ -16,7 +18,7 @@ use std::time::Duration;
 pub const FILE: &str = "/rustcut-test-plugin";
 pub const DELAY: usize = 1000;
 
-const IDS: [&CStr; 7] = [c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken"];
+const IDS: [&CStr; 8] = [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken"];
 
 pub static ENTRY: clap_plugin_entry =
     clap_plugin_entry { clap_version: CLAP_VERSION, init: Some(init), deinit: Some(deinit), get_factory: Some(factory) };
@@ -48,6 +50,8 @@ struct State {
     id: &'static CStr,
     line: VecDeque<[f32; 2]>,
     chunks: usize,
+    /// what it makes of the sound, and all of its state
+    gain: f32,
 }
 
 unsafe extern "C" fn init(_: *const c_char) -> bool {
@@ -68,7 +72,7 @@ unsafe extern "C" fn create(_: *const clap_plugin_factory, _: *const clap_host, 
     // SAFETY: the host gives a text that ends with a zero
     let id = unsafe { CStr::from_ptr(id) };
     let Some(i) = IDS.iter().position(|x| *x == id) else { return null() };
-    let state = Box::new(State { id: IDS[i], line: [[0.0; 2]; DELAY].into(), chunks: 0 });
+    let state = Box::new(State { id: IDS[i], line: [[0.0; 2]; DELAY].into(), chunks: 0, gain: 0.5 });
     Box::into_raw(Box::new(clap_plugin {
         desc: &ABOUT[i],
         plugin_data: Box::into_raw(state).cast(),
@@ -113,13 +117,41 @@ unsafe extern "C" fn reset(p: *const clap_plugin) {
 }
 unsafe extern "C" fn extension(_: *const clap_plugin, id: *const c_char) -> *const c_void {
     static PORTS: clap_plugin_audio_ports = clap_plugin_audio_ports { count: Some(one), get: Some(port) };
+    static STATE: clap_plugin_state = clap_plugin_state { save: Some(save), load: Some(load) };
     static LATENCY: clap_plugin_latency = clap_plugin_latency { get: Some(delay) };
     // SAFETY: the host gives a text that ends with a zero
     match unsafe { CStr::from_ptr(id) } {
         i if i == CLAP_EXT_AUDIO_PORTS => (&raw const PORTS).cast(),
+        i if i == CLAP_EXT_STATE => (&raw const STATE).cast(),
         i if i == CLAP_EXT_LATENCY => (&raw const LATENCY).cast(),
         _ => null(),
     }
+}
+unsafe extern "C" fn save(p: *const clap_plugin, to: *const clap_ostream) -> bool {
+    // SAFETY: the host gives a stream that takes bytes, for the rest see `state`
+    unsafe {
+        let s = state(p);
+        let Some(write) = (*to).write else { return false };
+        let bytes = s.gain.to_le_bytes();
+        if s.id == c"huge" {
+            let block = vec![7u8; 1 << 20];
+            return (0..40).all(|_| write(to, block.as_ptr().cast(), block.len() as u64) > 0);
+        }
+        // in pieces, as the standard allows
+        bytes.iter().all(|b| write(to, (&raw const *b).cast(), 1) == 1)
+    }
+}
+unsafe extern "C" fn load(p: *const clap_plugin, from: *const clap_istream) -> bool {
+    // SAFETY: the host gives a stream that fills in as many bytes as there is room for, for the rest see `state`
+    unsafe {
+        let mut bytes = [0u8; 100];
+        let Some(read) = (*from).read else { return false };
+        if read(from, bytes.as_mut_ptr().cast(), 100) != 4 || read(from, bytes.as_mut_ptr().cast(), 100) != 0 {
+            return false;
+        }
+        state(p).gain = f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+    }
+    true
 }
 unsafe extern "C" fn one(_: *const clap_plugin, _: bool) -> u32 {
     1
@@ -156,7 +188,7 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
                 s.line.push_back(v);
                 v = s.line.pop_front().unwrap_or_default();
             }
-            (0..n).for_each(|c| *(*to.data32.add(c)).add(i) = v[c] * 0.5);
+            (0..n).for_each(|c| *(*to.data32.add(c)).add(i) = v[c] * s.gain);
         }
     }
     CLAP_PROCESS_CONTINUE
