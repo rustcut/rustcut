@@ -36,8 +36,16 @@ struct File {
     plugins: Vec<About>,
     /// Why it can not be used. It is not opened again before it changes, or somebody says so.
     wrong: Option<String>,
+    /// it is for a 32 bit program
+    bits32: bool,
 }
 
+/// Makers put the 32 and the 64 bit file of a plugin beside each other. This is a 32 bit one whose other file works.
+fn has_a_twin(f: &File, all: &[File]) -> bool {
+    let name = |f: &File| plugins::without_bits(&f.path.file_stem().unwrap_or_default().to_string_lossy());
+    let vst2 = |f: &File| f.plugins.iter().any(|p| p.id.starts_with("vst2:"));
+    f.bits32 && all.iter().any(|o| vst2(o) && name(o) == name(f))
+}
 static KNOWN: Mutex<Known> = Mutex::new(Known { folders: vec![], files: vec![] });
 
 struct Search {
@@ -60,7 +68,7 @@ pub fn load() {
     *KNOWN.lock().unwrap() = all;
 }
 fn know(f: &File) {
-    f.plugins.iter().for_each(|p| plugins::know(&p.id, &f.path));
+    f.plugins.iter().for_each(|p| plugins::know(&p.id, &f.path, f.bits32));
 }
 fn change(f: impl FnOnce(&mut Known)) {
     let mut k = KNOWN.lock().unwrap();
@@ -76,7 +84,7 @@ pub fn all() -> Vec<About> {
     all
 }
 
-/// where plugins of both kinds lie on every system
+/// where plugins of all kinds lie on every system
 fn places() -> Vec<PathBuf> {
     let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
     let mut all = vec![];
@@ -85,16 +93,67 @@ fn places() -> Vec<PathBuf> {
     if cfg!(windows) {
         let both = [var("COMMONPROGRAMFILES"), var("LOCALAPPDATA").map(|d| d.join("Programs").join("Common"))];
         all.extend(both.into_iter().flatten().flat_map(|d| kinds.map(|k| d.join(k))));
+        // VST2 never had one place
+        // stays English
+        for programs in ["PROGRAMFILES", "PROGRAMFILES(X86)"].into_iter().filter_map(var) {
+            all.extend(
+                ["VstPlugins", "Steinberg/VSTPlugins", "Common Files/VST2", "Common Files/Steinberg/VST2"].map(|d| programs.join(d)),
+            );
+        }
+        all.extend([false, true].into_iter().filter_map(vst2_folder));
     } else if cfg!(target_os = "macos") {
         let library = |d: PathBuf| kinds.map(|k| d.join("Library").join("Audio").join("Plug-Ins").join(k));
-        all.extend([Some(PathBuf::from("/")), var("HOME")].into_iter().flatten().flat_map(library));
+        let vst2 = |d: &PathBuf| d.join("Library/Audio/Plug-Ins/VST");
+        let both: Vec<PathBuf> = [Some(PathBuf::from("/")), var("HOME")].into_iter().flatten().collect();
+        all.extend(both.iter().map(vst2));
+        all.extend(both.into_iter().flat_map(library));
     } else {
         all.extend(var("HOME").into_iter().flat_map(|h| kinds.map(|k| h.join(format!(".{k}")))));
         all.extend(["/usr/lib", "/usr/lib64", "/usr/local/lib"].into_iter().flat_map(|d| kinds.map(|k| Path::new(d).join(k))));
     }
+    if cfg!(target_os = "linux") {
+        let vst2 = ["vst", "lxvst"];
+        all.extend(var("HOME").into_iter().flat_map(|h| vst2.map(|k| h.join(format!(".{k}")))));
+        all.extend(["/usr/lib", "/usr/lib64", "/usr/local/lib"].into_iter().flat_map(|d| vst2.map(|k| Path::new(d).join(k))));
+    }
     all.extend(std::env::var_os("CLAP_PATH").iter().flat_map(std::env::split_paths));
     all
 }
+
+/// What somebody has chosen for VST2 plugins when one was installed. Those for 32 bit see another part of the registry.
+#[cfg_attr(not(windows), expect(unused_variables))]
+fn vst2_folder(bits32: bool) -> Option<PathBuf> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::{OsStrExt, OsStringExt};
+        #[link(name = "advapi32")]
+        unsafe extern "system" {
+            fn RegGetValueW(k: isize, sub: *const u16, value: *const u16, flags: u32, kind: *mut u32, data: *mut u16, len: *mut u32)
+            -> i32;
+        }
+        let wide = |s: &str| std::ffi::OsStr::new(s).encode_wide().chain([0]).collect::<Vec<u16>>();
+        // stays English
+        let (sub, value) = (wide(r"SOFTWARE\VST"), wide("VSTPluginsPath"));
+        let mut text = [0u16; 1024];
+        let mut len = size_of_val(&text) as u32;
+        const LOCAL_MACHINE: isize = 0x8000_0002u32 as i32 as isize;
+        let a_text = 2 | if bits32 { 0x20000 } else { 0x10000 };
+        // SAFETY: both names end with a zero, and it is told how much room there is
+        let r =
+            unsafe { RegGetValueW(LOCAL_MACHINE, sub.as_ptr(), value.as_ptr(), a_text, std::ptr::null_mut(), text.as_mut_ptr(), &mut len) };
+        let n = text.iter().position(|c| *c == 0)?;
+        (r == 0 && n > 0).then(|| std::ffi::OsString::from_wide(&text[..n]).into())
+    }
+    #[cfg(not(windows))]
+    None
+}
+
+/// how VST2 plugins end here, and many other files too
+const VST2: &str = match () {
+    _ if cfg!(windows) => "dll",
+    _ if cfg!(target_os = "macos") => "vst",
+    _ => "so",
+};
 
 /// All files with plugins below these folders. On some systems such a file is a folder itself.
 fn files_in(folders: Vec<PathBuf>) -> BTreeSet<PathBuf> {
@@ -109,7 +168,7 @@ fn files_in(folders: Vec<PathBuf>) -> BTreeSet<PathBuf> {
         }
         for path in std::fs::read_dir(dir).into_iter().flatten().flatten().map(|f| f.path()) {
             let kind = path.extension().map(|e| e.to_string_lossy().to_lowercase());
-            if matches!(kind.as_deref(), Some("clap" | "vst3")) && (path.is_file() || path.join("Contents").is_dir()) {
+            if kind.as_deref().is_some_and(|k| ["clap", "vst3", VST2].contains(&k)) && (path.is_file() || path.join("Contents").is_dir()) {
                 found.insert(path);
             } else if path.is_dir() {
                 todo.push_back((path, deep + 1));
@@ -138,7 +197,9 @@ fn look(ed: &Editor) {
         SEARCH.all.store(0, Relaxed);
         let before = KNOWN.lock().unwrap().clone();
         let found = files_in(places().into_iter().chain(before.folders).collect());
-        let new = |p: &&PathBuf| !before.files.iter().any(|f| f.path == **p && f.stamp == stamp(p));
+        // the program for 32 bit plugins may be there again
+        let again = |f: &File| f.bits32 && f.wrong.is_some() && plugins::runs_bits32();
+        let new = |p: &&PathBuf| !before.files.iter().any(|f| f.path == **p && f.stamp == stamp(p) && !again(f));
         let new: Vec<PathBuf> = found.iter().filter(new).cloned().collect();
         change(|k| k.files.retain(|f| found.contains(&f.path)));
         SEARCH.all.store(new.len(), Relaxed);
@@ -174,9 +235,10 @@ fn look_into(path: &Path) {
             k.files.push(f);
         })
     };
-    let now = File { path: path.into(), stamp: stamp(path), ..Default::default() };
+    let mut now = File { path: path.into(), stamp: stamp(path), ..Default::default() };
     // when the whole computer stops now, this one is not tried again by itself
     put(File { wrong: Some(t!("The plugin hangs or crashes when it's opened").into()), ..now.clone() });
+    now.bits32 = plugins::is_bits32(path);
     let f = match plugins::look_into(path) {
         Ok(plugins) => File { plugins, ..now },
         // some systems begin the reason with the path, which the window shows anyway
@@ -246,7 +308,11 @@ fn field(ui: &mut Ui, len: usize, width: f32) -> String {
     find
 }
 pub fn kind(a: &About) -> &'static str {
-    if a.id.starts_with("vst3:") { "VST3" } else { "CLAP" }
+    match a.id.split(':').next() {
+        Some("vst3") => "VST3",
+        Some("vst2") => "VST2",
+        _ => "CLAP",
+    }
 }
 fn fits(a: &About, find: &str) -> bool {
     has(&format!("{} {} {}", a.name, a.maker, kind(a)), find)
@@ -260,7 +326,7 @@ fn has(all: &str, find: &str) -> bool {
 fn list_window(ed: &mut Editor, ctx: &Context) {
     let mut open = true;
     window(ctx, t!("Plugins for sound"), "all plugins", &mut open, 560.0, None, |ui| {
-        ui.weak(t!("CLAP and VST3 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."));
+        ui.weak(t!("CLAP, VST3 and VST2 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."));
         ui.add_space(6.0);
         let going = SEARCH.going.load(Relaxed);
         let (here, whole) = (SEARCH.done.load(Relaxed), SEARCH.all.load(Relaxed));
@@ -312,7 +378,7 @@ fn list_window(ed: &mut Editor, ctx: &Context) {
         ui.add_space(4.0);
         ScrollArea::vertical().max_height(360.0).auto_shrink([false, true]).show(ui, |ui| {
             // each counts as broken as long as somebody looks into it
-            let wrong = |f: &&File| !going && f.wrong.is_some() && has(&f.path.to_string_lossy(), &find);
+            let wrong = |f: &&File| !going && f.wrong.is_some() && !has_a_twin(f, &known.files) && has(&f.path.to_string_lossy(), &find);
             for f in known.files.iter().filter(wrong) {
                 ui.horizontal(|ui| {
                     ui.vertical(|ui| {
@@ -375,7 +441,11 @@ pub struct State {
     own: Vec<Own>,
     /// the window of rustcut is in use
     front: bool,
+    /// when somebody looked last which plugins will be needed
+    expected: Option<Instant>,
     desk: Option<Desk>,
+    /// messages with a button that tries the plugin with this id again
+    offers: Vec<(String, String)>,
 }
 
 /// One that only answers questions, for the settings that are open.
@@ -428,16 +498,15 @@ fn windows(ed: &mut Editor, front: bool) {
     all.retain_mut(|o| {
         let p = ed.p.clone();
         let Some(e) = effect(&p, o.seat).filter(|e| e.plugin().is_some_and(|p| o.window.is_for(p))) else { return false };
-        match o.window.is_open() {
-            Ok(true) => {}
-            Ok(false) => return false,
+        let open = match o.window.is_open() {
+            Ok(open) => open,
             Err(why) => {
                 if o.asked {
                     ed.complain(No::Broken(why).says(o.name));
                 }
                 return false;
             }
-        }
+        };
         if let Some((turned, state)) = o.window.news() {
             // all that was not turned here is in the state, when it has one
             let ours = |of: &Value| state.is_none() || e.turned.iter().any(|t| t.of.key == of.key);
@@ -449,13 +518,13 @@ fn windows(ed: &mut Editor, front: bool) {
             if state.is_some() || !turned.is_empty() {
                 mixer::by_window(ed, o.seat, &turned, state);
             }
-        } else if ed.rate == 0.0 {
+        } else if open && ed.rate == 0.0 {
             o.window.tell(e.state.as_ref(), &e.turned_at(mixer::moment(&p, o.seat.0, ed.head()) as f64));
         }
         if front != ed.plugins.front {
             o.window.front(front);
         }
-        true
+        open
     });
     ed.plugins.own = all;
     ed.plugins.front = front;
@@ -523,7 +592,13 @@ fn numbers_of_a_plugin_are_short() {
 
 /// In every picture: what went wrong with one, ending those nobody uses, and the question about those of a stranger.
 pub fn tick(ed: &mut Editor) {
-    plugins::news().into_iter().for_each(|n| ed.complain(n));
+    for (text, again) in plugins::news() {
+        if let Some(id) = again {
+            take_back(ed, &id);
+            ed.plugins.offers.push((text.clone(), id));
+        }
+        ed.complain(text);
+    }
     plugins::tidy();
     for (seat, of, delay) in plugins::later() {
         ed.in_every_step(|p| {
@@ -540,6 +615,11 @@ pub fn tick(ed: &mut Editor) {
     }
     if ed.plugins.desk.as_ref().is_some_and(|d| d.used.elapsed() > Duration::from_secs(5)) {
         ed.plugins.desk = None;
+    }
+    // so that they are there when somebody presses play
+    if ed.rate == 0.0 && ed.plugins.expected.is_none_or(|t| t.elapsed() > Duration::from_secs(1)) {
+        ed.plugins.expected = Some(Instant::now());
+        plugins::expect(crate::audio::coming(&ed.p, ed.p.fps.sample(ed.head()), 2 * SR, true), true);
     }
     let now = ed.opened();
     if std::mem::replace(&mut ed.plugins.seen, now) != now {
@@ -600,24 +680,48 @@ fn question(ed: &mut Editor, ctx: &Context) {
     }
 }
 
-fn no(e: &Effect) -> Option<No> {
-    plugins::trouble(e.plugin()?, e.state.as_ref())
-}
 /// Why the plugin with these settings is not heard.
 pub fn why_silent(e: &Effect) -> Option<String> {
-    Some(match no(e)? {
+    Some(match plugins::trouble(e)? {
         No::Missing => t!("It isn't installed here, so you hear the sound without it. It stays in the project.").into(),
         No::Stranger => t!("The project comes from another computer, and nobody has switched on its plugins yet.").into(),
         No::Broken(why) => tf!("{why}. You hear the sound without it"),
-        _ => t!("It crashed or was too slow, so it's off during playback.").into(),
+        No::Slow => {
+            t!("It can't keep up, so you hear the sound without it. Your export will have it. It can help to switch off other effects.")
+                .into()
+        }
+        _ => t!("It crashed twice, so it's off until you try it again.").into(),
     })
 }
 /// The same in the window of the effect.
 pub fn trouble(ed: &mut Editor, ui: &mut Ui, e: &Effect) {
     let Some(text) = why_silent(e) else { return };
     ui.label(RichText::new(text).color(theme::KEY));
-    if no(e) == Some(No::Stranger) && ui.add(big("Switch them on...")).clicked() {
-        ed.plugins.asks = true;
+    match (plugins::trouble(e), e.plugin()) {
+        (Some(No::Stranger), _) if ui.add(big("Switch them on...")).clicked() => ed.plugins.asks = true,
+        (Some(No::Slow | No::Off | No::Broken(_)), Some(p)) if ui.button(t!("Try again")).clicked() => try_again(ed, &p.of.id),
+        _ => {}
+    }
+}
+/// What was said about this one before is not true any more.
+fn take_back(ed: &mut Editor, id: &str) {
+    let old: Vec<_> = ed.plugins.offers.extract_if(.., |o| o.1 == id).collect();
+    ed.toasts.retain(|t| !old.iter().any(|o| o.0 == t.0));
+}
+fn try_again(ed: &mut Editor, id: &str) {
+    plugins::try_again(id);
+    take_back(ed, id);
+    // compound clips were mixed without it
+    ed.bank.forget_failures(false);
+}
+pub fn offers(ed: &Editor, text: &str) -> bool {
+    ed.plugins.offers.iter().any(|o| o.0 == text)
+}
+/// The button beside a message about a plugin, which goes away with it.
+pub fn offer(ed: &mut Editor, ui: &mut Ui, text: &str) {
+    let Some(id) = ed.plugins.offers.iter().find(|o| o.0 == text).map(|o| o.1.clone()) else { return };
+    if ui.button(t!("Try again")).clicked() {
+        try_again(ed, &id);
     }
 }
 
@@ -640,4 +744,36 @@ fn plugins_are_found_where_they_lie() {
     std::fs::write(&one, "another").unwrap();
     assert!(old.1 == 1 && stamp(&one).1 == 7);
     crate::media::tests::clear(&d);
+}
+
+#[test]
+fn a_32_bit_file_beside_the_other_one_is_not_shown() {
+    let of = |kind: &str, name: &str, bits32: bool| File {
+        path: Path::new("a").join(name),
+        plugins: if bits32 { vec![] } else { vec![About { id: format!("{kind}:{name}"), name: name.into(), maker: String::new() }] },
+        bits32,
+        ..Default::default()
+    };
+    let file = |name: &str, bits32: bool| of("vst2", name, bits32);
+    let all = [("Limiter6.dll", true), ("Limiter6-x64.dll", false), ("OTT_x64.dll", false), ("Glitch.dll", true)].map(|(n, b)| file(n, b));
+    let twins: Vec<bool> = all.iter().map(|f| has_a_twin(f, &all)).collect();
+    assert_eq!(twins, [true, false, false, false]);
+    assert!(has_a_twin(&file("OTT.dll", true), &all) && !has_a_twin(&file("OTT2.dll", true), &all));
+    // one of another kind can not take its place in a project
+    assert!(!has_a_twin(&all[0], &[of("vst3", "Limiter6.vst3", false)]));
+}
+
+#[test]
+fn what_is_turned_just_before_a_window_is_closed_is_kept() {
+    use crate::audio::Whose;
+    let mut ed = Editor::new(Default::default(), crate::render::Renderer::new(crate::render::Gpu::headless().unwrap()));
+    let of = plugins::tests::plugin("closed", "hand");
+    let set = |v: f32| PluginState::new(v.to_le_bytes().to_vec());
+    ed.edit().tracks[0].effects = vec![Effect { state: set(0.5), ..Effect::new(Fx::Plugin(of)) }];
+    ed.p.allow_plugins();
+    open_window(&mut ed, (Whose::Strip(0), 0), true);
+    ed.plugins.own[0].window.is_turned_and_closed();
+    windows(&mut ed, false);
+    assert!(ed.plugins.own.is_empty());
+    assert_eq!(ed.p.tracks[0].effects[0].state, set(0.25));
 }

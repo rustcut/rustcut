@@ -1,9 +1,10 @@
 use crate::model::*;
-use crate::render::{Uniform, bake, place};
+use crate::render::{Uniform, Way, bake, lap_of, place, row_in};
 use crate::ui::widgets::{self, icons};
 use crate::ui::{Editor, saved, theme};
 use eframe::egui::{self, Align2, Color32, Mesh, Pos2, Rect, Sense, Shape, Stroke, pos2, vec2};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 /// what the section remembers between frames
 #[derive(Clone, Copy, Default)]
@@ -227,6 +228,22 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
                     play |= r.drag_stopped();
                     ui.end_row();
                 }
+                if m.kind == MotionKind::Ticker {
+                    ui.weak(crate::lang::text_in("animation", "Gap")).on_hover_text(t!(
+                        "The distance from the end of one copy to the beginning of the next. 100 % is the whole picture, so only one is there"
+                    ));
+                    ui.spacing_mut().slider_width = (ui.available_width() - 66.0).max(60.0);
+                    let mut percent = m.gap * 100.0;
+                    let r = widgets::slider(ui, egui::Slider::new(&mut percent, 0.0..=100.0).max_decimals(0).suffix(" %"));
+                    if r.drag_started() || r.changed() && !r.dragged() {
+                        ui.data_mut(|d| d.insert_temp(key.with("gap"), p.clone()));
+                    }
+                    if r.changed() {
+                        m.gap = percent / 100.0;
+                    }
+                    play |= r.drag_stopped();
+                    ui.end_row();
+                }
                 if !info.sides.is_empty() {
                     ui.weak(match tab {
                         When::In => t!("From"),
@@ -267,9 +284,13 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
         });
         // only what was touched, other selected clips keep the rest of their settings
         if m != before {
+            let from: Arc<Project> = ui.data(|d| d.get_temp(key.with("gap"))).unwrap_or(p.clone());
+            let lens = if m.gap != before.gap { as_fast(ed, &from, &ids, nth, m.gap) } else { BTreeMap::new() };
             change(ed, both, &|c| {
+                let id = c.id;
                 if let Some(x) = c.moves_mut(tab).get_mut(nth) {
-                    x.len = if m.len != before.len { m.len } else { x.len };
+                    x.len = if m.len != before.len { m.len } else { lens.get(&id).copied().unwrap_or(x.len) };
+                    x.gap = if m.gap != before.gap { m.gap } else { x.gap };
                     x.beat = if m.beat != before.beat { m.beat } else { x.beat };
                     x.listen = if m.listen != before.listen { m.listen.clone() } else { x.listen.take() };
                     x.ease = if m.ease != before.ease { m.ease } else { x.ease };
@@ -325,6 +346,21 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
         view.once = Some((stop.min(ed.p.duration()), rest));
     }
     ui.data_mut(|d| d.insert_temp(key, view));
+}
+
+/// How long a round of the tickers has to be with a new gap, so that they go on as fast as in `from`, where the slider was taken.
+/// Those that go by the music keep theirs.
+fn as_fast(ed: &mut Editor, from: &Project, ids: &BTreeSet<Id>, nth: usize, gap: f32) -> BTreeMap<Id, i64> {
+    let head = ed.head();
+    let len = |id: &Id| {
+        let c = from.clip(*id)?;
+        let m = c.anim_loop.get(nth).filter(|m| m.kind == MotionKind::Ticker && m.listen.is_none())?;
+        let natural = ed.renderer.natural(from, c);
+        let t = (head - c.start).clamp(0, c.len) as f64;
+        let round = |gap: f32| lap_of(from, c, &Motion { gap, ..m.clone() }, t, natural);
+        Some((*id, ((m.len as f32 * round(gap) / round(m.gap)).round() as i64).max(1)))
+    };
+    ids.iter().filter_map(len).collect()
 }
 
 /// Whether a loop starts over with the music, or goes by what is heard. True when it changed.
@@ -534,7 +570,6 @@ fn example(painter: &egui::Painter, rect: Rect, c: &Clip, t: f64, fps: Fps, stil
     let canvas = (rect.width(), rect.height());
     let poses = c.poses(t, 0, fps);
     let to = |p: [f32; 2]| rect.min + vec2(p[0], p[1]);
-    let faint = |a: f32| if still { a.max(0.45) } else { a };
     if When::ALL.iter().any(|w| c.moves(*w).iter().any(|m| m.kind.info().letters)) {
         let size = canvas.1 * 0.36;
         let frame = (size * 3.6, size);
@@ -552,22 +587,27 @@ fn example(painter: &egui::Painter, rect: Rect, c: &Clip, t: f64, fps: Fps, stil
     }
 
     let size = canvas.1 * 0.58;
-    let u = place(c, t, &poses, (size, size), canvas);
-    let a = faint(u.more[0]);
+    for s in row_in(c, t, &poses, (size, size), canvas, Way::default()) {
+        letter(painter, &to, &s.u, size, still);
+    }
+}
+
+fn letter(painter: &egui::Painter, to: &dyn Fn([f32; 2]) -> Pos2, u: &Uniform, size: f32, still: bool) {
+    let a = if still { u.more[0].max(0.45) } else { u.more[0] };
     let blur = [u.blur[0], u.blur[1]];
     let split = u.blur[2];
     if split != 0.0 {
         for (d, [r, g, b]) in [(-split, [200, 0, 0]), (0.0, [0, 200, 0]), (split, [0, 0, 200])] {
             let k = |v: u8| (v as f32 * a) as u8;
-            square(painter, &to, &u, [d, 0.0], Color32::from_rgba_premultiplied(k(r), k(g), k(b), 0));
+            square(painter, to, u, [d, 0.0], Color32::from_rgba_premultiplied(k(r), k(g), k(b), 0));
         }
     } else if blur != [0.0; 2] {
         for i in 0..9 {
             let d = [(i % 3 - 1) as f32 * blur[0] * 0.7, (i / 3 - 1) as f32 * blur[1] * 0.7];
-            square(painter, &to, &u, d, theme::TEXT.gamma_multiply(a * 0.22));
+            square(painter, to, u, d, theme::TEXT.gamma_multiply(a * 0.22));
         }
     } else {
-        square(painter, &to, &u, [0.0; 2], theme::TEXT.gamma_multiply(a));
+        square(painter, to, u, [0.0; 2], theme::TEXT.gamma_multiply(a));
     }
     let soft = blur[0].max(blur[1]) / size;
     let ink = theme::BACK.gamma_multiply(a * (1.0 - soft * 4.0).clamp(0.0, 1.0));
@@ -583,7 +623,7 @@ fn example(painter: &egui::Painter, rect: Rect, c: &Clip, t: f64, fps: Fps, stil
             let (p, q) = (at(i), at(i + 1));
             let open = u.open((p.0 + q.0) / 2.0, (p.1 + q.1) / 2.0);
             let wide = if u.fx[0] > 1.0 { u.fx[0].clamp(2.2, 8.0) } else { 2.2 };
-            let shift = vec2(strip(&u, p.1), 0.0);
+            let shift = vec2(strip(u, p.1), 0.0);
             painter.line_segment([to(u.at(p.0, p.1)) + shift, to(u.at(q.0, q.1)) + shift], Stroke::new(wide, ink.gamma_multiply(open)));
         }
     }

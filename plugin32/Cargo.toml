@@ -1,0 +1,29 @@
+# The program that runs 32 bit VST2 plugins on Windows. It has the files of ../src/plugins that belong to the process of a plugin
+# and nothing else of the editor. tools/package.sh builds it and puts it beside rustcut.exe.
+[package]
+name = "rustcut-plugin32"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+libloading = "0.8"
+memmap2 = "0.9"
+serde = { version = "1", features = ["derive"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+
+# a plugin that the tests of rustcut run in it
+[[example]]
+name = "test32"
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# a folder of its own, not a part of rustcut above it
+[workspace]

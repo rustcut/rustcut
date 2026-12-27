@@ -3,7 +3,7 @@ use crate::audio::Bank;
 use crate::media::{Frame, GUIDE, OLDER, Pool, SLOT, Spec};
 use crate::model::*;
 use crate::render::between::{Passes, Tween};
-use crate::render::blur::{Blur, samples, times};
+use crate::render::blur::{Blur, times};
 use crate::render::mask::MaskPainter;
 use crate::render::steady::Steady;
 use crate::render::*;
@@ -170,6 +170,7 @@ impl Adjust {
 }
 
 /// what a stack has to know about its clip
+#[derive(Clone)]
 struct Look {
     clip: Id,
     seed: Id,
@@ -956,30 +957,41 @@ impl Renderer {
                 let texels = [pic.w as f32, pic.h as f32, 1.0, 0.0];
                 let k = canvas_px.1 / p.h as f32;
                 let carried = |t: f64| carry(p, c, (natural.0 / k, natural.1 / k), c.start as f64 + t, &leads);
-                // where it is at a moment, for motion blur also between two frames
-                let spot = |t: f64| {
+                let posted = posted(p, &now, t);
+                // where it is at a moment, for motion blur also between two frames, and all its copies
+                let row = |t: f64| {
                     let (c, clip) = (&*leads.live(p, c, t), c);
                     let poses = c.poses(t, tail, p.fps);
-                    let (mut u, world) = if c.space.is_some() {
+                    let mut all = if c.space.is_some() {
                         let at = c.start as f64 + t;
                         let by = carry_in_space(p, clip, (natural.0 / k, natural.1 / k), at, &leads);
                         let to = (eye(p, at, canvas_px, &leads), by.map(|m| m.on(k as f64)));
-                        place_in(c, t, &poses, natural, canvas_px, Some(&to))
+                        row_in(c, t, &poses, natural, canvas_px, Way { deep: Some(&to), ..Default::default() })
                     } else {
-                        (place(c, t, &poses, natural, canvas_px), None)
+                        let by = carried(t).map(|m| (m, k));
+                        row_in(c, t, &poses, natural, canvas_px, Way { by, around: posted, ..Default::default() })
                     };
-                    if world.is_none() {
-                        carried(t).into_iter().for_each(|m| m.put(&mut u, k));
+                    if all.len() > 1 {
+                        all.retain(|s| s.here);
                     }
-                    // after its end, under a transition, it stays as dark as it was faded
-                    u.more[0] *= c.fade((t + 0.5).min(c.len as f64 - 0.5));
-                    u.more[1] = kind;
-                    u.texel = texels;
-                    u.texel[3] = world.is_some() as u8 as f32;
-                    u.texel[2] = u.shrink();
-                    (u, world)
+                    for Placed { u, world, .. } in &mut all {
+                        // after its end, under a transition, it stays as dark as it was faded
+                        u.more[0] *= c.fade((t + 0.5).min(c.len as f64 - 0.5));
+                        u.more[1] = kind;
+                        u.texel = texels;
+                        u.texel[3] = world.is_some() as u8 as f32;
+                        u.texel[2] = u.shrink();
+                    }
+                    all
                 };
-                let whole = |t: f64| spot(t).0;
+                let now_at = row(t);
+                let first = *nearest(&now_at);
+                // one of them at another moment
+                let same = |nth: [i64; 2], t: f64| {
+                    let all = row(t);
+                    *all.iter().find(|s| s.nth == nth).unwrap_or_else(|| nearest(&all))
+                };
+                let whole = |t: f64| same(first.nth, t).u;
                 let mut pic = pic;
                 let mut letters = None;
                 if let Some(s) = style.as_deref().filter(|_| c.moves_letters(t, tail)) {
@@ -1030,13 +1042,14 @@ impl Renderer {
                     if effects.is_empty() && c.blend == Blend::Normal {
                         continue; // the picture over itself
                     }
-                    let mut u = whole(t);
-                    // It has no picture that could go anywhere, so with any transition it fades. Both would be at work half way.
-                    if let Some((x, _)) = showing.turn {
-                        u.more[0] *= if leaving { 1.0 - x } else { x };
+                    for mut u in now_at.iter().filter(|s| now_at.len() == 1 || s.seen()).map(|s| s.u) {
+                        // It has no picture that could go anywhere, so with any transition it fades. Both would be at work half way.
+                        if let Some((x, _)) = showing.turn {
+                            u.more[0] *= if leaving { 1.0 - x } else { x };
+                        }
+                        layers.push(Layer { clip: key, u, blend: c.blend, from: From::Below(adjusts.len()), space: None });
+                        adjusts.push(Adjust::new(&u, now.masks_at(t), effects.clone(), look.clone(), limit));
                     }
-                    layers.push(Layer { clip: key, u, blend: c.blend, from: From::Below(adjusts.len()), space: None });
-                    adjusts.push(Adjust::new(&u, now.masks_at(t), effects, look, limit));
                     ready &= leads.heard();
                     continue;
                 }
@@ -1059,46 +1072,58 @@ impl Renderer {
                         stacks.push(stack);
                     }
                 }
-                // In a 360° timeline what is flat stands somewhere around, or it would be bent. Backgrounds are all around by themselves
-                let whole_globe = globe.as_ref().is_some_and(|g| g.get("view") == WHOLE);
-                let posted = p.globe && !whole_globe && c.space.is_none() && c.material().is_none();
                 let (shutter, end) = (c.shutter.unwrap_or(p.shutter), (c.len + tail) as f64);
-                let mid = whole(t).at(0.5, 0.5);
-                let whole = |t: f64| if posted { Panel::laid(whole(t), mid, canvas_px) } else { whole(t) };
-                let mut show = |from: From, mut samples: Vec<Vec<Uniform>>| {
-                    let (boxes, from) = if samples.len() == 1 {
-                        (samples.remove(0), from)
-                    } else {
-                        moving.push(Moving { clip: key, from, samples, at: 0, alone: false });
-                        (vec![Uniform::sheet(canvas_px)], From::Blur(moving.len() - 1))
-                    };
-                    let side = if showing.turn.is_some() { &mut sides[!leaving as usize] } else { &mut layers };
-                    let space = c.space.map(|_| key);
-                    if posted {
-                        let flat = boxes.into_iter().map(|u| Layer { clip: key, u, blend: Blend::Normal, from, space: None }).collect();
-                        side.push(Layer {
-                            clip: key,
-                            u: Uniform::sheet(canvas_px),
-                            blend: c.blend,
-                            from: From::Panel(panels.len()),
-                            space: None,
-                        });
-                        panels.push(Panel::new(flat, mid, canvas_px));
-                        return;
+                let laid = |s: &Placed, mid: [f32; 2]| if posted { Panel::laid(s.u, mid, canvas_px) } else { s.u };
+                let whole = |t: f64| laid(&same(first.nth, t), first.u.at(0.5, 0.5));
+                // Around in 360° and in space every copy has its own place, everywhere else they are one flat thing. In space the
+                // first one has the number of the clip, others get one that no clip has
+                let alone = posted || c.space.is_some();
+                let places: Vec<(Placed, Id)> = if alone {
+                    let rest = now_at.iter().filter(|s| s.nth != first.nth).enumerate();
+                    std::iter::once((first, key)).chain(rest.map(|(i, s)| (*s, Id::MAX - (stands.len() + i) as u64))).collect()
+                } else {
+                    vec![(first, key)]
+                };
+                let mut show = |from: From, draw: &dyn Fn(Uniform, f64) -> Vec<Uniform>| {
+                    let moments = times(shutter, t, end, &|t| draw(whole(t), t));
+                    let rows: Vec<_> = moments.iter().map(|t| (*t, if moments.len() == 1 { now_at.clone() } else { row(*t) })).collect();
+                    for (place, stand) in &places {
+                        let mid = place.u.at(0.5, 0.5);
+                        let boxes = |(t, all): &(f64, Vec<Placed>)| -> Vec<Uniform> {
+                            all.iter().filter(|s| !alone || s.nth == place.nth).flat_map(|s| draw(laid(s, mid), *t)).collect()
+                        };
+                        let mut samples: Vec<_> = rows.iter().map(boxes).collect();
+                        let (boxes, from) = if samples.len() == 1 {
+                            (samples.remove(0), from)
+                        } else {
+                            moving.push(Moving { clip: key, from, samples, at: 0, alone: false });
+                            (vec![Uniform::sheet(canvas_px)], From::Blur(moving.len() - 1))
+                        };
+                        let side = if showing.turn.is_some() { &mut sides[!leaving as usize] } else { &mut layers };
+                        let space = c.space.map(|_| *stand);
+                        if posted {
+                            let flat = boxes.into_iter().map(|u| Layer { clip: key, u, blend: Blend::Normal, from, space: None }).collect();
+                            let u = Uniform::sheet(canvas_px);
+                            side.push(Layer { clip: key, u, blend: c.blend, from: From::Panel(panels.len()), space: None });
+                            panels.push(Panel::new(flat, mid, canvas_px));
+                            continue;
+                        }
+                        side.extend(boxes.into_iter().map(|u| Layer { clip: key, u, blend: c.blend, from, space }));
                     }
-                    side.extend(boxes.into_iter().map(|u| Layer { clip: key, u, blend: c.blend, from, space }));
                 };
                 // for shadows, and what is in front of what
                 let mut stand = |from: From, flat: &dyn Fn(Uniform) -> Vec<Uniform>| {
-                    let (u, Some(world)) = spot(t) else { return };
-                    let boxes = flat(Uniform {
-                        ax: [1.0, 0.0, 0.0, 1.0],
-                        origin: [0.0, 0.0, u.origin[2], u.origin[3]],
-                        depth: [0.0, 0.0, 1.0, 0.0],
-                        ..u
-                    });
-                    stands
-                        .insert(key, Stand { world, space: c.space.unwrap_or_default(), clip: key, from, boxes, other: None, solid: None });
+                    for (Placed { u, world, .. }, id) in &places {
+                        let Some(world) = *world else { continue };
+                        let boxes = flat(Uniform {
+                            ax: [1.0, 0.0, 0.0, 1.0],
+                            origin: [0.0, 0.0, u.origin[2], u.origin[3]],
+                            depth: [0.0, 0.0, 1.0, 0.0],
+                            ..*u
+                        });
+                        let space = c.space.unwrap_or_default();
+                        stands.insert(*id, Stand { world, space, clip: key, from, boxes, other: None, solid: None });
+                    }
                 };
 
                 let masks = now.masks_at(t);
@@ -1109,7 +1134,7 @@ impl Renderer {
                     && masks.is_empty()
                     && (letters.is_none() || c.blend == Blend::Normal)
                 {
-                    show(From::Clip, samples(shutter, t, end, |t| split(whole(t), t)));
+                    show(From::Clip, &|u, t| split(u, t));
                     stand(From::Clip, &|u| split(u, t));
                     ready &= leads.heard();
                     self.source(key, pic, between);
@@ -1120,7 +1145,8 @@ impl Renderer {
                 let soft = !masks.is_empty() && masks.iter().all(|m| m.feather >= 0.1);
                 let plenty = soft && effects.is_empty() && body.is_none() && c.material().is_some_and(|m| m.kind == "mat_solid");
                 if body.is_none() && c.space.is_none() && !posted && older.is_empty() && letters.is_none() {
-                    look.seen = on_canvas(&samples(shutter, t, end, |t| vec![whole(t)]).concat());
+                    let moments = times(shutter, t, end, &|t| vec![whole(t)]);
+                    look.seen = on_canvas(&moments.into_iter().flat_map(row).map(|s| s.u).collect::<Vec<_>>());
                 }
                 let Some(mut stack) = Stack::new(
                     &whole(t),
@@ -1155,14 +1181,15 @@ impl Renderer {
                     let own = shape.effects.len() < stack.effects.len();
                     let from = [stacks.len(), stacks.len() + own as usize];
                     let ends = |t: f64| vec![stack.sheet.place(&whole(t))];
-                    let ways = times(shutter, t, end, &ends).into_iter().filter_map(|t| {
-                        let at = c.start as f64 + t;
-                        Some((eye(p, at, canvas_px, &leads), spot(t).1?))
-                    });
-                    let ways: Vec<_> = ways.collect();
-                    let u = whole(t);
+                    let moments = times(shutter, t, end, &ends);
                     stand(From::Stack(stacks.len()), &|u| vec![stack.sheet.place(&u)]);
-                    if let (false, Some(s)) = (ways.is_empty() || u.more[0] <= 0.0, stands.get_mut(&key)) {
+                    for (Placed { u, nth, .. }, id) in &places {
+                        let ways = moments.iter().filter_map(|t| {
+                            let at = c.start as f64 + t;
+                            Some((eye(p, at, canvas_px, &leads), same(*nth, *t).world?))
+                        });
+                        let ways: Vec<_> = ways.collect();
+                        let Some(s) = stands.get_mut(id).filter(|_| !ways.is_empty() && u.more[0] > 0.0) else { continue };
                         // only what stays the same as long as its picture does
                         let print = (plain && !pic.data.is_empty()).then(|| {
                             let parts = stack.sheet.parts.iter().flat_map(|u| bytemuck::bytes_of(u).to_vec()).collect();
@@ -1177,13 +1204,13 @@ impl Renderer {
                             [0.0, 0.0, 1.0, 1.0]
                         };
                         let space = c.space.unwrap_or_default();
-                        let solid = Arc::new(Solid::new(key, (from, &stack.sheet), &u, ways, full, body, space, print));
+                        let solid = Arc::new(Solid::new(key, (from, &stack.sheet), u, ways, full, body.clone(), space, print));
                         let deep = Deep::alone(&solid, size, self.quick);
                         let mut on = deep.sheet(canvas_px);
                         on.more[0] = u.more[0];
                         s.solid = Some(solid);
                         let side = if showing.turn.is_some() { &mut sides[!leaving as usize] } else { &mut layers };
-                        side.push(Layer { clip: key, u: on, blend: c.blend, from: From::Deep(deeps.len()), space: Some(key) });
+                        side.push(Layer { clip: key, u: on, blend: c.blend, from: From::Deep(deeps.len()), space: Some(*id) });
                         deeps.push(deep);
                     }
                     ready &= leads.heard();
@@ -1192,7 +1219,7 @@ impl Renderer {
                     self.source(key, pic, between);
                     continue;
                 }
-                show(From::Stack(stacks.len()), samples(shutter, t, end, |t| vec![stack.sheet.place(&whole(t))]));
+                show(From::Stack(stacks.len()), &|u, _| vec![stack.sheet.place(&u)]);
                 stand(From::Stack(stacks.len()), &|u| vec![stack.sheet.place(&u)]);
                 ready &= leads.heard();
                 stacks.push(stack);

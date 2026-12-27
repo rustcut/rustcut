@@ -4,6 +4,7 @@ mod automation;
 pub mod away;
 mod beat;
 mod blend;
+mod bytes;
 mod captions;
 #[cfg(test)]
 mod captions_tests;
@@ -99,6 +100,7 @@ pub use arrange::Landing;
 pub use automation::*;
 pub use beat::*;
 pub use blend::*;
+pub use bytes::*;
 pub use captions::*;
 pub use clip::*;
 pub use credit::*;

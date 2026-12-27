@@ -279,13 +279,15 @@ impl App {
         tutorial::show(ed, &ctx);
 
         let mut up = 14.0;
-        for (text, bad, at) in &ed.toasts {
+        for (text, bad, at) in &ed.toasts.clone() {
             // each has its own, or a new one gets the width of the one that was there before
-            let area = egui::Area::new(egui::Id::unique(("toast", at, text))).order(egui::Order::Tooltip).interactable(false);
+            let area = egui::Area::new(egui::Id::unique(("toast", at, text))).order(egui::Order::Tooltip);
+            let area = area.interactable(super::plugins::offers(ed, text));
             let r = area.anchor(Align2::CENTER_BOTTOM, vec2(0.0, -up)).show(&ctx, |ui| {
-                egui::Frame::popup(ui.style())
-                    .inner_margin(egui::Margin::symmetric(12, 7))
-                    .show(ui, |ui| ui.label(RichText::new(widgets::seen(text)).color(if *bad { theme::BAD } else { theme::TEXT })));
+                egui::Frame::popup(ui.style()).inner_margin(egui::Margin::symmetric(12, 7)).show(ui, |ui| {
+                    ui.label(RichText::new(widgets::seen(text)).color(if *bad { theme::BAD } else { theme::TEXT }));
+                    super::plugins::offer(ed, ui, text);
+                });
             });
             up += r.response.rect.height() + 4.0;
         }

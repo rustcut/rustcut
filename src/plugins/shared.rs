@@ -158,4 +158,6 @@ fn clean(dir: &Path) {
     });
 }
 
-const _: () = assert!(CHUNK == 256 && (LATE + SLOTS as usize) * 4 <= NUMBERS);
+// a 32 bit program reads the same memory, so nothing in it may depend on that
+const _: () = assert!(BYTES == 197_120 && size_of::<Chunk>() == 2048 && size_of::<Turns>() == 2048 && size_of::<AtomicU32>() == 4);
+const _: () = assert!(CHUNK == 256 && MADE == 16 && LATE == 48 && SLOTS == 32 && NUMBERS == 512 && CHUNKS == 131_072);

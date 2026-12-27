@@ -1,7 +1,7 @@
 //! Handles on the picture: move, scale, turn and crop a clip, and drag its keys or points.
 use super::space::{Deep, Hold};
 use crate::model::*;
-use crate::render::{Leads, Renderer, Uniform, carry, carry_in_space, eye, outline, own, place, placed, room_around};
+use crate::render::{Leads, Renderer, Uniform, carry, carry_in_space, eye, nearest, own, place, placed, room_around, row};
 use crate::ui::inspector::effects::point;
 use crate::ui::inspector::place::{lock, unstretch};
 use crate::ui::inspector::text::is_emoji;
@@ -40,6 +40,9 @@ struct Seen {
     /// a line has its ends to be pulled at, and no box around it
     line: bool,
     quad: [Vec2; 4],
+    /// the same for all copies of a ticker, and how far it has moved this one
+    quads: Vec<[Vec2; 4]>,
+    aside: Vec2,
     leads: Leads,
     hidden: bool,
     deep: Option<Deep>,
@@ -50,13 +53,15 @@ impl Seen {
         p.clip(self.id).is_some_and(|c| c.camera().is_some() || c.light().is_some())
     }
     fn has(&self, p: Vec2, v: View) -> bool {
-        let quad = if self.line { self.wide(5.0 / v.k) } else { self.quad };
-        let side = |i: usize| {
-            let (a, b) = (quad[i], quad[(i + 1) % 4]);
-            (b - a).rot90().dot(p - a)
+        let inside = |quad: [Vec2; 4]| {
+            let side = |i: usize| {
+                let (a, b) = (quad[i], quad[(i + 1) % 4]);
+                (b - a).rot90().dot(p - a)
+            };
+            let s = [side(0), side(1), side(2), side(3)];
+            s.iter().all(|s| *s >= 0.0) || s.iter().all(|s| *s <= 0.0)
         };
-        let s = [side(0), side(1), side(2), side(3)];
-        s.iter().all(|s| *s >= 0.0) || s.iter().all(|s| *s <= 0.0)
+        if self.line { inside(self.wide(5.0 / v.k)) } else { self.quads.iter().any(|q| inside(*q)) }
     }
     fn wide(&self, by: f32) -> [Vec2; 4] {
         let [a, b, _, d] = self.quad;
@@ -78,14 +83,18 @@ fn seen(r: &mut Renderer, p: &Project, v: View) -> Vec<Seen> {
             let natural = r.natural(p, c);
             let leads = r.leads(p, c);
             let deep = c.space.and_then(|_| Deep::new(p, c, head, natural, &r.leads_with(p, c, Some(c.family()))));
-            let quad = outline(p, c, head, natural, &leads).map(|[x, y]| vec2(x * p.w as f32, y * p.h as f32));
+            let row = row(p, c, head, natural, &leads);
+            let quads = row.iter().filter(|s| row.len() == 1 || s.seen()).map(|s| s.u.corners().map(Vec2::from)).collect();
+            let one = nearest(&row);
             out.push(Seen {
                 id: c.id,
                 natural: natural.into(),
                 lock: t.lock,
                 adjust: c.kind == Kind::Adjust || c.camera().is_some(),
                 line: c.shape().and_then(|s| s.outline()).is_some_and(|m| m.aims((head - c.start) as f64)),
-                quad,
+                quad: one.u.corners().map(Vec2::from),
+                quads,
+                aside: one.aside.into(),
                 leads,
                 hidden: c.kind == Kind::Controller || c.light().is_some(),
                 deep,
@@ -243,15 +252,16 @@ fn anchor(c: &Clip, t: f64, natural: Vec2, canvas: Vec2) -> Vec2 {
     canvas * (vec2(0.5, 0.5) + vec2(g(Param::X), g(Param::Y))) + natural * vec2(g(Param::AnchorX), g(Param::AnchorY)) / 2.0
 }
 
-fn goes(p: &Project, c: &Clip, t: f64, natural: Vec2, canvas: Vec2, leads: &Leads) -> Vec2 {
+/// where the anchor is seen, `aside` is how far a ticker has moved it
+fn goes(p: &Project, c: &Clip, t: f64, natural: Vec2, canvas: Vec2, leads: &Leads, aside: Vec2) -> Vec2 {
     if c.space.is_some() {
         let frame = c.start as f64 + t;
         let at = own(c, t, natural.into(), canvas.into());
         let at = carry_in_space(p, c, natural.into(), frame, leads).map_or(at, |m| m.of(at)).axis(3);
         let ([x, y], _) = eye(p, frame, canvas.into(), leads).see(at);
-        return vec2(x as f32, y as f32);
+        return vec2(x as f32, y as f32) + aside;
     }
-    let at = anchor(c, t, natural, canvas);
+    let at = anchor(c, t, natural, canvas) + aside;
     carry(p, c, natural.into(), c.start as f64 + t, leads).map_or(at, |m| m.apply(at.into()).into())
 }
 
@@ -311,7 +321,7 @@ pub fn edit(ed: &mut Editor, drag: &mut Option<Drag>, r: &Response, v: View, ui:
         let h = own.and_then(|h| h.at(at, alt, p.clip(s.id).and_then(dotted), s.has(v.find(at), v))).or_else(|| {
             let c = p.clip(s.id).filter(|_| !alt)?;
             let canvas = vec2(p.w as f32, p.h as f32);
-            let dot = |t: f64| v.show(goes(&p, c, t, s.natural, canvas, &s.leads));
+            let dot = |t: f64| v.show(goes(&p, c, t, s.natural, canvas, &s.leads, Vec2::ZERO));
             // where the clip is itself one means the clip, or it could never leave its first key
             let here = dot((v.head - c.start) as f64);
             let near = |t: &i64| dot(*t as f64).distance(at) < 7.0 && dot(*t as f64).distance(here) > 7.0;
@@ -488,6 +498,8 @@ fn pull(ed: &mut Editor, d: &mut Drag, v: View, mut to: Vec2, shift: bool, free:
     let then = if d.recording() { ed.head() as f64 } else { c.start as f64 + t };
     let sel = ed.selected();
     let seen = seen(&mut ed.renderer, &base, View { head: d.head, ..v });
+    // a ticker has taken the copy that is pulled somewhere else than where the numbers of the clip say
+    let aside = seen.iter().find(|s| s.id == d.id).map_or(Vec2::ZERO, |s| s.aside);
     d.snapped = [None; 2];
     match d.grab {
         Grab::Move => {
@@ -512,7 +524,7 @@ fn pull(ed: &mut Editor, d: &mut Drag, v: View, mut to: Vec2, shift: bool, free:
         Grab::Rotate => {
             let m = carry(&base, c, natural.into(), then, &leads).filter(|_| c.space.is_none() && d.recording());
             let own = |p: Vec2| m.map_or(p, |m| m.back(p.into()).into());
-            let mid = if m.is_some() { anchor(c, t, natural, canvas) } else { goes(&base, c, t, natural, canvas, &leads) };
+            let mid = if m.is_some() { anchor(c, t, natural, canvas) + aside } else { goes(&base, c, t, natural, canvas, &leads, aside) };
             if d.seen.as_ref().is_some_and(|s| s.is_empty()) {
                 d.last = own(d.last);
             }
@@ -542,7 +554,7 @@ fn pull(ed: &mut Editor, d: &mut Drag, v: View, mut to: Vec2, shift: bool, free:
         m.map_or(p, |m| m.back(p.into()).into())
     };
     let on_canvas = to;
-    let (from, to) = (own(d.from, c.start as f64 + t), own(to, then));
+    let (from, to) = (own(d.from, c.start as f64 + t) - aside, own(to, then) - aside);
     let begins = d.seen.as_ref().is_some_and(|s| s.is_empty());
     let rest = begins.then(|| dragged(c, t, d.grab, natural, canvas, from, from, 0.0));
     let mut new = dragged(c, t, d.grab, natural, canvas, from, to, turn);
@@ -551,14 +563,14 @@ fn pull(ed: &mut Editor, d: &mut Drag, v: View, mut to: Vec2, shift: bool, free:
             Grab::Move | Grab::Key(_) => deep.moved(c, t, canvas, d.from, on_canvas),
             Grab::Deep(h) => deep.pulled(c, t, canvas, h, d.from, on_canvas),
             Grab::Scale => {
-                let mid = goes(&base, c, t, natural, canvas, &leads);
+                let mid = goes(&base, c, t, natural, canvas, &leads, aside);
                 let way = d.from - mid;
                 let max = Param::Scale.info().max;
                 vec![(Param::Scale, (c.get(Param::Scale, t) * (on_canvas - mid).dot(way) / way.length_sq().max(1.0)).clamp(0.01, max))]
             }
             Grab::Stretch(side) => {
                 let p = if side % 2 == 0 { Param::Width } else { Param::Height };
-                let mid = goes(&base, c, t, natural, canvas, &leads);
+                let mid = goes(&base, c, t, natural, canvas, &leads, aside);
                 let way = d.from - mid;
                 let k = (on_canvas - mid).dot(way) / way.length_sq().max(1.0);
                 vec![(p, (c.get(p, t) * k).clamp(p.info().min, p.info().max))]
@@ -599,7 +611,7 @@ fn pull(ed: &mut Editor, d: &mut Drag, v: View, mut to: Vec2, shift: bool, free:
                 return alike();
             }
             let (natural, leads) = (ed.renderer.natural(&base, o).into(), ed.renderer.leads(&base, o));
-            let to = goes(&base, o, k as f64, natural, canvas, &leads) + way;
+            let to = goes(&base, o, k as f64, natural, canvas, &leads, Vec2::ZERO) + way;
             placed_at(&base, o, k as f64, natural, canvas, &leads, (to, if d.seen.is_some() { then } else { d.head as f64 }))
         };
         ids.iter().filter_map(|id| Some((*id, one(base.clip(*id)?)))).collect()
@@ -744,7 +756,7 @@ pub fn paint(ed: &mut Editor, drag: &Option<Drag>, v: View, area: Rect, ui: &Ui,
                 let mut c = c.clone();
                 let own = s.1.iter().find(|v| v.0 == d.id).into_iter().flat_map(|v| &v.1);
                 own.for_each(|(p, v)| *c.anim(*p) = Anim { v: *v, ..Default::default() });
-                let at = goes(&p, &c, (s.0 - c.start) as f64, natural, canvas, leads);
+                let at = goes(&p, &c, (s.0 - c.start) as f64, natural, canvas, leads, Vec2::ZERO);
                 painter.circle(v.show(at), 1.5, theme::KEY, Stroke::new(0.5, theme::BACK));
             }
         }
@@ -849,7 +861,7 @@ pub fn quad(u: &Uniform, [l, t, r, b]: [f32; 4], tex: TextureId, uv: Rect, flip:
 
 /// The way the clip goes: a dot per frame, a square per keyframe.
 fn path(p: &Project, c: &Clip, s: &Seen, canvas: Vec2, v: View, painter: &Painter) {
-    let at = |t: i64| v.show(goes(p, c, t as f64, s.natural, canvas, &s.leads));
+    let at = |t: i64| v.show(goes(p, c, t as f64, s.natural, canvas, &s.leads, Vec2::ZERO));
     let stops = stops(c);
     let (from, to) = (stops.first().copied().unwrap_or(0).max(0), c.len - 1);
     let mut last = None;

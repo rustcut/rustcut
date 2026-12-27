@@ -115,8 +115,10 @@ impl Project {
         let says = |c: &Clip| !c.said.is_empty() || matches!(&c.kind, Kind::Text(s) if s.say.is_some());
         let says = self.kept_tracks().flat_map(|t| &t.clips).any(says);
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
+        let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let needs = match () {
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
+            _ if rows => TICKER_GAP,
             _ if text.contains("\"fx\":{\"Plugin\"") || text.contains("\"kind\":\"Ticker\"") => PLUG_OR_TICKER,
             _ if !p.effect_files.is_empty() => OWN_EFFECTS,
             _ if self.media.iter().any(|m| m.cams) => TEMPLATE,

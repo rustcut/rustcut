@@ -292,7 +292,7 @@ impl Editor {
             strips: HashMap::new(),
             editions: HashMap::new(),
             exact: Default::default(),
-            settings: Settings::load(),
+            settings: Settings::load().unlock(),
             files: Default::default(),
             export: Default::default(),
             tutorial: Default::default(),
@@ -751,6 +751,9 @@ impl Editor {
         let (from, to) = self.span();
         if rate > 0.0 && self.at >= to {
             self.at = from;
+        }
+        if self.rate == 0.0 && rate != 0.0 {
+            crate::plugins::again(&self.p);
         }
         self.rate = rate;
         if rate == 0.0 {

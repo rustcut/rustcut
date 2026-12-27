@@ -10,6 +10,9 @@ speech=~/rustcut/speech-small # made by tools/speech.sh
 export RUSTFLAGS="--remap-path-prefix=$HOME=" # or every program tells the folders of the build machine
 (cargo build --locked --profile dist --target x86_64-pc-windows-gnullvm --target-dir target/win 2>&1 | grep -E '^error|Finished' -A9) &
 windows=$!
+# the small program in which plugins for 32 bit run
+mkdir -p target
+tools/plugin32.sh > target/plugin32.txt 2>&1 & small=$!
 # Linked for older systems than this one. zig does not look into the folders of this system, so libasound is handed to it, and
 # may ask for the newer glibc it was made for: the one that runs is that of the other system
 . tools/zig.sh
@@ -21,10 +24,12 @@ linux=$!
 failed=0
 wait $windows || failed=1
 wait $linux || failed=1
+wait $small || { cat target/plugin32.txt; failed=1; }
 [ $failed = 0 ] || { echo "a build failed, nothing was packed"; exit 1; }
 rm -rf dist; mkdir -p dist/rustcut-$version-windows dist/rustcut-$version-linux
 w=dist/rustcut-$version-windows l=dist/rustcut-$version-linux
 cp target/win/x86_64-pc-windows-gnullvm/dist/rustcut.exe "$ffmpeg"/bin/*.exe "$ffmpeg"/bin/*.dll $w/
+cp target/win32/i686-pc-windows-gnullvm/release/rustcut-plugin32.exe $w/
 cp target/linux/x86_64-unknown-linux-gnu/dist/rustcut "$ffmpeg-linux"/bin/{ffmpeg,ffprobe,*.so.*} $l/
 fits_old 'lib(asound\.so\.2|(av|sw)[a-z]*\.so\.[0-9]+)' $l/*
 cp "$ffmpeg/LICENSE.txt" $w/ffmpeg-license.txt
@@ -68,6 +73,8 @@ for p in "x86_64-pc-windows-gnullvm $w" "x86_64-unknown-linux-gnu $l"; do
     cp LICENSE "$2/LICENSE.txt"
     cargo metadata --format-version 1 --filter-platform "$1" 2>/dev/null | python3 -I tools/licences.py > "$2/licences.txt"
 done
+cargo metadata --manifest-path plugin32/Cargo.toml --format-version 1 --filter-platform i686-pc-windows-gnullvm 2>/dev/null |
+    python3 -I tools/licences.py > $w/rustcut-plugin32-licences.txt
 cd dist
 python3 -I - <<'P'
 import os, tarfile, zipfile

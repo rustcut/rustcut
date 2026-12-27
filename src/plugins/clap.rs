@@ -1,4 +1,5 @@
 //! Opens .clap files and runs what is in them. Only in the process of a plugin, see side.rs.
+use super::parts::*;
 use super::side::Msg;
 use super::window::{self, Inside};
 use crate::audio::{CHUNK, Chunk};
@@ -35,7 +36,7 @@ use clap_sys::stream::{clap_istream, clap_ostream};
 use clap_sys::version::{CLAP_VERSION, clap_version_is_compatible};
 use std::cell::Cell;
 use std::ffi::{CStr, CString, c_char, c_void};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::mpsc::Sender;
@@ -45,21 +46,12 @@ use std::time::Duration;
 /// a port with more has nothing to do with stereo sound
 const CHANNELS_MOST: u32 = 64;
 const PORTS_MOST: u32 = 16;
-pub const VALUES_MOST: u32 = 20_000;
 
 pub struct Library {
     factory: *const clap_plugin_factory,
     entry: *const clap_plugin_entry,
     /// last, the two above lie in it
     _file: Option<libloading::Library>,
-}
-
-/// what one says about itself
-#[derive(Clone, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
-pub struct About {
-    pub id: String,
-    pub name: String,
-    pub maker: String,
 }
 
 /// # Safety
@@ -76,24 +68,6 @@ unsafe fn words(text: *const c_char) -> String {
 fn words_in(text: &[c_char]) -> String {
     let bytes: Vec<u8> = text.iter().take_while(|c| **c != 0).map(|c| *c as u8).collect();
     String::from_utf8_lossy(&bytes).chars().filter(|c| !c.is_control()).take(100).collect()
-}
-
-/// a value that can be turned
-pub struct Value {
-    pub id: u32,
-    pub name: String,
-    /// where its maker has put it, like "Band 1/Filter"
-    pub part: String,
-    /// least, most, at the start, now, and how large its steps are
-    pub numbers: [f32; 5],
-}
-
-/// On a Mac it is a folder, and the program lies in it.
-pub fn program(path: &Path) -> PathBuf {
-    let inside = path.join("Contents").join("MacOS");
-    let named = inside.join(path.file_stem().unwrap_or_default());
-    let first = || std::fs::read_dir(&inside).ok()?.flatten().map(|f| f.path()).next();
-    if named.is_file() { named } else { first().unwrap_or(path.into()) }
 }
 
 impl Library {
@@ -117,13 +91,16 @@ impl Library {
         // SAFETY: from here on the plugin keeps to the standard or brings down only this process. The functions are called in the
         // order and on the threads it asks for, all pointers live as long as it says.
         unsafe {
-            let e = entry.as_ref().filter(|e| clap_version_is_compatible(e.clap_version)).ok_or_else(no)?;
+            let e = entry.as_ref().ok_or_else(no)?;
+            if !clap_version_is_compatible(e.clap_version) {
+                return Err(t!("The plugin was made for another version of CLAP").into());
+            }
             if !e.init.ok_or_else(no)?(name.as_ptr()) {
-                return Err(t!("The plugin didn't start").into());
+                return Err(refused("clap_entry.init"));
             }
             let factory = e.get_factory.ok_or_else(no)?(CLAP_PLUGIN_FACTORY_ID.as_ptr()).cast::<clap_plugin_factory>();
             if factory.is_null() {
-                return Err(no());
+                return Err(t!("There's no plugin in this file").into());
             }
             Ok(Library { factory, entry, _file: file })
         }
@@ -177,29 +154,26 @@ impl Library {
             request_process: Some(request_flush),
             request_callback: Some(callback),
         });
+        let whole = format!("clap:{id}");
         let id = CString::new(id).map_err(|e| e.to_string())?;
-        let gone = || t!("The plugin didn't start").to_string();
         // SAFETY: see `with`. `host` lies in a box that `Running` keeps until the plugin is destroyed
         unsafe {
-            let create = (*self.factory).create_plugin.ok_or_else(gone)?;
+            let create = (*self.factory).create_plugin.ok_or_else(|| refused("create_plugin"))?;
             let plugin = create(self.factory, &*host, id.as_ptr());
             if plugin.is_null() {
-                return Err(gone());
+                let there = self.all().iter().any(|a| a.id == whole);
+                return Err(if there { refused("create_plugin") } else { not_in_file() });
             }
             hooks.plugin.set(plugin);
             let mut r = Running { plugin, ports: [vec![], vec![]], works: false, _host: host, hooks };
             if !(*plugin).init.is_some_and(|f| f(plugin)) {
-                return Err(gone());
+                return Err(refused("init"));
             }
-            if state.is_some_and(|s| !r.main().load(s)) {
-                return Err(t!("The plugin doesn't accept its saved settings").into());
-            }
+            state.map_or(Ok(()), |s| r.main().load(s))?;
             if let (true, Some(f)) = (offline, ask::<clap_plugin_render>(plugin, CLAP_EXT_RENDER).and_then(|r| r.set)) {
                 f(plugin, CLAP_RENDER_OFFLINE);
             }
-            if !r.activate() {
-                return Err(gone());
-            }
+            r.activate()?;
             Ok(r)
         }
     }
@@ -399,9 +373,6 @@ unsafe extern "C" fn heard(all: *const clap_output_events, event: *const clap_ev
     true
 }
 
-/// channels of a port with the sound in them
-pub type Port = Vec<Box<[f32; CHUNK]>>;
-
 pub struct Running {
     plugin: *const clap_plugin,
     /// what goes in and what comes out, the first of each is the main one
@@ -417,7 +388,7 @@ unsafe impl Send for Running {}
 
 impl Running {
     /// on the main thread
-    pub fn activate(&mut self) -> bool {
+    pub fn activate(&mut self) -> Result<(), String> {
         self.hooks.restarts.store(false, SeqCst);
         for (side, ports) in [true, false].into_iter().zip(&mut [vec![], vec![]]) {
             if let Some(clap_plugin_audio_ports { count: Some(count), get: Some(get) }) =
@@ -437,7 +408,8 @@ impl Running {
             self.ports[!side as usize] = std::mem::take(ports);
         }
         // SAFETY: on the main thread, and it is not active
-        unsafe { (*self.plugin).activate.is_some_and(|f| f(self.plugin, SR as f64, 1, CHUNK as u32)) }
+        let goes = unsafe { (*self.plugin).activate.is_some_and(|f| f(self.plugin, SR as f64, 1, CHUNK as u32)) };
+        if goes { Ok(()) } else { Err(refused("activate")) }
     }
     /// on the main thread, after `rest`
     pub fn deactivate(&mut self) {
@@ -509,38 +481,6 @@ impl Running {
     }
 }
 
-/// The sound of a chunk into the main port. One with one channel gets `side` of it, or both added up.
-pub fn put_in(ports: &mut [Port], chunk: &Chunk, side: Option<usize>) {
-    let Some(main) = ports.first_mut() else { return };
-    let mono = main.len() == 1;
-    for (c, to) in main.iter_mut().enumerate() {
-        to.iter_mut().zip(chunk).for_each(|(to, v)| {
-            *to = match side {
-                None if mono => (v[0] + v[1]) * 0.5,
-                Some(s) if mono => v[s],
-                _ => v.get(c).copied().unwrap_or(0.0),
-            }
-        });
-    }
-}
-/// and back. Without a port the sound stays as it is.
-pub fn take_out(ports: &[Port], chunk: &mut Chunk, side: Option<usize>) {
-    let Some(main) = ports.first().filter(|m| !m.is_empty()) else { return };
-    let mono = main.len() == 1;
-    for (i, v) in chunk.iter_mut().enumerate() {
-        // nobody wants to hear what comes after one that is no number
-        let clean = |x: f32| if x.is_finite() { x.clamp(-64.0, 64.0) } else { 0.0 };
-        match side {
-            Some(s) if mono => v[s] = clean(main[0][i]),
-            _ => *v = [clean(main[0][i]), clean(main[mono as usize ^ 1][i])],
-        }
-    }
-}
-/// Where the channels of all ports are, as both standards want it.
-pub fn places(ports: &mut [Vec<Port>; 2]) -> [Vec<Vec<*mut f32>>; 2] {
-    ports.each_mut().map(|p| p.iter_mut().map(|c| c.iter_mut().map(|c| c.as_mut_ptr()).collect()).collect())
-}
-
 /// What it has to say about this, None when it knows nothing of it.
 fn ask<'a, T>(plugin: *const clap_plugin, what: &CStr) -> Option<&'a T> {
     // SAFETY: the standard says which struct belongs to the name, and it lives as long as the plugin
@@ -552,6 +492,8 @@ fn ask<'a, T>(plugin: *const clap_plugin, what: &CStr) -> Option<&'a T> {
 pub struct Main(*const clap_plugin);
 
 impl Main {
+    /// it tells its window by itself
+    pub fn follow(&self, _: &[(u32, f32)]) {}
     /// it has asked for that
     pub fn call(&self) {
         // SAFETY: on the main thread, which is the only one that destroys it
@@ -598,14 +540,14 @@ impl Main {
             .is_some_and(|g| g.is_api_supported.is_some_and(|f| unsafe { f(self.0, Main::KIND.as_ptr(), false) }))
     }
     /// Puts what it shows into this window. None when it does not work.
-    pub fn open(&self, parent: usize, scale: f64) -> Option<Inside> {
+    pub fn open(&self, parent: usize, scale: f64) -> Result<Inside, String> {
         let kind = Main::KIND;
-        let g = ask::<clap_plugin_gui>(self.0, CLAP_EXT_GUI)?;
+        let g = ask::<clap_plugin_gui>(self.0, CLAP_EXT_GUI).ok_or_else(window::nothing)?;
         let to = clap_window { api: kind.as_ptr(), specific: clap_window_handle { ptr: parent as *mut c_void } };
         // SAFETY: on the main thread, in the order the standard asks for, and the window lives until `close`
         unsafe {
-            if !g.create?(self.0, kind.as_ptr(), false) {
-                return None;
+            if !g.create.is_some_and(|f| f(self.0, kind.as_ptr(), false)) {
+                return Err(window::refused("gui.create"));
             }
             // a Mac does that by itself
             if let (false, Some(f)) = (cfg!(target_os = "macos"), g.set_scale) {
@@ -616,10 +558,10 @@ impl Main {
             let known = g.get_size.is_some_and(|f| f(self.0, &mut w, &mut h)) && w > 0 && h > 0;
             if !g.set_parent.is_some_and(|f| f(self.0, &to)) {
                 self.close();
-                return None;
+                return Err(window::refused("gui.set_parent"));
             }
             g.show.iter().for_each(|f| _ = f(self.0));
-            Some(Inside { size: if known { (w, h) } else { (640, 480) }, resizes })
+            Ok(Inside { size: if known { (w, h) } else { (640, 480) }, resizes })
         }
     }
     /// Be as large as this. Says how large it is then.
@@ -646,21 +588,27 @@ impl Main {
         ask::<clap_plugin_latency>(self.0, CLAP_EXT_LATENCY).and_then(|l| l.get).map_or(0, |f| unsafe { f(self.0) })
     }
     /// Be set like this. False when it does not take it.
-    pub fn load(&self, state: &[u8]) -> bool {
+    pub fn load(&self, state: &[u8]) -> Result<(), String> {
         let mut rest = state;
         let from = clap_istream { ctx: (&raw mut rest).cast(), read: Some(read) };
-        let Some(load) = ask::<clap_plugin_state>(self.0, CLAP_EXT_STATE).and_then(|s| s.load) else { return false };
+        let Some(load) = ask::<clap_plugin_state>(self.0, CLAP_EXT_STATE).and_then(|s| s.load) else {
+            return Err(t!("The plugin can't load settings any more").into());
+        };
         // SAFETY: on the main thread, and the stream lives until it is done
-        unsafe { load(self.0, &from) }
+        if unsafe { load(self.0, &from) } { Ok(()) } else { Err(refused_settings()) }
     }
-    /// How it is set. Empty when it does not say, None when that is more than `STATE_MOST`.
-    pub fn save(&self) -> Option<Vec<u8>> {
+    pub fn save(&self) -> Saved {
         let mut all: Vec<u8> = vec![];
         let to = clap_ostream { ctx: (&raw mut all).cast(), write: Some(write) };
-        let Some(save) = ask::<clap_plugin_state>(self.0, CLAP_EXT_STATE).and_then(|s| s.save) else { return Some(vec![]) };
+        let Some(save) = ask::<clap_plugin_state>(self.0, CLAP_EXT_STATE).and_then(|s| s.save) else { return Ok(vec![]) };
         // SAFETY: as above
         let done = unsafe { save(self.0, &to) };
-        if done { Some(all) } else { (all.len() < STATE_MOST).then(Vec::new) }
+        match all.len() {
+            _ if done => Ok(all),
+            // see `write`
+            STATE_MOST => Err(Unsaved::TooLarge),
+            _ => Err(Unsaved::Refused),
+        }
     }
 }
 
