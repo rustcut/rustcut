@@ -214,8 +214,8 @@ unsafe extern "C" fn save(p: *const clap_plugin, to: *const clap_ostream) -> boo
             let block = vec![7u8; 1 << 20];
             return (0..40).all(|_| write(to, block.as_ptr().cast(), block.len() as u64) > 0);
         }
-        // in pieces, as the standard allows
-        bytes.iter().all(|b| write(to, (&raw const *b).cast(), 1) == 1)
+        // in pieces, as the standard allows, and real ones write lists that are empty
+        write(to, std::ptr::null(), 0) == 0 && bytes.iter().all(|b| write(to, (&raw const *b).cast(), 1) == 1)
     }
 }
 unsafe extern "C" fn load(p: *const clap_plugin, from: *const clap_istream) -> bool {

@@ -484,14 +484,16 @@ impl IBStreamTrait for Bytes {
     }
     unsafe fn write(&self, from: *mut c_void, n: int32, was: *mut int32) -> tresult {
         let (n, at, mut all) = (n.max(0) as usize, self.at.get(), self.all.borrow_mut());
-        if from.is_null() || at + n > STATE_MOST {
-            self.full.set(true);
+        self.full.set(self.full.get() || at + n > STATE_MOST);
+        if at + n > STATE_MOST || from.is_null() && n > 0 {
             return kResultFalse;
         }
-        let end = all.len().max(at + n);
-        all.resize(end, 0);
         unsafe {
-            all[at..at + n].copy_from_slice(std::slice::from_raw_parts(from.cast(), n));
+            if n > 0 {
+                let end = all.len().max(at + n);
+                all.resize(end, 0);
+                all[at..at + n].copy_from_slice(std::slice::from_raw_parts(from.cast(), n));
+            }
             if !was.is_null() {
                 was.write(n as i32);
             }
