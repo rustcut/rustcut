@@ -10993,7 +10993,7 @@ msgstr "Только выделенный отрезок"
 msgid "Mark a range on the timeline first, with I and O"
 msgstr "Сначала выделите отрезок на таймлайне клавишами I и O"
 
-msgid "Goes on"
+msgid "Record to"
 msgstr "Ложится на"
 
 msgid "A new track"

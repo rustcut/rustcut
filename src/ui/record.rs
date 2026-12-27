@@ -669,7 +669,7 @@ fn options(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
             .collect();
     let now = ed.record.track.and_then(|id| tracks.iter().find(|t| ed.p.tracks[t.0].id == id));
     let mut pick = None;
-    let area = line(ui, t!("Goes on"));
+    let area = line(ui, t!("Record to"));
     ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
         dropdown("record track", area.width(), now.map_or(t!("A new track"), |t| &t.1)).show_ui(ui, |ui| {
             if ui.selectable_label(now.is_none(), t!("A new track")).clicked() {
