@@ -4,22 +4,22 @@ rustcut is a free video editor for Windows, written in Rust. The goal is one edi
 
 ## Where we are going
 
-Version 1.0 is the full editor: every list from 0.1 to 0.9, plus the production checklist.
+Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What comes first is what people who make shorts, edits, montages and videos of games need. Things for film studios, colourists and teams stand under [After 1.0](#after-10).
 
 | Release | What it adds | Done | Started | Items |
 |---|---|---|---|---|
 | 0.1 | Cut a real video and export it | 44 | 3 | 47 |
 | 0.2 | Animate anything: keyframes, tweens, speed ramps | 27 | 2 | 29 |
-| 0.3 | Effects, masks, green screen, transitions, 3D | 22 | 12 | 34 |
-| 0.4 | Text, speech to text, captions, editing by transcript | 6 | 10 | 28 |
+| 0.3 | Effects, masks, green screen, transitions, 3D | 22 | 11 | 33 |
+| 0.4 | Text, speech to text, captions, editing by transcript | 6 | 10 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
-| 0.6 | Full colour grading and HDR | 4 | 7 | 17 |
-| 0.7 | Huge projects, multicam, professional formats | 4 | 12 | 40 |
-| 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 20 |
-| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 13 | 45 |
+| 0.6 | Colour grading | 4 | 7 | 12 |
+| 0.7 | Large projects and several cameras | 4 | 10 | 23 |
+| 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 14 |
+| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 14 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 144 of 312 done, 79 started.
+**Until production:** 144 of 270 done, 77 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -175,7 +175,6 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 **3D**
 - [ ] Layers in 3D space, with camera, lights, shadows and depth of field. *So far: all of it is built and was tried in the window with a software renderer: ready scenes, camera moves, handles, focus on a layer, three kinds of light, a floor. On Windows with a real graphics card two people tried the ready title in a room, the rest not yet.*
 - [ ] 3D text and imported 3D models. *So far: text, shapes, emoji, logos, photos and videos in 3D can be thick, with edges, six materials, 14 ready looks and keys on every value. A gold title plays smoothly on a tester's graphics card. Models can not be imported.*
-- [ ] 360° video: view, reframe and export. *So far: files are recognised or get a hint, a flat view, small planet and tunnel with keys on everything, looking around with the mouse, 360° timelines with flat titles in them, and exports that say what they are. Tried with made-up footage and a software renderer, no camera file and no upload yet.*
 
 ## 0.4: text and captions
 
@@ -187,7 +186,6 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Animation per letter, word or line: typewriter, wave, scramble, bounce, counter. *So far: typewriter, rise, pop, fly, wave and jitter.*
 - [ ] Title, lower third, credit roll and chat bubble templates. *So far: 12 ready text styles.*
 - [ ] Favourite fonts, fonts straight from a file, and projects that carry their fonts along
-- [ ] Spelling check for texts and captions
 
 **Speech to text**
 - [ ] Transcribe on your PC with no upload and no limit, using the graphics card when possible †. *So far: works on the processor in Russian and English. The graphics card was only tried with a software driver, Windows only as far as starting it, the Mac not at all.*
@@ -196,14 +194,12 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] Timing for every word
 - [ ] Custom word list for names and terms
 - [ ] Label who is speaking
-- [ ] Search everything that was said across all media
 
 **Captions**
 - [x] Automatic captions in one click †
 - [x] Highlight, pop or colour each word as it is spoken
 - [ ] Caption styles you can save, and one change that restyles them all. *So far: one change for the whole list, with the ready text styles.*
 - [x] Caption list for fast correcting, splitting, merging and shifting
-- [ ] Limits for line length, line count and reading speed
 - [ ] Translate captions, with several languages in one project. *So far: every language has a list of its own and can be a track of its own in the video.*
 - [x] Import and export SRT, VTT and ASS, burned in or as a separate track
 - [x] Find and replace in all captions, and a mark on words the computer was not sure about.
@@ -269,13 +265,8 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Measure and manage**
 - [ ] Waveform, RGB parade, vectorscope, histogram and false colour, live on the graphics card. *So far: all but false colour. Not tried on a real graphics card yet.*
-- [ ] Clipping and legal range warnings
-- [ ] Colour management for Rec.709, Rec.2020, P3, sRGB, camera log formats and ACES
-- [ ] 32-bit float processing
-- [ ] HDR grading and export in HDR10 and HLG
-- [ ] Monitor calibration profiles and a clean output on a second screen
 
-## 0.7: large projects and professional work
+## 0.7: large projects and several cameras
 
 **Speed**
 - [ ] Proxies made in the background, swapped for the originals on export. *So far: works on Linux, scrubbing shows a picture in about 10 ms. Not tried on real Windows and with camera footage.*
@@ -283,8 +274,6 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Bake a clip or a section into a file, and unpack it again
 - [x] Editing starts while media is still importing
 - [ ] Cache with a size limit, chosen location and one-click cleanup. *So far: limit and cleanup, not the location.*
-- [ ] Use of several graphics cards
-- [ ] Rendering spread over other PCs on your network
 
 **Multicam**
 - [ ] Sync any number of cameras by sound, timecode or markers. *So far: works with made up recordings, 0.03 ms off with a phone, up to 10 ms from across an echoing room. Not tried with real cameras.*
@@ -294,37 +283,22 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Media**
 - [ ] Bins, smart bins, tags, ratings, notes and search. *So far: a filter by name.*
-- [ ] Camera RAW, ProRes, DNxHR, CineForm, EXR and image sequences
-- [ ] Copy from camera cards with checksums
 - [ ] Collect, trim and archive a project with its media
 - [ ] Find unused, missing and duplicate media. *So far: missing files.*
-- [ ] Say how a file is to be read when it says it wrongly: frame rate, shape of its pixels, rotation, sound channels
-- [ ] Old camera, DVD and television footage without comb lines
 
 **Precision**
 - [x] Source and program monitors with three-point editing
-- [ ] Timecode, drop frame, reel names and burned-in information
-- [ ] Trim view and typing exact values anywhere. *So far: exact values can be typed everywhere, with sums.*
 - [ ] Sound and picture of one clip cut at different places, and still one clip
-- [ ] Play a few seconds around a cut, again and again while it is trimmed
-- [ ] Choose which tracks insert, overwrite and paste go to
 - [ ] Find any clip, marker or text on the timeline by its name
 - [ ] Select clips by what they share: the file, the colour, an effect
-- [ ] Several takes in one place, changed with a key
-- [ ] Marks where the same shot is used twice, and where a cut cuts nothing
-- [ ] Compare two versions of a timeline
 - [ ] Project templates, version history and notes for reviewers. *So far: the last ten versions of every project are kept.*
-- [ ] Shared projects on a network drive, with locks so nobody overwrites work
 
 **Exchange and delivery**
-- [ ] EDL, FCPXML, AAF and OpenTimelineIO
-- [ ] Import of Premiere, Resolve and CapCut projects, as far as their formats allow
+- [ ] Import of CapCut projects, as far as their format allows
 - [ ] Export queue, presets, and several formats from one export. *So far: presets, and a queue: what is exported while an export runs waits its turn, in the state the project had then. Each format is its own entry. Closing rustcut forgets those that wait, it says so first.*
 - [ ] Export without re-encoding where a clip was only cut
 - [x] ProRes, DNxHR, transparent video, image sequences and separate audio stems
 - [ ] Chapters, metadata, cover image and several audio tracks. *So far: chapters from markers.*
-- [ ] Quality check after export: black frames, silence, clipping and flashing
-- [ ] Watch folders and command line rendering. *So far: command line rendering.*
 - [ ] Drag clips and finished videos out into other programs
 
 ## 0.8: smart tools
@@ -332,8 +306,6 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 These run on your PC. Models are downloaded only when you first use a tool.
 
 **Picture**
-- [ ] Node view for complex compositing
-- [ ] Morph cut that hides a jump in an interview
 - [ ] Background removal without a green screen † *So far: finds people in videos and photos, in the background and without a graphics card. Not things or animals, and one can not paint what was missed.*
 - [ ] Select any object with a click and follow it through the shot. *So far: a box drawn around it, or one of a usual size with a click, is followed both ways.*
 - [ ] Remove an object and fill in what was behind it
@@ -342,7 +314,6 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Blur faces and number plates automatically. *So far: one that somebody marked is blurred through the whole clip.*
 - [x] Turn horizontal video into vertical while following the subject
 - [ ] Upscale, restore, denoise, deblur and colourise old footage
-- [ ] Depth maps for relighting, fog and background blur
 - [ ] Portrait retouching: skin, light and eye contact
 
 **Sound**
@@ -352,10 +323,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 **Editing**
 - [ ] Split a finished video at its scene changes
 - [ ] Find highlights in long recordings and suggest short clips
-- [ ] First rough cut from raw footage, fully editable afterwards
 - [ ] Montage from chosen clips that fits the music by itself
-- [ ] Search footage by describing what is in it
-- [ ] Suggest matching sound effects and cutaway shots from your own library
 
 ## 0.9: customisation and plugins
 
@@ -365,8 +333,6 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Performance: graphics card, decoder, memory, threads, cache, preview quality. *So far: decoder, cache and preview quality.*
 - [ ] Timeline: snapping, ripple rules, track heights, clip labels, scroll and zoom behaviour
 - [ ] Preview, audio device, colour, export, privacy and file location settings
-- [ ] Settings per project that override the global ones
-- [ ] Profiles, reset per setting, and export and import of everything
 - [x] Your Discord profile can say what you are doing in rustcut, never a name or a picture. Off until you switch it on
 
 **Controls**
@@ -374,8 +340,6 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [x] Presets for Premiere, Resolve, Final Cut, After Effects, Vegas and CapCut
 - [ ] Key sequences, different keys per panel, conflict warnings and a printable key map. *So far: conflict warnings.*
 - [x] Command palette to search and run any action. It also finds effects, emoji, clips, markers, files and settings
-- [ ] Macros: record steps and replay them
-- [ ] MIDI controllers, Stream Deck, jog wheels, grading panels, pen tablets and gamepads
 
 **Interface**
 - [ ] Panels you can dock, float, stack, hide and move to other screens. *So far: all but floating and other screens.*
@@ -395,21 +359,15 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Guide, templates and release notes in those languages too
 
 **Plugins**
-- [ ] Plugins for effects, transitions, generators, text styles, importers, exporters, panels and tools
 - [ ] Large transition library, ours and from others
 - [x] Shader effects and transitions as a single file, reloaded while you edit it. They go along in the project, wait there for a yes on another computer, and a bad one can not hang the program
 - [ ] Saved animations and saved sets of effects bring the files of their effects along, as projects do
-- [ ] Scripting for automation and batch work
-- [ ] Plugins run isolated, ask before touching files or the network, and cannot take the editor down
-- [ ] Stable plugin interface with version checks, documentation, examples and a starter template
-- [ ] Plugin manager: install, update, switch off, and safe mode without plugins
 - [ ] OpenFX video plugins, and VST3 and CLAP audio plugins in the mixer. *So far: CLAP and VST3 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*
 
 **Library**
 - [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets
 - [x] Templates with slots, where you only drop in your own media
 - [ ] Free community packs, with the licence of each item shown
-- [ ] Brand kits: logo, colours, fonts and intro in one place
 
 **Capture and sharing**
 - [ ] Record the screen, a window, a game, the webcam and each sound source separately. *So far: all of it on Windows and on Linux with X11, seen working on a virtual X11 screen only. Nobody has tried a real webcam, the sound of the computer or Windows. No Wayland and no Mac.*
@@ -463,26 +421,79 @@ rustcut counts as production ready when every box above and below is ticked.
 
 ## After 1.0
 
+Nothing here is dropped. It comes late because hardly anybody who uses rustcut today would miss it. Do you? Say so in an issue, that moves it up.
+
+**Bigger steps**
 - [ ] Linux and macOS versions. *So far: Linux builds come with every test version. rustcut.app for Macs with an Apple chip is built and tested at GitHub, nobody has used it on a Mac of their own yet. No version for Intel Macs, no Apple certificate.*
 - [ ] Editing one project together, live
 - [ ] Remote for phones, and sending clips from a phone to the editor
 - [ ] Live production: switching, overlays and streaming
 - [ ] Generated video, images and music from local models
 
+**Film, television and studio colour**
+- [ ] Clipping and legal range warnings
+- [ ] Colour management for Rec.709, Rec.2020, P3, sRGB, camera log formats and ACES
+- [ ] 32-bit float processing
+- [ ] HDR grading and export in HDR10 and HLG
+- [ ] Monitor calibration profiles and a clean output on a second screen
+- [ ] Camera RAW, ProRes, DNxHR, CineForm, EXR and image sequences
+- [ ] Copy from camera cards with checksums
+- [ ] Timecode, drop frame, reel names and burned-in information
+- [ ] Old camera, DVD and television footage without comb lines
+- [ ] EDL, FCPXML, AAF and OpenTimelineIO, and projects of Premiere and Resolve
+- [ ] Quality check after export: black frames, silence, clipping and flashing
+- [ ] Limits for line length, line count and reading speed
+- [ ] Compare two versions of a timeline
+- [ ] Marks where the same shot is used twice, and where a cut cuts nothing
+- [ ] Choose which tracks insert, overwrite and paste go to
+- [ ] Several takes in one place, changed with a key
+- [ ] Say how a file is to be read when it says it wrongly: frame rate, shape of its pixels, rotation, sound channels
+- [ ] Trim view and typing exact values anywhere. *So far: exact values can be typed everywhere, with sums.*
+- [ ] Play a few seconds around a cut, again and again while it is trimmed
+
+**Teams and many computers**
+- [ ] Shared projects on a network drive, with locks so nobody overwrites work
+- [ ] Rendering spread over other PCs on your network
+- [ ] Use of several graphics cards
+- [ ] Watch folders and command line rendering. *So far: command line rendering.*
+- [ ] Brand kits: logo, colours, fonts and intro in one place
+
+**For people who build on rustcut**
+- [ ] Plugins for effects, transitions, generators, text styles, importers, exporters, panels and tools
+- [ ] Scripting for automation and batch work
+- [ ] Plugins run isolated, ask before touching files or the network, and cannot take the editor down
+- [ ] Stable plugin interface with version checks, documentation, examples and a starter template
+- [ ] Plugin manager: install, update, switch off, and safe mode without plugins
+
+**Everything else that few people miss**
+- [ ] Node view for complex compositing
+- [ ] Morph cut that hides a jump in an interview
+- [ ] Depth maps for relighting, fog and background blur
+- [ ] 360° video: view, reframe and export. *So far: files are recognised or get a hint, a flat view, small planet and tunnel with keys on everything, looking around with the mouse, 360° timelines with flat titles in them, and exports that say what they are. Tried with made-up footage and a software renderer, no camera file and no upload yet.*
+- [ ] MIDI controllers, Stream Deck, jog wheels, grading panels, pen tablets and gamepads
+- [ ] Macros: record steps and replay them
+- [ ] Settings per project that override the global ones
+- [ ] Profiles, reset per setting, and export and import of everything
+- [ ] Search everything that was said across all media
+- [ ] Search footage by describing what is in it
+- [ ] First rough cut from raw footage, fully editable afterwards
+- [ ] Suggest matching sound effects and cutaway shots from your own library
+- [ ] Spelling check for texts and captions
+
 ## Who it has to work for
 
-If one of these people cannot finish their job in rustcut 1.0, something is missing from the lists above.
+If one of the first six cannot finish their job in rustcut 1.0, something is missing from the lists above. The last three are at home here after it.
 
 | Who | What they lean on most |
 |---|---|
 | Short video creators | Captions, templates, vertical reframing, beat cuts |
 | YouTubers and streamers | Edit by text, silence removal, highlights, screen recording |
 | Edit and montage makers | Speed ramps, tweens, shake, glitch, beat sync |
-| Motion designers | Graph editor, expressions, shapes, 3D, node view |
+| Podcasters and musicians | Mixer, voice cleanup, automatic camera switching, visualisers |
+| Motion designers | Graph editor, expressions, shapes, 3D |
+| Teachers and companies | Screen recording, translated captions, simple mode |
 | Film and documentary editors | Multicam, bins, three-point editing, exchange formats |
 | Colourists | Scopes, wheels, colour management, HDR |
-| Podcasters and musicians | Mixer, voice cleanup, automatic camera switching, visualisers |
-| Teachers and companies | Screen recording, brand kits, translated captions, simple mode |
 | Developers | Plugins, shaders, scripting, command line |
 
 ## Not planned
