@@ -3,6 +3,7 @@
 # long as there is room: the machine has other jobs, and beyond about 3000 threads programs fail to start or freeze.
 # A program and not a function, or `timeout 100 cargo test` would walk past the line. Two builds share a third of the cores.
 # RUSTCUT_FIRST=1 goes past the line, for what people wait for.
+[ "$(df --output=avail -BG . | tail -1 | tr -dc 0-9)" -gt 30 ] || echo "error: less than 30 GB are left here, somebody has to delete target folders of old trees" >&2
 case $1 in fmt | metadata) exec ~/rustcut/tools/cargo/bin/cargo "$@" ;; esac # done in a second
 all=($(python3 -c 'import os; print(*sorted(os.sched_getaffinity(0)))'))
 n=$((${#all[@]} / 3))
