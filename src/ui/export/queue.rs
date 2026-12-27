@@ -109,7 +109,7 @@ fn next(ed: &Editor, st: &mut State) {
     j.set.replace &= changed(&j.set.path) == j.old;
     let prog = Arc::new(Progress::default());
     st.run = Some(Run { prog: prog.clone(), start: Instant::now(), first: None });
-    let (p, set, gpu, bank) = (j.project.clone(), j.set.clone(), ed.renderer.gpu.clone(), ed.bank.clone());
+    let (p, set, gpu, bank) = (j.project.clone(), j.set.clone(), ed.renderer.gpu.clone(), ed.bank.fork());
     std::thread::spawn(move || export::run(&p, &set, gpu, &bank, &prog));
 }
 

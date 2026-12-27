@@ -6475,6 +6475,12 @@ msgstr "Новый файл короче, поэтому и клип стал к
 msgid "The new file is shorter, so {n} clips are too"
 msgstr "Новый файл короче, поэтому {n} {n|клип стал|клипа стали|клипов стали} короче"
 
+msgid "{name} is shorter now, and a clip goes on after its end"
+msgstr "Файл {name} стал короче, и клип длится дольше него"
+
+msgid "{name} is shorter now, and {n} clips go on after its end"
+msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
+
 msgid "Not replaced: {e}"
 msgstr "Не заменено: {e}"
 

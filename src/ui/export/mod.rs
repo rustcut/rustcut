@@ -91,6 +91,10 @@ impl State {
         self.name.clear();
         self.ask = None;
     }
+    /// a file was written over, the small picture has to be drawn again
+    pub fn forget_picture(&mut self) {
+        self.shot = Shot::default();
+    }
     pub fn running(&self) -> bool {
         self.run.is_some()
     }

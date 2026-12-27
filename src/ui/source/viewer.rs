@@ -67,6 +67,11 @@ impl Default for Viewer {
 }
 
 impl Viewer {
+    /// this file was written over
+    pub fn forget_file(&mut self, path: &std::path::Path) {
+        self.renderer.iter_mut().for_each(|r| r.forget_file(path));
+    }
+
     pub fn media(&self) -> Option<&Media> {
         self.p.as_ref()?.media.first()
     }

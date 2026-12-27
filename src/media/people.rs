@@ -54,6 +54,8 @@ struct Film {
     failed: Option<String>,
     /// what is known from earlier is still being read
     opening: bool,
+    /// tells it from the one that was here before its file was written over
+    mark: Arc<()>,
 }
 
 /// These pictures of a file are wanted, from `now` on first.
@@ -124,7 +126,7 @@ impl Film {
             dur: m.dur,
         };
         let count = if m.still { 1 } else { usize::MAX };
-        Film { spec, file: None, end: 0, at: vec![], count, shown: None, stopped: false, failed: None, opening: true }
+        Film { spec, file: None, end: 0, at: vec![], count, shown: None, stopped: false, failed: None, opening: true, mark: Arc::default() }
     }
 
     /// Take what is there from an earlier time.
@@ -228,12 +230,15 @@ impl Shop {
     fn film(&mut self, m: &Media) -> &mut Film {
         self.films.get_or_insert_default().entry(m.path.clone()).or_insert_with(|| {
             let mut new = Film::new(m);
+            let mark = new.mark.clone();
             // for an hour of video that is a file of gigabytes to go through
             std::thread::spawn(move || {
                 new.failed = new.open().err().map(|e| plain(&e));
                 new.opening = false;
                 let mut s = shop();
-                if let Some(old) = s.films.as_mut().and_then(|f| f.get_mut(&new.spec.path)).filter(|f| f.opening) {
+                if let Some(old) =
+                    s.films.as_mut().and_then(|f| f.get_mut(&new.spec.path)).filter(|f| f.opening && Arc::ptr_eq(&f.mark, &new.mark))
+                {
                     new.stopped = old.stopped;
                     *old = new;
                 }
@@ -242,7 +247,7 @@ impl Shop {
                 }
                 NEWS.notify_all();
             });
-            Film::new(m)
+            Film { mark, ..Film::new(m) }
         })
     }
     /// The picture to look at next.
@@ -354,6 +359,10 @@ pub fn people_going(m: &Media, part: (f64, f64)) -> Going {
     Going { done, all, nobody: done == all && f.nobody(part), stopped: f.stopped, failed: broken.or(f.failed.clone()) }
 }
 
+/// this file was written over
+pub(super) fn forget_film(path: &Path) {
+    shop().films.iter_mut().for_each(|f| _ = f.remove(path));
+}
 pub(super) fn forget_films() {
     shop().films.iter_mut().for_each(|f| f.retain(|_, f| f.failed.is_none()));
 }
@@ -407,7 +416,10 @@ use tests::model;
 
 /// Look at picture `first` of a file and at those behind it, as long as they are what is wanted next.
 fn look(net: &mut Net, path: &Path, first: usize) -> Result<(), String> {
-    let Some(spec) = shop().films.as_ref().and_then(|f| Some(f.get(path)?.spec.clone())) else { return Ok(()) };
+    let Some((spec, mark)) = shop().films.as_ref().and_then(|f| f.get(path).map(|f| (f.spec.clone(), f.mark.clone()))) else {
+        return Ok(());
+    };
+    let other = |s: &Shop| !s.films.as_ref().and_then(|f| f.get(path)).is_some_and(|f| Arc::ptr_eq(&f.mark, &mark));
     let (w, h) = (spec.w as usize, spec.h as usize);
     let begin = first.saturating_sub(EARLIER);
     // without these flags greys are up to three steps darker, and the lines go by how bright a pixel is
@@ -421,6 +433,9 @@ fn look(net: &mut Net, path: &Path, first: usize) -> Result<(), String> {
         let mut rgb = vec![0u8; w * h * 3];
         if pipe.read_exact(&mut rgb).is_err() {
             let whole = child.wait().is_ok_and(|s| s.success());
+            if other(&shop()) {
+                break;
+            }
             done = match () {
                 _ if k == 0 => Err(t!("there are no pictures in it that can be read").into()),
                 _ if !whole => Err(t!("it could not be read to its end").into()),
@@ -441,6 +456,9 @@ fn look(net: &mut Net, path: &Path, first: usize) -> Result<(), String> {
         before = Some(small);
         let (data, much) = packed(&net.look(w, h, &rgb), &rgb);
         let mut s = shop();
+        if other(&s) {
+            break;
+        }
         let Some(f) = s.films.as_mut().and_then(|f| f.get_mut(path)) else { break };
         if k >= first && !f.known(k) {
             done = f.add(k, &data, much).map_err(|e| plain(&e));

@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
@@ -31,7 +32,8 @@ pub struct Way {
 
 #[derive(Clone)]
 enum Stage {
-    Looking(f32),
+    /// how far, and who looks: another one begins when the file is written over
+    Looking(f32, usize),
     Done(Arc<Way>),
     Failed,
 }
@@ -50,20 +52,28 @@ pub fn camera_way(m: &Media, wait: bool) -> Option<Arc<Way>> {
             match all.get(&m.path) {
                 Some(Stage::Done(w)) => return Some(w.clone()),
                 Some(Stage::Failed) => return None,
-                Some(Stage::Looking(_)) => {}
+                Some(Stage::Looking(..)) => {}
                 None => {
-                    all.insert(m.path.clone(), Stage::Looking(0.0));
+                    static N: AtomicUsize = AtomicUsize::new(0);
+                    let n = N.fetch_add(1, Relaxed);
+                    all.insert(m.path.clone(), Stage::Looking(0.0, n));
                     let m = m.clone();
                     std::thread::spawn(move || {
+                        let say = |s: Stage| {
+                            let mut all = ALL.lock().unwrap();
+                            if matches!(all.get(&m.path), Some(Stage::Looking(_, k)) if *k == n) {
+                                all.insert(m.path.clone(), s);
+                            }
+                        };
                         let find = || {
                             load(&m).or_else(|| {
                                 let _turn = TURN.lock().unwrap();
-                                look(&m, |x| _ = ALL.lock().unwrap().insert(m.path.clone(), Stage::Looking(x)))
+                                look(&m, |x| say(Stage::Looking(x, n)))
                             })
                         };
                         // an export waits for the answer, so there has to be one whatever happens
                         let way = std::panic::catch_unwind(std::panic::AssertUnwindSafe(find)).ok().flatten();
-                        ALL.lock().unwrap().insert(m.path.clone(), way.map_or(Stage::Failed, |w| Stage::Done(Arc::new(w))));
+                        say(way.map_or(Stage::Failed, |w| Stage::Done(Arc::new(w))));
                     });
                 }
             }
@@ -75,6 +85,10 @@ pub fn camera_way(m: &Media, wait: bool) -> Option<Arc<Way>> {
     }
 }
 
+/// this file was written over
+pub(super) fn forget_way(path: &Path) {
+    ALL.lock().unwrap().remove(path);
+}
 pub(super) fn forget_ways() {
     ALL.lock().unwrap().retain(|_, s| !matches!(s, Stage::Failed));
 }
@@ -82,7 +96,7 @@ pub(super) fn forget_ways() {
 /// how far looking is, None when nobody does. Err when the file can not be read.
 pub fn camera_progress(path: &Path) -> Option<Result<f32, ()>> {
     match ALL.lock().unwrap().get(path)? {
-        Stage::Looking(x) => Some(Ok(*x)),
+        Stage::Looking(x, _) => Some(Ok(*x)),
         Stage::Failed => Some(Err(())),
         Stage::Done(_) => None,
     }
@@ -128,6 +142,7 @@ pub(super) fn load(m: &Media) -> Option<Way> {
 /// Go through the whole file and compare every picture with the one before.
 pub(super) fn look(m: &Media, mut progress: impl FnMut(f32)) -> Option<Way> {
     let s = spec(m);
+    let to = file(&s);
     let (w, h) = (s.w as usize, s.h as usize);
     let mut c = s.filtered(ffmpeg(), 0, false, None, ":out_range=pc,format=gray");
     c.args(["-f", "rawvideo", "pipe:1"]);
@@ -157,7 +172,7 @@ pub(super) fn look(m: &Media, mut progress: impl FnMut(f32)) -> Option<Way> {
     if !child.wait().is_ok_and(|s| s.success()) || all.is_empty() {
         return None;
     }
-    if let Some(f) = file(&s) {
+    if let Some(f) = to.filter(|f| file(&s).as_ref() == Some(f)) {
         let data = [&MAGIC.to_le_bytes()[..], bytemuck::cast_slice(&all)].concat();
         let _ = replace_file(&f, &data);
     }

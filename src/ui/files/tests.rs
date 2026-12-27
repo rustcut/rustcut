@@ -470,3 +470,95 @@ fn everything_is_on_the_disk_before_it_gets_its_name() {
     at(&["fsync(", "/new/rustcut>"]);
     crate::media::tests::clear(&d);
 }
+
+/// Somebody exports a clip from another program again, under the same name.
+#[test]
+fn a_file_that_is_written_over_is_read_anew() {
+    use crate::audio::{Bank, Heard};
+    use crate::media::tests::make;
+    use crate::media::{camera_way, probe};
+    use crate::model::{Clip, Kind, Part};
+    use crate::render::{Gpu, Renderer};
+    use crate::ui::Editor;
+    let d = dir("over");
+    let film = |colour: &str, hz: u32, secs: u32, size: &str, to: &str| {
+        let (v, a) = (format!("color={colour}:s={size}:r=30:d={secs}"), format!("sine={hz}:r=48000:d={secs}"));
+        let to = d.join(to);
+        make(&["-f", "lavfi", "-i", &v, "-f", "lavfi", "-i", &a, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"], &to);
+        to
+    };
+    let path = film("blue", 440, 4, "320x180", "a.mp4");
+    let other = film("red", 880, 2, "640x360", "b.mp4");
+
+    let gpu = Gpu::headless().unwrap();
+    let mut ed = Editor::new(Default::default(), Renderer::new(gpu.clone()));
+    ed.renderer.pool.keep = 1 << 26;
+    let mut m = probe(&path).unwrap();
+    (m.id, m.name) = (1, "My intro".into());
+    m.parts.push(Part { name: "good".into(), from: 0.5, to: 1.0 });
+    let mut p = Project { media: vec![m], next_id: 9, ..Default::default() };
+    p.tracks[0].clips.push(Clip::new(5, Kind::Media(1), 0, 120));
+    ed.replace_project(p, None);
+    ed.edit().w = 1280;
+    ed.commit();
+    ed.look_at_files();
+
+    let wait = |ed: &mut Editor, until: &dyn Fn(&Editor) -> bool| {
+        let start = std::time::Instant::now();
+        while !until(ed) {
+            assert!(start.elapsed().as_secs() < 60, "that never came");
+            ed.take_news();
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    };
+    let seen = |r: &mut Renderer, p: &Project| {
+        r.draw(p, 30, (64, 36), true);
+        r.grab(false).read(&r.gpu.clone()).unwrap()[..3].to_vec()
+    };
+    let heard = |bank: &Bank, p: &Project| {
+        let pcm = bank.sound(p, &p.media[0], &p.tracks[0].clips[0], true).unwrap();
+        let all = pcm.samples();
+        (all.len(), all[24000..48000].windows(2).filter(|w| w[0][0] < 0.0 && w[1][0] >= 0.0).count())
+    };
+    let blue = seen(&mut ed.renderer, &ed.p.clone());
+    let low = heard(&ed.bank, &ed.p);
+    let way = camera_way(&ed.p.media[0], true).unwrap();
+    assert!(blue[2] > 200 && blue[0] < 60 && (430..450).contains(&(low.1 * 2)), "{blue:?} {low:?}");
+    let export = ed.bank.fork();
+
+    // the other program has only begun
+    std::fs::write(&path, b"not yet").unwrap();
+    for _ in 0..3 {
+        ed.look_at_files();
+        std::thread::sleep(Duration::from_millis(300));
+        ed.take_news();
+    }
+    assert!((ed.p.media[0].dur - 4.0).abs() < 0.1 && ed.toasts.is_empty() && ed.editions.is_empty(), "nobody is told about half a file");
+
+    std::fs::copy(&other, &path).unwrap();
+    ed.look_at_files();
+    assert!(ed.editions.is_empty(), "it may still be written");
+    ed.look_at_files();
+    wait(&mut ed, &|ed| !ed.editions.is_empty());
+    let m = &ed.p.media[0];
+    assert!((m.dur - 2.0).abs() < 0.1 && (m.w, m.h) == (640, 360), "{m:?}");
+    assert_eq!((m.id, m.name.as_str(), m.parts.len()), (1, "My intro", 1));
+    assert_eq!(ed.p.tracks[0].clips[0].len, 120, "the clip stays as it is");
+    assert_eq!(ed.toasts.len(), 1, "that the clip goes on after the end");
+
+    // the same as in a window that never saw the old one
+    let p = ed.p.clone();
+    let (red, new) = (seen(&mut ed.renderer, &p), seen(&mut Renderer::new(gpu), &p));
+    assert!(red == new && red[0] > 200 && red[2] < 60, "{red:?} {new:?}");
+    let high = heard(&ed.bank, &p);
+    assert_eq!(high, heard(&Bank::default(), &p));
+    assert!((860..900).contains(&(high.1 * 2)) && high.0 < low.0, "{high:?}");
+    assert!(!Arc::ptr_eq(&way, &camera_way(&p.media[0], true).unwrap()));
+    assert!(export.peek(&p.media[0], Heard::plain()).is_some_and(|s| s.samples().len() == low.0), "an export keeps what it has");
+    ed.undo();
+    assert!((ed.p.media[0].dur - 2.0).abs() < 0.1 && ed.p.w == 1920 && !ed.can_undo(), "it is no step, and every step has the new one");
+    ed.look_at_files();
+    ed.look_at_files();
+    assert_eq!(ed.editions.values().sum::<usize>(), 1, "once is enough");
+    crate::media::tests::clear(&d);
+}

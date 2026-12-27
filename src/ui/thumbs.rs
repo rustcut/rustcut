@@ -206,7 +206,7 @@ impl Editor {
             }
             let Some(m) = self.p.media(id) else { continue };
             e.making.push(w.of);
-            let (held, m, secs) = (e.held.clone(), m.clone(), at as f64 / 1e6);
+            let (held, m, secs, edition) = (e.held.clone(), m.clone(), at as f64 / 1e6, self.edition(m));
             let (proxies, line) = (self.proxies.clone(), m.is_line().then(|| self.line_picture(id, secs, w.size)));
             self.spawn_here(move || {
                 let _held = held;
@@ -214,7 +214,12 @@ impl Editor {
                     Some(draw) => draw(),
                     None => proxies.thumb(&m.path, secs, w.size).or_else(|| thumb(&m, secs, w.size)),
                 };
-                Msg::Do(Box::new(move |ed| ed.thumb_made((id, at), m.path, f)))
+                Msg::Do(Box::new(move |ed| {
+                    // one of a file that was written over meanwhile was asked for again
+                    if ed.edition(&m) == edition {
+                        ed.thumb_made((id, at), m.path, f)
+                    }
+                }))
             });
         }
     }

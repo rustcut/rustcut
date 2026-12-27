@@ -53,6 +53,10 @@ impl State {
     pub fn forget(&mut self) {
         self.clip = None;
     }
+    /// a file was written over, this may show the old one
+    pub fn look_again(&mut self) {
+        (self.tex, self.job) = (None, None);
+    }
 }
 
 #[derive(Clone, Copy)]

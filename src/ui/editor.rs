@@ -52,7 +52,8 @@ pub enum Msg {
     AllImported,
     /// a file that was lost is here
     Found(Id, Result<Media, String>),
-    Thumbs(PathBuf, Option<Thumbs>),
+    /// with the edition of the file
+    Thumbs(PathBuf, usize, Option<Thumbs>),
     /// a piece of footage for the effects in the library, and where it is from
     Reel(Option<(PathBuf, i64)>, Vec<crate::media::Frame>),
     /// the project that asked, see `opened`
@@ -126,6 +127,8 @@ pub struct Editor {
     /// where to look for people first
     people_from: i64,
     pub strips: HashMap<PathBuf, Option<Strip>>,
+    /// how often files were written over while rustcut was open
+    pub(super) editions: HashMap<PathBuf, usize>,
     pub(super) exact: std::cell::RefCell<crate::ui::thumbs::Exact>,
     pub settings: Settings,
     pub files: crate::ui::files::State,
@@ -278,6 +281,7 @@ impl Editor {
             proxies: Proxies::default(),
             people_from: 0,
             strips: HashMap::new(),
+            editions: HashMap::new(),
             exact: Default::default(),
             settings: Settings::load(),
             files: Default::default(),
@@ -548,7 +552,7 @@ impl Editor {
         #[rustfmt::skip]
         let Editor {
             // `replace_project` itself
-            p: _, base: _, saved: _, undo: _, forgotten: _, redo: _, path: _, sel: _, clipboard: _, bank: _, strips: _, exact: _, renderer: _,
+            p: _, base: _, saved: _, undo: _, forgotten: _, redo: _, path: _, sel: _, clipboard: _, bank: _, strips: _, editions: _, exact: _, renderer: _,
             opened: _, importing: _, rate: _, held: _, listen: _, at: _, scroll: _, zoom_fit: _,
             // the window
             ctx: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
@@ -893,6 +897,38 @@ impl Editor {
         crate::media::forget_failures();
     }
 
+    /// take what background work has sent, as `tick` does
+    #[cfg(test)]
+    pub fn take_news(&mut self) {
+        while let Ok(m) = self.rx.try_recv() {
+            self.receive(m);
+        }
+    }
+
+    /// Counts up when a file is written over, for a timeline when any is.
+    pub(super) fn edition(&self, m: &Media) -> usize {
+        if m.is_line() { self.editions.values().sum() } else { self.editions.get(&m.path).copied().unwrap_or(0) }
+    }
+
+    /// A file was written over: whatever was made of the old one goes. An export has its own and keeps it.
+    pub(super) fn forget_file(&mut self, path: &Path) {
+        *self.editions.entry(path.into()).or_default() += 1;
+        self.strips.remove(path);
+        self.exact.get_mut().forget_all();
+        self.forget_line_strips();
+        if self.reel.from.as_ref().is_some_and(|f| f.0 == path) {
+            self.reel = Default::default();
+        }
+        crate::media::forget(path);
+        self.proxies.forget(path);
+        self.bank.forget(path);
+        self.spectrum.look_again();
+        self.mixer.listen_again();
+        self.renderer.forget_file(path);
+        self.viewer.forget_file(path);
+        self.export.forget_picture();
+    }
+
     pub fn say(&mut self, text: impl Into<String>) {
         self.toasts.push((t!(&text.into()).into(), false, Instant::now()));
     }
@@ -1073,8 +1109,8 @@ impl Editor {
             if self.strips_open < 4 && !self.strips.contains_key(&m.path) {
                 self.strips_open += 1;
                 self.strips.insert(m.path.clone(), None);
-                let m = m.clone();
-                self.spawn(move || Msg::Thumbs(m.path.clone(), thumbs(&m)));
+                let (m, edition) = (m.clone(), self.edition(m));
+                self.spawn(move || Msg::Thumbs(m.path.clone(), edition, thumbs(&m)));
             }
         }
         let media = if self.settings.proxies == UseProxies::Never { &[] } else { &self.p.media[..] };
@@ -1126,8 +1162,12 @@ impl Editor {
                     self.reel.put(frames);
                 }
             }
-            Msg::Thumbs(path, t) => {
+            Msg::Thumbs(path, edition, t) => {
                 self.strips_open -= 1;
+                // it was written over meanwhile, and the new ones are on their way
+                if self.editions.get(&path).copied().unwrap_or(0) != edition {
+                    return;
+                }
                 let round = self.p.media.iter().find(|m| m.path == path && m.loops && m.dur > 0.0).map(|m| m.dur);
                 let mut strip = t.map(|t| Strip::new(&self.ctx, &t));
                 strip.iter_mut().for_each(|s| s.round = round);

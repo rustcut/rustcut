@@ -28,6 +28,11 @@ pub(super) struct Steady {
 }
 
 impl Steady {
+    /// They go by the address of a way, and a new one can get that of an old one.
+    pub fn forget(&mut self) {
+        self.crops.clear();
+    }
+
     /// Fill in what these effects have to know at frame `t` of clip `i`. False while somebody still looks at the file, the effect
     /// is left out until then. `wait` stays for it.
     pub fn tell(&mut self, p: &Project, track: &Track, i: usize, t: f64, effects: &mut Vec<EffectNow>, wait: bool) -> bool {

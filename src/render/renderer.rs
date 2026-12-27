@@ -1972,6 +1972,12 @@ impl Renderer {
         self.tweens.insert(id, (t, bind));
     }
 
+    /// This file was written over: pictures and decoders of the old one go.
+    pub fn forget_file(&mut self, path: &std::path::Path) {
+        self.pool.forget_file(path);
+        self.steady.forget();
+    }
+
     /// Queue a copy of `target` into a buffer the processor can read, as nv12 or rgba.
     pub fn grab(&mut self, nv12: bool) -> Grab {
         let d = &self.gpu.device;

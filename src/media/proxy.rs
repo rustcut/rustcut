@@ -312,6 +312,11 @@ impl Proxies {
         list.values().any(|p| matches!(p.stage(), Stage::Waiting | Stage::Making))
     }
 
+    /// This file was written over. `keep` makes a new one.
+    pub fn forget(&self, path: &Path) {
+        self.0.list.lock().unwrap().remove(path).iter().for_each(|p| p.cancel());
+    }
+
     /// playback needs the computer more
     pub fn slow_down(&self, playing: bool) {
         self.0.playing.store(playing, Ordering::Relaxed);

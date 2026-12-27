@@ -213,6 +213,11 @@ impl Editor {
         }
     }
 
+    /// a file was written over that can be in any of them
+    pub(super) fn forget_line_strips(&mut self) {
+        self.lines.strips.clear();
+    }
+
     pub(super) fn line_strip(&self, id: Id) -> Option<&Strip> {
         self.lines.strips.get(&id)?.1.as_ref()
     }
@@ -232,6 +237,7 @@ impl Editor {
         let (id, made_of, dur) = (m.id, p.lines_of(m), m.dur);
         let (mut q, _) = self.seen_from(id);
         q.see_camera(None);
+        let edition = self.edition(m);
         self.lines.painting = true;
         self.exact.get_mut().forget(id);
         let paint = self.painter();
@@ -240,8 +246,10 @@ impl Editor {
             Msg::Do(Box::new(move |ed| {
                 let mut strip = t.map(|t| Strip::new(&ed.ctx, &t));
                 strip.iter_mut().for_each(|s| s.exact = true);
-                ed.lines.strips.insert(id, (made_of, strip));
                 ed.lines.painting = false;
+                if ed.p.media(id).is_some_and(|m| ed.edition(m) == edition) {
+                    ed.lines.strips.insert(id, (made_of, strip));
+                }
             }))
         });
     }

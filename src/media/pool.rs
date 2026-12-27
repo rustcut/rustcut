@@ -1,7 +1,7 @@
 use crate::media::reader::Reader;
 use crate::media::*;
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -342,6 +342,13 @@ impl Pool {
         if let Some(r) = &self.reader {
             r.forget(after);
         }
+    }
+    /// this file was written over
+    pub fn forget_file(&mut self, path: &Path) {
+        self.streams.retain(|_, s| s.spec.path != path);
+        self.late.remove(path);
+        self.rest.clear();
+        self.forget();
     }
     /// the recent pictures are of a project that is gone
     pub fn forget(&mut self) {

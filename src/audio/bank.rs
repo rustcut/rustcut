@@ -3,7 +3,7 @@ use crate::lock::{Condvar, Mutex, caught};
 use crate::model::*;
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -132,7 +132,8 @@ impl Bank {
             s.wanted[why] = Some(Instant::now());
             return s.got.as_ref()?.as_ref().ok().cloned();
         }
-        let n = slots.values().map(|s| s.n + 1).max().unwrap_or(0);
+        static N: AtomicUsize = AtomicUsize::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
         let mut wanted = [None; 2];
         wanted[why] = Some(Instant::now());
         let line = m.is_line();
@@ -166,7 +167,10 @@ impl Bank {
                 });
             }
             let got = Some(r);
-            slots.insert(key, Slot { n, got, job: None, turn: Turn::Off, wanted: [None; 2], line, told: false });
+            // not when its file was written over meanwhile, see `forget`
+            if slots.get(&key).is_some_and(|s| s.n == n) {
+                slots.insert(key, Slot { n, got, job: None, turn: Turn::Off, wanted: [None; 2], line, told: false });
+            }
             bank.hire(&mut slots);
             bank.0.1.notify_all();
         };
@@ -223,6 +227,22 @@ impl Bank {
     /// Try again what did not work. `lines`: also make the mixes of timelines anew, one of their files is back that was silent.
     pub fn forget_failures(&self, lines: bool) {
         self.0.0.lock().unwrap().retain(|_, s| s.got.as_ref().is_none_or(|g| g.is_ok() && !(lines && s.line)));
+    }
+
+    /// This file was written over: forget how it sounded, and the mixes of timelines it can be in.
+    pub fn forget(&self, path: &Path) {
+        self.0.0.lock().unwrap().retain(|k, s| k.0 != path && !s.line);
+        self.0.1.notify_all();
+    }
+
+    /// One of its own for an export, with all that is there: what is forgotten here stays there until its end.
+    pub fn fork(&self) -> Bank {
+        let slots = self.0.0.lock().unwrap();
+        let ready = slots.iter().filter_map(|(k, s)| {
+            let got = Some(Ok(s.got.as_ref()?.as_ref().ok()?.clone()));
+            Some((k.clone(), Slot { n: s.n, got, job: None, turn: Turn::Off, wanted: [None; 2], line: s.line, told: false }))
+        });
+        Bank(Arc::new((Mutex::new(ready.collect()), Condvar::new(), Mutex::default())), Old::default())
     }
 
     /// Sounds that failed since the last time, by the path of their file, and why.

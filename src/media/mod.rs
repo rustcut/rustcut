@@ -41,6 +41,12 @@ pub use timecode::*;
 pub use tools::*;
 pub use trace::*;
 
+/// This file was written over, nothing that was found in it counts any more.
+pub fn forget(path: &std::path::Path) {
+    steady::forget_way(path);
+    people::forget_film(path);
+}
+
 /// Look again at files that could not be looked at: they came back, or ffmpeg did.
 pub fn forget_failures() {
     steady::forget_ways();
