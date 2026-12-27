@@ -78,7 +78,7 @@ const LONG: usize = 60;
 /// A cut stays so close to the word, in seconds.
 const NEAR: f64 = 0.3;
 /// The times of words are off by so much.
-const LOOSE: f64 = 0.06;
+const LOOSE: f64 = 0.09;
 /// what would be left of a clip and is shorter goes too
 const SLIVER: f64 = 0.15;
 

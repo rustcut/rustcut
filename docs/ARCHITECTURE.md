@@ -25,6 +25,7 @@ src/
     multicam  several cameras in one compound clip, and a clip of it that says which one is seen
     inner    what in a compound clip still counts outside: beats, named markers, voices that others are lowered under
     spoken   when each word of a caption is said, which one is said now, and how speech is cut into captions
+    talk     the words of a file and where each is heard on the timeline, cutting by them and bringing them back     filler  what one would cut anyway: "um", sentences said twice
     captions  tracks for captions: put them there, split, join, shift, and what of them is seen through compound clips
     words    what happened between two states of a project, for the history
     gaps     select one side of the playhead, close gaps, take a range out of all tracks
@@ -71,6 +72,7 @@ src/
     spectral noise, echo, voice      isolate  only the voice, a small trained network      clean  hum, clicks, wind    declip  recordings that were too loud    room  more of the quiet of a recording    learn  effects that listen first
     speakers surround and folding down    limiter    spectrum  the Fourier transform
     record   microphone to file      drive  levels that pictures and values follow    listen  hits in a part of the spectrum, and where they stand out
+    quiet    how loud a clip is at a frame, for a cut between two words
     beats    alike  every sound like one that was pointed at    sync  recordings by their sound, any number of them    turns  who is speaking    remix  music to a length    repair  painted spectrogram
   capture/   recording the screen: the whole recording and its clock (mod), an ffmpeg for each picture (film), which screens and
              windows there are and a key that is heard everywhere (screens), webcams. The panel is ui/record/screen.rs
@@ -81,6 +83,7 @@ src/
   ui/        editor (shared state), mac (files from the Finder, Cmd+Q), actions (every command), one file per panel
     captions  the list of captions, all of it works from the keyboard
     speech    the window "Captions from speech"
+    transcript  what is said as text, in transcript/tidy what "Clean up" marks in it
     export/  the export window, queue: the exports that wait, each with the project as it was
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
@@ -121,6 +124,7 @@ Lower folders never use higher ones: `model` knows nothing else, `ui` may use ev
 - **A compound clip is a clip whose file is a timeline.** The renderer draws that on a clear canvas (`Renderer::nested`), and its sound is a mix in the `Bank`, under a path that changes with everything one can hear in it. While a timeline is open its item holds an empty stand-in, so look at the ones around it through `open_line` on a copy.
 - **A multicam clip is a compound clip** (`Media::cams`) in which every video track is a camera. `Clip::camera` names the track that is seen, `Insides` hides the others before anything is drawn. So a cut between cameras is a cut, and nobody else has to know about cameras. The sound is the mix of the timeline inside, in which one track is heard: it is the same for every camera.
 - **Decoders and textures are kept by `Renderer::key`,** not by the id of a clip: a clip inside of a compound clip can be on screen twice, at different moments.
+- **What is said belongs to the file** (`Media::talks`), in its time, like things that were followed. `Project::transcript` asks anew which words are heard where, through speed, cuts and compound clips, and which were cut off beside a clip. Nothing about it is saved on the timeline, so no edit has to think of it.
 - **Dragging** uses `ed.redo_drag(|p| ...)`: start again from the project before the drag and apply the whole distance. No small steps that add up.
 - **The playhead is where the sound is.** `Player` counts samples at any speed, with or without a sound card, and `ed.head()` asks it. Pictures that come too late are left out, sound never waits. `pool.step` tells the decoders the direction and speed.
 - **Proxies are only for looking.** The pool shows them while the mouse scrubs, backwards, faster than normal, and where a file is too slow to play. The real picture follows 80 ms after the playhead rests. Exports make their own `Renderer`, whose pool has no proxies, and `get(wait: true)` never returns one.

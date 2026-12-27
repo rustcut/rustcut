@@ -211,9 +211,9 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] Find and replace in all captions, and a mark on words the computer was not sure about.
 
 **Edit by text**
-- [ ] Delete words in the transcript to cut the video
+- [x] Delete words in the transcript to cut the video
 - [ ] Rearrange the video by moving sentences
-- [ ] Remove filler words, silence and repeated takes, with a review step
+- [x] Remove filler words, silence and repeated takes, with a review step
 - [ ] Hide words: a beep in the sound, stars in the captions
 
 **Text to speech**

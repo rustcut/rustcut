@@ -248,3 +248,65 @@ fn really_listens() {
     assert!(text.contains(&get("SPOKEN").to_lowercase()));
     assert!(words.windows(2).all(|w| w[0].start <= w[1].start && w[0].end <= w[1].start.max(w[0].start + 1)));
 }
+
+/// Real speech, every third word cut out, and what one hears at the cuts. Set as for `really_listens`.
+#[test]
+#[ignore]
+fn really_cuts() {
+    use crate::audio::{Mixer, level};
+    let get = |n: &str| std::env::var(n).unwrap_or_else(|_| panic!("{n} says which"));
+    let mut p = Project::load(&PathBuf::from(get("PROJECT"))).unwrap();
+    let bank = Bank::default();
+    let order = Order { who: Who::Tracks([0].into()), model: PathBuf::from(get("MODEL")), language: "auto".into(), card: false };
+    let voices = unheard(&p);
+    let talks = listen_to(&p, &voices, &bank, &order, &Progress::default()).unwrap();
+    for (v, t) in voices.iter().zip(talks) {
+        p.media.iter_mut().find(|m| m.id == v.0).unwrap().talks.push(t);
+    }
+    // only the voice, or the music would hide what happens to it
+    p.tracks.retain(|t| t.kind == TrackKind::Video);
+    let t = p.transcript();
+    bank.wait_all(&p, &AtomicBool::new(false)).unwrap();
+    let near = |c: &Clip, k: f64| level(&p, &bank, c, k);
+    let loud = |f: i64| {
+        let (track, i) = (&p.tracks[0], p.tracks[0].at(f).or(p.tracks[0].at(f - 1)).unwrap());
+        level(&p, &bank, &track.clips[i], (f - track.clips[i].start) as f64).unwrap()
+    };
+    let sorted = |mut v: Vec<f32>| {
+        v.sort_by(f32::total_cmp);
+        v
+    };
+    let voice = sorted(t.words.iter().filter(|w| w.gone.is_none()).map(|w| loud(((w.from + w.to) / 2.0) as i64)).collect());
+    let voice = voice[voice.len() / 2];
+    let cuts = t.without(&p, &|i| i % 3 == 1, &near);
+    let at = sorted(cuts.iter().flat_map(|c| [loud(c.0), loud(c.1)]).collect());
+    // the same without listening: the middle between the times of two words
+    let blind = t.without(&p, &|i| i % 3 == 1, &|_, _| None);
+    let deaf = sorted(blind.iter().flat_map(|c| [loud(c.0), loud(c.1)]).collect());
+    println!("{} words, {} cuts, a voice of {voice:.1} dB", t.words.len(), cuts.len());
+    for (name, v) in [("listening", &at), ("by the times alone", &deaf)] {
+        println!(
+            "{name}: half of the edges below {:.1} dB, nine of ten below {:.1}, the loudest {:.1}",
+            v[v.len() / 2],
+            v[v.len() * 9 / 10],
+            v[v.len() - 1]
+        );
+    }
+    let sound = |p: &Project| {
+        let mut out = vec![[0f32; 2]; p.fps.sample(p.end()) as usize];
+        let mut m = Mixer::new(None);
+        for (i, b) in out.chunks_mut(4096).enumerate() {
+            assert!(m.mix(p, &bank, i as i64 * 4096, 1, b));
+        }
+        out
+    };
+    let jump = |v: &[[f32; 2]]| v.windows(2).map(|w| (w[1][0] - w[0][0]).abs()).fold(0.0, f32::max);
+    let whole = jump(&sound(&p));
+    let mut q = p.clone();
+    q.cut_out(&cuts, &t.tracks());
+    let out = sound(&q);
+    let edges = q.tracks[0].clips.iter().skip(1).map(|c| q.fps.sample(c.start) as usize);
+    let steps = sorted(edges.map(|s| jump(&out[s - 200..s + 200])).collect());
+    println!("largest step at a cut {:.4}, anywhere in the voice as it was {whole:.4}", steps[steps.len() - 1]);
+    assert!(steps[steps.len() - 1] <= whole);
+}

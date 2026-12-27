@@ -48,7 +48,7 @@ pub struct State {
     tidy: Option<Tidy>,
     /// this word comes into view
     reveal: Option<usize>,
-    /// somebody has scrolled while it plays, so the text stays where it is until it plays anew
+    /// somebody has scrolled away while it plays, so the text does not follow
     away: bool,
     played: bool,
     /// where the text began in the last picture
@@ -465,7 +465,7 @@ impl Sheet {
 /// where a word stands in its paragraph
 fn place(g: &Galley, part: &Part, item: usize) -> Rect {
     let at = &part.spans[item - part.items.start];
-    let from = g.pos_from_cursor(CCursor::new(at.start));
+    let from = g.pos_from_cursor(CCursor { prefer_next_row: true, ..CCursor::new(at.start) });
     let to = g.pos_from_cursor(CCursor { prefer_next_row: false, ..CCursor::new(at.end) });
     let right = if to.top() == from.top() { to.left() } else { g.size().x.max(from.left()) };
     Rect::from_min_max(from.left_top(), pos2(right, from.bottom()))
@@ -771,7 +771,7 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
         st.away = false;
     }
     let lit = sheet.lit(ed.head() as f64);
-    let wheel = ui.rect_contains_pointer(ui.max_rect()) && ui.input(|i| i.smooth_scroll_delta().y != 0.0 || i.pointer.any_down());
+    let wheel = ui.rect_contains_pointer(ui.max_rect()) && ui.input(|i| i.smooth_scroll_delta().y != 0.0);
     st.away |= playing && wheel;
     ScrollArea::vertical().id_salt("page").auto_shrink(false).show_viewport(ui, |ui, view| {
         ui.set_height(sheet.high.max(view.height()));
@@ -794,7 +794,7 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
 
         // a word comes into view
         let mut show = st.reveal.take().map(|i| (i, false));
-        if let Some(i) = lit.first().filter(|_| playing && !st.away) {
+        if let Some(i) = lit.first().filter(|_| playing) {
             show = Some((*i, true));
         }
         if let Some((i, calm)) = show {
@@ -802,7 +802,10 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
             let g = ui.painter().layout_job(part.job.clone());
             let word = place(&g, part, i).translate(body(part).to_vec2());
             let inside = ui.clip_rect().shrink2(vec2(0.0, 24.0));
-            if word.top() < inside.top() || word.bottom() > inside.bottom() {
+            let out = word.top() < inside.top() || word.bottom() > inside.bottom();
+            // whoever has scrolled away is followed again once the word is back in sight
+            st.away &= out;
+            if out && !(calm && st.away) {
                 // the text goes on by most of a page and then stands still for a while
                 let at = if calm { Align::Min } else { Align::Center };
                 let more = Rect::from_min_max(word.min - vec2(0.0, 40.0), word.max);
@@ -818,7 +821,7 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
             let over = |r: Rect| r.expand2(vec2(2.0, 0.0)).contains(own.to_pos2());
             for (r, n) in &part.pauses {
                 let (a, b) = (
-                    g.pos_from_cursor(CCursor::new(r.start)),
+                    g.pos_from_cursor(CCursor { prefer_next_row: true, ..CCursor::new(r.start) }),
                     g.pos_from_cursor(CCursor { prefer_next_row: false, ..CCursor::new(r.end) }),
                 );
                 if over(a.union(b)) {
