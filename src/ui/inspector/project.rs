@@ -107,7 +107,8 @@ fn tempo(ed: &mut Editor, ui: &mut Ui) {
     }
     let from = ed.p.tempo_of_music();
     let button = egui::Button::new(t!("From the music"));
-    let r = row.ui.add_enabled_ui(from.is_some(), |ui| ui.put(Rect::from_min_size(area.min + vec2(half.x + 6.0, 0.0), half), button)).inner;
+    let place = Rect::from_min_max(area.min + vec2(half.x + 6.0, 0.0), row.all().max);
+    let r = row.ui.add_enabled_ui(from.is_some(), |ui| ui.put(place, button)).inner;
     let hint = t!("Plugins that chop or repeat the sound follow this tempo and the beat of the music");
     let r = r.on_hover_text(hint);
     if r.on_disabled_hover_text(t!("There's no music with a steady beat here. Find the beats of a clip first")).clicked() {
