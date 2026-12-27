@@ -5,8 +5,9 @@ use serde::{Deserialize, Serialize};
 use std::ops::Range;
 use std::sync::Arc;
 
-/// A word that somebody says, in milliseconds from the start of what was listened to.
-#[derive(Clone, PartialEq, Debug)]
+/// A word that somebody says, in milliseconds from the start of what was listened to. In a project file it is a list of four.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(from = "(String, i64, i64, u8)", into = "(String, i64, i64, u8)")]
 pub struct Said {
     pub text: String,
     pub start: i64,
@@ -23,6 +24,16 @@ pub struct Word {
     pub t: i64,
     pub len: i64,
     pub sure: u8,
+}
+impl From<(String, i64, i64, u8)> for Said {
+    fn from((text, start, end, sure): (String, i64, i64, u8)) -> Said {
+        Said { text, start, end, sure }
+    }
+}
+impl From<Said> for (String, i64, i64, u8) {
+    fn from(w: Said) -> Self {
+        (w.text, w.start, w.end, w.sure)
+    }
 }
 impl From<(String, i64, i64, u8)> for Word {
     fn from((text, t, len, sure): (String, i64, i64, u8)) -> Word {
@@ -77,7 +88,7 @@ pub fn tight(c: char) -> bool {
     ('\u{3040}'..='\u{9fff}').contains(&c) || ('\u{f900}'..='\u{faff}').contains(&c)
 }
 /// what is compared of a word: nobody corrects its time with a comma
-fn bare(word: &str) -> String {
+pub(super) fn bare(word: &str) -> String {
     word.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
 }
 
@@ -268,10 +279,10 @@ fn joined(words: &[Said]) -> String {
     }
     out
 }
-fn ends_with(w: &str, signs: &str) -> bool {
+pub(super) fn ends_with(w: &str, signs: &str) -> bool {
     w.trim_end_matches(['"', '»', '”', ')', '\'']).ends_with(|c| signs.contains(c))
 }
-const STOPS: &str = ".!?…。！？";
+pub(super) const STOPS: &str = ".!?…。！？";
 const COMMAS: &str = ",;:—–、，";
 
 /// Two lines about equally long, better after a sign than within a phrase.

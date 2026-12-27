@@ -111,6 +111,7 @@ impl Project {
         let says = self.all_tracks().flat_map(|t| &t.clips).any(says);
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let needs = match () {
+            _ if self.media.iter().any(|m| !m.talks.is_empty()) => HEARD,
             _ if self.media.iter().any(|m| m.cams) => TEMPLATE,
             _ if self.all_tracks().flat_map(|t| &t.clips).any(|c| c.opening.is_some()) => TEMPLATE,
             _ if sounds => CLEANED,
@@ -181,6 +182,7 @@ impl Project {
         p.media.iter_mut().filter(|m| !m.matrix.is_empty()).for_each(|m| m.matrix = matrix(&m.matrix).into());
         p.hold();
         p.tidy_traces();
+        p.media.iter_mut().for_each(|m| m.tidy_talks());
         p.media.iter_mut().filter_map(|m| m.credit.as_mut()).for_each(|c| c.tidy());
         // half of the numbers stay free, or a project from a stranger opens once and is damaged after the first save
         let given = if p.next_id < FAR as Id / 2 { p.next_id } else { 1 };

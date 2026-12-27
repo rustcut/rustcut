@@ -29,6 +29,8 @@ limits! {
     STROKE_POINTS_MOST 100000 "This stroke is too long, draw it in pieces";
     MARKS_MOST 200000 "A clip can have 200000 markers";
     TRACES_MOST 200 "In a file 200 things can be followed";
+    TALKS_MOST 64 "A file can have the words of 64 sounds";
+    WORDS_MOST 200000 "In a sound 200000 words can be known";
     SPEEDS_MOST 1000 "A speed curve can have 1000 points";
     BEATS_MOST 200000 "A file can have 200000 beats";
     LETTERS_MOST 200000 "The script can have 200000 letters";
@@ -44,6 +46,8 @@ impl Project {
         for m in &self.media {
             see(&TRACES_MOST, m.traces.len());
             see(&BEATS_MOST, m.beats.at.len());
+            see(&TALKS_MOST, m.talks.len());
+            m.talks.iter().for_each(|t| see(&WORDS_MOST, t.words.len()));
         }
         let closed = self.media.iter().filter(|m| m.id != self.open).filter_map(|m| m.line.as_ref());
         see(&LETTERS_MOST, self.script.chars().count());

@@ -49,7 +49,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = TEMPLATE;
+pub const VERSION: u32 = HEARD;
+/// It knows what is said in its files. An older rustcut would forget that. 10 and 11 are for effects from files and for plugins.
+pub const HEARD: u32 = 12;
 /// It was made from a template or has several cameras in one clip. An older rustcut would forget which clips wait for a picture and
 /// which camera is seen.
 pub const TEMPLATE: u32 = 9;

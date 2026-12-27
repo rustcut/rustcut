@@ -384,7 +384,15 @@ impl Project {
         let i = if before { i.checked_sub(1)? } else { i };
         let clips = &self.tracks[t].clips;
         let (a, b) = (&clips[i], clips.get(i + 1)?);
-        if self.camera_of(a) != self.camera_of(b) || !self.is_camera_cut(a, b) || b.trans.is_some() {
+        let same = self.camera_of(a) == self.camera_of(b) && a.group == b.group;
+        if same && self.is_camera_cut(a, b) { self.join_exactly(t, i) } else { None }
+    }
+
+    /// Make one of clip `i` of a track and the next one, when cutting that again gives the same two. Their groups do not count.
+    pub(super) fn join_exactly(&mut self, t: usize, i: usize) -> Option<Id> {
+        let clips = &self.tracks[t].clips;
+        let (a, b) = (&clips[i], clips.get(i + 1)?);
+        if b.trans.is_some() {
             return None;
         }
         // cut it anew and look whether the same comes out
@@ -396,7 +404,8 @@ impl Project {
         p.cut(a.id, b.start)?;
         let bare = |c: &Clip, of: &Clip| {
             let src_in = if (c.src_in - of.src_in).abs() < 1e-6 { of.src_in } else { c.src_in };
-            Clip { id: of.id, kin: of.kin, seed: of.seed, camera: of.camera, src_in, anim_loop: of.anim_loop.clone(), ..c.clone() }
+            let (id, kin, seed, camera, group) = (of.id, of.kin, of.seed, of.camera, of.group);
+            Clip { id, kin, seed, camera, group, src_in, anim_loop: of.anim_loop.clone(), ..c.clone() }
         };
         let halves = &p.tracks[0].clips;
         if bare(&halves[0], &a) != a || bare(&halves[1], &b) != b {

@@ -18,6 +18,7 @@ mod effect;
 mod effects;
 mod emoji;
 mod file;
+mod filler;
 mod follow;
 mod formula;
 #[cfg(test)]
@@ -66,6 +67,9 @@ mod spoken;
 mod stagger;
 mod sync;
 mod take;
+mod talk;
+#[cfg(test)]
+mod talk_tests;
 mod template;
 #[cfg(test)]
 pub mod tests;
@@ -98,6 +102,7 @@ pub use ease::*;
 pub use effect::*;
 pub use emoji::*;
 pub use file::*;
+pub use filler::*;
 pub use follow::*;
 pub use formula::*;
 pub use gesture::*;
@@ -129,6 +134,7 @@ pub use spoken::*;
 pub use stagger::*;
 pub use sync::*;
 pub use take::*;
+pub use talk::*;
 pub use template::*;
 pub use text_style::*;
 pub use time::*;

@@ -31,7 +31,7 @@ impl Kind {
 }
 
 /// which channel of the sound is heard, a single one comes out of both speakers
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
 pub enum Channel {
     #[default]
     Both,
