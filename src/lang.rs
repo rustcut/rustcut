@@ -244,6 +244,22 @@ fn read(file: &str) -> Vec<(String, String)> {
     out
 }
 
+/// Where the texts of `foreign` are in memory.
+static FOREIGN: crate::lock::Mutex<std::collections::BTreeSet<usize>> = crate::lock::Mutex::new(std::collections::BTreeSet::new());
+
+/// A name out of the file of somebody else, for a table that has only names of ours otherwise. It lives as long as the program,
+/// and `t!` leaves it as it is, also when it is a word that we have.
+pub fn foreign(name: &str) -> &'static str {
+    let name: &'static str = name.to_string().leak();
+    if !name.is_empty() {
+        FOREIGN.lock().unwrap().insert(name.as_ptr() as usize);
+    }
+    name
+}
+fn is_foreign(name: &str) -> bool {
+    FOREIGN.lock().unwrap().contains(&(name.as_ptr() as usize))
+}
+
 /// This text in the language of the window, or as it is when there is none.
 pub fn text(english: &str) -> &str {
     let lang = now();
@@ -252,7 +268,7 @@ pub fn text(english: &str) -> &str {
         said(english);
         return english;
     }
-    texts(lang).of.get(english).copied().unwrap_or(english)
+    texts(lang).of.get(english).copied().filter(|_| !is_foreign(english)).unwrap_or(english)
 }
 
 /// The same for a word that is another one here than elsewhere, like "Cut" for the page and for the command.
@@ -263,7 +279,7 @@ pub fn text_in<'a>(context: &str, english: &'a str) -> &'a str {
         said(english);
         return english;
     }
-    texts(lang).of.get(&*format!("{context}\u{4}{english}")).copied().unwrap_or_else(|| text(english))
+    texts(lang).of.get(&*format!("{context}\u{4}{english}")).copied().filter(|_| !is_foreign(english)).unwrap_or_else(|| text(english))
 }
 
 /// A number that is shown and not typed, with the point of this language. `{x:.1}` in `tf!` gets it by itself.

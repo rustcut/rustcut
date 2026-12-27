@@ -14,6 +14,7 @@ mod fetch;
 mod freesound;
 mod lock;
 mod media;
+mod memory;
 mod model;
 mod presence;
 mod render;
@@ -23,8 +24,10 @@ mod ui;
 mod update;
 
 fn main() {
-    crash::watch(Some(&ui::config_dir()));
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // it is there to die instead of the others, nobody has to hear of that
+    let tries = args.first().is_some_and(|a| a == "effect");
+    crash::watch(Some(&ui::config_dir()).filter(|_| !tries).map(|d| d.as_path()));
     if cli::wants(&args) {
         std::process::exit(cli::run(&args));
     }

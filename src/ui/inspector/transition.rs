@@ -2,7 +2,7 @@ use super::row::{self, Num, Row, group};
 use super::{Sel, picture};
 use crate::model::*;
 use crate::ui::widgets::{choice, dropdown, icons};
-use crate::ui::{Editor, inspector_animation, theme};
+use crate::ui::{Editor, effect_files, inspector_animation, theme};
 use eframe::egui::{self, Ui, UiBuilder};
 
 /// How the clip takes over from the one before it. Shown once it has a transition, they are added on the left.
@@ -25,17 +25,21 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let mut row = Row::new(ui, "Type");
     let name = |k: &'static TransKind| if sound { t!("Crossfade") } else { t!(k.look.name) };
     let unknown = TransKind::find(&first.look.kind).is_none();
+    let file = effect_file(&first.look.kind);
     let area = row.wide();
     let mut pick = None;
     row.ui.scope_builder(UiBuilder::new().max_rect(area), |ui| {
         let shown = if mixed { t!("mixed") } else { name(kind) };
-        dropdown("kind", area.width(), if unknown { first.look.kind.as_str() } else { shown }).show_ui(ui, |ui| {
-            for k in TransKind::all().take(if sound { 1 } else { usize::MAX }) {
-                if ui.selectable_label(k.look.key == first.look.kind && !mixed, name(k)).clicked() {
-                    pick = Some(k.look.key);
+        dropdown("kind", area.width(), if unknown { file.as_ref().map_or(first.look.kind.as_str(), |f| &f.name) } else { shown }).show_ui(
+            ui,
+            |ui| {
+                for k in TransKind::every().take(if sound { 1 } else { usize::MAX }) {
+                    if ui.selectable_label(k.look.key == first.look.kind && !mixed, name(k)).clicked() {
+                        pick = Some(k.look.key);
+                    }
                 }
-            }
-        })
+            },
+        )
     });
     if row.icon(remove_area(&row), t!("Remove the transition"), row::sign(icons::X)).clicked() {
         sel.change(ed, |c| c.trans = None);
@@ -95,7 +99,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
 
     let around = |c: &Clip| place(c).map_or((0, 0), |(t, i)| t.around(i));
     let missing = |c: &Clip| place(c).map_or((0, 0), |(t, i)| p.missing(t, i));
-    if unknown {
+    effect_files::trouble(ed, ui, &first.look.kind);
+    if unknown && file.is_none() {
         ui.weak(t!("This version does not know this transition and shows a dissolve. It stays in the project."));
     }
     if !sound && !sel.clips().any(touches) {

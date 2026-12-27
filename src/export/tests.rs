@@ -1060,3 +1060,30 @@ fn a_card_of_linux_gets_its_pictures_uploaded() {
     assert_eq!(rate_args("av1_vaapi", 100, None).join(" "), "-rc_mode CQP -global_quality 60");
     assert_eq!(Format::H264.encoders().contains(&"h264_vaapi"), cfg!(target_os = "linux"));
 }
+
+/// An effect that came with the project and that nobody has allowed here.
+#[test]
+fn an_export_says_which_effects_nobody_has_allowed() {
+    let d = dir("strange-effect");
+    let f = d.join("a.png");
+    make(&["-f", "lavfi", "-i", "color=red:s=320x180", "-frames:v", "1"], &f);
+    let mut p = Project { w: 320, h: 180, ..Default::default() };
+    let id = put(&mut p, 0, &f, 0, 10, 0);
+    let text = "//! rustcut effect 1\n//! id: exported-strange\n//! name: Turns black\nfn draw(uv: vec2f) -> vec4f { return vec4f(0.0); }";
+    let blur = VisualEffect::new(1, EffectKind::find("blur").unwrap());
+    p.clip_mut(id).unwrap().effects.push(VisualEffect { kind: "file:exported-strange".into(), ..blur });
+    p.effect_files = vec![text.into()];
+    let notes = || {
+        let (set, prog) = (Settings { path: d.join("o.mp4"), replace: true, ..settings(&p) }, Progress::default());
+        run(&p, &set, Gpu::headless().unwrap(), &Bank::default(), &prog);
+        prog.end.lock().unwrap().take().unwrap().unwrap();
+        std::mem::take(&mut *prog.notes.lock().unwrap())
+    };
+    bring_effect_files(&p.effect_files);
+    let said = notes();
+    assert!(said.len() == 1 && said[0].contains("allowed") && said[0].contains("Turns black"), "{said:?}");
+    allow_effect(&effect_sum(text));
+    effect_file_tried(text, None, Ok(()));
+    assert!(notes().is_empty());
+    clear(&d);
+}

@@ -127,6 +127,11 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         let new = ed.dropped.extract_if(.., |f| luts::is_lut(f)).collect();
         luts::add(ed, new, None);
     }
+    // these belong to no clip, wherever they are dropped
+    let new: Vec<_> = ed.dropped.extract_if(.., |f| crate::ui::effect_files::is_effect(f)).collect();
+    if !new.is_empty() {
+        crate::ui::effect_files::add(ed, new);
+    }
     if !ed.over_tracks && ui.input(|i| !i.raw.hovered_files.is_empty()) {
         ring(ui.painter(), all, true);
     }
