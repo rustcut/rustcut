@@ -1,7 +1,7 @@
 use super::drafts::*;
 use super::saver::{CHANGED, Known, Saver};
 use crate::media::tests::dir;
-use crate::model::{Clip, Kind, Motion, MotionKind, Project, TICKER, TextStyle, replace_file};
+use crate::model::{Clip, Kind, Motion, MotionKind, PLUG_OR_TICKER, Project, TextStyle, replace_file};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -70,7 +70,7 @@ fn a_draft_says_which_rustcut_it_needs() {
     slot.write(&Work { path: None, project: Arc::new(p), apart: false }).unwrap();
     let file = slot.name();
     let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
-    assert_eq!(v["project"]["version"], TICKER);
+    assert_eq!(v["project"]["version"], PLUG_OR_TICKER);
     drop(slot);
     let back = soon(|| lost(&d).pop());
     assert_eq!((back.trouble.clone(), back.work.project.version), (None, 1), "without the ticker it needs no new one any more");
