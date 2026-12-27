@@ -58,17 +58,24 @@ impl Splitter {
         Splitter { whole: ducks.then(Mixer::telling), each: stems.iter().map(|s| Mixer::of(part(s), boost)).collect() }
     }
 
-    /// The next piece from sample `at` for `channels` channels. `out` has one buffer per stem.
-    pub fn mix(&mut self, p: &Project, bank: &Bank, at: i64, out: &mut [Vec<f32>], channels: usize) {
+    /// The next piece from sample `at` for `channels` channels. `out` has one buffer per stem. Err when a plugin failed.
+    pub fn mix(&mut self, p: &Project, bank: &Bank, at: i64, out: &mut [Vec<f32>], channels: usize) -> Result<(), String> {
         if let (Some(w), Some(first)) = (&mut self.whole, out.first()) {
             w.mix_to(p, bank, at, 1, &mut first.clone(), channels);
             self.each.iter_mut().for_each(|m| m.ducks.extend(w.ducks.iter().cloned()));
             w.ducks.clear();
         }
+        let own = crate::plugins::failed();
         std::thread::scope(|s| {
+            let mut all = vec![];
             for (m, out) in self.each.iter_mut().zip(out) {
-                s.spawn(move || m.mix_to(p, bank, at, 1, out, channels));
+                all.push(s.spawn(move || {
+                    m.mix_to(p, bank, at, 1, out, channels);
+                    crate::plugins::failed()
+                }));
             }
-        });
+            let failed = all.into_iter().filter_map(|t| t.join().unwrap_or_else(|e| std::panic::resume_unwind(e)));
+            own.into_iter().chain(failed.collect::<Vec<_>>()).next().map_or(Ok(()), Err)
+        })
     }
 }

@@ -185,6 +185,76 @@ fn a_file_says_what_is_in_it() {
     assert!(late(&s.p.tracks[0].effects[0]) && late(&s.p.tracks[0].clips[0].sound_effects[0]));
 }
 
+/// The way a person exports, to a file and back.
+#[test]
+fn a_whole_export_has_the_plugin_or_says_why_not() {
+    use crate::audio::By;
+    use crate::export::Format;
+    use crate::export::tests::go;
+    let test = "plugin-export";
+    let plain = studio(&format!("{test}-plain"), &[]);
+    let sound = |p: &Path| {
+        let text = crate::media::ffmpeg()
+            .args(["-v", "error", "-i"])
+            .arg(p)
+            .args(["-f", "f32le", "-ac", "2", "pipe:1"])
+            .stdout(Stdio::piped())
+            .output();
+        bytemuck::pod_collect_to_vec::<u8, Frame>(&text.unwrap().stdout)
+    };
+    let export = |s: &Studio, name: &str| go(&s.p, &s.dir.join(name), |x| x.format = Format::Wav);
+    let dry = sound(&export(&plain, "plain.wav").unwrap());
+    assert!(dry.len() > 70_000 && dry.iter().any(|v| v[0].abs() > 0.3), "{} {:?}", dry.len(), dry.get(5000));
+
+    // it does not know yet how late it is
+    let mut s = studio(test, &[plugin(test, "late"), plugin(test, "half")]);
+    let wet = sound(&export(&s, "wet.wav").unwrap());
+    assert_eq!(wet.len(), dry.len());
+    assert!(most(&wet, &dry, 0.25) < 1e-4, "{}", most(&wet, &dry, 0.25));
+    // the same in a video, and on the clip
+    s.p.tracks[0].clips[0].sound_effects = std::mem::take(&mut s.p.tracks[0].effects);
+    let video = sound(&go(&s.p, &s.dir.join("wet.mp4"), |_| ()).unwrap());
+    assert!(most(&video[4800..60000], &dry[4800..60000], 0.25) < 0.02);
+    let stems = go(&s.p, &s.dir.join("stems"), |x| (x.format, x.stems) = (Format::Wav, Some(By::Track))).unwrap();
+    let one = std::fs::read_dir(stems).unwrap().next().unwrap().unwrap().path();
+    assert!(most(&sound(&one), &dry, 0.25) < 1e-4);
+
+    // what fails leaves no file, and the one that was there before
+    for (id, says) in [("crash", "has crashed"), ("hang", "does not answer"), ("broken", "did not start")] {
+        s.p.tracks[0].clips[0].sound_effects = vec![Effect::new(Fx::Plugin(plugin(&format!("{test}-{id}"), id)))];
+        let out = s.dir.join("old.wav");
+        std::fs::write(&out, "before").unwrap();
+        let why = export(&s, "old.wav").unwrap_err();
+        assert!(why.contains(says), "{id}: {why}");
+        assert_eq!(std::fs::read(&out).unwrap(), b"before");
+        let why = go(&s.p, &s.dir.join("stems2"), |x| (x.format, x.stems) = (Format::Wav, Some(By::Track))).unwrap_err();
+        assert!(why.contains("crashed") || why.contains(says), "{id}: {why}");
+        assert!(!s.dir.join("stems2").exists());
+    }
+    let left: Vec<_> = std::fs::read_dir(&s.dir).unwrap().map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
+    assert!(!left.iter().any(|n| n.starts_with('.')), "{left:?}");
+}
+
+/// A plugin inside of a compound clip is mixed by the bank and not by the export.
+#[test]
+fn a_plugin_in_a_compound_clip_is_heard_or_the_export_stops() {
+    use crate::export::Format;
+    use crate::export::tests::go;
+    for (id, k) in [("late", Some(0.5)), ("crash", None)] {
+        let test = format!("plugin-inside-{id}");
+        let mut s = studio(&test, &[plugin(&test, id)]);
+        let clips = s.p.tracks[0].clips.iter().map(|c| c.id).collect();
+        let effects = std::mem::take(&mut s.p.tracks[0].effects);
+        s.p.tracks[0].clips[0].sound_effects = effects;
+        s.p.make_compound(&clips).unwrap();
+        let out = go(&s.p, &s.dir.join("out.wav"), |x| x.format = Format::Wav);
+        match k {
+            Some(_) => assert!(out.is_ok(), "{out:?}"),
+            None => assert!(out.as_ref().is_err_and(|e| e.contains("crashed")), "{out:?}"),
+        }
+    }
+}
+
 /// `RUSTCUT_CLAP=file.clap cargo test a_real_plugin -- --ignored --nocapture`
 #[test]
 #[ignore = "needs a plugin of somebody else"]

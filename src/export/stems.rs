@@ -58,9 +58,8 @@ pub(super) fn write(
     'all: while at < end && !stopped() {
         let n = (end - at).min(48000) as usize;
         out.iter_mut().for_each(|o| o.resize(n * channels, 0.0));
-        split.mix(p, bank, at, &mut out, channels);
-        lost = crate::plugins::failed();
-        if lost.is_some() {
+        if let Err(e) = split.mix(p, bank, at, &mut out, channels) {
+            lost = Some(e);
             break;
         }
         for ((child, _, top), out) in files.iter_mut().zip(&out) {
