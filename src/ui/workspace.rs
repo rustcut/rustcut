@@ -661,7 +661,7 @@ impl Workspace {
             self.save();
             ui.close();
         }
-        if ui.button(t!("Reset all pages")).on_hover_text(t!("Brings back the pages rustcut comes with, your own ones go")).clicked() {
+        if ui.button(t!("Reset all pages")).on_hover_text(t!("Brings back the pages rustcut comes with and removes your own")).clicked() {
             *self = Workspace { was: std::mem::take(&mut self.was), own: self.own.take(), ..Default::default() };
             self.save();
             ui.close();

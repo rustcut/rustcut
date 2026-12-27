@@ -98,9 +98,9 @@ pub(super) fn write(
         return Err(t!("there is no sound in this part").into());
     }
     let mut note = match by {
-        By::Track => t!("Each file is one track with its effects, fader, ducking and the volume of the master."),
+        By::Track => t!("Each file is one track with its effects, fader and ducking, and the volume of the master."),
         By::Group => {
-            t!("Each file is what a group, a shared effect or a track without a group gives to the mix, with the volume of the master.")
+            t!("Each file is what a group, a shared effect or a track without a group adds to the mix, with the volume of the master.")
         }
     }
     .to_string();
@@ -113,13 +113,13 @@ pub(super) fn write(
     let bent = if by == By::Track { bent(p, &all) } else { vec![] };
     if !bent.is_empty() {
         let names = bent.join(", ");
-        note += &tf!(" Only nearly for {names}: an effect there listens to all of its tracks. One file for each group is exact.");
+        note += &tf!(" Not quite for {names}: an effect there listens to all of its tracks. One file for each group is exact.");
     }
     if !silent.is_empty() {
-        note += &tf!(" Nothing is heard of {} here, so there is no file.", list(&silent));
+        note += &tf!(" Nothing from {} can be heard here, so there is no file.", list(&silent));
     }
     if !loud.is_empty() {
-        note += &tf!(" Too loud for FLAC and cut off: {}. WAV has room for it.", list(&loud));
+        note += &tf!(" Too loud for FLAC, so the peaks are cut off: {}. WAV has room for them.", list(&loud));
     }
     prog.note(note);
     Ok(())

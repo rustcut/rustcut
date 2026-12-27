@@ -66,7 +66,7 @@ fn menu(ed: &mut Editor, ui: &mut Ui, t: usize) {
         }
     });
     ui.separator();
-    ui.weak(t!("Also to, as much as you want"));
+    ui.weak(t!("Also sent to, as much as you want"));
     for &id in may.iter().filter(|id| **id != tr.out) {
         ui.push_id(id, |ui| {
             let send = tr.sends.iter().find(|s| s.to == id);
@@ -118,7 +118,7 @@ fn menu(ed: &mut Editor, ui: &mut Ui, t: usize) {
     });
     if let Some(b) = bus {
         ui.separator();
-        if ui.button(t!("Remove this strip")).on_hover_text(t!("What went into it goes to the main mix again")).clicked() {
+        if ui.button(t!("Remove this strip")).on_hover_text(t!("What went into it goes back to the main mix")).clicked() {
             ed.edit().remove_bus(b);
             ed.mixer.modes.remove(&t);
             ui.close();
@@ -276,7 +276,7 @@ fn room(ed: &mut Editor, ui: &mut Ui, t: usize) {
     ui.label(tf!("{}, {:.0}% behind", side_name(pan as f64 * 100.0), back * 100.0));
     let mut place = tr.place;
     for (v, name, hint) in [
-        (&mut place.middle, t!("Middle speaker"), t!("What both sides share comes out of the middle speaker, good for voices")),
+        (&mut place.middle, t!("Centre speaker"), t!("What both sides share comes out of the centre speaker, good for voices")),
         (&mut place.low, t!("Subwoofer"), t!("Send the bass below 120 Hz to the subwoofer too")),
     ] {
         ui.weak(name).on_hover_text(hint);

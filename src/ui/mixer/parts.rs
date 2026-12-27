@@ -143,13 +143,13 @@ pub fn fader(ui: &mut Ui, rect: Rect, needle: Option<&mut Needle>, now: f32, nam
     let handle = Rect::from_center_size(pos2(groove, y(db)), vec2(24.0, 14.0));
     paint.rect_filled(handle, theme::ROUND, theme::TEXT);
     paint.hline(handle.x_range().shrink(3.0), handle.center().y, Stroke::new(1.5, theme::BACK));
-    r.on_hover_text(t!("Drag, with Shift finer. Double click: 0 dB"));
+    r.on_hover_text(t!("Drag, Shift is finer. Double click: 0 dB"));
 
     let Some(n) = needle else { return new.filter(|v| *v != now) };
     let light = Rect::from_min_size(meter.min, vec2(meter.width(), 5.0));
     paint.rect_filled(light, 0.0, if n.clipped { theme::BAD } else { theme::RAISED });
     let clip = ui.interact(light.expand(4.0), ui.scope_id().with("clip"), Sense::click());
-    if clip.on_hover_text(if n.clipped { t!("It got over 0 dB. Click to reset") } else { t!("Lights up over 0 dB") }).clicked() {
+    if clip.on_hover_text(if n.clipped { t!("It went over 0 dB. Click to reset") } else { t!("Lights up over 0 dB") }).clicked() {
         *n = Needle::default();
     }
     let wide = (meter.width() + 1.0) / n.speakers as f32;

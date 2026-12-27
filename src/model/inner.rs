@@ -225,16 +225,18 @@ impl Project {
         }
         let mut out = vec![];
         if after.tracks.len() == self.tracks.len() && self.strip_for_others(home, &inner) {
-            out.push("All of its sound goes through the volume and the effects of this track now, also what lay on others");
+            out.push("All of its sound now goes through the volume and the effects of this track, including what was on others");
         }
         if deaf {
-            out.push("Something in it moves with a sound that stayed outside. It does not hear that any more, put both in together");
+            out.push("Something in it moves with a sound that was left outside. It can't hear that any more, put both in together");
         }
         if louder {
-            out.push("Its sound was lowered under a voice that stayed outside. That is over, lower it by hand or put the voice in too");
+            out.push(
+                "Its sound was lowered under a voice that was left outside. That has stopped, lower it by hand or put the voice in too",
+            );
         }
         if lower {
-            out.push("All of its sound is lowered under the voice now, before it was only a part");
+            out.push("All of its sound is now lowered under the voice, before it was only a part");
         }
         out
     }

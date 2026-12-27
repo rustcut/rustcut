@@ -39,7 +39,7 @@ pub fn read(path: &Path) -> Result<Found, String> {
     let file = std::fs::File::open(path).map_err(|e| tf!("Could not open {name}: {e}"))?;
     file.take(LARGEST + 1).read_to_end(&mut bytes).map_err(|e| tf!("Could not read {name}: {e}"))?;
     if bytes.len() as u64 > LARGEST {
-        return Err(tf!("{name} is too large for a file with captions"));
+        return Err(tf!("{name} is too large for a caption file"));
     }
     let (text, guess) = letters(&bytes);
     let found = parse(&text);
@@ -112,7 +112,7 @@ impl Found {
             (Some(_), Some(_)) if text.is_empty() => t!("there is no text"),
             (Some(_), Some(_)) if self.cues.len() == MOST => t!("there are too many"),
             (Some(start), Some(end)) => return self.cues.push(Cue { start, end, text, said: vec![] }),
-            _ => t!("the time can not be read"),
+            _ => t!("the time can't be read"),
         };
         self.skipped.push((line, why));
     }
@@ -384,7 +384,7 @@ mod tests {
             ],
         );
         let why: Vec<_> = parse(file).skipped;
-        let (no, time) = (t!("there is no text"), t!("the time can not be read"));
+        let (no, time) = (t!("there is no text"), t!("the time can't be read"));
         assert_eq!(why, [(6, no), (9, time), (13, t!("it ends before it begins")), (26, time)]);
         assert_eq!(
             parse("[Events]\nDialogue: bad\nDialogue: 0,0:00:01.00,0:00:02.00,D,,0,0,0,,{\\p1}m 0 0 l 9 9\n").skipped,

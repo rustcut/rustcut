@@ -230,7 +230,7 @@ fn no_timeline_lies_in_itself() {
     p.tracks[0].clips.push(Clip::new(id, Kind::Media(outer), 9000, 10));
     p.save(&f).unwrap();
     let why = Project::load(&f).unwrap_err();
-    assert!(why.contains("lies in itself"), "{why}");
+    assert!(why.contains("contains itself"), "{why}");
     crate::media::tests::clear(&d);
 }
 
@@ -268,7 +268,7 @@ fn not_too_deep() {
     p.tracks[0].clips.push(c);
     p.settle_lines();
     p.open_line(way[1]);
-    assert_eq!(p.refuses(other), Some("Timelines can lie ten deep in each other, not more"));
+    assert_eq!(p.refuses(other), Some("Timelines can be nested ten deep, no more"));
     assert!(p.refuses(100).is_none());
 }
 
@@ -546,7 +546,7 @@ fn beats_and_markers_are_known_outside() {
     let mut q = p.clone();
     let id = compound(&mut q, &[text]);
     let said = p.changed_by_compound(&q, id);
-    assert!(said.len() == 1 && said[0].contains("stayed outside"), "{said:?}");
+    assert!(said.len() == 1 && said[0].contains("left outside"), "{said:?}");
     let mut q = p.clone();
     let id = compound(&mut q, &[text, music]);
     assert_eq!(p.changed_by_compound(&q, id).len(), 0);

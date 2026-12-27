@@ -201,7 +201,7 @@ pub fn put(ed: &mut Editor, what: &'static SpacePreset) {
     let head = ed.head();
     let mut ids = ed.p.space_for(what, &ed.selected(), head);
     if what.name == "Photos in space" && ids.len() < 2 {
-        ed.say("Put two or more pictures or videos into the timeline and select them, then they fly past the camera");
+        ed.say("Put two or more pictures or videos on the timeline and select them, then they fly past the camera");
         return;
     }
     let title = ids.is_empty() && what.wants_a_thing();

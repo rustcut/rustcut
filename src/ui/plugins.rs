@@ -156,9 +156,9 @@ fn look(ed: &Editor) {
         });
         SEARCH.going.store(false, Relaxed);
         Msg::Said(Ok(match all().len() {
-            0 => t!("No plugins were found. Add the folder where yours are").into(),
-            1 => t!("One plugin is there").into(),
-            n => tf!("{n} plugins are there"),
+            0 => t!("No plugins found. Add the folder yours are in").into(),
+            1 => t!("Found one plugin").into(),
+            n => tf!("Found {n} plugins"),
         }))
     });
 }
@@ -173,7 +173,7 @@ fn look_into(path: &Path) {
     };
     let now = File { path: path.into(), stamp: stamp(path), ..Default::default() };
     // when the whole computer stops now, this one is not tried again by itself
-    put(File { wrong: Some(t!("The plugin hangs or crashes when it is opened").into()), ..now.clone() });
+    put(File { wrong: Some(t!("The plugin hangs or crashes when it's opened").into()), ..now.clone() });
     let f = match plugins::look_into(path) {
         Ok(plugins) => File { plugins, ..now },
         // some systems begin the reason with the path, which the window shows anyway
@@ -257,7 +257,7 @@ fn has(all: &str, find: &str) -> bool {
 fn list_window(ed: &mut Editor, ctx: &Context) {
     let mut open = true;
     window(ctx, t!("Plugins for sound"), "all plugins", &mut open, 560.0, None, |ui| {
-        ui.weak(t!("CLAP and VST3 plugins for sound. Each is a program of somebody else, so install only those you trust. One that crashes takes only its own sound with it."));
+        ui.weak(t!("CLAP and VST3 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."));
         ui.add_space(6.0);
         let going = SEARCH.going.load(Relaxed);
         let (here, whole) = (SEARCH.done.load(Relaxed), SEARCH.all.load(Relaxed));
@@ -270,10 +270,14 @@ fn list_window(ed: &mut Editor, ctx: &Context) {
                 ui.label(tf!("{here} of {whole}"));
                 return;
             }
-            if ui.add(main("Look for plugins")).on_hover_text(t!("In the folders where they are installed, and in yours")).clicked() {
+            if ui
+                .add(main("Look for plugins"))
+                .on_hover_text(t!("In the folders where plugins are usually installed, and in yours"))
+                .clicked()
+            {
                 look(ed);
             }
-            if ui.add(big("Another folder...")).clicked() {
+            if ui.add(big("Add a folder...")).clicked() {
                 ed.spawn(|| {
                     let folder = rfd::FileDialog::new().pick_folder();
                     Msg::Do(Box::new(move |ed| {
@@ -540,7 +544,7 @@ fn question(ed: &mut Editor, ctx: &Context) {
             all.iter().for_each(|p| _ = ui.label(seen(&p.of.name)).on_hover_text(seen(&p.of.maker)));
         });
         ui.add_space(6.0);
-        ui.label(t!("The project was made on another computer. It has settings in it that your plugins would read, and a plugin can do what any program can. Switch them on if you trust whoever sent it."));
+        ui.label(t!("This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. Switch them on if you trust whoever sent you the project."));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             yes = ui.add(main("Switch them on")).clicked();
@@ -562,9 +566,9 @@ pub fn trouble(ed: &mut Editor, ui: &mut Ui, e: &Effect) {
     let Some(p) = e.plugin() else { return };
     let Some(no) = plugins::trouble(p, e.state.as_ref()) else { return };
     let text = match no {
-        No::Missing => t!("It is not installed here, so you hear the sound without it. It stays in the project."),
-        No::Stranger => t!("The project comes from another computer, and nobody has switched its plugins on."),
-        _ => t!("It has crashed or was too slow, so it is off while you play."),
+        No::Missing => t!("It isn't installed here, so you hear the sound without it. It stays in the project."),
+        No::Stranger => t!("The project comes from another computer, and nobody has switched on its plugins yet."),
+        _ => t!("It crashed or was too slow, so it's off during playback."),
     };
     ui.label(RichText::new(text).color(theme::KEY));
     if no == No::Stranger && ui.add(big("Switch them on...")).clicked() {

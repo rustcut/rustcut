@@ -8,8 +8,8 @@ use eframe::egui::{self, Button, Color32, CursorIcon, Painter, Rect, Sense, Stro
 
 const WAYS: [(&str, &str, &str); 3] = [
     ("Keys stay", "Stay on the picture", "They keep the moment they were set on"),
-    ("Keys stretch", "Stretch along", "Closer together or further apart, like the clip"),
-    ("Keys at both ends", "Keep start and end", "Way in and way out stay, however you trim"),
+    ("Keys stretch", "Stretch with it", "Closer together or further apart, like the clip"),
+    ("Keys at both ends", "Keep start and end", "The way in and the way out stay, however you trim"),
 ];
 
 fn number(t: Timing) -> usize {
@@ -117,9 +117,9 @@ impl View {
                 });
             }
             let what = if left {
-                t!("Keys up to here keep their distance to the start")
+                t!("Keys up to here keep their distance from the start")
             } else {
-                t!("Keys from here on keep their distance to the end")
+                t!("Keys from here on keep their distance from the end")
             };
             r.on_hover_and_drag_cursor(CursorIcon::ResizeHorizontal).on_hover_text(what);
         }

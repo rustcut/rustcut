@@ -112,8 +112,8 @@ fn things(a: &Project, b: &Project) -> Option<String> {
     let (was, now) = old.iter().zip(&new).find(|(a, b)| a != b)?;
     let words = match () {
         _ if was.name != now.name => tf!("Renamed {} to {}", name(was), name(now)),
-        _ if was.hand != now.hand || was.trail != now.trail => tf!("Put {} right", name(now)),
-        _ => tf!("Changed how smooth {} goes", name(now)),
+        _ if was.hand != now.hand || was.trail != now.trail => tf!("Corrected {}", name(now)),
+        _ => tf!("Changed how smoothly {} moves", name(now)),
     };
     Some(words)
 }
@@ -132,8 +132,8 @@ fn whole(a: &Project, b: &Project) -> Option<String> {
     }
     if let Some(r) = a.range.filter(|_| b.range.is_none()) {
         let (len, out) = (crate::lang::point((a.fps.secs(r.1 - r.0) * 10.0).round() / 10.0), a.clips_in(r));
-        return try_it(tf!("Took out a range of {len} s"), &|p| _ = p.take_out(r, true))
-            .or_else(|| try_it(tf!("Took out a range of {len} s, left a gap"), &|p| _ = p.take_out(r, false)))
+        return try_it(tf!("Removed a range of {len} s"), &|p| _ = p.take_out(r, true))
+            .or_else(|| try_it(tf!("Removed a range of {len} s, left a gap"), &|p| _ = p.take_out(r, false)))
             .filter(|_| out);
     }
     let count = |p: &Project| p.tracks.iter().map(|t| t.clips.len()).collect::<Vec<_>>();
@@ -157,8 +157,8 @@ fn come_and_go(a: &Project, b: &Project, old: &BTreeMap<Id, (usize, &Clip)>, new
     let room = |c: &Clip| c.name == "Room" && matches!(c.kind, Kind::Media(m) if a.media(m).is_none());
     match come.iter().filter(|c| room(c)).count() {
         0 => {}
-        1 => return Some(t!("Filled a hole with the quiet of the room").into()),
-        n => return Some(tf!("Filled {n} holes with the quiet of the room")),
+        1 => return Some(t!("Filled a gap with room tone").into()),
+        n => return Some(tf!("Filled {n} gaps with room tone")),
     }
     if gone.is_empty() {
         // the clip each new one was cut from, when that got as much shorter
@@ -240,7 +240,7 @@ fn what(a: &Clip, b: &Clip, fps: Fps, same_track: bool) -> Vec<Did> {
     {
         return match y.strokes.len().cmp(&x.strokes.len()) {
             std::cmp::Ordering::Greater => say("Drew on {}"),
-            std::cmp::Ordering::Less => say("Took a line off {}"),
+            std::cmp::Ordering::Less => say("Removed a line from {}"),
             _ if x.look.masks != y.look.masks => vec![Did::Set("shape")],
             _ => vec![Did::Set("look")],
         };
@@ -264,7 +264,7 @@ fn what(a: &Clip, b: &Clip, fps: Fps, same_track: bool) -> Vec<Did> {
         return say("Changed the speed of {}");
     }
     if a.reverse != b.reverse {
-        return say("Turned {} around");
+        return say("Reversed {}");
     }
     if a.len != b.len {
         return vec![Did::Trimmed];
@@ -306,8 +306,8 @@ fn what(a: &Clip, b: &Clip, fps: Fps, same_track: bool) -> Vec<Did> {
     tell(
         a.follow != b.follow,
         match (a.follow, b.follow) {
-            (_, None) => "Let {} follow nothing any more",
-            (x, Some(y)) if x.is_none_or(|x| x.to != y.to) => "Let {} follow another clip",
+            (_, None) => "Stopped {} following a clip",
+            (x, Some(y)) if x.is_none_or(|x| x.to != y.to) => "Made {} follow another clip",
             _ => "Changed what {} follows",
         }
         .into(),
@@ -315,27 +315,27 @@ fn what(a: &Clip, b: &Clip, fps: Fps, same_track: bool) -> Vec<Did> {
     tell(
         a.aim != b.aim,
         match (a.aim, b.aim) {
-            (None, _) => "Kept a thing in the middle of {}",
-            (_, None) => "Let {} stand still again",
-            _ => "Changed how calmly {} follows a thing",
+            (None, _) => "Kept something centred in {}",
+            (_, None) => "Made {} stand still again",
+            _ => "Changed how smoothly {} follows something",
         }
         .into(),
     );
     tell(
         a.drives != b.drives,
         match a.drives.len().cmp(&b.drives.len()) {
-            std::cmp::Ordering::Less => "Let something move a value of {}",
-            std::cmp::Ordering::Greater => "Let nothing else move a value of {}",
+            std::cmp::Ordering::Less => "Made something move a value of {}",
+            std::cmp::Ordering::Greater => "Removed what moves a value of {}",
             _ => "Changed what moves a value of {}",
         }
         .into(),
     );
-    tell(a.space.is_some() != b.space.is_some(), if b.space.is_some() { "Let {} stand in 3D" } else { "Laid {} flat" }.into());
-    tell(a.orient != b.orient, if b.orient { "Let {} turn along its path" } else { "Let {} keep its angle" }.into());
+    tell(a.space.is_some() != b.space.is_some(), if b.space.is_some() { "Made {} 3D" } else { "Made {} flat" }.into());
+    tell(a.orient != b.orient, if b.orient { "Made {} turn along its path" } else { "Made {} keep its angle" }.into());
     let picture = |c: &Clip| c.effects.iter().map(|e| (e.id, e.kind().map_or(t!("an effect"), |k| t!(k.name)))).collect();
     let sound = |c: &Clip| c.sound_effects.iter().map(|e| (e.id, t!(e.fx.name()))).collect();
     let voice = a.worn_voice() != b.worn_voice();
-    tell(voice, b.worn_voice().map_or("Took the voice changer off {}".into(), |v| tf!("Changed the voice of {{}}: {}", t!(v))));
+    tell(voice, b.worn_voice().map_or("Removed the voice changer from {}".into(), |v| tf!("Changed the voice of {{}}: {}", t!(v))));
     let heard = a.sound_effects != b.sound_effects && !voice;
     for (differ, x, y) in [(a.effects != b.effects, picture(a), picture(b)), (heard, sound(a), sound(b))] {
         tell(differ, effects(x, y));
@@ -443,14 +443,14 @@ fn tracks(a: &Project, b: &Project) -> Option<String> {
         }
         _ if a.solo != b.solo => {
             if b.solo {
-                tf!("Solo of {n} on")
+                tf!("Solo on for {n}")
             } else {
-                tf!("Solo of {n} off")
+                tf!("Solo off for {n}")
             }
         }
         _ if a.height != b.height => tf!("Changed the height of {n}"),
         _ if a.volume != b.volume => tf!("Changed the volume of {n}"),
-        _ if a.pan != b.pan => tf!("Changed pan of {n}"),
+        _ if a.pan != b.pan => tf!("Changed the pan of {n}"),
         _ if a.effects != b.effects => {
             let all = |t: &Track| t.effects.iter().map(|e| (e.id, t!(e.fx.name()))).collect();
             effects(all(a), all(b)).replacen("{}", &n, 1)
@@ -479,7 +479,7 @@ fn rest(a: &Project, b: &Project) -> Option<String> {
         })
         .into(),
         _ if a.globe != b.globe => t!(if b.globe { "Made it a 360° video" } else { "Made it an ordinary video" }).into(),
-        _ if (a.w, a.h) != (b.w, b.h) => tf!("Size of the video {} x {}", b.w, b.h),
+        _ if (a.w, a.h) != (b.w, b.h) => tf!("Video size {} x {}", b.w, b.h),
         _ if a.fps != b.fps => tf!("Frame rate {}", crate::lang::point((b.fps.f64() * 100.0).round() / 100.0)),
         _ if a.range != b.range => t!(if b.range.is_some() { "Marked a range" } else { "Cleared the range" }).into(),
         _ if a.linked != b.linked => {

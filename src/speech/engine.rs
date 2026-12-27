@@ -72,7 +72,7 @@ where
             Err(e) if e == CANCELLED => return Err(e),
             // it may have crashed before it could say that it runs there
             Err(_) if card => NO_CARD.store(true, Ordering::Relaxed),
-            Err(e) => return Err(tf!("The part of rustcut that listens has stopped: {e}")),
+            Err(e) => return Err(tf!("Speech recognition has stopped: {e}")),
         }
     }
 }
@@ -157,7 +157,7 @@ fn once(
                 Err(RecvTimeoutError::Timeout)
                     if last.elapsed() > if began { HANGS } else { HANGS * 3 } && (out.card || card && !began) =>
                 {
-                    break Err(t!("the graphics card does not answer"));
+                    break Err(t!("the graphics card is not responding"));
                 }
                 Err(RecvTimeoutError::Timeout) => {}
             }

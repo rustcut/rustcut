@@ -9,12 +9,12 @@ pub fn title(ed: &mut Editor, ui: &mut Ui) {
     let (state, color, hint) = match (&ed.files.trouble, &name) {
         (Some(e), _) => (t!("Not saved"), theme::BAD, tf!("{e}. rustcut keeps trying, and a copy is in its own folder")),
         (None, Some(_)) if ed.unsaved() && ed.apart() => (
-            t!("Kept beside the project"),
+            t!("Kept next to the project"),
             theme::KEY,
-            t!("After a bug nothing goes into the project file by itself. The next start offers both, or save now to put it in").into(),
+            t!("After a bug, nothing is saved to the project file by itself. The next start offers both versions, or save now to use this one").into(),
         ),
         (None, Some(_)) if ed.unsaved() => (t!("Saving"), theme::DIM, String::new()),
-        (None, Some(_)) => (t!("Saved"), theme::DIM, t!("Every change is saved by itself").into()),
+        (None, Some(_)) => (t!("Saved"), theme::DIM, t!("Every change is saved automatically").into()),
         (None, None) if ed.unsaved() => {
             (t!("Draft"), theme::DIM, t!("Kept safe on this computer. Give it a name to save it as a project").into())
         }

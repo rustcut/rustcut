@@ -645,7 +645,9 @@ impl Renderer {
         self.chain.quick = self.quick;
         self.pool.turn_page();
         self.echoes = 0;
+        self.sound.picture_begins();
         let ready = self.scene(p, frame, size, wait);
+        self.sound.picture_ends();
         // only now, or the clips below would throw away what an echo above them needs
         self.pool.echoes = self.echoes;
         if !wait {

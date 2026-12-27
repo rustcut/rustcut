@@ -17,6 +17,7 @@ use std::time::Duration;
 
 /// Runs to the end on the calling thread. `gpu` can be shared with the window.
 pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progress) {
+    let bank = &bank.until(prog.stop.clone());
     let _awake = Awake::new(false);
     bank.forget_failures(false);
     crate::media::forget_failures();
@@ -49,7 +50,7 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
         let name = t!(encoder_name(&enc));
         // what the first try had to say comes again
         *prog.notes.lock().unwrap() =
-            vec![tf!("The encoder of the {name} gave up, so the processor made this video. It is slower and looks the same.")];
+            vec![tf!("The {name} encoder gave up, so the processor made this video. That is slower, but looks the same.")];
         prog.done.store(0, Ordering::Relaxed);
         r = job(&Settings { encoder: slow.to_string(), ..set.clone() });
     }
@@ -79,9 +80,10 @@ fn find_people(p: &Project, range: (i64, i64), prog: &Progress) -> Result<(), St
         return Ok(());
     }
     if !people_ready() {
-        return Err(
-            t!("\"No background\" has to fetch what finds people first. Its button is in the details of the clip, under Effects").into()
-        );
+        return Err(t!(
+            "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
+        )
+        .into());
     }
     *prog.stage.lock().unwrap() = "Looking for people";
     let mut before = 0;
@@ -97,8 +99,8 @@ fn find_people(p: &Project, range: (i64, i64), prog: &Progress) -> Result<(), St
             return Err(CANCELLED.into());
         }
         let g = people_going(m, *part);
-        if let Some(e) = g.failed.or((g.done < g.all).then(|| t!("it could not be read to its end").into())) {
-            return Err(tf!("{}: looking for people did not work: {e}", m.name));
+        if let Some(e) = g.failed.or((g.done < g.all).then(|| t!("it could not be read to the end").into())) {
+            return Err(tf!("{}: looking for people failed: {e}", m.name));
         }
         before += g.done - had;
     }
@@ -117,14 +119,14 @@ fn find_ways(p: &Project, range: (i64, i64), prog: &Progress) -> Result<(), Stri
         while camera_way(m, false).is_none() {
             let Ok(x) = camera_progress(&m.path).unwrap_or(Ok(0.0)) else {
                 return Err(tf!(
-                    "{}: it could not be read to its end. Take \"Shake reduction\" and \"Flicker removal\" off its clips to export without them",
+                    "{}: it could not be read to the end. Remove \"Shake reduction\" and \"Flicker removal\" from its clips to export without them",
                     m.name
                 ));
             };
             if prog.stop.load(Ordering::Relaxed) {
                 return Err(CANCELLED.into());
             }
-            *prog.stage.lock().unwrap() = "Looking at how the camera moves";
+            *prog.stage.lock().unwrap() = "Analysing the camera movement";
             prog.done.store(before + (x as f64 * long(m) as f64) as i64, Ordering::Relaxed);
             std::thread::sleep(Duration::from_millis(20));
         }
@@ -187,7 +189,7 @@ fn put(part: &Path, path: &Path, folder: bool, replace: bool) -> Result<PathBuf,
         }
         std::thread::sleep(Duration::from_millis(100));
     }
-    Err(tf!("everything is written, but it could not get its name: {why}. It is {}", part.display()))
+    Err(tf!("the video is written, but the file could not be given its name: {why}. It is {}", part.display()))
 }
 
 /// chapters the way ffmpeg reads them
@@ -232,18 +234,15 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     plugins::settle(&mut p)?;
     let p = p;
     if let Some((m, computer)) = p.needs().into_iter().filter(|m| away::held(&m.path)).find_map(|m| Some((m, away::computer(&m.path)?))) {
-        return Err(tf!(
-            "{} is on the computer {computer}. Open the project in the window of rustcut and allow it to connect there",
-            m.name
-        ));
+        return Err(tf!("{} is on the computer {computer}. Open the project in rustcut and allow it to connect there", m.name));
     }
     if let Some(m) = p.needs().into_iter().find(|m| !m.path.exists()) {
-        return Err(tf!("{} is missing. File > Find missing files helps to find it again", m.name));
+        return Err(tf!("{} is missing. File > Find missing files helps you find it again", m.name));
     }
     if let Ok(target) = set.path.canonicalize()
         && let Some(m) = p.media.iter().filter(|m| !m.is_line()).find(|m| m.path.canonicalize().is_ok_and(|p| p == target))
     {
-        return Err(tf!("this would replace {}, a file the project uses. Choose another name", m.name));
+        return Err(tf!("this would overwrite {}, a file the project uses. Choose another name", m.name));
     }
     let most = gpu.device.limits().max_texture_dimension_2d;
     if set.w.max(set.h) > most || set.w.min(set.h) < 16 {
@@ -251,10 +250,10 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     }
     let profile = set.format.profile(&set.profile);
     if set.format == Format::Dnxhr && (set.w < 256 || set.h < 120) {
-        return Err(t!("DNxHR has to be at least 256 x 120. ProRes takes smaller pictures").into());
+        return Err(t!("DNxHR has to be at least 256 x 120. ProRes can be smaller").into());
     }
     if set.format.editing() && !set.path.extension().is_some_and(|e| e.eq_ignore_ascii_case("mov")) {
-        return Err(t!("ProRes and DNxHR go into a file that ends with .mov").into());
+        return Err(t!("ProRes and DNxHR need a file name that ends in .mov").into());
     }
     if !set.format.sound_only() {
         find_people(&p, (from, to), prog)?;
@@ -361,7 +360,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
                 if let Some(bad) = first.starts_with("lib").then(|| wrong(set.format)).flatten() {
                     let name = t!(encoder_name(bad));
                     prog.note(tf!(
-                        "The encoder of the {name} gets colours or pictures wrong, so the processor made this video. It is slower."
+                        "The {name} encoder gets the colours or the picture wrong, so the processor made this video. That is slower."
                     ));
                 }
                 first.to_string()
@@ -459,7 +458,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
                     break;
                 }
                 if !r.draw(&p, f, (w, h), true) {
-                    failed = Some(tf!("a picture at frame {f} could not be decoded in time"));
+                    failed = Some(tf!("frame {f} could not be decoded in time"));
                     break;
                 }
                 if f % 60 == 0 {
@@ -523,10 +522,10 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     if set.format == Format::Frames {
         frames::check(part, to - from)?;
         let fps = crate::lang::point((set.fps.f64() * 1000.0).round() / 1000.0);
-        prog.note(tf!("Pictures know no speed: open them with {fps} per second. They have no sound."));
+        prog.note(tf!("Pictures don't store a speed: open them at {fps} frames per second. They have no sound."));
     }
     if p.globe && set.format.video() && globe::mark(part).is_err() {
-        prog.note(t!("The video is finished, but players will not know that it is a 360° video. Export it as mp4 for that"));
+        prog.note(t!("The video is finished, but players won't recognise it as a 360° video. Export it as mp4 for that"));
     }
     Ok(())
 }
@@ -537,7 +536,7 @@ fn a_finished_video_waits_until_it_can_get_its_name() {
     let (part, to) = (d.join("a.part.mp4"), d.join("later/a.mp4"));
     std::fs::write(&part, "film").unwrap();
     let e = put(&part, &to, false, true).unwrap_err();
-    assert!(e.contains("everything is written") && e.contains(&part.display().to_string()) && part.exists(), "{e}");
+    assert!(e.contains("the video is written") && e.contains(&part.display().to_string()) && part.exists(), "{e}");
     std::thread::scope(|s| {
         s.spawn(|| {
             std::thread::sleep(Duration::from_millis(700));

@@ -13,7 +13,7 @@ pub static ALL: &[EffectKind] = &[
         search: "trails ghost after image motion light painting long exposure",
         values: &[
             Value::number("copies", "Copies", 1.0, 24.0, 6.0),
-            Value::number("gap", "Time apart", 0.01, 0.5, 0.08).unit(" s"),
+            Value::number("gap", "Spacing", 0.01, 0.5, 0.08).unit(" s"),
             Value::share("stay", "Stays", 0.8),
             Value::choice("kind", "Shows", &["Everything", "What is bright", "What is dark"]),
         ],

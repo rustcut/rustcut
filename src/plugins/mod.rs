@@ -105,10 +105,12 @@ pub enum No {
 impl No {
     pub fn says(&self, name: &str) -> String {
         match self {
-            No::Loads => tf!("The plugin {name} does not answer any more"),
-            No::Missing => tf!("The plugin {name} is not installed here"),
+            No::Loads => tf!("The plugin {name} has stopped responding"),
+            No::Missing => tf!("The plugin {name} isn't installed here"),
             No::Off => tf!("The plugin {name} has crashed"),
-            No::Stranger => tf!("The plugin {name} waits for your yes, as this project comes from another computer. Open it in the window"),
+            No::Stranger => tf!(
+                "The plugin {name} is waiting for your yes, because this project comes from another computer. Open the project in rustcut to switch it on"
+            ),
             No::Broken(why) => tf!("{name}: {why}"),
         }
     }
@@ -280,9 +282,9 @@ impl Process {
         *deaths += 1;
         let again = *deaths < LIVES;
         all.news.push(if again {
-            tf!("The plugin {name} has crashed{how}. It was started again")
+            tf!("The plugin {name} has crashed{how} and was restarted")
         } else {
-            tf!("The plugin {name} has crashed again{how}, so it stays off until rustcut is started anew")
+            tf!("The plugin {name} has crashed again{how}, so it stays off until you restart rustcut")
         });
         // what idles in it is of no use any more
         let gone: Vec<_> = all.idle.extract_if(.., |i| std::ptr::eq(&*i.0.process, self)).collect();
@@ -516,7 +518,7 @@ impl Drop for Plug {
 }
 
 fn most() -> String {
-    tf!("It has more to keep than {} MB", STATE_MOST >> 20)
+    tf!("Its settings are larger than {} MB", STATE_MOST >> 20)
 }
 
 /// a value of a plugin
@@ -567,7 +569,7 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
         return Err(No::Stranger);
     }
     if state.is_some_and(|s| s.bytes().is_none()) {
-        return Err(No::Broken(t!("The project lacks its settings").into()));
+        return Err(No::Broken(t!("Its settings are missing from the project").into()));
     }
     let told = state.map(PluginState::id);
     let mut all = ALL.lock().unwrap();
@@ -688,7 +690,6 @@ pub struct Window {
     was: bool,
 }
 /// Opens it for the effect at `seat`, for the one that plays or the next one that will.
-// stays English
 pub fn show(p: &Plugin, state: Option<&PluginState>, seat: Seat, title: &str) -> Result<Window, No> {
     if !plugin_allowed(p, state) {
         return Err(No::Stranger);
@@ -706,6 +707,7 @@ pub fn show(p: &Plugin, state: Option<&PluginState>, seat: Seat, title: &str) ->
     };
     plug.shows.store(true, SeqCst);
     *plug.hand.lock().unwrap() = Hand::default();
+    // stays English
     plug.process.say(&format!("front 1\nshow {} {}\n", plug.n, title.replace(char::is_control, " ")));
     Ok(Window { plug, was: false })
 }
@@ -811,14 +813,14 @@ pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
             all.push(About { id: id.into(), name: name.into(), maker: maker.into() });
         }
     }
-    if all.is_empty() { Err(t!("The plugin hangs or crashes when it is opened").into()) } else { Ok(all) }
+    if all.is_empty() { Err(t!("The plugin hangs or crashes when it's opened").into()) } else { Ok(all) }
 }
 /// This one does not keep up while playing. An export has the time for it.
 pub fn too_slow(id: &str, name: &str) {
     let mut all = ALL.lock().unwrap();
     if !all.slow.iter().any(|s| s == id) {
         all.slow.push(id.into());
-        all.news.push(tf!("The plugin {name} is too slow for this computer, so it is off while you play. An export has it"));
+        all.news.push(tf!("The plugin {name} is too slow for this computer, so it's off during playback. Your export will have it"));
     }
 }
 

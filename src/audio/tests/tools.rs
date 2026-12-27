@@ -118,6 +118,56 @@ fn a_level_hears_the_effects() {
     assert!(hits(&s) < before - 12.0);
 }
 
+/// In one picture a track is compared once, however often it is asked for. The next one sees what has changed.
+#[test]
+fn a_picture_asks_for_a_track_once() {
+    let mut s = Studio::new("level-once");
+    let m = s.media(4.0, |i| 0.25 * (TAU * 100.0 * i / SR as f32).sin());
+    (0..3000).for_each(|i| _ = s.clip(0, m, i * 4, 4, 0));
+    s.p.tracks[0].effects = vec![effect(Fx::Eq(Eq::with(&[(1, 1000.0, -12.0)])))];
+    let get = |bank: &Bank, p: &Project| bank.level(p, Hear::Mix, Tones::Low, 0.0, 60.0, true).ok().unwrap();
+    let first = get(&s.bank, &s.p);
+    let time = |bank: &Bank| {
+        let start = std::time::Instant::now();
+        (0..200).for_each(|_| assert_eq!(get(bank, &s.p), first));
+        start.elapsed().as_secs_f64() * 1000.0 / 200.0
+    };
+    let before = time(&s.bank);
+    let mut bank = s.bank.clone();
+    bank.picture_begins();
+    let once = time(&bank.clone());
+    println!("{before:.3} ms each, {once:.4} ms in one picture");
+    assert!(once < before / 3.0);
+    // another timeline has its own first track
+    let other = Project { open: 77, tracks: vec![Track { effects: vec![], ..s.p.tracks[0].clone() }], ..s.p.clone() };
+    assert!(get(&bank, &other) > first + 0.1);
+    bank.picture_ends();
+    s.p.tracks[0].effects.clear();
+    assert!(get(&bank, &s.p) > first + 0.1);
+}
+
+/// Nobody waits for the mix of a long track that was cancelled.
+#[test]
+fn a_cancelled_export_does_not_wait_for_a_mix() {
+    let mut s = Studio::new("level-stop");
+    let m = s.media(4.0, |i| 0.25 * (TAU * 100.0 * i / SR as f32).sin());
+    // five minutes with effects that take their time
+    s.clip(0, m, 0, 120, 0);
+    s.clip(0, m, 9000, 120, 0);
+    s.p.tracks[0].effects = (0..30).map(|_| effect(Fx::Reverb(Reverb::default()))).collect();
+    let stop = Arc::new(AtomicBool::new(false));
+    let bank = s.bank.until(stop.clone());
+    let hand = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        std::time::Instant::now()
+    });
+    _ = bank.level(&s.p, Hear::Mix, Tones::Low, 0.0, 60.0, true);
+    let late = hand.join().unwrap().elapsed();
+    println!("{late:?} after the stop");
+    assert!(late < std::time::Duration::from_secs(1));
+}
+
 #[test]
 fn painting_repairs_the_sound() {
     let mut s = Studio::new("repair");

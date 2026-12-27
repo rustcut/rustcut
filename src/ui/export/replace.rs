@@ -16,9 +16,7 @@ pub fn show(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
         let age = old.as_ref().and_then(|m| m.modified().ok()).and_then(|t| SystemTime::now().duration_since(t).ok());
         let size = size_name(old.map_or(0, |m| m.len()));
         let old = age.map_or(size.clone(), |a| tf!("{size}, from {}", ago(a.as_secs())));
-        ui.label(
-            RichText::new(tf!("There is already a file with this name in this folder: {old}. Replacing it can not be undone.")).weak(),
-        );
+        ui.label(RichText::new(tf!("There is already a file with this name in this folder: {old}. Replacing it can't be undone.")).weak());
         ui.add_space(10.0);
         ui.horizontal(|ui| {
             if let Some(free) = &free

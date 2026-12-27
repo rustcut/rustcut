@@ -60,7 +60,7 @@ fn shapes(ui: &mut Ui, p: &Project) -> Option<((u32, u32), bool)> {
         ui.painter().rect_stroke(shape, 1.0, Stroke::new(1.0, color), StrokeKind::Middle);
         ui.painter().text(rect.center_bottom() - vec2(0.0, 10.0), Align2::CENTER_CENTER, name, theme::SMALL, color);
         let (w, h) = if around { (pw, ph) } else { transport::shaped(p, pw, ph) };
-        let hint = if around { tf!("{w} x {h}, players let people look around. YouTube knows it as such") } else { tf!("{w} x {h}") };
+        let hint = if around { tf!("{w} x {h}, players let people look around. YouTube recognises it") } else { tf!("{w} x {h}") };
         if r.on_hover_text(hint).clicked() {
             new = Some(((w, h), around));
         }
@@ -85,9 +85,9 @@ fn speakers(ed: &mut Editor, ui: &mut Ui) {
     let now = ed.p.speakers;
     let hint = |s: Speakers| match s {
         Speakers::Mono => t!("One speaker"),
-        Speakers::Stereo => t!("Left and right, right for nearly everything"),
-        Speakers::Five => t!("Five speakers around and a subwoofer. With two speakers you hear it folded down"),
-        Speakers::Seven => t!("Seven speakers around and a subwoofer. With two speakers you hear it folded down"),
+        Speakers::Stereo => t!("Left and right, the right choice for nearly everything"),
+        Speakers::Five => t!("Five speakers around you and a subwoofer. With two speakers you hear it mixed down"),
+        Speakers::Seven => t!("Seven speakers around you and a subwoofer. With two speakers you hear it mixed down"),
     };
     if let Some(i) = widgets::choice(&row.ui, row.all(), &Speakers::ALL.map(|(s, name)| (name, hint(s), s == now))) {
         ed.edit().speakers = Speakers::ALL[i].0;
@@ -165,7 +165,7 @@ fn markers(ed: &mut Editor, ui: &mut Ui) {
     }
     let chapters = p.chapters(0, p.duration());
     if !chapters.is_empty() {
-        let hint = t!("The times and names as a list. Under a video on YouTube it becomes chapters");
+        let hint = t!("The times and names as a list. Under a video on YouTube they become chapters");
         if ui.add(big("Copy for YouTube")).on_hover_text(hint).clicked() {
             let (text, trouble) = youtube(&chapters, p.duration(), p.fps);
             ui.ctx().copy_text(text);

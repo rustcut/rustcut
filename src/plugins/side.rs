@@ -365,7 +365,7 @@ pub fn run(file: &Path) -> Result<(), String> {
                         let took = unpacked(rest).is_some_and(|s| all.iter().all(|m| m.load(&s)));
                         shared.at(CHANGES).store(0, SeqCst);
                         worker.unpark();
-                        say(&if took { here(n, all[0].delay()) } else { bad(n, t!("The plugin does not take its settings")) });
+                        say(&if took { here(n, all[0].delay()) } else { bad(n, t!("The plugin doesn't accept its saved settings")) });
                     }
                     "save" => {
                         let state = mains.get(&n).map(|(all, _)| all[0].save());
@@ -410,7 +410,7 @@ pub fn run(file: &Path) -> Result<(), String> {
                     say(&here(u.n, u.all[0].main().delay()));
                     give(Job::Add(u));
                 } else {
-                    say(&bad(u.n, t!("The plugin did not start")));
+                    say(&bad(u.n, t!("The plugin didn't start")));
                 }
             }
             Msg::Turned(n, id, v) => {

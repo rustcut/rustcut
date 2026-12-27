@@ -118,7 +118,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     let what = like.as_ref().map_or(asked.words.clone(), |name| tf!("sounds like {name}"));
     if s.found.is_empty() {
         let hint = if *asked == (Ask { words: asked.words.clone(), like: asked.like, ..Default::default() }) {
-            t!("Try another word, in English most is found")
+            t!("Try another word, English finds the most")
         } else {
             t!("Try another word, or any length and kind")
         };
@@ -144,11 +144,11 @@ fn thousands(n: u64) -> String {
 fn before(ed: &mut Editor, ui: &mut Ui) {
     if ed.settings.sounds.is_empty() {
         let hint = t!(
-            "Whoosh, click, rain, applause: more than half a million sounds that people share. Your words go to freesound.org when you press Enter, nothing before"
+            "Whoosh, click, rain, applause: more than half a million sounds that people share. What you type goes to freesound.org when you press Enter, not before"
         );
         return empty(ui, ui.available_rect_before_wrap(), icons::MUSIC_NOTES, "Type a word and press Enter", hint);
     }
-    ui.label(RichText::new(t!("Used last")).font(theme::SMALL).color(theme::DIM));
+    ui.label(RichText::new(t!("Recently used")).font(theme::SMALL).color(theme::DIM));
     list(ed, ui, false);
 }
 
@@ -159,12 +159,12 @@ fn key(ed: &mut Editor, ui: &mut Ui) {
         ui.add_space(4.0);
         ui.label(RichText::new(t!("Sounds from freesound.org")).font(theme::strong(theme::TITLE)));
         let wrap = |ui: &mut Ui, t: RichText| _ = ui.add(egui::Label::new(t).wrap());
-        wrap(ui, RichText::new(t!("People share more than half a million sounds there. It needs a key of your own, which is free: make an account, ask for a key, and paste it here.")));
+        wrap(ui, RichText::new(t!("People share more than half a million sounds there. It needs a key of your own, which is free: create an account, ask for a key, and paste it here.")));
         ui.add_space(4.0);
         if ui.add(main("Get a free key")).on_hover_text(APPLY).clicked() {
             export::open_page(APPLY);
         }
-        wrap(ui, RichText::new(t!("On that page it stands in the column \"Client secret/Api key\".")).weak());
+        wrap(ui, RichText::new(t!("On that page it is in the column \"Client secret/Api key\".")).weak());
         ui.add_space(8.0);
         let (mut enter, mut use_it) = (false, false);
         ui.horizontal(|ui| {
@@ -183,7 +183,7 @@ fn key(ed: &mut Editor, ui: &mut Ui) {
             again(ed);
         }
         ui.add_space(4.0);
-        wrap(ui, RichText::new(t!("It stays in the settings on this computer and goes to freesound.org only. Freesound gives keys for use that is not commercial.")).weak());
+        wrap(ui, RichText::new(t!("It stays in the settings on this computer and is only sent to freesound.org. Freesound keys are for non-commercial use.")).weak());
     });
 }
 
@@ -212,7 +212,7 @@ fn filters(ed: &mut Editor, ui: &mut Ui, open: bool) {
         ui.horizontal_wrapped(row);
     }
     if how.all_licences {
-        let text = t!("Those in yellow may not be in videos that earn money, also not with ads.");
+        let text = t!("Those in yellow can't be used in videos that earn money, and that includes ads.");
         ui.add(egui::Label::new(RichText::new(text).font(theme::SMALL).color(theme::KEY)).wrap());
     }
     ui.add_space(2.0);
@@ -272,7 +272,7 @@ fn list(ed: &mut Editor, ui: &mut Ui, found: bool) {
         (Do::Page, Some(f)) => export::open_page(&f.credit.link()),
         (Do::Credit, Some(f)) => {
             ed.ctx.copy_text(f.credit.line());
-            ed.say("Its credit is copied");
+            ed.say("Its credit was copied");
         }
         _ => {}
     }
@@ -496,7 +496,7 @@ fn listen(ed: &mut Editor, f: Found) {
 fn ready(bank: &Bank, m: Media, fps: Fps) -> Result<(Arc<Project>, Vec<u8>), String> {
     let p = whole(&m, fps, &[]);
     let c = p.tracks.iter().flat_map(|t| &t.clips).next().ok_or(t!("This sound is empty"))?;
-    let pcm = bank.sound(&p, &m, c, true).ok_or(t!("This sound can not be read"))?;
+    let pcm = bank.sound(&p, &m, c, true).ok_or(t!("This sound can't be read"))?;
     let n = pcm.peaks.len();
     let bars = (0..BARS).map(|i| (pcm.loudest(i * n / BARS..((i + 1) * n).div_ceil(BARS)) * 255.0) as u8).collect();
     Ok((Arc::new(p), bars))
@@ -529,7 +529,7 @@ impl Editor {
             Msg::Do(Box::new(move |ed| {
                 ed.freesound.arrived(id);
                 if ed.opened != now {
-                    return ed.say(tf!("{} belongs to the other project, so it is left out", f.credit.name));
+                    return ed.say(tf!("{} belongs to the other project, so it was left out", f.credit.name));
                 }
                 if let Err(e) = r {
                     return ed.complain(e);
@@ -661,7 +661,7 @@ mod tests {
 
         ask(&mut ed, "nothing".into());
         until(&mut ed, |ed| !ed.freesound.waiting);
-        assert!(matches!(&ed.freesound.trouble, Some(Trouble::Said(e)) if e.contains("questions a minute")));
+        assert!(matches!(&ed.freesound.trouble, Some(Trouble::Said(e)) if e.contains("requests a minute")));
         ask(&mut ed, "whoosh".into());
         until(&mut ed, |ed| !ed.freesound.waiting);
         assert_eq!((ed.freesound.found.len(), ed.freesound.trouble.clone()), (25, None));

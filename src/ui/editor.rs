@@ -605,7 +605,7 @@ impl Editor {
         self.sel.clear();
         self.opened += 1;
         if std::mem::take(&mut self.importing) > 0 {
-            self.say("The files that were still coming in belong to the other project, so they are left out");
+            self.say("The files that were still being imported belong to the other project, so they were left out");
         }
         self.exact.get_mut().forget_all();
         self.leave_project();
@@ -849,7 +849,7 @@ impl Editor {
     pub fn restart_to_update(&mut self) {
         let gone = matches!(&*self.update.lock().unwrap(), State::Ready(r) if !update::intact(r));
         if gone {
-            let why = t!("The downloaded update is gone, somebody has deleted it. Look for updates again in the settings");
+            let why = t!("The downloaded update is gone, it was deleted. Look for updates again in the settings");
             *self.update.lock().unwrap() = State::Failed(why.into());
             return self.complain(why);
         }

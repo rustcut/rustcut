@@ -78,7 +78,7 @@ impl Library {
         if path.starts_with(super::test_plugin::FILE) {
             return Ok(Library { factory: super::test_vst3::factory(), _file: None });
         }
-        let no = || t!("This is no VST3 plugin").to_string();
+        let no = || t!("This isn't a VST3 plugin").to_string();
         // SAFETY: this runs code of somebody else, that is why it has a process of its own. From here on the plugin keeps to the
         // standard or brings down only this process: each function is called as the standard says, on the main thread
         unsafe {
@@ -99,7 +99,7 @@ impl Library {
                 let file = unix::Library::from_raw(raw);
                 let entry = *file.get::<unsafe extern "C" fn(*mut c_void) -> bool>(start).map_err(|_| no())?;
                 if !entry(with) {
-                    return Err(t!("The plugin did not start").into());
+                    return Err(t!("The plugin didn't start").into());
                 }
                 libloading::Library::from(file)
             };
@@ -110,7 +110,7 @@ impl Library {
                 if let Ok(entry) = file.get::<unsafe extern "system" fn() -> bool>(b"InitDll\0")
                     && !entry()
                 {
-                    return Err(t!("The plugin did not start").into());
+                    return Err(t!("The plugin didn't start").into());
                 }
                 file
             };
@@ -158,7 +158,7 @@ impl Library {
 
     /// One of them, ready to get sound. `n` is what it is called in `Msg`.
     pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>, state: Option<&[u8]>, offline: bool) -> Result<Running, String> {
-        let gone = || t!("The plugin did not start").to_string();
+        let gone = || t!("The plugin didn't start").to_string();
         let whole = format!("vst3:{id}");
         let (class, _) = self.classes().into_iter().find(|c| c.1.id == whole).ok_or_else(gone)?;
         let host = ComWrapper::new(Host).to_com_ptr::<IHostApplication>().ok_or_else(gone)?;
@@ -190,7 +190,7 @@ impl Library {
             let main = Main { n, tx, sound, works: works.clone(), values, view, _host: host, _handler: handler };
             main.tell_values();
             if state.is_some_and(|s| !main.load(s)) {
-                return Err(t!("The plugin does not take its settings").into());
+                return Err(t!("The plugin doesn't accept its saved settings").into());
             }
             let heard = ComWrapper::new(Changes::default()).to_com_ptr::<IParameterChanges>().ok_or_else(gone)?;
             let mut r = Running { main, works, ports: [vec![], vec![]], goes: false, offline, heard };

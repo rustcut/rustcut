@@ -153,7 +153,7 @@ fn write(to: &Path, all: &[(String, What)]) -> Result<(), String> {
                     }
                     out.write_all(&head(name, size)).map_err(bad)?;
                     if std::io::copy(&mut from.take(size), &mut out).map_err(bad)? != size {
-                        return Err(tf!("{} has changed meanwhile, try it again", path.display()));
+                        return Err(tf!("{} has changed in the meantime, try again", path.display()));
                     }
                     size
                 }
@@ -258,14 +258,14 @@ fn pack(mut p: Project, mut bytes: HashMap<Id, (&str, Vec<u8>)>, pictures: [Vec<
         };
         let name = format!("{MEDIA}{}.{ending}", i + 1);
         if !ours(&name) {
-            return Err(tf!("{} can not go into a template, rustcut does not know this kind of file", m.name));
+            return Err(tf!("{} can't go into a template, rustcut does not know this kind of file", m.name));
         }
         m.path = name.clone().into();
         files.push((name, what));
     }
     files[0] = (PROJECT.into(), What::Bytes(p.text()?.into_bytes()));
     if files.len() > MOST_FILES {
-        return Err(tf!("a template can have {} files, not more", MOST_FILES));
+        return Err(tf!("a template can have up to {} files", MOST_FILES));
     }
     write(to, &files)
 }

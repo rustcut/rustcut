@@ -27,7 +27,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let Some(outline) = shape.outline() else { return };
     if outline.open {
         ui.add_space(8.0);
-        ui.weak(t!("Draw it in the player. Click for corners, press and pull for curves."));
+        ui.weak(t!("Draw it in the player. Click for corners, press and drag for curves."));
         return;
     }
     let value = |key: &str| shape.look.slot(key, 0).filter(|_| kind.values.iter().any(|v| v.key == key));
@@ -153,7 +153,7 @@ fn appear(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip) {
     let (now, mixed) = sel.same(|c| c.drawn_in());
     let mut rest = line(ui, theme::ROW);
     let r = toggle(ui, take(&mut rest, toggle_room(ui, "Draws itself", 118.0)), icons::SCRIBBLE, "Draws itself", now.is_some());
-    if r.on_hover_text(t!("It is not there at the start of the clip and gets drawn")).clicked() {
+    if r.on_hover_text(t!("It is not there at the start of the clip, then it gets drawn")).clicked() {
         let half = (fps.f64() / 2.0).round() as i64;
         sel.change(ed, |c| {
             let long = if c.shape().is_some_and(|s| s.is_drawing()) { c.len } else { half };

@@ -375,7 +375,7 @@ fn find(all: &[Entry], typed: &str, last: &[String], open: &BTreeSet<Group>) -> 
         let mut recent: Vec<(usize, usize)> = all.iter().enumerate().map(|(i, e)| (used(e), i)).filter(|r| r.0 < last.len()).collect();
         recent.sort();
         if !recent.is_empty() {
-            out.push(Line::Head(t!("Used last")));
+            out.push(Line::Head(t!("Recently used")));
             out.extend(recent.into_iter().map(|r| Line::Hit(r.1)));
         }
         out.push(Line::Head(Group::Commands.name()));
@@ -523,7 +523,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         let moved = r.changed() || new || by != 0 || on || back;
         chosen = list(ed, &mut inner, &mut s, moved);
         ui.add_space(6.0);
-        ui.weak(t!("Up and Down to choose, Enter does it, Tab goes to the next group"));
+        ui.weak(t!("Up and Down to choose, Enter to run it, Tab for the next group"));
         if enter {
             chosen = Some(s.at);
         }
@@ -910,7 +910,7 @@ mod tests {
         };
         let name = |l: Line| if let Line::Hit(i) = l { all[i].name.as_str() } else { "" };
         let lines = find("", &["Emoji Fire", "Run Split", "Look Gone"], &[]);
-        assert_eq!((lines[0], name(lines[1]), name(lines[2])), (Line::Head("Used last"), "Fire", "Split at playhead"));
+        assert_eq!((lines[0], name(lines[1]), name(lines[2])), (Line::Head("Recently used"), "Fire", "Split at playhead"));
         assert_eq!(lines[3], Line::Head("Commands"));
         assert!(lines.len() > Action::ALL.len());
         assert_eq!(find("", &[], &[])[0], Line::Head("Commands"));

@@ -129,7 +129,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             }
         };
         draw(ui.painter(), card.pic);
-        if card.plus(ui, ed.settings.one_click, "Put it on the clip that is selected or at the playhead") && !blank {
+        if card.plus(ui, ed.settings.one_click, "Put it on the selected clip, or the one at the playhead") && !blank {
             put = Some(i);
         }
         if on.as_ref() == Some(&look.key) {
@@ -181,7 +181,7 @@ fn change(c: &mut Clip, look: &[VisualEffect]) {
 
 pub fn wear(ed: &mut Editor, ids: BTreeSet<Id>, look: &[VisualEffect]) {
     if ids.is_empty() {
-        return if look.is_empty() { ed.say("Select a clip to take its look off") } else { alone(ed, look) };
+        return if look.is_empty() { ed.say("Select a clip to remove its look") } else { alone(ed, look) };
     }
     for id in &ids {
         if let Some(c) = ed.edit().clip_mut(*id) {

@@ -97,7 +97,8 @@ impl View {
         let mid = row.center().y;
         let cell = |x: f32, w: f32| Rect::from_min_size(pos2(x, row.top()), vec2(w, ROW));
 
-        let tip = if keyed { t!("Stop animating, removes all keys") } else { t!("Animate this value, starts with a key at the playhead") };
+        let tip =
+            if keyed { t!("Stop animating, removes all keys") } else { t!("Animate this value, starting with a key at the playhead") };
         let watch = icon(ui, cell(row.left() + 4.0, 20.0), "watch", !line.locked, tip, |paint, c| {
             let c = if keyed { theme::KEY } else { c };
             icons::paint(paint, pos2(row.left() + 14.0, mid), icons::TIMER, icons::SIZE, c, keyed);

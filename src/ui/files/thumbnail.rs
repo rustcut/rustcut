@@ -79,7 +79,7 @@ impl Editor {
                     return;
                 }
                 if !Arc::ptr_eq(&ed.p, &source) || ed.path != path || ed.importing > 0 {
-                    return ed.say("The project changed. Please make the thumbnail again.");
+                    return ed.say("The project has changed. Make the thumbnail again.");
                 }
                 match result {
                     Ok(m) => ed.thumbnail_project(target, size, Some(m)),

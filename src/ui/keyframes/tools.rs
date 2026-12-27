@@ -137,7 +137,7 @@ impl View {
             }
             Ease::Spring { stiffness, damping, mass } => {
                 field(ui, stiffness, t!("Stiffness"), t!("Higher swings faster"), 1.0..=2000.0, 1.0);
-                field(ui, damping, t!("Damping"), t!("Higher calms down sooner"), 0.0..=200.0, 0.2);
+                field(ui, damping, t!("Damping"), t!("Higher settles sooner"), 0.0..=200.0, 0.2);
                 field(ui, mass, t!("Mass"), t!("Higher swings slower"), 0.1..=20.0, 0.05);
             }
             _ => {}
@@ -175,7 +175,7 @@ impl View {
             SubMenuButton::new(t!("One clip after the other")).config(stays()).ui(ui, |ui| {
                 let (mut by, mut order) = self.after;
                 ui.add(DragValue::new(&mut by).range(0..=1000).speed(0.1).suffix(t!(" frames apart")));
-                ui.weak(t!("Who begins"));
+                ui.weak(t!("Starts with"));
                 Order::ALL.iter().for_each(|(o, name)| _ = ui.radio_value(&mut order, *o, t!(name)));
                 if (by, order) != self.after {
                     self.after = (by, order);
@@ -184,7 +184,7 @@ impl View {
             });
         }
         if let Some(Ease::Bezier(..) | Ease::Steps(_) | Ease::Spring { .. }) = self.ease(&ed.p) {
-            SubMenuButton::new(t!("Numbers of the ease")).config(stays()).ui(ui, |ui| self.numbers(ed, ui));
+            SubMenuButton::new(t!("Easing values")).config(stays()).ui(ui, |ui| self.numbers(ed, ui));
         }
         ui.separator();
         if let Some(v) = target {
@@ -202,7 +202,7 @@ impl View {
         let Some((id, slot)) = target else { return };
         if slot.address().is_some() {
             let sel = Selected::new(&ed.p, &[id].into(), |_, _, _| true);
-            ui.menu_button(t!("Let something move it"), |ui| drive::choices(ed, ui, &sel, slot));
+            ui.menu_button(t!("Let something else move it"), |ui| drive::choices(ed, ui, &sel, slot));
         }
         if self.curves {
             if item(ui, true, &tf!("Show only the curve of {}", slot.name())) {

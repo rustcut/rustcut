@@ -1,8 +1,8 @@
 /// parts of what ffmpeg says, what that means, and whether it has nothing to do with the encoder
 const KNOWN: [(&[&str], &str, bool); 5] = [
     (&["No space left", "os error 112", "not enough space"], "The disk is full. Make some room or choose another folder.", true),
-    (&["Permission denied", "Read-only file system", "Access is denied"], "This folder can not be written to. Choose another one.", true),
-    (&["File too large"], "The disk does not take files this big. FAT32 sticks stop at 4 GB.", true),
+    (&["Permission denied", "Read-only file system", "Access is denied"], "This folder can't be written to. Choose another one.", true),
+    (&["File too large"], "The disk can't store files this big. FAT32 sticks stop at 4 GB.", true),
     (
         &[
             "Cannot load",
@@ -12,7 +12,7 @@ const KNOWN: [(&[&str], &str, bool); 5] = [
             "Could not open encoder",
             "OpenEncodeSession",
         ],
-        "This encoder does not work with these settings. Choose the processor as encoder, or a smaller picture.",
+        "This encoder does not work with these settings. Choose the processor as the encoder, or a smaller size.",
         false,
     ),
     (&["Invalid data"], "One of the files in the project is damaged.", true),

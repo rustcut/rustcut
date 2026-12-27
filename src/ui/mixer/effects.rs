@@ -191,7 +191,7 @@ fn add(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
         }
         crate::ui::plugins::menu(ed, ui, whose);
         if let Whose::Strip(t) = whose
-            && ui.button(t!(LOWERED)).on_hover_text(t!("Turns this down while others sound, for music under a voice")).clicked()
+            && ui.button(t!(LOWERED)).on_hover_text(t!("Turns this down while others play, for music under a voice")).clicked()
         {
             ed.mixer.open = Some(Open::Duck(t));
             ui.close();

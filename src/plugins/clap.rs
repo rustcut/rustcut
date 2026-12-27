@@ -104,20 +104,20 @@ impl Library {
         let file = unsafe { libloading::Library::new(program(path)) }.map_err(|e| e.to_string())?;
         // SAFETY: the standard says what this name is
         let entry =
-            unsafe { file.get::<*const clap_plugin_entry>(b"clap_entry\0") }.map_err(|_| t!("This is no CLAP plugin").to_string())?;
+            unsafe { file.get::<*const clap_plugin_entry>(b"clap_entry\0") }.map_err(|_| t!("This isn't a CLAP plugin").to_string())?;
         let entry = *entry;
         Library::with(path, entry, Some(file))
     }
 
     fn with(path: &Path, entry: *const clap_plugin_entry, file: Option<libloading::Library>) -> Result<Library, String> {
-        let no = || t!("This is no CLAP plugin").to_string();
+        let no = || t!("This isn't a CLAP plugin").to_string();
         let name = CString::new(path.to_string_lossy().as_bytes()).map_err(|_| no())?;
         // SAFETY: from here on the plugin keeps to the standard or brings down only this process. The functions are called in the
         // order and on the threads it asks for, all pointers live as long as it says.
         unsafe {
             let e = entry.as_ref().filter(|e| clap_version_is_compatible(e.clap_version)).ok_or_else(no)?;
             if !e.init.ok_or_else(no)?(name.as_ptr()) {
-                return Err(t!("The plugin did not start").into());
+                return Err(t!("The plugin didn't start").into());
             }
             let factory = e.get_factory.ok_or_else(no)?(CLAP_PLUGIN_FACTORY_ID.as_ptr()).cast::<clap_plugin_factory>();
             if factory.is_null() {
@@ -159,7 +159,7 @@ impl Library {
             request_callback: Some(callback),
         });
         let id = CString::new(id).map_err(|e| e.to_string())?;
-        let gone = || t!("The plugin did not start").to_string();
+        let gone = || t!("The plugin didn't start").to_string();
         // SAFETY: see `with`. `host` lies in a box that `Running` keeps until the plugin is destroyed
         unsafe {
             let create = (*self.factory).create_plugin.ok_or_else(gone)?;
@@ -173,7 +173,7 @@ impl Library {
                 return Err(gone());
             }
             if state.is_some_and(|s| !r.main().load(s)) {
-                return Err(t!("The plugin does not take its settings").into());
+                return Err(t!("The plugin doesn't accept its saved settings").into());
             }
             if let (true, Some(f)) = (offline, ask::<clap_plugin_render>(plugin, CLAP_EXT_RENDER).and_then(|r| r.set)) {
                 f(plugin, CLAP_RENDER_OFFLINE);

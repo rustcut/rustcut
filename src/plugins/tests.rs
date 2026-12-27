@@ -101,7 +101,7 @@ fn a_jump_forgets_what_was_before() {
 
 #[test]
 fn what_crashes_or_hangs_takes_only_itself_with_it() {
-    for (id, says) in [("crash", "has crashed"), ("broken", "did not start"), ("hang", "does not answer")] {
+    for (id, says) in [("crash", "has crashed"), ("broken", "didn't start"), ("hang", "has stopped responding")] {
         let test = format!("alone-{id}");
         let s = studio(&test, &[plugin(&test, "half"), plugin(&test, id)]);
         // an export stops with a sentence
@@ -162,7 +162,7 @@ fn a_project_names_an_id_and_never_a_file() {
         assert!(failed().unwrap().contains("waits for your yes"));
         s.p.allow_plugins();
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
-        assert_eq!(failed().unwrap(), "The plugin Evil is not installed here");
+        assert_eq!(failed().unwrap(), "The plugin Evil isn't installed here");
         assert!(!ALL.lock().unwrap().running.keys().any(|f| f.to_string_lossy().contains("evil")));
     }
     let huge = text.replace("\"delay\":77", "\"delay\":4000000000");
@@ -193,8 +193,8 @@ fn a_file_says_what_is_in_it() {
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
     assert_eq!((e.plugin().unwrap().delay, e.state), (DELAY as u32, set(0.5)));
-    assert!(ready(plugin("ready", "huge")).unwrap_err().contains("more to keep than 16 MB"));
-    assert!(ready(plugin("ready", "broken")).unwrap_err().contains("did not start"));
+    assert!(ready(plugin("ready", "huge")).unwrap_err().contains("larger than 16 MB"));
+    assert!(ready(plugin("ready", "broken")).unwrap_err().contains("didn't start"));
 
     // an export finds out by itself how late they are
     let mut s = studio("plugin-settle", &[plugin("settle", "late")]);
@@ -239,7 +239,7 @@ fn a_whole_export_has_the_plugin_or_says_why_not() {
     assert!(most(&sound(&one), &dry, 0.25) < 1e-4);
 
     // what fails leaves no file, and the one that was there before
-    for (id, says) in [("crash", "has crashed"), ("hang", "does not answer"), ("broken", "did not start")] {
+    for (id, says) in [("crash", "has crashed"), ("hang", "has stopped responding"), ("broken", "didn't start")] {
         s.p.tracks[0].clips[0].sound_effects = vec![Effect::new(Fx::Plugin(plugin(&format!("{test}-{id}"), id)))];
         let out = s.dir.join("old.wav");
         std::fs::write(&out, "before").unwrap();
@@ -298,7 +298,7 @@ fn a_plugin_is_set_as_the_project_says() {
     s.p.tracks[0].effects[1].state = PluginState::new(vec![1, 2, 3]);
     s.p.allow_plugins();
     mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
-    assert!(failed().unwrap().contains("does not take its settings"));
+    assert!(failed().unwrap().contains("doesn't accept its saved"));
     s.p.tracks[0].effects[1].state = serde_json::from_str("5").unwrap();
     mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
     assert!(failed().unwrap().contains("lacks its settings"));

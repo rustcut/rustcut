@@ -24,9 +24,9 @@ pub static LESSONS: [Lesson; 10] = [
     Lesson { key: "speed", name: "Faster, slower, and a moment that stands still", steps: &[Faster, Still], parts: &[] },
     Lesson { key: "captions", name: "Captions from speech", steps: &[Captions, Listen], parts: &[] },
     Lesson { key: "beat", name: "Cut to the beat of the music", steps: &[FindBeat, CutBeat], parts: &[] },
-    Lesson { key: "person", name: "Take away the background of a person", steps: &[Person], parts: &[] },
+    Lesson { key: "person", name: "Remove the background behind a person", steps: &[Person], parts: &[] },
     Lesson { key: "record", name: "Record the screen, the webcam and your voice", steps: &[Recorder, Sources], parts: &[] },
-    Lesson { key: "keys", name: "Let something move from here to there", steps: &[KeyOn, KeyTime, KeyMove, KeyPlay], parts: &[] },
+    Lesson { key: "keys", name: "Make something move from here to there", steps: &[KeyOn, KeyTime, KeyMove, KeyPlay], parts: &[] },
 ];
 
 const LIBRARY: &[Panel] = &[Panel::Library, Panel::Timeline];

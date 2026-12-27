@@ -265,7 +265,7 @@ fn title(ed: &mut Editor, ui: &mut egui::Ui, sel: &Sel) {
             p.shown(c).to_string(),
             format!("{}{}, {}", if c.off { t!("Off. ") } else { "" }, crate::lang::text_in("tab", kind), length(p.fps.secs(c.len))),
         ),
-        _ => (tf!("{} clips", clips.len()), t!("Changes go to all of them").into()),
+        _ => (tf!("{} clips", clips.len()), t!("Changes apply to all of them").into()),
     };
     let upper = rect.with_max_y(rect.top() + 21.0);
     if sel.ids.is_empty() {

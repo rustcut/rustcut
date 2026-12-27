@@ -453,7 +453,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
             speech::progress(ed, ui);
             let ready = if let State::Ready(r) = &*ed.update.lock().unwrap() { Some(r.version.clone()) } else { None };
             if let Some(version) = ready {
-                let about = tf!("rustcut {} is downloaded and goes in by itself when you close rustcut. Click to do it now", version);
+                let about = tf!("rustcut {} is downloaded and will be installed when you close rustcut. Click to do it now", version);
                 if ui.add(widgets::big("Restart to update")).on_hover_text(about).clicked() {
                     ed.restart_to_update();
                 }

@@ -28,7 +28,7 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
             let hole = gap.and_then(|g| ed.p.hole(t, g));
             if ui
                 .add_enabled(hole.is_some(), egui::Button::new(Action::FillRoom.name()))
-                .on_hover_text(t!("Takes the noise from a moment of the same recording in which nobody speaks"))
+                .on_hover_text(t!("Uses the noise from a moment of the same recording where nobody speaks"))
                 .clicked()
             {
                 ed.fill_room(hole.into_iter().collect());

@@ -316,7 +316,7 @@ pub static ALL: &[TransKind] = &[
             group: "Shape",
             search: "radial sweep hand timer angle",
             values: &[
-                Value::choice("way", "Direction", &["Clockwise", "The other way"]),
+                Value::choice("way", "Direction", &["Clockwise", "Anticlockwise"]),
                 Value::number("hands", "Hands", 1.0, 12.0, 1.0),
                 Value::share("soft", "Softness", 0.0),
                 Value::angle("start", "Starts at", 0.0),

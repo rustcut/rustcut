@@ -40,8 +40,13 @@ const fn layout(name: &'static str, hint: &'static str, wide: Option<bool>, fiel
 }
 
 pub static LAYOUTS: [Layout; 14] = [
-    layout("Side by side", "Two next to each other", None, &[Field::Part([0.0, 0.0, 0.5, 1.0]), Field::Part([0.5, 0.0, 1.0, 1.0])]),
-    layout("Top and bottom", "Two on top of each other", None, &[Field::Part([0.0, 0.0, 1.0, 0.5]), Field::Part([0.0, 0.5, 1.0, 1.0])]),
+    layout("Side by side", "Two of them, left and right", None, &[Field::Part([0.0, 0.0, 0.5, 1.0]), Field::Part([0.5, 0.0, 1.0, 1.0])]),
+    layout(
+        "Top and bottom",
+        "Two of them, one above the other",
+        None,
+        &[Field::Part([0.0, 0.0, 1.0, 0.5]), Field::Part([0.0, 0.5, 1.0, 1.0])],
+    ),
     layout(
         "Small picture",
         "A small one in the corner, over the other",
@@ -71,13 +76,13 @@ pub static LAYOUTS: [Layout; 14] = [
     ),
     layout(
         "Three in a row",
-        "Three next to each other",
+        "Three of them, left to right",
         Some(true),
         &[Field::Part([0.0, 0.0, A, 1.0]), Field::Part([A, 0.0, B, 1.0]), Field::Part([B, 0.0, 1.0, 1.0])],
     ),
     layout(
         "Three stacked",
-        "Three on top of each other",
+        "Three of them, one above the other",
         Some(false),
         &[Field::Part([0.0, 0.0, 1.0, A]), Field::Part([0.0, A, 1.0, B]), Field::Part([0.0, B, 1.0, 1.0])],
     ),
@@ -471,7 +476,7 @@ impl Editor {
         if swap(&mut p, [a, b], head) {
             *self.edit() = p;
         } else {
-            self.say("They lie on each other and can not change tracks. Give both the same start and length first.");
+            self.say("They overlap and can't swap tracks. Give both the same start and length first.");
         }
     }
 }

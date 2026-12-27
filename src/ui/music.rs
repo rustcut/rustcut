@@ -215,8 +215,8 @@ impl Editor {
         let mut need = vec![c, new];
         need.retain(|c| self.p.media_of(c).is_some_and(|m| m.audio && m.beats.at.is_empty()));
         self.find(need, move |ed| match ed.edit().change_song(clip, media, 0) {
-            Ok(true) => ed.say("The cuts are on the beats of the new song now"),
-            Ok(false) => ed.say("The song is another one, the cuts are where they were"),
+            Ok(true) => ed.say("The cuts are now on the beats of the new song"),
+            Ok(false) => ed.say("The song has changed, the cuts are where they were"),
             Err(e) => ed.complain(tf!("Not replaced: {e}")),
         });
     }
@@ -339,10 +339,10 @@ impl Editor {
             return self.say("Put the music on a sound track first");
         };
         if c.reverse {
-            return self.say("Music that plays backwards can not be fitted");
+            return self.say("Music that plays backwards can't be fitted");
         }
         if c.bent() {
-            return self.say("Music with a speed curve can not be fitted, set its speed to Normal first");
+            return self.say("Music with a speed curve can't be fitted, set its speed to Normal first");
         }
         // most often it should end with the picture
         let p = &self.p;
@@ -397,7 +397,7 @@ impl Editor {
                 // another project or timeline can be open by now, and nobody's work may be replaced
                 if ![Some(&f.before), f.after.as_ref()].into_iter().flatten().any(|p| Arc::ptr_eq(p, &ed.p) || **p == *ed.p) {
                     ed.music.fit = None;
-                    return ed.say("The project has changed meanwhile, try it again");
+                    return ed.say("The project has changed in the meantime, try again");
                 }
                 match made {
                     Some((p, secs, joints, alike)) => {
@@ -406,7 +406,7 @@ impl Editor {
                         f.after = Some(p.clone());
                         ed.p = p;
                     }
-                    None => f.result = Some(Err(t!("This piece is too short to be changed, it needs at least 18 beats.").into())),
+                    None => f.result = Some(Err(t!("This piece is too short to change, it needs at least 18 beats.").into())),
                 }
             }))
         });
@@ -473,11 +473,11 @@ fn lined(ed: &mut Editor, ctx: &egui::Context) {
             ui.add_space(4.0);
         }
         ui.add_enabled_ui(mine && any, |ui| {
-            ui.checkbox(&mut s.sync_mute, t!("Only hear the separate recording, not the camera"));
+            ui.checkbox(&mut s.sync_mute, t!("Hear only the separate recording, not the camera"));
             ui.checkbox(&mut s.sync_group, t!("Keep them together"));
             let drift = l.found.iter().any(|f| f.2.is_ok_and(|m| m.drift != 0.0));
             ui.add_enabled_ui(drift, |ui| {
-                let hint = t!("Plays it faster or slower by less than anybody can hear, so it does not run away");
+                let hint = t!("Plays it faster or slower by less than anyone can hear, so it does not drift away");
                 ui.checkbox(&mut s.sync_clock, t!("Correct the clock")).on_hover_text(hint);
             });
         });
@@ -502,7 +502,7 @@ fn fitted(ed: &mut Editor, ctx: &egui::Context) {
     let own = f.before.clip(f.clip).map_or(0.0, |c| ed.p.fps.secs(c.len));
     let (busy, result, asked) = (f.busy || f.result.is_none(), f.result.clone(), f.turn > 1);
     window(ctx, "Fit the music", "fit music", &mut open, 340.0, None, |ui| {
-        ui.weak(tf!("It is {} long. The beginning and the end stay, in between it jumps where it sounds alike.", clock(own)));
+        ui.weak(tf!("It is {} long. The start and the end stay, in between it jumps between places that sound alike.", clock(own)));
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.label(t!("New length"));
@@ -515,7 +515,7 @@ fn fitted(ed: &mut Editor, ctx: &egui::Context) {
             }
         });
         ui.checkbox(&mut exact, t!("Exactly this long"))
-            .on_hover_text(t!("Jumps are whole beats. The rest is made up by up to 2% more or less speed"));
+            .on_hover_text(t!("Jumps are whole beats. Up to 2% more or less speed makes up the rest"));
         ui.add_space(4.0);
         answer(ui, busy, &result, asked);
         ui.add_space(4.0);
@@ -541,12 +541,12 @@ fn answer(ui: &mut Ui, busy: bool, result: &Option<Result<(f64, usize, f32), Str
             let (good, fair) = (*alike > 0.8, *alike > 0.55);
             let cuts = match joints {
                 0 => t!("Nothing had to change").into(),
-                1 if good => t!("One joint, nobody will notice it").into(),
-                1 if fair => t!("One joint, listen to it once").into(),
-                1 => t!("One joint, it can be heard, try another length").into(),
-                n if good => tf!("{n} joints, nobody will notice them"),
-                n if fair => tf!("{n} joints, listen to them once"),
-                n => tf!("{n} joints, one of them can be heard, try another length"),
+                1 if good => t!("One splice, nobody will notice it").into(),
+                1 if fair => t!("One splice, listen to it once").into(),
+                1 => t!("One splice, it can be heard, try another length").into(),
+                n if good => tf!("{n} splices, nobody will notice them"),
+                n if fair => tf!("{n} splices, listen to them once"),
+                n => tf!("{n} splices, one of them can be heard, try another length"),
             };
             let (now, tenth) = (clock(*secs), (secs.fract() * 10.0).floor());
             ui.label(tf!("Now {}. {cuts}.", format!("{now}{}{tenth:.0}", crate::lang::now().point)));

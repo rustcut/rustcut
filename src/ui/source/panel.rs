@@ -253,7 +253,7 @@ fn take(ed: &mut Editor, ui: &mut Ui, m: &Media) {
         *on = !*on;
         *other |= !*on; // switching off the last one switches to the other
     }
-    hit.response.on_hover_text(t!("What of the file goes on the timeline"));
+    hit.response.on_hover_text(t!("Which part of the file goes on the timeline"));
     ed.viewer.take = match (picture, sound) {
         (true, false) => Take::Picture,
         (false, true) => Take::Sound,
