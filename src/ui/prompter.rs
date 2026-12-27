@@ -337,7 +337,9 @@ fn write(ed: &mut Editor, ui: &mut Ui, area: Rect) {
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             let mut text = ed.p.script.clone();
             let field = TextEdit::multiline(&mut text)
-                .hint_text(t!("Write or paste here what you want to say. Then press Read, and it scrolls in large letters while you record."))
+                .hint_text(t!(
+                    "Write or paste here what you want to say. Then press Read, and it scrolls in large letters while you record."
+                ))
                 .desired_width(f32::INFINITY)
                 .desired_rows(((area.height() - 12.0) / 16.0) as usize);
             if ui.add(field).changed() {

@@ -84,7 +84,8 @@ fn looks(ed: &mut Editor, ui: &mut Ui, room: Room) {
         let less = ed.rate != 0.0 && ed.settings.smooth && ed.sharp < ed.settings.preview_height.min(ed.p.h);
         let lines = if less { ed.sharp } else { ed.settings.preview_height };
         let quality = ui.menu_button(small(tf!("{lines}p")), |ui| qualities(ed, ui));
-        let tip = if less { t!("Less sharp during playback, to keep up") } else { t!("Preview quality and proxies, lower plays more smoothly") };
+        let tip =
+            if less { t!("Less sharp during playback, to keep up") } else { t!("Preview quality and proxies, lower plays more smoothly") };
         quality.response.on_hover_text(tip);
     }
     if room.view {

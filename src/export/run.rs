@@ -79,9 +79,10 @@ fn find_people(p: &Project, range: (i64, i64), prog: &Progress) -> Result<(), St
         return Ok(());
     }
     if !people_ready() {
-        return Err(
-            t!("\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects").into()
-        );
+        return Err(t!(
+            "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
+        )
+        .into());
     }
     *prog.stage.lock().unwrap() = "Looking for people";
     let mut before = 0;
@@ -230,10 +231,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     p.hide_captions(wanted);
     let p = p;
     if let Some((m, computer)) = p.needs().into_iter().filter(|m| away::held(&m.path)).find_map(|m| Some((m, away::computer(&m.path)?))) {
-        return Err(tf!(
-            "{} is on the computer {computer}. Open the project in rustcut and allow it to connect there",
-            m.name
-        ));
+        return Err(tf!("{} is on the computer {computer}. Open the project in rustcut and allow it to connect there", m.name));
     }
     if let Some(m) = p.needs().into_iter().find(|m| !m.path.exists()) {
         return Err(tf!("{} is missing. File > Find missing files helps you find it again", m.name));

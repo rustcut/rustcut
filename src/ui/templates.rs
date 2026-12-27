@@ -539,7 +539,9 @@ fn save(ed: &mut Editor, ctx: &egui::Context) {
             }
             go |= out.response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         });
-        ui.weak(t!("Its card shows the picture that is in the player now, and a small preview of the whole video while the mouse is on it."));
+        ui.weak(t!(
+            "Its card shows the picture that is in the player now, and a small preview of the whole video while the mouse is on it."
+        ));
         let before = s.chosen.clone();
         ui.add_space(6.0);
         ui.label(RichText::new(t!("Which clips do others replace with their own?")).font(theme::strong(theme::BODY.size)));

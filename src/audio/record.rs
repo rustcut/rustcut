@@ -734,8 +734,8 @@ pub fn measure_delay(tape: &Tape, player: &Player) -> Result<f64, String> {
         Some(heard.get(k)? + (heard.get(k + 1)? - heard.get(k)?) * x)
     };
     let heard: Vec<f32> = (0..).map_while(at).collect();
-    let found =
-        find(&signal, &heard).ok_or(t!("The microphone did not hear the whistle. Turn the speakers up, or hold the headphones up to it."))?;
+    let found = find(&signal, &heard)
+        .ok_or(t!("The microphone did not hear the whistle. Turn the speakers up, or hold the headphones up to it."))?;
     let delay = (from + found as f64 - out) / SR as f64;
     if (0.0..1.0).contains(&delay) { Ok(delay) } else { Err(t!("The delay could not be measured, try again.").into()) }
 }

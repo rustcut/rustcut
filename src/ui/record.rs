@@ -535,9 +535,10 @@ fn meter(ed: &mut Editor, ui: &mut Ui) {
         _ if dead && cfg!(windows) => {
             (t!("Only silence is coming in. Is it muted? It may also be blocked in the Windows settings, Privacy, Microphone."), theme::KEY)
         }
-        _ if dead && cfg!(target_os = "macos") => {
-            (t!("Only silence is coming in. Is it muted? It may also be blocked in System Settings, Privacy & Security, Microphone."), theme::KEY)
-        }
+        _ if dead && cfg!(target_os = "macos") => (
+            t!("Only silence is coming in. Is it muted? It may also be blocked in System Settings, Privacy & Security, Microphone."),
+            theme::KEY,
+        ),
         _ if dead => (t!("Only silence is coming in. Does it have a switch that is off?"), theme::KEY),
         _ if clipped => (t!("Too loud, turn the microphone down"), theme::BAD),
         _ if s.needle.1 < 0.45 => (t!("Say something, the bar should go to about three quarters"), theme::DIM),
@@ -698,8 +699,9 @@ fn options(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
                 ed.settings.record.delay = Some(ms);
             }
             ui.add_enabled_ui(ed.record.open.is_some() && !ed.record.measuring, |ui| {
-                let hint =
-                    t!("Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone");
+                let hint = t!(
+                    "Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone"
+                );
                 if ui.button(if ed.record.measuring { t!("Listening") } else { t!("Measure") }).on_hover_text(hint).clicked() {
                     ed.measure();
                 }

@@ -434,7 +434,8 @@ fn updates(ed: &mut Editor, find: Find, ui: &mut Ui) {
     group(ui, find, "Internet");
     let wrong = update::proxy(&ed.settings.proxy).err();
     let hint = wrong.unwrap_or(
-        t!("For updates, models and Freesound, when their address is slow or blocked for you. Empty: uses the settings of your system").into(),
+        t!("For updates, models and Freesound, when their address is slow or blocked for you. Empty: uses the settings of your system")
+            .into(),
     );
     row(ui, find, "Proxy for downloads", &hint, |ui| {
         ui.add(TextEdit::singleline(&mut ed.settings.proxy).hint_text("socks5://127.0.0.1:1080").desired_width(190.0));

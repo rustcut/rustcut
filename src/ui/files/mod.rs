@@ -635,8 +635,10 @@ fn clash(ed: &mut Editor, ctx: &egui::Context) {
         ui.add_space(8.0);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             both = ui.add(main("Keep both")).on_hover_text(t!("Saves your version under a new name")).clicked();
-            over =
-                ui.add(big("Replace it with mine")).on_hover_text(t!("The other version moves to the older versions of this project")).clicked();
+            over = ui
+                .add(big("Replace it with mine"))
+                .on_hover_text(t!("The other version moves to the older versions of this project"))
+                .clicked();
         });
     });
     if both {
@@ -756,12 +758,8 @@ fn drafts(ed: &mut Editor, ctx: &egui::Context) {
         egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
             for (i, l) in ed.files.lost.iter().enumerate() {
                 ui.horizontal(|ui| {
-                    let name = l
-                        .work
-                        .path
-                        .as_ref()
-                        .and_then(|p| p.file_stem())
-                        .map_or(t!("Untitled project").into(), |s| s.to_string_lossy());
+                    let name =
+                        l.work.path.as_ref().and_then(|p| p.file_stem()).map_or(t!("Untitled project").into(), |s| s.to_string_lossy());
                     ui.vertical(|ui| {
                         ui.label(name);
                         match &l.trouble {

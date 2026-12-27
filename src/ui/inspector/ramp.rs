@@ -110,9 +110,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
 
     let mut rest = line(ui, theme::BAR);
-    let hint = t!(
-        "The clip keeps its length and shows more or less of the footage. Off: it shows the same footage and gets longer or shorter"
-    );
+    let hint =
+        t!("The clip keeps its length and shows more or less of the footage. Off: it shows the same footage and gets longer or shorter");
     let area = take(&mut rest, toggle_room(ui, "Keep length", 116.0));
     if toggle(ui, area, icons::LOCK_SIMPLE, "Keep length", ramp.keep).on_hover_text(hint).clicked() {
         sel.change(ed, |c| c.ramp.iter_mut().for_each(|r| r.keep = !ramp.keep));

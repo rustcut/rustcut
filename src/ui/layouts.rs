@@ -41,7 +41,12 @@ const fn layout(name: &'static str, hint: &'static str, wide: Option<bool>, fiel
 
 pub static LAYOUTS: [Layout; 14] = [
     layout("Side by side", "Two of them, left and right", None, &[Field::Part([0.0, 0.0, 0.5, 1.0]), Field::Part([0.5, 0.0, 1.0, 1.0])]),
-    layout("Top and bottom", "Two of them, one above the other", None, &[Field::Part([0.0, 0.0, 1.0, 0.5]), Field::Part([0.0, 0.5, 1.0, 1.0])]),
+    layout(
+        "Top and bottom",
+        "Two of them, one above the other",
+        None,
+        &[Field::Part([0.0, 0.0, 1.0, 0.5]), Field::Part([0.0, 0.5, 1.0, 1.0])],
+    ),
     layout(
         "Small picture",
         "A small one in the corner, over the other",

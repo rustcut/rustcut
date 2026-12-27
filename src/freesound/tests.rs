@@ -164,8 +164,7 @@ fn what_may_not_earn_money_is_only_shown_when_it_is_wanted() {
 fn what_goes_wrong_is_said_in_words_and_without_the_key() {
     let ask = |s: &Freesound| s.search(&Ask { words: "x".into(), ..Default::default() }).unwrap_err();
     let said = |t: Trouble| if let Trouble::Said(s) = t { s } else { panic!("{t:?}") };
-    for (number, word) in
-        [(429, "60 requests a minute"), (500, "having trouble"), (503, "having trouble"), (403, "let you in"), (302, "")]
+    for (number, word) in [(429, "60 requests a minute"), (500, "having trouble"), (503, "having trouble"), (403, "let you in"), (302, "")]
     {
         let s = Server::new(move |_| (number, vec![]));
         let e = said(ask(&s.shop("Secret123")));

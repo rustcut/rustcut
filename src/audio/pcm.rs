@@ -324,7 +324,10 @@ fn growing(c: &mut Command, to: &Path, still: Duration) -> std::io::Result<(bool
         std::thread::sleep(Duration::from_millis(20));
     };
     let said = words.join().unwrap_or_default();
-    Ok((status.success() && !hangs, if hangs { t!("ffmpeg stopped responding, the file may be on a drive that is gone").into() } else { said }))
+    Ok((
+        status.success() && !hangs,
+        if hangs { t!("ffmpeg stopped responding, the file may be on a drive that is gone").into() } else { said },
+    ))
 }
 
 #[test]

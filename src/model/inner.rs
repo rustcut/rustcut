@@ -231,7 +231,9 @@ impl Project {
             out.push("Something in it moves with a sound that was left outside. It can't hear that any more, put both in together");
         }
         if louder {
-            out.push("Its sound was lowered under a voice that was left outside. That has stopped, lower it by hand or put the voice in too");
+            out.push(
+                "Its sound was lowered under a voice that was left outside. That has stopped, lower it by hand or put the voice in too",
+            );
         }
         if lower {
             out.push("All of its sound is now lowered under the voice, before it was only a part");

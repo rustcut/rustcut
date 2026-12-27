@@ -323,11 +323,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
                 t!("The first marker of each clip on the timeline is the same moment, a clap for example"),
                 make.how == How::Marker,
             ),
-            (
-                t!("Timeline"),
-                t!("They are already stacked in the right place, every video track is a camera"),
-                make.how == How::Stacked,
-            ),
+            (t!("Timeline"), t!("They are already stacked in the right place, every video track is a camera"), make.how == How::Stacked),
         ];
         let ways = &ways[..if make.clips.is_empty() { 3 } else { 4 }];
         if let Some(i) = choice(ui, rect, ways).filter(|_| !busy) {
@@ -399,7 +395,9 @@ fn result(ed: &mut Editor, ui: &mut Ui, make: &Make, media: Id) {
     let Some(m) = p.media(media) else { return };
     let n = p.cameras(m).len();
     ui.label(if n == 1 { t!("1 camera is synced").into() } else { tf!("{n} cameras are synced") });
-    ui.weak(t!("Press play and choose by clicking a picture or with the keys 1 to 9. When it is stopped, that changes the piece at the playhead."));
+    ui.weak(t!(
+        "Press play and choose by clicking a picture or with the keys 1 to 9. When it is stopped, that changes the piece at the playhead."
+    ));
     ui.add_space(6.0);
     for (i, a) in p.cameras(m).iter().enumerate() {
         let rect = row::line(ui, 20.0);

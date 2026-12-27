@@ -221,7 +221,10 @@ pub fn write_sound(sound: &[Frame], dir: &Path, name: &str) -> Result<PathBuf, S
 pub fn write_all(sound: &[f32], channels: usize, dir: &Path, name: &str) -> Result<PathBuf, String> {
     let bad = |e: std::io::Error| tf!("Could not write to {}: {}", dir.display(), plain(&e));
     std::fs::create_dir_all(dir).map_err(bad)?;
-    let free = (1..100_000).map(|n| dir.join(format!("{name} {n}.wav"))).find(|p| !p.exists()).ok_or(t!("This folder has too many files in it."))?;
+    let free = (1..100_000)
+        .map(|n| dir.join(format!("{name} {n}.wav")))
+        .find(|p| !p.exists())
+        .ok_or(t!("This folder has too many files in it."))?;
     let file = std::fs::File::options().write(true).create_new(true).open(&free).map_err(bad)?;
     let write = || -> std::io::Result<()> {
         let mut wav = record::Wav::new(file, SR as u32, channels as u16)?;
