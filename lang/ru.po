@@ -9232,6 +9232,13 @@ msgstr "Убрать: {}"
 msgid "One cycle"
 msgstr "Один круг"
 
+msgctxt "animation"
+msgid "Gap"
+msgstr "Промежуток"
+
+msgid "The distance from the end of one copy to the beginning of the next. 100 % is the whole picture, so only one is there"
+msgstr "Расстояние от конца одной копии до начала следующей. 100 % — это весь кадр, поэтому копия только одна"
+
 msgid "Same for in and out"
 msgstr "Одинаково в начале и в конце"
 
@@ -11977,6 +11984,14 @@ msgstr "Укажите имя файла с расширением .{extension}"
 msgid "That file already exists. Choose a new name."
 msgstr "Такой файл уже есть. Выберите другое имя."
 
+# ---------- ui/settings/secrets.rs ----------
+
+msgid "It was saved on another computer or by another user and can't be opened here. Please enter it again"
+msgstr "Сохранено на другом компьютере или другим пользователем, здесь открыть не получится. Введите ещё раз"
+
+msgid "The keyring of your system did not open. Restart rustcut and allow it, or enter it again"
+msgstr "Связка ключей системы не открылась. Перезапустите rustcut и разрешите доступ или введите ещё раз"
+
 # ---------- ui/settings/window.rs ----------
 
 msgid "General"
@@ -12138,14 +12153,17 @@ msgstr "Интернет"
 msgid "For updates, models and Freesound, when their address is slow or blocked for you. Empty: uses the settings of your system"
 msgstr "Для обновлений, моделей и Freesound, если их адрес у вас медленный или заблокирован. Пусто: как настроена система"
 
+msgid "To search sounds in the library, under Sound. You get one for free at freesound.org/apiv2/apply"
+msgstr "Для поиска звуков в библиотеке, на вкладке «Звук». Бесплатно выдаётся на freesound.org/apiv2/apply"
+
 msgid "Proxy for downloads"
 msgstr "Прокси для загрузок"
 
 msgid "Freesound key"
 msgstr "Ключ Freesound"
 
-msgid "To search sounds in the library, under Sound. You get one for free at freesound.org/apiv2/apply"
-msgstr "Для поиска звуков в библиотеке, на вкладке «Звук». Бесплатно выдаётся на freesound.org/apiv2/apply"
+msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
+msgstr "В системе нет связки ключей, поэтому ключ и прокси хранятся в файле настроек, который можете прочитать только вы"
 
 msgid "Larger is easier to read, smaller leaves more room for the timeline"
 msgstr "Крупный легче читать, мелкий оставляет больше места таймлайну"

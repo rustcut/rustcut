@@ -1,4 +1,4 @@
-use super::{UseProxies, config_dir, keymap, portable, presets};
+use super::{FREESOUND, PROXY, UseProxies, config_dir, keymap, portable, presets};
 use crate::fetch;
 use crate::lang;
 use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_cache, prepare_cache};
@@ -433,22 +433,25 @@ fn updates(ed: &mut Editor, find: Find, ui: &mut Ui) {
     });
     group(ui, find, "Internet");
     let wrong = update::proxy(&ed.settings.proxy).err();
-    let hint = wrong.unwrap_or(
+    let gone = |which: usize| ed.settings.gone(which);
+    let hint = wrong.or(gone(PROXY).map(String::from)).unwrap_or(
         t!("For updates, models and Freesound, when their address is slow or blocked for you. Empty: uses the settings of your system")
             .into(),
     );
+    let about = t!("To search sounds in the library, under Sound. You get one for free at freesound.org/apiv2/apply");
+    let about = gone(FREESOUND).unwrap_or(about);
     row(ui, find, "Proxy for downloads", &hint, |ui| {
-        ui.add(TextEdit::singleline(&mut ed.settings.proxy).hint_text("socks5://127.0.0.1:1080").desired_width(190.0));
+        let id = ui.scope_id().with("proxy");
+        let hide = ed.settings.proxy.contains('@') && !ui.memory(|m| m.has_focus(id));
+        let field = TextEdit::singleline(&mut ed.settings.proxy).id(id).password(hide);
+        ui.add(field.hint_text("socks5://127.0.0.1:1080").desired_width(190.0));
     });
-    row(
-        ui,
-        find,
-        "Freesound key",
-        "To search sounds in the library, under Sound. You get one for free at freesound.org/apiv2/apply",
-        |ui| {
-            ui.add(TextEdit::singleline(&mut ed.settings.freesound_key).password(true).hint_text(t!("Paste the key")).desired_width(190.0));
-        },
-    );
+    row(ui, find, "Freesound key", about, |ui| {
+        ui.add(TextEdit::singleline(&mut ed.settings.freesound_key).password(true).hint_text(t!("Paste the key")).desired_width(190.0));
+    });
+    if find.list.is_none() && ed.settings.in_the_file() {
+        ui.weak(t!("Your system has no keyring for these, so they are in the settings file, which only you can read"));
+    }
 }
 
 fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {

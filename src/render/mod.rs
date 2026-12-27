@@ -31,6 +31,8 @@ mod people;
 #[cfg(test)]
 mod people_tests;
 mod renderer;
+#[cfg(test)]
+mod row_tests;
 mod scopes;
 mod shape;
 #[cfg(test)]

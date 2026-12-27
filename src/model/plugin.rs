@@ -296,13 +296,14 @@ fn secret(parts: &[&[u8]]) -> u64 {
     }
     h.finish()
 }
-fn sum(p: &Plugin, state: Option<&PluginState>, salt: u64) -> u64 {
+/// `project` is the number of the project it is a mark in, 0 for what this computer allows everywhere.
+fn sum(p: &Plugin, state: Option<&PluginState>, project: u64) -> u64 {
     let state = state.map_or([0; 9], |s| {
         let mut all = [1; 9];
         all[1..].copy_from_slice(&s.own.to_le_bytes());
         all
     });
-    secret(&[&salt.to_le_bytes(), p.of.id.as_bytes(), &state])
+    secret(&[&project.to_le_bytes(), p.of.id.as_bytes(), &state])
 }
 fn open_sum(p: &Plugin, state: Option<&PluginState>) -> u64 {
     fnv(format!("{} {:?}", p.of.id, state.map(|s| s.id)).as_bytes())

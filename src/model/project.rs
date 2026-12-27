@@ -56,7 +56,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = PLUG_OR_TICKER;
+pub const VERSION: u32 = TICKER_GAP;
+/// Something goes through the picture as a row of copies. An older rustcut would show one of them, and too fast.
+pub const TICKER_GAP: u32 = 12;
 /// It has a plugin for sound, or something that goes through the picture like a ticker. An older rustcut can not read that.
 pub const PLUG_OR_TICKER: u32 = 11;
 /// It has effects from files in it. An older rustcut would forget the files.
