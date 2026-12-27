@@ -390,6 +390,11 @@ fn navigate(ed: &mut Editor, v: &mut View, ui: &egui::Ui, all: Rect, rect: Rect)
             v.y = v.y.max(r.bottom + 4.0 - rect.bottom()).min(r.top - 4.0 - rect.top());
         }
     }
+    if let Some(id) = ui.data_mut(|d| d.remove_temp::<Id>(wanted())) {
+        for r in rows.iter().filter(|r| ed.p.tracks[r.t].clips.iter().any(|c| c.id == id)) {
+            v.y = v.y.max(r.bottom + 4.0 - rect.bottom()).min(r.top - 4.0 - rect.top());
+        }
+    }
     v.dropped = false;
     if v.tall != lanes.tall {
         v.tall = lanes.tall;
@@ -398,6 +403,14 @@ fn navigate(ed: &mut Editor, v: &mut View, ui: &egui::Ui, all: Rect, rect: Rect)
         }
     }
     v.y = v.y.clamp(above.min(0.0), below.max(0.0));
+}
+
+/// Scrolls up or down to the track of this clip, wherever the mouse is.
+pub fn bring(ctx: &egui::Context, id: Id) {
+    ctx.data_mut(|d| d.insert_temp(wanted(), id));
+}
+fn wanted() -> egui::Id {
+    egui::Id::unique("track that has to be seen")
 }
 
 /// tell the player which frame is under the mouse

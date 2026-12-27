@@ -480,8 +480,8 @@ fn edge(ed: &Editor, id: Id, start: bool, stretch: bool) -> Grip {
 
 /// position among the tracks of one kind. Outside of all tracks this is one more than there are.
 fn row_at(p: &Project, rows: &[Row], kind: TrackKind, y: f32) -> usize {
-    // the first video begins the main track, wherever on the empty timeline it is let go
-    if p.end() == 0 {
+    // the first of its kind begins the first track, wherever it is let go
+    if p.of_kind(kind).iter().all(|t| p.tracks[*t].clips.is_empty()) {
         return 0;
     }
     let below = |r: &&Row| if kind == TrackKind::Video { r.top > y } else { r.bottom <= y };

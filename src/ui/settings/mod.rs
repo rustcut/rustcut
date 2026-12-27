@@ -1,4 +1,6 @@
 mod check;
+mod keymap;
+mod portable;
 mod presets;
 #[cfg(test)]
 mod tests;
@@ -222,6 +224,10 @@ impl Settings {
     }
     /// what this window has changed, see shared.rs
     pub fn save(&mut self) -> Result<(), String> {
+        self.save_to(&config_dir().join("settings.json"), |_, _| Ok(()))
+    }
+
+    fn save_to(&mut self, file: &std::path::Path, check: impl FnOnce(&Value, &Value) -> std::io::Result<()>) -> Result<(), String> {
         let lent = self.own.map(|own| {
             let now = (self.one_click, self.transition);
             self.take_back();
@@ -229,7 +235,7 @@ impl Settings {
         });
         let mut was = std::mem::take(&mut self.was);
         let lists: Lists = |k, w, t, m| ["recent", "sounds", "searched"].contains(&k).then(|| both(w, t, m));
-        let r = was.save(&config_dir().join("settings.json"), self, lists);
+        let r = was.save_checked(file, self, lists, check);
         self.was = was;
         if let Some((own, now)) = lent {
             (self.own, self.one_click, self.transition) = (Some(own), now.0, now.1);
