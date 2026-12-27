@@ -554,6 +554,13 @@ impl Project {
                                 }
                             }
                             Lies::Guest => {
+                                let away = |c: &&Clip| c.start < cut.0 || c.start >= cut.0 + cut.1;
+                                for c in b.clips.iter().filter(|c| captions && away(c)) {
+                                    if let Some(new_one) = part_of_guest(c, &step, self.fps).filter(|_| came.insert((b.id, c.start, c.id)))
+                                    {
+                                        new.push((new_one, Sort::Caption));
+                                    }
+                                }
                                 for c in between(b, cut).iter().filter(may) {
                                     if let Some(c) = guest(c, captions, &step, self.fps).filter(|_| came.insert((b.id, c.start, c.id))) {
                                         let sound = b.kind != TrackKind::Video;

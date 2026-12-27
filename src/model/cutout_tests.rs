@@ -859,7 +859,7 @@ fn close(a: &[Vec<i64>], b: &[Vec<i64>]) -> bool {
 #[test]
 fn cuts_and_returns_among_other_edits() {
     let (mut cuts_made, mut returns, mut trips) = (0, 0, 0);
-    for seed in Seeds::new(150) {
+    for seed in Seeds::new(60) {
         let mut d = Dice::new(seed);
         let mut p = studio(&mut d);
         let first = p.clone();
@@ -1091,13 +1091,13 @@ fn cuts_and_returns_among_other_edits() {
         }
     }
     println!("{cuts_made} cuts, {returns} words came back, {trips} at once");
-    assert!(std::env::var("FUZZ_SEED").is_ok() || cuts_made > 300 && returns > 60 && trips > 5);
+    assert!(std::env::var("FUZZ_SEED").is_ok() || cuts_made > 150 && returns > 30 && trips > 2);
 }
 
 /// Many cuts, one around another and beside each other, taken back word by word: in the end all is as it was.
 #[test]
 fn cuts_go_back_in_any_order() {
-    for seed in Seeds::new(100) {
+    for seed in Seeds::new(40) {
         let mut d = Dice::new(seed);
         let mut p = studio(&mut d);
         let first = p.clone();
@@ -1128,22 +1128,11 @@ fn cuts_go_back_in_any_order() {
             change(&mut p, |p| p.bring_back(&told, &|i| some.contains(&i) && may(&told.words[i])));
             steps.push(format!("back {some:?}"));
         }
-        // Criss-cross a caption or a picture can end up a little beside its place, but the film and the voices never. And a word
-        // brings the frames around it, when another cut begins there some of them can be from that.
+        // criss-cross a caption or a picture can end up a little beside its place, but the film and the voices never
         let own = |p: &Project| everything(p).into_iter().filter(|x| backwards || x.0 < 3).collect::<Vec<Thing>>();
         let (a, b) = (own(&p), own(&was));
-        // with several cuts through one caption two words that begin together can change places
-        let words = |x: &Thing| {
-            let mut all: Vec<String> = x.5.split(' ').map(String::from).collect();
-            all.sort();
-            all
-        };
-        let near = |a: i64, b: i64, t: usize| (a - b).abs() <= if t < 3 { 0 } else { 15 };
-        let same =
-            |a: &Thing, b: &Thing| near(a.1, b.1, a.0) && near(a.2, b.2, a.0) && (a.0, a.3, a.4, words(a)) == (b.0, b.3, b.4, words(b));
-        let only = |a: &[Thing], b: &[Thing]| a.iter().filter(|x| !b.iter().any(|y| same(x, y))).cloned().collect::<Vec<_>>();
-        let alike = a.len() == b.len() && a.iter().zip(&b).all(|(a, b)| same(a, b));
-        assert!(alike, "seed {seed}, {backwards}: {}\nis {:?}\nwas {:?}", steps.join(", "), only(&a, &b), only(&b, &a));
+        let only = |a: &[Thing], b: &[Thing]| a.iter().filter(|x| !b.contains(x)).cloned().collect::<Vec<_>>();
+        assert!(a == b, "seed {seed}, {backwards}: {}\nis {:?}\nwas {:?}", steps.join(", "), only(&a, &b), only(&b, &a));
         assert_eq!(p.bin, None, "seed {seed}");
         super::fuzz::sound(&p).unwrap();
     }

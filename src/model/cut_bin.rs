@@ -117,7 +117,7 @@ impl Clip {
                 && m.len.0 > 0
                 && words.into_iter().all(|w| sane((w.t, w.len)) && w.text.len() <= 400)
         });
-        self.late = self.late.clamp(0, self.start.max(0));
+        self.late = self.late.clamp(0, FAR);
         self.moved.truncate(2000);
     }
 }
@@ -152,6 +152,24 @@ impl Project {
             }
         }
         out.into_iter().map(|(cut, p)| (cut, p.1)).collect()
+    }
+
+    /// By which cut each stretch of what is missing went, as its part of the bin.
+    pub(super) fn cut_spans(&self, missing: &[(i64, i64)]) -> Vec<((i64, i64), Range<i64>)> {
+        let marks = self.bin.as_ref().map_or(&[][..], |b| &b.0.markers);
+        let (mut out, mut before): (Vec<((i64, i64), Range<i64>)>, i64) = (vec![], 0);
+        for &(x, len) in missing {
+            let mut at = x;
+            while at < x + len {
+                let mark = marks[..marks.partition_point(|m| m.t <= at)].last().filter(|m| m.t + m.len > at);
+                let cut = mark.map_or((at, x + len - at), |m| (m.t, m.len));
+                let end = (cut.0 + cut.1).min(x + len);
+                out.push((cut, before + at - x..before + end - x));
+                at = end;
+            }
+            before += len;
+        }
+        out
     }
 
     /// the bin, to put something in

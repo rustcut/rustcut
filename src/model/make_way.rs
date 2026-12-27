@@ -55,6 +55,12 @@ impl Moved {
     /// Something else has moved the clip or the cut, so both ends of the way are meant from here on. A caption is long as its words
     /// are, a picture wants to be as long as it was before all cuts.
     pub(super) fn anchor(&mut self, start: i64, len: i64, cut: i64, caption: bool) {
+        if self.len.1 == ALONE {
+            let (now, (from, till)) = (start - cut, self.start);
+            let (from, till) = if now >= 0 { (from, now + self.cut.1 + len) } else { (now, till) };
+            (self.start, self.len) = ((from, now), ((till - from).max(len), len));
+            return;
+        }
         if self.len.1 != 0 {
             let (start, by) = (start - cut, start - cut - self.start.1);
             let more = if caption { len - self.len.1 } else { 0 };
@@ -227,6 +233,7 @@ impl Row {
                 }
                 _ if !self.linked => {}
                 _ => {
+                    s.away = own.map(|m| m.home).filter(|h| *h != NOBODY && step.shut.is_empty()).or(s.away);
                     s.start = match own {
                         Some(m) => step.from.1 + shut(&step.shut, m.start.0).0,
                         None => s.start + if s.start >= step.at.1 { step.long.1 } else { 0 },
@@ -340,6 +347,37 @@ pub(super) fn lose_words(c: &mut Clip, cut: (i64, i64), parts: &[(i64, i64)], fp
     let words = gone.map(|w| Word { text: was[w.at].into(), t: old.start + w.t, len: w.len, sure: w.sure }).collect();
     let text = Some(Wrote { was, left, said: old.said.to_vec() });
     Some(Moved { cut, start: (old.start, c.start), len: (old.len, c.len), home: NOBODY, words, text })
+}
+
+/// In `Moved::len` of a caption whose other words are still cut out: `start` says from where to where it lay in that cut, and the
+/// rest is known when it has a place.
+const ALONE: i64 = -1;
+
+/// A caption can have lost some words to one cut and then the rest to another, and only the first ones come back.
+pub(super) fn part_of_guest(c: &Clip, step: &Back, fps: Fps) -> Option<Clip> {
+    let mut m = c.moved.iter().find(|m| m.cut == step.cut)?.clone();
+    let mut other = c.moved.iter().find(|m| (m.cut.0..m.cut.0 + m.cut.1).contains(&c.start))?.clone();
+    let words: Vec<Word> = m.words.extract_if(.., |w| !shut(&step.shut, w.t + w.len / 2).1).collect();
+    let from = m.start.0.max(0);
+    let till = (m.start.0 + m.len.0).min(step.cut.1);
+    if words.is_empty() || till <= from {
+        return None;
+    }
+    let place = |t: i64| shut(&step.shut, t).0;
+    let mut c = Clip { len: other.len.0, ..c.clone() };
+    let text = c.words()?.to_string();
+    let still = c.spoken().into_iter().map(|w| Word { text: text[w.at].into(), t: other.start.0 + w.t, len: w.len, sure: w.sure });
+    other.words.extend(still.collect::<Vec<_>>());
+    (other.start, other.len, other.text) = ((other.start.0, other.start.0 + other.len.0), (0, ALONE), None);
+    c.set_tail((place(till) - place(from)).max(1), fps);
+    c.start = step.from.0 + place(from);
+    c.said = [].into();
+    c.write(String::new());
+    let back = words.into_iter().map(|w| Word { t: place(w.t) - place(from), len: (place(w.t + w.len) - place(w.t)).max(1), ..w });
+    c.say_again(&back.collect::<Vec<_>>());
+    (m.start, m.len, m.text) = ((from, place(from)), (till - from, c.len), None);
+    c.moved = vec![other, m];
+    Some(c)
 }
 
 /// A picture or a caption that lay in a cut completely, when it can be seen again. A caption comes with its first word.
@@ -495,7 +533,8 @@ impl Project {
         for t in &mut self.tracks {
             let mut free = 0;
             for c in &mut t.clips {
-                if c.start != free {
+                // it does not stand behind another one any more
+                if c.start != free || c.late > c.start {
                     c.late = 0;
                 }
                 free = c.end();
@@ -562,7 +601,7 @@ impl Project {
         }
         self.anchor();
         // its own track may have room when the cut before it is taken back too
-        let places = self.cut_places();
+        let (places, still) = (self.cut_places(), self.still_missing(&[]));
         for (id, home) in later {
             let Some(c) = self.clip_mut(id) else { continue };
             let Some((at, cut)) = places.iter().filter(|p| *p.1 <= c.start).map(|p| (*p.1, *p.0)).max() else { continue };
@@ -570,8 +609,12 @@ impl Project {
                 Some(m) if m.home != NOBODY => {}
                 Some(m) => m.home = home,
                 None => {
-                    let start = c.start - at;
-                    c.moved.push(Moved { cut, start: (start, start), len: (c.len, c.len), home, words: vec![], text: None });
+                    // where it will be when that is open again, as if it had made way for it
+                    let start = still
+                        .iter()
+                        .filter(|m| m.0 < cut.0 + cut.1 && m.0 + m.1 > cut.0)
+                        .fold(c.start - at, |t, m| if t >= m.0 - cut.0 { t + m.1.min(cut.0 + cut.1 - m.0) } else { t });
+                    c.moved.push(Moved { cut, start: (start, c.start - at), len: (c.len, c.len), home, words: vec![], text: None });
                 }
             }
         }
