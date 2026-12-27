@@ -8542,7 +8542,7 @@ msgid "Seven speakers around you and a subwoofer. With two speakers you hear it 
 msgstr "Семь динамиков вокруг и сабвуфер. На двух динамиках слышно сведённый звук"
 
 msgid " BPM"
-msgstr " BPM"
+msgstr " уд/мин"
 
 msgid "Tempo"
 msgstr "Темп"
