@@ -181,7 +181,8 @@ fn processes_end_when_nobody_needs_them() {
     let memory = old[0].0.shared.path().to_path_buf();
     assert_eq!(memory.is_file(), cfg!(windows), "its name is only needed until the other side has opened it");
     drop(old);
-    assert!(!there() && !memory.exists());
+    // the thread that listens to it may just have it in its hand
+    assert!((0..200).any(|_| !there() && !memory.exists() || (std::thread::sleep(Duration::from_millis(10)), false).1));
     assert_eq!(CHUNK, 256);
 }
 
