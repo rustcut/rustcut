@@ -37,6 +37,9 @@ pub fn step_words(a: &Project, b: &Project, mine: &BTreeSet<Id>) -> String {
     if !gone.is_empty() {
         return tf!("Removed {} from the project", files(&gone));
     }
+    if a.media.iter().any(|m| b.media(m.id).is_some_and(|n| n.talks != m.talks)) {
+        return t!("Corrected a word").into();
+    }
     things(a, b)
         .or_else(|| whole(a, b))
         .or_else(|| come_and_go(a, b, &old, &new))
@@ -147,12 +150,31 @@ fn whole(a: &Project, b: &Project) -> Option<String> {
     })
 }
 
+/// The first words that are heard in `a` and not in `b`. None when there are none, or when `b` has new ones as well.
+fn said_less(a: &Project, b: &Project) -> Option<String> {
+    let heard = |p: &Project| p.transcript().words.iter().filter(|w| w.gone.is_none()).map(|w| w.word).collect::<Vec<_>>();
+    let (old, new) = (heard(a), heard(b));
+    let (was, is): (BTreeSet<WordId>, BTreeSet<WordId>) = (old.iter().copied().collect(), new.iter().copied().collect());
+    let mut lost = old.iter().filter(|w| !is.contains(w)).peekable();
+    lost.peek()?;
+    let first: Vec<&str> = lost.take(12).filter_map(|w| Some(a.word(*w)?.text.as_str())).collect();
+    is.is_subset(&was).then(|| short(&first.join(" ")))
+}
+
 /// clips that are new or gone
 fn come_and_go(a: &Project, b: &Project, old: &BTreeMap<Id, (usize, &Clip)>, new: &BTreeMap<Id, (usize, &Clip)>) -> Option<String> {
     let come: Vec<&Clip> = new.iter().filter(|c| !old.contains_key(c.0)).map(|c| c.1.1).collect();
     let gone: Vec<&Clip> = old.iter().filter(|c| !new.contains_key(c.0)).map(|c| c.1.1).collect();
     if come.is_empty() {
-        return (!gone.is_empty()).then(|| tf!("Deleted {}", some(a, &gone)));
+        if gone.is_empty() {
+            return None;
+        }
+        return Some(said_less(b, a).map_or_else(|| tf!("Deleted {}", some(a, &gone)), |w| tf!("Brought back “{w}”")));
+    }
+    if come.iter().all(|c| old.values().any(|o| c.kind == o.1.kind && c.family() == o.1.family()))
+        && let Some(w) = said_less(a, b)
+    {
+        return Some(tf!("Cut out “{w}”"));
     }
     let room = |c: &Clip| c.name == "Room" && matches!(c.kind, Kind::Media(m) if a.media(m).is_none());
     match come.iter().filter(|c| room(c)).count() {

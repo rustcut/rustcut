@@ -141,6 +141,40 @@ fn music_is_not_listened_to() {
     assert!(only(&s.p, &Who::Clips([9999].into())).is_none());
 }
 
+#[test]
+fn whole_files_are_heard_once() {
+    let mut s = Studio::new("unheard");
+    let (one, two, song) = (tone(&mut s, 200.0), tone(&mut s, 300.0), tone(&mut s, 400.0));
+    s.p.media.iter_mut().find(|m| m.id == song).unwrap().beats.at = vec![0.0, 0.5];
+    s.clip(0, one, 0, 30, 60);
+    s.clip(0, one, 30, 30, 0);
+    s.clip(0, two, 60, 30, 0).side = Channel::Left;
+    s.clip(1, song, 0, 90, 0);
+    let all = unheard(&s.p);
+    assert_eq!(all, [(one, 0, Channel::Both), (two, 0, Channel::Left)]);
+    let q = in_a_row(&s.p, &all);
+    assert_eq!(q.tracks[0].clips.iter().map(|c| (c.start, c.len, c.src_in, c.side)).collect::<Vec<_>>(), [
+        (0, 150, 0.0, Channel::Both),
+        (210, 150, 0.0, Channel::Left)
+    ]);
+    let said = |text: &str, start, end| Said { text: text.into(), start, end, sure: 90 };
+    let talks = by_file(&q, &[said("a", 100, 400), said("b", 4900, 5050), said("c", 7100, 7500)]);
+    let words = |t: &Talk| t.words.iter().map(|w| (w.text.clone(), w.start, w.end)).collect::<Vec<_>>();
+    assert_eq!(words(&talks[0]), [("a".to_string(), 100, 400), ("b".into(), 4900, 5000)]);
+    assert_eq!((words(&talks[1]), talks[1].side), (vec![("c".to_string(), 100, 500)], Channel::Left));
+    for ((id, ..), t) in all.iter().zip(talks) {
+        s.p.media.iter_mut().find(|m| m.id == *id).unwrap().talks.push(t);
+    }
+    assert_eq!(unheard(&s.p), []);
+    // the two sides apart are heard already when all of it was
+    s.p.tracks[0].clips[0].side = Channel::Right;
+    assert_eq!(unheard(&s.p), []);
+    let new = s.p.make_compound(&s.p.tracks[0].clips.iter().map(|c| c.id).collect()).unwrap().0;
+    s.p.media.iter_mut().find(|m| m.id == two).unwrap().talks.clear();
+    assert!(s.p.clip(new).is_some());
+    assert_eq!(unheard(&s.p), [(two, 0, Channel::Left)]);
+}
+
 /// A program that stands in for the engine. On a graphics card it breaks after the first word.
 #[cfg(unix)]
 #[test]

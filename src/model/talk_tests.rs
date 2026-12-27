@@ -273,6 +273,23 @@ fn only_the_text_of_a_word_is_corrected() {
 }
 
 #[test]
+fn the_history_says_which_words() {
+    let mut p = film("one two three four five six");
+    let was = p.clone();
+    cut(&mut p, "two three");
+    assert_eq!(step_words(&was, &p, &BTreeSet::new()), "Cut out “two three”");
+    let was = p.clone();
+    back(&mut p, "two three");
+    assert_eq!(step_words(&was, &p, &BTreeSet::new()), "Brought back “two three”");
+    let was = p.clone();
+    p.correct(p.transcript().words[0].word, "won");
+    assert_eq!(step_words(&was, &p, &BTreeSet::new()), "Corrected a word");
+    let was = p.clone();
+    p.split(1, 45);
+    assert!(step_words(&was, &p, &BTreeSet::new()).starts_with("Split"));
+}
+
+#[test]
 fn paragraphs_end_at_pauses_and_with_the_speaker() {
     let mut p = film("one two | three four");
     let parts = |p: &Project| {
