@@ -48,12 +48,17 @@ pub struct Project {
     pub luts: Vec<Arc<Cube>>,
     #[serde(default, skip_serializing_if = "PluginParts::none")]
     pub plugins: PluginParts,
+    /// Effects from files that it uses, as they were when it was saved. `packed` brings them up to date.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub effect_files: Vec<Arc<str>>,
 }
 
 /// the newest version a file can have
 pub const VERSION: u32 = PLUGS;
-/// It has a plugin for sound, an older rustcut can not read that. 10 are effects from files.
+/// It has a plugin for sound, an older rustcut can not read that.
 pub const PLUGS: u32 = 11;
+/// It has effects from files in it. An older rustcut would forget the files.
+pub const OWN_EFFECTS: u32 = 10;
 /// It was made from a template or has several cameras in one clip. An older rustcut would forget which clips wait for a picture and
 /// which camera is seen.
 pub const TEMPLATE: u32 = 9;
@@ -107,6 +112,7 @@ impl Default for Project {
             open: 0,
             luts: vec![],
             plugins: Default::default(),
+            effect_files: vec![],
         };
         p.add_track(TrackKind::Video);
         p.add_track(TrackKind::Audio);

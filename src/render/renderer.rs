@@ -407,7 +407,7 @@ pub struct Renderer {
     pub(super) steady: Steady,
 }
 
-type Building = (Option<Stage>, Option<Lathe>, Option<wgpu::RenderPipeline>, Option<MaskPainter>, HashMap<&'static str, chain::Pipes>);
+type Building = (Option<Stage>, Option<Lathe>, Option<wgpu::RenderPipeline>, Option<MaskPainter>, chain::Made);
 
 /// pictures per second of the footage on the cards of the library
 pub const CARD_RATE: Fps = Fps { num: 12, den: 1 };
@@ -646,7 +646,9 @@ impl Renderer {
         self.pool.turn_page();
         self.echoes = 0;
         self.sound.picture_begins();
+        self.chain.begin_picture(Some(size));
         let ready = self.scene(p, frame, size, wait);
+        self.chain.begin_picture(None);
         self.sound.picture_ends();
         // only now, or the clips below would throw away what an echo above them needs
         self.pool.echoes = self.echoes;

@@ -7,7 +7,7 @@ use crate::plugins::{self, About, Hold, No, Param, Seat};
 use crate::ui::editor::Msg;
 use crate::ui::fetching::bar;
 use crate::ui::settings::config_dir;
-use crate::ui::widgets::{big, empty, icons, main, seen, window};
+use crate::ui::widgets::{big, empty, icons, main, seen, trust, window};
 use crate::ui::{Editor, mixer, theme};
 use eframe::egui::containers::menu::{MenuConfig, SubMenuButton};
 use eframe::egui::{self, Align, Button, Context, Layout, PopupCloseBehavior, RichText, ScrollArea, TextEdit, Ui, vec2};
@@ -391,7 +391,7 @@ struct Own {
     window: plugins::Window,
     /// Somebody has clicked for it. Otherwise it comes with a new plugin, and one without a window is nothing to talk about.
     asked: bool,
-    name: String,
+    name: &'static str,
 }
 
 pub fn open_window(ed: &mut Editor, seat: Seat, asked: bool) {
@@ -400,11 +400,11 @@ pub fn open_window(ed: &mut Editor, seat: Seat, asked: bool) {
     if let Some(o) = ed.plugins.own.iter().find(|o| o.seat == seat && o.window.is_for(plugin)) {
         return o.window.raise();
     }
-    let name = plugin.of.name.clone();
+    let name = plugin.of.name;
     let title = mixer::title(&p, seat.0, seat.1).unwrap_or_default();
     match plugins::show(plugin, e.state.as_ref(), seat, &title) {
         Ok(window) => ed.plugins.own.push(Own { seat, window, asked, name }),
-        Err(no) => ed.complain(no.says(&name)),
+        Err(no) => ed.complain(no.says(name)),
     }
 }
 fn effect(p: &Project, (whose, i): Seat) -> Option<&Effect> {
@@ -422,7 +422,7 @@ fn windows(ed: &mut Editor, front: bool) {
             Ok(false) => return false,
             Err(why) => {
                 if o.asked {
-                    ed.complain(No::Broken(why).says(&o.name));
+                    ed.complain(No::Broken(why).says(o.name));
                 }
                 return false;
             }
@@ -538,27 +538,19 @@ pub fn show(ed: &mut Editor, ctx: &Context) {
 
 fn question(ed: &mut Editor, ctx: &Context) {
     let all = ed.p.strange_plugins();
-    let (mut open, mut yes) = (!all.is_empty(), false);
-    window(ctx, t!("This project uses plugins"), "strange plugins", &mut open, 460.0, None, |ui| {
-        ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
-            all.iter().for_each(|p| _ = ui.label(seen(&p.of.name)).on_hover_text(seen(&p.of.maker)));
-        });
-        ui.add_space(6.0);
-        ui.label(t!("This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. Switch them on if you trust whoever sent you the project."));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            yes = ui.add(main("Switch them on")).clicked();
-            if ui.add(big("Leave them off")).on_hover_text(t!("You hear the project without them, and they stay in it")).clicked() {
-                ed.plugins.asks = false;
-            }
-        });
-    });
-    if yes {
+    let names: Vec<_> = all.iter().map(|p| (p.of.name, p.of.maker)).collect();
+    let why = t!(
+        "This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. Switch them on if you trust the person who sent you the project."
+    );
+    let without = t!("You hear the project without them, and they stay in it");
+    let said =
+        if all.is_empty() { Some(false) } else { trust(ctx, t!("This project uses plugins"), "strange plugins", &names, why, without) };
+    if said == Some(true) {
         ed.p.allow_plugins();
         // now it differs from its file, so the yes is saved with it
         ed.in_every_step(|p| Some(p.marked()));
     }
-    ed.plugins.asks &= open && !yes;
+    ed.plugins.asks = said.is_none();
 }
 
 /// Why the plugin with these settings is not heard, in the window of the effect.

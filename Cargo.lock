@@ -2324,6 +2324,8 @@ dependencies = [
  "unicode-bidi",
  "unicode-script",
  "vst3",
+ "wgpu",
+ "winit",
  "x11rb",
  "zeno",
  "zune-jpeg",

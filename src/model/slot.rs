@@ -43,11 +43,11 @@ impl Slot {
             Slot::Path(..) => ValueKind::Path,
         }
     }
-    /// "Centre X" for a part of a point
-    pub fn name(self) -> String {
+    /// "Centre X" for a part of a point. Not a `String`: `t!` knows a name out of a file by where it is, see `lang::foreign`.
+    pub fn name(self) -> std::borrow::Cow<'static, str> {
         match self {
             Slot::Effect(_, v, part) | Slot::Mask(_, v, part) if v.kind == ValueKind::Point => {
-                format!("{} {}", t!(v.name), ["X", "Y"][part as usize & 1])
+                format!("{} {}", t!(v.name), ["X", "Y"][part as usize & 1]).into()
             }
             s => t!(s.info().name).into(),
         }

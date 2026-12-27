@@ -4,6 +4,7 @@
 //!
 //! Every computer has a secret, and marks with it what was made or allowed there. The marks go along in the project. Whoever finds
 //! one of his own knows that nobody has changed what it stands on, and nobody else can make one.
+use crate::lang::foreign;
 use crate::lock::Mutex;
 use crate::model::*;
 use serde::{Deserialize, Serialize};
@@ -30,8 +31,9 @@ pub struct Plugin {
 pub struct PluginName {
     /// "clap:" and the id its maker gave it
     pub id: String,
-    pub name: String,
-    pub maker: String,
+    /// these two are in the language of its maker, `t!` leaves them alone
+    pub name: &'static str,
+    pub maker: &'static str,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -52,10 +54,10 @@ impl Plugin {
     pub fn new(id: &str, name: &str, maker: &str) -> Plugin {
         static ALL: Mutex<Vec<&'static PluginName>> = Mutex::new(vec![]);
         let short = |s: &str| s.chars().filter(|c| !c.is_control()).take(200).collect::<String>();
-        let new = PluginName { id: short(id), name: short(name), maker: short(maker) };
+        let (id, name, maker) = (short(id), short(name), short(maker));
         let mut all = ALL.lock().unwrap();
-        let of = all.iter().copied().find(|n| **n == new).unwrap_or_else(|| {
-            all.push(Box::leak(Box::new(new)));
+        let of = all.iter().copied().find(|n| (&n.id, n.name, n.maker) == (&id, &name, &maker)).unwrap_or_else(|| {
+            all.push(Box::leak(Box::new(PluginName { id, name: foreign(&name), maker: foreign(&maker) })));
             all[all.len() - 1]
         });
         Plugin { of, delay: 0 }
@@ -68,7 +70,7 @@ impl From<PluginSaved> for Plugin {
 }
 impl From<Plugin> for PluginSaved {
     fn from(p: Plugin) -> PluginSaved {
-        PluginSaved { id: p.of.id.clone(), name: p.of.name.clone(), maker: p.of.maker.clone(), delay: p.delay }
+        PluginSaved { id: p.of.id.clone(), name: p.of.name.into(), maker: p.of.maker.into(), delay: p.delay }
     }
 }
 
@@ -106,7 +108,7 @@ pub fn plugin_value(id: u32, name: &str, [min, max, default]: [f32; 3], step: f3
     let (default, step) = (sane(default).clamp(min, max), sane(step).max(0.0));
     let name: String = name.chars().filter(|c| !c.is_control()).take(100).collect();
     ALL.lock().unwrap().entry((id, name, [min, max, default, step].map(f32::to_bits))).or_insert_with_key(|(id, name, _)| {
-        let (key, name) = (id.to_string().leak(), name.clone().leak());
+        let (key, name) = (id.to_string().leak(), foreign(name));
         Box::leak(Box::new(Value { step, ..Value::sound(key, name, min, max, default, "", Scale::Even) }))
     })
 }

@@ -14,6 +14,7 @@ mod fetch;
 mod freesound;
 mod lock;
 mod media;
+mod memory;
 mod model;
 mod plugins;
 mod presence;
@@ -31,7 +32,9 @@ fn main() {
         ["plugin", file] => std::process::exit(plugins::run(file.as_ref()).is_err() as i32),
         _ => {}
     }
-    crash::watch(Some(&ui::config_dir()));
+    // it is there to die instead of the others, nobody has to hear of that
+    let tries = args.first().is_some_and(|a| a == "effect");
+    crash::watch(Some(&ui::config_dir()).filter(|_| !tries).map(|d| d.as_path()));
     if cli::wants(&args) {
         std::process::exit(cli::run(&args));
     }

@@ -244,6 +244,9 @@ impl EffectKind {
         ["glow", "bloom", "shadow", "long_shadow", "rays", "blur", "reflection"].contains(&self.key)
     }
     pub fn find(key: &str) -> Option<&'static EffectKind> {
+        if key.starts_with(FROM_FILE) {
+            return made_from_file(key).map(Made::look);
+        }
         EffectKind::all().chain(&MATERIALS).chain(&SHAPES).chain(&STAGES).chain([&SOLID, &VIEW]).find(|k| k.key == key)
     }
     /// every word has to be somewhere in the name, the group or what else people call it
@@ -262,6 +265,8 @@ impl EffectKind {
 /// What is in this group only looks at one pixel at a time, so all of it fits into a LUT. Untouched it leaves the picture
 /// exactly as it is, see `EffectNow::idle`.
 pub const COLOUR: &str = "Colour";
+/// the group of effects from files
+pub const YOURS: &str = "Yours";
 /// The switch with which `selective` shows what it is about. The player turns it on for a look, it is in no list and no project.
 pub const SHOW: &str = "show";
 /// This one is not drawn on its clip but as a layer of its own below it, that covers the canvas.

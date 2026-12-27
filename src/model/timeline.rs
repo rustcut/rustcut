@@ -201,6 +201,7 @@ impl Project {
             script: String::new(),
             luts: vec![],
             plugins: Default::default(),
+            effect_files: vec![],
             ..*self
         };
         p.swap(&mut t);

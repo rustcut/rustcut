@@ -41,6 +41,12 @@ winit = { version = "0.30", default-features = false, features = ["x11"] }
 zeno = "0.3"
 zune-jpeg = "0.5"
 
+# comes with eframe anyway. With this it takes a shader as naga has read it, render/effect_file.rs needs that
+[dependencies.wgpu]
+version = "30"
+default-features = false
+features = ["naga-ir"]
+
 # comes with eframe anyway: which screens there are, and a key that works everywhere
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
 x11rb = { version = "0.13", default-features = false, features = ["randr"] }
