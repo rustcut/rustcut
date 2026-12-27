@@ -23,6 +23,37 @@ fn set(ids: &[Id]) -> BTreeSet<Id> {
     ids.iter().copied().collect()
 }
 
+/// What is pasted or falls into the window is seen, and stays together.
+#[test]
+fn new_clips_go_over_all_pictures_of_their_time() {
+    let clips = |of: &[(i64, i64)]| of.iter().map(|&(s, len)| Clip::new(s as Id + 100, Kind::Adjust, s, len)).collect::<Vec<_>>();
+    let on = |p: &Project, id: Id| p.find(id).map(|(t, i)| (t, p.tracks[t].clips[i].start)).unwrap();
+    let mut p = Project { next_id: 500, ..Default::default() };
+    p.tracks = vec![Track::new(TrackKind::Video, "a".into()), Track::new(TrackKind::Video, "b".into())];
+    p.tracks[0].clips = vec![Clip::new(1, Kind::Adjust, 0, 100)];
+
+    // one of them would fit on the main track, but not all
+    let mut q = p.clone();
+    q.place_over(TrackKind::Video, clips(&[(80, 50), (130, 50)]));
+    assert_eq!((on(&q, 180), on(&q, 230)), ((1, 80), (1, 130)));
+    // nothing is there, so it is the main one. The magnet leaves no gap before it
+    for (magnetic, at) in [(true, 100), (false, 130)] {
+        let mut q = Project { magnetic, ..p.clone() };
+        q.place_over(TrackKind::Video, clips(&[(130, 50), (180, 20)]));
+        assert_eq!((on(&q, 230), on(&q, 280)), ((0, at), (0, at + 50)));
+    }
+    // free on the main track, and nobody would see it below the other
+    p.tracks[1].clips = vec![Clip::new(2, Kind::Adjust, 150, 100)];
+    let mut q = p.clone();
+    q.place_over(TrackKind::Video, clips(&[(160, 10)]));
+    assert_eq!((q.tracks.len(), on(&q, 260)), (3, (2, 160)));
+    // captions stay in front
+    p.tracks.insert(1, Track::new(TrackKind::Video, "c".into()));
+    p.tracks[2].captions = true;
+    p.place_over(TrackKind::Video, clips(&[(20, 200)]));
+    assert_eq!((p.tracks.len(), on(&p, 120)), (3, (1, 20)));
+}
+
 #[test]
 fn music_ends_with_the_picture() {
     let (mut p, ids) = setup();

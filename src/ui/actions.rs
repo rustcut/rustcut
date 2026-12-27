@@ -549,6 +549,9 @@ impl Action {
 
 impl Editor {
     pub fn act(&mut self, a: Action) {
+        if a == Action::Paste {
+            return self.paste_latest();
+        }
         if self.source_focus && self.source_act(a) || self.keys_act(a) || self.mask_act(a) {
             return;
         }
@@ -578,7 +581,7 @@ impl Editor {
                 self.edit().delete(&sel, false);
             }
             Action::Copy => self.copy(),
-            Action::Paste => self.paste(head),
+            Action::Paste => {} // see above
             Action::PasteSettings => crate::ui::inspector::attributes::ask(self),
             // `copy` would leave the clipboard as it is, and something else be pasted
             Action::Duplicate if self.selected().is_empty() => {}
@@ -761,15 +764,8 @@ impl Editor {
                 clips.iter_mut().for_each(|c| c.off = off);
             }
             Action::AddText => {
-                let p = self.edit();
-                let id = p.id();
-                p.place_above(Clip::new(
-                    id,
-                    Kind::Text(TextStyle { text: crate::lang::sample("Text"), ..Default::default() }),
-                    head,
-                    second * 3,
-                ));
-                (self.sel, self.focus_text) = ([id].into(), true);
+                self.add_text(crate::lang::sample("Text"), head);
+                self.focus_text = true;
             }
             Action::AddAdjustment => {
                 // over what is selected, or from here on
@@ -939,7 +935,7 @@ impl Editor {
             | Action::Stand3D
             | Action::BehindPeople
             | Action::MakeCompound => !self.sel.is_empty(),
-            Action::Paste => self.clipboard.is_some() || !self.keys.clipboard.is_empty(),
+            Action::Paste => self.clipboard.is_some() || !self.keys.clipboard.is_empty() || self.something_elsewhere(),
             Action::PasteSettings => self.clipboard.is_some() && !self.sel.is_empty(),
             Action::Lift | Action::Extract => self.p.range.is_some(),
             Action::Group => sel().len() > 1,
@@ -1026,12 +1022,19 @@ impl Editor {
         }
         self.keys.clipboard.clear();
         self.clipboard = Some((self.p.clone(), sel));
-        // egui only reports a paste when the system clipboard holds something
-        self.ctx.copy_text("rustcut clips".into());
+        self.ctx.copy_text(crate::ui::paste::mark());
+    }
+
+    pub(in crate::ui) fn add_text(&mut self, text: String, at: i64) {
+        let len = self.p.fps.f64().round() as i64 * 3;
+        let p = self.edit();
+        let id = p.id();
+        p.place_above(Clip::new(id, Kind::Text(TextStyle { text, ..Default::default() }), at, len));
+        self.sel = [id].into();
     }
 
     /// Put the copied clips at `at`, on their old tracks when there is room. They can come from another project.
-    fn paste(&mut self, at: i64) {
+    pub(in crate::ui) fn paste(&mut self, at: i64) {
         let Some((from, ids)) = self.clipboard.clone() else { return };
         let mut from = (*from).clone();
         if from.fps != self.p.fps {

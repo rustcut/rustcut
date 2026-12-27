@@ -42,7 +42,11 @@ fn work(code: &str) -> (String, String, Vec<String>) {
         OnOff,
         Stand3D,
     ] {
-        ed.act(a);
+        if a == Paste {
+            ed.paste(ed.head())
+        } else {
+            ed.act(a)
+        }
         ed.settle();
         ed.seek(ed.head() + 7);
     }

@@ -26,6 +26,7 @@ mod mark;
 mod mixer;
 mod multicam;
 mod music;
+mod paste;
 mod preview;
 mod prompter;
 mod record;

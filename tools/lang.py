@@ -28,7 +28,7 @@ HIDDEN = set("""expect env var_os var contains starts_with ends_with split split
     include_str include_bytes copy_text class_addMethod unreachable eprintln println print panic assert assert_eq assert_ne
     with_extension dropdown our_dir extension is_none_or contains_key eq_ignore_ascii_case link from_hash_of key with_title run_native
     pretty parse value slot unwrap_or_default modal concat t tf text_in writeln write eq all env_remove words change own now rename_all
-    split_terminator debug_assert Some_key user_of bind by_name add_bus preset with keyed asks look_for open_first open_part Tab Named Details Job in_details spot""".split())
+    split_terminator debug_assert Some_key user_of bind by_name add_bus preset with keyed asks look_for beside open_first open_part Tab Named Details Job in_details spot""".split())
 
 # Our own widgets translate what they are given, so plain English is right there.
 INSIDE = set("""say complain group fold sample row icon_button icon_at play_at toggle choice tabs big main export window empty plus

@@ -11423,6 +11423,21 @@ msgstr "ещё {n}"
 msgid "Copy something first"
 msgstr "Сначала что-нибудь скопируйте"
 
+msgid "There's nothing to paste"
+msgstr "Вставлять нечего"
+
+msgid "Those clips were copied in another rustcut window, and they can't go from one to the other yet"
+msgstr "Эти клипы скопированы в другом окне rustcut, а переносить их между окнами пока нельзя"
+
+msgid "This file is on the computer {name}. Drag it into the window once, then rustcut may open files from there"
+msgstr "Этот файл на компьютере {name}. Один раз перетащите его в окно, и rustcut сможет открывать файлы оттуда"
+
+msgid "This text is too long for a clip, up to {} characters fit"
+msgstr "Для клипа текст слишком длинный, помещается до {} символов"
+
+msgid "The copied picture can't be read"
+msgstr "Не удалось прочитать скопированную картинку"
+
 msgid "This is the outermost timeline"
 msgstr "Это самый внешний таймлайн"
 

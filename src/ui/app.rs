@@ -57,6 +57,7 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
             .with_min_inner_size([900.0, 560.0]),
         renderer: eframe::Renderer::Wgpu,
         wgpu_options: egui_wgpu::WgpuConfiguration { wgpu_setup: setup.into(), ..Default::default() },
+        clipboard_shortcuts: false, // `keys::Clipboard` does it
         #[cfg(target_os = "macos")]
         event_loop_builder: Some(Box::new(|_| mac::prepare())),
         ..Default::default()
@@ -64,6 +65,7 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
     let make = move |cc: &eframe::CreationContext| -> Result<Box<dyn eframe::App>, Box<dyn std::error::Error + Send + Sync>> {
         theme::apply(&cc.egui_ctx);
         trouble::watch(&cc.egui_ctx);
+        cc.egui_ctx.add_plugin(keys::Clipboard);
         let state = cc.wgpu_render_state.clone().ok_or(t!("no graphics"))?;
         let gpu = Gpu { device: state.device.clone(), queue: state.queue.clone(), backend: state.adapter.get_info().backend, name };
         let mut ed = Editor::new(cc.egui_ctx.clone(), Renderer::new(gpu));

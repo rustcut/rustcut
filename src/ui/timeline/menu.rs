@@ -12,7 +12,6 @@ pub(super) fn show(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
 
 fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     ui.set_min_width(230.0);
-    let pasteable = ed.clipboard.is_some();
     let found = v.menu.and_then(|id| ed.p.find(id));
     let Some((t, i)) = found else {
         // the gap under the mouse, and all of its track
@@ -40,7 +39,7 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
         item(ed, ui, Action::CloseAllGaps, true);
         ui.separator();
         range(ed, ui);
-        item(ed, ui, Action::Paste, pasteable);
+        item(ed, ui, Action::Paste, ed.can(Action::Paste));
         item(ed, ui, Action::AddText, true);
         item(ed, ui, Action::Marker, true);
         ui.menu_button(t!("Select"), |ui| select(ed, ui));
@@ -65,8 +64,8 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     for a in [Action::Cut, Action::Copy] {
         item(ed, ui, a, true);
     }
-    item(ed, ui, Action::Paste, pasteable);
-    item(ed, ui, Action::PasteSettings, pasteable);
+    item(ed, ui, Action::Paste, ed.can(Action::Paste));
+    item(ed, ui, Action::PasteSettings, ed.clipboard.is_some());
     for a in [Action::Duplicate, Action::Delete, Action::RippleDelete] {
         item(ed, ui, a, true);
     }
