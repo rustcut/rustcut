@@ -2285,8 +2285,9 @@ dependencies = [
 
 [[package]]
 name = "rustcut"
-version = "0.3.0-beta.9"
+version = "0.4.0-beta.1"
 dependencies = [
+ "arboard",
  "block2 0.6.2",
  "bytemuck",
  "cosmic-text",
@@ -2297,6 +2298,7 @@ dependencies = [
  "egui_tiles",
  "epaint",
  "epaint_default_fonts",
+ "image",
  "libc",
  "memmap2",
  "minisign-verify",

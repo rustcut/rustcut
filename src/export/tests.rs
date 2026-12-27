@@ -1073,17 +1073,27 @@ fn an_export_says_which_effects_nobody_has_allowed() {
     let blur = VisualEffect::new(1, EffectKind::find("blur").unwrap());
     p.clip_mut(id).unwrap().effects.push(VisualEffect { kind: "file:exported-strange".into(), ..blur });
     p.effect_files = vec![text.into()];
-    let notes = || {
-        let (set, prog) = (Settings { path: d.join("o.mp4"), replace: true, ..settings(&p) }, Progress::default());
-        run(&p, &set, Gpu::headless().unwrap(), &Bank::default(), &prog);
+    let notes = |p: &Project| {
+        let (set, prog) = (Settings { path: d.join("o.mp4"), replace: true, ..settings(p) }, Progress::default());
+        run(p, &set, Gpu::headless().unwrap(), &Bank::default(), &prog);
         prog.end.lock().unwrap().take().unwrap().unwrap();
         std::mem::take(&mut *prog.notes.lock().unwrap())
     };
     bring_effect_files(&p.effect_files);
-    let said = notes();
+    let said = notes(&p);
     assert!(said.len() == 1 && said[0].contains("allowed") && said[0].contains("Turns black"), "{said:?}");
     allow_effect(&effect_sum(text));
     effect_file_tried(text, None, Ok(()));
-    assert!(notes().is_empty());
+    assert!(notes(&p).is_empty());
+
+    // so many that the last ones get nothing
+    let text = "//! rustcut effect 1\n//! id: exported-many\n//! name: Heavy\n\
+        fn draw(uv: vec2f) -> vec4f { for (var i = 0; i < 2; i++) { } return src_at(uv); }";
+    effect_file_tried(text, Some(Path::new("/x/many.wgsl")), Ok(()));
+    let one = VisualEffect { kind: "file:exported-many".into(), ..p.clip(id).unwrap().effects[0].clone() };
+    p.clip_mut(id).unwrap().effects = (1..=64).map(|id| VisualEffect { id, ..one.clone() }).collect();
+    let said = notes(&p);
+    assert!(said.len() == 2 && said[0].contains("left out") && said[1].contains("early"), "{said:?}");
+    assert!(said.iter().all(|s| s.ends_with(": Heavy")), "{said:?}");
     clear(&d);
 }

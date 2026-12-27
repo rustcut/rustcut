@@ -694,9 +694,9 @@ fn run(ed: &mut Editor, e: &Entry) {
         What::Run(a) => {
             let (can, said) = (ed.can(*a), ed.toasts.len());
             ed.act(*a);
-            if !can && ed.toasts.len() == said {
+            if !can && *a != Action::Paste && ed.toasts.len() == said {
                 let missing = match a {
-                    Action::Paste | Action::PasteSettings => t!("Copy something first"),
+                    Action::PasteSettings => t!("Copy something first"),
                     Action::LeaveTimeline => t!("This is the outermost timeline"),
                     _ => t!("Select a clip for it first"),
                 };

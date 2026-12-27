@@ -1,6 +1,6 @@
 use crate::ui::Action;
 use crate::ui::widgets::{self, icons};
-use eframe::egui::{Context, Event, Key, KeyboardShortcut, Modifiers};
+use eframe::egui::{Context, Event, Key, KeyboardShortcut, Modifiers, Plugin, RawInput, ViewportId};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -68,6 +68,38 @@ fn shown(s: &str, mac: bool) -> String {
 /// What each action is bound to: the default, unless the user changed it.
 pub fn bound(custom: &BTreeMap<Action, String>, a: Action) -> &str {
     custom.get(&a).map_or(a.info().1, |s| s.as_str())
+}
+
+/// Makes of Ctrl+C, X and V what egui wants of them. egui-winit does so too, but it knows no files, prefers the address of a picture to
+/// the picture, and reads all of it before the window goes on. So here only text is read, and only for a text field.
+pub struct Clipboard;
+
+impl Plugin for Clipboard {
+    fn debug_name(&self) -> &'static str {
+        "clipboard"
+    }
+    fn input_hook(&mut self, ctx: &Context, raw: &mut RawInput) {
+        // `ctx` can not say yet what is in use in a window of its own, like that of the teleprompter
+        let typing = raw.viewport_id != ViewportId::ROOT || ctx.text_edit_focused();
+        raw.events.iter_mut().for_each(|e| for_egui(e, typing, crate::ui::paste::text));
+    }
+}
+
+fn for_egui(e: &mut Event, typing: bool, copied: impl Fn() -> Option<String>) {
+    let Event::Key { key, pressed: true, modifiers: m, .. } = *e else { return };
+    let is = |own, letter| key == own || m.command_only() && key == letter;
+    let windows = |with, name| cfg!(windows) && with && key == name;
+    if is(Key::Cut, Key::X) || windows(m.shift, Key::Delete) {
+        *e = Event::Cut;
+    } else if is(Key::Copy, Key::C) || windows(m.ctrl, Key::Insert) {
+        *e = Event::Copy;
+    } else if is(Key::Paste, Key::V) || windows(m.shift, Key::Insert) {
+        if let Some(text) = typing.then(copied).flatten() {
+            *e = Event::Paste(text);
+        } else if key == Key::Paste {
+            *e = Event::Key { key: Key::V, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND };
+        }
+    }
 }
 
 /// The key that an event stands for, named by where it sits: Shift+/ and not Shift+?
@@ -203,6 +235,28 @@ mod tests {
         assert_eq!(keys.map(|k| shown(k, false)), ["Ctrl+,", "Up", "", "Ctrl+Shift+Alt+Z"]);
         let (cmd, shift, option) = (icons::COMMAND, icons::ARROW_FAT_UP, icons::OPTION);
         assert_eq!(keys.map(|k| shown(k, true)), [format!("{cmd},"), "Up".into(), String::new(), format!("{option}{shift}{cmd}Z")]);
+    }
+
+    #[test]
+    fn only_a_text_field_has_the_clipboard_read() {
+        let key = |key, modifiers| Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
+        let ctrl = Modifiers { ctrl: true, command: true, ..Default::default() };
+        let now = |mut e: Event, typing, copied: Option<&str>| {
+            for_egui(&mut e, typing, || copied.map(String::from));
+            e
+        };
+        assert_eq!(now(key(Key::C, ctrl), false, None), Event::Copy);
+        assert_eq!(now(key(Key::X, ctrl), true, None), Event::Cut);
+        assert_eq!(now(key(Key::V, ctrl), true, Some("a")), Event::Paste("a".into()));
+        // a picture is nothing for a field, and without a field the key is a command
+        for (typing, copied) in [(true, None), (false, Some("a"))] {
+            assert_eq!(now(key(Key::V, ctrl), typing, copied), key(Key::V, ctrl));
+        }
+        let paste = now(key(Key::Paste, Modifiers::NONE), false, None);
+        assert_eq!(typed(&paste, Modifiers::NONE).map(|(m, k)| write(m, k)).unwrap(), "Ctrl+V");
+        for (k, m) in [(Key::V, Modifiers::NONE), (Key::V, ctrl | Modifiers::ALT), (Key::C, ctrl | Modifiers::SHIFT)] {
+            assert_eq!(now(key(k, m), true, Some("a")), key(k, m));
+        }
     }
 
     #[test]

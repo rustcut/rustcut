@@ -40,6 +40,9 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | who has to be named for a video | `p.credits(timeline)`, `credit_text` |
 | a file dialog | `ed.ask(Ask::...)` |
 | point at a button in the tutorial | `tutorial::spot(ui, name, rect)` where it is drawn, those of the toolbar and the player do so already. A step of a course is data in `ui/tutorial/first.rs`, one of a short lesson a branch in `lessons.rs`, see [A course](#a-course) |
+| what was copied last, here or in another program | `ui/paste.rs`: `look()`, never in the thread of the window. A kind of its own is a variant of `Copied` |
+| a folder beside the project for files rustcut makes | `ed.beside("Name")`, before the first save it is the one for recordings |
+| new clips over everything one sees at that time, on one track | `p.place_over(kind, clips)` |
 | start ffmpeg | `media::ffmpeg()`, a file to read: `media::open(&mut c, path)`, one that may hang: `media::within(c, most)` |
 | move the playhead by hand, with its sound | `ed.scrub(frame)`, by a command that only goes there: `ed.seek` |
 | play a few seconds of a clip to try something | `ed.listen_to(id)`, the playhead comes back |
@@ -318,7 +321,7 @@ xdotool mouseup 1; sleep 0.5
 X"
 ```
 
-The window is 1600 x 900, pictures land in `shots/` here. Drags need several small moves with pauses, a jump is not a drag. Read the picture at full size. Put two states below each other with `convert a.png b.png -crop 1600x350+0+550 +repage -append both.png`. There is no window manager and no sound card there, file dialogs do not work. Files are dropped with `python3 tools/drop.py x y file...`.
+The window is 1600 x 900, pictures land in `shots/` here. Drags need several small moves with pauses, a jump is not a drag. Read the picture at full size. Put two states below each other with `convert a.png b.png -crop 1600x350+0+550 +repage -append both.png`. There is no window manager and no sound card there, file dialogs do not work. Files are dropped with `python3 tools/drop.py x y file...`, and `python3 tools/copy.py image/png=a.png &` copies something as another program would.
 
 ## Recording the screen
 

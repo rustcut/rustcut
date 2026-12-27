@@ -100,6 +100,9 @@ pub struct Editor {
     pub sel: BTreeSet<Id>,
     /// a project as it was, and which of its clips were copied
     pub clipboard: Option<(Arc<Project>, BTreeSet<Id>)>,
+    /// how to find out what was copied last, tests have another way
+    pub look: Arc<dyn Fn() -> crate::ui::paste::Copied + Send + Sync>,
+    pub elsewhere: crate::ui::paste::Elsewhere,
     /// the window that pastes only some settings of it
     pub pasting: Option<crate::ui::inspector::attributes::Paste>,
     /// view, selection and clipboard of the keyframes panel
@@ -267,6 +270,8 @@ impl Editor {
             path: None,
             sel: BTreeSet::new(),
             clipboard: None,
+            look: Arc::new(if cfg!(test) { || crate::ui::paste::Copied::Nothing } else { crate::ui::paste::look }),
+            elsewhere: Default::default(),
             pasting: None,
             keys: Default::default(),
             rate: 0.0,
@@ -560,7 +565,7 @@ impl Editor {
             p: _, base: _, saved: _, undo: _, forgotten: _, redo: _, path: _, sel: _, clipboard: _, bank: _, strips: _, editions: _, exact: _, renderer: _,
             opened: _, importing: _, rate: _, held: _, listen: _, at: _, scroll: _, zoom_fit: _,
             // the window
-            ctx: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
+            ctx: _, look: _, elsewhere: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
             search: _, luts: _, effect_files: _, scopes: _, freesound: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
             show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
@@ -1187,6 +1192,7 @@ impl Editor {
             Msg::Imported(all, at) => {
                 // sounds line up below while pictures do on their track
                 let mut next = at.map_or([0; 2], |d| [d.frame; 2]);
+                let mut together = [vec![], vec![]];
                 let mut sel = BTreeSet::new();
                 for m in all {
                     let m = match m {
@@ -1209,14 +1215,21 @@ impl Editor {
                     let frame = &mut next[at_kind];
                     let Some((kind, c)) = p.clip_from(id, *frame) else { continue };
                     let new = c.id;
+                    let end = c.end();
                     match d.row {
                         Some((k, row)) => _ = p.drop_in(kind, c, if k == kind { row } else { 0 }, *frame, Landing::Fit),
-                        None => p.place(kind, c),
+                        None => together[at_kind].push(c),
                     }
-                    *frame = p.clip(new).map_or(*frame, |c| c.end());
+                    *frame = p.clip(new).map_or(end, |c| c.end());
                     sel.insert(new);
                 }
                 if !sel.is_empty() {
+                    for (kind, clips) in [TrackKind::Video, TrackKind::Audio].into_iter().zip(together) {
+                        self.edit().place_over(kind, clips);
+                    }
+                    if at.is_some_and(|d| d.row.is_none()) {
+                        self.go_see(&sel); // the magnet can put them elsewhere
+                    }
                     self.sel = sel;
                 }
             }

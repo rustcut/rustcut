@@ -1,6 +1,6 @@
 //! The keyframes panel: the keys of the selected clips as rows, or as curves.
 mod list;
-mod ops;
+pub(super) mod ops;
 mod plot;
 #[cfg(test)]
 mod tests;
@@ -138,7 +138,7 @@ impl View {
                 }
                 self.clipboard = ops::copy(&ed.p, &self.clips, &self.sel);
                 ed.clipboard = None;
-                ed.ctx.copy_text("rustcut keyframes".into());
+                ed.ctx.copy_text(crate::ui::paste::mark());
                 if a == Action::Cut {
                     self.act(ed, Action::Delete);
                 }

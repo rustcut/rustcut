@@ -73,6 +73,15 @@ pub fn allow(computer: &str) {
     ALLOWED.lock().unwrap().insert(computer.to_lowercase());
 }
 
+/// May this path be opened: it leads nowhere else, or to a computer that somebody said yes to.
+pub fn free(path: &Path) -> bool {
+    match place(path) {
+        Where::Here => true,
+        Where::There(host) => ALLOWED.lock().unwrap().contains(&host),
+        Where::Odd => false,
+    }
+}
+
 /// Is this one that nobody may open yet?
 pub fn held(path: &Path) -> bool {
     path.to_string_lossy().starts_with(HELD)
@@ -117,12 +126,7 @@ impl Project {
     pub fn hold(&mut self) {
         for m in self.media.iter_mut().filter(|m| !m.is_line()) {
             let path = shown(&m.path);
-            let free = match place(&path) {
-                Where::Here => true,
-                Where::There(host) => ALLOWED.lock().unwrap().contains(&host),
-                Where::Odd => false,
-            };
-            m.path = if free { path } else { format!("{HELD}{}", path.to_string_lossy()).into() };
+            m.path = if free(&path) { path } else { format!("{HELD}{}", path.to_string_lossy()).into() };
         }
     }
 }

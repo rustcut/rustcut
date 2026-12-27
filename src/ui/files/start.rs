@@ -2,10 +2,10 @@
 //! empty project, so whatever one does goes there: dropping a file, a key, a menu. With the first change it is gone.
 use super::{Then, ago, clock};
 use crate::media::{Frame, cache_dir, cache_subdir};
-use crate::model::{Kind, Project, replace_file};
+use crate::model::{Held, Kind, Project, replace_file};
 use crate::render::{Gpu, Renderer};
 use crate::ui::widgets::{big, chip, drop_frame, elide, empty, icons, main, ring};
-use crate::ui::{Action, Editor, theme};
+use crate::ui::{Action, Editor, effect_files, theme};
 use eframe::egui::{self, Align, Color32, ColorImage, Layout, Rect, Sense, Ui, UiBuilder, pos2, vec2};
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
@@ -66,7 +66,9 @@ impl Editor {
         let (tx, rx) = channel();
         let drafts = self.files.lost.iter().map(|l| l.work.project.clone()).collect();
         let (recent, gpu, ctx) = (self.settings.recent.clone(), self.renderer.gpu.clone(), self.ctx.clone());
-        std::thread::spawn(move || look(recent, drafts, gpu, &cache_dir().join("projects"), &tx, || ctx.request_repaint()));
+        std::thread::spawn(move || {
+            look(recent, drafts, gpu, &cache_dir().join("projects"), &tx, || ctx.request_repaint(), effect_files::lend)
+        });
         self.files.start = Start { open: true, news: Some(rx), ..Default::default() };
     }
 
@@ -90,8 +92,11 @@ impl Editor {
     }
 }
 
+/// `effect_files::lend`
+type Lend = fn(&Project, &Gpu) -> Option<Held>;
+
 /// Look at all projects, then make the pictures that are not there yet. Everything here can take long.
-fn look(recent: Vec<PathBuf>, drafts: Vec<Arc<Project>>, gpu: Gpu, cache: &Path, tx: &Sender<News>, wake: impl Fn()) {
+fn look(recent: Vec<PathBuf>, drafts: Vec<Arc<Project>>, gpu: Gpu, cache: &Path, tx: &Sender<News>, wake: impl Fn(), lend: Lend) {
     let cache = cache_subdir(cache).ok();
     let mut todo: Vec<(What, Arc<Project>, Option<PathBuf>)> =
         drafts.into_iter().enumerate().map(|(i, p)| (What::Draft(i), p, None)).collect();
@@ -124,8 +129,10 @@ fn look(recent: Vec<PathBuf>, drafts: Vec<Arc<Project>>, gpu: Gpu, cache: &Path,
     let mut r = None;
     for (what, p, file) in todo {
         let r = r.get_or_insert_with(|| Renderer::new(gpu.clone()));
+        let _held = lend(&p, &gpu);
         let Some(f) = picture(r, &p) else { continue };
-        if let Some(file) = file {
+        // the next time somebody may have said yes to what is missing
+        if let Some(file) = file.filter(|_| p.missing_effects().is_empty()) {
             let head = [f.w.to_le_bytes(), f.h.to_le_bytes()].concat();
             let _ = replace_file(&file, &[&head, &f.data[..]].concat());
         }
@@ -384,7 +391,7 @@ mod tests {
         let gpu = Gpu::headless().unwrap();
         let run = |drafts: Vec<Arc<Project>>| {
             let (tx, rx) = channel();
-            look(vec![good.clone(), bad.clone()], drafts, gpu.clone(), &cache, &tx, || ());
+            look(vec![good.clone(), bad.clone()], drafts, gpu.clone(), &cache, &tx, || (), |_, _| None);
             drop(tx);
             rx.into_iter().collect::<Vec<_>>()
         };
@@ -426,6 +433,39 @@ mod tests {
         assert!(run(vec![]).iter().any(|n| matches!(n, News::Picture(..))), "it came from the cache");
         let news = run(vec![Arc::new(Project::default()), Arc::new(p.clone())]);
         assert!(!news.iter().any(|n| matches!(n, News::Picture(What::Draft(0), _))));
+        clear(&d);
+    }
+
+    /// Without the yes the picture lacks the effect, so it is not the one to keep.
+    #[test]
+    fn a_picture_shows_the_effects_that_are_allowed() {
+        use crate::model::*;
+        let d = dir("startpage-effect");
+        let file = d.join("a.png");
+        make(&["-f", "lavfi", "-i", "color=red:s=64x36", "-frames:v", "1"], &file);
+        let text = "//! rustcut effect 1\n//! id: on-start-page\n//! name: A\nfn draw(uv: vec2f) -> vec4f { return src_at(uv).gbra; }";
+        let mut p = Project { w: 640, h: 360, effect_files: vec![text.into()], ..Default::default() };
+        p.media.push(Media { id: 100, ..crate::media::probe(&file).unwrap() });
+        let mut c = Clip::new(1, Kind::Media(100), 0, 60);
+        c.effects.push(VisualEffect { kind: "file:on-start-page".into(), ..VisualEffect::new(1, EffectKind::find("blur").unwrap()) });
+        p.tracks[0].clips.push(c);
+        let (project, cache) = (d.join("p.rustcut"), d.join("pictures"));
+        p.save(&project).unwrap();
+        let gpu = Gpu::headless().unwrap();
+        let middle = |lend: Lend| {
+            let (tx, rx) = channel();
+            look(vec![project.clone()], vec![], gpu.clone(), &cache, &tx, || (), lend);
+            drop(tx);
+            let f = rx.into_iter().find_map(|n| if let News::Picture(_, f) = n { Some(f) } else { None }).unwrap();
+            f.data[(f.h / 2 * f.w + f.w / 2) as usize * 4..][..3].iter().map(|c| *c > 128).collect::<Vec<_>>()
+        };
+        assert_eq!(middle(effect_files::lend), [true, false, false], "nobody has said yes");
+        assert_eq!(std::fs::read_dir(&cache).unwrap().count(), 0);
+        let allowed: Lend = |p, _| Some(hold_effect_files_with(p.effect_files.iter().cloned()));
+        assert_eq!(middle(allowed), [false, false, true]);
+        assert_eq!(std::fs::read_dir(&cache).unwrap().count(), 1);
+        assert_eq!(middle(|_, _| None), [false, false, true], "it was kept");
+        assert!(EffectKind::find("file:on-start-page").is_none(), "only for the picture");
         clear(&d);
     }
 }
