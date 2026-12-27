@@ -249,6 +249,7 @@ impl App {
             ed.import(dropped, at);
         }
         files::show(ed, &ctx);
+        effect_files::show(ed, &ctx);
         crate::ui::lines::naming(ed);
         inspector::attributes::show(ed, &ctx);
         export::show(ed, &ctx);

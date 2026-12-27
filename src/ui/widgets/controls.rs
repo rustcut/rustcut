@@ -377,7 +377,7 @@ pub fn window(ctx: &Context, title: &str, id: &str, open: &mut bool, width: f32,
 }
 
 /// Asks whether something that came with a project may run here: `names` with what is said over each, `why` it asks, and `without`
-/// what happens after a no. None as long as nobody has answered.
+/// what happens after a no. None as long as nobody has answered. Drawn after the keys were read, like every window, or Escape misses it.
 pub fn trust(ctx: &Context, title: &str, id: &str, names: &[(&str, &str)], why: &str, without: &str) -> Option<bool> {
     let (mut open, mut said) = (true, None);
     window(ctx, title, id, &mut open, 460.0, None, |ui| {

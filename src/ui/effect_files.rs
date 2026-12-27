@@ -179,14 +179,9 @@ pub fn now(p: &Project, gpu: &Gpu) {
     }
 }
 
-/// In every picture: forgets what was drawn with an older version, says once what a project lacks, and asks about the effects of
-/// strangers.
+/// In every picture: forgets what was drawn with an older version, and says once what a project lacks.
 pub fn tick(ed: &mut Editor) {
-    let opened = ed.opened();
-    if ed.effect_files.asked != Some(opened) && LOOKED.load(Ordering::Relaxed) {
-        question(ed);
-    }
-    let now = (effect_files_changed(), opened);
+    let now = (effect_files_changed(), ed.opened());
     if ed.effect_files.seen.replace(now) == Some(now) {
         return;
     }
@@ -218,7 +213,11 @@ fn allow(ed: &mut Editor, texts: impl Iterator<Item = Arc<str>>) {
     }
 }
 
-fn question(ed: &mut Editor) {
+/// Asks about the effects of strangers.
+pub fn show(ed: &mut Editor, ctx: &egui::Context) {
+    if ed.effect_files.asked == Some(ed.opened()) || !LOOKED.load(Ordering::Relaxed) {
+        return;
+    }
     let all = ed.p.strange_effects();
     if all.is_empty() {
         return;
@@ -229,7 +228,7 @@ fn question(ed: &mut Editor) {
         "They're small programs for your graphics card, made by somebody else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust whoever sent you the project."
     );
     let without = t!("Clips are shown without them, and they stay in the project");
-    match trust(&ed.ctx.clone(), title, "strange effects", &names, why, without) {
+    match trust(ctx, title, "strange effects", &names, why, without) {
         Some(true) => allow(ed, all.into_iter().map(|f| f.text)),
         Some(false) => ed.effect_files.asked = Some(ed.opened()),
         None => {}
