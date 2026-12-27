@@ -4,8 +4,8 @@ use crate::model::*;
 use crate::ui::editor::Msg;
 use crate::ui::inspector::effects::{TAB, targets};
 use crate::ui::library::ready;
-use crate::ui::widgets::{CARD_NAME, Card, dropdown, empty, grid};
-use crate::ui::{Editor, theme};
+use crate::ui::widgets::{CARD_NAME, Card, dropdown, empty, grid, icons};
+use crate::ui::{Editor, effect_files, theme};
 use eframe::egui::{Color32, ColorImage, Painter, Rect, TextEdit, TextureHandle, Ui, pos2, vec2};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -35,6 +35,10 @@ impl Reel {
         self.cards.clear();
         self.moving = None;
     }
+    /// draw the cards anew
+    pub fn forget(&mut self) {
+        self.cards.clear();
+    }
 }
 
 /// Writes a word into the search of the effects.
@@ -53,24 +57,38 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         (word, group) = (new, "");
     }
     ui.horizontal(|ui| {
-        let list = (ui.available_width() * 0.42).min(124.0);
-        let field = (ui.available_width() - list - 14.0).max(60.0);
+        let list = (ui.available_width() * 0.36).min(124.0);
+        let field = (ui.available_width() - list - 26.0 - 22.0).max(60.0);
         ui.add_sized([field, theme::ROW], TextEdit::singleline(&mut word).hint_text(t!("Search effects")));
         dropdown("groups", list, t!(if group.is_empty() { t!("All") } else { group })).show_ui(ui, |ui| {
             ui.selectable_value(&mut group, "", t!("All"));
+            ui.selectable_value(&mut group, YOURS, t!(YOURS));
             let mut last = "";
             for k in EffectKind::all().filter(|k| std::mem::replace(&mut last, k.group) != k.group) {
                 ui.selectable_value(&mut group, k.group, t!(k.group));
             }
         });
+        effect_files::button(ed, ui, false);
     });
     ui.add_space(4.0);
+    effect_files::mistakes(ui, false);
     let mut all = found(&word, group);
     all.sort_by_key(|k| ed.tutorial.order(k.name));
+    let word_is_empty = word.trim().is_empty();
     ui.data_mut(|d| d.insert_temp(id, (word, group)));
     if all.is_empty() {
         let area = ui.available_rect_before_wrap();
-        empty(ui, area, "", "No effect with that name", "Try another word, or choose All");
+        if group == YOURS && word_is_empty {
+            empty(
+                ui,
+                area,
+                icons::SPARKLE,
+                "No effects of your own yet",
+                "The + above starts one, a text file you can edit. Or drop .wgsl files here",
+            );
+        } else {
+            empty(ui, area, "", "No effect with that name", "Try another word, or choose All");
+        }
         return;
     }
 
@@ -85,7 +103,11 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         let what = vec![VisualEffect::new(1, kind)];
         // what is only a tool until somebody uses it shows what it can do
         let shown = example(kind).unwrap_or_else(|| what.clone());
+        let own = kind.group == YOURS;
         let mut tex = still(ed, ui, kind.key, &shown, &mut left);
+        if own && !card.over {
+            tex = effect_files::picture(ed, kind.key).or(tex);
+        }
         if card.over && tex.is_some() {
             over = Some(kind);
             tex = moving(ed, ui, kind.key, &shown);
@@ -102,6 +124,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         card.r.context_menu(|ui| {
             if offer(ui) {
                 lay = Some(kind);
+            }
+            if own {
+                effect_files::menu(ed, ui, kind.key);
             }
         });
         card.drag(ui, what, t!(kind.name), draw);
@@ -174,7 +199,7 @@ pub fn put(ed: &mut Editor, kind: &'static EffectKind) {
 }
 
 fn found(words: &str, group: &str) -> Vec<&'static EffectKind> {
-    let mut all: Vec<_> = EffectKind::all().filter(|k| (group.is_empty() || k.group == group) && k.found(words)).collect();
+    let mut all: Vec<_> = EffectKind::every().filter(|k| (group.is_empty() || k.group == group) && k.found(words)).collect();
     // "pin" is also in "spin" and "pincushion", but who types it wants the corner pin
     let word = lang::low(words.trim());
     all.sort_by_cached_key(|k| !lang::both(k.name).contains(&word));

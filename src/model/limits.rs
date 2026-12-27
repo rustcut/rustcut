@@ -16,6 +16,7 @@ macro_rules! limits {
 }
 limits! {
     EFFECTS_MOST 64 "A clip can have up to 64 effects";
+    EFFECT_FILES_MOST 100 "A project can have up to 100 different effects from files";
     MASKS_MOST 32 "A clip or an effect can have up to 32 masks";
     CORNERS_MOST 2000 "The outline of a mask can have up to 2000 points";
     MOTIONS_MOST 16 "A clip can have up to 16 animations of a kind at once";
@@ -43,6 +44,7 @@ impl Project {
             see(&MASKS_MOST, all.len());
             all.iter().for_each(|m| see(&CORNERS_MOST, m.path.len()));
         };
+        see(&EFFECT_FILES_MOST, self.count_from_files());
         for m in &self.media {
             see(&TRACES_MOST, m.traces.len());
             see(&BEATS_MOST, m.beats.at.len());

@@ -22,6 +22,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | how long the video is, or the timeline | `p.duration()` is where playing and exporting end, with the last picture. `p.length()` has the rest of the music too, `p.end()` also what is switched off. What an export makes: `p.part(range)` |
 | the project as one hears it | `p.ended()`: music that is longer than the video fades out |
 | turn a clip around | `clip.turn_around()`, keyframes of the time are mirrored |
+| ask before something out of a project of a stranger runs | `widgets::trust`, the answer goes into the settings by the content: `effect_sum`, `ui/effect_files.rs` |
 | write a project into any file | `p.packed()`, or its LUTs are lost |
 | what the colour effects of a clip do, as a LUT | `render::grade_to_lut` |
 | any value by its address, also one of an effect | `Slot`: `clip.get(slot, t)`, `clip.anim_at(slot)`, `clip.anim_mut(slot)`, all of an effect: `effect.slots()` |
@@ -210,6 +211,8 @@ fn steps_of(uv: vec2f) -> vec4f {
 - `Value::...more()` folds a value away that few people need.
 - Mixing with the original, masks and the edge of a video are done for you after the last pass.
 
+To try something quickly, write it as a file first: [EFFECTS.md](EFFECTS.md). The window shows it whenever it is saved, and the shader can move into the program as it is.
+
 3. `tools/remote.sh "SHEET=~/some-photo.jpg cargo test sheet_of -- --ignored"` draws it on a full picture, a small turned one and a text, `ONLY="posterise steps=3"` with other values. Look at `shots/effects-posterise.png` at full size: the default has to look good at once.
 
 The test `effects` checks every entry: does something, the same twice, alike at 360 and 1080 lines, halves at half the mix, gone at 0.
@@ -329,7 +332,7 @@ Nobody here has a Windows. `the_screen_of_windows` records two seconds on the ma
 
 ## The download for Linux
 
-`tools/remote.sh tools/ffmpeg.sh linux` builds our ffmpeg into `~/rustcut/ffmpeg-small-linux`, and `package.sh` puts it beside rustcut. That, rustcut and the engine for speech are linked with `tools/zig.sh`, so they start from glibc 2.28 on. `fits_old` in there stops all three when a file asks for a newer one, for a library that not everybody has, or names a folder of the build machine. A development build has no ffmpeg beside it and takes the one of the system.
+`tools/remote.sh tools/ffmpeg.sh linux` builds our ffmpeg into `~/rustcut/ffmpeg-small-linux`, and `package.sh` puts it beside rustcut. The tests at GitHub take theirs from the release `ffmpeg-small`, so a new one has to go there too. That, rustcut and the engine for speech are linked with `tools/zig.sh`, so they start from glibc 2.28 on. `fits_old` in there stops all three when a file asks for a newer one, for a library that not everybody has, or names a folder of the build machine. A development build has no ffmpeg beside it and takes the one of the system.
 
 ## The Mac
 

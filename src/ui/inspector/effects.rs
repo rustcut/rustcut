@@ -3,7 +3,7 @@ use super::{Sel, grading, mask, picture, trace};
 use crate::media::{people_going, people_ready, people_stop};
 use crate::model::*;
 use crate::ui::widgets::{elide, empty, fold, icon_at, icons, toggle_room};
-use crate::ui::{Editor, fetching, saved, theme};
+use crate::ui::{Editor, effect_files, fetching, saved, theme};
 use eframe::egui::{self, Button, Popup, PopupCloseBehavior, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -84,7 +84,8 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     ui.add_space(4.0);
     let all = line(ui, theme::BAR);
     let r = ui.interact(all, id, Sense::click_and_drag());
-    let name = e.kind().map_or(e.kind.as_str(), |k| t!(k.name));
+    let lost = effect_file(&e.kind).filter(|f| f.made.is_none()).map(|f| f.name);
+    let name = e.kind().map_or(lost.as_deref().unwrap_or(&e.kind), |k| t!(k.name));
     r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, name));
     let hot = r.hovered() || r.dragged() || r.has_focus();
     ui.painter().rect_filled(all, theme::ROUND, if hot { theme::HOVER } else { theme::RAISED });
@@ -128,7 +129,8 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     if !open {
         return (all, drag);
     }
-    if e.kind().is_none() {
+    effect_files::trouble(ed, ui, &e.kind);
+    if e.kind().is_none() && effect_file(&e.kind).is_none() {
         ui.weak(t!("This version does not know this effect. It stays in the project for one that does."));
     }
     if e.kind().is_some_and(|k| k.knows_footage()) {
@@ -271,7 +273,7 @@ fn bar(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip) {
     let add = ui.put(take(&mut rest, toggle_room(ui, "Add effect", 104.0)), Button::new(t!("Add effect")));
     let mut pick = None;
     Popup::menu(&add).show(|ui| {
-        let all: Vec<&'static EffectKind> = EffectKind::all().collect();
+        let all: Vec<&'static EffectKind> = EffectKind::every().collect();
         for group in all.chunk_by(|a, b| a.group == b.group) {
             ui.menu_button(t!(group[0].group), |ui| {
                 for k in group {

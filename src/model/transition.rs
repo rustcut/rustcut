@@ -66,7 +66,15 @@ impl TransKind {
     pub fn all() -> impl Iterator<Item = &'static TransKind> {
         effects::transition::ALL.iter()
     }
+    /// ours, and those from files
+    pub fn every() -> impl Iterator<Item = &'static TransKind> {
+        let own = made_from_files().into_iter().filter_map(|m| if let Made::Turn(k) = m { Some(k) } else { None });
+        TransKind::all().chain(own)
+    }
     pub fn find(key: &str) -> Option<&'static TransKind> {
+        if let Some(Made::Turn(k)) = made_from_file(key) {
+            return Some(k);
+        }
         TransKind::all().find(|k| k.look.key == key)
     }
 }

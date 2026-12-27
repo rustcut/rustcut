@@ -11,7 +11,7 @@ mod tests;
 pub mod trace;
 pub mod typing;
 
-use crate::model::{Id, Project};
+use crate::model::{Id, Project, effect_files_changed};
 use crate::ui::widgets::{self, big, drop_frame, icons};
 use crate::ui::{Action, Editor, library, theme, transport};
 use eframe::egui::{self, Color32, CursorIcon, PointerButton, Rect, Sense, Vec2, ViewportCommand, pos2, vec2};
@@ -32,12 +32,15 @@ pub struct Overlay {
     pub around: bool,
 }
 
+/// project, frame, size, speed, whether it had to be quick, and the state of the effects from files
+type Shown = (Arc<Project>, i64, (u32, u32), i64, bool, usize);
+
 /// How the finished picture gets from our renderer into egui, and how the user looks at it.
 pub struct Screen {
     pub state: egui_wgpu::RenderState,
     id: Option<egui::TextureId>,
     /// what the texture shows, once nothing of it is on its way any more: project, frame, size, speed and whether it was quick
-    shown: Option<(Arc<Project>, i64, (u32, u32), i64, bool)>,
+    shown: Option<Shown>,
     size: (u32, u32),
     smooth: smooth::Smooth,
     /// how many pictures there were, for those who look at them too
@@ -107,11 +110,9 @@ impl Screen {
         ed.tried = trial.is_some();
         let p = trial.unwrap_or(ed.p.clone());
         let quick = ed.rate != 0.0 || ed.ctx.input(|i| i.pointer.is_decidedly_dragging());
-        let now = (p, head, size, ed.renderer.pool.step, quick);
+        let now = (p, head, size, ed.renderer.pool.step, quick, effect_files_changed());
         // The window is drawn whenever the mouse moves over it. The picture stays the same, and it can be a lot of work
-        let same = |s: &(Arc<Project>, i64, (u32, u32), i64, bool)| {
-            Arc::ptr_eq(&s.0, &now.0) && (s.1, s.2, s.3, s.4) == (now.1, now.2, now.3, now.4)
-        };
+        let same = |s: &Shown| Arc::ptr_eq(&s.0, &now.0) && (s.1, s.2, s.3, s.4, s.5) == (now.1, now.2, now.3, now.4, now.5);
         let now_globe = now.0.globe;
         let mut drawn = !self.shown.as_ref().is_some_and(same);
         // A new effect has to be built by the driver first. Until then the last picture stays, and the window goes on
