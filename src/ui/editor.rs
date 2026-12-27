@@ -291,7 +291,7 @@ impl Editor {
             strips: HashMap::new(),
             editions: HashMap::new(),
             exact: Default::default(),
-            settings: Settings::load(),
+            settings: Settings::load().unlock(),
             files: Default::default(),
             export: Default::default(),
             tutorial: Default::default(),

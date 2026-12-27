@@ -174,6 +174,8 @@ fn key(ed: &mut Editor, ui: &mut Ui) {
         });
         if let Some(Trouble::Key(why)) = &ed.freesound.trouble {
             wrap(ui, RichText::new(t!(*why)).color(theme::KEY));
+        } else if let Some(why) = ed.settings.gone(crate::ui::settings::FREESOUND) {
+            wrap(ui, RichText::new(why).weak());
         }
         if (enter || use_it) && !ed.freesound.key.trim().is_empty() {
             ed.settings.freesound_key = std::mem::take(&mut ed.freesound.key).trim().into();

@@ -122,3 +122,93 @@ fn a_yes_in_one_window_outlives_the_other() {
     assert!(s.computers.len() == 32 && ["nas", "other"].iter().all(|e| s.computers.iter().any(|x| x == e)), "{:?}", s.computers);
     crate::media::tests::clear(&d);
 }
+
+/// a system that keeps secrets, for each test its own. None: there is nobody
+pub(super) mod fake {
+    use super::super::secrets::Gone;
+    use std::cell::RefCell;
+    use std::collections::BTreeMap;
+    thread_local!(pub static KEPT: RefCell<Option<BTreeMap<String, String>>> = const { RefCell::new(None) });
+
+    pub fn keep(name: &str, value: &str) -> Option<String> {
+        KEPT.with_borrow_mut(|k| k.as_mut().map(|k| _ = k.insert(name.into(), value.into())).map(|_| "kept".into()))
+    }
+    pub fn open(name: &str, _: &str) -> Result<String, Gone> {
+        KEPT.with_borrow(|k| k.as_ref().map_or(Err(Gone::Closed), |k| k.get(name).cloned().ok_or(Gone::Strange)))
+    }
+    pub fn forget(name: &str) {
+        KEPT.with_borrow_mut(|k| k.as_mut().and_then(|k| k.remove(name)));
+    }
+}
+
+#[test]
+fn the_key_and_the_password_are_not_in_the_file() {
+    use fake::KEPT;
+    let d = crate::media::tests::dir("secrets");
+    let file = d.join("settings.json");
+    let text = || std::fs::read_to_string(&file).unwrap();
+    let open = || {
+        let mut s = read(&text()).0;
+        s.was = Was::now(&s);
+        if s.open_kept() {
+            s.save_to(&file, |_, _| Ok(())).unwrap();
+        }
+        s
+    };
+    let (key, proxy) = ("k3y", "http://me:pass@host:1");
+    let old = r#"{"freesound_key": "k3y", "proxy": "http://me:pass@host:1", "undo_steps": 77, "tomorrow": 1}"#;
+    std::fs::write(&file, old).unwrap();
+
+    // nobody is there to keep them
+    let s = open();
+    assert!((s.freesound_key.as_str(), s.proxy.as_str()) == (key, proxy) && s.in_the_file() && text() == old);
+
+    KEPT.set(Some(Default::default()));
+    let s = open();
+    assert!((s.freesound_key.as_str(), s.proxy.as_str()) == (key, proxy) && !s.in_the_file());
+    assert!(!text().contains(key) && !text().contains("pass") && text().contains("77") && text().contains("tomorrow"), "{}", text());
+    let mut s = open();
+    assert_eq!((s.freesound_key.as_str(), s.proxy.as_str(), s.undo_steps), (key, proxy, 77));
+    s.proxy = "socks5://host:1".into();
+    s.save_to(&file, |_, _| Ok(())).unwrap();
+    assert!(text().contains("socks5://host:1") && KEPT.with_borrow(|k| k.as_ref().unwrap().len()) == 1);
+
+    // on another computer
+    let mine = KEPT.replace(Some(Default::default()));
+    let mut s = open();
+    assert!(s.freesound_key.is_empty() && s.gone(FREESOUND).is_some() && s.gone(PROXY).is_none() && s.undo_steps == 77);
+    s.undo_steps = 78;
+    s.save_to(&file, |_, _| Ok(())).unwrap();
+    KEPT.set(mine);
+    let mut s = open();
+    assert_eq!((s.freesound_key.as_str(), s.undo_steps), (key, 78), "it is not thrown away because it did not open");
+
+    s.freesound_key.clear();
+    s.save_to(&file, |_, _| Ok(())).unwrap();
+    assert!(KEPT.with_borrow(|k| k.as_ref().unwrap().is_empty()) && open().gone(FREESOUND).is_none());
+
+    // nobody any more
+    KEPT.set(None);
+    s = open();
+    s.freesound_key = "new".into();
+    s.save_to(&file, |_, _| Ok(())).unwrap();
+    assert!(s.in_the_file() && open().freesound_key == "new");
+    #[cfg(unix)]
+    assert_eq!(std::os::unix::fs::PermissionsExt::mode(&file.metadata().unwrap().permissions()) & 0o777, 0o600);
+    crate::media::tests::clear(&d);
+}
+
+/// On Linux by hand: `dbus-run-session -- sh -c 'echo | gnome-keyring-daemon --unlock; cargo test the_system_keeps -- --ignored'`
+#[test]
+#[cfg_attr(target_os = "linux", ignore)]
+fn the_system_keeps_a_secret() {
+    use secrets::{Gone, real};
+    let name = "test";
+    for value in ["пароль 1", "2"] {
+        let kept = real::keep(name, value).unwrap();
+        assert!(!kept.contains(value));
+        assert_eq!(real::open(name, &kept).unwrap(), value);
+    }
+    real::forget(name);
+    assert_eq!(real::open(name, "00"), Err(Gone::Strange));
+}

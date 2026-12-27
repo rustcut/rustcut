@@ -2,12 +2,14 @@ mod check;
 mod keymap;
 mod portable;
 mod presets;
+mod secrets;
 #[cfg(test)]
 mod tests;
 mod window;
 
 #[cfg(test)]
 pub use presets::all as sets;
+pub use secrets::{FREESOUND, PROXY};
 pub use window::{Section, View, all, go, show};
 
 use crate::ui::shared::{Lists, Was, all_of, both};
@@ -86,6 +88,9 @@ pub struct Settings {
     pub proxy: String,
     /// what freesound.org gave this person, empty: none, or the one this version was built with
     pub freesound_key: String,
+    /// What the file has instead of the two when the system keeps them, see secrets.rs. An older rustcut finds the fields empty.
+    freesound_kept: String,
+    proxy_kept: String,
     /// sounds from there that were used last
     pub sounds: Vec<crate::freesound::Found>,
     /// None: the channel this version comes from
@@ -125,6 +130,8 @@ pub struct Settings {
     own: Option<(bool, f64)>,
     #[serde(skip)]
     was: Was,
+    #[serde(skip)]
+    secrets: secrets::Secrets,
 }
 
 impl Default for Settings {
@@ -152,6 +159,8 @@ impl Default for Settings {
             poll_minutes: 10,
             proxy: String::new(),
             freesound_key: String::new(),
+            freesound_kept: String::new(),
+            proxy_kept: String::new(),
             sounds: vec![],
             channel: None,
             last_version: String::new(),
@@ -173,6 +182,7 @@ impl Default for Settings {
             other: Map::new(),
             own: None,
             was: Default::default(),
+            secrets: Default::default(),
         }
     }
 }
@@ -191,6 +201,7 @@ impl Settings {
     pub fn there() -> bool {
         config_dir().join("settings.json").exists()
     }
+    /// `unlock` brings what the system keeps, without it the key and the proxy can be empty.
     pub fn load() -> Settings {
         let file = config_dir().join("settings.json");
         // a key and maybe a password, drafts and older versions of projects: nobody else on this computer needs to read those
@@ -245,7 +256,11 @@ impl Settings {
             "computers" | "effects" => Some(all_of(w, t, m)),
             _ => None,
         };
-        let r = was.save_checked(file, self, lists, check);
+        self.keep();
+        let r = was.save_checked(file, &self.without_kept(), lists, check);
+        // where nobody keeps the key it can be read in there
+        #[cfg(unix)]
+        let _ = std::fs::set_permissions(file, std::os::unix::fs::PermissionsExt::from_mode(0o600));
         self.was = was;
         if let Some((own, now)) = lent {
             (self.own, self.one_click, self.transition) = (Some(own), now.0, now.1);
@@ -256,7 +271,7 @@ impl Settings {
 
 /// The text of a damaged file, whatever it looks like, without what is nobody's business.
 fn without_secrets(text: &str) -> String {
-    let secret = |l: &&str| ["\"freesound_key\"", "\"proxy\"", "://"].iter().any(|s| l.contains(s));
+    let secret = |l: &&str| ["\"freesound_", "\"proxy\"", "\"proxy_kept\"", "://"].iter().any(|s| l.contains(s));
     // we write a line for each value
     let end = if text.contains('\n') { '\n' } else { ',' };
     text.split_inclusive(end).filter(|l| !secret(l)).collect()
