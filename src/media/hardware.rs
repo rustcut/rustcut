@@ -182,12 +182,12 @@ pub(super) fn give_up(codec: &str, wrong: bool) {
         // ffprobe has no name for every codec
         l.news = Some(if wrong {
             tf!(
-                "Your graphics card gets the colours or pictures of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells more"
+                "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
             )
         } else if name.is_empty() {
-            t!("Your graphics card could not read a video, the processor does it now. Settings > Check this computer tells more").into()
+            t!("Your graphics card could not read a video, so the processor does it now. Settings > Check this computer tells you more").into()
         } else {
-            tf!("Your graphics card could not read a {name} video, the processor does it now. Settings > Check this computer tells more")
+            tf!("Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more")
         });
     }
 }

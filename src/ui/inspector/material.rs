@@ -59,7 +59,7 @@ fn fit(ed: &mut Editor, ui: &mut Ui, sel: &Sel, start: f64) {
         return;
     }
     ui.add_space(6.0);
-    let hint = t!("It ends with the last number then");
+    let hint = t!("It then ends on the last number");
     // its own id, the rows above add parts while the mouse is on them
     let button = ui.push_id("fit", |ui| ui.button(tf!("Make the clip {} long", clock(start)))).inner;
     if button.on_hover_text(hint).clicked() {

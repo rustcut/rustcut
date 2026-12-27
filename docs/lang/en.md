@@ -23,3 +23,43 @@ In a course:
 | All of this moves the way you like it. | You can arrange all of this however you like. |
 | Over before one sees it. | Blink and you miss it. |
 | It begins with somebody counting in, we do not need that. | It starts with a count-in, we don't need that. |
+
+## The words we use
+
+One thing has one word everywhere, the one editors know from other programs.
+
+| We say | For | Not |
+|---|---|---|
+| clip, track, timeline, playhead | | piece of video, lane, head |
+| frame | one picture of a video, and every count of them: "30 frames per second" | pictures a second |
+| picture | what you see, and a still file | |
+| keyframe, in short places key | | keypoint |
+| cut, transition, crossfade | | joint |
+| splice | a cut inside music that you shouldn't hear | joint |
+| marked range | what lies between in and out | |
+| gap | an empty place on a track | hole |
+| room tone | the quiet of a room, to fill a gap | |
+| sync, in sync | cameras and sound | put in step |
+| playback, during playback | | while it plays, when it's about the program |
+| export | making the finished file. "Render" is only a word for the search | render |
+| proxy, or "small copy" where it's explained | | |
+| download | getting a file from the internet | fetch |
+| speech recognition | what writes down what's said | the part that listens |
+| processor, graphics card, encoder | | |
+| invert | a mask, a selection | turn inside out |
+| drag | anything you move with the mouse. The courses may say "pull" | pull |
+| scroll | text that runs, the timeline | run |
+| analysing | what the program does with a whole video before it can start | looking at |
+| credit | naming who made a sound | |
+| follow, tracking | a thing in the picture, never "track": that's a row of the timeline | |
+
+| Translated | Said |
+|---|---|
+| The microphone can not be reached. | The microphone can't be reached. |
+| the clip is not there any more | the clip is gone |
+| Take it out of the list, throw it away | Remove it, delete it |
+| The clips have changed meanwhile, try it again | The clips have changed in the meantime, try again |
+| A template somebody gave you | A template someone gave you |
+| Every hit starts the movement anew | Every hit starts the movement again |
+| A clip can have 64 effects | A clip can have up to 64 effects |
+| goes in when you close rustcut | will be installed when you close rustcut |

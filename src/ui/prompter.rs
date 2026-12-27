@@ -157,7 +157,7 @@ impl Editor {
         if self.p.script.trim().is_empty() {
             self.prompter.running = false;
             self.show_panel = Some(Panel::Prompter);
-            self.say("Write or paste into the teleprompter what you want to say");
+            self.say("Write or paste what you want to say into the teleprompter");
         }
         self.ctx.request_repaint();
     }
@@ -279,7 +279,7 @@ fn tools(ed: &mut Editor, ui: &mut Ui, writing: bool, wide: bool) {
     let rect = ui.allocate_exact_size(vec2(116.0, theme::BAR), Sense::hover()).0;
     let items = [
         (crate::lang::text_in("teleprompter", "Write"), t!("Change the text"), writing),
-        (t!("Read"), t!("Large letters that run"), !writing),
+        (t!("Read"), t!("Large text that scrolls"), !writing),
     ];
     if let Some(i) = choice(ui, rect, &items) {
         ed.prompter.writing = i == 0;
@@ -299,7 +299,7 @@ fn tools(ed: &mut Editor, ui: &mut Ui, writing: bool, wide: bool) {
     let left = (script.all() - if writing { 0.0 } else { ed.prompter.pos }).max(0.0);
     let secs = left * 60.0 / WORD / ed.settings.prompter.speed as f64;
     if ui.available_width() > 110.0 {
-        ui.weak(clock(secs.ceil())).on_hover_text(t!("How long what is left takes at this speed"));
+        ui.weak(clock(secs.ceil())).on_hover_text(t!("How long the rest takes at this speed"));
     }
     if wide && !writing {
         numbers(ed, ui, 90.0);
@@ -329,7 +329,7 @@ fn numbers(ed: &mut Editor, ui: &mut Ui, w: f32) {
     let s = &mut ed.settings.prompter;
     let speed = Slider::new(&mut s.speed, 40.0..=320.0).max_decimals(0).suffix(t!(" words/min"));
     slider(ui, speed).on_hover_text(t!("People speak 120 to 160 words a minute"));
-    slider(ui, Slider::new(&mut s.size, 20.0..=200.0).max_decimals(0).suffix(t!(" pt"))).on_hover_text(t!("Size of the letters"));
+    slider(ui, Slider::new(&mut s.size, 20.0..=200.0).max_decimals(0).suffix(t!(" pt"))).on_hover_text(t!("Text size"));
 }
 
 fn write(ed: &mut Editor, ui: &mut Ui, area: Rect) {
@@ -337,7 +337,7 @@ fn write(ed: &mut Editor, ui: &mut Ui, area: Rect) {
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             let mut text = ed.p.script.clone();
             let field = TextEdit::multiline(&mut text)
-                .hint_text(t!("Write or paste here what you want to say. Then press Read, and it runs in large letters while you record."))
+                .hint_text(t!("Write or paste here what you want to say. Then press Read, and it scrolls in large letters while you record."))
                 .desired_width(f32::INFINITY)
                 .desired_rows(((area.height() - 12.0) / 16.0) as usize);
             if ui.add(field).changed() {
@@ -425,7 +425,7 @@ fn read(ed: &mut Editor, ui: &mut Ui, area: Rect) {
         paint.text(
             pos2(area.center().x, area.bottom() - 12.0),
             egui::Align2::CENTER_BOTTOM,
-            t!("The end. Play begins again"),
+            t!("The end. Press Play to start again"),
             theme::BODY,
             theme::DIM,
         );

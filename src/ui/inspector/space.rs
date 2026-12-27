@@ -25,7 +25,7 @@ pub fn layer(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         reset(ed, &sel, &moved);
     }
     let mut rest = line(ui, theme::ROW);
-    let hint = t!("It stands in space: with depth, turned to any side, seen by a camera and lit by lights");
+    let hint = t!("It stands in space: with depth, turned any way, seen by a camera and lit by lights");
     if toggle(ui, take(&mut rest, toggle_room(ui, "3D", 72.0)), icons::CUBE, "3D", on).on_hover_text(hint).clicked() {
         stand(ed, &sel, !on);
     }
@@ -49,7 +49,7 @@ pub fn layer(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let of = [
         (t!("Lit"), t!("Lights make it brighter and darker"), Takes::Light),
         (t!("Not lit"), t!("It looks the same in any light"), Takes::Nothing),
-        (t!("Shadows"), t!("Only the shadows on it are seen, so something can stand on filmed ground"), Takes::Shadows),
+        (t!("Shadows"), t!("Only the shadows on it can be seen, so something can stand on filmed ground"), Takes::Shadows),
     ];
     let change = |ed: &mut Editor, f: &dyn Fn(&mut Standing)| sel.change(ed, |c| c.space.iter_mut().for_each(f));
     if let Some(i) = choice(&row.ui, area, &of.map(|(name, hint, t)| (name, hint, takes == Some(t)))) {
@@ -64,7 +64,7 @@ pub fn layer(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         change(ed, &|s| s.shine = v as f32 / 100.0);
     }
     let mut throws = sel.same(|c| c.space.is_some_and(|s| s.throws)).0;
-    if ui.checkbox(&mut throws, t!("Throws a shadow")).changed() {
+    if ui.checkbox(&mut throws, t!("Casts a shadow")).changed() {
         change(ed, &|s| s.throws = throws);
     }
 }
@@ -78,7 +78,7 @@ fn thickness(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         reset(ed, &sel, &slots);
     }
     let mut rest = line(ui, theme::ROW);
-    let hint = t!("A thing and not a sheet: letters, shapes, logos and photos get sides, an edge and a material");
+    let hint = t!("A solid object instead of a flat sheet: letters, shapes, logos and photos get sides, an edge and a material");
     if toggle(ui, take(&mut rest, toggle_room(ui, "Thick", 72.0)), icons::CUBE, "Thick", on).on_hover_text(hint).clicked() {
         sel.change(ed, |c| c.thicken(!on));
     }
@@ -204,7 +204,7 @@ fn ball(ui: &mut Ui, [x, y, z]: [f64; 3], camera: bool) -> Option<[f64; 2]> {
     if r.hovered() || r.dragged() {
         paint.rect_stroke(area, theme::ROUND, Stroke::new(1.0, theme::DIM), StrokeKind::Inside);
     }
-    let r = r.on_hover_text(t!("Drag to turn, with Shift in steps. A double click turns it back"));
+    let r = r.on_hover_text(t!("Drag to turn, with Shift in steps. Double click to turn it back"));
     if r.double_clicked() {
         return Some([0.0; 2]);
     }
@@ -228,7 +228,7 @@ pub fn dragged([x, y]: [f64; 2], by: Vec2, camera: bool) -> [f64; 2] {
 }
 
 const LENSES: [(&str, &str, f64); 6] = [
-    ("18", "Very wide: near things are huge, far ones tiny", 18.0),
+    ("18", "Very wide: near things are huge, far things tiny", 18.0),
     ("24", "Wide, like a phone", 24.0),
     ("35", "A little wide", 35.0),
     ("50", "As the eye sees it", 50.0),
@@ -245,7 +245,7 @@ pub fn camera(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     };
     if !ed.p.tracks.iter().flat_map(|t| &t.clips).any(|c| c.space.is_some() && !c.unseen()) {
         ui.add_space(8.0);
-        ui.weak(t!("Nothing stands in 3D yet, so the camera changes nothing. Select a clip and switch 3D on."));
+        ui.weak(t!("Nothing is in 3D yet, so the camera has no effect. Select a clip and switch 3D on."));
     }
     let place = [Slot::Clip(Param::TurnX), Slot::Clip(Param::TurnY), Slot::Clip(Param::Rotation), distance];
     if group(ui, "Where it stands", changed(&sel, &place)) {
@@ -362,7 +362,7 @@ pub fn light(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let Some(e) = first.light() else { return };
     if !ed.p.tracks.iter().flat_map(|t| &t.clips).any(|c| c.space.is_some() && !c.unseen()) {
         ui.add_space(8.0);
-        ui.weak(t!("Nothing stands in 3D yet, so there is nothing to shine on. Select a clip and switch 3D on."));
+        ui.weak(t!("Nothing is in 3D yet, so there is nothing to shine on. Select a clip and switch 3D on."));
     }
     group(ui, "Light", false);
     let (kind, mixed) = sel.same(|c| c.light().map(|l| l.kind.clone()));

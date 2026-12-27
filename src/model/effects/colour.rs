@@ -80,7 +80,7 @@ pub static ALL: &[EffectKind] = &[
         group: COLOUR,
         search: "color picker eyedropper auto automatic neutral grey gray cast warm cold temperature tint kelvin correct",
         values: &[
-            Value::colour("grey", "Is grey", [1.0; 4]),
+            Value::colour("grey", "Grey point", [1.0; 4]),
             Value::both_ways("temperature", "Warmth", 0.0),
             Value::both_ways("tint", "Tint", 0.0),
         ],

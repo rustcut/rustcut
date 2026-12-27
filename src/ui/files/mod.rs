@@ -372,12 +372,12 @@ impl Editor {
             // its clip comes in a moment, and it belongs to this project
             self.end_recording();
             self.restart = false;
-            return self.say("The recording has ended and goes on the timeline. Do that again to leave the project");
+            return self.say("The recording has ended and was put on the timeline. Do that again to leave the project");
         }
         if self.filming() {
             self.film_act(true);
             self.restart = false;
-            return self.say("The recording has ended and goes on the timeline. Do that again to leave the project");
+            return self.say("The recording has ended and was put on the timeline. Do that again to leave the project");
         }
         if self.path.is_some() {
             if self.write_now() || self.apart() && self.files.trouble.is_none() {
@@ -475,7 +475,7 @@ impl Editor {
     }
 
     fn say_lost(&mut self, lost: Vec<String>) {
-        lost.into_iter().for_each(|e| self.complain(tf!("{e}. It is open without a name, so its file stays as it was")));
+        lost.into_iter().for_each(|e| self.complain(tf!("{e}. It was opened without a name, so its file stays as it was")));
     }
 
     fn look_for_missing(&mut self) {
@@ -599,10 +599,10 @@ fn stop_export(ed: &mut Editor, ctx: &egui::Context) {
         let more = ed.export.waiting();
         if more == 0 {
             ui.heading(t!("An export is still running"));
-            ui.label(t!("Closing rustcut stops it, and the unfinished video is thrown away."));
+            ui.label(t!("Closing rustcut stops it and deletes the unfinished video."));
         } else {
             ui.heading(tf!("{} exports are not done yet", more + 1));
-            ui.label(t!("Closing rustcut stops the one that runs and forgets those that wait. What is finished stays."));
+            ui.label(t!("Closing rustcut stops the one that is running and forgets the ones that are waiting. What is finished stays."));
         }
         ui.add_space(8.0);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -610,7 +610,7 @@ fn stop_export(ed: &mut Editor, ctx: &egui::Context) {
                 ed.files.stopping = false;
                 ed.restart = false;
             }
-            if ui.add(big("Close when done")).on_hover_text(t!("Go on, and close rustcut after the last one")).clicked() {
+            if ui.add(big("Close when done")).on_hover_text(t!("Keep going, and close rustcut after the last one")).clicked() {
                 ed.files.stopping = false;
                 ed.export.close_after();
             }
@@ -631,12 +631,12 @@ fn clash(ed: &mut Editor, ctx: &egui::Context) {
     let r = modal(ctx, "clash", 460.0, |ui| {
         ui.heading(t!(CHANGED));
         ui.add_space(4.0);
-        ui.label(tf!("Another computer or program has saved {} since you opened it. Yours is not in that file yet.", seen(&name)));
+        ui.label(tf!("Another computer or program has saved {} since you opened it. Your changes are not in that file yet.", seen(&name)));
         ui.add_space(8.0);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            both = ui.add(main("Keep both")).on_hover_text(t!("Saves yours under a new name")).clicked();
+            both = ui.add(main("Keep both")).on_hover_text(t!("Saves your version under a new name")).clicked();
             over =
-                ui.add(big("Replace it with mine")).on_hover_text(t!("The other one goes to the older versions of this project")).clicked();
+                ui.add(big("Replace it with mine")).on_hover_text(t!("The other version moves to the older versions of this project")).clicked();
         });
     });
     if both {
@@ -690,7 +690,7 @@ fn naming(ed: &mut Editor, ctx: &egui::Context) {
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             save |= ui.add(if n.thumbnail.is_some() { main("Create") } else { main("Save") }).clicked();
             if n.then.is_some() {
-                discard = ui.add(big("Discard")).on_hover_text(t!("Throw this project away")).clicked();
+                discard = ui.add(big("Discard")).on_hover_text(t!("Delete this project")).clicked();
             }
             close = ui.add(big("Cancel")).clicked();
         });
@@ -701,7 +701,7 @@ fn naming(ed: &mut Editor, ctx: &egui::Context) {
             if reserved || p.exists() && (n.thumbnail.is_some() || ed.path.as_ref() != Some(&p)) {
                 return Err(t!("There is already a project with this name in this folder.").into());
             }
-            std::fs::create_dir_all(n.folder.trim()).map_err(|e| tf!("This folder can not be used: {e}"))?;
+            std::fs::create_dir_all(n.folder.trim()).map_err(|e| tf!("This folder can't be used: {e}"))?;
             Ok(p)
         });
         match path {
@@ -761,12 +761,12 @@ fn drafts(ed: &mut Editor, ctx: &egui::Context) {
                         .path
                         .as_ref()
                         .and_then(|p| p.file_stem())
-                        .map_or(t!("Project without a name").into(), |s| s.to_string_lossy());
+                        .map_or(t!("Untitled project").into(), |s| s.to_string_lossy());
                     ui.vertical(|ui| {
                         ui.label(name);
                         match &l.trouble {
                             None => _ = ui.weak(tf!("{} long, {}", clock(l.work.project.main_secs()), ago(l.age))),
-                            Some(e) => _ = ui.label(RichText::new(tf!("Can not be opened: {e}")).color(theme::BAD)),
+                            Some(e) => _ = ui.label(RichText::new(tf!("Can't be opened: {e}")).color(theme::BAD)),
                         }
                         if l.work.apart && l.trouble.is_none() {
                             ui.weak(t!(AFTER_A_BUG));
@@ -830,7 +830,7 @@ fn missing(ed: &mut Editor, ctx: &egui::Context) {
                     ui.set_width(400.0);
                     let name = seen(computer);
                     ui.label(if *n == 1 { tf!("One file is on the computer {name}") } else { tf!("{n} files are on the computer {name}") });
-                    ui.weak(t!("Do you know it? rustcut only connects to it when you say so, and remembers that."));
+                    ui.weak(t!("Do you recognise it? rustcut only connects to it if you say so, and remembers that."));
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui.add(main("Connect")).clicked() {

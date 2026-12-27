@@ -25,7 +25,7 @@ impl Project {
                 continue;
             }
             if if picture { !m.video } else { !m.audio } {
-                why = if picture { t!("a sound can not take the place of a picture") } else { t!("the new file has no sound") };
+                why = if picture { t!("a sound can't take the place of a picture") } else { t!("the new file has no sound") };
                 continue;
             }
             c.kind = Kind::Media(media);

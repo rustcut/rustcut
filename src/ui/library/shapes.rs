@@ -121,7 +121,7 @@ pub fn draw(ed: &mut Editor, ui: &mut Ui) {
     ui.add_space(8.0);
     brushes(ed, ui);
     ui.add_space(8.0);
-    ui.weak(t!("All lines go onto one clip as long as it is at the playhead. In the details it can draw itself."));
+    ui.weak(t!("All lines go onto one clip, as long as it is at the playhead. In its details you can make it draw itself."));
 }
 
 const BRUSHES: [(Brush, &str, &str); 4] = [

@@ -791,7 +791,7 @@ fn bubble(ed: &mut Editor, ctx: &Context, step: usize, say: &Say, done: bool, pu
                     back = ui.button(t!("Back")).clicked();
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    skip = if enough { ui.add(main("Go on")) } else { ui.button(t!("Skip this step")) }.clicked();
+                    skip = if enough { ui.add(main("Keep going")) } else { ui.button(t!("Skip this step")) }.clicked();
                 });
             });
         });

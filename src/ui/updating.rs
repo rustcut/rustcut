@@ -38,7 +38,7 @@ pub fn ask(ed: &mut Editor, ctx: &egui::Context) {
         ui.weak(tf!("rustcut {}, you have {}", offer.version, env!("CARGO_PKG_VERSION")));
         if let Some(why) = &offer.required {
             ui.add_space(6.0);
-            ui.label(RichText::new(tf!("This one closes a security hole: {why}. Please do not skip it.")).color(theme::KEY));
+            ui.label(RichText::new(tf!("This one closes a security hole: {why}. Don't skip it.")).color(theme::KEY));
         }
         if !offer.notes.is_empty() {
             ui.add_space(6.0);

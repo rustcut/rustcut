@@ -18,9 +18,9 @@ impl Scope {
         (
             Scope::Vector,
             "Vectorscope",
-            "Which colours there are: the direction is the colour, further out is stronger. Skin lies along the line",
+            "Which colours are in the picture: the direction is the colour, further out is stronger. Skin lies along the line",
         ),
-        (Scope::Histogram, "Histogram", "How much of the picture has which tone, dark is left and bright is right"),
+        (Scope::Histogram, "Histogram", "How much of the picture is how bright, dark on the left and bright on the right"),
     ];
     pub fn size(self) -> (u32, u32) {
         (if self == Scope::Vector { 256 } else { 512 }, 256)
@@ -45,7 +45,7 @@ impl Scopes {
             || most.max_storage_textures_per_shader_stage < 1
             || most.max_compute_invocations_per_workgroup < 64
         {
-            return Err(t!("This graphics card can not count").into());
+            return Err(t!("This graphics card can't measure pictures").into());
         }
         let scope = d.push_error_scope(wgpu::ErrorFilter::Validation);
         let entry = |binding, ty| wgpu::BindGroupLayoutEntry { binding, visibility: wgpu::ShaderStages::COMPUTE, ty, count: None };

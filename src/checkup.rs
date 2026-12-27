@@ -68,7 +68,7 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
     let group = |name: &'static str| shared.lock().unwrap().groups.push((name, vec![]));
     let add = |l: Line| shared.lock().unwrap().groups.last_mut().unwrap().1.push(l);
 
-    begin(t!("Looking at this computer"));
+    begin(t!("Checking this computer"));
     let mut about = vec![tf!("rustcut {} on {}", env!("CARGO_PKG_VERSION"), system()), tf!("Draws with {}", gpu.name)];
     about.extend(cards());
     about.push(tf!("{} processor threads", std::thread::available_parallelism().map_or(0, |n| n.get())));
@@ -91,7 +91,7 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
         ("H.264", "h264", "-c:v libx264 -preset ultrafast -pix_fmt yuv420p"),
         ("HEVC", "hevc", "-c:v libx265 -preset ultrafast -x265-params log-level=none -pix_fmt yuv420p"),
         ("AV1", "av1", "-c:v libsvtav1 -preset 12 -pix_fmt yuv420p"),
-        (t!("AV1 with 10 bit"), "av1", "-c:v libsvtav1 -preset 12 -pix_fmt yuv420p10le"),
+        (t!("10-bit AV1"), "av1", "-c:v libsvtav1 -preset 12 -pix_fmt yuv420p10le"),
     ]
     .into_iter()
     .enumerate()
@@ -123,8 +123,8 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
             add(match (r, &want) {
                 // a wrong picture is worse than none
                 (Ok((_, got)), Ok(want)) if apart(&got, want) > 6.0 => {
-                    let said = tf!("{:.1} away from what the processor makes of it", apart(&got, want));
-                    Line { what, state: State::Bad, result: t!("Shows wrong colours or pictures").into(), said }
+                    let said = tf!("{:.1} off from what the processor gets", apart(&got, want));
+                    Line { what, state: State::Bad, result: t!("Gets the colours or the picture wrong").into(), said }
                 }
                 (Ok((fps, _)), _) => {
                     good.push(kind.as_str());
@@ -138,7 +138,7 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
         let wrong = probe(&file).ok().and_then(|m| card_reads(&m)) == Some(false);
         if wrong {
             shared.lock().unwrap().wrong.push(name);
-            let result = t!("Wrong colours or pictures from the graphics card, so the processor reads them").into();
+            let result = t!("The graphics card gets the colours or the picture wrong, so the processor reads them").into();
             add(Line { what: tf!("{name}, in rustcut"), state: State::Bad, result, said: String::new() });
         }
         if codec == "h264" {
@@ -161,7 +161,7 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
                 continue;
             }
             if export::does(format, enc) == export::Does::Wrong {
-                let result = t!("Gets colours or pictures wrong, rustcut does not use it").into();
+                let result = t!("Gets the colours or the picture wrong, so rustcut does not use it").into();
                 add(Line { what, state: State::Bad, result, said: String::new() });
                 continue;
             }
@@ -188,7 +188,7 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
     group("Working with it");
     if loses_two_channels() {
         let result = t!("This driver loses them, rustcut sends them to the graphics card in another way").into();
-        add(Line { what: t!("Colours of videos").into(), state: State::Bad, result, said: String::new() });
+        add(Line { what: t!("Video colours").into(), state: State::Bad, result, said: String::new() });
     }
     if let Some(p) = plain.as_deref().and_then(project) {
         if begin(t!("Playing a video")) {
@@ -198,7 +198,7 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
         }
         if begin(t!("Drawing titles and effects")) {
             let many = draw(gpu);
-            let result = tf!("{many:.0} pictures a second at 720 lines, as in the player");
+            let result = tf!("{many:.0} frames per second at 720p, as in the player");
             add(Line { what: t!("Title and three effects").into(), state: State::Good, result, said: String::new() });
             shared.lock().unwrap().draws = Some(many);
         }
@@ -207,7 +207,7 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
         }
     }
     group("Recording the screen");
-    if begin(t!("Recording a second of the screen, it is thrown away again")) {
+    if begin(t!("Recording a second of the screen, it is deleted again afterwards")) {
         crate::capture::check(&dir).into_iter().for_each(&add);
     }
     let _ = std::fs::remove_dir_all(&dir);
@@ -235,15 +235,15 @@ impl Report {
         let bad = match bad {
             0 if !self.wrong.is_empty() => String::new(),
             0 => t!("Nothing is broken.").into(),
-            1 => t!("One thing does not work as it should, rustcut goes around it.").into(),
-            n => tf!("{n} things do not work as they should, rustcut goes around them."),
+            1 => t!("One thing does not work as it should, but rustcut works around it.").into(),
+            n => tf!("{n} things do not work as they should, but rustcut works around them."),
         };
         let wrong = self.wrong.join("; ");
         let wrong = if wrong.is_empty() {
             wrong
         } else {
             tf!(
-                "Your graphics card gets the colours or pictures of some videos wrong: {wrong}. rustcut lets the processor read them, so what you see and export is right. A newer driver may help."
+                "Your graphics card gets the colours or the picture of some videos wrong: {wrong}. rustcut lets the processor read them, so what you see and export is right. A newer driver may help."
             )
         };
         let all = [wrong.as_str(), self.fit().map_or("", |s| t!(s)), does, &bad];
@@ -256,15 +256,15 @@ impl Report {
         // the window has to be drawn as well
         let (all, half) = (RATE as f64 * 1.5, RATE as f64 * 0.75);
         Some(match () {
-            _ if plays >= 0.95 && draws >= all => "1080p with titles and effects plays smoothly here, 60 pictures a second.",
+            _ if plays >= 0.95 && draws >= all => "1080p with titles and effects plays smoothly here, at 60 frames per second.",
             _ if plays >= 0.95 && draws >= half => {
-                "1080p plays smoothly here. With effects at 30 pictures a second, at 60 the player gets less sharp while it plays."
+                "1080p plays smoothly here. So do effects at 30 frames per second, at 60 the player gets less sharp during playback."
             }
             _ if plays >= 0.95 => {
-                "1080p plays smoothly here, with effects the player gets less sharp while it plays. Exports take longer, and are just as good."
+                "1080p plays smoothly here, but with effects the player gets less sharp during playback. Exports take longer, but are just as good."
             }
             _ => {
-                "1080p at 60 pictures a second is a lot for this computer. rustcut plays small copies and gets less sharp while it plays. Exports take longer, and are just as good."
+                "1080p at 60 frames per second is a lot for this computer. rustcut plays small copies and gets less sharp during playback. Exports take longer, but are just as good."
             }
         })
     }
@@ -334,7 +334,7 @@ fn failed(what: String, said: String) -> Line {
 }
 
 fn speed(fps: f64) -> String {
-    tf!("Works, {:.1} times as fast as needed for 1080p60", fps / RATE as f64)
+    tf!("Works, {:.1} times the speed needed for 1080p60", fps / RATE as f64)
 }
 
 fn accelerators() -> Vec<String> {
@@ -489,7 +489,7 @@ fn play(gpu: &Gpu, p: &Project) -> (f64, Line) {
         }
     }
     let part = good as f64 / p.duration() as f64;
-    let result = tf!("{:.0}% of the pictures in time, the first one after {:.2} s", part * 100.0, first.as_secs_f64());
+    let result = tf!("{:.0}% of the frames on time, the first one after {:.2} s", part * 100.0, first.as_secs_f64());
     // slow is not broken
     let state = if part > 0.0 { State::Good } else { State::Bad };
     (part, Line { what: t!("Playing 1080p60").into(), state, result, said: String::new() })
@@ -500,7 +500,7 @@ fn write(gpu: &Gpu, p: &Project, path: &PathBuf) -> Line {
     let (prog, start, what) = (Progress::default(), Instant::now(), t!("Exporting 1080p60").to_string());
     export::run(p, &set, gpu.clone(), &Bank::default(), &prog);
     let took = start.elapsed().as_secs_f64();
-    let end = prog.end.lock().unwrap().take().unwrap_or(Err(t!("it did not end").into()));
+    let end = prog.end.lock().unwrap().take().unwrap_or(Err(t!("it never finished").into()));
     match end.and_then(|f| probe(&f)) {
         Ok(m) if (m.dur - p.fps.secs(p.duration())).abs() < 0.1 => {
             let enc = by(&prog.encoder.lock().unwrap());
@@ -607,7 +607,7 @@ fn the_check_runs_to_the_end() {
 #[test]
 fn it_says_what_one_can_expect() {
     let says = |plays, draws| Report { plays: Some(plays), draws: Some(draws), ..Default::default() }.fit().unwrap();
-    assert!(says(1.0, 400.0).contains("60 pictures a second.") && !says(1.0, 400.0).contains("less sharp"));
+    assert!(says(1.0, 400.0).contains("60 frames per second.") && !says(1.0, 400.0).contains("less sharp"));
     assert!(says(1.0, 50.0).contains("at 30") && says(1.0, 8.0).contains("less sharp"));
     assert!(says(0.4, 400.0).contains("small copies"));
     assert_eq!(Report::default().fit(), None);

@@ -157,9 +157,9 @@ pub fn youtube(chapters: &[(i64, String)], len: i64, fps: Fps) -> (String, Optio
     let ends = chapters.iter().skip(1).map(|c| secs(c.0)).chain([secs(len)]);
     let short = chapters.iter().zip(ends).any(|(c, end)| end - secs(c.0) < 10);
     let trouble = if chapters.len() < 3 {
-        Some("YouTube shows chapters from three on")
+        Some("YouTube only shows chapters when there are at least three")
     } else if short {
-        Some("YouTube wants every chapter to be 10 seconds or longer")
+        Some("YouTube wants every chapter to be at least 10 seconds long")
     } else {
         None
     };

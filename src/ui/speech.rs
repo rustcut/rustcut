@@ -122,7 +122,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         if st.run.is_some() {
             running(ui, &mut st);
         } else if !speech::ready() {
-            ui.label(t!("This rustcut was built without the part that listens. The ones from the download page have it."));
+            ui.label(t!("This copy of rustcut was built without speech recognition. The ones from the download page have it."));
         } else {
             ask(ed, ui, &mut st);
         }
@@ -139,7 +139,7 @@ fn row(ui: &mut Ui, name: &str, high: f32) -> Rect {
 }
 
 /// first in the list of languages
-const ALONE: &str = "Find out by itself";
+const ALONE: &str = "Detect automatically";
 
 fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     let speaks = speech::speaks(&ed.p);
@@ -237,7 +237,7 @@ fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     let old = heard_before(&ed.p);
     if !old.is_empty() {
         let mut replace = !st.keep;
-        let text = tf!("Replace the captions that were heard before ({})", old.iter().map(|(_, n)| n).sum::<usize>());
+        let text = tf!("Replace the earlier captions from speech ({})", old.iter().map(|(_, n)| n).sum::<usize>());
         ui.checkbox(&mut replace, text);
         st.keep = !replace;
     }
@@ -256,7 +256,7 @@ fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     } else {
         st.wanted |= fetching::show(ed, ui, item);
         ui.weak(if st.wanted {
-            t!("Then it begins to listen by itself. You can close this window and go on.")
+            t!("Then it starts listening by itself. You can close this window and keep editing.")
         } else {
             t!("Nothing of your video leaves this computer.")
         });
@@ -265,7 +265,7 @@ fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
 
 /// what can be done with the word that is being said
 pub const HOWS: [(Option<How>, &str, &str); 4] = [
-    (None, "Like all", "Nothing changes while somebody speaks"),
+    (None, "Like the rest", "Nothing changes while someone speaks"),
     (Some(How::Colour), "Colour", "In another colour"),
     (Some(How::Box), "Box", "With a box behind it"),
     (Some(How::Pop), "Pop", "Larger and in another colour"),
@@ -305,7 +305,7 @@ fn running(ui: &mut Ui, st: &mut State) {
     let language = run.prog.language.lock().unwrap().clone();
     let name = language.and_then(|c| LANGUAGES.iter().find(|l| l.0 == c)).map(|l| t!(l.1));
     ui.label(name.map_or(text.clone(), |n| tf!("{text}. It hears {n}")));
-    ui.weak(t!("You can close this window and go on. The captions come when it is done."));
+    ui.weak(t!("You can close this window and keep editing. The captions appear when it is done."));
     if ui.add(big("Cancel")).clicked() {
         run.prog.stop.store(true, Ordering::Relaxed);
         st.run = None;
@@ -338,7 +338,7 @@ fn begin(ed: &mut Editor, st: &mut State) {
         let r = if item.right() {
             speech::listen(&p, &bank, &order, &prog)
         } else {
-            Err(t!("The file that listens was damaged and is deleted. Fetch it again").into())
+            Err(t!("The speech recognition file was damaged and has been deleted. Download it again").into())
         };
         Msg::Do(Box::new(move |ed| {
             let mine = |r: &mut Run| Arc::ptr_eq(&r.prog, &prog);
@@ -375,7 +375,7 @@ fn done(ed: &mut Editor, was: &Project, words: Vec<Said>, c: &Choice, keep: bool
     }
     captions::put(ed, captions::NAME, Found { cues, skipped: vec![], guess: None }, 0, &like);
     if changed {
-        ed.captions.note(t!("You changed the video while it listened. Captions after that place may be too early or too late"));
+        ed.captions.note(t!("You changed the video while it was listening. Captions after that point may be too early or too late"));
     }
     ed.speech.open = false;
 }

@@ -24,7 +24,7 @@ impl Lacks {
             t!("Open a terminal, type this line and press Enter:")
         } else if cfg!(windows) {
             t!(
-                "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it is gone again after that, a virus scanner took it away."
+                "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
             )
         } else if cfg!(target_os = "macos") {
             t!("It belongs inside rustcut. Download rustcut again and drag it into the Applications folder.")

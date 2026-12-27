@@ -63,7 +63,7 @@ pub fn lut(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffe
     let (sel, first, id) = (Sel { p: sel.p.clone(), ids: sel.ids.clone() }, first.clone(), e.id);
     luts::button(ed, &row.ui, folder, Some(Box::new(move |ed, _, t| each(ed, &sel, &first, id, |c, i| put(c, i, &t)))));
     if e.lut.is_some() && table.is_none() {
-        ui.weak(t!("The project file does not have the table of this LUT any more. Choose it again."));
+        ui.weak(t!("The project file no longer has the table of this LUT. Choose it again."));
     }
 }
 
@@ -79,7 +79,7 @@ pub fn export(ed: &mut Editor, ui: &mut Ui, first: &Clip) {
         return ed.say("Nothing changes the colours of this clip yet, so there is nothing to save");
     }
     if steps.iter().any(|e| !e.masks.is_empty()) {
-        return ed.complain("A LUT is the same everywhere in the picture. Take the masks off the colour effects first");
+        return ed.complain("A LUT is the same everywhere in the picture. Remove the masks from the colour effects first");
     }
     let left: Vec<&str> = rest.iter().map(|e| t!(e.kind.name)).collect();
     let left = left.join(", ");
@@ -94,7 +94,7 @@ pub fn export(ed: &mut Editor, ui: &mut Ui, first: &Clip) {
             // a file that is not a .cube gets the ending, and an existing file is not replaced
             to.as_mut_os_string().push(".cube");
             if to.exists() {
-                return Msg::Said(Err(tf!("not saved: there already is a file {}", to.display())));
+                return Msg::Said(Err(tf!("not saved: there is already a file {}", to.display())));
             }
         }
         let name = to.file_stem().unwrap_or_default().to_string_lossy().into_owned();
@@ -102,7 +102,7 @@ pub fn export(ed: &mut Editor, ui: &mut Ui, first: &Clip) {
         let made = made.and_then(|c| replace_file(&to, c.text().as_bytes()).map_err(|e| plain(&e)));
         Msg::Said(
             made.map(
-                |()| if left.is_empty() { tf!("Saved {name}") } else { tf!("Saved {name}, without {left}, a LUT only knows colours") },
+                |()| if left.is_empty() { tf!("Saved {name}") } else { tf!("Saved {name} without {left}, a LUT can only hold colours") },
             )
             .map_err(|e| tf!("not saved: {e}")),
         )
@@ -110,7 +110,7 @@ pub fn export(ed: &mut Editor, ui: &mut Ui, first: &Clip) {
 }
 
 const WHEELS: [(&str, &str); 4] =
-    [("lift", "The dark tones"), ("gamma", "The tones in the middle"), ("gain", "The bright tones"), ("offset", "All tones alike")];
+    [("lift", "The dark tones"), ("gamma", "The mid tones"), ("gain", "The bright tones"), ("offset", "All tones alike")];
 
 pub fn wheels(ed: &mut Editor, ui: &mut Ui, sel: &Sel, e: &VisualEffect) {
     let gap = 16.0;
@@ -256,7 +256,7 @@ pub fn curves(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualE
                 let x = place(at);
                 let i = first.clone().add_bend(slot, t as f64, x);
                 if i.is_none() && points.len() >= BENDS {
-                    ed.say(tf!("A curve has at most {BENDS} points. A double click on one takes it away"));
+                    ed.say(tf!("A curve can have up to {BENDS} points. Double click one to remove it"));
                 }
                 i.map(|i| Held { slot, i, from: at, new: Some(x) })
             }
@@ -363,7 +363,7 @@ pub fn curves(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualE
     }
     if held.is_none() {
         r.on_hover_text(t!(
-            "Click for a new point and drag it, Shift is finer. Double click takes a point away. Dark is left, bright is right"
+            "Click to add a point and drag it, Shift is finer. Double click a point to remove it. Dark is on the left, bright on the right"
         ));
     }
     row::keys(ed, ui, key, bar.union(all), sel, &[slot]);
@@ -378,7 +378,7 @@ fn light_of(all: &[[f32; 3]]) -> Option<[f32; 3]> {
 
 pub fn balance(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect) {
     let Some(slot) = e.slot("grey", 0).filter(|_| matches!(first.kind, Kind::Media(_))) else { return };
-    ui.weak(t!("Take the pipette and click on something that should be grey or white."));
+    ui.weak(t!("Take the pipette and click something that should be grey or white."));
     let mut row = Row::new(ui, "Automatic");
     let hint = t!("Finds the colour of the light in the picture at the playhead");
     if row.ui.new_child(UiBuilder::new().max_rect(row.wide())).button(t!("Find it")).on_hover_text(hint).clicked() {
@@ -427,7 +427,7 @@ pub fn selective(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &Visu
     let row = Row::new(ui, "Show it");
     let field = row.wide().with_max_x(row.control.left() + 72.0);
     if let Some(i) =
-        choice(&row.ui, field, &[("Off", "", !on), ("On", "Everything that is not chosen turns grey, only here in the player", on)])
+        choice(&row.ui, field, &[("Off", "", !on), ("On", "Everything that is not chosen turns grey, but only here in the player", on)])
     {
         on = i == 1;
         ui.data_mut(|d| d.insert_temp(id, on));

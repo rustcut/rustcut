@@ -274,7 +274,7 @@ impl Editor {
             Msg::Do(Box::new(move |ed| {
                 let m = match m {
                     Ok(m) => m,
-                    Err(e) => return ed.complain(tf!("The recording is in {}, but it can not be read: {e}", r.path.display())),
+                    Err(e) => return ed.complain(tf!("The recording is in {}, but it can't be read: {e}", r.path.display())),
                 };
                 // one may have gone on to another timeline
                 ed.commit();
@@ -362,7 +362,7 @@ impl Editor {
                     Ok(s) => {
                         ed.settings.record.delay = Some((s * 1000.0) as f32);
                         ed.save_settings();
-                        ed.say(tf!("The delay is {:.0} ms, recordings are moved by that", s * 1000.0));
+                        ed.say(tf!("The delay is {:.0} ms, recordings are moved by that much", s * 1000.0));
                     }
                     Err(e) => ed.complain(e),
                 }
@@ -401,7 +401,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             let rect = ui.allocate_exact_size(vec2(ui.available_width(), theme::BAR), Sense::hover()).0;
             let all = [
                 ("Voice", t!("The microphone, while the video plays"), !film),
-                (t!("Screen and webcam"), t!("What you do on the computer, and you, with or without sound"), film),
+                (t!("Screen and webcam"), t!("What you do on the computer, and yourself, with or without sound"), film),
             ];
             if let Some(i) = choice(ui, rect, &all) {
                 ed.settings.record.film = i == 1;
@@ -533,12 +533,12 @@ fn meter(ed: &mut Editor, ui: &mut Ui) {
     let dead = s.silent.is_some_and(|t| t.elapsed() > Duration::from_secs(2));
     let (text, color) = match () {
         _ if dead && cfg!(windows) => {
-            (t!("Only silence comes in. Is it muted? Windows settings, Privacy, Microphone may block it too."), theme::KEY)
+            (t!("Only silence is coming in. Is it muted? It may also be blocked in the Windows settings, Privacy, Microphone."), theme::KEY)
         }
         _ if dead && cfg!(target_os = "macos") => {
-            (t!("Only silence comes in. Is it muted? System Settings, Privacy & Security, Microphone may block it too."), theme::KEY)
+            (t!("Only silence is coming in. Is it muted? It may also be blocked in System Settings, Privacy & Security, Microphone."), theme::KEY)
         }
-        _ if dead => (t!("Only silence comes in. Is there a switch on it that is off?"), theme::KEY),
+        _ if dead => (t!("Only silence is coming in. Does it have a switch that is off?"), theme::KEY),
         _ if clipped => (t!("Too loud, turn the microphone down"), theme::BAD),
         _ if s.needle.1 < 0.45 => (t!("Say something, the bar should go to about three quarters"), theme::DIM),
         _ => (t!("Good"), theme::DIM),
@@ -636,15 +636,15 @@ fn options(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
     if s.monitor {
         ui.add(
             egui::Label::new(
-                RichText::new(t!("Only with headphones. Speakers would go back into the microphone and howl.")).color(theme::KEY),
+                RichText::new(t!("Only with headphones. Speakers would feed back into the microphone and howl.")).color(theme::KEY),
             )
             .wrap(),
         );
     } else if s.sound {
-        ui.weak(t!("With headphones the video does not get into the recording."));
+        ui.weak(t!("With headphones the sound of the video stays out of the recording."));
     }
 
-    if ui.button(t!("Teleprompter")).on_hover_text(t!("Large letters that run while you speak")).clicked() {
+    if ui.button(t!("Teleprompter")).on_hover_text(t!("Large text that scrolls while you speak")).clicked() {
         ed.act(Action::ShowPrompter);
     }
     let range = ed.p.range;
@@ -699,12 +699,12 @@ fn options(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
             }
             ui.add_enabled_ui(ed.record.open.is_some() && !ed.record.measuring, |ui| {
                 let hint =
-                    t!("Whistles through the speakers and listens when that arrives. Needs speakers, or headphones held to the microphone");
+                    t!("Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone");
                 if ui.button(if ed.record.measuring { t!("Listening") } else { t!("Measure") }).on_hover_text(hint).clicked() {
                     ed.measure();
                 }
             });
-            if !auto && ui.button(t!("Automatic")).on_hover_text(t!("Trust what the system says about its delay")).clicked() {
+            if !auto && ui.button(t!("Automatic")).on_hover_text(t!("Trust the delay the system reports")).clicked() {
                 ed.settings.record.delay = None;
             }
         });

@@ -348,7 +348,7 @@ settings!(DeEsser {
 
 settings!(Transients {
     attack = 6.0, "Hits", -15.0, 15.0, " dB";
-    sustain = 0.0, "What rings on", -15.0, 15.0, " dB";
+    sustain = 0.0, "Sustain", -15.0, 15.0, " dB";
 });
 
 sorts!(Dirt { Soft = "Soft", Hard = "Hard", Tube = "Tube", Crush = "Bit crusher" });
@@ -365,7 +365,7 @@ settings!(Distortion {
 settings!(
     /// a worn cassette or an old record
     Aged {
-        age = 0.6, "How old", 0.0, 1.0, "%";
+        age = 0.6, "Age", 0.0, 1.0, "%";
         slow = 0.35, "Slow wobble", 0.0, 1.0, "%";
         fast = 0.35, "Fast wobble", 0.0, 1.0, "%";
         dull = 0.5, "Lost highs", 0.0, 1.0, "%";
@@ -386,7 +386,7 @@ settings!(Exciter {
 settings!(Width {
     /// 0 mono, 1 as it is, 2 only what differs is doubled
     width = 1.4, "Width", 0.0, 2.0, "%";
-    bass = 120.0, "Bass stays in the middle below", 20.0, 500.0, " Hz", log;
+    bass = 120.0, "Keep bass centred below", 20.0, 500.0, " Hz", log;
 });
 
 sorts!(Space { Hall = "Hall", Plate = "Plate", Room = "Room" });
@@ -475,14 +475,14 @@ impl Profile {
 }
 
 settings!(Noise {
-    amount = 15.0, "Take off", 0.0, 40.0, " dB";
+    amount = 15.0, "Reduce by", 0.0, 40.0, " dB";
     /// dB added to what was learned
     more = 0.0, "Sensitivity", -12.0, 12.0, " dB";
 } and { profile: Profile = Profile::default() });
 
 settings!(
     /// leaves only voices, it knows them without listening first
-    Isolate { amount = 30.0, "Take off", 0.0, 40.0, " dB"; }
+    Isolate { amount = 30.0, "Reduce by", 0.0, 40.0, " dB"; }
 );
 
 /// The level at which the tops of a recording were cut off, 0 where they were not.
@@ -516,7 +516,7 @@ settings!(
 settings!(Hum {
     freq = 50.0, "Hum", 40.0, 70.0, " Hz";
     tones = 12.0, "Overtones", 0.0, 24.0, "";
-    amount = 40.0, "Take off", 0.0, 60.0, " dB";
+    amount = 40.0, "Reduce by", 0.0, 60.0, " dB";
 } and {
     found: bool = false
 });
@@ -527,11 +527,11 @@ settings!(Clicks {
 });
 settings!(Mouth { amount = 0.5, "Sensitivity", 0.0, 1.0, "%"; });
 settings!(Echo {
-    amount = 0.6, "Take off", 0.0, 1.0, "%";
+    amount = 0.6, "Reduce by", 0.0, 1.0, "%";
     length = 0.6, "Length of the echo", 0.1, 3.0, " s", log;
 });
 settings!(Wind {
-    amount = 0.7, "Take off", 0.0, 1.0, "%";
+    amount = 0.7, "Reduce by", 0.0, 1.0, "%";
     freq = 90.0, "Rumble below", 30.0, 300.0, " Hz", log;
 });
 
@@ -621,8 +621,8 @@ macro_rules! every {
 }
 
 every! {
-    Eq, "Equaliser", "Makes low, middle or high tones louder or quieter";
-    Compressor, "Compressor", "Evens out loud and quiet";
+    Eq, "Equaliser", "Makes lows, mids or highs louder or quieter";
+    Compressor, "Compressor", "Evens out loud and quiet parts";
     Gate, "Gate", "Silences the noise between words";
     DeEsser, "De-esser", "Softens sharp s sounds";
     Reverb, "Reverb", "Puts the sound into a room";
@@ -633,20 +633,20 @@ every! {
     Width, "Stereo width", "Wider or narrower between left and right";
     Chorus, "Chorus", "Sounds like several at once";
     Flanger, "Flanger", "A sweeping, metallic whoosh";
-    Phaser, "Phaser", "A soft sweep through the tones";
+    Phaser, "Phaser", "A soft sweep through the frequencies";
     Tremolo, "Tremolo", "Louder and quieter in a steady beat, or from side to side";
     Distortion, "Distortion", "Rough and loud: soft, hard, tube or bit crusher";
     Aged, "Old recording", "Like a worn cassette or an old record: wobble, hiss, crackle";
     Voice, "Voice changer", "Deeper, higher, robot, whisper";
-    Noise, "Remove noise", "Takes away hiss and steady noise, after listening to it. Music stays too";
-    Isolate, "Isolate voice", "Leaves only the voice: keys, traffic and fans get far quieter. Not for music, that suffers";
-    Hum, "Remove hum", "Takes away the hum of mains power and its overtones";
+    Noise, "Remove noise", "Removes hiss and steady noise, after listening to it. Leaves music alone too";
+    Isolate, "Isolate voice", "Leaves only the voice: keys, traffic and fans get far quieter. Not for music, which suffers";
+    Hum, "Remove hum", "Removes mains hum and its overtones";
     Clicks, "Remove clicks", "Repairs clicks, pops and crackle";
-    Mouth, "Mouth noise", "Takes away small smacks and clicks of the mouth";
+    Mouth, "Mouth noise", "Removes small smacks and clicks of the mouth";
     Echo, "Less echo", "Makes a voice in an empty room sound closer";
-    Wind, "Wind and rumble", "Takes away wind in the microphone, steps and rumble";
+    Wind, "Wind and rumble", "Removes wind in the microphone, footsteps and rumble";
     Enhance, "Enhance voice", "One click: less noise, clearer, even and loud enough";
-    Declip, "Repair distortion", "For recordings that were too loud: draws the tops of the wave again that were cut off";
+    Declip, "Repair distortion", "For recordings that were too loud: redraws the tops of the wave that were cut off";
 }
 
 impl Fx {

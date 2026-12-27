@@ -34,7 +34,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let names = |c: &Clip| c.sound_effects.iter().map(|e| e.fx.name()).collect::<Vec<_>>();
     if sel.same(names).1 {
         ui.weak(t!("These clips have different effects, this is the list of the first one."));
-        if ui.button(t!("Give all of them these")).clicked() {
+        if ui.button(t!("Give all of them this list")).clicked() {
             let list = sel.clips().next().map(|c| c.sound_effects.clone()).unwrap_or_default();
             sel.change(ed, |c| c.sound_effects = list.clone());
         }
@@ -107,7 +107,7 @@ fn volume(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         let db = if typed.is_none() && db.abs() < 0.8 { 0.0 } else { db };
         row::set(ed, sel, Param::Volume, if db <= QUIET { 0.0 } else { 10f64.powf(db / 20.0).min(most) as f32 });
     }
-    let hint = tf!("{:.0}%. Can also be typed that way", v * 100.0);
+    let hint = tf!("{:.0}%. You can also type it as a percentage", v * 100.0);
     ui.interact(field, ui.scope_id().with("percent"), eframe::egui::Sense::HOVER).on_hover_text(hint);
     keys(ed, ui, take(&mut rest, side), all, sel, &[Param::Volume]);
 }
@@ -233,8 +233,8 @@ fn loudness(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     let row = Row::new(ui, "Same level");
     let items = [
-        (t!("By loudness"), t!("All of them sound equally loud, as the ear hears it"), false),
-        (t!("By peak"), t!("The loudest moment of each gets the same height"), false),
+        (t!("By loudness"), t!("All of them sound equally loud to the ear"), false),
+        (t!("By peak"), t!("The loudest moment of each gets the same level"), false),
     ];
     if let Some(i) = crate::ui::widgets::choice(&row.ui, row.all(), &items) {
         let (p, bank, ids) = (ed.p.clone(), ed.bank.clone(), sel.ids.iter().copied().collect::<Vec<_>>());
@@ -252,8 +252,8 @@ fn source(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         let (side, mixed) = sel.same(|c| c.side);
         let all = [
             (crate::lang::text_in("channels", "Both"), t!("As it was recorded"), Channel::Both),
-            (t!("Left"), t!("Only the left channel, out of both speakers"), Channel::Left),
-            (t!("Right"), t!("Only the right channel, out of both speakers"), Channel::Right),
+            (t!("Left"), t!("Only the left channel, from both speakers"), Channel::Left),
+            (t!("Right"), t!("Only the right channel, from both speakers"), Channel::Right),
         ];
         let row = Row::new(ui, "Listen to");
         if let Some(i) = crate::ui::widgets::choice(&row.ui, row.wide(), &all.map(|(name, hint, s)| (name, hint, !mixed && s == side))) {

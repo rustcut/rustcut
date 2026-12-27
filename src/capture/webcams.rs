@@ -93,9 +93,9 @@ pub fn webcam_words(said: &str) -> String {
             t!("Another program uses this webcam. Close it and look again.").into()
         }
         _ if cfg!(windows) => {
-            t!("The webcam shows no picture. Is it plugged in? Windows settings, Privacy & security, Camera may block it too.").into()
+            t!("There is no picture from the webcam. Is it plugged in? It may also be blocked in the Windows settings, Privacy & security, Camera.").into()
         }
-        _ => t!("The webcam shows no picture. Is it plugged in?").into(),
+        _ => t!("There is no picture from the webcam. Is it plugged in?").into(),
     }
 }
 
@@ -205,7 +205,7 @@ Error opening input file dummy."#;
         ] {
             assert!(webcam_words(said).starts_with("Another program uses this webcam."), "{said}");
         }
-        assert!(webcam_words("No such device").starts_with("The webcam shows no picture."));
+        assert!(webcam_words("No such device").starts_with("There is no picture from the webcam."));
     }
 
     #[test]

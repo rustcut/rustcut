@@ -165,7 +165,7 @@ impl Editor {
                 };
                 if ready.is_none() {
                     ed.music.alike = None;
-                    return ed.complain(tf!("The sound of {} can not be read", m.name));
+                    return ed.complain(tf!("The sound of {} can't be read", m.name));
                 }
                 s.ready = ready;
                 for (at, reach) in std::mem::take(&mut s.waiting) {
@@ -196,7 +196,7 @@ impl Editor {
         let Some(s) = self.search() else { return };
         let Some(ready) = s.ready.clone() else { return s.waiting.push((at, reach)) };
         let Some(t) = ready.near(at, reach).map(|t| ready.exact(t)) else {
-            return self.say("Nothing begins there");
+            return self.say("No sound starts there");
         };
         let near = move |o: &f64| (o - t).abs() < APART;
         s.change(|p| {
@@ -462,7 +462,7 @@ pub fn bar(ed: &mut Editor, ui: &mut Ui) {
             } else if r.changed() {
                 s.least = Some((ENDS[0].acos() + more * (ENDS[1].acos() - ENDS[0].acos())).cos());
             }
-            r.on_hover_text(t!("How alike they have to be. Double click: as it was found"));
+            r.on_hover_text(t!("How alike they have to be. Double click to go back to what was found"));
             ui.weak(crate::lang::text_in("how alike", "More"));
         }
         // those that are seen, one that is trimmed off is no marker
@@ -472,11 +472,11 @@ pub fn bar(ed: &mut Editor, ui: &mut Ui) {
         let there = p.found_marks().into_iter().find(|m| m.0 == s.name.trim());
         if done {
             let name = s.name.clone();
-            ui.weak(tf!("are markers {} now", crate::lang::given(&name)));
+            ui.weak(tf!("are now markers {}", crate::lang::given(&name)));
             if ui.button(t!("Cut the video at them")).on_hover_text(t!("The selected clips, or the main track")).clicked() {
                 then = Some((true, name.clone()));
             }
-            if ui.button(t!("One clip on each")).on_hover_text(t!("Clips and pictures get as long as it is to the next marker")).clicked() {
+            if ui.button(t!("One clip on each")).on_hover_text(t!("Each clip or picture lasts until the next marker")).clicked() {
                 then = Some((false, name));
             }
             again = ui.button(t!("Another sound")).clicked();
@@ -511,16 +511,16 @@ pub fn bar(ed: &mut Editor, ui: &mut Ui) {
         };
         let r = ui.add_enabled(count > 0, main(word));
         put = match there {
-            Some((name, _, n)) => r.on_hover_text(tf!("There are {n} markers {name} from an earlier search")),
-            None => r.on_hover_text(t!("On the clip, so they go where it goes")),
+            Some((name, _, n)) => r.on_hover_text(tf!("There are {n} markers called {name} from an earlier search")),
+            None => r.on_hover_text(t!("On the clip, so they move with it")),
         }
         .clicked();
         ui.add_space(8.0);
         let hidden = s.picks.yes.len().saturating_sub(SHOWN);
         for (i, t) in s.picks.yes.iter().enumerate().skip(hidden) {
             let (id, rect) = ui.allocate_space(vec2(84.0, theme::ROW));
-            let r = ui.interact(rect, id, Sense::click()).on_hover_text(t!("Hear this example"));
-            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("Hear this example")));
+            let r = ui.interact(rect, id, Sense::click()).on_hover_text(t!("Play this example"));
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("Play this example")));
             let ink = crate::ui::widgets::under(ui.painter(), rect, &r, false, theme::RAISED);
             icons::paint(ui.painter(), rect.left_center() + vec2(11.0, 0.0), icons::PLAY, 11.0, theme::rgb(s.color), true);
             let text = format!("{}.{:.0}", clock(*t), (t.fract() * 10.0).floor());
@@ -535,7 +535,7 @@ pub fn bar(ed: &mut Editor, ui: &mut Ui) {
         if hidden > 0 {
             ui.weak(tf!("and {hidden} more"));
         } else if ui.available_width() > 400.0 {
-            ui.weak(t!("Click a line to take it away, or a sound that is missing"));
+            ui.weak(t!("Click a line to remove it, or a sound that was missed"));
         }
     });
     if let Some(t) = hear {

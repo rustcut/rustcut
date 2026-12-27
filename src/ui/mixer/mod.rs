@@ -204,7 +204,7 @@ fn strip(ed: &mut Editor, view: &mut View, ui: &mut Ui, t: usize) {
     if parts::toggle(ui, keys.next().unwrap(), "M", tr.mute, theme::MUTED, "Mute").clicked() {
         ed.edit().strip_mut(t).unwrap().mute = !tr.mute;
     }
-    let hint = tf!("Solo: hear only this one. {}+click: and none of the others", keys::CTRL);
+    let hint = tf!("Solo: hear only this one. {}+click: switch off all other solos", keys::CTRL);
     if parts::toggle(ui, keys.next().unwrap(), "S", tr.solo, theme::KEY, &hint).clicked() {
         let only = ui.input(|i| i.modifiers.command);
         let p = ed.edit();
@@ -267,13 +267,13 @@ fn master_settings(ed: &mut Editor, view: &mut View, ui: &mut Ui) {
     let cut = view.needles.first().map_or(0.0, |n| n.limited);
     let text = if m.limiter && cut > 0.05 { tf!("Limiter -{cut:.1}") } else { t!("Limiter").into() };
     let rect = ui.allocate_exact_size(vec2(w, theme::ROW), egui::Sense::hover()).0;
-    let hint = tf!("Turns peaks down before they get over {} dB, so nothing is ever cut off", m.ceiling);
+    let hint = tf!("Turns peaks down before they go over {} dB, so nothing is ever clipped", m.ceiling);
     let limiter = parts::toggle(ui, rect, &text, m.limiter, theme::ON, &hint);
     if limiter.clicked() {
         m.limiter = !m.limiter;
     }
     limiter.context_menu(|ui| {
-        ui.label(t!("Nothing gets over"));
+        ui.label(t!("Nothing goes over"));
         ui.add(egui::DragValue::new(&mut m.ceiling).range(-20.0..=0.0).speed(0.05).max_decimals(1).suffix(t!(" dB")));
     });
     ed.loud.show(ui, m.match_loudness.then_some(m.target));

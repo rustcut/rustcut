@@ -307,11 +307,11 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     } else if let Some(e) = name_trouble(st.name.trim()) {
         Some(e)
     } else if !folder {
-        Some(t!("There is no folder with this name. Change shows the ones there are."))
+        Some(t!("There is no folder with this name. Click Change to choose one."))
     } else if c.format == Format::Dnxhr && (set.w < 256 || set.h < 120) {
-        Some(t!("DNxHR has to be at least 256 x 120. ProRes takes smaller pictures."))
+        Some(t!("DNxHR has to be at least 256 x 120. ProRes can be smaller."))
     } else if none {
-        Some(t!("This computer can not write this format. Choose another one under More."))
+        Some(t!("This computer can't write this format. Choose another one under More."))
     } else if secs <= 0.0 {
         Some(t!("The marked range is empty."))
     } else {
@@ -338,11 +338,11 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                 ))
                 .color(theme::KEY)
             } else if c.format == Format::Gif && secs > 30.0 {
-                RichText::new(t!("Long GIFs get huge and need a lot of memory. Better mark a short range.")).color(theme::KEY)
+                RichText::new(t!("Long GIFs get huge and need a lot of memory. It is better to mark a short range.")).color(theme::KEY)
             } else if set.folder() {
                 RichText::new(tf!("The folder will be called {}.", queue::name(&path))).color(theme::DIM)
             } else {
-                RichText::new(t!("The real size depends on what is in the video.")).color(theme::DIM)
+                RichText::new(t!("The actual size depends on what is in the video.")).color(theme::DIM)
             };
             ui.label(note);
             if trouble.is_none() && set.range.is_none() {
@@ -389,7 +389,7 @@ fn ending(ed: &mut Editor, p: &Project, ui: &mut Ui) {
     let (rect, _) = ui.allocate_exact_size(vec2(WIDE, theme::ROW), egui::Sense::hover());
     let all = [
         (t!("The last picture"), t!("Music that is longer fades out in the last second"), !p.sound_end),
-        (t!("The last sound"), t!("All of the music, the picture is black until it is over"), p.sound_end),
+        (t!("The last sound"), t!("All of the music, the picture stays black until it ends"), p.sound_end),
     ];
     if let Some(i) = widgets::choice(ui, rect, &all) {
         ed.edit().sound_end = i == 1;
@@ -409,7 +409,7 @@ fn rest_of_the_sound(ed: &mut Editor, p: &Project, ui: &mut Ui) {
     let black = if format.sound_only() {
         t!("The sound goes on for {} after the last picture.")
     } else {
-        t!("The last {} are black, until the sound is over.")
+        t!("The last {} are black, until the sound ends.")
     };
     ui.label(RichText::new(black.replace("{}", &long)).color(theme::KEY));
     // A compound clip is as long as all that is in it. From inside of one the timeline around it is not the one that is open.
@@ -425,8 +425,8 @@ fn rest_of_the_sound(ed: &mut Editor, p: &Project, ui: &mut Ui) {
 fn open_slots(p: &Project, ui: &mut Ui) {
     let text = match p.openings().iter().filter(|c| c.is_open()).count() {
         0 => return,
-        1 => t!("1 slot of the template is still empty, its number would be in the video.").into(),
-        n => tf!("{n} slots of the template are still empty, their numbers would be in the video."),
+        1 => t!("1 slot of the template is still empty, its number would show in the video.").into(),
+        n => tf!("{n} slots of the template are still empty, their numbers would show in the video."),
     };
     ui.label(RichText::new(text).color(theme::KEY));
 }
@@ -440,9 +440,9 @@ fn credits(ed: &mut Editor, p: &Project, ui: &mut Ui) {
     let free = all.iter().filter(|c| !c.licence.sells()).count();
     let mut text = if all.len() == 1 { t!("1 sound needs credit").into() } else { tf!("{n} sounds need credit", n = all.len()) };
     if free == 1 {
-        text += t!(", 1 may not be where money is earned");
+        text += t!(", 1 not for videos that earn money");
     } else if free > 1 {
-        text += &tf!(", {} may not be where money is earned", free);
+        text += &tf!(", {} not for videos that earn money", free);
     }
     text.push('.');
     let copy = credit_text(&all);
@@ -525,7 +525,7 @@ fn simple(ed: &mut Editor, st: &mut State, p: &Project, ui: &mut Ui) {
     ui.weak(t!("Frame rate"));
     let name = |f: Option<Fps>| match f {
         None => tf!("Same as project, {}", fps_name(p.fps)),
-        Some(f) => tf!("{} pictures per second", fps_name(f)),
+        Some(f) => tf!("{} frames per second", fps_name(f)),
     };
     dropdown("fps", WIDE, name(c.fps)).show_ui(ui, |ui| {
         ui.selectable_value(&mut c.fps, None, name(None));
@@ -573,7 +573,7 @@ fn parts(c: &mut Choice, p: &Project, ui: &mut Ui) {
     }
     let all = [
         (None, true, t!("One mix"), t!("The sound as you hear it")),
-        (Some(By::Track), tracks, t!("Each track"), t!("A file for every track that is heard, also through its group")),
+        (Some(By::Track), tracks, t!("Each track"), t!("A file for every track that can be heard, also through its group")),
         (Some(By::Group), groups, t!("Each group"), t!("A file for every group and shared effect, and for tracks that are in no group")),
     ];
     let all: Vec<_> = all.into_iter().filter(|a| a.1).collect();
@@ -586,7 +586,7 @@ fn parts(c: &mut Choice, p: &Project, ui: &mut Ui) {
     ui.end_row();
     if now.is_some() {
         ui.label("");
-        let text = t!("All start together. Effects, faders, ducking and the volume of the master are in them, its limiter is not.");
+        let text = t!("All start together. They include effects, faders, ducking and the volume of the master, but not its limiter.");
         ui.add(egui::Label::new(RichText::new(text).weak()).wrap());
         ui.end_row();
     }
@@ -598,12 +598,12 @@ fn captions(st: &mut State, p: &Project, ui: &mut Ui) {
         ui.weak(if n == 0 { t!("Captions") } else { "" });
         let on = st.apart.contains(&name);
         let burnt = if hidden {
-            (t!("Not in it"), t!("Their track is hidden"))
+            (t!("Not included"), t!("Their track is hidden"))
         } else {
-            (t!("In the picture"), t!("Always seen, on every phone and site"))
+            (t!("In the picture"), t!("Always visible, on every phone and site"))
         };
         let track =
-            (t!("To switch on and off"), t!("A track of their own in the file. Players like VLC show it, many sites and phones do not"));
+            (t!("Can be turned off"), t!("As a track of its own in the file. Players like VLC show it, many sites and phones do not"));
         let now = if on { track.0 } else { burnt.0 }.to_lowercase();
         let text = format!("{}: {now}", widgets::seen(&crate::lang::given(&name)));
         dropdown(("captions", n), WIDE, text).show_ui(ui, |ui| {
@@ -682,7 +682,7 @@ fn expert(ed: &mut Editor, st: &mut State, p: &Project, known: Option<&[&'static
                 tf!("Marked range, {} to {}", clock(p.fps.secs(a)), clock(p.fps.secs(b.min(p.length()))))
             });
             let r = ui.add_enabled(range.is_some(), egui::RadioButton::new(c.marked && range.is_some(), text));
-            if r.on_disabled_hover_text(t!("Mark a start and an end in the timeline first")).clicked() {
+            if r.on_disabled_hover_text(t!("Mark a start and an end on the timeline first")).clicked() {
                 c.marked = true;
             }
         });
@@ -700,7 +700,7 @@ fn expert(ed: &mut Editor, st: &mut State, p: &Project, known: Option<&[&'static
                 c.size = Size::Exact(w, h);
             }
             if matches!(c.size, Size::Exact(..)) && w * p.h != h * p.w {
-                ui.weak(t!("another shape than the project"));
+                ui.weak(t!("different shape from the project"));
             }
         });
         ui.end_row();
@@ -773,7 +773,7 @@ fn expert(ed: &mut Editor, st: &mut State, p: &Project, known: Option<&[&'static
         let wide = p.speakers.names().len();
         ui.horizontal(|ui| {
             ui.radio_value(&mut c.stereo, false, tf!("All {wide} of the project"));
-            ui.radio_value(&mut c.stereo, true, t!("Two")).on_hover_text(t!("Everything folded down to left and right, plays everywhere"));
+            ui.radio_value(&mut c.stereo, true, t!("Two")).on_hover_text(t!("Everything mixed down to left and right, plays everywhere"));
         });
         ui.end_row();
     }
@@ -844,7 +844,7 @@ fn running(st: &State, ui: &mut Ui) -> bool {
         t!(stage).to_string()
     } else if let Some((since, first)) = r.first.filter(|f| done > f.1 && f.0.elapsed().as_secs_f64() > 1.0) {
         let speed = (done - first) as f64 / since.elapsed().as_secs_f64();
-        tf!("{} left, {speed:.0} pictures per second", clock((total - done) as f64 / speed))
+        tf!("{} left, {speed:.0} frames per second", clock((total - done) as f64 / speed))
     } else {
         t!("Starting").to_string()
     };
@@ -855,7 +855,7 @@ fn running(st: &State, ui: &mut Ui) -> bool {
             ui.label(text);
             let enc = r.prog.encoder.lock().unwrap().clone();
             let by = if enc.is_empty() { String::new() } else { tf!("Encoder: {}. ", t!(encoder_name(&enc))) };
-            ui.weak(tf!("{by}You can close this window and go on editing."));
+            ui.weak(tf!("{by}You can close this window and keep editing."));
         });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if ui.add(big("Cancel").min_size(vec2(120.0, theme::BAR))).clicked() {

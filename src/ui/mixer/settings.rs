@@ -127,7 +127,7 @@ fn settings(ed: &mut Editor, ui: &mut Ui, whose: Whose, i: usize) {
             enhance(ed, ui, x, &keys);
             if ui
                 .button(t!("Take it apart"))
-                .on_hover_text(t!("Puts the effects it is made of in its place, to change each of them"))
+                .on_hover_text(t!("Replaces it with the effects it is made of, so you can change each of them"))
                 .clicked()
             {
                 let parts: Vec<Effect> = x.chain().into_iter().map(Effect::new).collect();
@@ -335,7 +335,7 @@ fn listen(ed: &mut Editor, ui: &mut Ui, fx: &Fx, k: &Keys) {
         Fx::Declip(d) if !d.cut.known() => t!("Nothing was cut off in this recording").into(),
         Fx::Declip(d) => tf!("The tops were cut off at {:.1} dB", to_db(d.cut.up.max(d.cut.down))),
         Fx::Enhance(e) if e.gain != 0.0 => tf!("The voice is at {:.1} LUFS", e.voice),
-        _ => t!("Knows the noise").to_string(),
+        _ => t!("Noise learned").to_string(),
     };
     ui.horizontal(|ui| {
         if busy {
@@ -345,7 +345,7 @@ fn listen(ed: &mut Editor, ui: &mut Ui, fx: &Fx, k: &Keys) {
     });
     ui.horizontal(|ui| {
         let hint = if matches!(fx, Fx::Declip(_)) {
-            t!("Goes through the loudest places of the sound")
+            t!("Checks the loudest parts of the sound")
         } else {
             t!("Finds the quietest moments of the whole sound")
         };
@@ -357,8 +357,8 @@ fn listen(ed: &mut Editor, ui: &mut Ui, fx: &Fx, k: &Keys) {
         }
         let range = ed.p.range;
         let b = ui.add_enabled(!busy && range.is_some(), egui::Button::new(t!("Learn from the marked part")));
-        let b = b.on_hover_text(t!("Takes the noise from the part between the marks, where nobody speaks"));
-        if b.on_disabled_hover_text(t!("Mark a part where only the noise is heard first, with I and O")).clicked() {
+        let b = b.on_hover_text(t!("Learns the noise from the part between the marks, where nobody speaks"));
+        if b.on_disabled_hover_text(t!("First mark a part where only the noise can be heard, with I and O")).clicked() {
             learning::start(ed, k.whose, k.i, range, true);
         }
     });

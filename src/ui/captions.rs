@@ -107,7 +107,7 @@ pub fn put(ed: &mut Editor, name: &str, found: files::Found, at: i64, like: &Cli
     let p = ed.edit();
     let (first, lost) = p.add_captions(name, found.cues, at, like);
     let Some((t, _)) = first.and_then(|id| p.find(id)) else {
-        return ed.complain("These captions would begin after the longest video there can be");
+        return ed.complain("These captions would start after the latest point a video can reach");
     };
     let name = p.tracks[t].name.clone();
     let rows = p.caption_rows(&name);
@@ -136,13 +136,13 @@ pub fn put(ed: &mut Editor, name: &str, found: files::Found, at: i64, like: &Cli
     }
     if late > 0 {
         notice.push(match late {
-            1 => t!("1 caption after the end of the video. They are seen once it is longer").into(),
-            n => tf!("{n} captions after the end of the video. They are seen once it is longer"),
+            1 => t!("1 caption is after the end of the video. It shows once the video is longer").into(),
+            n => tf!("{n} captions are after the end of the video. They show once the video is longer"),
         });
     }
     if let Some(guess) = found.guess {
         notice.push(tf!(
-            "The file does not say which alphabet it has, {guess} was a guess. Wrong letters? Save it as UTF-8 and open it again"
+            "The file does not say how its letters are encoded, {guess} was a guess. Wrong letters? Save it as UTF-8 and open it again"
         ));
     }
     ed.sel = first.into_iter().collect();
@@ -426,7 +426,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, count: usize) {
             if ui.button(t!("From speech")).on_hover_text(t!("Writes down what is said, on this computer")).clicked() {
                 ed.act(crate::ui::Action::Listen);
             }
-            if ui.button(t!("From a file")).on_hover_text(t!("Another SRT, VTT or ASS file, it gets a list of its own")).clicked() {
+            if ui.button(t!("From a file")).on_hover_text(t!("Another SRT, VTT or ASS file, it gets its own list")).clicked() {
                 open(ed);
             }
         });
@@ -442,7 +442,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, count: usize) {
                 }
             }
         });
-        let r = ui.button(t!("Move")).on_hover_text(t!("When they come too early or too late"));
+        let r = ui.button(t!("Move")).on_hover_text(t!("If they come too early or too late"));
         Popup::from_toggle_button_response(&r).close_behavior(PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_width(230.0);
             ui.horizontal(|ui| {
@@ -450,7 +450,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, count: usize) {
                 ui.add(DragValue::new(&mut st.shift).speed(0.02).range(0.0..=36_000.0).max_decimals(3).min_decimals(1).suffix(t!(" s")));
             });
             let row = ui.allocate_exact_size(vec2(ui.available_width(), theme::ROW), Sense::hover()).0;
-            let parts = [(t!("All"), t!("The whole list"), !st.rest), (t!("From the playhead on"), t!("Those before it stay"), st.rest)];
+            let parts = [(t!("All"), t!("The whole list"), !st.rest), (t!("From the playhead on"), t!("The ones before it stay"), st.rest)];
             if let Some(i) = widgets::choice(ui, row, &parts) {
                 st.rest = i == 1;
             }
@@ -467,7 +467,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, count: usize) {
         });
         if ui
             .button(t!("Style"))
-            .on_hover_text(t!("Selects all of them, so the details change every one: letters, place, animation"))
+            .on_hover_text(t!("Selects all of them, so the details change every one: font, position, animation"))
             .clicked()
         {
             ed.sel = ids(ed, st, i64::MIN);
@@ -486,8 +486,8 @@ fn shift(ed: &mut Editor, ids: &BTreeSet<Id>, secs: f64) {
             }
             if lost > 0 {
                 ed.say(match lost {
-                    1 => t!("1 caption would begin before the video and went. Undo brings them back").into(),
-                    n => tf!("{n} captions would begin before the video and went. Undo brings them back"),
+                    1 => t!("1 caption would start before the video, so it was removed. Undo brings it back").into(),
+                    n => tf!("{n} captions would start before the video, so they were removed. Undo brings them back"),
                 });
             }
         }
@@ -564,12 +564,12 @@ fn check(ed: &mut Editor, ui: &mut Ui, all: &[&Clip]) -> Option<Do> {
     };
     ui.horizontal(|ui| {
         ui.label(if left.len() == 1 { t!("1 to check").into() } else { tf!("{} to check", left.len()) })
-            .on_hover_text(t!("Captions with underlined words. Those were not understood well, listen to them again"));
+            .on_hover_text(t!("Captions with underlined words. Those were hard to make out, listen to them again"));
         let to = ui.button(t!("Next")).on_hover_text(t!("Go to the next one")).clicked();
         let mine = now.filter(|n| left.iter().any(|l| l.0 == *n));
         let right = ui
-            .add_enabled(mine.is_some(), Button::new(t!("It is right")))
-            .on_hover_text(t!("Takes the lines away and goes to the next one"));
+            .add_enabled(mine.is_some(), Button::new(t!("Looks right")))
+            .on_hover_text(t!("Removes the underlines and goes to the next one"));
         if right.clicked()
             && let Some(n) = mine
         {
@@ -600,7 +600,7 @@ fn marked(ui: &Ui, text: &str, doubts: &[std::ops::Range<usize>], wide: f32) -> 
 /// Only what is on screen is drawn, all lines are equally high but the one that is written in.
 fn list(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], focus: Option<Id>) -> Option<Do> {
     if shown.is_empty() {
-        ui.weak(t!("No caption has these letters"));
+        ui.weak(t!("No caption contains this"));
         return None;
     }
     let place = |id: Id| shown.iter().position(|c| c.id == id);
@@ -673,7 +673,7 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
             ui.spacing_mut().interact_size = area.size();
             ui.spacing_mut().button_padding = vec2(3.0, 0.0);
             let drag = DragValue::new(&mut v).speed(0.02).range(0.0..=360_000.0).custom_formatter(|v, _| stamp(v)).custom_parser(unstamp);
-            let r = ui.put(area, drag).on_hover_text([t!("Begins here. Drag it or type"), t!("Ends here. Drag it or type")][k]);
+            let r = ui.put(area, drag).on_hover_text([t!("Starts here. Drag it or type"), t!("Ends here. Drag it or type")][k]);
             if r.changed() && (v - secs).abs() > 1e-9 {
                 let (to, id) = ((v * fps.f64()).round() as i64, c.id);
                 ed.redo_drag(|p| if k == 0 { p.trim_start(id, to, false) } else { p.trim_end(id, to, false) });
@@ -825,9 +825,9 @@ fn foot_line(ed: &mut Editor, ui: &mut Ui, shown: &[&Clip]) -> Option<Do> {
         }
         let r = ui.add_enabled(sel.len() > 1 || next.is_some(), Button::new(t!("Join")));
         let hint = if sel.len() > 1 {
-            t!("Makes one of the selected ones")
+            t!("Joins the selected ones into one")
         } else {
-            t!("With the next one. Or press Backspace at the start of a caption")
+            t!("Joins it with the next one. Or press Backspace at the start of a caption")
         };
         if r.on_hover_text(hint).clicked() {
             let mut ids = sel.clone();

@@ -69,7 +69,7 @@ pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
         Some(Do::Find(m)) => ed.ask(Ask::Relink(m)),
         Some(Do::Source(m)) => ed.source_open(m, None),
         Some(Do::Details(m)) => view.details = Some(m),
-        Some(Do::Remove(m)) if m == ed.p.open => ed.say("This timeline is open. Go to another one to remove it"),
+        Some(Do::Remove(m)) if m == ed.p.open => ed.say("This timeline is open. Switch to another one to remove it"),
         Some(Do::Remove(m)) if ed.p.uses(m) > 0 => view.remove = Some((ed.opened(), m)),
         Some(Do::Remove(m)) => {
             // a file is still on the disk, but a timeline is work that is nowhere else. Nothing is lost, so nobody is asked
@@ -77,7 +77,7 @@ pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
             let guides = ed.p.all_tracks().flat_map(|t| &t.clips).any(|c| c.trans.as_ref().is_some_and(|t| t.picture == Some(m)));
             ed.edit().remove_media(m);
             if let Some(name) = line {
-                ed.say(tf!("{name} is removed. Undo brings it back"));
+                ed.say(tf!("{name} was removed. Undo brings it back"));
             } else if guides {
                 ed.say("A transition has lost its picture. Undo brings it back");
             }

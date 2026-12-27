@@ -203,7 +203,7 @@ fn room_for(part: &Path, secs: f64, channels: usize) -> Result<(), String> {
     let needs = ((secs * SR as f64) as u64).saturating_mul(4 * channels as u64);
     let mut growing = GROWING.lock().unwrap();
     if !fits(free_space(&cache_dir()).unwrap_or(u64::MAX), needs, &growing) {
-        return Err(tf!("the disk has too little room left, this sound takes {} MB", needs.div_ceil(1 << 20)));
+        return Err(tf!("the disk does not have enough room, this sound needs {} MB", needs.div_ceil(1 << 20)));
     }
     growing.push((part.into(), needs));
     Ok(())
@@ -324,7 +324,7 @@ fn growing(c: &mut Command, to: &Path, still: Duration) -> std::io::Result<(bool
         std::thread::sleep(Duration::from_millis(20));
     };
     let said = words.join().unwrap_or_default();
-    Ok((status.success() && !hangs, if hangs { t!("ffmpeg stood still, the file may be on a drive that is gone").into() } else { said }))
+    Ok((status.success() && !hangs, if hangs { t!("ffmpeg stopped responding, the file may be on a drive that is gone").into() } else { said }))
 }
 
 #[test]
@@ -335,14 +335,14 @@ fn a_decoder_that_stands_still_is_ended() {
     c.args(["-re", "-f", "lavfi", "-i", "sine=d=60:r=8000", "-f", "s16le", "-flush_packets", "0"]).arg(&to);
     let start = Instant::now();
     let (good, said) = growing(&mut c, &to, Duration::from_millis(1500)).unwrap();
-    assert!(!good && said.contains("stood still") && start.elapsed().as_secs() < 30, "{said}");
+    assert!(!good && said.contains("stopped responding") && start.elapsed().as_secs() < 30, "{said}");
     crate::media::tests::clear(&d);
 }
 
 #[test]
 fn a_disk_is_not_filled_to_the_last_byte() {
     let e = room_for(Path::new("nowhere"), 1e10, 2).unwrap_err();
-    assert_eq!(e, "the disk has too little room left, this sound takes 3662109375 MB");
+    assert_eq!(e, "the disk does not have enough room, this sound needs 3662109375 MB");
     const GB: u64 = 1 << 30;
     let d = crate::media::tests::dir("room");
     std::fs::File::create(d.join("half")).unwrap().set_len(GB / 2).unwrap();

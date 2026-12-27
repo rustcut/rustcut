@@ -119,7 +119,7 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &Ui) -> bool {
         }
         let on = target(ed, head).filter(|_| ed.draw.brushing());
         if on.is_none() && ed.draw.brushing() && ed.draw.brush == Brush::Eraser {
-            ed.say("There is no drawing here to rub out");
+            ed.say("There is no drawing here to erase");
             return true;
         }
         ed.draw.drag = Some(Drag { from: place(from), on, way: vec![], head });
@@ -257,10 +257,10 @@ pub fn whole(ed: &mut Editor) {
 
 pub fn paint(ed: &mut Editor, r: &Response, v: View, area: Rect, painter: &Painter) {
     let hint = match ed.draw.tool {
-        Some(Tool::Shape(s)) if s.line => t!("Drag from where it begins to where it points, Shift for a straight one"),
+        Some(Tool::Shape(s)) if s.line => t!("Drag from where it starts to where it points, Shift for a straight one"),
         Some(Tool::Shape(_)) => t!("Drag to draw it, Shift keeps its shape. Escape to stop"),
-        Some(Tool::Pen) => t!("Click for a corner, press and pull for a curve"),
-        Some(Tool::Brush) if ed.draw.brush == Brush::Eraser => t!("Rub out what was drawn. Escape to stop"),
+        Some(Tool::Pen) => t!("Click for a corner, press and drag for a curve"),
+        Some(Tool::Brush) if ed.draw.brush == Brush::Eraser => t!("Erase what was drawn. Escape to stop"),
         Some(Tool::Brush) => t!("Draw on the picture. Escape to stop"),
         None => return,
     };

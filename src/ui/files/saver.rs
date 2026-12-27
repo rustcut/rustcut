@@ -51,7 +51,7 @@ fn content(path: &Path) -> Option<u64> {
     std::fs::read(path).ok().map(|b| fnv(&b))
 }
 
-pub const CHANGED: &str = "This project was changed by somebody else";
+pub const CHANGED: &str = "This project was changed by someone else";
 
 /// writes come this long after the last change
 const QUIET: Duration = Duration::from_secs(1);

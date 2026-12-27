@@ -149,11 +149,11 @@ pub fn room(p: &Project, bank: &Bank, h: &Hole) -> Result<(Vec<f32>, usize), Str
         let many = m.sounds.get(c.sound as usize).is_some_and(|s| s.channels > 2) && c.side == Channel::Both;
         bank.wait(p, m, Heard { wide: many, ..Heard::by(c) }, &c.repairs, &AtomicBool::new(false)).ok()
     };
-    let pcm = sound(c).ok_or(t!("Its sound can not be read."))?;
+    let pcm = sound(c).ok_or(t!("Its sound can't be read."))?;
     let near = c.moment((h.from - c.start).clamp(0, c.len) as f64, p.fps) * SR as f64;
     let quiet = quiet(&pcm, near.max(0.0) as usize);
     if quiet.iter().map(|(a, b)| b - a).sum::<usize>() < SR as usize / 5 {
-        return Err(t!("There is no moment in this recording in which only the room is heard.").into());
+        return Err(t!("There is no moment in this recording where only the room can be heard.").into());
     }
     let edge = !h.joined as i64;
     let (from, to) = (p.fps.sample((h.from - edge).max(0)), p.fps.sample(h.to + edge));
@@ -219,9 +219,9 @@ pub fn write_sound(sound: &[Frame], dir: &Path, name: &str) -> Result<PathBuf, S
 }
 /// The same for so many channels, `sound` has all of them moment after moment.
 pub fn write_all(sound: &[f32], channels: usize, dir: &Path, name: &str) -> Result<PathBuf, String> {
-    let bad = |e: std::io::Error| tf!("Could not write into {}: {}", dir.display(), plain(&e));
+    let bad = |e: std::io::Error| tf!("Could not write to {}: {}", dir.display(), plain(&e));
     std::fs::create_dir_all(dir).map_err(bad)?;
-    let free = (1..100_000).map(|n| dir.join(format!("{name} {n}.wav"))).find(|p| !p.exists()).ok_or(t!("This folder is full."))?;
+    let free = (1..100_000).map(|n| dir.join(format!("{name} {n}.wav"))).find(|p| !p.exists()).ok_or(t!("This folder has too many files in it."))?;
     let file = std::fs::File::options().write(true).create_new(true).open(&free).map_err(bad)?;
     let write = || -> std::io::Result<()> {
         let mut wav = record::Wav::new(file, SR as u32, channels as u16)?;

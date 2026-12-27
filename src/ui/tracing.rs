@@ -99,7 +99,7 @@ impl Editor {
         let sel = self.selected();
         let fits = |id: &Id| self.p.clip(*id).is_some_and(|c| self.p.traceable(c));
         let Some(id) = sel.iter().copied().find(fits).or_else(|| self.under_head(head).into_iter().find(fits)) else {
-            return self.say("Select a video first, or move the playhead over one. In a compound clip it goes on the videos inside");
+            return self.say("Select a video first, or move the playhead over one. In a compound clip, put it on the videos inside");
         };
         self.pick_thing(id, flat, then);
         (self.open_tab, self.show_panel) = (Some(TAB), Some(Panel::Details));
@@ -210,7 +210,7 @@ impl Editor {
         let lost_before = new.first as f64 > part.0 * fps + 1.5;
         if lost_after || lost_before {
             let name = self.p.trace(trace).map_or(String::new(), |t| crate::lang::given(&t.1.name).into());
-            self.say(tf!("{name} was lost on the way. Go there, put it right in the player, and it goes on from there"));
+            self.say(tf!("{name} was lost on the way. Go there, correct it in the player, and it goes on from there"));
         }
     }
 
@@ -253,7 +253,7 @@ impl Editor {
             p.go_around(false, size);
             let more = p.of_kind(TrackKind::Video).first().is_some_and(|t| p.tracks[*t].clips.len() > 1);
             if more {
-                self.say("All of the video is upright now. Choose Fill for the other clips, or follow something in them too");
+                self.say("The whole video is upright now. Choose Fill for the other clips, or follow something in them too");
             }
         }
         let p = self.edit();

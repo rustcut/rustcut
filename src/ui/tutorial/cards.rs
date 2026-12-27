@@ -62,7 +62,7 @@ pub(super) fn leave(ed: &mut Editor, ctx: &Context) {
         |ui| {
             end = ui.add(main("Leave")).clicked();
             keep = ui.add(big("Keep the example")).clicked();
-            on = ui.add(big("Go on")).clicked();
+            on = ui.add(big("Keep going")).clicked();
         },
     );
     if on || r.backdrop_response.clicked() {
