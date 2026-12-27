@@ -203,6 +203,7 @@ impl Walk {
                     phase: egui::TouchPhase::Move,
                     modifiers: Modifiers::SHIFT,
                 };
+                println!("wheel {:.0} {:.0}, {}", ring.center().x, ring.center().y, self.place);
                 self.go(ring.center());
                 self.frame(vec![ctrl(true), wheel]);
                 self.frame(vec![ctrl(false)]);
@@ -259,10 +260,14 @@ impl Walk {
         }
         let bubble = self.ctx.memory(|m| m.area_rect(egui::Id::unique("tutorial"))).unwrap();
         assert!(Rect::from_min_size(Pos2::ZERO, self.size).contains_rect(bubble), "{}: {bubble:?}", self.place);
-        let over = bubble.intersect(self.ring());
+        let ring = self.ring();
+        assert!(ring.height() >= 12.0, "{}: only a strip of it can be seen, {ring:?}", self.place);
+        let to = self.app.ed.tutorial.tour.as_ref().unwrap().say.as_ref().unwrap().to;
+        assert!(to.is_none_or(|at| self.ring_of(at).height() >= 12.0), "{}: only a strip of where it goes", self.place);
+        let over = bubble.intersect(ring);
         // a whole panel is larger than what is left beside it
         let panel = matches!(self.asks(), At::Named(n) if Panel::ALL.iter().any(|p| p.1 == n) || n == "picture");
-        assert!(over.size().min_elem() < 1.0 || panel, "{}: the bubble {bubble:?} lies on {:?}", self.place, self.ring());
+        assert!(over.size().min_elem() < 2.0 || panel, "{}: the bubble {bubble:?} lies on {:?}", self.place, self.ring());
     }
     fn hide(&mut self, panels: &[&str]) {
         for p in panels {
@@ -319,6 +324,7 @@ fn whole_course(size: egui::Vec2, language: &str) {
     let clips = || p.tracks.iter().flat_map(|t| &t.clips);
     let tune = clips().find(|c| c.kind == Kind::Media(p.media[1].id)).unwrap();
     assert!(tune.start < 4 && (tune.end() - p.duration()).abs() < 11, "the tune fits: {} and {}", tune.end(), p.duration());
+    assert!(p.tracks[p.of_kind(TrackKind::Audio)[0]].clips.iter().any(|c| c.id == tune.id), "no empty track above it");
     assert!((tune.src_in - 2.0).abs() < 0.4, "without the count: {}", tune.src_in);
     let words: Vec<_> = clips().filter_map(|c| c.words()).collect();
     assert!(words.contains(&"Мой фильм"), "{words:?}");

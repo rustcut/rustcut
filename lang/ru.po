@@ -11457,7 +11457,48 @@ msgstr "На этом компьютере нет: {}"
 msgid "could not save the settings: {e}"
 msgstr "не удалось сохранить настройки: {e}"
 
+# ---------- ui/settings/portable.rs ----------
+
+msgid "Shortcut conflict with another window. Reopen rustcut and try again."
+msgstr "Сочетание клавиш уже назначено в другом окне. Откройте rustcut заново и повторите попытку."
+
+msgid "Choose a settings file exported by rustcut."
+msgstr "Выберите файл настроек, экспортированный из rustcut."
+
+msgid "Choose a file name ending in .{extension}"
+msgstr "Укажите имя файла с расширением .{extension}"
+
+msgid "That file already exists. Choose a new name."
+msgstr "Такой файл уже есть. Выберите другое имя."
+
 # ---------- ui/settings/window.rs ----------
+
+msgid "Import settings?"
+msgstr "Импортировать настройки?"
+
+msgid "The preferences and shortcuts in this file will replace yours. Missing, invalid and conflicting entries stay as they are."
+msgstr "Настройки и сочетания клавиш из файла заменят ваши. Если значение отсутствует, неверно или вызывает конфликт, сохранится прежнее."
+
+msgid "No usable settings in this file."
+msgstr "В файле нет подходящих настроек."
+
+msgid "Your settings already match."
+msgstr "У вас уже такие настройки."
+
+msgid "Settings imported"
+msgstr "Настройки импортированы"
+
+msgid "Export or import settings"
+msgstr "Экспорт и импорт настроек"
+
+msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
+msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука и сочетания клавиш. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
+
+msgid "Printable key map"
+msgstr "Сочетания клавиш для печати"
+
+msgid "Save all shortcuts in a text file. Print it with a fixed-width font."
+msgstr "Сохраните все сочетания клавиш в текстовом файле. Для печати выберите моноширинный шрифт."
 
 msgid "General"
 msgstr "Общие"

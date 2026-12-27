@@ -41,8 +41,10 @@ pub(super) fn paint(ed: &Editor, v: &View, l: &Lanes, ui: &egui::Ui) {
                 _ => false,
             };
             clip(ed, v, l, &paint, c, track.kind, rect, gone);
-            if ed.tutorial.tour.is_some() {
-                tutorial::spot(ui, ("clip", c.id), rect.intersect(l.rect));
+            // nobody can take hold of a narrow strip of it
+            let seen = rect.intersect(l.rect);
+            if ed.tutorial.tour.is_some() && seen.height() > rect.height().min(l.rect.height()) * 0.7 {
+                tutorial::spot(ui, ("clip", c.id), seen);
             }
         }
         // over the clips, they reach into both

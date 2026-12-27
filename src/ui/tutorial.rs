@@ -6,7 +6,7 @@ use crate::ui::files::Then;
 use crate::ui::settings::config_dir;
 use crate::ui::widgets::{self, icon_button, icons, main};
 use crate::ui::workspace::Panel;
-use crate::ui::{Action, Editor, library, theme};
+use crate::ui::{Action, Editor, library, theme, timeline};
 use eframe::egui::{self, Align, Context, Id as Name, Key, Layout, Mesh, Modifiers, Pos2, Rect, RichText, Shape, Ui, Vec2, pos2, vec2};
 use std::fmt::Debug;
 use std::hash::Hash;
@@ -136,6 +136,16 @@ pub struct Say {
 }
 
 impl Say {
+    /// A clip on the track that has to be in sight.
+    fn track(&self, p: &Project) -> Option<Id> {
+        match (self.at, self.to) {
+            (At::Clip(id) | At::Left(id) | At::Right(id) | At::Turn(id), _) | (_, Some(At::Clip(id))) => Some(id),
+            _ if self.panels.contains(&Panel::Timeline) => {
+                p.of_kind(TrackKind::Video).first().and_then(|t| p.tracks[*t].clips.first()).map(|c| c.id)
+            }
+            _ => None,
+        }
+    }
     /// Is there a place it has to be dragged to, and where is that?
     pub fn aims_at(&self, ed: &Editor) -> Option<Option<Rect>> {
         self.to.map(|at| place(ed, &Say { at, ..self.clone() }))
@@ -468,7 +478,7 @@ impl Editor {
                 At::Clip(_) | At::Left(_) | At::Right(_) | At::Turn(_) if self.blade => true,
                 // nobody can type or pull at a frame meanwhile
                 At::Seen(_) if self.rate != 0.0 => true,
-                At::Seen(_) if self.sel.len() > 1 => true,
+                At::Seen(_) | At::Clip(_) | At::Left(_) | At::Right(_) if self.sel.len() > 1 => true,
                 // it is open, but not at the part that has it
                 At::Tab(name) if library::at(&self.ctx) == name => true,
                 _ => place(self, say).is_none(),
@@ -492,6 +502,7 @@ impl Editor {
             return;
         }
         say.at.want(&self.ctx);
+        say.track(&self.p).into_iter().for_each(|id| timeline::bring(&self.ctx, id));
         if say.aims_at(self).is_some_and(|r| r.is_none()) {
             self.zoom_fit = true;
         }
@@ -499,12 +510,11 @@ impl Editor {
             At::Frame(f) => course::reach(self, self.head(), f),
             At::Turn(id) => {
                 let at = self.p.clip(id).map_or(0, |c| c.start);
-                course::reach(self, at, at);
-                self.sel = [id].into();
+                course::reach(self, at, at)
             }
             At::Clip(id) | At::Left(id) | At::Right(id) => {
                 self.zoom_fit = true;
-                // the timeline goes to what is selected, also up and down
+                // the others would be dragged along
                 self.sel = [id].into();
             }
             At::Named("No background") => library::effects::look_for(&self.ctx, t!("No background")),
@@ -655,6 +665,7 @@ pub fn show(ed: &mut Editor, ctx: &Context) {
         if tour.say.as_ref().is_none_or(|s| s.at != new.at) {
             ctx.data_mut(|d| d.remove::<Name>(wanted()));
             new.at.want(ctx);
+            new.track(&ed.p).into_iter().for_each(|id| timeline::bring(ctx, id));
             (tour.wanted, tour.looked, tour.helped) = (new.panels.iter().rev().copied().collect(), time, false);
         }
         tour.say = Some(new);
@@ -726,6 +737,8 @@ fn bubble(ed: &mut Editor, ctx: &Context, step: usize, say: &Say, done: bool, pu
     if matches!(say.at, At::File(_)) {
         panels.extend(find(ctx, Panel::Timeline.name()).map(|r| (r, 20.0)));
     }
+    let lit: Vec<Rect> = say.lit.iter().filter_map(|name| find(ctx, *name)).collect();
+    panels.extend(lit.iter().map(|r| (*r, 80.0)));
     let to = say.aims_at(ed).flatten();
     // the way down to it stays free
     let down = |r: Rect| find(ctx, Panel::Timeline.name()).map_or(r, |t| r.with_max_y(r.max.y.max(t.bottom())));
@@ -785,8 +798,8 @@ fn bubble(ed: &mut Editor, ctx: &Context, step: usize, say: &Say, done: bool, pu
     });
     if let Some(spot) = spot {
         let paint = ctx.layer_painter(r.response.layer_id);
-        let lit = say.lit.iter().filter_map(|name| find(ctx, *name));
-        lit.chain([spot]).for_each(|r| widgets::ring(&paint, r.expand(3.0), true));
+        let free = lit.into_iter().filter(|r| !r.intersects(around));
+        free.chain([spot]).for_each(|r| widgets::ring(&paint, r.expand(3.0), true));
         to.into_iter().for_each(|to| aim(&paint, spot, to, find(ctx, Panel::Timeline.name()), say.to, r.response.rect));
         point(&paint, r.response.rect, spot.expand(3.0));
         if let Some(ruler) = ruler {
