@@ -26,7 +26,7 @@ struct Slot {
 }
 
 /// what an effect belongs to
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug, Hash)]
 pub enum Whose {
     Strip(usize),
     Clip(Id),

@@ -86,6 +86,8 @@ dsps! {
 pub struct Stage {
     now: Fx,
     off: bool,
+    /// what it holds the sound back by, that of a plugin can become another
+    late: usize,
     dsp: Vec<Dsp>,
     on: Glide,
     dry: std::collections::VecDeque<Box<Pairs>>,
@@ -95,21 +97,36 @@ pub struct Stage {
     state: Option<PluginState>,
     turned: Vec<(u32, f32)>,
     settings: u64,
+    moment: crate::plugins::Moment,
     seat: Option<crate::plugins::Seat>,
 }
 
 impl Stage {
     pub fn new(fx: &Fx, off: bool, at: i64) -> Stage {
         let on = Glide(if off { 0.0 } else { wet(fx) });
-        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at, state: None, turned: vec![], settings: 0, seat: None }
+        Stage {
+            now: *fx,
+            off,
+            late: late(fx),
+            dsp: vec![],
+            on,
+            dry: Default::default(),
+            warm: 0,
+            at,
+            state: None,
+            turned: vec![],
+            settings: 0,
+            moment: crate::plugins::Moment::NONE,
+            seat: None,
+        }
     }
     pub fn fits(&self, fx: &Fx) -> bool {
-        self.now.same_kind(fx) && late(&self.now) == late(fx)
+        self.now.same_kind(fx) && self.late == late(fx)
     }
     pub fn run(&mut self, fx: &Fx, off: bool, bufs: &mut [Chunk]) -> Work {
         let was_off = std::mem::replace(&mut self.off, off);
         (self.now, self.at) = (*fx, self.at + CHUNK as i64);
-        let late = late(fx);
+        let late = self.late;
         if was_off && !off && self.on.0 == 0.0 {
             self.dsp.clear(); // no echoes from before it was switched off
             self.warm = late + warm(fx);
@@ -156,7 +173,7 @@ impl Stage {
             if let Dsp::Plugin(d) = dsp {
                 d.state.clone_from(&self.state);
                 d.turned.clone_from(&self.turned);
-                d.settings = self.settings;
+                (d.settings, d.at) = (self.settings, self.moment);
                 d.seat = self.seat.filter(|_| p == 0);
             }
             let low = (p == 1 && !plain(fx)).then(|| {
@@ -181,6 +198,21 @@ impl Stage {
     }
 }
 
+/// for the plugins, which may want to know where they are in the music
+#[derive(Clone, Copy)]
+pub struct Song {
+    /// frame of the timeline from which the ones of the effects count
+    pub from: f64,
+    pub fps: f64,
+    pub tempo: Tempo,
+}
+impl Song {
+    fn at(&self, frame: f64) -> crate::plugins::Moment {
+        let secs = (self.from + frame) / self.fps;
+        crate::plugins::Moment { sample: secs * SR as f64, beats: self.tempo.beats(secs), bpm: self.tempo.told() }
+    }
+}
+
 #[derive(Default)]
 pub struct Chain(Vec<Stage>);
 
@@ -191,12 +223,12 @@ impl Chain {
     pub fn fits(&self, effects: &[Effect]) -> bool {
         self.0.len() == effects.len() && self.0.iter().zip(effects).all(|(s, e)| s.fits(&e.fx))
     }
-    /// `t` is the frame that comes out at the end, `per` how many frames later or, backwards, earlier the next chunk is. Before an
+    /// `t` is the frame that comes out at the end, counted from `song.from`, `per` how many frames later or, backwards, earlier the next chunk is. Before an
     /// effect that is late the sound is further on, and so are the settings.
     pub fn run(
         &mut self,
         effects: &[Effect],
-        (t, per): (f64, f64),
+        (t, per, song): (f64, f64, Song),
         bufs: &mut [Chunk],
         part: std::ops::Range<usize>,
         whose: Whose,
@@ -208,7 +240,9 @@ impl Chain {
             self.0[i].seat = Some((whose, i));
             // these go to the plugin with what comes in, and it is late itself
             self.0[i].settings = e.settings();
-            self.0[i].turned = e.turned_at(t + late(&e.fx) as f64 * per);
+            let t_in = t + late(&e.fx) as f64 * per;
+            self.0[i].turned = e.turned_at(t_in);
+            self.0[i].moment = song.at(t_in);
             work(i, self.0[i].run(&e.at(t), e.off, bufs));
         }
     }

@@ -489,6 +489,7 @@ fn rest(a: &Project, b: &Project) -> Option<String> {
             t!(if b.sound_end { "The video ends with the last sound" } else { "The video ends with the last picture" }).into()
         }
         _ if a.shutter != b.shutter => t!("Changed the motion blur").into(),
+        _ if a.tempo != b.tempo => t!("Changed the tempo").into(),
         _ if (&a.master, &a.buses, a.speakers) != (&b.master, &b.buses, b.speakers) => t!("Changed the mix").into(),
         _ => return None,
     })

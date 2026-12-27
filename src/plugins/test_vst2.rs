@@ -88,6 +88,12 @@ extern "C" fn wrong_process(e: *mut Effect, from: *const *const f32, to: *mut *m
         unsafe { (*e).outputs = n };
         (s.host)(e, host::IO_CHANGED, 0, 0, null_mut(), 0.0);
     }
+    if is("clock") {
+        let time = (s.host)(e, host::TIME, 0, 0, null_mut(), 0.0) as *const [f64; 5];
+        let [_, _, _, beats, tempo] = unsafe { *time };
+        let v = [beats / 100.0, tempo / 1000.0];
+        return (0..2).for_each(|c| unsafe { std::slice::from_raw_parts_mut(*to.add(c), n as usize) }.fill(v[c] as f32));
+    }
     for i in 0..n as usize {
         let mut v = [0, 1].map(|c| unsafe { *(*from.add(c)).add(i) });
         if is("switches") {
@@ -200,7 +206,7 @@ extern "C" fn process(e: *mut Effect, from: *const *const f32, to: *mut *mut f32
     s.chunks += 1;
     let time = (s.host)(e, host::TIME, 0, 0, null_mut(), 0.0) as *const [f64; 5];
     let [sample, rate, _, beats, tempo] = unsafe { *time };
-    assert!(rate == 48000.0 && tempo == 120.0 && (beats - sample / 24000.0).abs() < 1e-9 && sample as usize % CHUNK == 0);
+    assert!(rate == 48000.0 && tempo == 120.0 && (beats - sample / 24000.0).abs() < 1e-9);
     let can = |what: &CStr| (s.host)(e, host::CAN_DO, 0, 0, what.as_ptr().cast_mut().cast(), 0.0);
     // stays English
     assert_eq!((can(c"sizeWindow"), can(c"anything else")), (1, 0));

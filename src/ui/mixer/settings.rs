@@ -288,13 +288,20 @@ fn turned(ed: &mut Editor, ui: &mut Ui, keys: &Keys) {
     let list = crate::ui::plugins::list(ed, &keys.e);
     let id = ui.scope_id().with("find a value");
     let mut find: String = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-    let is_turned = |of: &Value| keys.e.turned.iter().any(|t| t.of.key == of.key);
+    // Those that were turned come first, but not before the mouse is up: the one under it must not jump away.
+    let top = id.with((keys.whose, keys.i));
+    let mut turned: Vec<&'static str> = keys.e.turned.iter().map(|t| t.of.key).collect();
+    if ui.input(|i| i.pointer.any_down()) {
+        turned = ui.data(|d| d.get_temp(top)).unwrap_or(turned);
+    }
+    ui.data_mut(|d| d.insert_temp(top, turned.clone()));
+    let is_turned = |of: &Value| turned.contains(&of.key);
     let mut rows: Vec<(&'static Value, f32, String)> = match &list {
         Some(l) if l.len() <= AT_ONCE => l.iter().map(|p| (p.of, p.now, p.part.clone())).collect(),
         _ => vec![],
     };
     if rows.is_empty() {
-        rows.extend(keys.e.turned.iter().map(|t| (t.of, t.v, String::new())));
+        rows.extend(keys.e.turned.iter().filter(|t| is_turned(t.of)).map(|t| (t.of, t.v, String::new())));
         if let Some(l) = &list {
             ui.add_sized([360.0, theme::ROW], egui::TextEdit::singleline(&mut find).hint_text(tf!("Search {} values", l.len())));
             ui.data_mut(|d| d.insert_temp(id, find.clone()));
@@ -331,7 +338,10 @@ fn turned(ed: &mut Editor, ui: &mut Ui, keys: &Keys) {
             let s = Slider::new(&mut v, of.min..=of.max).clamping(SliderClamping::Always).update_while_editing(false).custom_parser(math);
             let s = if of.step > 0.0 { s.step_by(of.step as f64) } else { s };
             // while somebody drags it the text for this value is still on its way
-            let r = slider(ui, s.custom_formatter(move |n, _| words.clone().unwrap_or_else(|| format!("{n:.2}"))));
+            let s = s.custom_formatter(move |n, _| words.clone().unwrap_or_else(|| format!("{n:.2}")));
+            // one of its own, or a line that appears above makes another slider of it while somebody drags
+            let own = egui::UiBuilder::new().scope_id(top.with(of.key));
+            let r = ui.scope_builder(own, |ui| slider(ui, s)).inner;
             r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, of.name));
             if name.double_clicked() {
                 v = of.default[0];

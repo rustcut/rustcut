@@ -548,7 +548,14 @@ impl Strip {
         let at = (frame / p.fps.f64() * SR as f64).round() as i64;
         let chain = self.chain.get_or_insert_with(|| Chain::new(&t.effects, at));
         let fade = if chain.fits(&t.effects) {
-            chain.run(&t.effects, (frame, per), &mut self.buf[..self.pairs], 0..t.effects.len(), Whose::Strip(nth), work);
+            chain.run(
+                &t.effects,
+                (frame, per, Song { from: 0.0, fps: p.fps.f64(), tempo: p.tempo }),
+                &mut self.buf[..self.pairs],
+                0..t.effects.len(),
+                Whose::Strip(nth),
+                work,
+            );
             self.fade.to(1.0)
         } else {
             chain.run_old(&mut self.buf[..self.pairs]);

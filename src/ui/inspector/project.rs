@@ -28,6 +28,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     row.text(row.all(), &widgets::length(ed.p.fps.secs(ed.p.duration())));
     fold(ui, "More", "Project", |ui| {
         new = size(ui, old).unwrap_or(new);
+        tempo(ed, ui);
         ui.add_space(4.0);
         markers(ed, ui);
     });
@@ -91,6 +92,27 @@ fn speakers(ed: &mut Editor, ui: &mut Ui) {
     };
     if let Some(i) = widgets::choice(&row.ui, row.all(), &Speakers::ALL.map(|(s, name)| (name, hint(s), s == now))) {
         ed.edit().speakers = Speakers::ALL[i].0;
+    }
+}
+
+/// Only plugins care about it.
+fn tempo(ed: &mut Editor, ui: &mut Ui) {
+    let (min, max) = Tempo::LIMITS;
+    let n = Num { min: min as f64, max: max as f64, slide: (0.0, 0.0), log: false, step: 1.0, decimals: 2, unit: " BPM" };
+    let mut row = Row::new(ui, "Tempo");
+    let area = row.wide();
+    let half = vec2((area.width() - 6.0) / 2.0, area.height());
+    if let Some(v) = number(&mut row.ui, Rect::from_min_size(area.min, half), "", (ed.p.tempo.told(), false), &n) {
+        ed.edit().tempo.bpm = v as f32;
+    }
+    let from = ed.p.tempo_of_music();
+    let button = egui::Button::new(t!("From the music"));
+    let place = Rect::from_min_max(area.min + vec2(half.x + 6.0, 0.0), row.all().max);
+    let r = row.ui.add_enabled_ui(from.is_some(), |ui| ui.put(place, button)).inner;
+    let hint = t!("Plugins that chop or repeat the sound follow this tempo and the beat of the music");
+    let r = r.on_hover_text(hint);
+    if r.on_disabled_hover_text(t!("There's no music with a steady beat here. Find the beats of a clip first")).clicked() {
+        ed.edit().tempo = from.unwrap_or_default();
     }
 }
 

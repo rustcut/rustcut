@@ -6,6 +6,7 @@
 // functions are called in the order and on the threads it expects, with pointers that are good until the call is over
 #![allow(clippy::undocumented_unsafe_blocks)]
 use super::parts::*;
+use super::shared::Moment;
 use super::side::Msg;
 use super::vst2_api::*;
 use super::window::{self, Inside};
@@ -18,15 +19,13 @@ use std::ffi::{CStr, c_char, c_void};
 use std::path::Path;
 use std::ptr::null_mut;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, Ordering::SeqCst};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering::SeqCst};
 use std::sync::mpsc::Sender;
 use std::thread::ThreadId;
 use std::time::{Duration, Instant};
 
 /// plays, and beats, tempo, bar and its beats are filled in
 const TIME_FLAGS: i32 = 1 << 1 | 1 << 9 | 1 << 10 | 1 << 11 | 1 << 13;
-/// Nobody asks for the tempo of a video. This is what plugins expect when nobody knows it.
-const TEMPO: f64 = 120.0;
 
 /// what is known of a plugin when it calls
 struct Hooks {
@@ -35,7 +34,7 @@ struct Hooks {
     main: ThreadId,
     offline: bool,
     /// samples since it began
-    at: AtomicI64,
+    at: Mutex<Moment>,
     /// its delay, inputs and outputs when it was started
     known: [AtomicI32; 3],
     /// see `Running::restarts`
@@ -86,14 +85,13 @@ extern "C" fn called(e: *mut Effect, what: i32, index: i32, value: isize, ptr: *
         host::VERSION => 2400,
         host::CURRENT_ID => CURRENT.load(SeqCst) as isize,
         host::TIME => TIME.with(|t| {
-            let at = hooks.map_or(0, |h| h.at.load(SeqCst)) as f64;
-            let beats = at / SR as f64 * TEMPO / 60.0;
+            let at = hooks.map_or(Moment::NONE, |h| *h.at.lock().unwrap());
             let now = Time {
-                sample: at,
+                sample: at.sample,
                 rate: SR as f64,
-                beats,
-                tempo: TEMPO,
-                bar: (beats / 4.0).floor() * 4.0,
+                beats: at.beats,
+                tempo: at.bpm,
+                bar: at.bar(),
                 beats_in_bar: 4,
                 beat_is: 4,
                 flags: TIME_FLAGS,
@@ -126,8 +124,8 @@ extern "C" fn called(e: *mut Effect, what: i32, index: i32, value: isize, ptr: *
             can.contains(&unsafe { CStr::from_ptr(ptr.cast()) }) as isize
         }
         host::UPDATE => say(&Msg::Dirty),
-        host::BEGIN => say(&|n| Msg::Hand(n, true)),
-        host::END => say(&|n| Msg::Hand(n, false)),
+        host::BEGIN => say(&|n| Msg::Hand(n, index as u32, true)),
+        host::END => say(&|n| Msg::Hand(n, index as u32, false)),
         _ => 0,
     }
 }
@@ -290,7 +288,7 @@ impl Library {
             tx,
             main: std::thread::current().id(),
             offline,
-            at: AtomicI64::new(0),
+            at: Mutex::new(Moment::NONE),
             known: Default::default(),
             restarts: AtomicBool::new(false),
             switches: AtomicBool::new(false),
@@ -496,7 +494,6 @@ impl Running {
         self.rest();
         self.switch(false);
         self.switch(true);
-        self.hooks.at.store(0, SeqCst);
         if self.hooks.is_new(self.main.e) {
             self.hooks.restart();
         }
@@ -506,11 +503,12 @@ impl Running {
             self.main.e.plain(ask::STOP);
         }
     }
-    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)]) -> bool {
+    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)], at: Moment) -> bool {
         let e = self.main.e;
         if !std::mem::replace(&mut self.goes, true) {
             e.plain(ask::START);
         }
+        *self.hooks.at.lock().unwrap() = at;
         turned.iter().for_each(|(i, v)| e.set(*i, *v));
         put_in(&mut self.ports[0], chunk, side);
         // some do not write all of it when nothing comes in
@@ -526,7 +524,6 @@ impl Running {
         if self.hooks.is_new(e) {
             self.hooks.restart();
         }
-        self.hooks.at.fetch_add(CHUNK as i64, SeqCst);
         take_out(&self.ports[1], chunk, side);
         true
     }

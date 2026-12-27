@@ -18,6 +18,8 @@ pub struct PluginDsp {
     pub turned: Vec<(u32, f32)>,
     /// see `Effect::settings`
     pub settings: u64,
+    /// where the next chunk is
+    pub at: plugins::Moment,
     /// where it is, for the window of the plugin
     pub seat: Option<plugins::Seat>,
     /// what it knows of that already
@@ -35,6 +37,8 @@ pub struct PluginDsp {
     /// the state with which it did not work, only another one is worth trying again
     tried: Option<u64>,
     works: bool,
+    /// nobody has said yet that it is missing
+    asks: bool,
     dry: VecDeque<Chunk>,
     /// the last sample that was heard, whether the plugin was in it, and what is left of the step between the two
     last: (Frame, bool),
@@ -57,6 +61,9 @@ pub struct PluginDsp {
 
 impl PluginDsp {
     pub fn late(p: &Plugin) -> usize {
+        if !p.here() {
+            return 0;
+        }
         AHEAD + p.delay.div_ceil(CHUNK as u32) as usize
     }
 
@@ -65,6 +72,7 @@ impl PluginDsp {
             state: None,
             turned: vec![],
             settings: 0,
+            at: plugins::Moment::NONE,
             seat: None,
             told: BTreeMap::new(),
             hold: None,
@@ -74,6 +82,7 @@ impl PluginDsp {
             of: None,
             tried: None,
             works: false,
+            asks: true,
             dry: VecDeque::new(),
             last: ([0.0; 2], false),
             step: [0.0; 2],
@@ -149,6 +158,15 @@ impl PluginDsp {
 
     pub fn run(&mut self, p: &Plugin, _: &Levels, buf: &mut Chunk) -> Work {
         let late = PluginDsp::late(p);
+        if late == 0 {
+            if std::mem::take(&mut self.asks) {
+                PluginDsp::missing(p, &No::Missing);
+                if plugins::hurries() {
+                    plugins::does_not_work(p, self.state_id(), No::Missing.says(p.of.name));
+                }
+            }
+            return NO_WORK;
+        }
         let room = ((late - AHEAD) * CHUNK) as u32;
         self.of = Some(*p);
         self.dry.push_back(*buf);
@@ -157,7 +175,7 @@ impl PluginDsp {
         self.look(p);
         let told = &self.told;
         let new: Vec<(u32, f32)> = self.turned.iter().copied().filter(|(id, v)| told.get(id) != Some(v)).collect();
-        let handed = self.plug().map(|h| h.hand(buf, &new));
+        let handed = self.plug().map(|h| h.hand_at(buf, &new, self.at));
         if handed.is_some() {
             self.told.extend(new);
         }
@@ -325,7 +343,7 @@ impl PluginDsp {
 impl Drop for PluginDsp {
     fn drop(&mut self) {
         let Some(p) = self.of.filter(|_| !plugins::hurries() && !std::thread::panicking()) else { return };
-        let room = ((PluginDsp::late(&p) - AHEAD) * CHUNK) as u32;
+        let room = (PluginDsp::late(&p).saturating_sub(AHEAD) * CHUNK) as u32;
         if self.plug().is_some_and(|h| h.delay().is_ok_and(|d| d > room)) {
             PluginDsp::does_not_fit(&p);
         }

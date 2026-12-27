@@ -1,6 +1,7 @@
 //! The three standards behind one face, for side.rs.
 use super::clap;
 use super::parts::{self, About, Saved, Value};
+use super::shared::Moment;
 use super::side::Msg;
 use super::vst2;
 use super::vst3;
@@ -101,8 +102,8 @@ impl Running {
     pub fn rest(&mut self) {
         either!(Running, self, x => x.rest())
     }
-    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)]) -> bool {
-        either!(Running, self, x => x.run(chunk, side, turned))
+    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)], at: Moment) -> bool {
+        either!(Running, self, x => x.run(chunk, side, turned, at))
     }
 }
 

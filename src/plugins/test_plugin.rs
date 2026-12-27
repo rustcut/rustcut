@@ -29,9 +29,9 @@ pub const DELAY: usize = 1000;
 /// samples "later" is late once its gain is 1 or more
 pub const LATER: usize = 3000;
 
-const IDS: [&CStr; 18] = [
+const IDS: [&CStr; 19] = [
     c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays", c"stuck",
-    c"thinks", c"tired", c"heavy", c"mute",
+    c"thinks", c"tired", c"heavy", c"mute", c"clock",
 ];
 
 pub static ENTRY: clap_plugin_entry =
@@ -323,6 +323,12 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
             push(&hand(CLAP_EVENT_PARAM_GESTURE_BEGIN).header);
             push(&v.header);
             push(&hand(CLAP_EVENT_PARAM_GESTURE_END).header);
+        }
+        if s.id == c"clock" {
+            let t = &*(*now).transport;
+            let v = [t.song_pos_beats as f64 / (1u64 << 31) as f64 / 100.0, t.tempo / 1000.0];
+            (0..2).for_each(|c| std::slice::from_raw_parts_mut(*to.data32.add(c), CHUNK).fill(v[c] as f32));
+            return CLAP_PROCESS_CONTINUE;
         }
         for i in 0..CHUNK {
             let mut v = [0f32; 2];

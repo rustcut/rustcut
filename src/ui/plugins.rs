@@ -265,6 +265,22 @@ pub fn put(ed: &Editor, a: &About, whose: Vec<Whose>) {
 /// with more there is a field to search them
 const FEW: usize = 12;
 
+const NONE: &str = "No plugin is called that";
+
+/// Asks for a folder and looks in it.
+fn add_folder(ed: &mut Editor) {
+    ed.plugins.shows = true;
+    ed.spawn(|| {
+        let folder = rfd::FileDialog::new().pick_folder();
+        Msg::Do(Box::new(move |ed| {
+            if let Some(f) = folder {
+                change(|k| k.folders.extend((!k.folders.contains(&f)).then_some(f)));
+                look(ed);
+            }
+        }))
+    });
+}
+
 /// The part of the menu "+ Effect".
 pub fn menu(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
     // or the click into the field closes it
@@ -273,8 +289,12 @@ pub fn menu(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
         ui.set_min_width(240.0);
         let all = all();
         let find = field(ui, all.len(), 230.0);
+        let fit: Vec<&About> = all.iter().filter(|a| fits(a, &find)).collect();
+        if fit.is_empty() && !all.is_empty() {
+            ui.weak(t!(NONE));
+        }
         ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
-            for a in all.iter().filter(|a| fits(a, &find)) {
+            for a in &fit {
                 let b = Button::new(seen(&a.name)).right_text(RichText::new(kind(a)).weak().small());
                 if ui.add(b).on_hover_text(seen(&a.maker)).clicked() {
                     put(ed, a, vec![whose]);
@@ -285,7 +305,17 @@ pub fn menu(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
         if !all.is_empty() {
             ui.separator();
         }
-        if ui.button(if all.is_empty() { t!("Look for plugins") } else { t!("All plugins...") }).clicked() {
+        // whoever finds nothing wants to look again or somewhere else
+        if fit.is_empty() && ui.button(t!("Look for plugins")).clicked() {
+            ed.plugins.shows = true;
+            look(ed);
+            ui.close();
+        }
+        if fit.is_empty() && ui.button(t!("Add a folder...")).clicked() {
+            add_folder(ed);
+            ui.close();
+        }
+        if !all.is_empty() && ui.button(t!("All plugins...")).clicked() {
             ed.plugins.shows = true;
             ui.close();
         }
@@ -347,15 +377,7 @@ fn list_window(ed: &mut Editor, ctx: &Context) {
                 look(ed);
             }
             if ui.add(big("Add a folder...")).clicked() {
-                ed.spawn(|| {
-                    let folder = rfd::FileDialog::new().pick_folder();
-                    Msg::Do(Box::new(move |ed| {
-                        if let Some(f) = folder {
-                            change(|k| k.folders.extend((!k.folders.contains(&f)).then_some(f)));
-                            look(ed);
-                        }
-                    }))
-                });
+                add_folder(ed);
             }
         });
         let known = KNOWN.lock().unwrap().clone();
@@ -398,6 +420,9 @@ fn list_window(ed: &mut Editor, ctx: &Context) {
                     });
                 });
                 ui.add_space(4.0);
+            }
+            if !all.is_empty() && !all.iter().any(|a| fits(a, &find)) && !known.files.iter().any(|f| wrong(&f)) {
+                ui.weak(t!(NONE));
             }
             for a in all.iter().filter(|a| fits(a, &find)) {
                 ui.horizontal(|ui| {

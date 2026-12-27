@@ -58,7 +58,72 @@ impl Beats {
     }
 }
 
+/// What plugins are told, so that one that chops the sound does it on the beat.
+#[derive(Clone, Copy, PartialEq, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Tempo {
+    /// beats per minute, 0 when nobody has set it
+    pub bpm: f32,
+    /// second of the timeline where a bar begins
+    pub from: f64,
+}
+
+impl Tempo {
+    pub const LIMITS: (f32, f32) = (20.0, 400.0);
+
+    pub fn is_off(&self) -> bool {
+        self.bpm == 0.0
+    }
+    /// what nearly every program says when nobody has set anything
+    pub fn told(self) -> f64 {
+        if self.is_off() { 120.0 } else { self.bpm as f64 }
+    }
+    /// How many beats there were at this second. Four are a bar.
+    pub fn beats(self, secs: f64) -> f64 {
+        (secs - self.from) * self.told() / 60.0
+    }
+    pub(super) fn tidy(&mut self) {
+        let (least, most) = Tempo::LIMITS;
+        if !(least..=most).contains(&self.bpm) || !(-1e7..1e7).contains(&self.from) {
+            *self = Tempo::default();
+        }
+    }
+}
+
 impl Project {
+    /// The tempo of the longest music that is heard. None without one, and when its beat is not steady.
+    pub fn tempo_of_music(&self) -> Option<Tempo> {
+        let c = self.music(&BTreeSet::new()).into_iter().max_by_key(|c| c.len)?;
+        let mut all: Vec<(f64, bool)> =
+            self.beat_times(c, 1).into_iter().map(|(k, down)| ((c.start as f64 + k) / self.fps.f64(), down)).collect();
+        all.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut gaps: Vec<f64> = all.windows(2).map(|w| w[1].0 - w[0].0).collect();
+        gaps.sort_by(f64::total_cmp);
+        let usual = *gaps.get(gaps.len() / 2).filter(|g| gaps.len() >= 7 && **g > 0.0)?;
+        // the number of each, some may be missing, and the line that lies closest to all of them
+        let mut n = 0.0;
+        let mut numbers = vec![0.0];
+        for w in all.windows(2) {
+            n += ((w[1].0 - w[0].0) / usual).round();
+            numbers.push(n);
+        }
+        let mean = |v: &mut dyn Iterator<Item = f64>| v.sum::<f64>() / all.len() as f64;
+        let (n0, t0) = (mean(&mut numbers.iter().copied()), mean(&mut all.iter().map(|b| b.0)));
+        let over: f64 = numbers.iter().zip(&all).map(|(n, b)| (n - n0) * (b.0 - t0)).sum();
+        let one = over / numbers.iter().map(|n| (n - n0).powi(2)).sum::<f64>();
+        let near = numbers.iter().zip(&all).filter(|(n, b)| (t0 + (**n - n0) * one - b.0).abs() < one * 0.12).count();
+        if near * 10 < all.len() * 9 {
+            return None;
+        }
+        let bar = all.iter().position(|b| b.1).unwrap_or(0);
+        let begins = t0 + (numbers[bar] - n0) * one;
+        // before the video begins, so that no plugin sees beats below zero
+        let from = begins.rem_euclid(4.0 * one) - 4.0 * one;
+        let mut t = Tempo { bpm: (60.0 / one) as f32, from };
+        t.tidy();
+        (!t.is_off()).then_some(t)
+    }
+
     /// Frames on the timeline where the music of a clip beats, and whether a bar starts there.
     pub fn beats<'a>(&'a self, c: &'a Clip) -> impl Iterator<Item = (i64, bool)> + 'a {
         self.beat_times(c, 1).into_iter().map(|(k, down)| (c.start + k.round() as i64, down))

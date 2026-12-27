@@ -256,7 +256,7 @@ fn a_project_names_an_id_and_never_a_file() {
     for id in ["/usr/lib/evil.clap", "clap:../../evil", "", "clap:not.here"] {
         s.p.tracks[0].effects = vec![Effect::new(Fx::Plugin(Plugin::new(id, "Evil", "")))];
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
-        assert!(failed().unwrap().contains("is waiting for your yes"));
+        assert_eq!(failed().unwrap(), "The plugin Evil isn't installed here");
         s.p.allow_plugins();
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
         assert_eq!(failed().unwrap(), "The plugin Evil isn't installed here");
@@ -286,7 +286,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 18);
+    assert_eq!(all.len(), 19);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -523,6 +523,25 @@ fn a_plugin_says_what_can_be_turned() {
     assert!(!e.turn(plugin_value(255, "x", [0.0, 1.0, 0.0], 0.0), 1.0, 0));
 }
 
+/// Many answer when rustcut turns a value: with the same, a rounded or an older one, or that all of it is another one now.
+#[test]
+fn what_a_plugin_answers_does_not_win_over_what_was_turned() {
+    for name in ["same", "rounded", "old", "dirty", "changed", "all"] {
+        let of = vst3("answers", name);
+        let plug = desk(&of, None).unwrap();
+        for v in [0.2, 0.4, 0.62] {
+            let k = plug.hand(&[[0.5; 2]; CHUNK], &[(7, v)]);
+            plug.take(k).unwrap();
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        std::thread::sleep(Duration::from_millis(400));
+        let (out, _) = plug.take(plug.hand(&[[0.5; 2]; CHUNK], &[])).unwrap();
+        assert_eq!(out[0], [0.31; 2], "{name}: it is heard as it was turned last");
+        let hand = plug.hand.lock().unwrap();
+        assert!(hand.turned.is_empty() && hand.state.is_none(), "{name}: {:?}, no step back of its own", hand.turned);
+    }
+}
+
 /// What somebody turns in the window of a plugin gets into the project, and the one that plays is not told what it has said itself.
 #[test]
 fn what_a_hand_does_in_a_window_is_kept() {
@@ -733,6 +752,22 @@ fn a_clip_has_its_plugin_from_its_first_sample_on() {
     let process = ALL.lock().unwrap().running[&(Path::new(FILE).join("ahead"), 0)].upgrade().unwrap();
     let started = process.plugs.lock().unwrap().values().filter_map(Weak::upgrade).filter(|p| !p.offline).count();
     assert_eq!(started, 3, "one for each clip");
+}
+
+/// A small project can say that it has hundreds of plugins, each ten seconds late. Room for that is only made for those that play.
+#[test]
+fn plugins_that_do_not_play_need_no_room() {
+    let late = |p: Plugin| Plugin { delay: 480_000, ..p };
+    let (gone, strange) = (Plugin::new("clap:not.here.room", "Gone", "x"), plugin("room", "half"));
+    let mut s = studio("plugin-room", &[late(gone); 16]);
+    s.p.tracks[0].effects.extend(vec![Effect { state: set(0.3), ..Effect::new(Fx::Plugin(late(strange))) }; 16]);
+    let p = Project::read(&s.p.text().unwrap(), "a").unwrap();
+    let late = |p: &Project| crate::audio::chain_late(&p.tracks[0].effects);
+    assert_eq!(late(&p), 16 * AHEAD, "only those that wait for a yes have a place");
+    // once it is there it has all the room it asks for
+    know("clap:not.here.room", Path::new("nowhere"), false);
+    s.p.tracks[0].effects.truncate(1);
+    assert_eq!(late(&s.p), AHEAD + 1875);
 }
 
 #[test]
@@ -953,6 +988,32 @@ fn nothing_is_lost_when_a_plugin_is_started_again_at_the_beginning() {
     for _ in 0..3 {
         let (wet, dry) = with(e.clone(), "plugin-switches");
         assert!(most(&wet, &dry, 0.5) < 1e-6 && failed().is_none());
+    }
+}
+
+/// Each of these gives back the beat and the tempo it was told.
+#[test]
+fn a_plugin_knows_on_which_beat_of_the_timeline_it_is() {
+    let of = |p: Plugin| Effect::new(Fx::Plugin(p));
+    for e in [of(plugin("clock", "clock")), of(vst3("clock", "clock")), ready(wrong("clock")).unwrap()] {
+        for on_clip in [false, true] {
+            let mut s = studio("plugin-clock", &[]);
+            s.p.tempo = Tempo { bpm: 90.0, from: 0.5 };
+            s.p.tracks[0].clips[0].start = 15;
+            let e = vec![e.clone()];
+            if on_clip {
+                s.p.tracks[0].clips[0].sound_effects = e
+            } else {
+                s.p.tracks[0].effects = e
+            }
+            let out = whole(&s);
+            for k in [120, 121, 180] {
+                let [beat, bpm] = out[k * CHUNK + 100];
+                let want = ((k * CHUNK) as f32 / 48000.0 - 0.5) * 1.5;
+                assert!((beat * 100.0 - want).abs() < 0.002 && (bpm * 1000.0 - 90.0).abs() < 0.01, "{on_clip} {k}: {beat} {want} {bpm}");
+            }
+            assert_eq!(failed(), None);
+        }
     }
 }
 

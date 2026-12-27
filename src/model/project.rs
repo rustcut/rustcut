@@ -36,6 +36,8 @@ pub struct Project {
     pub buses: Vec<Track>,
     #[serde(default)]
     pub speakers: Speakers,
+    #[serde(default, skip_serializing_if = "Tempo::is_off")]
+    pub tempo: Tempo,
     /// what somebody wants to say, for the teleprompter
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub script: String,
@@ -110,6 +112,7 @@ impl Default for Project {
             master: Master::default(),
             buses: vec![],
             speakers: Speakers::default(),
+            tempo: Tempo::default(),
             script: String::new(),
             open: 0,
             luts: vec![],
