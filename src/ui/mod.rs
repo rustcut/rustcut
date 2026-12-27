@@ -27,6 +27,8 @@ mod mark;
 mod mixer;
 mod multicam;
 mod music;
+#[cfg(debug_assertions)]
+mod names;
 mod paste;
 mod preview;
 mod prompter;
