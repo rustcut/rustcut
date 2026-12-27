@@ -214,7 +214,7 @@ mod tests {
         assert_eq!(cube, Cube::load(&to.join("Żółty film 2.cube")).unwrap());
         assert_eq!(list(&to).into_iter().map(|f| f.0).collect::<Vec<_>>(), ["Żółty film", "Żółty film 2"]);
         std::fs::write(&file, "hello").unwrap();
-        assert!(keep(&file, &to).unwrap_err().starts_with("Żółty film: this is no LUT"));
+        assert!(keep(&file, &to).unwrap_err().starts_with("Żółty film: this is not a LUT"));
         assert_eq!(list(&to).len(), 2);
         crate::media::tests::clear(&d);
     }

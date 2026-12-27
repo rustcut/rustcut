@@ -269,7 +269,7 @@ fn trouble_is_named_and_cleaned_up() {
     let e = go(&p, &d.join("nowhere/o.mp4"), |_| {}).unwrap_err();
     assert!(e.contains("could not write to"), "{e}");
     let before = std::fs::read(&src).unwrap();
-    assert!(go(&p, &src, |_| {}).unwrap_err().contains("replace a.mp4"));
+    assert!(go(&p, &src, |_| {}).unwrap_err().contains("overwrite a.mp4"));
     assert_eq!(std::fs::read(&src).unwrap(), before);
     let taken = d.join("taken.mp4");
     std::fs::create_dir_all(taken.join("x")).unwrap();
@@ -779,7 +779,7 @@ fn stems_are_files_that_add_up_to_the_mix() {
         let files = list(&folder);
         let names: Vec<_> = files.iter().map(|f| f.file_name().unwrap().to_string_lossy().into_owned()).collect();
         assert_eq!(names, [format!("01 Voice.{ext}"), format!("02 _a_b_______.{ext}")], "{note}");
-        assert!(note.contains("Together they are the mix.") && note.contains("Nothing is heard of Later"), "{note}");
+        assert!(note.contains("Together they are the mix.") && note.contains("Nothing from Later can be heard"), "{note}");
         let (mix, a, b) = (samples(&whole), samples(&files[0]), samples(&files[1]));
         assert_eq!([mix.len(), a.len(), b.len()], [40000 * 2; 3]);
         let off = mix.iter().zip(a.iter().zip(&b)).map(|(m, (a, b))| (m - a - b).abs()).fold(0.0, f32::max);
