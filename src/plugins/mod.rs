@@ -25,7 +25,9 @@ mod window;
 
 use crate::audio::{Chunk, Whose};
 use crate::lock::{Condvar, Mutex};
-use crate::model::{Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, plugin_allowed, plugin_value};
+use crate::model::{
+    Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, plugin_allowed, plugin_is_here, plugin_value,
+};
 use shared::{CHANGES, ERRS, FROM, SLEEPS, Shared, WANTED};
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
@@ -126,6 +128,11 @@ pub fn know(id: &str, file: &Path, bits32: bool) {
     let mut all = ALL.lock().unwrap();
     all.known.entry(id.into()).or_default()[bits32 as usize] = Some(file.into());
     all.broken.retain(|b| b.0.0 != id);
+    drop(all);
+    plugin_is_here(id, true);
+}
+pub fn is_known(id: &str) -> bool {
+    ALL.lock().unwrap().known.contains_key(id)
 }
 /// What went wrong since somebody asked last, each a sentence for the window, and the id for `try_again` when that may help.
 pub fn news() -> Vec<(String, Option<String>)> {
@@ -790,6 +797,10 @@ pub fn hold(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], seat
 /// `offline`: it may take its time, some do it better then
 fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offline: bool, seat: Option<Seat>) -> Result<Hold, No> {
     let id = &p.of.id;
+    // a yes would not help this one
+    if !p.here() {
+        return Err(No::Missing);
+    }
     if !plugin_allowed(p, state) {
         return Err(No::Stranger);
     }
@@ -802,6 +813,7 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
         let files = all.known.get_mut(id).ok_or(No::Missing)?;
         let Some(file) = files.iter_mut().find(|f| f.is_some()) else {
             all.known.remove(id);
+            plugin_is_here(id, false);
             return Err(No::Missing);
         };
         // somebody may have removed it since it was found
@@ -1181,6 +1193,9 @@ impl Drop for Window {
 /// Why this effect is not heard while playing, None when it is or has no plugin.
 pub fn trouble(e: &Effect) -> Option<No> {
     let (p, state) = (e.plugin()?, e.state.as_ref());
+    if !p.here() {
+        return Some(No::Missing);
+    }
     if !plugin_allowed(p, state) {
         return Some(No::Stranger);
     }

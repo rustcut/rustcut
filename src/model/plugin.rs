@@ -12,6 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[allow(deprecated)] // the only hash with a key in the standard library
 use std::hash::SipHasher;
 use std::hash::{BuildHasher, Hasher, RandomState};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Arc, LazyLock};
 
 /// bytes of a state
@@ -27,13 +28,25 @@ pub struct Plugin {
     pub delay: u32,
 }
 
-#[derive(PartialEq, Debug)]
+#[derive(Debug)]
 pub struct PluginName {
     /// "clap:" and the id its maker gave it
     pub id: String,
     /// these two are in the language of its maker, `t!` leaves them alone
     pub name: &'static str,
     pub maker: &'static str,
+    /// this computer has it
+    here: AtomicBool,
+}
+impl PartialEq for PluginName {
+    fn eq(&self, o: &PluginName) -> bool {
+        std::ptr::eq(self, o) || (&self.id, self.name, self.maker) == (&o.id, o.name, o.maker)
+    }
+}
+static NAMES: Mutex<Vec<&'static PluginName>> = Mutex::new(vec![]);
+/// This computer has the plugin with this id, or not any more.
+pub fn plugin_is_here(id: &str, here: bool) {
+    NAMES.lock().unwrap().iter().filter(|n| n.id == id).for_each(|n| n.here.store(here, Relaxed));
 }
 
 #[derive(Serialize, Deserialize)]
@@ -52,15 +65,24 @@ impl Plugin {
     pub const LATEST: u32 = 10 * SR as u32;
 
     pub fn new(id: &str, name: &str, maker: &str) -> Plugin {
-        static ALL: Mutex<Vec<&'static PluginName>> = Mutex::new(vec![]);
         let short = |s: &str| s.chars().filter(|c| !c.is_control()).take(200).collect::<String>();
         let (id, name, maker) = (short(id), short(name), short(maker));
-        let mut all = ALL.lock().unwrap();
+        let mut all = NAMES.lock().unwrap();
+        let known = all.len();
         let of = all.iter().copied().find(|n| (&n.id, n.name, n.maker) == (&id, &name, &maker)).unwrap_or_else(|| {
-            all.push(Box::leak(Box::new(PluginName { id, name: foreign(&name), maker: foreign(&maker) })));
+            all.push(Box::leak(Box::new(PluginName { id, name: foreign(&name), maker: foreign(&maker), here: AtomicBool::new(false) })));
             all[all.len() - 1]
         });
+        let new = all.len() > known;
+        drop(all);
+        if new {
+            of.here.store(crate::plugins::is_known(&of.id), Relaxed);
+        }
         Plugin { of, delay: 0 }
+    }
+    /// One that is not there needs no room for its delay.
+    pub fn here(&self) -> bool {
+        self.of.here.load(Relaxed)
     }
 }
 impl From<PluginSaved> for Plugin {
@@ -420,6 +442,11 @@ impl Project {
                 if parts.marks.iter().any(|m| m.by == own) {
                     allow_plugin(p, state);
                 }
+            }
+            // whoever says yes to it hears from the player how late it is
+            let plays = e.plugin().is_some_and(|p| state.is_none_or(|s| s.bytes.is_some()) && plugin_allowed(p, state));
+            if let (false, Fx::Plugin(p)) = (plays, &mut e.fx) {
+                p.delay = 0;
             }
         });
     }

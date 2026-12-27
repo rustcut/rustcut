@@ -252,7 +252,7 @@ fn a_project_names_an_id_and_never_a_file() {
     for id in ["/usr/lib/evil.clap", "clap:../../evil", "", "clap:not.here"] {
         s.p.tracks[0].effects = vec![Effect::new(Fx::Plugin(Plugin::new(id, "Evil", "")))];
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
-        assert!(failed().unwrap().contains("is waiting for your yes"));
+        assert_eq!(failed().unwrap(), "The plugin Evil isn't installed here");
         s.p.allow_plugins();
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
         assert_eq!(failed().unwrap(), "The plugin Evil isn't installed here");
@@ -748,6 +748,22 @@ fn a_clip_has_its_plugin_from_its_first_sample_on() {
     let process = ALL.lock().unwrap().running[&(Path::new(FILE).join("ahead"), 0)].upgrade().unwrap();
     let started = process.plugs.lock().unwrap().values().filter_map(Weak::upgrade).filter(|p| !p.offline).count();
     assert_eq!(started, 3, "one for each clip");
+}
+
+/// A small project can say that it has hundreds of plugins, each ten seconds late. Room for that is only made for those that play.
+#[test]
+fn plugins_that_do_not_play_need_no_room() {
+    let late = |p: Plugin| Plugin { delay: 480_000, ..p };
+    let (gone, strange) = (Plugin::new("clap:not.here.room", "Gone", "x"), plugin("room", "half"));
+    let mut s = studio("plugin-room", &[late(gone); 16]);
+    s.p.tracks[0].effects.extend(vec![Effect { state: set(0.3), ..Effect::new(Fx::Plugin(late(strange))) }; 16]);
+    let p = Project::read(&s.p.text().unwrap(), "a").unwrap();
+    let late = |p: &Project| crate::audio::chain_late(&p.tracks[0].effects);
+    assert_eq!(late(&p), 16 * AHEAD, "only those that wait for a yes have a place");
+    // once it is there it has all the room it asks for
+    know("clap:not.here.room", Path::new("nowhere"), false);
+    s.p.tracks[0].effects.truncate(1);
+    assert_eq!(late(&s.p), AHEAD + 1875);
 }
 
 #[test]

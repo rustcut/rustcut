@@ -86,6 +86,8 @@ dsps! {
 pub struct Stage {
     now: Fx,
     off: bool,
+    /// what it holds the sound back by, that of a plugin can become another
+    late: usize,
     dsp: Vec<Dsp>,
     on: Glide,
     dry: std::collections::VecDeque<Box<Pairs>>,
@@ -101,15 +103,28 @@ pub struct Stage {
 impl Stage {
     pub fn new(fx: &Fx, off: bool, at: i64) -> Stage {
         let on = Glide(if off { 0.0 } else { wet(fx) });
-        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at, state: None, turned: vec![], settings: 0, seat: None }
+        Stage {
+            now: *fx,
+            off,
+            late: late(fx),
+            dsp: vec![],
+            on,
+            dry: Default::default(),
+            warm: 0,
+            at,
+            state: None,
+            turned: vec![],
+            settings: 0,
+            seat: None,
+        }
     }
     pub fn fits(&self, fx: &Fx) -> bool {
-        self.now.same_kind(fx) && late(&self.now) == late(fx)
+        self.now.same_kind(fx) && self.late == late(fx)
     }
     pub fn run(&mut self, fx: &Fx, off: bool, bufs: &mut [Chunk]) -> Work {
         let was_off = std::mem::replace(&mut self.off, off);
         (self.now, self.at) = (*fx, self.at + CHUNK as i64);
-        let late = late(fx);
+        let late = self.late;
         if was_off && !off && self.on.0 == 0.0 {
             self.dsp.clear(); // no echoes from before it was switched off
             self.warm = late + warm(fx);
