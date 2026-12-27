@@ -2,7 +2,7 @@
 use crate::audio::Whose;
 use crate::lock::Mutex;
 use crate::model::*;
-use crate::plugins::{self, About, No};
+use crate::plugins::{self, About, Hold, No, Param};
 use crate::ui::editor::Msg;
 use crate::ui::settings::config_dir;
 use crate::ui::widgets::{big, main, seen, window};
@@ -10,6 +10,8 @@ use crate::ui::{Editor, mixer, theme};
 use eframe::egui::{RichText, Ui};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Serialize, Deserialize)]
 struct File {
@@ -19,7 +21,7 @@ struct File {
 
 static ALL: Mutex<Vec<File>> = Mutex::new(vec![]);
 
-fn list() -> PathBuf {
+fn file() -> PathBuf {
     config_dir().join("plugins.json")
 }
 
@@ -31,7 +33,7 @@ fn whole(id: &str) -> String {
 
 /// Read the list, at the start.
 pub fn load() {
-    let all: Vec<File> = std::fs::read(list()).ok().and_then(|t| serde_json::from_slice(&t).ok()).unwrap_or_default();
+    let all: Vec<File> = std::fs::read(file()).ok().and_then(|t| serde_json::from_slice(&t).ok()).unwrap_or_default();
     all.iter().for_each(know);
     *ALL.lock().unwrap() = all;
 }
@@ -52,7 +54,7 @@ fn add(ed: &Editor) {
             all.retain(|o| o.path != f.path);
             all.push(f);
             let text = serde_json::to_vec_pretty(&*all).map_err(|e| e.to_string())?;
-            replace_file(&list(), &text).map_err(|e| plain(&e))?;
+            replace_file(&file(), &text).map_err(|e| plain(&e))?;
             Ok(tf!("{name} is among the plugins now"))
         }))
     });
@@ -106,12 +108,71 @@ pub struct State {
     /// the project that was looked at, and whether its question is open
     seen: usize,
     asks: bool,
+    /// one that only answers questions, for the settings that are open. Which plugin with which state, and when it was needed last
+    desk: Option<((Plugin, Option<u64>), Hold, Instant)>,
+}
+
+/// all values of a plugin, None when there is none to ask, or not yet
+pub fn list(ed: &mut Editor, e: &Effect) -> Option<Arc<Vec<Param>>> {
+    let which = (Plugin { delay: 0, ..*e.plugin()? }, e.state.as_ref().map(PluginState::id));
+    if ed.plugins.desk.as_ref().is_none_or(|d| d.0 != which) {
+        ed.plugins.desk = Some((which, plugins::hold(&which.0, e.state.as_ref(), &[]).ok()?, Instant::now()));
+    }
+    let desk = ed.plugins.desk.as_mut()?;
+    desk.2 = Instant::now();
+    let list = desk.1.list();
+    if list.is_none() && !matches!(desk.1.state(), Err(No::Broken(_))) {
+        ed.ctx.request_repaint_after(Duration::from_millis(50));
+    }
+    list
+}
+/// what the plugin of `list` writes for a value
+pub fn words(ed: &Editor, of: &Value, v: f32) -> Option<String> {
+    let words = ed.plugins.desk.as_ref()?.1.words(of.key.parse().ok()?, v);
+    if words.is_none() {
+        ed.ctx.request_repaint_after(Duration::from_millis(20));
+    }
+    words.filter(|w| !w.is_empty()).map(|w| tidy(&w))
+}
+
+/// Many write every number with six places.
+fn tidy(words: &str) -> String {
+    let end = words.find(|c: char| !c.is_ascii_digit() && !"-+.".contains(c)).unwrap_or(words.len());
+    let (number, unit) = words.split_at(end);
+    let places = number.split_once('.').map_or(0, |p| p.1.len());
+    match number.parse::<f64>() {
+        Ok(n) if places > 2 => {
+            let short = format!("{n:.*}", if n.abs() < 10.0 { 2 } else { 1 });
+            short.trim_end_matches('0').trim_end_matches('.').to_string() + unit
+        }
+        _ => words.into(),
+    }
+}
+
+#[test]
+fn numbers_of_a_plugin_are_short() {
+    for (long, short) in [
+        ("80.000000", "80"),
+        ("0.400000", "0.4"),
+        ("-12.34567 dB", "-12.3 dB"),
+        ("16000.000000", "16000"),
+        ("Sine", "Sine"),
+        ("1.5 kHz", "1.5 kHz"),
+        ("3.14159", "3.14"),
+        ("C#4", "C#4"),
+        ("", ""),
+    ] {
+        assert_eq!(tidy(long), short);
+    }
 }
 
 /// In every picture: what went wrong with one, ending those nobody uses, and the question about those of a stranger.
 pub fn tick(ed: &mut Editor) {
     plugins::news().into_iter().for_each(|n| ed.complain(n));
     plugins::tidy();
+    if ed.plugins.desk.as_ref().is_some_and(|d| d.2.elapsed() > Duration::from_secs(5)) {
+        ed.plugins.desk = None;
+    }
     let now = ed.opened();
     if std::mem::replace(&mut ed.plugins.seen, now) != now {
         ed.plugins.asks = !ed.p.strange_plugins().is_empty();

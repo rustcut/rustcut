@@ -21,11 +21,15 @@ pub struct Effect {
     /// what a plugin wants to be told again, None as long as it is as it came
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub state: Option<PluginState>,
+    /// The values of a plugin that somebody has turned, all others are as its state has them. Their places never change, a line
+    /// of a track is known by it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub turned: Vec<Turned>,
 }
 
 impl Effect {
     pub fn new(fx: Fx) -> Effect {
-        Effect { id: 0, off: false, fx, lines: BTreeMap::new(), voice: String::new(), state: None }
+        Effect { id: 0, off: false, fx, lines: BTreeMap::new(), voice: String::new(), state: None, turned: vec![] }
     }
     /// the settings at a moment, in frames
     pub fn at(&self, t: f64) -> Fx {
@@ -40,15 +44,22 @@ impl Effect {
         }
         fx
     }
+    /// all settings that are numbers, also those of a plugin
+    pub fn knobs(&mut self) -> Vec<Knob<'_>> {
+        match &mut self.fx {
+            Fx::Plugin(_) => self.turned.iter_mut().map(|t| Knob { v: &mut t.v, of: t.of }).collect(),
+            fx => fx.knobs(),
+        }
+    }
     pub fn plain(&self, key: &str) -> Option<f32> {
-        self.fx.clone().knobs().into_iter().find(|k| k.key == key).map(|k| *k.v)
+        self.clone().knobs().into_iter().find(|k| k.key == key).map(|k| *k.v)
     }
     pub fn set_plain(&mut self, key: &str, v: f32) {
         self.lines.remove(key);
-        self.fx.knobs().into_iter().filter(|k| k.key == key).for_each(|k| *k.v = v);
+        self.knobs().into_iter().filter(|k| k.key == key).for_each(|k| *k.v = v);
     }
     pub fn slots(&self) -> Vec<Slot> {
-        self.fx.clone().knobs().iter().map(|k| Slot::Sound(self.id, k.of)).collect()
+        self.clone().knobs().iter().map(|k| Slot::Sound(self.id, k.of)).collect()
     }
     /// the line of a setting, made when it is not there
     pub fn line(&mut self, key: &str) -> Option<&mut Anim> {
@@ -72,13 +83,15 @@ impl Effect {
     }
     pub(super) fn limit(&mut self) {
         // a line without keys is only a number
-        for k in self.fx.knobs() {
-            if let Some(a) = self.lines.get(k.key).filter(|a| a.keys.is_empty()) {
-                *k.v = a.v;
+        self.turned.truncate(TURNED_MOST);
+        let plain: Vec<(String, f32)> = self.lines.iter().filter(|(_, a)| a.keys.is_empty()).map(|(k, a)| (k.clone(), a.v)).collect();
+        for k in self.knobs() {
+            if let Some((_, v)) = plain.iter().find(|p| p.0 == k.key) {
+                *k.v = *v;
             }
             limit(k.v, k.min, k.max);
         }
-        let known: Vec<&str> = self.fx.clone().knobs().iter().map(|k| k.key).collect();
+        let known: Vec<&str> = self.clone().knobs().iter().map(|k| k.key).collect();
         self.lines.retain(|k, a| known.contains(&&**k) && !a.keys.is_empty());
         self.lines.values_mut().for_each(Anim::tidy);
         if let Fx::Noise(Noise { profile, .. }) | Fx::Enhance(Enhance { profile, .. }) = &mut self.fx {

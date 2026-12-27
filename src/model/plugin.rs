@@ -7,7 +7,7 @@
 use crate::lock::Mutex;
 use crate::model::*;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 #[allow(deprecated)] // the only hash with a key in the standard library
 use std::hash::SipHasher;
 use std::hash::{BuildHasher, Hasher, RandomState};
@@ -69,6 +69,84 @@ impl From<PluginSaved> for Plugin {
 impl From<Plugin> for PluginSaved {
     fn from(p: Plugin) -> PluginSaved {
         PluginSaved { id: p.of.id.clone(), name: p.of.name.clone(), maker: p.of.maker.clone(), delay: p.delay }
+    }
+}
+
+/// so many values of one plugin can be turned here, their places are counted in a byte
+pub const TURNED_MOST: usize = 255;
+
+/// A value of a plugin that somebody has turned, with all that is needed to show it where the plugin is missing.
+#[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(from = "TurnedSaved", into = "TurnedSaved")]
+pub struct Turned {
+    pub of: &'static Value,
+    pub v: f32,
+}
+
+#[derive(Serialize, Deserialize)]
+struct TurnedSaved {
+    /// the number the plugin gave it
+    id: u32,
+    name: String,
+    min: f32,
+    max: f32,
+    default: f32,
+    #[serde(default)]
+    step: f32,
+    v: f32,
+}
+
+/// A value of a plugin for the tables that have only ours otherwise. The same one is always the same, and lives as long as the program.
+pub fn plugin_value(id: u32, name: &str, [min, max, default]: [f32; 3], step: f32) -> &'static Value {
+    type Exactly = (u32, String, [u32; 4]);
+    static ALL: Mutex<BTreeMap<Exactly, &'static Value>> = Mutex::new(BTreeMap::new());
+    let sane = |v: f32| if v.is_finite() { v.clamp(-1e30, 1e30) } else { 0.0 };
+    let min = sane(min);
+    let max = sane(max).max(min + 1e-6 * min.abs().max(1.0));
+    let (default, step) = (sane(default).clamp(min, max), sane(step).max(0.0));
+    let name: String = name.chars().filter(|c| !c.is_control()).take(100).collect();
+    ALL.lock().unwrap().entry((id, name, [min, max, default, step].map(f32::to_bits))).or_insert_with_key(|(id, name, _)| {
+        let (key, name) = (id.to_string().leak(), name.clone().leak());
+        Box::leak(Box::new(Value { step, ..Value::sound(key, name, min, max, default, "", Scale::Even) }))
+    })
+}
+impl Turned {
+    pub fn id(&self) -> u32 {
+        self.of.key.parse().unwrap_or(u32::MAX)
+    }
+}
+impl From<TurnedSaved> for Turned {
+    fn from(s: TurnedSaved) -> Turned {
+        let of = plugin_value(s.id, &s.name, [s.min, s.max, s.default], s.step);
+        Turned { of, v: if s.v.is_finite() { s.v.clamp(of.min, of.max) } else { of.default[0] } }
+    }
+}
+impl From<Turned> for TurnedSaved {
+    fn from(t: Turned) -> TurnedSaved {
+        let of = t.of;
+        TurnedSaved { id: t.id(), name: of.name.into(), min: of.min, max: of.max, default: of.default[0], step: of.step, v: t.v }
+    }
+}
+
+impl Effect {
+    /// The values of a plugin at a moment, in frames, each once.
+    pub fn turned_at(&self, t: f64) -> Vec<(u32, f32)> {
+        let now = |x: &Turned| self.lines.get(x.of.key).map_or(x.v, |a| a.at(t)).clamp(x.of.min, x.of.max);
+        self.turned.iter().map(|x| (x.id(), now(x))).collect()
+    }
+    /// Turn a value of a plugin at frame `t`. False when there are too many.
+    pub fn turn(&mut self, of: &'static Value, v: f32, t: i64) -> bool {
+        let v = v.clamp(of.min, of.max);
+        if let Some(a) = self.lines.get_mut(of.key).filter(|a| !a.keys.is_empty()) {
+            a.set(t, v);
+        } else if let Some(x) = self.turned.iter_mut().find(|x| x.of.key == of.key) {
+            (x.of, x.v) = (of, v);
+        } else if self.turned.len() < TURNED_MOST {
+            self.turned.push(Turned { of, v });
+        } else {
+            return false;
+        }
+        true
     }
 }
 

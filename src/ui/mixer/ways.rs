@@ -199,7 +199,7 @@ pub fn lines(ed: &mut Editor, ui: &mut Ui, t: usize) {
     for (i, e) in tr.effects.iter().enumerate() {
         ui.push_id(i, |ui| {
             ui.menu_button(t!(e.fx.name()), |ui| {
-                for (k, knob) in e.fx.clone().knobs().iter().enumerate() {
+                for (k, knob) in e.clone().knobs().iter().enumerate() {
                     entry(ui, Lane::Fx(i, k as u8), t!(knob.name), &mut pick);
                 }
             })

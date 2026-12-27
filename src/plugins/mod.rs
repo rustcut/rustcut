@@ -14,10 +14,12 @@ mod tests;
 
 use crate::audio::Chunk;
 use crate::lock::{Condvar, Mutex};
-use crate::model::{Effect, Fx, Plugin, PluginState, Project, STATE_MOST, allow_plugin, from_base64, plugin_allowed, to_base64};
+use crate::model::{
+    Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, from_base64, plugin_allowed, plugin_value, to_base64,
+};
 use shared::{CHANGES, FROM, SLEEPS, Shared, WANTED};
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -203,6 +205,25 @@ impl Process {
                 *plug.says.lock().unwrap() = Some(unpacked(rest).ok_or(()));
                 plug.set_nothing();
             }
+            Some("value") => {
+                if let (Err(list), Some(p)) = (&mut *plug.list.lock().unwrap(), Param::read(rest)) {
+                    list.push(p);
+                }
+            }
+            Some("values") => {
+                let mut list = plug.list.lock().unwrap();
+                if let Err(l) = &mut *list {
+                    *list = Ok(Arc::new(std::mem::take(l)));
+                }
+            }
+            Some("text") => {
+                if let Some((of, text)) = rest.split_once('\t')
+                    && let Some((id, bits)) = of.split_once(' ')
+                    && let (Ok(id), Ok(bits)) = (id.parse(), bits.parse())
+                {
+                    plug.words.lock().unwrap().insert((id, bits), Some(text.into()));
+                }
+            }
             _ => return,
         }
         [&plug.shared, &self.shared].into_iter().for_each(Shared::is_open);
@@ -258,6 +279,13 @@ pub struct Plug {
     /// which state it was told last, and the one it has said itself, see `saved`
     told: Mutex<Option<u64>>,
     says: Mutex<Option<Result<Vec<u8>, ()>>>,
+    /// the values that were turned in it, they stay so when it idles
+    turned: Mutex<BTreeSet<u32>>,
+    /// all values it has, complete once it is an `Ok`
+    list: Mutex<Result<Arc<Vec<Param>>, Vec<Param>>>,
+    asked: AtomicBool,
+    /// what it writes for a value, None while it is asked
+    words: Mutex<HashMap<(u32, u32), Option<String>>>,
     /// the number of the next chunk, numbers never come again
     next: AtomicU32,
     /// Its last chunk came too late. Until it has caught up nobody who is in a hurry waits for it, the others need that time.
@@ -312,10 +340,37 @@ impl Plug {
         }
     }
 
+    /// All values that can be turned. None until it has said them, ask again.
+    // stays English
+    pub fn list(&self) -> Option<Arc<Vec<Param>>> {
+        if self.state().is_ok() && !self.asked.swap(true, SeqCst) {
+            self.process.say(&format!("values {}\n", self.n));
+        }
+        self.list.lock().unwrap().as_ref().ok().cloned()
+    }
+    /// What it writes for this value, like "-12 dB". None until it has said it, ask again.
+    // stays English
+    pub fn words(&self, id: u32, v: f32) -> Option<String> {
+        let mut words = self.words.lock().unwrap();
+        if let Some(w) = words.get(&(id, v.to_bits())) {
+            return w.clone();
+        }
+        // whoever drags a slider goes through many
+        if words.len() > 5000 {
+            words.clear();
+        }
+        words.insert((id, v.to_bits()), None);
+        self.process.say(&format!("text {} {id} {}\n", self.n, v.to_bits()));
+        None
+    }
+
     /// Hands out the next chunk and gives its number.
-    pub fn hand(&self, chunk: &Chunk) -> u32 {
+    pub fn hand(&self, chunk: &Chunk, turned: &[(u32, f32)]) -> u32 {
+        if !turned.is_empty() {
+            self.turned.lock().unwrap().extend(turned.iter().map(|t| t.0));
+        }
         let k = self.next.fetch_add(1, SeqCst);
-        self.shared.hand(k, chunk);
+        self.shared.hand(k, chunk, turned);
         TOUCHED.with_borrow_mut(|t| {
             if !t.iter().any(|p| Arc::ptr_eq(p, &self.process)) {
                 t.push(self.process.clone());
@@ -373,6 +428,24 @@ impl Drop for Plug {
     }
 }
 
+/// a value of a plugin
+pub struct Param {
+    pub of: &'static Value,
+    /// as it was when somebody asked
+    pub now: f32,
+    /// where its maker has put it, like "Band 1/Filter"
+    pub part: String,
+}
+
+impl Param {
+    fn read(line: &str) -> Option<Param> {
+        let [id, min, max, default, now, step, name, part] = line.split('\t').collect::<Vec<_>>()[..] else { return None };
+        let n = |t: &str| t.parse::<f32>().ok();
+        let of = plugin_value(id.parse().ok()?, name, [n(min)?, n(max)?, n(default)?], n(step)?);
+        Some(Param { of, now: n(now)?.clamp(of.min, of.max), part: part.into() })
+    }
+}
+
 /// Holds a plug as long as somebody uses it. Then it idles for the next one, who may need it in a moment after a jump.
 pub struct Hold(Arc<Plug>);
 impl std::ops::Deref for Hold {
@@ -390,7 +463,8 @@ impl Drop for Hold {
 }
 
 /// One of these plugins, for a new piece of sound. It may still be loading.
-pub fn hold(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
+/// `turned` are the values it will be told.
+pub fn hold(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)]) -> Result<Hold, No> {
     let id = &p.of.id;
     if !plugin_allowed(p, state) {
         return Err(No::Stranger);
@@ -407,10 +481,12 @@ pub fn hold(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
     if all.deaths.get(&file).is_some_and(|d| *d >= LIVES) {
         return Err(No::Off);
     }
+    let fits = |p: &Plug| p.turned.lock().unwrap().iter().all(|id| turned.iter().any(|t| t.0 == *id));
     // Many plugins keep something of the sound before when they are told to forget it. An export has to be the same every time, so
     // it gets a new one.
-    let idles =
-        |i: &(Arc<Plug>, Instant)| hurries() && i.0.id == *id && *i.0.told.lock().unwrap() == told && !i.0.process.dead.load(SeqCst);
+    let idles = |i: &(Arc<Plug>, Instant)| {
+        hurries() && i.0.id == *id && *i.0.told.lock().unwrap() == told && fits(&i.0) && !i.0.process.dead.load(SeqCst)
+    };
     if let Some(i) = all.idle.iter().rposition(idles) {
         let plug = all.idle.swap_remove(i).0;
         plug.shared.at(FROM).store(plug.next.load(SeqCst), SeqCst);
@@ -438,6 +514,10 @@ pub fn hold(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
         behind: AtomicBool::new(false),
         told: Mutex::new(told),
         says: Mutex::new(None),
+        turned: Default::default(),
+        list: Mutex::new(Err(vec![])),
+        asked: AtomicBool::new(false),
+        words: Default::default(),
     });
     process.plugs.lock().unwrap().insert(plug.n, Arc::downgrade(&plug));
     let state = state.and_then(|s| s.bytes()).map_or(String::new(), packed);
@@ -459,7 +539,7 @@ pub fn settle(p: &mut Project) -> Result<(), String> {
 }
 /// Loads a plugin, and says how many samples late it is.
 fn loaded(p: &Plugin, state: Option<&PluginState>) -> Result<(Hold, u32), No> {
-    let plug = hold(p, state)?;
+    let plug = hold(p, state, &[])?;
     let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
     let delay = plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone()?;
     Ok((plug, delay))

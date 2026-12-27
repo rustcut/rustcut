@@ -361,6 +361,7 @@ impl ClipChains {
         let now = pieces.iter().rev().find(|x| x.from <= at).unwrap_or(&pieces[0]).c;
         let effects = &now.sound_effects;
         let frame = at as f64 / SR as f64 * p.fps.f64() - now.start as f64;
+        let per = (way * STEP) as f64 / SR as f64 * p.fps.f64();
         let split = effects.iter().position(|e| e.fx.tail() > 0.0).unwrap_or(effects.len());
         let (late, after) = (chain_late(effects) as i64, chain_late(&effects[split..]) as i64);
 
@@ -409,7 +410,7 @@ impl ClipChains {
                     work(now.id, fx, w);
                 }
             };
-            run.chain.run(effects, frame, &mut b[..run.pairs], 0..split, &show);
+            run.chain.run(effects, (frame, per), &mut b[..run.pairs], 0..split, &show);
             turn(&mut b);
             let mut quiet = silence();
             let from = at + (k + after) * STEP * way;
@@ -423,7 +424,7 @@ impl ClipChains {
                 });
             }
             turn(&mut quiet);
-            run.chain.run(effects, frame, &mut quiet[..run.pairs], split..effects.len(), &show);
+            run.chain.run(effects, (frame, per), &mut quiet[..run.pairs], split..effects.len(), &show);
             turn(&mut quiet);
             quiet
         };

@@ -21,7 +21,10 @@ pub const CHANGES: usize = 4;
 /// for each place in the ring the number of the chunk that came back, plus one
 const MADE: usize = 16;
 const NUMBERS: usize = 256;
-const BYTES: usize = NUMBERS + 2 * SLOTS as usize * size_of::<Chunk>();
+const CHUNKS: usize = 2 * SLOTS as usize * size_of::<Chunk>();
+/// Values of the plugin that change with a chunk: how many, then the number and the value of each.
+type Turns = [[u32; 2]; 256];
+const BYTES: usize = NUMBERS + CHUNKS + SLOTS as usize * size_of::<Turns>();
 
 pub struct Shared {
     map: MmapMut,
@@ -88,12 +91,29 @@ impl Shared {
         unsafe { self.place(back, k).write_volatile(*chunk) }
     }
 
-    pub fn hand(&self, k: u32, chunk: &Chunk) {
+    fn turns(&self, k: u32) -> *mut Turns {
+        // SAFETY: there is room for them behind the chunks, see BYTES
+        unsafe { self.map.as_ptr().add(NUMBERS + CHUNKS).cast_mut().cast::<Turns>().add((k % SLOTS) as usize) }
+    }
+
+    /// `turned` are values that are other ones from this chunk on, 255 at most.
+    pub fn hand(&self, k: u32, chunk: &Chunk, turned: &[(u32, f32)]) {
         self.write(false, k, chunk);
+        let n = turned.len().min(255);
+        let mut all: Turns = [[0; 2]; 256];
+        all[0][0] = n as u32;
+        all[1..].iter_mut().zip(turned).for_each(|(to, (id, v))| *to = [*id, v.to_bits()]);
+        // SAFETY: only the side of rustcut writes here, and not into a chunk that is still waited for
+        unsafe { self.turns(k).cast::<[u32; 2]>().copy_from_nonoverlapping(all.as_ptr(), n + 1) };
         self.at(ASKED).store(k + 1, SeqCst);
     }
     pub fn handed(&self, k: u32) -> Chunk {
         self.read(false, k)
+    }
+    pub fn turned(&self, k: u32) -> Vec<(u32, f32)> {
+        // SAFETY: any bytes are numbers, and `hand` has written them before it said that the chunk is there
+        let all = unsafe { self.turns(k).read_volatile() };
+        all[1..].iter().take(all[0][0] as usize).map(|t| (t[0], f32::from_bits(t[1]))).collect()
     }
     pub fn give(&self, k: u32, chunk: &Chunk) {
         self.write(true, k, chunk);

@@ -2,7 +2,7 @@
 use crate::audio::*;
 use crate::model::*;
 use crate::plugins::{self, AHEAD, Hold, No};
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 
 /// chunks in a second, so long one may be too slow
 const LOOKS: u32 = SR as u32 / CHUNK as u32;
@@ -10,6 +10,9 @@ const LOOKS: u32 = SR as u32 / CHUNK as u32;
 pub struct PluginDsp {
     /// what it should be told, from the project
     pub state: Option<PluginState>,
+    pub turned: Vec<(u32, f32)>,
+    /// what it knows of that already
+    told: BTreeMap<u32, f32>,
     /// None before the first chunk, and when it is worth looking again
     hold: Option<Result<Hold, No>>,
     /// what was handed out and is not back
@@ -32,6 +35,8 @@ impl PluginDsp {
     pub fn new(_: &Plugin, _: i64) -> PluginDsp {
         PluginDsp {
             state: None,
+            turned: vec![],
+            told: BTreeMap::new(),
             hold: None,
             out: VecDeque::new(),
             back: VecDeque::new(),
@@ -44,11 +49,19 @@ impl PluginDsp {
 
     /// has one that suits what the project says now
     fn look(&mut self, p: &Plugin) {
+        // one that somebody has let go of is as the state has it, and only a new plugin knows how that is
+        if self.told.keys().any(|id| !self.turned.iter().any(|t| t.0 == *id)) {
+            self.told.clear();
+            if self.plug().is_some() {
+                self.gone(None);
+            }
+        }
         match &self.hold {
             Some(Ok(h)) => h.tell(self.state.as_ref()),
             Some(Err(_)) => {}
             None => {
-                let new = plugins::hold(p, self.state.as_ref());
+                self.told.clear();
+                let new = plugins::hold(p, self.state.as_ref(), &self.turned);
                 if let Err(no) = &new {
                     PluginDsp::missing(p, no);
                 }
@@ -71,7 +84,12 @@ impl PluginDsp {
         let dry = if self.dry.len() > late { self.dry.pop_front().unwrap() } else { [[0.0; 2]; CHUNK] };
 
         self.look(p);
-        let handed = self.plug().map(|h| h.hand(buf));
+        let told = &self.told;
+        let new: Vec<(u32, f32)> = self.turned.iter().copied().filter(|(id, v)| told.get(id) != Some(v)).collect();
+        let handed = self.plug().map(|h| h.hand(buf, &new));
+        if handed.is_some() {
+            self.told.extend(new);
+        }
         self.out.push_back(handed);
         if self.out.len() > AHEAD {
             let k = self.out.pop_front().unwrap();
@@ -138,6 +156,8 @@ impl PluginDsp {
     fn went_wrong(&mut self, p: &Plugin, why: No) {
         match why {
             No::Loads if plugins::hurries() => {
+                // it may never see what was turned in a chunk that it leaves out
+                self.told.values_mut().for_each(|v| *v = f32::NAN);
                 if self.plug().is_some_and(|h| h.state().is_ok()) {
                     self.count(p, false);
                 }

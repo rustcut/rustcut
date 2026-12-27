@@ -85,7 +85,7 @@ impl Track {
             Lane::Send(to) => Some(&self.sends.iter().find(|s| s.to == to)?.level),
             Lane::Fx(i, k) => {
                 let e = self.effects.get(i)?;
-                Some(e.lines.get(e.fx.clone().knobs().get(k as usize)?.key).unwrap_or(&NONE))
+                Some(e.lines.get(e.clone().knobs().get(k as usize)?.key).unwrap_or(&NONE))
             }
         }
     }
@@ -98,7 +98,7 @@ impl Track {
             Lane::Send(to) => Some(&mut self.sends.iter_mut().find(|s| s.to == to)?.level),
             Lane::Fx(i, k) => {
                 let e = self.effects.get_mut(i)?;
-                let key = e.fx.clone().knobs().get(k as usize)?.key;
+                let key = e.clone().knobs().get(k as usize)?.key;
                 e.line(key)
             }
         }
@@ -109,7 +109,7 @@ impl Track {
             Lane::Pan => self.pan,
             Lane::Back => self.place.back,
             Lane::Send(_) => self.lane(l).map_or(0.0, |a| a.v),
-            Lane::Fx(i, k) => self.effects.get(i).and_then(|e| e.fx.clone().knobs().get(k as usize).map(|k| *k.v)).unwrap_or(0.0),
+            Lane::Fx(i, k) => self.effects.get(i).and_then(|e| e.clone().knobs().get(k as usize).map(|k| *k.v)).unwrap_or(0.0),
         }
     }
     /// a control that is being recorded: only its value of this moment counts, not the line
@@ -127,7 +127,7 @@ impl Track {
             Lane::Send(_) => self.lane_mut(l).into_iter().for_each(|a| a.v = v),
             Lane::Fx(i, k) => {
                 if let Some(e) = self.effects.get_mut(i) {
-                    e.fx.knobs().into_iter().nth(k as usize).into_iter().for_each(|k| *k.v = v);
+                    e.knobs().into_iter().nth(k as usize).into_iter().for_each(|k| *k.v = v);
                 }
             }
         }
@@ -149,7 +149,7 @@ impl Track {
         }
         all.extend(self.sends.iter().map(|s| Lane::Send(s.to)));
         for (i, e) in self.effects.iter().enumerate() {
-            all.extend((0..e.fx.clone().knobs().len()).map(|k| Lane::Fx(i, k as u8)));
+            all.extend((0..e.clone().knobs().len()).map(|k| Lane::Fx(i, k as u8)));
         }
         all
     }
@@ -159,7 +159,7 @@ impl Track {
             Lane::Pan => &PAN,
             Lane::Back => &BACK,
             Lane::Send(_) => &SEND,
-            Lane::Fx(i, k) => self.effects.get(i)?.fx.clone().knobs().get(k as usize)?.of,
+            Lane::Fx(i, k) => self.effects.get(i)?.clone().knobs().get(k as usize)?.of,
         })
     }
     pub fn lane_name(&self, p: &Project, l: Lane) -> String {

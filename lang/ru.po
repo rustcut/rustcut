@@ -10251,6 +10251,12 @@ msgstr "Голос, а вокруг шумно"
 msgid "Double click: back to the start value"
 msgstr "Двойной щелчок: к начальному значению"
 
+msgid "Search {} values"
+msgstr "Поиск среди {} параметров"
+
+msgid "Here 255 values of a plugin can be turned"
+msgstr "У одного плагина здесь можно менять не больше 255 параметров"
+
 msgid "Key for {}"
 msgstr "Ключ: {}"
 
@@ -11542,12 +11548,20 @@ msgstr "Скопировано, вставьте туда, где сообщае
 msgid "Not in this computer: {}"
 msgstr "На этом компьютере нет: {}"
 
+# ---------- ui/settings/keymap.rs ----------
+
+msgid "no key"
+msgstr "нет клавиши"
+
 # ---------- ui/settings/mod.rs ----------
 
 msgid "could not save the settings: {e}"
 msgstr "не удалось сохранить настройки: {e}"
 
 # ---------- ui/settings/portable.rs ----------
+
+msgid "No usable settings in this file."
+msgstr "В файле нет подходящих настроек."
 
 msgid "Shortcut conflict with another window. Reopen rustcut and try again."
 msgstr "Сочетание клавиш уже назначено в другом окне. Откройте rustcut заново и повторите попытку."
@@ -11562,33 +11576,6 @@ msgid "That file already exists. Choose a new name."
 msgstr "Такой файл уже есть. Выберите другое имя."
 
 # ---------- ui/settings/window.rs ----------
-
-msgid "Import settings?"
-msgstr "Импортировать настройки?"
-
-msgid "The preferences and shortcuts in this file will replace yours. Missing, invalid and conflicting entries stay as they are."
-msgstr "Настройки и сочетания клавиш из файла заменят ваши. Если значение отсутствует, неверно или вызывает конфликт, сохранится прежнее."
-
-msgid "No usable settings in this file."
-msgstr "В файле нет подходящих настроек."
-
-msgid "Your settings already match."
-msgstr "У вас уже такие настройки."
-
-msgid "Settings imported"
-msgstr "Настройки импортированы"
-
-msgid "Export or import settings"
-msgstr "Экспорт и импорт настроек"
-
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука и сочетания клавиш. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
-
-msgid "Printable key map"
-msgstr "Сочетания клавиш для печати"
-
-msgid "Save all shortcuts in a text file. Print it with a fixed-width font."
-msgstr "Сохраните все сочетания клавиш в текстовом файле. Для печати выберите моноширинный шрифт."
 
 msgid "General"
 msgstr "Общие"
@@ -11617,6 +11604,18 @@ msgstr "Выберите подходящую папку без ссылок и 
 msgid "Search"
 msgstr "Поиск"
 
+msgid "Import settings?"
+msgstr "Импортировать настройки?"
+
+msgid "The preferences and shortcuts in this file will replace yours. Missing, invalid and conflicting entries stay as they are."
+msgstr "Настройки и сочетания клавиш из файла заменят ваши. Если значение отсутствует, неверно или вызывает конфликт, сохранится прежнее."
+
+msgid "Your settings already match."
+msgstr "У вас уже такие настройки."
+
+msgid "Settings imported"
+msgstr "Настройки импортированы"
+
 msgid "Own value"
 msgstr "Своё значение"
 
@@ -11637,6 +11636,18 @@ msgstr "При запуске rustcut выбрать, что продолжит�
 
 msgid "Your profile there says what you do, how long the video is, and since when. Never a name or a picture of it"
 msgstr "В вашем профиле видно, что вы делаете, какой длины видео и как давно. Названия и кадры не показываются никогда"
+
+msgid "Export or import settings"
+msgstr "Экспорт и импорт настроек"
+
+msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
+msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука и сочетания клавиш. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
+
+msgid "Printable key map"
+msgstr "Сочетания клавиш для печати"
+
+msgid "Save all shortcuts in a text file. Print it with a fixed-width font."
+msgstr "Сохраните все сочетания клавиш в текстовом файле. Для печати выберите моноширинный шрифт."
 
 msgid "Library and timeline"
 msgstr "Библиотека и таймлайн"
@@ -11853,9 +11864,6 @@ msgstr "Оставить это действие без клавиши"
 
 msgid "Press a key"
 msgstr "Нажмите клавишу"
-
-msgid "no key"
-msgstr "нет клавиши"
 
 msgid "Click, then press the new key"
 msgstr "Щёлкните и нажмите новую клавишу"

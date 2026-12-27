@@ -88,7 +88,10 @@ fn settings(ed: &mut Editor, ui: &mut Ui, whose: Whose, i: usize) {
                 }
             });
         }
-        if ui.button(t!("Reset")).clicked() {
+        let reset = ui.button(t!("Reset")).clicked();
+        if reset && e.plugin().is_some() {
+            change(ed, whose, |l| (l[i].turned, l[i].lines) = Default::default());
+        } else if reset {
             let learned = fx;
             fx = fresh;
             fx.learn_from(&learned);
@@ -144,6 +147,7 @@ fn settings(ed: &mut Editor, ui: &mut Ui, whose: Whose, i: usize) {
             knobs(ed, ui, all, Some(&keys));
             fold(ui, "More", "tape", |ui| knobs(ed, ui, each, Some(&keys)));
         }
+        Fx::Plugin(_) => turned(ed, ui, &keys),
         fx => {
             pictures::show(ed, ui, whose, fx, (level, cut));
             if matches!(fx, Fx::Noise(_) | Fx::Hum(_) | Fx::Declip(_)) {
@@ -253,6 +257,91 @@ fn knobs(ed: &mut Editor, ui: &mut Ui, list: Vec<Knob>, keys: Option<&Keys>) {
     });
 }
 
+/// so many values of a plugin are shown at once, the others are found by their names
+const AT_ONCE: usize = 24;
+
+/// The values of a plugin: all when there are few, otherwise those that were turned, and what somebody looks for.
+fn turned(ed: &mut Editor, ui: &mut Ui, keys: &Keys) {
+    let list = crate::ui::plugins::list(ed, &keys.e);
+    let id = ui.scope_id().with("find a value");
+    let mut find: String = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+    let is_turned = |of: &Value| keys.e.turned.iter().any(|t| t.of.key == of.key);
+    let mut rows: Vec<(&'static Value, f32, String)> = match &list {
+        Some(l) if l.len() <= AT_ONCE => l.iter().map(|p| (p.of, p.now, p.part.clone())).collect(),
+        _ => vec![],
+    };
+    if rows.is_empty() {
+        rows.extend(keys.e.turned.iter().map(|t| (t.of, t.v, String::new())));
+        if let Some(l) = &list {
+            ui.add_sized([360.0, theme::ROW], egui::TextEdit::singleline(&mut find).hint_text(tf!("Search {} values", l.len())));
+            ui.data_mut(|d| d.insert_temp(id, find.clone()));
+            let words = crate::lang::low(&find);
+            let fits = |p: &&crate::plugins::Param| {
+                let name = crate::lang::low(&format!("{} {}", p.part, p.of.name));
+                words.split_whitespace().all(|w| name.contains(w)) && !is_turned(p.of)
+            };
+            rows.extend(l.iter().filter(fits).take(AT_ONCE.saturating_sub(rows.len()).max(4)).map(|p| (p.of, p.now, p.part.clone())));
+        }
+    }
+    let now = keys.e.turned_at(keys.t as f64);
+    let mut set = None;
+    let draw = |ui: &mut Ui| {
+        ui.spacing_mut().slider_width = 130.0;
+        for (of, start, part) in rows {
+            let place = keys.e.turned.iter().position(|t| t.of.key == of.key);
+            let mut v = match (keys.whose, place) {
+                (Whose::Strip(s), Some(k)) => ed.strip_value(s, Lane::Fx(keys.i, k as u8)),
+                (_, Some(k)) => now[k].1,
+                _ => start,
+            };
+            let was = v;
+            // the names are those of the plugin, in its own language
+            let name = egui::Label::new(RichText::new(of.name).weak()).sense(Sense::click()).truncate();
+            let hint = if part.is_empty() { of.name.to_string() } else { format!("{part}/{}", of.name) };
+            let left = egui::Layout::left_to_right(egui::Align::Center);
+            let name = ui.allocate_ui_with_layout(vec2(110.0, 18.0), left, |ui| {
+                ui.set_width(110.0);
+                ui.add(name)
+            });
+            let name = name.inner.on_hover_text(hint).on_hover_text(t!("Double click: back to the start value"));
+            let words = crate::ui::plugins::words(ed, of, v);
+            let s = Slider::new(&mut v, of.min..=of.max).clamping(SliderClamping::Always).update_while_editing(false).custom_parser(math);
+            let s = if of.step > 0.0 { s.step_by(of.step as f64) } else { s };
+            // while somebody drags it the text for this value is still on its way
+            let r = slider(ui, s.custom_formatter(move |n, _| words.clone().unwrap_or_else(|| format!("{n:.2}"))));
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, of.name));
+            if name.double_clicked() {
+                v = of.default[0];
+            }
+            if place.is_some() {
+                key(ed, ui, keys, of);
+            } else {
+                ui.allocate_space(vec2(18.0, 18.0));
+            }
+            if v != was {
+                set = Some((of, place, v));
+            }
+            ui.end_row();
+        }
+    };
+    egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| Grid::new("values").num_columns(3).spacing(vec2(8.0, 6.0)).show(ui, draw));
+    let Some((of, place, v)) = set else { return };
+    if let (Whose::Strip(s), Some(k)) = (keys.whose, place) {
+        return ed.set_strip(s, Lane::Fx(keys.i, k as u8), v);
+    }
+    let base = origin(&ed.p, keys.whose);
+    let mut room = true;
+    for w in same(ed, keys.whose) {
+        let t = keys.t + base - origin(&ed.p, w);
+        if let Some(e) = w.effects_mut(ed.edit()).and_then(|l| l.get_mut(keys.i)) {
+            room &= e.turn(of, v, t);
+        }
+    }
+    if !room {
+        ed.say("Here 255 values of a plugin can be turned");
+    }
+}
+
 /// add or remove a key at the playhead
 fn key(ed: &mut Editor, ui: &mut Ui, k: &Keys, of: &'static Value) {
     let line = k.e.lines.get(of.key).filter(|a| !a.keys.is_empty());
@@ -274,8 +363,7 @@ fn key(ed: &mut Editor, ui: &mut Ui, k: &Keys, of: &'static Value) {
             let (none, v) = (a.keys.is_empty(), a.v);
             // without keys it is a plain number again
             if none {
-                e.lines.remove(of.key);
-                e.fx.knobs().into_iter().filter(|k| k.key == of.key).for_each(|k| *k.v = v);
+                e.set_plain(of.key, v);
             }
         }
     };
@@ -319,7 +407,7 @@ fn key(ed: &mut Editor, ui: &mut Ui, k: &Keys, of: &'static Value) {
         do_it(&clear);
     }
     if let (true, Whose::Strip(s)) = (show, k.whose) {
-        let n = k.e.fx.clone().knobs().iter().position(|x| x.key == of.key).unwrap_or(0);
+        let n = k.e.clone().knobs().iter().position(|x| x.key == of.key).unwrap_or(0);
         ed.edit().strip_mut(s).unwrap().shown = Some(Lane::Fx(k.i, n as u8));
     }
     r.on_hover_text(if on { t!("Remove the key at the playhead") } else { t!("Add a key at the playhead: the value changes over time") });

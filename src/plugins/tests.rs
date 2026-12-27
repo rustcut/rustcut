@@ -326,6 +326,96 @@ fn a_state_of_a_stranger_waits_for_a_yes() {
     assert!(most(&wet, &dry, 0.125) < 1e-6);
 }
 
+fn gain() -> &'static Value {
+    plugin_value(7, "Gain", [-4.0, 4.0, 0.5], 0.0)
+}
+
+#[test]
+fn values_are_turned_and_have_keys() {
+    let of = plugin("values", "half");
+    let mut s = studio("plugin-values", &[of, Plugin { delay: DELAY as u32, ..plugin("values", "late") }]);
+    let dry = mix(&mut Mixer::new(None), &studio("plugin-values-plain", &[]), 0, 48000, 1024);
+    assert!(s.p.tracks[0].effects[0].turn(gain(), 2.0, 0));
+    let wet = mix(&mut Mixer::new(None), &s, 0, 48000, 48000);
+    assert!(most(&wet, &dry, 1.0) < 1e-6 && failed().is_none());
+
+    // from 0 to 1 in the first half second, each chunk has the value of its place although the plugin behind it is late
+    let e = &mut s.p.tracks[0].effects[0];
+    let a = e.line("7").unwrap();
+    a.key(0, 0.0);
+    a.key(s.p.fps.frame_of_sample(24000), 1.0);
+    a.keys.iter_mut().for_each(|k| k.ease = Ease::Linear);
+    let e = s.p.tracks[0].effects[0].clone();
+    let right: Vec<Frame> = dry
+        .chunks(CHUNK)
+        .enumerate()
+        .flat_map(|(i, c)| {
+            let v = e.turned_at((i * CHUNK) as f64 / SR as f64 * s.p.fps.f64())[0].1;
+            c.iter().map(move |x| x.map(|x| x * v * 0.5))
+        })
+        .collect();
+    let wet = mix(&mut Mixer::new(None), &s, 0, 48000, 48000);
+    assert!(most(&wet, &right, 1.0) < 1e-5, "{}", most(&wet, &right, 1.0));
+    // the player has the same, also after a jump back
+    ready(of).unwrap();
+    ready(plugin("values", "late")).unwrap();
+    let mut m = Mixer::new(None);
+    for from in [0, 20480, 5120] {
+        hurry(Duration::from_secs(10));
+        let wet = mix(&mut m, &s, from, 10240, 10240);
+        let off = most(&wet[2048..], &right[from as usize + 2048..], 1.0);
+        assert!(off < 1e-5, "{from}: {off}");
+    }
+
+    // let go of it: it is as it was before anybody touched it
+    let e = &mut s.p.tracks[0].effects[0];
+    (e.lines, e.turned) = Default::default();
+    hurry(Duration::from_secs(10));
+    mix(&mut m, &s, 15360, 10240, 1024);
+    std::thread::sleep(Duration::from_millis(500));
+    hurry(Duration::from_secs(10));
+    let wet = mix(&mut m, &s, 25600, 10240, 1024);
+    HURRY.set(None);
+    assert!(most(&wet[4096..], &dry[29696..], 0.25) < 1e-6);
+}
+
+#[test]
+fn a_plugin_says_what_can_be_turned() {
+    let of = plugin("says", "half");
+    let plug = loaded(&of, None).unwrap().0;
+    let soon = |f: &dyn Fn() -> bool| (0..500).any(|_| f() || (std::thread::sleep(Duration::from_millis(10)), false).1);
+    assert!(soon(&|| plug.list().is_some()));
+    let all = plug.list().unwrap();
+    assert_eq!(
+        all.iter().map(|p| (p.of.key, p.of.name, p.of.step, p.now, &*p.part)).collect::<Vec<_>>(),
+        [("7", "Gain", 0.0, 0.5, "All/Of it"), ("9", "Mode", 1.0, 0.0, "All/Of it")]
+    );
+    assert!(std::ptr::eq(all[0].of, gain()));
+    assert!(soon(&|| plug.words(7, -1.5).is_some_and(|w| w == "7 is -1.50")));
+
+    // a project has what it needs to show them without the plugin
+    let mut s = studio("plugin-says", &[of]);
+    let e = &mut s.p.tracks[0].effects[0];
+    e.turn(gain(), 99.0, 0);
+    e.turn(all[1].of, 3.0, 0);
+    e.line("9").unwrap().key(10, 2.0);
+    let e = e.clone();
+    let text = s.p.text().unwrap();
+    let q = Project::read(&text, "a").unwrap();
+    assert_eq!((&q.tracks[0].effects[0], e.turned[0].v), (&e, 4.0));
+    assert_eq!(q.tracks[0].lane_name(&q, Lane::Fx(0, 1)), "half: Mode");
+    assert_eq!(q.tracks[0].value(Lane::Fx(0, 1), 10.0), 2.0);
+    // and a stranger can not write what is no number, or more than there is room for
+    let bad = text.replace("\"v\":4.0", "\"v\":null").replace("\"max\":4.0", "\"max\":-1e39");
+    assert_ne!(bad, text);
+    if let Ok(q) = Project::read(&bad, "a") {
+        assert!(q.tracks[0].effects[0].turned.iter().all(|t| t.v.is_finite() && t.of.min < t.of.max));
+    }
+    let mut e = Effect::new(Fx::Plugin(of));
+    assert!((0..255).all(|i| e.turn(plugin_value(i, "x", [0.0, 1.0, 0.0], 0.0), 1.0, 0)));
+    assert!(!e.turn(plugin_value(255, "x", [0.0, 1.0, 0.0], 0.0), 1.0, 0));
+}
+
 /// `RUSTCUT_CLAP=file.clap cargo test a_real_plugin -- --ignored --nocapture`
 #[test]
 #[ignore = "needs a plugin of somebody else"]

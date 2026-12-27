@@ -93,12 +93,13 @@ pub struct Stage {
     at: i64,
     /// only plugins have one
     state: Option<PluginState>,
+    turned: Vec<(u32, f32)>,
 }
 
 impl Stage {
     pub fn new(fx: &Fx, off: bool, at: i64) -> Stage {
         let on = Glide(if off { 0.0 } else { wet(fx) });
-        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at, state: None }
+        Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at, state: None, turned: vec![] }
     }
     pub fn fits(&self, fx: &Fx) -> bool {
         self.now.same_kind(fx) && late(&self.now) == late(fx)
@@ -152,6 +153,7 @@ impl Stage {
         for (p, (dsp, b)) in self.dsp.iter_mut().zip(bufs.iter_mut()).enumerate() {
             if let Dsp::Plugin(d) = dsp {
                 d.state.clone_from(&self.state);
+                d.turned.clone_from(&self.turned);
             }
             let low = (p == 1 && !plain(fx)).then(|| {
                 // the subwoofer is not the other side of the middle speaker
@@ -185,9 +187,21 @@ impl Chain {
     pub fn fits(&self, effects: &[Effect]) -> bool {
         self.0.len() == effects.len() && self.0.iter().zip(effects).all(|(s, e)| s.fits(&e.fx))
     }
-    pub fn run(&mut self, effects: &[Effect], t: f64, bufs: &mut [Chunk], part: std::ops::Range<usize>, work: &impl Fn(usize, Work)) {
+    /// `t` is the frame that comes out at the end, `per` how many frames later or, backwards, earlier the next chunk is. Before an
+    /// effect that is late the sound is further on, and so are the settings.
+    pub fn run(
+        &mut self,
+        effects: &[Effect],
+        (t, per): (f64, f64),
+        bufs: &mut [Chunk],
+        part: std::ops::Range<usize>,
+        work: &impl Fn(usize, Work),
+    ) {
         for (i, e) in effects.iter().enumerate().take(part.end).skip(part.start) {
+            let t = t + chain_late(&effects[i + 1..]) as f64 * per;
             self.0[i].state.clone_from(&e.state);
+            // these go to the plugin with what comes in, and it is late itself
+            self.0[i].turned = e.turned_at(t + late(&e.fx) as f64 * per);
             work(i, self.0[i].run(&e.at(t), e.off, bufs));
         }
     }

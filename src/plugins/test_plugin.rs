@@ -1,8 +1,12 @@
 //! A CLAP file inside of the test program, with plugins that do what others do by accident.
 use crate::audio::CHUNK;
 use clap_sys::entry::clap_plugin_entry;
+use clap_sys::events::{CLAP_EVENT_PARAM_VALUE, clap_event_param_value};
 use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
 use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_plugin_latency};
+use clap_sys::ext::params::{
+    CLAP_EXT_PARAMS, CLAP_PARAM_IS_AUTOMATABLE, CLAP_PARAM_IS_HIDDEN, CLAP_PARAM_IS_STEPPED, clap_param_info, clap_plugin_params,
+};
 use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
 use clap_sys::factory::plugin_factory::clap_plugin_factory;
 use clap_sys::host::clap_host;
@@ -117,15 +121,56 @@ unsafe extern "C" fn reset(p: *const clap_plugin) {
 }
 unsafe extern "C" fn extension(_: *const clap_plugin, id: *const c_char) -> *const c_void {
     static PORTS: clap_plugin_audio_ports = clap_plugin_audio_ports { count: Some(one), get: Some(port) };
+    static PARAMS: clap_plugin_params = clap_plugin_params {
+        count: Some(values),
+        get_info: Some(info),
+        get_value: Some(value),
+        value_to_text: Some(text),
+        text_to_value: None,
+        flush: None,
+    };
     static STATE: clap_plugin_state = clap_plugin_state { save: Some(save), load: Some(load) };
     static LATENCY: clap_plugin_latency = clap_plugin_latency { get: Some(delay) };
     // SAFETY: the host gives a text that ends with a zero
     match unsafe { CStr::from_ptr(id) } {
         i if i == CLAP_EXT_AUDIO_PORTS => (&raw const PORTS).cast(),
+        i if i == CLAP_EXT_PARAMS => (&raw const PARAMS).cast(),
         i if i == CLAP_EXT_STATE => (&raw const STATE).cast(),
         i if i == CLAP_EXT_LATENCY => (&raw const LATENCY).cast(),
         _ => null(),
     }
+}
+/// Its gain is value 7. The second one is for nobody, and the third has steps.
+unsafe extern "C" fn values(_: *const clap_plugin) -> u32 {
+    3
+}
+// stays English
+unsafe extern "C" fn info(_: *const clap_plugin, i: u32, to: *mut clap_param_info) -> bool {
+    let (name, flags) = match i {
+        0 => ("Gain", CLAP_PARAM_IS_AUTOMATABLE),
+        1 => ("Secret", CLAP_PARAM_IS_AUTOMATABLE | CLAP_PARAM_IS_HIDDEN),
+        _ => ("Mode", CLAP_PARAM_IS_AUTOMATABLE | CLAP_PARAM_IS_STEPPED),
+    };
+    // SAFETY: the host gives a struct to fill in
+    unsafe {
+        let v = &mut *to;
+        (v.id, v.flags, v.min_value, v.max_value, v.default_value) = (7 + i, flags, -4.0, 4.0, 0.5 * (i == 0) as u8 as f64);
+        v.name.iter_mut().zip(name.bytes()).for_each(|(to, b)| *to = b as c_char);
+        v.module.iter_mut().zip(b"All/Of it").for_each(|(to, b)| *to = *b as c_char);
+    }
+    true
+}
+unsafe extern "C" fn value(p: *const clap_plugin, id: u32, to: *mut f64) -> bool {
+    // SAFETY: the host gives a number to fill in, for the rest see `state`
+    unsafe { *to = if id == 7 { state(p).gain as f64 } else { 0.0 } };
+    true
+}
+// stays English
+unsafe extern "C" fn text(_: *const clap_plugin, id: u32, v: f64, to: *mut c_char, room: u32) -> bool {
+    let words = format!("{id} is {v:.2}\0");
+    // SAFETY: there is as much room as the host says
+    unsafe { std::ptr::copy_nonoverlapping(words.as_ptr().cast(), to, words.len().min(room as usize)) };
+    true
 }
 unsafe extern "C" fn save(p: *const clap_plugin, to: *const clap_ostream) -> bool {
     // SAFETY: the host gives a stream that takes bytes, for the rest see `state`
@@ -180,6 +225,16 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
         }
         let (from, to) = (&*(*now).audio_inputs, &*(*now).audio_outputs);
         assert!((*now).frames_count as usize == CHUNK);
+        let turned = &*(*now).in_events;
+        for i in 0..turned.size.map_or(0, |f| f(turned)) {
+            let Some(e) = turned.get.and_then(|f| f(turned, i).as_ref()) else { continue };
+            if e.type_ == CLAP_EVENT_PARAM_VALUE && e.size as usize == size_of::<clap_event_param_value>() {
+                let e = &*std::ptr::from_ref(e).cast::<clap_event_param_value>();
+                if e.param_id == 7 {
+                    s.gain = e.value as f32;
+                }
+            }
+        }
         for i in 0..CHUNK {
             let mut v = [0f32; 2];
             let n = from.channel_count as usize;

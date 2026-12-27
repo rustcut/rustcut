@@ -4,9 +4,15 @@ use crate::audio::{CHUNK, Chunk};
 use crate::model::{SR, STATE_MOST};
 use clap_sys::audio_buffer::clap_audio_buffer;
 use clap_sys::entry::clap_plugin_entry;
-use clap_sys::events::{clap_event_header, clap_input_events, clap_output_events};
+use clap_sys::events::{
+    CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_VALUE, clap_event_header, clap_event_param_value, clap_input_events, clap_output_events,
+};
 use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
 use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_host_latency, clap_plugin_latency};
+use clap_sys::ext::params::{
+    CLAP_EXT_PARAMS, CLAP_PARAM_IS_AUTOMATABLE, CLAP_PARAM_IS_HIDDEN, CLAP_PARAM_IS_READONLY, CLAP_PARAM_IS_STEPPED, clap_param_info,
+    clap_plugin_params,
+};
 use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
 use clap_sys::ext::thread_check::{CLAP_EXT_THREAD_CHECK, clap_host_thread_check};
 use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
@@ -24,6 +30,7 @@ use std::thread::ThreadId;
 /// a port with more has nothing to do with stereo sound
 const CHANNELS_MOST: u32 = 64;
 const PORTS_MOST: u32 = 16;
+const VALUES_MOST: u32 = 20_000;
 
 pub struct Library {
     factory: *const clap_plugin_factory,
@@ -48,6 +55,22 @@ unsafe fn words(text: *const c_char) -> String {
     }
     // SAFETY: as promised above
     unsafe { CStr::from_ptr(text) }.to_string_lossy().chars().filter(|c| !c.is_control()).take(100).collect()
+}
+
+/// the same when there may be no zero
+fn words_in(text: &[c_char]) -> String {
+    let bytes: Vec<u8> = text.iter().take_while(|c| **c != 0).map(|c| *c as u8).collect();
+    String::from_utf8_lossy(&bytes).chars().filter(|c| !c.is_control()).take(100).collect()
+}
+
+/// a value that can be turned
+pub struct Value {
+    pub id: u32,
+    pub name: String,
+    /// where its maker has put it, like "Band 1/Filter"
+    pub part: String,
+    /// least, most, at the start, now, and how large its steps are
+    pub numbers: [f32; 5],
 }
 
 /// On a Mac it is a folder, and the program lies in it.
@@ -194,11 +217,24 @@ unsafe extern "C" fn callback(host: *const clap_host) {
     _ = h.tx.send(Msg::Callback(h.n));
 }
 
-unsafe extern "C" fn no_events(_: *const clap_input_events) -> u32 {
-    0
+/// "this value is this one now", for everything that sounds
+fn turn(id: u32, v: f32) -> clap_event_param_value {
+    let header = clap_event_header {
+        size: size_of::<clap_event_param_value>() as u32,
+        time: 0,
+        space_id: CLAP_CORE_EVENT_SPACE_ID,
+        type_: CLAP_EVENT_PARAM_VALUE,
+        flags: 0,
+    };
+    clap_event_param_value { header, param_id: id, cookie: null_mut(), note_id: -1, port_index: -1, channel: -1, key: -1, value: v as f64 }
 }
-unsafe extern "C" fn no_event(_: *const clap_input_events, _: u32) -> *const clap_event_header {
-    null()
+unsafe extern "C" fn how_many(all: *const clap_input_events) -> u32 {
+    // SAFETY: `run` has put a list there
+    unsafe { &*(*all).ctx.cast::<Vec<clap_event_param_value>>() }.len() as u32
+}
+unsafe extern "C" fn which(all: *const clap_input_events, i: u32) -> *const clap_event_header {
+    // SAFETY: as above
+    unsafe { &*(*all).ctx.cast::<Vec<clap_event_param_value>>() }.get(i as usize).map_or(null(), |e| &e.header)
 }
 unsafe extern "C" fn any_event(_: *const clap_output_events, _: *const clap_event_header) -> bool {
     true
@@ -269,7 +305,8 @@ impl Running {
         }
     }
     /// One chunk on the thread for sound. A plugin with one channel gets `side` of it, or both added up. False when it can not.
-    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>) -> bool {
+    /// `turned` are values that are other ones from now on.
+    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)]) -> bool {
         // SAFETY: on the thread for sound, and it is active
         if !self.works && !unsafe { (*self.plugin).start_processing.is_none_or(|f| f(self.plugin)) } {
             return false;
@@ -299,7 +336,8 @@ impl Running {
             constant_mask: 0,
         };
         let [ins, mut outs] = places.each_mut().map(|p| p.iter_mut().map(buffer).collect::<Vec<_>>());
-        let events = clap_input_events { ctx: null_mut(), size: Some(no_events), get: Some(no_event) };
+        let mut turns: Vec<clap_event_param_value> = turned.iter().map(|(id, v)| turn(*id, *v)).collect();
+        let events = clap_input_events { ctx: (&raw mut turns).cast(), size: Some(how_many), get: Some(which) };
         let heard = clap_output_events { ctx: null_mut(), try_push: Some(any_event) };
         let now = clap_process {
             steady_time: -1,
@@ -344,6 +382,35 @@ impl Main {
     pub fn call(&self) {
         // SAFETY: on the main thread, which is the only one that destroys it
         unsafe { (*self.0).on_main_thread.iter().for_each(|f| f(self.0)) }
+    }
+    /// everything that can be turned and may have keys
+    pub fn values(&self) -> Vec<Value> {
+        let Some(p) = ask::<clap_plugin_params>(self.0, CLAP_EXT_PARAMS) else { return vec![] };
+        let (Some(count), Some(info), Some(now)) = (p.count, p.get_info, p.get_value) else { return vec![] };
+        let one = |i: u32| {
+            // SAFETY: on the main thread, the plugin fills in the struct when it says yes, and zeros are a good one until then
+            unsafe {
+                let mut v: clap_param_info = std::mem::zeroed();
+                let hidden = CLAP_PARAM_IS_HIDDEN | CLAP_PARAM_IS_READONLY;
+                if !info(self.0, i, &mut v) || v.flags & hidden != 0 || v.flags & CLAP_PARAM_IS_AUTOMATABLE == 0 {
+                    return None;
+                }
+                let mut at = v.default_value;
+                now(self.0, v.id, &mut at);
+                let step = (v.flags & CLAP_PARAM_IS_STEPPED != 0) as u8 as f64;
+                let numbers = [v.min_value, v.max_value, v.default_value, at, step].map(|x| x as f32);
+                Some(Value { id: v.id, name: words_in(&v.name), part: words_in(&v.module), numbers })
+            }
+        };
+        // SAFETY: on the main thread
+        (0..unsafe { count(self.0) }.min(VALUES_MOST)).filter_map(one).collect()
+    }
+    /// what it writes for a value, empty when it does not say
+    pub fn text(&self, id: u32, v: f32) -> String {
+        let mut text = [0 as c_char; 128];
+        let Some(f) = ask::<clap_plugin_params>(self.0, CLAP_EXT_PARAMS).and_then(|p| p.value_to_text) else { return String::new() };
+        // SAFETY: on the main thread, and it is told how much room there is
+        if unsafe { f(self.0, id, v as f64, text.as_mut_ptr(), text.len() as u32) } { words_in(&text) } else { String::new() }
     }
     /// samples it is late
     pub fn delay(&self) -> u32 {

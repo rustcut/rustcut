@@ -58,6 +58,8 @@ pub struct Value {
     /// stored value * show = value on screen
     pub show: f32,
     pub scale: Scale,
+    /// what is set by hand goes in steps of this, 0: any number
+    pub step: f32,
     pub more: bool,
     /// a part of the canvas height, it grows with what it lies on
     pub length: bool,
@@ -126,7 +128,20 @@ pub static MIX: Value = Value::share("mix", "Mix", 1.0);
 
 impl Value {
     const fn new(key: &'static str, name: &'static str, kind: ValueKind, min: f32, max: f32, default: f32) -> Value {
-        Value { key, name, kind, min, max, default: [default; 4], unit: "", show: 1.0, scale: Scale::Even, more: false, length: false }
+        Value {
+            key,
+            name,
+            kind,
+            min,
+            max,
+            default: [default; 4],
+            unit: "",
+            show: 1.0,
+            scale: Scale::Even,
+            step: 0.0,
+            more: false,
+            length: false,
+        }
     }
     pub const fn number(key: &'static str, name: &'static str, min: f32, max: f32, default: f32) -> Value {
         Value::new(key, name, ValueKind::Number, min, max, default)

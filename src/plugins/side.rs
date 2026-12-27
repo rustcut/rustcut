@@ -6,11 +6,13 @@
 //! | the same with a state behind another tab | |
 //! | `load N` and a state | `here`, chunks wait meanwhile |
 //! | `save N` | `state N` and how it is set now |
+//! | `values N` | `value N` for each, with tabs: number, least, most, start, now, step, name, part. Then `values N` |
+//! | `text N ID BITS` | the same with a tab and what the plugin writes for this value |
 //! | `end N` | |
 //! | `wake` | `woke N` whenever a chunk is done that somebody waits for |
 //!
 //! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
-use super::clap::{Library, Main, Running};
+use super::clap::{Library, Main, Running, Value};
 use super::shared::{ASKED, CHANGES, FROM, SLEEPS, SLOTS, Shared, WANTED};
 use super::{packed, unpacked};
 use crate::lock::Mutex;
@@ -70,14 +72,18 @@ impl Unit {
             self.all.iter_mut().for_each(Running::reset);
         }
         // Nobody waits for those any more, and soon they would be written over. An export never gets this far ahead.
+        let mut turned = vec![];
         if asked - self.next > SLOTS / 2 {
+            // what was turned in them counts all the same
+            (self.next.max(asked.saturating_sub(SLOTS))..asked - 1).for_each(|k| turned.extend(self.shared.turned(k)));
             self.next = asked - 1;
         }
         let k = self.next;
         let mut chunk = self.shared.handed(k);
+        turned.extend(self.shared.turned(k));
         let two = self.all.len() == 2;
         for (i, r) in self.all.iter_mut().enumerate() {
-            r.run(&mut chunk, two.then_some(i));
+            r.run(&mut chunk, two.then_some(i), &turned);
         }
         self.shared.give(k, &chunk);
         self.next = k + 1;
@@ -192,6 +198,15 @@ fn bad(n: u32, why: &str) -> String {
     format!("bad {n} {}", why.lines().next().unwrap_or(""))
 }
 
+// stays English
+fn value(n: u32, v: &Value) -> String {
+    let [min, max, default, now, step] = v.numbers;
+    format!("value {n} {}\t{min}\t{max}\t{default}\t{now}\t{step}\t{}\t{}", v.id, v.name, v.part)
+}
+// stays English
+fn with_text(line: &str, text: &str) -> String {
+    format!("{line}\t{text}")
+}
 /// None is too much
 // stays English
 fn says(n: u32, state: Option<Vec<u8>>) -> String {
@@ -267,6 +282,17 @@ pub fn run(file: &Path) -> Result<(), String> {
                     "save" => {
                         let state = mains.get(&n).map(|(all, _)| all[0].save());
                         say(&says(n, state.unwrap_or(Some(vec![]))));
+                    }
+                    "values" => {
+                        let all = mains.get(&n).map(|(all, _)| all[0].values()).unwrap_or_default();
+                        all.iter().for_each(|v| say(&value(n, v)));
+                        say(&l);
+                    }
+                    "text" => {
+                        if let (Some((all, _)), Some((id, bits))) = (mains.get(&n), rest.split_once(' ')) {
+                            let v = f32::from_bits(bits.parse().unwrap_or(0));
+                            say(&with_text(&l, &all[0].text(id.parse().unwrap_or(0), v)));
+                        }
                     }
                     "end" => give(Job::Rest(n, false)),
                     _ => {}
