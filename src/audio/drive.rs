@@ -50,6 +50,7 @@ pub(super) fn bands(s: &[Frame], done: &AtomicUsize) -> Bands {
 type Source = (Arc<Pcm>, i64, f32, f32);
 
 /// a sound is not decoded or looked through yet
+#[derive(Clone, Copy)]
 pub struct Wait;
 
 impl Bank {
@@ -121,8 +122,8 @@ impl Bank {
 
     /// For each track that is meant what its effects make of it, None where there are none. Once for many moments.
     fn alones(&self, p: &Project, what: Hear, wait: bool) -> Result<Vec<Option<Arc<Pcm>>>, Wait> {
-        let one = |t| if matches!(what, Hear::Clip(_)) || loudness_of(p, what, t).is_none() { Ok(None) } else { self.alone(p, t, wait) };
-        p.tracks.iter().map(one).collect()
+        let meant = |i: usize| !matches!(what, Hear::Clip(_)) && loudness_of(p, what, &p.tracks[i]).is_some();
+        (0..p.tracks.len()).map(|i| if meant(i) { self.alone(p, i, wait) } else { Ok(None) }).collect()
     }
 
     fn heard(&self, p: &Project, what: Hear, t: f64, wait: bool, alone: &[Option<Arc<Pcm>>]) -> Result<Vec<Source>, Wait> {

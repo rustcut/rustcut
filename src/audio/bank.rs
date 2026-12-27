@@ -88,16 +88,24 @@ impl Seat {
 
 /// Decoded sounds by file and what was done to them, made in the background. A compound clip's sound is the mix of its timeline.
 #[derive(Clone, Default)]
-pub struct Bank(Arc<(Mutex<HashMap<Key, Slot>>, Condvar, Mutex<Vec<Alone>>)>, Old);
+pub struct Bank(Arc<(Mutex<HashMap<Key, Slot>>, Condvar, Mutex<Vec<Alone>>)>, Own);
 
-/// Whether this one gave a mix of before its last change. A clone has not.
+/// What every clone has for itself.
 #[derive(Default)]
-struct Old(AtomicBool);
-impl Clone for Old {
-    fn clone(&self) -> Old {
-        Old::default()
+struct Own {
+    /// it gave a mix of before its last change
+    old: AtomicBool,
+    /// Tracks that were asked for in this picture, by the open timeline and their place in it. Its clones know them too.
+    picture: Option<Arc<Mutex<HashMap<(Id, usize), Answer>>>>,
+}
+impl Clone for Own {
+    fn clone(&self) -> Own {
+        Own { old: AtomicBool::default(), picture: self.picture.clone() }
     }
 }
+
+/// what a track sounds like with its effects, and whether that is how it was before its last change
+type Answer = (Result<Option<Arc<Pcm>>, Wait>, bool);
 
 /// a track as it was, and `Project::alone` for it: that is asked for in every picture
 type Alone = (Track, Fps, Vec<PathBuf>, Option<Arc<(Project, Media)>>);
@@ -242,7 +250,7 @@ impl Bank {
             let got = Some(Ok(s.got.as_ref()?.as_ref().ok()?.clone()));
             Some((k.clone(), Slot { n: s.n, got, job: None, turn: Turn::Off, wanted: [None; 2], line: s.line, told: false }))
         });
-        Bank(Arc::new((Mutex::new(ready.collect()), Default::default(), Default::default())), Old::default())
+        Bank(Arc::new((Mutex::new(ready.collect()), Default::default(), Default::default())), Own::default())
     }
 
     /// Sounds that failed since the last time, by the path of their file, and why.
@@ -296,8 +304,30 @@ impl Bank {
         Err("cancelled".into())
     }
 
-    /// What a track sounds like with its effects, before its fader. None when it has none, or they can not be heard.
-    pub(super) fn alone(&self, p: &Project, t: &Track, wait: bool) -> Result<Option<Arc<Pcm>>, Wait> {
+    /// From here to `picture_ends` the project stays as it is, so a track is compared once.
+    pub fn picture_begins(&mut self) {
+        self.1.picture = Some(Arc::default());
+    }
+    pub fn picture_ends(&mut self) {
+        self.1.picture = None;
+    }
+
+    /// What track `i` sounds like with its effects, before its fader. None when it has none, or they can not be heard.
+    pub(super) fn alone(&self, p: &Project, i: usize, wait: bool) -> Result<Option<Arc<Pcm>>, Wait> {
+        let Some(known) = &self.1.picture else { return self.alone_now(p, &p.tracks[i], wait) };
+        let had = known.lock().unwrap().get(&(p.open, i)).cloned();
+        let (answer, old) = had.unwrap_or_else(|| {
+            let before = self.was_old();
+            let answer = (self.alone_now(p, &p.tracks[i], wait), self.was_old());
+            self.1.old.store(before, Ordering::Relaxed);
+            known.lock().unwrap().insert((p.open, i), answer.clone());
+            answer
+        });
+        self.1.old.fetch_or(old, Ordering::Relaxed);
+        answer
+    }
+
+    fn alone_now(&self, p: &Project, t: &Track, wait: bool) -> Result<Option<Arc<Pcm>>, Wait> {
         if t.effects.is_empty() && t.clips.iter().all(|c| c.sound_effects.is_empty()) {
             return Ok(None);
         }
@@ -326,7 +356,7 @@ impl Bank {
             self.0.0.lock().unwrap().iter().any(|(k, s)| s.line && s.got.is_none() && k.0 != m.path && k.0.parent() == m.path.parent());
         let now = if busy { self.peek(m, how) } else { self.want(q, m, how, &[], SEEN) };
         if now.is_none() {
-            self.1.0.store(true, Ordering::Relaxed);
+            self.1.old.store(true, Ordering::Relaxed);
         }
         match now.or_else(|| self.before(m, how)) {
             Some(pcm) => Ok(Some(pcm)),
@@ -338,7 +368,7 @@ impl Bank {
     /// Did it answer with a sound of before the last change since somebody asked this? Then the right one is being made, or will be
     /// when somebody asks again.
     pub fn was_old(&self) -> bool {
-        self.1.0.swap(false, Ordering::Relaxed)
+        self.1.old.swap(false, Ordering::Relaxed)
     }
 
     pub fn error(&self, m: &Media, how: Heard) -> Option<String> {

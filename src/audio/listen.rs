@@ -131,10 +131,10 @@ impl Bank {
     ) -> Result<(), Wait> {
         let frame = |step: i64| step as f64 / RATE * p.fps.f64();
         let (first, last) = (frame(from), frame(from + count as i64));
-        for track in &p.tracks {
+        for (i, track) in p.tracks.iter().enumerate() {
             let Some(volume) = loudness_of(p, what, track) else { continue };
             if !matches!(what, Hear::Clip(_))
-                && let Some(pcm) = self.alone(p, track, wait)?
+                && let Some(pcm) = self.alone(p, i, wait)?
             {
                 let bands = pcm.bands(wait).ok_or(Wait)?;
                 for i in 0..count {
