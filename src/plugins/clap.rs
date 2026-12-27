@@ -1,4 +1,5 @@
 //! Opens .clap files and runs what is in them. Only in the process of a plugin, see side.rs.
+use super::parts::*;
 use super::side::Msg;
 use super::window::{self, Inside};
 use crate::audio::{CHUNK, Chunk};
@@ -35,7 +36,7 @@ use clap_sys::stream::{clap_istream, clap_ostream};
 use clap_sys::version::{CLAP_VERSION, clap_version_is_compatible};
 use std::cell::Cell;
 use std::ffi::{CStr, CString, c_char, c_void};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::mpsc::Sender;
@@ -45,21 +46,12 @@ use std::time::Duration;
 /// a port with more has nothing to do with stereo sound
 const CHANNELS_MOST: u32 = 64;
 const PORTS_MOST: u32 = 16;
-pub const VALUES_MOST: u32 = 20_000;
 
 pub struct Library {
     factory: *const clap_plugin_factory,
     entry: *const clap_plugin_entry,
     /// last, the two above lie in it
     _file: Option<libloading::Library>,
-}
-
-/// what one says about itself
-#[derive(Clone, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
-pub struct About {
-    pub id: String,
-    pub name: String,
-    pub maker: String,
 }
 
 /// # Safety
@@ -76,24 +68,6 @@ unsafe fn words(text: *const c_char) -> String {
 fn words_in(text: &[c_char]) -> String {
     let bytes: Vec<u8> = text.iter().take_while(|c| **c != 0).map(|c| *c as u8).collect();
     String::from_utf8_lossy(&bytes).chars().filter(|c| !c.is_control()).take(100).collect()
-}
-
-/// a value that can be turned
-pub struct Value {
-    pub id: u32,
-    pub name: String,
-    /// where its maker has put it, like "Band 1/Filter"
-    pub part: String,
-    /// least, most, at the start, now, and how large its steps are
-    pub numbers: [f32; 5],
-}
-
-/// On a Mac it is a folder, and the program lies in it.
-pub fn program(path: &Path) -> PathBuf {
-    let inside = path.join("Contents").join("MacOS");
-    let named = inside.join(path.file_stem().unwrap_or_default());
-    let first = || std::fs::read_dir(&inside).ok()?.flatten().map(|f| f.path()).next();
-    if named.is_file() { named } else { first().unwrap_or(path.into()) }
 }
 
 impl Library {
@@ -399,9 +373,6 @@ unsafe extern "C" fn heard(all: *const clap_output_events, event: *const clap_ev
     true
 }
 
-/// channels of a port with the sound in them
-pub type Port = Vec<Box<[f32; CHUNK]>>;
-
 pub struct Running {
     plugin: *const clap_plugin,
     /// what goes in and what comes out, the first of each is the main one
@@ -509,38 +480,6 @@ impl Running {
     }
 }
 
-/// The sound of a chunk into the main port. One with one channel gets `side` of it, or both added up.
-pub fn put_in(ports: &mut [Port], chunk: &Chunk, side: Option<usize>) {
-    let Some(main) = ports.first_mut() else { return };
-    let mono = main.len() == 1;
-    for (c, to) in main.iter_mut().enumerate() {
-        to.iter_mut().zip(chunk).for_each(|(to, v)| {
-            *to = match side {
-                None if mono => (v[0] + v[1]) * 0.5,
-                Some(s) if mono => v[s],
-                _ => v.get(c).copied().unwrap_or(0.0),
-            }
-        });
-    }
-}
-/// and back. Without a port the sound stays as it is.
-pub fn take_out(ports: &[Port], chunk: &mut Chunk, side: Option<usize>) {
-    let Some(main) = ports.first().filter(|m| !m.is_empty()) else { return };
-    let mono = main.len() == 1;
-    for (i, v) in chunk.iter_mut().enumerate() {
-        // nobody wants to hear what comes after one that is no number
-        let clean = |x: f32| if x.is_finite() { x.clamp(-64.0, 64.0) } else { 0.0 };
-        match side {
-            Some(s) if mono => v[s] = clean(main[0][i]),
-            _ => *v = [clean(main[0][i]), clean(main[mono as usize ^ 1][i])],
-        }
-    }
-}
-/// Where the channels of all ports are, as both standards want it.
-pub fn places(ports: &mut [Vec<Port>; 2]) -> [Vec<Vec<*mut f32>>; 2] {
-    ports.each_mut().map(|p| p.iter_mut().map(|c| c.iter_mut().map(|c| c.as_mut_ptr()).collect()).collect())
-}
-
 /// What it has to say about this, None when it knows nothing of it.
 fn ask<'a, T>(plugin: *const clap_plugin, what: &CStr) -> Option<&'a T> {
     // SAFETY: the standard says which struct belongs to the name, and it lives as long as the plugin
@@ -552,6 +491,8 @@ fn ask<'a, T>(plugin: *const clap_plugin, what: &CStr) -> Option<&'a T> {
 pub struct Main(*const clap_plugin);
 
 impl Main {
+    /// it tells its window by itself
+    pub fn follow(&self, _: &[(u32, f32)]) {}
     /// it has asked for that
     pub fn call(&self) {
         // SAFETY: on the main thread, which is the only one that destroys it

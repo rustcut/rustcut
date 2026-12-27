@@ -18,12 +18,12 @@ fn the_other_side() {
 fn plugin(test: &str, id: &str) -> Plugin {
     // the same ids are in all files here, what is behind the space is only for this list
     let whole = format!("clap:{id} {test}");
-    know(&whole, &Path::new(FILE).join(test));
+    know(&whole, &Path::new(FILE).join(test), false);
     named(whole, id)
 }
 fn vst3(test: &str, id: &str) -> Plugin {
     let whole = format!("vst3:{} {test}", test_vst3::IDS[(id == "late") as usize]);
-    know(&whole, &Path::new(FILE).join(test).with_extension("vst3"));
+    know(&whole, &Path::new(FILE).join(test).with_extension("vst3"), false);
     named(whole, id)
 }
 fn vst2(test: &str, id: &str) -> Plugin {
@@ -31,7 +31,7 @@ fn vst2(test: &str, id: &str) -> Plugin {
     let own = look_into(&file).unwrap().into_iter().find(|a| a.name.to_lowercase() == id).unwrap().id;
     // the same ids are in all files here, what is behind the space is only for this list
     let whole = format!("{own} {test}");
-    know(&whole, &file);
+    know(&whole, &file, false);
     named(whole, id)
 }
 fn named(whole: String, id: &str) -> Plugin {
@@ -773,6 +773,46 @@ fn a_vst2_plugin_does_the_same() {
     HURRY.set(None);
 }
 
+#[test]
+fn the_64_bit_file_of_a_plugin_goes_before_the_other() {
+    let file = |name: &str| Path::new(FILE).join(name);
+    let is = |name: &str| ALL.lock().unwrap().known["vst2:both"].0 == file(name);
+    know("vst2:both", &file("32"), true);
+    assert!(is("32"));
+    know("vst2:both", &file("64"), false);
+    assert!(is("64"));
+    know("vst2:both", &file("32"), true);
+    assert!(is("64"));
+}
+
+/// The real thing: another program, other sizes of everything, and the memory between the two. tools/try-windows.sh brings both
+/// files along.
+#[cfg(windows)]
+#[test]
+fn a_32_bit_plugin_plays_in_its_own_program() {
+    let file = std::env::current_exe().unwrap().with_file_name("test32.dll");
+    if !file.is_file() && std::env::var_os("RUSTCUT_NEEDS_32").is_none() {
+        return;
+    }
+    assert!(small().is_some() && is_bits32(&file));
+    let all = look_into(&file).unwrap();
+    // the same as in the 64 bit one, so a project works with either
+    let other = look_into(&Path::new(FILE).join("look.vst")).unwrap();
+    assert_eq!(all, other);
+    let effects = all.iter().map(|a| {
+        know(&a.id, &file, true);
+        ready(Plugin::new(&a.id, &a.name, &a.maker)).unwrap()
+    });
+    let mut s = studio("plugin-32", &[]);
+    s.p.tracks[0].effects = effects.collect();
+    assert_eq!(s.p.tracks[0].effects[1].plugin().unwrap().delay, DELAY as u32);
+    let dry = whole(&studio("plugin-32-plain", &[]));
+    assert!(most(&whole(&s), &dry, 0.25) < 1e-6 && failed().is_none());
+    s.p.tracks[0].effects[0].turn(plugin_value(1, "Gain", [0.0, 1.0, 0.5], 0.0), 1.0, 0);
+    assert!(settle(&mut s.p, (0, 90)).is_empty());
+    assert!(most(&whole(&s), &dry, 0.5) < 1e-6 && failed().is_none());
+}
+
 /// `RUSTCUT_CLAP=file.clap cargo test a_real_plugin -- --ignored --nocapture`
 #[test]
 #[ignore = "needs a plugin of somebody else"]
@@ -781,7 +821,7 @@ fn a_real_plugin() {
     let plain = studio("plugin-real-plain", &[]);
     let dry = mix(&mut Mixer::new(None), &plain, 0, 48000, 48000);
     for a in look_into(&file).unwrap() {
-        know(&a.id, &file);
+        know(&a.id, &file, false);
         let e = match ready(Plugin::new(&a.id, &a.name, &a.maker)) {
             Ok(e) => e,
             Err(e) => {

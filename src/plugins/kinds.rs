@@ -1,5 +1,6 @@
 //! The three standards behind one face, for side.rs.
-use super::clap::{self, About, Value};
+use super::clap;
+use super::parts::{self, About, Value};
 use super::side::Msg;
 use super::vst2;
 use super::vst3;
@@ -37,7 +38,7 @@ macro_rules! either {
 
 /// The file with the program of a plugin, which can be a folder.
 pub fn program(path: &Path) -> std::path::PathBuf {
-    if is_vst3(path) { vst3::program(path) } else { clap::program(path) }
+    if is_vst3(path) { vst3::program(path) } else { parts::program(path) }
 }
 fn ends_in(path: &Path, all: &[&str]) -> bool {
     path.extension().is_some_and(|e| all.iter().any(|a| e.eq_ignore_ascii_case(a)))
@@ -118,17 +119,11 @@ impl Main {
     pub fn close(&self) {
         either!(Main, self, x => x.close())
     }
-    /// A CLAP plugin tells its window by itself.
     pub fn follow(&self, turned: &[(u32, f32)]) {
-        if let Main::Vst3(x) = self {
-            x.follow(turned)
-        }
+        either!(Main, self, x => x.follow(turned))
     }
     pub fn call(&self) {
-        // only one of the two asks for that
-        if let Main::Clap(x) = self {
-            x.call()
-        }
+        either!(Main, self, x => x.call())
     }
     pub fn load(&self, state: &[u8]) -> bool {
         either!(Main, self, x => x.load(state))

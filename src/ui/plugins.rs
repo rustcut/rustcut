@@ -72,7 +72,7 @@ pub fn load() {
     *KNOWN.lock().unwrap() = all;
 }
 fn know(f: &File) {
-    f.plugins.iter().for_each(|p| plugins::know(&p.id, &f.path));
+    f.plugins.iter().for_each(|p| plugins::know(&p.id, &f.path, f.bits32));
 }
 fn change(f: impl FnOnce(&mut Known)) {
     let mut k = KNOWN.lock().unwrap();

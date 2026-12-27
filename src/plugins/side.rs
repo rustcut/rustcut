@@ -19,11 +19,10 @@
 //! how it is set now.
 //!
 //! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
-use super::clap::Value;
 use super::kinds::{Library, Main, Running, is_vst2};
+use super::parts::{Value, packed, unpacked};
 use super::shared::{ASKED, CHANGES, ERRS, FROM, SLEEPS, SLOTS, Shared, WANTED};
 use super::window::{Windows, call_all, messages};
-use super::{packed, unpacked};
 use crate::audio::CHUNK;
 use crate::lock::Mutex;
 use std::collections::{HashMap, HashSet};

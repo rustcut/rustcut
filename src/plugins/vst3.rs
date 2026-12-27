@@ -1,6 +1,6 @@
 //! Opens .vst3 files and runs what is in them. Only in the process of a plugin, see side.rs. A plugin has two halves here: one
 //! that makes the sound and one that knows its values, often in one object.
-use super::clap::{About, Port, VALUES_MOST, Value, take_out};
+use super::parts::{About, Port, VALUES_MOST, Value, places, put_in, take_out};
 use super::side::Msg;
 use super::window::{self, Inside};
 use crate::audio::{CHUNK, Chunk};
@@ -632,6 +632,8 @@ impl Main {
         }
         true
     }
+    /// a CLAP plugin asks for that
+    pub fn call(&self) {}
     /// Its window shows these values, the half with the sound has them already.
     pub fn follow(&self, turned: &[(u32, f32)]) {
         let Some(c) = &self.values else { return };
@@ -800,7 +802,7 @@ impl Running {
         }
     }
     pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)]) -> bool {
-        super::clap::put_in(&mut self.ports[0], chunk, side);
+        put_in(&mut self.ports[0], chunk, side);
         if !self.goes {
             // many do not know this and say no
             // SAFETY: it is active
@@ -809,7 +811,7 @@ impl Running {
         }
         let queue = |t: &(u32, f32)| ComWrapper::new(Queue(t.0, t.1.clamp(0.0, 1.0) as f64)).to_com_ptr();
         let new = ComWrapper::new(Changes(turned.iter().filter_map(queue).collect())).to_com_ptr::<IParameterChanges>();
-        let mut places = super::clap::places(&mut self.ports);
+        let mut places = places(&mut self.ports);
         let buffer = |c: &mut Vec<*mut f32>| AudioBusBuffers {
             numChannels: c.len() as i32,
             silenceFlags: 0,

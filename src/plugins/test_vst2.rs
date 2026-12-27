@@ -2,14 +2,14 @@
 //! too, one plugin alone, and an instrument. They also do what others do wrong.
 // SAFETY, for all of this file: only our own host calls it, with pointers that are good as long as the call
 #![allow(clippy::undocumented_unsafe_blocks)]
-use super::test_plugin::DELAY;
-use super::vst2::{Effect, MAGIC, ask, category, flags, host};
+use super::vst2_api::{Ask, Effect, MAGIC, ask, category, flags, host};
 use crate::audio::CHUNK;
 use std::collections::VecDeque;
 use std::ffi::{CStr, c_void};
 use std::ptr::null_mut;
 
-type Host = extern "C" fn(*mut Effect, i32, i32, isize, *mut c_void, f32) -> isize;
+/// samples "Late" is late
+const DELAY: usize = 1000;
 /// four letters, as everybody writes them
 pub const HALF: i32 = i32::from_be_bytes(*b"Half");
 pub const LATE: i32 = i32::from_be_bytes(*b"Late");
@@ -17,7 +17,7 @@ const SHELL: i32 = i32::from_be_bytes(*b"Shel");
 const SYNTH: i32 = i32::from_be_bytes(*b"Synt");
 
 struct State {
-    host: Host,
+    host: Ask,
     kind: i32,
     gain: f32,
     line: VecDeque<[f32; 2]>,
@@ -26,20 +26,20 @@ struct State {
     chunks: usize,
 }
 
-pub extern "C" fn shell(host: Host) -> *mut Effect {
+pub extern "C" fn shell(host: Ask) -> *mut Effect {
     match host(null_mut(), host::CURRENT_ID, 0, 0, null_mut(), 0.0) as i32 {
         0 => effect(host, SHELL),
         n => effect(host, n),
     }
 }
-pub extern "C" fn alone(host: Host) -> *mut Effect {
+pub extern "C" fn alone(host: Ask) -> *mut Effect {
     effect(host, HALF)
 }
-pub extern "C" fn synth(host: Host) -> *mut Effect {
+pub extern "C" fn synth(host: Ask) -> *mut Effect {
     effect(host, SYNTH)
 }
 
-fn effect(host: Host, kind: i32) -> *mut Effect {
+fn effect(host: Ask, kind: i32) -> *mut Effect {
     // it is not there yet, and some of this nobody has ever heard of
     assert_eq!(host(null_mut(), host::VERSION, 0, 0, null_mut(), 0.0), 2400);
     assert_eq!(host(null_mut(), host::AUTOMATE, 0, 0, null_mut(), 0.5), 0);

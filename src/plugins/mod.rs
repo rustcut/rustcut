@@ -7,6 +7,7 @@
 mod clap;
 mod header;
 mod kinds;
+mod parts;
 mod shared;
 mod side;
 #[cfg(test)]
@@ -18,14 +19,13 @@ mod test_vst3;
 #[cfg(test)]
 mod tests;
 mod vst2;
+mod vst2_api;
 mod vst3;
 mod window;
 
 use crate::audio::{Chunk, Whose};
 use crate::lock::{Condvar, Mutex};
-use crate::model::{
-    Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, from_base64, plugin_allowed, plugin_value, to_base64,
-};
+use crate::model::{Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, plugin_allowed, plugin_value};
 use shared::{CHANGES, ERRS, FROM, SLEEPS, Shared, WANTED};
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
@@ -36,8 +36,9 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::*};
 use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
-pub use clap::About;
 pub use kinds::program;
+pub use parts::About;
+use parts::{packed, unpacked};
 pub use side::{look, run};
 
 /// chunks between handing one out and taking it back
@@ -60,7 +61,8 @@ const TRIES: usize = 20;
 /// What there is to know about all of them.
 struct All {
     /// In which file the plugin with this id is. A project only knows the id.
-    known: BTreeMap<String, PathBuf>,
+    /// The bool: it is for 32 bit.
+    known: BTreeMap<String, (PathBuf, bool)>,
     /// By file. VST2 plugins of that time are often not made to be opened twice in one process, so there each has its own number.
     running: BTreeMap<(PathBuf, u32), Weak<Process>>,
     deaths: BTreeMap<PathBuf, u32>,
@@ -97,9 +99,13 @@ fn ring() {
 }
 
 /// The plugin with this id, "clap:", "vst3:" or "vst2:" and what its maker calls it, is in this file.
-pub fn know(id: &str, file: &Path) {
+/// `bits32`: it is for 32 bit, and only counts when there is no other file with it.
+pub fn know(id: &str, file: &Path, bits32: bool) {
     let mut all = ALL.lock().unwrap();
-    all.known.insert(id.into(), file.into());
+    if bits32 && all.known.get(id).is_some_and(|k| !k.1) {
+        return;
+    }
+    all.known.insert(id.into(), (file.into(), bits32));
     all.broken.retain(|b| b.0.0 != id);
 }
 /// what went wrong since somebody asked last, each a sentence for the window
@@ -251,7 +257,8 @@ impl Process {
         let Some(plug) = n.and_then(|n| self.plug(n)) else { return };
         match what {
             Some("here") => plug.set(Ok(rest.parse().unwrap_or(0))),
-            Some("bad") => plug.set(Err(No::Broken(rest.into()))),
+            // the small program knows only English
+            Some("bad") => plug.set(Err(No::Broken(t!(rest).into()))),
             Some("woke") => plug.set_nothing(),
             Some("state") => {
                 *plug.says.lock().unwrap() = Some(unpacked(rest).ok_or(()));
@@ -305,7 +312,7 @@ impl Process {
             }
             Some("window") => {
                 let (there, why) = rest.split_once(' ').unwrap_or((rest, ""));
-                plug.hand.lock().unwrap().window = Some(if why.is_empty() { Ok(there == "1") } else { Err(why.into()) });
+                plug.hand.lock().unwrap().window = Some(if why.is_empty() { Ok(there == "1") } else { Err(t!(why).into()) });
                 ring();
             }
             _ => return,
@@ -346,15 +353,25 @@ fn ends(mut child: Child) {
     _ = child.wait();
 }
 
+/// The program beside this one that runs plugins for 32 bit, see plugin32/. Only Windows has such plugins.
+fn small() -> Option<PathBuf> {
+    let file = std::env::current_exe().ok()?.with_file_name("rustcut-plugin32.exe");
+    (cfg!(windows) && file.is_file()).then_some(file)
+}
+
 /// This program as the one that runs a plugin, or only looks what is in the file.
 fn command(file: &Path, look: bool) -> std::io::Result<Command> {
-    let mut c = Command::new(std::env::current_exe()?);
-    #[cfg(not(test))]
-    c.arg("plugin").args(look.then_some("look")).arg(file);
+    let small = small().filter(|_| is_bits32(file));
+    let mut c = Command::new(small.clone().map_or_else(std::env::current_exe, Ok)?);
+    if !cfg!(test) || small.is_some() {
+        c.arg("plugin").args(look.then_some("look")).arg(file);
+    }
     #[cfg(test)]
-    c.args(["--exact", "plugins::tests::the_other_side", "--ignored", "--nocapture"])
-        .env("RUSTCUT_TEST_PLUGIN", file)
-        .env("RUSTCUT_TEST_LOOK", look.to_string());
+    if small.is_none() {
+        c.args(["--exact", "plugins::tests::the_other_side", "--ignored", "--nocapture"])
+            .env("RUSTCUT_TEST_PLUGIN", file)
+            .env("RUSTCUT_TEST_LOOK", look.to_string());
+    }
     c.env("RUSTCUT_SPEAK", crate::lang::now().code);
     c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(windows)]
@@ -695,7 +712,7 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
     if HURRY.get().is_some() && all.slow.iter().any(|s| s == id) {
         return Err(No::Off);
     }
-    let file = all.known.get(id).cloned().ok_or(No::Missing)?;
+    let file = all.known.get(id).map(|k| k.0.clone()).ok_or(No::Missing)?;
     // somebody has removed it since it was found
     if !file.exists() && !in_tests(&file) {
         all.known.remove(id);
@@ -984,7 +1001,7 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
         return Some(No::Stranger);
     }
     let all = ALL.lock().unwrap();
-    let Some(file) = all.known.get(&p.of.id) else { return Some(No::Missing) };
+    let Some((file, _)) = all.known.get(&p.of.id) else { return Some(No::Missing) };
     let of = state.map(PluginState::id);
     if let Some(b) = all.broken.iter().find(|b| (&b.0.0, b.0.1) == (&p.of.id, of)) {
         return Some(No::Broken(b.1.clone()));
@@ -993,33 +1010,18 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
     off.then_some(No::Off)
 }
 
-/// bytes in a line: how many, and base64 filled up with zeros
-fn packed(bytes: &[u8]) -> String {
-    let mut whole = bytes.to_vec();
-    whole.resize(bytes.len().next_multiple_of(3), 0);
-    // stays English
-    format!("{}:{}", bytes.len(), to_base64(&whole))
-}
-fn unpacked(text: &str) -> Option<Vec<u8>> {
-    let (len, data) = text.split_once(':')?;
-    let mut bytes = from_base64(data)?;
-    let len = len.parse().ok().filter(|l| *l <= bytes.len())?;
-    bytes.truncate(len);
-    Some(bytes)
-}
-
 /// The effects in this file, none when it only has instruments. A process of its own opens it, for the case that it crashes.
 pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
     match header::look(&program(file), kinds::is_vst2(file)) {
         header::Is::Other => return Ok(vec![]),
-        header::Is::Bits32 => return Err(bits32()),
-        header::Is::Fine => {}
+        header::Is::Bits32 if small().is_none() => return Err(bits32()),
+        _ => {}
     }
     let c = command(file, true).map_err(|e| crate::model::plain(&e))?;
     let out = crate::media::within(c, LOOKS).map_err(|e| e.to_string())?;
     let text = String::from_utf8_lossy(&out.stdout);
     if let Some(why) = text.lines().find_map(|l| l.strip_prefix("bad\t")) {
-        return Err(why.into());
+        return Err(t!(why).into());
     }
     let mut all = vec![];
     for l in text.lines() {

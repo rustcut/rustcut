@@ -8,7 +8,9 @@ export GH_TOKEN=$(gh auth token -u mehhovcki-ai)
 commit=$(git rev-parse HEAD) file=tests-${commit:0:12}.zip
 tools/remote.sh 'export RUSTFLAGS="--remap-path-prefix=$HOME="
     exe=$(cargo test --locked --no-run --target x86_64-pc-windows-gnullvm --target-dir target/wintest 2>&1 | tee /dev/stderr | sed -n "s/.*Executable.*(\(.*\))/\1/p")
-    d=target/wintest/tests; rm -rf $d && mkdir $d && llvm-strip -o $d/tests.exe "$exe" && cd $d && python3 -I -m zipfile -c tests.zip tests.exe
+    tools/plugin32.sh test
+    d=target/wintest/tests small=target/win32/i686-pc-windows-gnullvm/release; rm -rf $d && mkdir $d && llvm-strip -o $d/tests.exe "$exe"
+    cp $small/rustcut-plugin32.exe $small/examples/test32.dll $d/ && cd $d && python3 -I -m zipfile -c tests.zip *.exe *.dll
     ! strings -n 8 tests.exe | grep -m 3 "$HOME" && ls -la' 2>&1 | grep -vE '^ +(Compiling|Fresh)'
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 scp -q "${RUSTCUT_HOST:-vpnbox}:rustcut/trees/$name/target/wintest/tests/tests.zip" "$dir/$file"

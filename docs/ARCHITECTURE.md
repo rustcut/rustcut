@@ -102,6 +102,7 @@ src/
   cli.rs     rustcut render ...
   plugins/   CLAP, VST3 and VST2 plugins for sound, each file in a process of its own. mod is the side of rustcut, side the process, clap, vst3 and vst2 what is in it
              (all calls into other people's code, kinds is one face for them, header a look into a file before it is opened), window the windows they open, shared the memory between the two, test_plugin some that crash, hang and are late.
+             plugin32/ in the main folder is the same process as a small program for 32 bit VST2 plugins on Windows.
              Looking for them on this computer, the window with all and the menu are ui/plugins.rs
   checkup.rs tries every decoder and encoder, for Settings > Check this computer and `rustcut check`
   crash.rs   the note that stays when the program dies without a panic, what is in it no longer allocates or locks

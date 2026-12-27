@@ -40,7 +40,7 @@ unicode-script = "0.5"
 # the same as clap-sys for .vst3, made from the headers of the SDK 3.8, which are MIT
 vst3 = "0.3"
 # comes with eframe: the frames of the windows of plugins
-winit = { version = "0.30", default-features = false, features = ["x11"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11"] }
 # the path renderer cosmic-text draws letters with
 zeno = "0.3"
 zune-jpeg = "0.5"
