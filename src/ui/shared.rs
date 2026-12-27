@@ -26,6 +26,17 @@ impl Was {
 
     /// Write `what` into `file` with what others have written there since. `lists` knows those that are more than one value.
     pub fn save(&mut self, file: &Path, what: &impl Serialize, lists: Lists) -> std::io::Result<()> {
+        self.save_checked(file, what, lists, |_, _| Ok(()))
+    }
+
+    /// Compare the file with the combined result under the lock, before replacing anything.
+    pub fn save_checked(
+        &mut self,
+        file: &Path,
+        what: &impl Serialize,
+        lists: Lists,
+        check: impl FnOnce(&Value, &Value) -> std::io::Result<()>,
+    ) -> std::io::Result<()> {
         let lock = std::fs::File::options().write(true).create(true).truncate(false).open(file.with_extension("lock"))?;
         lock.lock()?;
         let there = match std::fs::read(file) {
@@ -35,7 +46,9 @@ impl Was {
             Err(e) => return Err(e),
         };
         let mine = Was::now(what);
-        replace_file(file, &serde_json::to_vec_pretty(&merge(&self.0, &there, &mine.0, 2, lists))?)?;
+        let combined = merge(&self.0, &there, &mine.0, 2, lists);
+        check(&there, &combined)?;
+        replace_file(file, &serde_json::to_vec_pretty(&combined)?)?;
         *self = mine;
         Ok(())
     }

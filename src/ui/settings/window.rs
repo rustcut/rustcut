@@ -1,9 +1,9 @@
-use super::{UseProxies, config_dir, presets};
+use super::{UseProxies, config_dir, keymap, portable, presets};
 use crate::fetch;
 use crate::lang;
 use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_cache, prepare_cache};
 use crate::ui::files::Pick;
-use crate::ui::widgets::{dropdown, ring, room, scrolls, window};
+use crate::ui::widgets::{big, dropdown, main, modal, ring, room, scrolls, window};
 use crate::ui::{Action, Editor, Settings, export, fetching, keys, theme, updating};
 use crate::update::{self, Channel, State};
 use eframe::egui::{self, Align, DragValue, Key, Layout, Modifiers, RichText, TextEdit, Ui, vec2};
@@ -102,6 +102,7 @@ pub struct View {
     cache: Arc<AtomicU64>,
     busy: Arc<AtomicBool>,
     folder: RefCell<Pick>,
+    pub(super) import: Option<(String, serde_json::Value)>,
     check: super::check::Check,
 }
 
@@ -171,6 +172,37 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         });
         ed.show_settings = open;
     }
+    let mut imported = false;
+    if let Some((name, file)) = &v.import {
+        let r = modal(ctx, "import settings", 370.0, |ui| {
+            ui.heading(t!("Import settings?"));
+            ui.add(egui::Label::new(crate::ui::widgets::seen(name).as_ref()).truncate());
+            ui.label(t!(
+                "The preferences and shortcuts in this file will replace yours. Missing, invalid and conflicting entries stay as they are."
+            ));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.add(main("Import")).clicked() {
+                    match portable::merge(&mut ed.settings, file, &config_dir().join("settings.json")) {
+                        Err(e) => ed.complain(e),
+                        Ok(false) => ed.say("Your settings already match."),
+                        Ok(true) => {
+                            imported = true;
+                            v.conflict = None;
+                            v.recording = None;
+                        }
+                    }
+                    ui.close();
+                }
+                if ui.add(big("Cancel")).clicked() {
+                    ui.close();
+                }
+            });
+        });
+        if r.should_close() {
+            v.import = None;
+        }
+    }
     if !open {
         v.recording = None;
         v.conflict = None;
@@ -187,7 +219,11 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         if v.saved.as_ref().is_some_and(|s| s.language != ed.settings.language) {
             ed.speak();
         }
-        ed.save_settings();
+        if imported {
+            ed.say("Settings imported");
+        } else {
+            ed.save_settings();
+        }
         if less {
             limit_cache(ed.settings.cache_gb << 30);
             measure(&v, ctx, Some(ed.settings.cache_gb << 30));
@@ -293,6 +329,25 @@ fn general(ed: &mut Editor, find: Find, ui: &mut Ui) {
     let about = t!("Your profile there says what you do, how long the video is, and since when. Never a name or a picture of it");
     row(ui, find, "Show rustcut in Discord", about, |ui| {
         ui.checkbox(&mut s.discord, "");
+    });
+    row(
+        ui,
+        find,
+        "Export or import settings",
+        "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here.",
+        |ui| {
+            if ui.button(t!("Import")).clicked() {
+                portable::import(ed);
+            }
+            if ui.button(t!("Export")).clicked() {
+                portable::save(ed, "rustcut-settings.json", "json", portable::export(&ed.settings));
+            }
+        },
+    );
+    row(ui, find, "Printable key map", "Save all shortcuts in a text file. Print it with a fixed-width font.", |ui| {
+        if ui.button(t!("Save")).clicked() {
+            portable::save(ed, "rustcut-shortcuts.txt", "txt", keymap::printable(&ed.settings));
+        }
     });
 }
 
