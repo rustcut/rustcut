@@ -39,11 +39,6 @@ fn film(text: &str) -> Project {
 fn quiet(_: &Clip, _: f64) -> Option<f32> {
     None
 }
-/// nothing but words: silence wherever none is
-fn silence(c: &Clip, k: f64) -> Option<f32> {
-    let at = c.source_at(k, Fps { num: 30, den: 1 }) - 1.0;
-    Some(if at % 0.4 < 0.31 && at < 0.8 { -20.0 } else { -70.0 })
-}
 fn text(p: &Project, t: &Transcript, gone: bool) -> String {
     let words = t.words.iter().filter(|w| w.gone.is_some() == gone);
     words.map(|w| p.word(w.word).unwrap().text.as_str()).collect::<Vec<_>>().join(" ")

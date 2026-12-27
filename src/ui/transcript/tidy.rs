@@ -5,7 +5,7 @@ use crate::lang::text_in;
 use crate::model::*;
 use crate::ui::widgets::{self, icon_at, icons, length};
 use crate::ui::{Editor, theme};
-use eframe::egui::{Align, Checkbox, DragValue, Label, Layout, RichText, Ui, vec2};
+use eframe::egui::{Align, Checkbox, DragValue, Label, Layout, RichText, ScrollArea, Ui, vec2};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
@@ -138,7 +138,9 @@ pub fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
     });
     let was = ed.settings.speech.clone();
     if ui.available_width() < 440.0 {
-        KINDS.iter().for_each(|k| kind(ed, ui, tidy, k));
+        // in a low panel they scroll, or nothing would be seen of the marks in the text
+        let most = (ui.available_height() - 140.0).max(2.0 * (theme::ROW + 4.0));
+        ScrollArea::vertical().id_salt("kinds").max_height(most).show(ui, |ui| KINDS.iter().for_each(|k| kind(ed, ui, tidy, k)));
     } else {
         // beside each other, the text below needs the room
         let near = std::mem::replace(&mut ui.spacing_mut().item_spacing.x, 32.0);
@@ -197,7 +199,13 @@ pub fn foot(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Opti
     ui.horizontal(|ui| {
         ui.set_min_height(theme::BAR);
         let marks = !tidy.words.is_empty() || !tidy.after.is_empty();
-        if ui.add_enabled(marks, widgets::big("Next")).on_hover_text(t!("Go to the next mark")).clicked() {
+        let next = if ui.available_width() < 240.0 {
+            let (id, rect) = ui.allocate_space(vec2(theme::BAR, theme::BAR));
+            icon_at(ui, rect, id, icons::ARROW_DOWN, None, "Go to the next mark")
+        } else {
+            ui.add_enabled(marks, widgets::big("Next")).on_hover_text(t!("Go to the next mark"))
+        };
+        if next.clicked() {
             let marked = |i: &usize| {
                 let k = sheet.items[*i];
                 let begins = tidy.words.contains_key(&k) && !(*i > 0 && tidy.words.contains_key(&sheet.items[i - 1]));
