@@ -13,6 +13,8 @@ use std::sync::Arc;
 
 /// how close in points an edge has to be to snap
 const REACH: f32 = 8.0;
+/// so close to the line between two tracks a clip gets one of its own there
+const LINE: f32 = 5.0;
 /// name bar of a clip, the fade handles sit in it
 pub(super) const BAR: f32 = 15.0;
 
@@ -488,6 +490,17 @@ fn row_at(p: &Project, rows: &[Row], kind: TrackKind, y: f32) -> usize {
     rows.iter().filter(|r| p.tracks[r.t].kind == kind && !p.tracks[r.t].under).filter(below).count()
 }
 
+/// The row a new track gets when something is let go on the line between two of this kind.
+fn between(p: &Project, rows: &[Row], kind: TrackKind, y: f32) -> Option<usize> {
+    let of: Vec<&Row> = rows.iter().filter(|r| p.tracks[r.t].kind == kind && !p.tracks[r.t].under).collect();
+    if of.iter().all(|r| p.tracks[r.t].clips.is_empty()) {
+        return None;
+    }
+    let i = of.windows(2).position(|w| y > w[0].bottom - LINE && y < w[1].top + LINE)?;
+    // the uppermost picture is the last one, the uppermost sound the first
+    Some(if kind == TrackKind::Video { of.len() - 1 - i } else { i + 1 })
+}
+
 /// is this below the main track, where backgrounds go
 fn under_main(p: &Project, rows: &[Row], y: f32) -> bool {
     let main = p.of_kind(TrackKind::Video).first().copied();
@@ -508,6 +521,9 @@ pub(super) fn update(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::Ui) {
     let Some(pos) = pos.filter(|_| down || up) else { return };
     step(ed, v, l, &d, pos, m);
     if !down {
+        if let Grip::Clips(id) = d.grip {
+            magnet_took(ed, l, id, ((l.frame(pos.x) - d.frame) as f32 * l.scale).abs());
+        }
         v.snap = None;
         return;
     }
@@ -534,6 +550,22 @@ pub(super) fn update(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::Ui) {
         ui.request_repaint();
     }
     v.drag = Some(d);
+}
+
+/// A clip was let go on the main track, `way` points from where it was, and the magnet put it at the beginning or back.
+fn magnet_took(ed: &mut Editor, l: &Lanes, id: Id, way: f32) {
+    let main = ed.p.of_kind(TrackKind::Video).first().map(|t| &ed.p.tracks[*t]);
+    let Some((main, c)) = main.and_then(|t| Some((t, t.clips.iter().find(|c| c.id == id)?))) else { return };
+    let before = ed.base.find(id).map(|(t, i)| (ed.base.of_kind(TrackKind::Video).first() == Some(&t), ed.base.tracks[t].clips[i].start));
+    let alone = main.clips.iter().all(|c| ed.sel.contains(&c.id));
+    let back = before == Some((true, c.start)) && way > 40.0;
+    let begun = alone && before.is_some_and(|b| (b.1 - c.start) as f32 * l.scale > 40.0);
+    if ed.p.magnetic && (back || begun) && !ed.settings.knows_magnet && !std::mem::replace(&mut ed.magnet_told, true) {
+        ed.toasts.push((magnet().into(), false, std::time::Instant::now()));
+    }
+}
+pub fn magnet() -> &'static str {
+    t!("The magnet keeps clips on the main track at the beginning and close together. P switches it on and off")
 }
 
 /// Where the playhead goes when it is dragged to `t`: onto a cut, a marker or a keyframe of a selected clip
@@ -622,7 +654,27 @@ fn step(ed: &mut Editor, v: &mut View, l: &Lanes, drag: &Drag, pos: Pos2, m: Mod
             let below = kind == TrackKind::Video && under_main(&base, &rows, pos.y);
             let to = if below { -1 } else { row_at(&base, &rows, kind, pos.y) as i32 };
             let sel = ed.sel.clone();
-            ed.redo_drag(|p| p.move_clips(&sel, d, kind, to - from));
+            let of: Vec<&Track> = base.tracks.iter().filter(|t| t.kind == kind && t.clips.iter().any(|c| sel.contains(&c.id))).collect();
+            // a clip held at its upper edge must be free to move sideways, and a track of its own needs no other one
+            let away = (pos.y - l.main - drag.y).abs() > 10.0;
+            let alone = of.iter().all(|t| t.clips.iter().all(|c| sel.contains(&c.id)));
+            let new = between(&base, &rows, kind, pos.y).map(|r| r as i32);
+            let new = new.filter(|r| away && of.len() == 1 && from >= 0 && !(alone && (*r == from || *r == from + 1)));
+            let mut made = false;
+            ed.redo_drag(|p| {
+                if let Some(r) = new {
+                    let mut q = p.clone();
+                    let t = q.insert_track(kind, r as usize);
+                    q.move_clips(&sel, d, kind, r - from - (from >= r) as i32);
+                    made = !q.tracks[t].clips.is_empty();
+                    if made {
+                        *p = q;
+                        return;
+                    }
+                }
+                p.move_clips(&sel, d, kind, to - from);
+            });
+            note = made.then(|| t!("New track").into());
             // no line when the clips had to go somewhere else
             line = line.filter(|_| ed.p.clip(*id).is_some_and(|c| c.start == held.start + d));
         }
@@ -930,7 +982,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
     let m = ui.input(|i| i.modifiers);
     let reach = if ed.snap && !m.shift { (REACH / l.scale) as i64 } else { -1 };
     let base: Arc<Project> = ed.base.clone();
-    let (mut new, mut refused) = (None, None);
+    let (mut new, mut refused, mut on_a_line) = (None, None, false);
     v.snap = None;
     // Alt on a clip shows the file there instead of what it shows now
     if !ui.input(|i| i.pointer.any_released()) {
@@ -985,6 +1037,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
             return p.place_under(c);
         }
         let mut row = row_at(&base, &rows, kind, pos.y).max(lowest);
+        let meant = row;
         if file.is_some() {
             (row, c.start) = base.landing(kind, row, c.start);
         }
@@ -995,13 +1048,19 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
         } else {
             Landing::Fit
         };
+        // not for the first picture, that goes where it belongs
+        if let Some(r) = between(&base, &rows, kind, pos.y).filter(|r| *r >= lowest && row == meant) {
+            p.insert_track(kind, r);
+            row = r;
+            on_a_line = true;
+        }
         let gap = p.magnetic && kind == TrackKind::Video && row == 0;
         let start = p.drop_in(kind, c, row, at, how);
         if gap || start.is_none() {
             v.snap = start;
         }
     });
-    v.note = refused.map(String::from);
+    v.note = refused.map(String::from).or(on_a_line.then(|| t!("New track").into()));
     v.dropping = true;
     if let Some(f) = far {
         if area.dnd_release_payload::<Found>().is_some() {

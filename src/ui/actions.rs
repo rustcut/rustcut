@@ -865,6 +865,9 @@ impl Editor {
             Action::Magnetic => {
                 let p = self.edit();
                 p.magnetic = !p.magnetic;
+                if !std::mem::replace(&mut self.settings.knows_magnet, true) {
+                    self.save_settings();
+                }
             }
             Action::Link => {
                 let p = self.edit();

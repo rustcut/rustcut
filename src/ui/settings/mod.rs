@@ -110,6 +110,8 @@ pub struct Settings {
     pub reached: String,
     /// show them when rustcut opens without a project
     pub start_page: bool,
+    /// somebody has switched the magnet of the main track, so nobody has to explain it
+    pub knows_magnet: bool,
     /// say in the Discord profile that rustcut is open
     pub discord: bool,
     /// what the last export used
@@ -171,6 +173,7 @@ impl Default for Settings {
             learned: vec![],
             reached: String::new(),
             start_page: true,
+            knows_magnet: false,
             discord: false,
             export: Default::default(),
             record: Default::default(),

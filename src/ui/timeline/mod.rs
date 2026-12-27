@@ -8,7 +8,7 @@ mod ruler;
 mod speed;
 
 pub use clips::{thumbs, wave};
-pub use drag::Level;
+pub use drag::{Level, magnet};
 pub use menu::{colors, select};
 
 use crate::model::*;

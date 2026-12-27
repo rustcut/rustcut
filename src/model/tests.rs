@@ -3071,3 +3071,21 @@ fn the_first_file_goes_to_the_start_of_the_main_track() {
     p.tracks[0].clips.push(Clip::new(2, Kind::Media(1), 0, 30));
     assert_eq!(p.landing(Video, 1, 176), (1, 176));
 }
+
+#[test]
+fn a_new_track_goes_between_two() {
+    let mut p = Project::default();
+    let names = |p: &Project, k| p.of_kind(k).iter().map(|t| p.tracks[*t].name.clone()).collect::<Vec<_>>();
+    while p.of_kind(TrackKind::Video).len() < 3 {
+        p.add_track(TrackKind::Video);
+    }
+    let (video, audio) = (names(&p, TrackKind::Video), names(&p, TrackKind::Audio));
+    for row in 0..=3 {
+        let mut q = p.clone();
+        let t = q.insert_track(TrackKind::Video, row);
+        assert_eq!(q.of_kind(TrackKind::Video)[row], t);
+        let mut now = names(&q, TrackKind::Video);
+        now.remove(row);
+        assert_eq!((now, names(&q, TrackKind::Audio)), (video.clone(), audio.clone()), "{row}");
+    }
+}

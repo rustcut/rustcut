@@ -149,6 +149,14 @@ impl Project {
         self.tracks.len() - 1
     }
 
+    /// A new track as the `row`-th of its kind, those from there on move on by one. Gives its place in `tracks`.
+    pub fn insert_track(&mut self, kind: TrackKind, row: usize) -> usize {
+        self.add_track(kind);
+        let of = self.of_kind(kind);
+        (row + 1..of.len()).rev().for_each(|r| self.tracks.swap(of[r - 1], of[r]));
+        of[row.min(of.len() - 1)]
+    }
+
     /// The tracks of a kind, of video the main one first. Those for backgrounds are only in `under`.
     pub fn of_kind(&self, kind: TrackKind) -> Vec<usize> {
         (0..self.tracks.len()).filter(|&i| self.tracks[i].kind == kind && !self.tracks[i].under).collect()

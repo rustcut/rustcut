@@ -2274,6 +2274,10 @@ msgstr "Отражение"
 msgid "mirror floor water below"
 msgstr "зеркало пол вода снизу"
 
+msgctxt "animation"
+msgid "Gap"
+msgstr "Промежуток"
+
 msgid "Gap"
 msgstr "Зазор"
 
@@ -6523,6 +6527,9 @@ msgstr "Выбранная папка кэша недоступна, поэто�
 msgid "could not open the window: {e}"
 msgstr "не удалось открыть окно: {e}"
 
+msgid "Turn the magnet off"
+msgstr "Выключить магнит"
+
 msgid "Help"
 msgstr "Справка"
 
@@ -9257,10 +9264,6 @@ msgstr "Убрать: {}"
 
 msgid "One cycle"
 msgstr "Один круг"
-
-msgctxt "animation"
-msgid "Gap"
-msgstr "Промежуток"
 
 msgid "The distance from the end of one copy to the beginning of the next. 100 % is the whole picture, so only one is there"
 msgstr "Расстояние от конца одной копии до начала следующей. 100 % — это весь кадр, поэтому копия только одна"
@@ -12739,6 +12742,12 @@ msgid "  group"
 msgstr "  группа"
 
 # ---------- ui/timeline/drag.rs ----------
+
+msgid "The magnet keeps clips on the main track at the beginning and close together. P switches it on and off"
+msgstr "Магнит держит клипы на основной дорожке у начала и вплотную друг к другу. Включить и выключить его можно клавишей P"
+
+msgid "New track"
+msgstr "Новая дорожка"
 
 msgid "{:.2}x, {secs:.2} s"
 msgstr "{:.2}x, {secs:.2} с"
