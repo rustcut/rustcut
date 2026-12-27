@@ -16,7 +16,8 @@ The person who decides (the "owner" in these notes) edits gameplay and music vid
 4. [DECISIONS.md](DECISIONS.md): what was decided and why, so nobody decides it again
 5. [RECIPES.md](RECIPES.md): how to add a value, an action, a panel, a test, and which helpers exist
 6. [ROADMAP.md](../ROADMAP.md): what is done, half done and missing
-7. `tools/status.sh`: who works on what right now, and in which files
+7. [NEXT.md](NEXT.md): where to go on, what nobody has tried yet, what is known and left
+8. `tools/status.sh`: who works on what right now, and in which files
 
 Then the code of your area, and the tests of that folder: they show how it is meant to be used.
 
