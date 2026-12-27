@@ -539,6 +539,9 @@ msgstr "в rustcut произошла ошибка во время экспор�
 msgid "The encoder of the {name} gave up, so the processor made this video. It is slower and looks the same."
 msgstr "Кодировщик не справился ({name}), поэтому видео сделал процессор. Это дольше, но выглядит так же."
 
+msgid "These effects do not work here, so they are missing in it: {lost}"
+msgstr "Эти эффекты здесь не работают, поэтому в файле их нет: {lost}"
+
 msgid "\"No background\" has to fetch what finds people first. Its button is in the details of the clip, under Effects"
 msgstr "Для эффекта «Без фона» нужно сначала загрузить модель, которая находит людей. Кнопка в свойствах клипа, на вкладке «Эффекты»"
 
@@ -1381,6 +1384,95 @@ msgstr "Пружина"
 
 msgid "Mix"
 msgstr "Смешивание"
+
+msgid "Yours"
+msgstr "Свои"
+
+# ---------- model/effect_file.rs ----------
+
+msgid "Line {line}: {}"
+msgstr "Строка {line}: {}"
+
+msgid "It has the same id as {}. Give one of them another"
+msgstr "У него тот же id, что у «{}». Задайте одному из них другой"
+
+msgid "The first line has to be //! rustcut effect 1, or //! rustcut transition 1"
+msgstr "Первая строка должна быть //! rustcut effect 1 или //! rustcut transition 1"
+
+msgid "This was made for a newer rustcut"
+msgstr "Это сделано для более новой версии rustcut"
+
+msgid "The file is too large, 64 KB are the limit"
+msgstr "Файл слишком большой, допустимо не больше 64 КБ"
+
+msgid "The id has 3 to 64 small letters from a to z, figures, - or _"
+msgstr "В id должно быть от 3 до 64 знаков: строчные латинские буквы, цифры, - или _"
+
+msgid "There can be {VALUES_MOST} values"
+msgstr "Значений может быть не больше {VALUES_MOST}"
+
+msgid "There are two values called {}"
+msgstr "Два значения называются {}"
+
+msgid "There can be {PASSES_MOST} passes"
+msgstr "Проходов может быть не больше {PASSES_MOST}"
+
+msgid "The easing is linear or smooth"
+msgstr "Плавность задаётся словом linear или smooth"
+
+msgid "rustcut does not understand “{word}” here"
+msgstr "Непонятное слово «{word}»"
+
+msgid "A line “//! {what}:” is missing below this one"
+msgstr "Ниже не хватает строки «//! {what}:»"
+
+msgid "There is no value “{l}” that is a length"
+msgstr "Нет значения «{l}» вида length"
+
+msgid "{text} is not between {min} and {max}"
+msgstr "{text} не входит в пределы от {min} до {max}"
+
+msgid "“{text}” is no number"
+msgstr "«{text}» не число"
+
+msgid "A value begins with its word in the shader: small letters from a to z, figures and _"
+msgstr "Сначала идёт имя значения в шейдере: строчные латинские буквы, цифры и _"
+
+msgid "“{key}” is taken, choose another word"
+msgstr "Слово «{key}» занято, выберите другое"
+
+msgid "After “choice” come 2 to 32 names in quotes"
+msgstr "После choice нужны от 2 до 32 названий в кавычках"
+
+msgid "After its word comes the kind: number, percent, length, angle, point, colour, switch or choice"
+msgstr "После имени идёт вид: number, percent, length, angle, point, colour, switch или choice"
+
+msgid "After “{word}” something is missing"
+msgstr "После «{word}» чего-то не хватает"
+
+msgid "A colour is written like #ff8800"
+msgstr "Цвет записывается так: #ff8800"
+
+msgid "“{name}” is none of the names"
+msgstr "«{name}» нет среди названий"
+
+msgid "A name has 1 to 60 letters, a unit up to 12"
+msgstr "В названии должно быть от 1 до 60 знаков, в единице не больше 12"
+
+msgid "The smallest number has to be less than the largest"
+msgstr "Наименьшее число должно быть меньше наибольшего"
+
+msgid "A pass is the name of a function, and then “half” or “by” and a length if it needs less"
+msgstr "Проход записывается именем функции, за ним может стоять half или by и длина"
+
+msgid "“{run}” can not be the name of a function"
+msgstr "Функция не может называться «{run}»"
+
+msgid "After each length comes how many times it is needed"
+msgstr "После каждой длины нужно число: во сколько раз больше места требуется"
+
+msgid "Room is “soft” or “open”, then a length and how many times it is needed"
+msgstr "После room идёт soft или open, затем длина и во сколько раз больше места требуется"
 
 # ---------- model/effects/blur.rs ----------
 
@@ -2715,6 +2807,9 @@ msgstr "Продолжить"
 
 msgid "A clip can have 64 effects"
 msgstr "У клипа может быть до 64 эффектов"
+
+msgid "A project can have 100 different effects from files"
+msgstr "В проекте может быть не больше 100 разных эффектов из файлов"
 
 msgid "A clip or an effect can have 32 masks"
 msgstr "У клипа или эффекта может быть до 32 масок"
@@ -5028,6 +5123,35 @@ msgstr "Изменено размытие движения"
 msgid "Changed the mix"
 msgstr "Изменён микс"
 
+# ---------- render/effect_file.rs ----------
+
+msgid "Words with rustcut_ are taken, choose others"
+msgstr "Имена с rustcut_ заняты, выберите другие"
+
+msgid "“{}” is taken, choose another word"
+msgstr "Слово «{}» занято, выберите другое"
+
+msgid "An effect can only read the pictures it is given, so it can not have a variable of that kind"
+msgstr "Эффекту доступны только кадры, которые он получает, поэтому такие переменные запрещены"
+
+msgid "Write const instead of override"
+msgstr "Вместо override напишите const"
+
+msgid "A variable is too large, 16 KB are the limit"
+msgstr "Переменная слишком большая, допустимо не больше 16 КБ"
+
+msgid "Its variables are too large together, 16 KB are the limit"
+msgstr "Переменные вместе занимают слишком много, допустимо не больше 16 КБ"
+
+msgid "This is too much work for one pixel"
+msgstr "Слишком много вычислений на один пиксель"
+
+msgid "This loop is written in a way that rustcut does not understand"
+msgstr "Цикл записан непонятным для rustcut образом"
+
+msgid "It has loops that are too long for one pixel, so parts of the picture would stay as they are"
+msgstr "Циклы слишком длинные для одного пикселя, и часть кадра осталась бы без эффекта"
+
 # ---------- render/gpu.rs ----------
 
 msgid "no usable graphics driver{why}"
@@ -6523,6 +6647,74 @@ msgstr "В этом файле {n} {n|звуковая дорожка|звуко
 msgid "Found {n} more in the same folder"
 msgstr "В той же папке {n|найден|найдено|найдено} ещё {n}"
 
+# ---------- ui/effect_files.rs ----------
+
+msgid "The graphics driver hangs or crashes with it, so it is not used"
+msgstr "Драйвер видеокарты с ним зависает или падает, поэтому эффект отключён"
+
+msgid "This is no text"
+msgstr "Это не текстовый файл"
+
+msgid "These effects do not work here: {names}. Their clips are shown without them, and they stay in the project"
+msgstr "Эти эффекты здесь не работают: {names}. Клипы показаны без них, в проекте всё сохранится"
+
+msgid "My transition"
+msgstr "Мой переход"
+
+msgid "My effect"
+msgstr "Мой эффект"
+
+msgid "Here it is. Open the file with a text editor, whenever you save it the card and your clips change"
+msgstr "Готово. Откройте файл в текстовом редакторе: после каждого сохранения карточка и клипы обновятся"
+
+msgid "{name} is in the library now, under Yours"
+msgstr "{name} теперь в библиотеке, в группе «Свои»"
+
+msgid "Your own transitions"
+msgstr "Свои переходы"
+
+msgid "Your own effects"
+msgstr "Свои эффекты"
+
+msgid "New transition"
+msgstr "Новый переход"
+
+msgid "New effect"
+msgstr "Новый эффект"
+
+msgid "Add files..."
+msgstr "Добавить файлы..."
+
+msgid "Open the folder"
+msgstr "Открыть папку"
+
+msgid "How to write one"
+msgstr "Как написать свой"
+
+msgid "Click to open the file"
+msgstr "Нажмите, чтобы открыть файл"
+
+msgid "Keep it for other projects"
+msgstr "Оставить для других проектов"
+
+msgid "It came with this project"
+msgstr "Он пришёл вместе с этим проектом"
+
+msgid "Open the file"
+msgstr "Открыть файл"
+
+msgid "Show in folder"
+msgstr "Показать в папке"
+
+msgid "Delete {name} for good"
+msgstr "Удалить {name} навсегда"
+
+msgid "Projects that use it keep it"
+msgstr "В проектах, где он используется, он останется"
+
+msgid "Could not delete {name}: {}"
+msgstr "Не удалось удалить {name}: {}"
+
 # ---------- ui/export/choice.rs ----------
 
 msgid "blocky, tiny file"
@@ -6921,9 +7113,6 @@ msgstr "{}, готово за {}"
 
 msgid "Open folder"
 msgstr "Открыть папку"
-
-msgid "Show in folder"
-msgstr "Показать в папке"
 
 msgid "Open file"
 msgstr "Открыть файл"
@@ -7661,6 +7850,9 @@ msgstr "Дублировать"
 
 msgid "Reset"
 msgstr "Сбросить"
+
+msgid "It is being tried on this computer"
+msgstr "Проверяется на этом компьютере"
 
 msgid "This version does not know this effect. It stays in the project for one that does."
 msgstr "Эта версия не знает такого эффекта. Он останется в проекте для той, которая знает."
@@ -9225,6 +9417,12 @@ msgstr "Они лежат друг над другом и не могут пом
 msgid "Search effects"
 msgstr "Поиск эффектов"
 
+msgid "No effects of your own yet"
+msgstr "Своих эффектов пока нет"
+
+msgid "The + above begins one, a text file you can change. Or drop .wgsl files here"
+msgstr "Кнопка + создаст первый: это текстовый файл, который можно менять. Или перетащите сюда файлы .wgsl"
+
 msgid "No effect with that name"
 msgstr "Нет эффекта с таким именем"
 
@@ -9427,9 +9625,6 @@ msgstr "Маленькие картинки: {}"
 
 # ---------- ui/library/looks.rs ----------
 
-msgid "Yours"
-msgstr "Свои"
-
 msgid "Search looks"
 msgstr "Поиск фильтров"
 
@@ -9470,12 +9665,6 @@ msgstr "Добавить LUT, файлы .cube. Можно и перетащит
 
 msgid "Delete {name}"
 msgstr "Удалить {name}"
-
-msgid "Delete {name} for good"
-msgstr "Удалить {name} навсегда"
-
-msgid "Could not delete {name}: {}"
-msgstr "Не удалось удалить {name}: {}"
 
 # ---------- ui/library/materials.rs ----------
 

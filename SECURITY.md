@@ -6,7 +6,7 @@ We repair the newest version of each channel. Where people are in danger the upd
 
 ## What we count as one
 
-rustcut opens files that other people made. A project, a video, a font, a LUT, a caption file or an update must never be able to
+rustcut opens files that other people made. A project, a video, a font, a LUT, an effect, a caption file or an update must never be able to
 
 - run a program or write a file anywhere you did not choose,
 - send anything to anybody, or make your computer log in somewhere,

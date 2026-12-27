@@ -2,8 +2,8 @@ use crate::audio::{Bank, By};
 use crate::checkup;
 use crate::export::{self, Format, Progress, Settings};
 use crate::media::HWACCEL;
-use crate::model::{Fps, Project};
-use crate::render::Gpu;
+use crate::model::{Fps, Project, read_effect};
+use crate::render::{Gpu, try_effect};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 
@@ -12,6 +12,7 @@ rustcut project.rustcut            open a project
 rustcut render project.rustcut out.mp4 [options]
 rustcut encoders                   list the encoders that work on this computer
 rustcut check                      try all decoders and encoders, playback and export, takes a minute
+rustcut effect FILE.wgsl           does this effect or transition of your own work, and what is wrong with it
 
 render options:
   --codec h264|hevc|av1            default h264
@@ -32,7 +33,7 @@ rustcut render project.rustcut FOLDER --codec png                               
 rustcut render project.rustcut FOLDER --stems tracks|groups [--codec wav|flac]    sound in several files, together the mix";
 
 pub fn wants(args: &[String]) -> bool {
-    matches!(args.first().map(|s| s.as_str()), Some("render" | "encoders" | "check" | "help" | "--help" | "-h"))
+    matches!(args.first().map(|s| s.as_str()), Some("render" | "encoders" | "check" | "effect" | "help" | "--help" | "-h"))
 }
 
 /// returns the exit code
@@ -60,6 +61,7 @@ pub fn run(args: &[String]) -> i32 {
             let r = shared.lock().unwrap();
             println!("{}\n{}", r.text(), r.summary().unwrap_or_default());
         }),
+        "effect" => effect(&words[1..]),
         _ => {
             println!("{HELP}");
             Ok(())
@@ -70,6 +72,17 @@ pub fn run(args: &[String]) -> i32 {
         return 1;
     }
     0
+}
+
+/// The window asks this too, before it lets a file in, see ui/effect_files.rs.
+fn effect(args: &[&str]) -> Result<(), String> {
+    let [file] = args else { return Err(format!("effect needs a file\n\n{HELP}")) };
+    std::env::var("RUSTCUT_SPEAK").into_iter().for_each(|l| crate::lang::speak(&l));
+    let text = std::fs::read_to_string(file).map_err(|e| e.to_string())?;
+    read_effect(&text).map_err(|e| e.to_string())?;
+    try_effect(&Gpu::headless()?, &text).map_err(|e| e.to_string())?;
+    println!("it works");
+    Ok(())
 }
 
 fn render(args: &[&str]) -> Result<(), String> {
@@ -84,6 +97,7 @@ fn render(args: &[&str]) -> Result<(), String> {
     }
     let gpu = Gpu::headless()?;
     println!("graphics: {}", gpu.name);
+    crate::ui::effect_files_now(&p, &gpu);
     let prog = Progress::default();
     let start = std::time::Instant::now();
     std::thread::scope(|s| {

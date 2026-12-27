@@ -403,7 +403,7 @@ pub struct Renderer {
     pub(super) steady: Steady,
 }
 
-type Building = (Option<Stage>, Option<Lathe>, Option<wgpu::RenderPipeline>, Option<MaskPainter>, HashMap<&'static str, chain::Pipes>);
+type Building = (Option<Stage>, Option<Lathe>, Option<wgpu::RenderPipeline>, Option<MaskPainter>, chain::Made);
 
 /// pictures per second of the footage on the cards of the library
 pub const CARD_RATE: Fps = Fps { num: 12, den: 1 };

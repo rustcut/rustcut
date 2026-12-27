@@ -16,10 +16,10 @@ Version 1.0 is the full editor: every list from 0.1 to 0.9, plus the production 
 | 0.6 | Full colour grading and HDR | 4 | 7 | 17 |
 | 0.7 | Huge projects, multicam, professional formats | 4 | 12 | 40 |
 | 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 18 |
-| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 7 | 13 | 44 |
+| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 8 | 13 | 44 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 11 | 27 |
 
-**Until production:** 142 of 311 done, 78 started.
+**Until production:** 143 of 311 done, 78 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -397,7 +397,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 **Plugins**
 - [ ] Plugins for effects, transitions, generators, text styles, importers, exporters, panels and tools
 - [ ] Large transition library, ours and from others
-- [ ] Shader effects and transitions as a single file, reloaded while you edit it
+- [x] Shader effects and transitions as a single file, reloaded while you edit it. They go along in the project, and a bad one can not hang the program
 - [ ] Scripting for automation and batch work
 - [ ] Plugins run isolated, ask before touching files or the network, and cannot take the editor down
 - [ ] Stable plugin interface with version checks, documentation, examples and a starter template

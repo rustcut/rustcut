@@ -234,7 +234,7 @@ impl View {
         if r.secondary_clicked() {
             self.target = Some((line.clip, slot));
         }
-        let r = r.on_hover_text(if keyed { tf!("{full}: click to select all its keys") } else { full.clone() });
+        let r = r.on_hover_text(if keyed { tf!("{full}: click to select all its keys") } else { full.to_string() });
         r.context_menu(|ui| self.menu(ed, ui));
     }
 }

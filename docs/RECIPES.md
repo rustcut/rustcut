@@ -208,6 +208,8 @@ fn steps_of(uv: vec2f) -> vec4f {
 - `Value::...more()` folds a value away that few people need.
 - Mixing with the original, masks and the edge of a video are done for you after the last pass.
 
+To try something quickly, write it as a file first: [EFFECTS.md](EFFECTS.md). The window shows it whenever it is saved, and the shader can move into the program as it is.
+
 3. `tools/remote.sh "SHEET=~/some-photo.jpg cargo test sheet_of -- --ignored"` draws it on a full picture, a small turned one and a text, `ONLY="posterise steps=3"` with other values. Look at `shots/effects-posterise.png` at full size: the default has to look good at once.
 
 The test `effects` checks every entry: does something, the same twice, alike at 360 and 1080 lines, halves at half the mix, gone at 0.
