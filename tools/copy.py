@@ -71,7 +71,7 @@ while True:
         elif len(data) > PIECE:
             X.XSelectInput(d, window, 1 << 22)
             put(window, name, atom("INCR"), 32, (L * 1)(len(data)), 1)
-            going[window, name] = [r.target, data]
+            going[window, name] = r.target, [data[i : i + PIECE] for i in range(0, len(data), PIECE)] + [b""]
         else:
             put(window, name, r.target, 8, data, len(data))
         n = Event()
@@ -80,8 +80,8 @@ while True:
     if e.type == 28 and e.property.state == 1 and (e.property.window, e.property.atom) in going:
         at = e.property.window, e.property.atom
         time.sleep(float(os.environ.get("SLOW", 0)))
-        kind, data = going[at]
-        put(*at, kind, 8, data[:PIECE], len(data[:PIECE]))
-        going[at][1] = data[PIECE:]
-        if not data:
+        kind, pieces = going[at]
+        piece = pieces.pop(0)
+        put(*at, kind, 8, piece, len(piece))
+        if not pieces:
             del going[at]

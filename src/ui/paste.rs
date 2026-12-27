@@ -51,7 +51,68 @@ pub fn look() -> Copied {
     let Ok(mut board) = arboard::Clipboard::new() else { return Copied::Nothing };
     let files = board.get().file_list().unwrap_or_default();
     let text = board.get_text().unwrap_or_default();
-    choose(files, text, || board.get_image())
+    #[cfg(target_os = "linux")]
+    let picture = || {
+        let png = offered("image/png").ok_or(arboard::Error::ContentNotAvailable)?;
+        let p = image::load_from_memory_with_format(&png, image::ImageFormat::Png).map_err(|_| arboard::Error::ConversionFailure)?;
+        let p = p.into_rgba8();
+        Ok(ImageData { width: p.width() as usize, height: p.height() as usize, bytes: p.into_raw().into() })
+    };
+    #[cfg(not(target_os = "linux"))]
+    let picture = || board.get_image();
+    choose(files, text, picture)
+}
+
+/// What the owner of the clipboard gives when asked for this kind. arboard can do the same, but it takes a large picture for lost when
+/// one of its pieces needs more than 10 ms.
+#[cfg(target_os = "linux")]
+fn offered(kind: &str) -> Option<Vec<u8>> {
+    use std::time::{Duration, Instant};
+    use x11rb::connection::Connection;
+    use x11rb::protocol::{Event, xproto::*};
+    let (x, n) = x11rb::connect(None).ok()?;
+    let me = x.generate_id().ok()?;
+    let look = CreateWindowAux::new().event_mask(EventMask::PROPERTY_CHANGE);
+    x.create_window(0, me, x.setup().roots[n].root, 0, 0, 1, 1, 0, WindowClass::INPUT_ONLY, 0, &look).ok()?;
+    let atom = |name: &str| Some(x.intern_atom(false, name.as_bytes()).ok()?.reply().ok()?.atom);
+    let (pieces, place) = (atom("INCR")?, atom("RUSTCUT")?);
+    x.convert_selection(me, atom("CLIPBOARD")?, atom(kind)?, place, x11rb::CURRENT_TIME).ok()?;
+    x.flush().ok()?;
+    let next = || {
+        let end = Instant::now() + Duration::from_secs(5);
+        while Instant::now() < end {
+            match x.poll_for_event().ok()? {
+                None => std::thread::sleep(Duration::from_millis(1)),
+                some => return some,
+            }
+        }
+        None
+    };
+    // taking a piece away asks for the next one
+    let take = || x.get_property(true, me, place, AtomEnum::ANY, 0, u32::MAX / 4).ok()?.reply().ok();
+    loop {
+        if let Event::SelectionNotify(e) = next()? {
+            if e.property == x11rb::NONE {
+                return None;
+            }
+            break;
+        }
+    }
+    let first = take()?;
+    if first.type_ != pieces {
+        return Some(first.value);
+    }
+    let mut all = vec![];
+    loop {
+        let Event::PropertyNotify(e) = next()? else { continue };
+        if e.atom == place && e.state == Property::NEW_VALUE {
+            let piece = take()?;
+            if piece.value.is_empty() && piece.type_ != x11rb::NONE {
+                return Some(all);
+            }
+            all.extend(piece.value);
+        }
+    }
 }
 
 fn choose(mut files: Vec<PathBuf>, text: String, picture: impl FnOnce() -> Result<ImageData<'static>, arboard::Error>) -> Copied {
@@ -195,8 +256,7 @@ impl Editor {
         if self.elsewhere.asked.replace(Some(now)).is_none_or(|last| last + 1 < now) {
             let (is, look, ctx) = (self.elsewhere.is.clone(), self.look.clone(), self.ctx.clone());
             std::thread::spawn(move || {
-                // ponytail: elsewhere a picture is read whole to see that it is there, arboard has no other way
-                let there = windows_has().unwrap_or_else(|| !matches!(look(), Copied::Nothing));
+                let there = is_there(&*look);
                 if is.swap(there, Relaxed) != there {
                     ctx.request_repaint();
                 }
@@ -255,17 +315,24 @@ impl Editor {
     }
 }
 
-/// Does the clipboard of Windows hold text, files or a picture? It says so without being opened. None on other systems.
-fn windows_has() -> Option<bool> {
+/// Did anybody copy something? Windows and X11 say so without handing it out.
+/// ponytail: on a Mac a picture is read whole for that, arboard has no other way
+fn is_there(look: &dyn Fn() -> Copied) -> bool {
     #[cfg(all(windows, not(test)))]
     {
         #[link(name = "user32")]
         unsafe extern "system" {
             fn IsClipboardFormatAvailable(format: u32) -> i32;
         }
+        let _ = look;
         // SAFETY: it only takes a number. These are CF_UNICODETEXT, CF_HDROP and CF_DIBV5
-        return Some([13, 15, 17].iter().any(|f| unsafe { IsClipboardFormatAvailable(*f) } != 0));
+        [13, 15, 17].iter().any(|f| unsafe { IsClipboardFormatAvailable(*f) } != 0)
     }
-    #[cfg(not(all(windows, not(test))))]
-    None
+    #[cfg(all(target_os = "linux", not(test)))]
+    {
+        let _ = look;
+        offered("TARGETS").is_some()
+    }
+    #[cfg(any(test, not(any(windows, target_os = "linux"))))]
+    !matches!(look(), Copied::Nothing)
 }

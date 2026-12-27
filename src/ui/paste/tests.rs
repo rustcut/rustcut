@@ -250,3 +250,26 @@ fn what_the_clipboard_means() {
     }
     clear(&d);
 }
+
+/// Only on the machines at GitHub, nobody wants to lose what they have copied to a test.
+#[cfg(any(windows, target_os = "macos"))]
+#[test]
+fn the_clipboard_of_this_system() {
+    if std::env::var_os("CI").is_none() {
+        return;
+    }
+    let d = dir("pastesystem");
+    let mut board = arboard::Clipboard::new().unwrap();
+    board.set_text("Hello").unwrap();
+    assert!(matches!(look(), Copied::Text(t) if t == "Hello"));
+    assert_eq!(text().as_deref(), Some("Hello"));
+    board.set_image(half()).unwrap();
+    let Copied::Picture(p) = look() else { panic!("no picture") };
+    assert_eq!((p.width, p.height), (2, 2));
+    let alpha: Vec<u8> = p.bytes.chunks_exact(4).map(|c| c[3]).collect();
+    assert!(alpha.iter().zip([255u8, 128, 1, 0]).all(|(a, b)| a.abs_diff(b) <= 2), "{alpha:?}");
+    std::fs::write(d.join("my film.mp4"), "x").unwrap();
+    board.set().file_list(&[d.join("my film.mp4")]).unwrap();
+    assert!(matches!(look(), Copied::Files(f) if f.len() == 1 && f[0].is_file()));
+    clear(&d);
+}
