@@ -11,6 +11,8 @@ pub struct PluginDsp {
     /// what it should be told, from the project
     pub state: Option<PluginState>,
     pub turned: Vec<(u32, f32)>,
+    /// where it is, for the window of the plugin
+    pub seat: Option<plugins::Seat>,
     /// what it knows of that already
     told: BTreeMap<u32, f32>,
     /// None before the first chunk, and when it is worth looking again
@@ -36,6 +38,7 @@ impl PluginDsp {
         PluginDsp {
             state: None,
             turned: vec![],
+            seat: None,
             told: BTreeMap::new(),
             hold: None,
             out: VecDeque::new(),
@@ -61,7 +64,7 @@ impl PluginDsp {
             Some(Err(_)) => {}
             None => {
                 self.told.clear();
-                let new = plugins::hold(p, self.state.as_ref(), &self.turned);
+                let new = plugins::hold(p, self.state.as_ref(), &self.turned, self.seat);
                 if let Err(no) = &new {
                     PluginDsp::missing(p, no);
                 }

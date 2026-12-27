@@ -2,6 +2,7 @@
 use super::clap::{self, About, Value};
 use super::side::Msg;
 use super::vst3;
+use super::window::Inside;
 use crate::audio::Chunk;
 use std::path::Path;
 use std::sync::mpsc::Sender;
@@ -14,6 +15,7 @@ pub enum Running {
     Clap(clap::Running),
     Vst3(vst3::Running),
 }
+#[derive(Clone)]
 pub enum Main {
     Clap(clap::Main),
     Vst3(vst3::Main),
@@ -79,6 +81,24 @@ impl Running {
 }
 
 impl Main {
+    pub fn shows(&self) -> bool {
+        either!(Main, self, x => x.shows())
+    }
+    pub fn open(&self, parent: usize, scale: f64) -> Option<Inside> {
+        either!(Main, self, x => x.open(parent, scale))
+    }
+    pub fn fit(&self, size: (u32, u32)) -> (u32, u32) {
+        either!(Main, self, x => x.fit(size))
+    }
+    pub fn close(&self) {
+        either!(Main, self, x => x.close())
+    }
+    /// A CLAP plugin tells its window by itself.
+    pub fn follow(&self, turned: &[(u32, f32)]) {
+        if let Main::Vst3(x) = self {
+            x.follow(turned)
+        }
+    }
     pub fn call(&self) {
         // only one of the two asks for that
         if let Main::Clap(x) = self {

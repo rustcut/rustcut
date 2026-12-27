@@ -2,6 +2,7 @@
 //! that makes the sound and one that knows its values, often in one object.
 use super::clap::{About, Port, VALUES_MOST, Value, take_out};
 use super::side::Msg;
+use super::window::{self, Inside};
 use crate::audio::{CHUNK, Chunk};
 use crate::model::{SR, STATE_MOST};
 use std::cell::{Cell, RefCell};
@@ -9,7 +10,10 @@ use std::collections::HashMap;
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::{Path, PathBuf};
 use std::ptr::null_mut;
+use std::rc::Rc;
 use std::sync::mpsc::Sender;
+#[cfg(target_os = "linux")]
+use vst3::ComRef;
 use vst3::Steinberg::Vst::IAttributeList_::AttrID;
 use vst3::Steinberg::Vst::*;
 use vst3::Steinberg::*;
@@ -158,7 +162,7 @@ impl Library {
         let whole = format!("vst3:{id}");
         let (class, _) = self.classes().into_iter().find(|c| c.1.id == whole).ok_or_else(gone)?;
         let host = ComWrapper::new(Host).to_com_ptr::<IHostApplication>().ok_or_else(gone)?;
-        let handler = ComWrapper::new(Handler { n, tx }).to_com_ptr::<IComponentHandler>().ok_or_else(gone)?;
+        let handler = ComWrapper::new(Handler { n, tx: tx.clone() }).to_com_ptr::<IComponentHandler>().ok_or_else(gone)?;
         // SAFETY: on the main thread, in the order the standard asks for. `Main` keeps everything the plugin got a pointer to
         unsafe {
             let sound: ComPtr<IComponent> = self.create(&class).ok_or_else(gone)?;
@@ -182,7 +186,8 @@ impl Library {
                     b.connect(a.as_ptr());
                 }
             }
-            let main = Main { sound, works: works.clone(), values, _host: host, _handler: handler };
+            let view = Default::default();
+            let main = Main { n, tx, sound, works: works.clone(), values, view, _host: host, _handler: handler };
             main.tell_values();
             if state.is_some_and(|s| !main.load(s)) {
                 return Err(t!("The plugin does not take its settings").into());
@@ -344,16 +349,21 @@ struct Handler {
     tx: Sender<Msg>,
 }
 impl Class for Handler {
-    type Interfaces = (IComponentHandler,);
+    type Interfaces = (IComponentHandler, IComponentHandler2);
 }
 impl IComponentHandlerTrait for Handler {
     unsafe fn beginEdit(&self, _: ParamID) -> tresult {
+        _ = self.tx.send(Msg::Hand(self.n, true));
         kResultOk
     }
-    unsafe fn performEdit(&self, _: ParamID, _: ParamValue) -> tresult {
+    unsafe fn performEdit(&self, id: ParamID, v: ParamValue) -> tresult {
+        // the half with the sound knows nothing of it yet
+        _ = self.tx.send(Msg::Pass(self.n, id, v as f32));
+        _ = self.tx.send(Msg::Turned(self.n, id, v as f32));
         kResultOk
     }
     unsafe fn endEdit(&self, _: ParamID) -> tresult {
+        _ = self.tx.send(Msg::Hand(self.n, false));
         kResultOk
     }
     unsafe fn restartComponent(&self, flags: int32) -> tresult {
@@ -362,7 +372,76 @@ impl IComponentHandlerTrait for Handler {
         if flags & NEW != 0 {
             _ = self.tx.send(Msg::Restart(self.n));
         }
+        // somebody has chosen a sound in its window
+        if flags & RestartFlags_::kParamValuesChanged as int32 != 0 {
+            _ = self.tx.send(Msg::Dirty(self.n));
+        }
         kResultOk
+    }
+}
+impl IComponentHandler2Trait for Handler {
+    unsafe fn setDirty(&self, state: TBool) -> tresult {
+        if state != 0 {
+            _ = self.tx.send(Msg::Dirty(self.n));
+        }
+        kResultOk
+    }
+    unsafe fn requestOpenEditor(&self, _: FIDString) -> tresult {
+        kResultFalse
+    }
+    unsafe fn startGroupEdit(&self) -> tresult {
+        kResultOk
+    }
+    unsafe fn finishGroupEdit(&self) -> tresult {
+        kResultOk
+    }
+}
+
+/// what the window of a plugin sees of ours
+struct Frame {
+    n: u32,
+    tx: Sender<Msg>,
+}
+impl Class for Frame {
+    #[cfg(target_os = "linux")]
+    type Interfaces = (IPlugFrame, Linux::IRunLoop);
+    #[cfg(not(target_os = "linux"))]
+    type Interfaces = (IPlugFrame,);
+}
+fn wide(r: &ViewRect) -> (u32, u32) {
+    ((r.right - r.left).max(1) as u32, (r.bottom - r.top).max(1) as u32)
+}
+fn rect((w, h): (u32, u32)) -> ViewRect {
+    ViewRect { left: 0, top: 0, right: w as i32, bottom: h as i32 }
+}
+impl IPlugFrameTrait for Frame {
+    unsafe fn resizeView(&self, _: *mut IPlugView, size: *mut ViewRect) -> tresult {
+        // SAFETY: the plugin gives one
+        _ = self.tx.send(Msg::Resize(self.n, wide(unsafe { &*size })));
+        kResultOk
+    }
+}
+// SAFETY: the plugin gives pointers to objects of its own, and each is held until it takes it back
+#[cfg(target_os = "linux")]
+#[allow(clippy::undocumented_unsafe_blocks)] // said once for all above
+impl Linux::IRunLoopTrait for Frame {
+    unsafe fn registerEventHandler(&self, handler: *mut Linux::IEventHandler, fd: Linux::FileDescriptor) -> tresult {
+        let Some(h) = (unsafe { ComRef::from_raw(handler) }).map(|h| h.to_com_ptr()) else { return kInvalidArgument };
+        let what = libc::POLLIN | libc::POLLERR | libc::POLLHUP;
+        window::call_when((self.n, handler as usize), fd, what, move |_| unsafe { Linux::IEventHandlerTrait::onFDIsSet(&h, fd) });
+        kResultOk
+    }
+    unsafe fn unregisterEventHandler(&self, handler: *mut Linux::IEventHandler) -> tresult {
+        if window::call_no_more((self.n, handler as usize)) { kResultOk } else { kResultFalse }
+    }
+    unsafe fn registerTimer(&self, handler: *mut Linux::ITimerHandler, ms: Linux::TimerInterval) -> tresult {
+        let Some(h) = (unsafe { ComRef::from_raw(handler) }).map(|h| h.to_com_ptr()) else { return kInvalidArgument };
+        let every = std::time::Duration::from_millis(ms);
+        window::call_every((self.n, handler as usize), every, move |_| unsafe { Linux::ITimerHandlerTrait::onTimer(&h) });
+        kResultOk
+    }
+    unsafe fn unregisterTimer(&self, handler: *mut Linux::ITimerHandler) -> tresult {
+        if window::call_no_more((self.n, handler as usize)) { kResultOk } else { kResultFalse }
     }
 }
 
@@ -480,24 +559,17 @@ impl IParamValueQueueTrait for Queue {
 }
 
 /// What the main thread may do with a plugin while another thread has it for sound.
+#[derive(Clone)]
 pub struct Main {
+    n: u32,
+    tx: Sender<Msg>,
     sound: ComPtr<IComponent>,
     works: ComPtr<IAudioProcessor>,
     values: Option<ComPtr<IEditController>>,
+    /// what its window shows, while there is one
+    view: Rc<RefCell<Option<ComPtr<IPlugView>>>>,
     _host: ComPtr<IHostApplication>,
     _handler: ComPtr<IComponentHandler>,
-}
-
-impl Clone for Main {
-    fn clone(&self) -> Main {
-        Main {
-            sound: self.sound.clone(),
-            works: self.works.clone(),
-            values: self.values.clone(),
-            _host: self._host.clone(),
-            _handler: self._handler.clone(),
-        }
-    }
 }
 
 // SAFETY, for all of `Main`: it is on the main thread, and what a pointer leads to lives as long as the call.
@@ -547,6 +619,66 @@ impl Main {
             }
         }
         true
+    }
+    /// Its window shows these values, the half with the sound has them already.
+    pub fn follow(&self, turned: &[(u32, f32)]) {
+        let Some(c) = &self.values else { return };
+        turned.iter().for_each(|(id, v)| _ = unsafe { c.setParamNormalized(*id, v.clamp(0.0, 1.0) as f64) });
+    }
+    /// Whether it has something for a window only turns out in `open`.
+    pub fn shows(&self) -> bool {
+        self.values.is_some()
+    }
+    /// Puts what it shows into this window. None when it has nothing to show.
+    pub fn open(&self, parent: usize, scale: f64) -> Option<Inside> {
+        let kind = match () {
+            _ if cfg!(windows) => kPlatformTypeHWND,
+            _ if cfg!(target_os = "macos") => kPlatformTypeNSView,
+            _ => kPlatformTypeX11EmbedWindowID,
+        };
+        unsafe {
+            let view = ComPtr::from_raw(self.values.as_ref()?.createView(ViewType::kEditor))?;
+            if !yes(view.isPlatformTypeSupported(kind)) {
+                return None;
+            }
+            let frame = ComWrapper::new(Frame { n: self.n, tx: self.tx.clone() }).to_com_ptr::<IPlugFrame>()?;
+            view.setFrame(frame.as_ptr());
+            if let (false, Some(s)) = (cfg!(target_os = "macos"), view.cast::<IPlugViewContentScaleSupport>()) {
+                s.setContentScaleFactor(scale as f32);
+            }
+            // some know their size only now, and some have to be asked before
+            let mut size = rect((640, 480));
+            view.getSize(&mut size);
+            if !yes(view.attached(parent as *mut c_void, kind)) {
+                view.setFrame(null_mut());
+                return None;
+            }
+            view.getSize(&mut size);
+            let resizes = yes(view.canResize());
+            *self.view.borrow_mut() = Some(view);
+            Some(Inside { size: wide(&size), resizes })
+        }
+    }
+    /// Be as large as this. Says how large it is then.
+    pub fn fit(&self, size: (u32, u32)) -> (u32, u32) {
+        let Some(view) = self.view.borrow().clone() else { return size };
+        let mut to = rect(size);
+        unsafe {
+            if yes(view.canResize()) {
+                view.checkSizeConstraint(&mut to);
+            }
+            view.onSize(&mut to);
+        }
+        wide(&to)
+    }
+    pub fn close(&self) {
+        let view = self.view.borrow_mut().take();
+        if let Some(v) = view {
+            unsafe {
+                v.setFrame(null_mut());
+                v.removed();
+            }
+        }
     }
     /// All values go from 0 to 1 here.
     pub fn values(&self) -> Vec<Value> {
@@ -650,13 +782,13 @@ impl Running {
         }
     }
     pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)]) -> bool {
+        super::clap::put_in(&mut self.ports[0], chunk, side);
         if !self.goes {
             // many do not know this and say no
             // SAFETY: it is active
             unsafe { self.works.setProcessing(1) };
             self.goes = true;
         }
-        super::clap::put_in(&mut self.ports[0], chunk, side);
         let queue = |t: &(u32, f32)| ComWrapper::new(Queue(t.0, t.1.clamp(0.0, 1.0) as f64)).to_com_ptr();
         let new = ComWrapper::new(Changes(turned.iter().filter_map(queue).collect())).to_com_ptr::<IParameterChanges>();
         let mut places = super::clap::places(&mut self.ports);
@@ -691,6 +823,7 @@ impl Running {
 
 impl Drop for Running {
     fn drop(&mut self) {
+        window::forget(self.main.n);
         // SAFETY: on the main thread, and nobody else has it. Its two halves let go of each other first
         unsafe {
             let m = &self.main;

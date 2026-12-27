@@ -1,32 +1,44 @@
 //! Opens .clap files and runs what is in them. Only in the process of a plugin, see side.rs.
 use super::side::Msg;
+use super::window::{self, Inside};
 use crate::audio::{CHUNK, Chunk};
 use crate::model::{SR, STATE_MOST};
+use asks::*;
 use clap_sys::audio_buffer::clap_audio_buffer;
 use clap_sys::entry::clap_plugin_entry;
 use clap_sys::events::{
-    CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_VALUE, clap_event_header, clap_event_param_value, clap_input_events, clap_output_events,
+    CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_GESTURE_BEGIN, CLAP_EVENT_PARAM_GESTURE_END, CLAP_EVENT_PARAM_VALUE, clap_event_header,
+    clap_event_param_value, clap_input_events, clap_output_events,
 };
 use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
+use clap_sys::ext::gui::{
+    CLAP_EXT_GUI, CLAP_WINDOW_API_COCOA, CLAP_WINDOW_API_WIN32, CLAP_WINDOW_API_X11, clap_host_gui, clap_plugin_gui, clap_window,
+    clap_window_handle,
+};
 use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_host_latency, clap_plugin_latency};
 use clap_sys::ext::params::{
-    CLAP_EXT_PARAMS, CLAP_PARAM_IS_AUTOMATABLE, CLAP_PARAM_IS_HIDDEN, CLAP_PARAM_IS_READONLY, CLAP_PARAM_IS_STEPPED, clap_param_info,
-    clap_plugin_params,
+    CLAP_EXT_PARAMS, CLAP_PARAM_IS_AUTOMATABLE, CLAP_PARAM_IS_HIDDEN, CLAP_PARAM_IS_READONLY, CLAP_PARAM_IS_STEPPED, clap_host_params,
+    clap_param_info, clap_plugin_params,
 };
+#[cfg(unix)]
+use clap_sys::ext::posix_fd_support::{CLAP_EXT_POSIX_FD_SUPPORT, clap_host_posix_fd_support, clap_plugin_posix_fd_support};
 use clap_sys::ext::render::{CLAP_EXT_RENDER, CLAP_RENDER_OFFLINE, clap_plugin_render};
-use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
+use clap_sys::ext::state::{CLAP_EXT_STATE, clap_host_state, clap_plugin_state};
 use clap_sys::ext::thread_check::{CLAP_EXT_THREAD_CHECK, clap_host_thread_check};
+use clap_sys::ext::timer_support::{CLAP_EXT_TIMER_SUPPORT, clap_host_timer_support, clap_plugin_timer_support};
 use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
 use clap_sys::host::clap_host;
 use clap_sys::plugin::clap_plugin;
 use clap_sys::process::{CLAP_PROCESS_ERROR, clap_process};
 use clap_sys::stream::{clap_istream, clap_ostream};
 use clap_sys::version::{CLAP_VERSION, clap_version_is_compatible};
+use std::cell::Cell;
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
 use std::sync::mpsc::Sender;
 use std::thread::ThreadId;
+use std::time::Duration;
 
 /// a port with more has nothing to do with stereo sound
 const CHANNELS_MOST: u32 = 64;
@@ -133,7 +145,7 @@ impl Library {
 
     /// One of them, ready to get sound. `n` is what it is called in `Msg`.
     pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>, state: Option<&[u8]>, offline: bool) -> Result<Running, String> {
-        let hooks = Box::new(Hooks { n, tx, main: std::thread::current().id() });
+        let hooks = Box::new(Hooks { n, tx, main: std::thread::current().id(), plugin: Cell::new(null()), clocks: Cell::new(0) });
         let host = Box::new(clap_host {
             clap_version: CLAP_VERSION,
             host_data: (&raw const *hooks).cast_mut().cast(),
@@ -143,7 +155,7 @@ impl Library {
             version: concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast(),
             get_extension: Some(extension),
             request_restart: Some(restart),
-            request_process: Some(nothing),
+            request_process: Some(request_flush),
             request_callback: Some(callback),
         });
         let id = CString::new(id).map_err(|e| e.to_string())?;
@@ -155,7 +167,8 @@ impl Library {
             if plugin.is_null() {
                 return Err(gone());
             }
-            let mut r = Running { plugin, ports: [vec![], vec![]], works: false, _host: host, _hooks: hooks };
+            hooks.plugin.set(plugin);
+            let mut r = Running { plugin, ports: [vec![], vec![]], works: false, _host: host, hooks };
             if !(*plugin).init.is_some_and(|f| f(plugin)) {
                 return Err(gone());
             }
@@ -188,6 +201,9 @@ struct Hooks {
     n: u32,
     tx: Sender<Msg>,
     main: ThreadId,
+    /// these two are only for the main thread
+    plugin: Cell<*const clap_plugin>,
+    clocks: Cell<u32>,
 }
 
 /// # Safety
@@ -199,12 +215,104 @@ unsafe fn hooks<'a>(host: *const clap_host) -> &'a Hooks {
 unsafe extern "C" fn extension(_: *const clap_host, id: *const c_char) -> *const c_void {
     static THREADS: clap_host_thread_check = clap_host_thread_check { is_main_thread: Some(is_main), is_audio_thread: Some(is_audio) };
     static LATENCY: clap_host_latency = clap_host_latency { changed: Some(nothing) };
+    static PARAMS: clap_host_params = clap_host_params { rescan: Some(rescan), clear: Some(clear), request_flush: Some(request_flush) };
+    static STATE: clap_host_state = clap_host_state { mark_dirty: Some(dirty) };
+    static GUI: clap_host_gui = clap_host_gui {
+        resize_hints_changed: Some(nothing),
+        request_resize: Some(resize),
+        request_show: Some(yes),
+        request_hide: Some(yes),
+        closed: Some(closed),
+    };
+    static CLOCKS: clap_host_timer_support = clap_host_timer_support { register_timer: Some(clock), unregister_timer: Some(no_clock) };
+    #[cfg(unix)]
+    static FILES: clap_host_posix_fd_support =
+        clap_host_posix_fd_support { register_fd: Some(file), modify_fd: Some(other_file), unregister_fd: Some(no_file) };
     // SAFETY: the plugin asks with a name that ends with a zero
     match unsafe { CStr::from_ptr(id) } {
         i if i == CLAP_EXT_THREAD_CHECK => (&raw const THREADS).cast(),
         // it changes only while the plugin is not active, and then it is asked anyway
         i if i == CLAP_EXT_LATENCY => (&raw const LATENCY).cast(),
+        i if i == CLAP_EXT_PARAMS => (&raw const PARAMS).cast(),
+        i if i == CLAP_EXT_STATE => (&raw const STATE).cast(),
+        i if i == CLAP_EXT_GUI => (&raw const GUI).cast(),
+        i if i == CLAP_EXT_TIMER_SUPPORT => (&raw const CLOCKS).cast(),
+        #[cfg(unix)]
+        i if i == CLAP_EXT_POSIX_FD_SUPPORT => (&raw const FILES).cast(),
         _ => null(),
+    }
+}
+/// # Safety
+/// As for `hooks`.
+unsafe fn tell(host: *const clap_host, what: impl FnOnce(u32) -> Msg) {
+    // SAFETY: as promised above
+    let h = unsafe { hooks(host) };
+    _ = h.tx.send(what(h.n));
+}
+// SAFETY, for all down to `no_file`: the plugin gives back the host it got, on the thread the standard says, and room for a number
+#[allow(clippy::undocumented_unsafe_blocks)] // said once for all above
+mod asks {
+    use super::*;
+    pub unsafe extern "C" fn rescan(host: *const clap_host, _: u32) {
+        unsafe { tell(host, Msg::Dirty) }
+    }
+    pub unsafe extern "C" fn clear(_: *const clap_host, _: u32, _: u32) {}
+    pub unsafe extern "C" fn request_flush(host: *const clap_host) {
+        unsafe { tell(host, Msg::Flush) }
+    }
+    pub unsafe extern "C" fn dirty(host: *const clap_host) {
+        unsafe { tell(host, Msg::Dirty) }
+    }
+    pub unsafe extern "C" fn resize(host: *const clap_host, w: u32, h: u32) -> bool {
+        unsafe { tell(host, |n| Msg::Resize(n, (w, h))) };
+        true
+    }
+    pub unsafe extern "C" fn yes(_: *const clap_host) -> bool {
+        true
+    }
+    pub unsafe extern "C" fn closed(host: *const clap_host, _: bool) {
+        unsafe { tell(host, Msg::Closed) }
+    }
+    pub unsafe extern "C" fn clock(host: *const clap_host, ms: u32, id: *mut u32) -> bool {
+        let h = unsafe { hooks(host) };
+        let (n, plugin) = (h.clocks.get(), h.plugin.get());
+        h.clocks.set(n + 1);
+        unsafe { id.write(n) };
+        window::call_every((h.n, n as usize), Duration::from_millis(ms as u64), move |_| {
+            if let Some(f) = ask::<clap_plugin_timer_support>(plugin, CLAP_EXT_TIMER_SUPPORT).and_then(|t| t.on_timer) {
+                unsafe { f(plugin, n) }
+            }
+        });
+        true
+    }
+    pub unsafe extern "C" fn no_clock(host: *const clap_host, id: u32) -> bool {
+        window::call_no_more((unsafe { hooks(host) }.n, id as usize))
+    }
+
+    /// files have the numbers behind those of all clocks
+    #[cfg(unix)]
+    const FILES: usize = 1 << 32;
+    #[cfg(unix)]
+    pub unsafe extern "C" fn file(host: *const clap_host, fd: i32, what: u32) -> bool {
+        let h = unsafe { hooks(host) };
+        let plugin = h.plugin.get();
+        let both = [(1, libc::POLLIN), (2, libc::POLLOUT), (4, libc::POLLERR)];
+        let polled = both.iter().filter(|b| what & b.0 != 0).fold(0, |all, b| all | b.1);
+        window::call_when((h.n, FILES + fd as usize), fd, polled, move |is| {
+            let is = both.iter().filter(|b| is & b.1 != 0).fold(0, |all, b| all | b.0);
+            if let Some(f) = ask::<clap_plugin_posix_fd_support>(plugin, CLAP_EXT_POSIX_FD_SUPPORT).and_then(|t| t.on_fd) {
+                unsafe { f(plugin, fd, is) }
+            }
+        });
+        true
+    }
+    #[cfg(unix)]
+    pub unsafe extern "C" fn other_file(host: *const clap_host, fd: i32, what: u32) -> bool {
+        unsafe { no_file(host, fd) && file(host, fd, what) }
+    }
+    #[cfg(unix)]
+    pub unsafe extern "C" fn no_file(host: *const clap_host, fd: i32) -> bool {
+        window::call_no_more((unsafe { hooks(host) }.n, FILES + fd as usize))
     }
 }
 unsafe extern "C" fn is_main(host: *const clap_host) -> bool {
@@ -246,7 +354,25 @@ unsafe extern "C" fn which(all: *const clap_input_events, i: u32) -> *const clap
     // SAFETY: as above
     unsafe { &*(*all).ctx.cast::<Vec<clap_event_param_value>>() }.get(i as usize).map_or(null(), |e| &e.header)
 }
-unsafe extern "C" fn any_event(_: *const clap_output_events, _: *const clap_event_header) -> bool {
+/// what somebody turns in the window of the plugin
+unsafe extern "C" fn heard(all: *const clap_output_events, event: *const clap_event_header) -> bool {
+    // SAFETY: `process` has put the hooks there, and an event is as long as it says
+    unsafe {
+        let h = &*(*all).ctx.cast::<Hooks>();
+        let e = &*event;
+        if e.space_id != CLAP_CORE_EVENT_SPACE_ID {
+            return true;
+        }
+        _ = match e.type_ {
+            CLAP_EVENT_PARAM_VALUE if e.size as usize >= size_of::<clap_event_param_value>() => {
+                let v = &*event.cast::<clap_event_param_value>();
+                h.tx.send(Msg::Turned(h.n, v.param_id, v.value as f32))
+            }
+            CLAP_EVENT_PARAM_GESTURE_BEGIN => h.tx.send(Msg::Hand(h.n, true)),
+            CLAP_EVENT_PARAM_GESTURE_END => h.tx.send(Msg::Hand(h.n, false)),
+            _ => Ok(()),
+        };
+    }
     true
 }
 
@@ -259,7 +385,7 @@ pub struct Running {
     ports: [Vec<Port>; 2],
     works: bool,
     _host: Box<clap_host>,
-    _hooks: Box<Hooks>,
+    hooks: Box<Hooks>,
 }
 
 // SAFETY: a plugin may be handed from its main thread to the one for sound and back, as long as only one has it. That is what the
@@ -334,7 +460,7 @@ impl Running {
         let [ins, mut outs] = places.each_mut().map(|p| p.iter_mut().map(buffer).collect::<Vec<_>>());
         let mut turns: Vec<clap_event_param_value> = turned.iter().map(|(id, v)| turn(*id, *v)).collect();
         let events = clap_input_events { ctx: (&raw mut turns).cast(), size: Some(how_many), get: Some(which) };
-        let heard = clap_output_events { ctx: null_mut(), try_push: Some(any_event) };
+        let heard = clap_output_events { ctx: (&raw const *self.hooks).cast_mut().cast(), try_push: Some(heard) };
         let now = clap_process {
             steady_time: -1,
             frames_count: CHUNK as u32,
@@ -394,6 +520,7 @@ fn ask<'a, T>(plugin: *const clap_plugin, what: &CStr) -> Option<&'a T> {
 }
 
 /// What the main thread may do with a plugin while another thread has it for sound. It ends before the plugin does.
+#[derive(Clone)]
 pub struct Main(*const clap_plugin);
 
 impl Main {
@@ -430,6 +557,60 @@ impl Main {
         let Some(f) = ask::<clap_plugin_params>(self.0, CLAP_EXT_PARAMS).and_then(|p| p.value_to_text) else { return String::new() };
         // SAFETY: on the main thread, and it is told how much room there is
         if unsafe { f(self.0, id, v as f64, text.as_mut_ptr(), text.len() as u32) } { words_in(&text) } else { String::new() }
+    }
+    const KIND: &CStr = match () {
+        _ if cfg!(windows) => CLAP_WINDOW_API_WIN32,
+        _ if cfg!(target_os = "macos") => CLAP_WINDOW_API_COCOA,
+        _ => CLAP_WINDOW_API_X11,
+    };
+    /// it has something for a window
+    pub fn shows(&self) -> bool {
+        // SAFETY: on the main thread
+        ask::<clap_plugin_gui>(self.0, CLAP_EXT_GUI)
+            .is_some_and(|g| g.is_api_supported.is_some_and(|f| unsafe { f(self.0, Main::KIND.as_ptr(), false) }))
+    }
+    /// Puts what it shows into this window. None when it does not work.
+    pub fn open(&self, parent: usize, scale: f64) -> Option<Inside> {
+        let kind = Main::KIND;
+        let g = ask::<clap_plugin_gui>(self.0, CLAP_EXT_GUI)?;
+        let to = clap_window { api: kind.as_ptr(), specific: clap_window_handle { ptr: parent as *mut c_void } };
+        // SAFETY: on the main thread, in the order the standard asks for, and the window lives until `close`
+        unsafe {
+            if !g.create?(self.0, kind.as_ptr(), false) {
+                return None;
+            }
+            // a Mac does that by itself
+            if let (false, Some(f)) = (cfg!(target_os = "macos"), g.set_scale) {
+                f(self.0, scale);
+            }
+            let resizes = g.can_resize.is_some_and(|f| f(self.0));
+            let (mut w, mut h) = (0, 0);
+            let known = g.get_size.is_some_and(|f| f(self.0, &mut w, &mut h)) && w > 0 && h > 0;
+            if !g.set_parent.is_some_and(|f| f(self.0, &to)) {
+                self.close();
+                return None;
+            }
+            g.show.iter().for_each(|f| _ = f(self.0));
+            Some(Inside { size: if known { (w, h) } else { (640, 480) }, resizes })
+        }
+    }
+    /// Be as large as this. Says how large it is then.
+    pub fn fit(&self, (mut w, mut h): (u32, u32)) -> (u32, u32) {
+        let Some(g) = ask::<clap_plugin_gui>(self.0, CLAP_EXT_GUI) else { return (w, h) };
+        // SAFETY: on the main thread, between `open` and `close`
+        unsafe {
+            if g.can_resize.is_some_and(|f| f(self.0)) {
+                g.adjust_size.iter().for_each(|f| _ = f(self.0, &mut w, &mut h));
+                g.set_size.iter().for_each(|f| _ = f(self.0, w, h));
+            }
+        }
+        (w, h)
+    }
+    pub fn close(&self) {
+        if let Some(f) = ask::<clap_plugin_gui>(self.0, CLAP_EXT_GUI).and_then(|g| g.destroy) {
+            // SAFETY: on the main thread, and `open` has made it
+            unsafe { f(self.0) }
+        }
     }
     /// samples it is late
     pub fn delay(&self) -> u32 {
@@ -480,6 +661,7 @@ unsafe extern "C" fn write(to: *const clap_ostream, from: *const c_void, n: u64)
 
 impl Drop for Running {
     fn drop(&mut self) {
+        window::forget(self.hooks.n);
         // SAFETY: on the main thread, and nobody else has it
         unsafe { (*self.plugin).destroy.iter().for_each(|f| f(self.plugin)) }
     }

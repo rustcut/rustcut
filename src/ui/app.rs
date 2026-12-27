@@ -83,6 +83,8 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         std::env::var(NOT_UPDATED).into_iter().for_each(|e| ed.complain(e));
         ed.look_for_ffmpeg();
         crate::ui::plugins::load();
+        let ctx = ed.ctx.clone();
+        crate::plugins::on_news(move || ctx.request_repaint());
         if let Some(path) = open {
             // a project, or a video dropped on the program
             ed.import(vec![path], Some(Drop { row: None, frame: 0 }));

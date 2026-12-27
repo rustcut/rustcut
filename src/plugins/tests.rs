@@ -188,7 +188,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 8);
+    assert_eq!(all.len(), 9);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -423,6 +423,55 @@ fn a_plugin_says_what_can_be_turned() {
     let mut e = Effect::new(Fx::Plugin(of));
     assert!((0..255).all(|i| e.turn(plugin_value(i, "x", [0.0, 1.0, 0.0], 0.0), 1.0, 0)));
     assert!(!e.turn(plugin_value(255, "x", [0.0, 1.0, 0.0], 0.0), 1.0, 0));
+}
+
+/// What somebody turns in the window of a plugin gets into the project, and the one that plays is not told what it has said itself.
+#[test]
+fn what_a_hand_does_in_a_window_is_kept() {
+    let of = plugin("hand", "hand");
+    let mut s = studio("plugin-hand", &[of, of]);
+    let dry = mix(&mut Mixer::new(None), &studio("plugin-hand-plain", &[]), 0, 48000, 1024);
+    s.p.tracks[0].effects.iter_mut().for_each(|e| e.state = set(0.5));
+    s.p.allow_plugins();
+    let soon = |f: &mut dyn FnMut() -> bool| (0..500).any(|_| f() || (std::thread::sleep(Duration::from_millis(10)), false).1);
+    let both = [0, 1].map(|i| desk(&of, s.p.tracks[0].effects[i].state.as_ref()).unwrap());
+    assert!(soon(&mut || both.iter().all(|b| b.state().is_ok())));
+    drop(both);
+    let mut m = Mixer::new(None);
+    // both are turned after twenty chunks
+    let mut play = |s: &Studio, from: usize, k: f32| {
+        hurry(Duration::from_secs(10));
+        let wet = mix(&mut m, s, from as i64, 3072, 1024);
+        most(&wet[2048..], &dry[from + 2048..from + 3072], k) < 1e-6
+    };
+    assert!(play(&s, 0, 0.25));
+    // the second one of two that are alike
+    let seat = (Whose::Strip(0), 1);
+    let e = s.p.tracks[0].effects[1].clone();
+    let mut w = show(&of, e.state.as_ref(), seat, "a title").unwrap();
+    let mut why = None;
+    assert!(soon(&mut || (why = w.is_open().err(), why.is_some()).1));
+    assert!(why.unwrap().contains("no window"));
+    let mut news = None;
+    assert!(soon(&mut || (play(&s, 3072, 0.0625), news = w.news(), news.is_some()).2));
+    let (turned, state) = news.unwrap();
+    assert_eq!((turned, state.as_ref()), (vec![(7, 0.25)], set(0.25).as_ref()));
+    assert!(w.value(7).is_some_and(|v| v.name == "Gain") && w.news().is_none());
+
+    s.p.tracks[0].effects[1].state = state;
+    s.p.tracks[0].effects[0].state = set(1.0);
+    s.p.allow_plugins();
+    assert!(soon(&mut || play(&s, 9216, 0.25)));
+    assert!(w.plug.said.lock().unwrap().is_empty());
+    // a step back is a state it has to be told, and a jump finds the one in the window
+    s.p.tracks[0].effects[1] = e;
+    assert!(soon(&mut || play(&s, 30000, 0.5)));
+    let same = |p: &Arc<Plug>| *p.seat.lock().unwrap() == Some(seat);
+    assert_eq!(w.plug.process.plugs.lock().unwrap().values().filter_map(Weak::upgrade).filter(same).count(), 1);
+    drop(m);
+    w.tell(set(0.125).as_ref(), &[(7, 0.0625)]);
+    assert!(soon(&mut || w.plug.saved() == Ok(set(0.0625))));
+    HURRY.set(None);
 }
 
 /// The other standard, with all that differs in it.

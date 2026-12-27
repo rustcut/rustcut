@@ -410,7 +410,7 @@ impl ClipChains {
                     work(now.id, fx, w);
                 }
             };
-            run.chain.run(effects, (frame, per), &mut b[..run.pairs], 0..split, &show);
+            run.chain.run(effects, (frame, per), &mut b[..run.pairs], 0..split, Whose::Clip(now.id), &show);
             turn(&mut b);
             let mut quiet = silence();
             let from = at + (k + after) * STEP * way;
@@ -424,7 +424,7 @@ impl ClipChains {
                 });
             }
             turn(&mut quiet);
-            run.chain.run(effects, (frame, per), &mut quiet[..run.pairs], split..effects.len(), &show);
+            run.chain.run(effects, (frame, per), &mut quiet[..run.pairs], split..effects.len(), Whose::Clip(now.id), &show);
             turn(&mut quiet);
             quiet
         };

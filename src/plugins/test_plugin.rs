@@ -1,7 +1,10 @@
 //! A CLAP file inside of the test program, with plugins that do what others do by accident.
 use crate::audio::CHUNK;
 use clap_sys::entry::clap_plugin_entry;
-use clap_sys::events::{CLAP_EVENT_PARAM_VALUE, clap_event_param_value};
+use clap_sys::events::{
+    CLAP_EVENT_PARAM_GESTURE_BEGIN, CLAP_EVENT_PARAM_GESTURE_END, CLAP_EVENT_PARAM_VALUE, clap_event_header, clap_event_param_gesture,
+    clap_event_param_value,
+};
 use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
 use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_plugin_latency};
 use clap_sys::ext::params::{
@@ -22,7 +25,7 @@ use std::time::Duration;
 pub const FILE: &str = "/rustcut-test-plugin";
 pub const DELAY: usize = 1000;
 
-const IDS: [&CStr; 8] = [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken"];
+const IDS: [&CStr; 9] = [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand"];
 
 pub static ENTRY: clap_plugin_entry =
     clap_plugin_entry { clap_version: CLAP_VERSION, init: Some(init), deinit: Some(deinit), get_factory: Some(factory) };
@@ -234,6 +237,27 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
                     s.gain = e.value as f32;
                 }
             }
+        }
+        // somebody turns it down in its window
+        if s.id == c"hand" && s.chunks == 20 {
+            let head = |type_, size| clap_event_header { size, time: 0, space_id: 0, type_, flags: 0 };
+            let to = &*(*now).out_events;
+            let push = |e: *const clap_event_header| to.try_push.is_some_and(|f| f(to, e));
+            let hand = |on| clap_event_param_gesture { header: head(on, size_of::<clap_event_param_gesture>() as u32), param_id: 7 };
+            let v = clap_event_param_value {
+                header: head(CLAP_EVENT_PARAM_VALUE, size_of::<clap_event_param_value>() as u32),
+                param_id: 7,
+                cookie: std::ptr::null_mut(),
+                note_id: -1,
+                port_index: -1,
+                channel: -1,
+                key: -1,
+                value: 0.25,
+            };
+            s.gain = 0.25;
+            push(&hand(CLAP_EVENT_PARAM_GESTURE_BEGIN).header);
+            push(&v.header);
+            push(&hand(CLAP_EVENT_PARAM_GESTURE_END).header);
         }
         for i in 0..CHUNK {
             let mut v = [0f32; 2];

@@ -13,13 +13,7 @@ pub fn window(ed: &mut Editor, ctx: &Context) {
     let p = ed.p.clone();
     let there = |t: usize| p.strip(t).filter(|tr| t >= p.tracks.len() || audible(&p, tr));
     let title = match ed.mixer.open {
-        Some(Open::Effect(w, i)) => {
-            let of = match w {
-                Whose::Strip(t) => there(t).map(|t| crate::lang::given(&t.name).into()),
-                Whose::Clip(id) => p.clip(id).map(|c| p.media_of(c).map_or(t!("clip").into(), |m| m.shown().into())),
-            };
-            of.and_then(|of: String| Some(format!("{}: {of}", t!(w.effects(&p)?.get(i)?.fx.name()))))
-        }
+        Some(Open::Effect(w, i)) => title(&p, w, i),
         Some(Open::Duck(t)) => there(t).map(|tr| format!("{}: {}", t!(LOWERED), crate::lang::given(&tr.name))),
         None => None,
     };
@@ -51,6 +45,34 @@ pub fn window(ed: &mut Editor, ctx: &Context) {
     }
 }
 
+pub fn title(p: &Project, whose: Whose, i: usize) -> Option<String> {
+    let there = |t: usize| p.strip(t).filter(|tr| t >= p.tracks.len() || audible(p, tr));
+    let of: String = match whose {
+        Whose::Strip(t) => crate::lang::given(&there(t)?.name).into(),
+        Whose::Clip(id) => p.media_of(p.clip(id)?).map_or(t!("clip").into(), |m| m.shown().into()),
+    };
+    Some(format!("{}: {of}", t!(whose.effects(p)?.get(i)?.fx.name())))
+}
+
+/// What somebody has done in the own window of a plugin, as one step back.
+pub fn by_window(ed: &mut Editor, (whose, i): (Whose, usize), turned: &[(&'static Value, f32)], state: Option<PluginState>) {
+    let head = ed.head();
+    for w in same(ed, whose) {
+        let t = moment(&ed.p, w, head);
+        let Some(e) = w.effects_mut(ed.edit()).and_then(|l| l.get_mut(i)) else { continue };
+        turned.iter().for_each(|(of, v)| _ = e.turn(of, *v, t));
+        if state.is_some() {
+            e.state.clone_from(&state);
+        }
+    }
+}
+
+/// frame of the lines of an effect that is under the playhead
+pub fn moment(p: &Project, whose: Whose, head: i64) -> i64 {
+    let t = head - origin(p, whose);
+    if let Whose::Clip(id) = whose { t.clamp(0, p.clip(id).map_or(1, |c| c.len) - 1) } else { t }
+}
+
 /// frame the lines of an effect count from
 fn origin(p: &Project, whose: Whose) -> i64 {
     if let Whose::Clip(id) = whose { p.clip(id).map_or(0, |c| c.start) } else { 0 }
@@ -59,10 +81,7 @@ fn origin(p: &Project, whose: Whose) -> i64 {
 fn settings(ed: &mut Editor, ui: &mut Ui, whose: Whose, i: usize) {
     let p = ed.p.clone();
     let Some(e) = whose.effects(&p).and_then(|l| l.get(i)) else { return };
-    let mut t = ed.head() - origin(&p, whose);
-    if let Whose::Clip(id) = whose {
-        t = t.clamp(0, p.clip(id).map_or(1, |c| c.len) - 1);
-    }
+    let t = moment(&p, whose, ed.head());
     let mut fx = e.at(t as f64);
     if let Whose::Strip(s) = whose {
         // what is being recorded is not in the project yet
@@ -95,6 +114,9 @@ fn settings(ed: &mut Editor, ui: &mut Ui, whose: Whose, i: usize) {
             let learned = fx;
             fx = fresh;
             fx.learn_from(&learned);
+        }
+        if e.plugin().is_some() && ui.button(t!("Its own window")).clicked() {
+            crate::ui::plugins::open_window(ed, (whose, i), true);
         }
     });
     ui.weak(t!(fx.hint()));

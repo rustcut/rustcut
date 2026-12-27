@@ -3,7 +3,7 @@
 use crate::audio::Whose;
 use crate::lock::Mutex;
 use crate::model::*;
-use crate::plugins::{self, About, Hold, No, Param};
+use crate::plugins::{self, About, Hold, No, Param, Seat};
 use crate::ui::editor::Msg;
 use crate::ui::fetching::bar;
 use crate::ui::settings::config_dir;
@@ -187,7 +187,12 @@ fn look_into(path: &Path) {
 pub fn put(ed: &Editor, a: &About, whose: Vec<Whose>) {
     let p = Plugin::new(&a.id, &a.name, &a.maker);
     ed.spawn_here(move || match plugins::ready(p) {
-        Ok(e) => Msg::Do(Box::new(move |ed| whose.into_iter().for_each(|w| mixer::put_effect(ed, w, e.clone())))),
+        Ok(e) => Msg::Do(Box::new(move |ed| {
+            whose.iter().for_each(|w| mixer::put_effect(ed, *w, e.clone()));
+            if let Some((w, l)) = whose.last().and_then(|w| Some((*w, w.effects(&ed.p)?.len()))) {
+                open_window(ed, (w, l - 1), false);
+            }
+        })),
         Err(e) => Msg::Said(Err(e)),
     });
 }
@@ -360,27 +365,110 @@ pub struct State {
     asks: bool,
     /// the window with all of them
     pub shows: bool,
-    /// one that only answers questions, for the settings that are open. Which plugin with which state, and when it was needed last
-    desk: Option<((Plugin, Option<u64>), Hold, Instant)>,
+    own: Vec<Own>,
+    /// the window of rustcut is in use
+    front: bool,
+    desk: Option<Desk>,
+}
+
+/// One that only answers questions, for the settings that are open.
+struct Desk {
+    /// the plugin and its state
+    which: (Plugin, Option<u64>),
+    hold: Hold,
+    /// what it has said last, so that nothing blinks while it is asked again
+    last: Option<Arc<Vec<Param>>>,
+    used: Instant,
+}
+
+/// the own window of a plugin
+struct Own {
+    seat: Seat,
+    window: plugins::Window,
+    /// Somebody has clicked for it. Otherwise it comes with a new plugin, and one without a window is nothing to talk about.
+    asked: bool,
+    name: String,
+}
+
+pub fn open_window(ed: &mut Editor, seat: Seat, asked: bool) {
+    let p = ed.p.clone();
+    let Some((e, plugin)) = effect(&p, seat).and_then(|e| Some((e, e.plugin()?))) else { return };
+    if let Some(o) = ed.plugins.own.iter().find(|o| o.seat == seat && o.window.is_for(plugin)) {
+        return o.window.raise();
+    }
+    let name = plugin.of.name.clone();
+    let title = mixer::title(&p, seat.0, seat.1).unwrap_or_default();
+    match plugins::show(plugin, e.state.as_ref(), seat, &title) {
+        Ok(window) => ed.plugins.own.push(Own { seat, window, asked, name }),
+        Err(no) => ed.complain(no.says(&name)),
+    }
+}
+fn effect(p: &Project, (whose, i): Seat) -> Option<&Effect> {
+    whose.effects(p)?.get(i)
+}
+
+/// The windows and the project hear of each other.
+fn windows(ed: &mut Editor, front: bool) {
+    let mut all = std::mem::take(&mut ed.plugins.own);
+    all.retain_mut(|o| {
+        let p = ed.p.clone();
+        let Some(e) = effect(&p, o.seat).filter(|e| e.plugin().is_some_and(|p| o.window.is_for(p))) else { return false };
+        match o.window.is_open() {
+            Ok(true) => {}
+            Ok(false) => return false,
+            Err(why) => {
+                if o.asked {
+                    ed.complain(No::Broken(why).says(&o.name));
+                }
+                return false;
+            }
+        }
+        if let Some((turned, state)) = o.window.news() {
+            // all that was not turned here is in the state, when it has one
+            let ours = |of: &Value| state.is_none() || e.turned.iter().any(|t| t.of.key == of.key);
+            let turned: Vec<_> = turned.into_iter().filter_map(|(id, v)| Some((o.window.value(id)?, v))).filter(|t| ours(t.0)).collect();
+            if let (Some(p), Some(_)) = (e.plugin(), &state) {
+                allow_plugin(p, state.as_ref());
+            }
+            let state = state.filter(|s| Some(s) != e.state.as_ref());
+            if state.is_some() || !turned.is_empty() {
+                mixer::by_window(ed, o.seat, &turned, state);
+            }
+        } else if ed.rate == 0.0 {
+            o.window.tell(e.state.as_ref(), &e.turned_at(mixer::moment(&p, o.seat.0, ed.head()) as f64));
+        }
+        if front != ed.plugins.front {
+            o.window.front(front);
+        }
+        true
+    });
+    ed.plugins.own = all;
+    ed.plugins.front = front;
 }
 
 /// all values of a plugin, None when there is none to ask, or not yet
 pub fn list(ed: &mut Editor, e: &Effect) -> Option<Arc<Vec<Param>>> {
     let which = (Plugin { delay: 0, ..*e.plugin()? }, e.state.as_ref().map(PluginState::id));
-    if ed.plugins.desk.as_ref().is_none_or(|d| d.0 != which) {
-        ed.plugins.desk = Some((which, plugins::desk(&which.0, e.state.as_ref()).ok()?, Instant::now()));
+    if ed.plugins.desk.as_ref().is_none_or(|d| d.which != which) {
+        let old = ed.plugins.desk.take().filter(|d| d.which.0 == which.0);
+        let last = old.as_ref().and_then(|d| d.last.clone());
+        let same = old.filter(|d| d.hold.ask_again(e.state.as_ref())).map(|d| d.hold);
+        let hold = same.map_or_else(|| plugins::desk(&which.0, e.state.as_ref()).ok(), Some)?;
+        ed.plugins.desk = Some(Desk { which, hold, last, used: Instant::now() });
     }
     let desk = ed.plugins.desk.as_mut()?;
-    desk.2 = Instant::now();
-    let list = desk.1.list();
-    if list.is_none() && !matches!(desk.1.state(), Err(No::Broken(_))) {
+    desk.used = Instant::now();
+    let list = desk.hold.list();
+    let waits = list.is_none();
+    desk.last = list.or(desk.last.take());
+    if waits && !matches!(desk.hold.state(), Err(No::Broken(_))) {
         ed.ctx.request_repaint_after(Duration::from_millis(50));
     }
-    list
+    desk.last.clone()
 }
 /// what the plugin of `list` writes for a value
 pub fn words(ed: &Editor, of: &Value, v: f32) -> Option<String> {
-    let words = ed.plugins.desk.as_ref()?.1.words(of.key.parse().ok()?, v);
+    let words = ed.plugins.desk.as_ref()?.hold.words(of.key.parse().ok()?, v);
     if words.is_none() {
         ed.ctx.request_repaint_after(Duration::from_millis(20));
     }
@@ -422,12 +510,16 @@ fn numbers_of_a_plugin_are_short() {
 pub fn tick(ed: &mut Editor) {
     plugins::news().into_iter().for_each(|n| ed.complain(n));
     plugins::tidy();
-    if ed.plugins.desk.as_ref().is_some_and(|d| d.2.elapsed() > Duration::from_secs(5)) {
+    if ed.plugins.desk.as_ref().is_some_and(|d| d.used.elapsed() > Duration::from_secs(5)) {
         ed.plugins.desk = None;
     }
     let now = ed.opened();
     if std::mem::replace(&mut ed.plugins.seen, now) != now {
         ed.plugins.asks = !ed.p.strange_plugins().is_empty();
+        ed.plugins.own.clear();
+    }
+    if !ed.plugins.own.is_empty() {
+        windows(ed, ed.ctx.input(|i| i.focused));
     }
 }
 

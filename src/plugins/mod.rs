@@ -15,15 +15,16 @@ mod test_vst3;
 #[cfg(test)]
 mod tests;
 mod vst3;
+mod window;
 
-use crate::audio::Chunk;
+use crate::audio::{Chunk, Whose};
 use crate::lock::{Condvar, Mutex};
 use crate::model::{
     Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, from_base64, plugin_allowed, plugin_value, to_base64,
 };
 use shared::{CHANGES, FROM, SLEEPS, Shared, WANTED};
 use std::cell::{Cell, RefCell};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -62,6 +63,18 @@ struct All {
 static ALL: Mutex<All> =
     Mutex::new(All { known: BTreeMap::new(), running: BTreeMap::new(), deaths: BTreeMap::new(), slow: vec![], idle: vec![], news: vec![] });
 
+/// where an effect is: on what, and the how manieth there
+pub type Seat = (Whose, usize);
+
+/// what is called when there is something new for the window of rustcut
+static BELL: Mutex<Option<Box<dyn Fn() + Send>>> = Mutex::new(None);
+pub fn on_news(f: impl Fn() + Send + 'static) {
+    *BELL.lock().unwrap() = Some(Box::new(f));
+}
+fn ring() {
+    BELL.lock().unwrap().iter().for_each(|f| f());
+}
+
 /// The plugin with this id, "clap:" or "vst3:" and what its maker calls it, is in this file.
 pub fn know(id: &str, file: &Path) {
     ALL.lock().unwrap().known.insert(id.into(), file.into());
@@ -72,7 +85,7 @@ pub fn news() -> Vec<String> {
 }
 /// Ends those nobody has used for a while. Now and then, from any thread.
 pub fn tidy() {
-    let old: Vec<_> = ALL.lock().unwrap().idle.extract_if(.., |i| i.1.elapsed() > IDLE).collect();
+    let old: Vec<_> = ALL.lock().unwrap().idle.extract_if(.., |i| i.1.elapsed() > IDLE && !i.0.shows.load(Relaxed)).collect();
     drop(old); // outside of the lock, they may be the last of their process
 }
 
@@ -229,6 +242,30 @@ impl Process {
                     plug.words.lock().unwrap().insert((id, bits), Some(text.into()));
                 }
             }
+            Some("turned") => {
+                if let Some((id, v)) = rest.split_once(' ')
+                    && let (Ok(id), Ok(v)) = (id.parse(), v.parse::<f32>())
+                {
+                    plug.hand.lock().unwrap().turned.insert(id, v);
+                }
+                ring();
+            }
+            Some("own") => {
+                let state = unpacked(rest).map(|s| if s.is_empty() { None } else { PluginState::new(s) });
+                if let Some(s) = state.as_ref().and_then(|s| s.as_ref()) {
+                    plug.said.lock().unwrap().push(s.id());
+                }
+                if state.is_none() {
+                    ALL.lock().unwrap().news.push(plug.too_large());
+                }
+                plug.hand.lock().unwrap().state = state;
+                ring();
+            }
+            Some("window") => {
+                let (there, why) = rest.split_once(' ').unwrap_or((rest, ""));
+                plug.hand.lock().unwrap().window = Some(if why.is_empty() { Ok(there == "1") } else { Err(why.into()) });
+                ring();
+            }
             _ => return,
         }
         [&plug.shared, &self.shared].into_iter().for_each(Shared::is_open);
@@ -251,6 +288,7 @@ impl Process {
         let gone: Vec<_> = all.idle.extract_if(.., |i| std::ptr::eq(&*i.0.process, self)).collect();
         drop(all);
         drop(gone);
+        ring();
         let plugs: Vec<_> = self.plugs.lock().unwrap().values().filter_map(Weak::upgrade).collect();
         plugs.iter().for_each(|p| p.set(Err(No::Broken(tf!("The plugin {name} has crashed{how}")))));
     }
@@ -285,7 +323,15 @@ pub struct Plug {
     told: Mutex<Option<u64>>,
     says: Mutex<Option<Result<Vec<u8>, ()>>>,
     /// the values that were turned in it, they stay so when it idles
-    turned: Mutex<BTreeSet<u32>>,
+    turned: Mutex<BTreeMap<u32, f32>>,
+    /// Which effect it plays. Two can be alike, and only one of them is in the window.
+    seat: Mutex<Option<Seat>>,
+    /// Its own window is open, so this one plays wherever its effect is played.
+    shows: AtomicBool,
+    /// what somebody has done in that window
+    hand: Mutex<Hand>,
+    /// the states it has said by itself since it was told one, and which the project does not know yet
+    said: Mutex<Vec<u64>>,
     /// all values it has, complete once it is an `Ok`
     list: Mutex<Result<Arc<Vec<Param>>, Vec<Param>>>,
     asked: AtomicBool,
@@ -295,6 +341,16 @@ pub struct Plug {
     next: AtomicU32,
     /// Its last chunk came too late. Until it has caught up nobody who is in a hurry waits for it, the others need that time.
     behind: AtomicBool,
+}
+
+/// What comes out of the window of a plugin.
+#[derive(Default)]
+struct Hand {
+    turned: BTreeMap<u32, f32>,
+    /// how it is set afterwards, `Some(None)` when it has nothing to say about that
+    state: Option<Option<PluginState>>,
+    /// it is open, or closed, or why it can not be opened
+    window: Option<Result<bool, String>>,
 }
 
 impl Plug {
@@ -315,9 +371,18 @@ impl Plug {
     /// It has to be set like this from the next chunk on.
     pub fn tell(&self, state: Option<&PluginState>) {
         let Some((id, bytes)) = state.and_then(|s| Some((s.id(), s.bytes()?))) else { return };
-        if self.told.lock().unwrap().replace(id) == Some(id) {
+        let mut told = self.told.lock().unwrap();
+        if told.replace(id) == Some(id) {
             return;
         }
+        // It comes from its own window, so it is set like this or is already further on.
+        let mut said = self.said.lock().unwrap();
+        if let Some(i) = said.iter().position(|s| *s == id) {
+            said.drain(..=i);
+            return;
+        }
+        said.clear();
+        self.turned.lock().unwrap().clear();
         // chunks that are handed out meanwhile wait for it on the other side
         self.shared.at(CHANGES).store(1, SeqCst);
         self.set(Err(No::Loads));
@@ -333,7 +398,7 @@ impl Plug {
         loop {
             let state = self.state.lock().unwrap();
             if let Some(s) = self.says.lock().unwrap().take() {
-                let bytes = s.map_err(|()| No::Broken(tf!("It has more to keep than {} MB", STATE_MOST >> 20)))?;
+                let bytes = s.map_err(|()| No::Broken(most()))?;
                 return Ok(if bytes.is_empty() { None } else { PluginState::new(bytes) });
             }
             state.clone()?;
@@ -353,6 +418,18 @@ impl Plug {
         }
         self.list.lock().unwrap().as_ref().ok().cloned()
     }
+    /// It is set like this from now on and has to say its values anew. False when it has not said the last ones yet.
+    pub fn ask_again(&self, state: Option<&PluginState>) -> bool {
+        let mut list = self.list.lock().unwrap();
+        if list.is_err() || state.is_none() {
+            return false;
+        }
+        *list = Err(vec![]);
+        drop(list);
+        self.tell(state);
+        self.asked.store(false, SeqCst);
+        true
+    }
     /// What it writes for this value, like "-12 dB". None until it has said it, ask again.
     // stays English
     pub fn words(&self, id: u32, v: f32) -> Option<String> {
@@ -369,10 +446,15 @@ impl Plug {
         None
     }
 
+    fn too_large(&self) -> String {
+        let name = self.process.file.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+        No::Broken(most()).says(&name)
+    }
+
     /// Hands out the next chunk and gives its number.
     pub fn hand(&self, chunk: &Chunk, turned: &[(u32, f32)]) -> u32 {
         if !turned.is_empty() {
-            self.turned.lock().unwrap().extend(turned.iter().map(|t| t.0));
+            self.turned.lock().unwrap().extend(turned.iter().copied());
         }
         let k = self.next.fetch_add(1, SeqCst);
         self.shared.hand(k, chunk, turned);
@@ -433,6 +515,10 @@ impl Drop for Plug {
     }
 }
 
+fn most() -> String {
+    tf!("It has more to keep than {} MB", STATE_MOST >> 20)
+}
+
 /// a value of a plugin
 pub struct Param {
     pub of: &'static Value,
@@ -469,11 +555,13 @@ impl Drop for Hold {
 
 /// One of these plugins, for a new piece of sound. It may still be loading.
 /// `turned` are the values it will be told.
-pub fn hold(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)]) -> Result<Hold, No> {
-    hold_as(p, state, turned, !hurries())
+pub fn hold(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], seat: Option<Seat>) -> Result<Hold, No> {
+    let h = hold_as(p, state, turned, !hurries(), seat)?;
+    *h.seat.lock().unwrap() = seat.filter(|_| hurries());
+    Ok(h)
 }
 /// `offline`: it may take its time, some do it better then
-fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offline: bool) -> Result<Hold, No> {
+fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offline: bool, seat: Option<Seat>) -> Result<Hold, No> {
     let id = &p.of.id;
     if !plugin_allowed(p, state) {
         return Err(No::Stranger);
@@ -491,11 +579,29 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
     if all.deaths.get(&file).is_some_and(|d| *d >= LIVES) {
         return Err(No::Off);
     }
-    let fits = |p: &Plug| p.turned.lock().unwrap().iter().all(|id| turned.iter().any(|t| t.0 == *id));
+    let fits = |p: &Plug| p.turned.lock().unwrap().keys().all(|id| turned.iter().any(|t| t.0 == *id));
+    // whoever turns something in a window wants to hear that one
+    let shown = |i: &(Arc<Plug>, Instant)| {
+        i.0.shows.load(SeqCst) && i.0.id == *id && *i.0.seat.lock().unwrap() == seat && !i.0.process.dead.load(SeqCst)
+    };
+    if let Some(i) = all.idle.iter().rposition(|i| hurries() && seat.is_some() && shown(i)) {
+        let plug = all.idle.swap_remove(i).0;
+        plug.shared.at(FROM).store(plug.next.load(SeqCst), SeqCst);
+        if !fits(&plug) {
+            *plug.told.lock().unwrap() = None;
+        }
+        plug.tell(state);
+        return Ok(Hold(plug));
+    }
     // Many plugins keep something of the sound before when they are told to forget it. An export has to be the same every time, so
     // it gets a new one.
     let idles = |i: &(Arc<Plug>, Instant)| {
-        hurries() && i.0.id == *id && *i.0.told.lock().unwrap() == told && fits(&i.0) && !i.0.process.dead.load(SeqCst)
+        hurries()
+            && i.0.id == *id
+            && !i.0.shows.load(SeqCst)
+            && *i.0.told.lock().unwrap() == told
+            && fits(&i.0)
+            && !i.0.process.dead.load(SeqCst)
     };
     if let Some(i) = all.idle.iter().rposition(idles) {
         let plug = all.idle.swap_remove(i).0;
@@ -525,6 +631,10 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
         told: Mutex::new(told),
         says: Mutex::new(None),
         turned: Default::default(),
+        seat: Mutex::new(None),
+        shows: AtomicBool::new(false),
+        hand: Default::default(),
+        said: Default::default(),
         list: Mutex::new(Err(vec![])),
         asked: AtomicBool::new(false),
         words: Default::default(),
@@ -550,11 +660,11 @@ pub fn settle(p: &mut Project) -> Result<(), String> {
 }
 /// One that only answers questions.
 pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
-    hold_as(p, state, &[], false)
+    hold_as(p, state, &[], false, None)
 }
 /// Loads a plugin, and says how many samples late it is.
 fn loaded(p: &Plugin, state: Option<&PluginState>, offline: bool) -> Result<(Hold, u32), No> {
-    let plug = hold_as(p, state, &[], offline)?;
+    let plug = hold_as(p, state, &[], offline, None)?;
     let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
     let delay = plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone()?;
     Ok((plug, delay))
@@ -569,6 +679,97 @@ pub fn ready(p: Plugin) -> Result<Effect, String> {
         Ok(Effect { state, ..Effect::new(Fx::Plugin(Plugin { delay, ..p })) })
     };
     of().map_err(|no: No| no.says(&p.of.name))
+}
+
+/// The own window of a plugin, as long as this is there.
+pub struct Window {
+    plug: Arc<Plug>,
+    /// it was there at some time
+    was: bool,
+}
+/// Opens it for the effect at `seat`, for the one that plays or the next one that will.
+// stays English
+pub fn show(p: &Plugin, state: Option<&PluginState>, seat: Seat, title: &str) -> Result<Window, No> {
+    if !plugin_allowed(p, state) {
+        return Err(No::Stranger);
+    }
+    let here = |p: &Arc<Process>| p.plugs.lock().unwrap().values().filter_map(Weak::upgrade).collect::<Vec<_>>();
+    let running: Vec<_> = ALL.lock().unwrap().running.values().filter_map(Weak::upgrade).filter(|p| !p.dead.load(SeqCst)).collect();
+    let sits = |x: &Arc<Plug>| x.id == p.of.id && *x.seat.lock().unwrap() == Some(seat);
+    let plug = match running.iter().flat_map(here).find(sits) {
+        Some(plug) => plug,
+        None => {
+            let h = hold_as(p, state, &[], false, None)?;
+            *h.seat.lock().unwrap() = Some(seat);
+            h.0.clone()
+        }
+    };
+    plug.shows.store(true, SeqCst);
+    *plug.hand.lock().unwrap() = Hand::default();
+    plug.process.say(&format!("front 1\nshow {} {}\n", plug.n, title.replace(char::is_control, " ")));
+    Ok(Window { plug, was: false })
+}
+impl Window {
+    /// False when somebody has closed it, or an error when it can not be opened.
+    pub fn is_open(&mut self) -> Result<bool, String> {
+        if let Err(No::Broken(_)) = self.plug.state() {
+            return Ok(false);
+        }
+        self.plug.list(); // for `value`, which has no time to wait
+        match self.plug.hand.lock().unwrap().window.take() {
+            Some(Err(why)) => return Err(why),
+            Some(Ok(false)) if self.was => return Ok(false),
+            Some(Ok(there)) => self.was = there,
+            None => {}
+        }
+        Ok(true)
+    }
+    /// What somebody has turned in it and how it is set now, once the hand is off.
+    pub fn news(&self) -> Option<(Vec<(u32, f32)>, Option<PluginState>)> {
+        let mut h = self.plug.hand.lock().unwrap();
+        let state = h.state.take()?;
+        Some((std::mem::take(&mut h.turned).into_iter().collect(), state))
+    }
+    /// The project says this now. Without sound nobody else tells it.
+    pub fn tell(&self, state: Option<&PluginState>, turned: &[(u32, f32)]) {
+        // one that somebody has let go of is as the state has it
+        if !self.plug.turned.lock().unwrap().keys().all(|id| turned.iter().any(|t| t.0 == *id)) {
+            *self.plug.told.lock().unwrap() = None;
+        }
+        self.plug.tell(state);
+        let new: Vec<_> = {
+            let known = self.plug.turned.lock().unwrap();
+            turned.iter().copied().filter(|(id, v)| known.get(id) != Some(v)).collect()
+        };
+        if !new.is_empty() {
+            self.plug.hand(&[[0.0; 2]; crate::audio::CHUNK], &new);
+            wake_all();
+        }
+    }
+    /// The window of rustcut is in use, or another program.
+    // stays English
+    pub fn front(&self, on: bool) {
+        self.plug.process.say(&format!("front {}\n", on as u8));
+    }
+    pub fn is_for(&self, p: &Plugin) -> bool {
+        self.plug.id == p.of.id
+    }
+    /// Over all others again.
+    // stays English
+    pub fn raise(&self) {
+        self.plug.process.say(&format!("show {} \n", self.plug.n));
+    }
+    /// what it calls this value, None when it does not know, or has not said it yet
+    pub fn value(&self, id: u32) -> Option<&'static Value> {
+        self.plug.list()?.iter().map(|p| p.of).find(|v| v.key.parse() == Ok(id))
+    }
+}
+impl Drop for Window {
+    // stays English
+    fn drop(&mut self) {
+        self.plug.shows.store(false, SeqCst);
+        self.plug.process.say(&format!("hide {}\n", self.plug.n));
+    }
 }
 /// Why this effect is not heard while playing, None when it is.
 pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
