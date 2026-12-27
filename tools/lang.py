@@ -246,6 +246,8 @@ def read(path):
 
     def done():
         if parts[1]:
+            if (parts[0], parts[1]) in out:
+                sys.exit(f"{path}: {quote(parts[1])} is there twice")
             out[(parts[0], parts[1])] = (parts[2], notes[:])
 
     for line in open(path, encoding="utf8").read().split("\n") + ['msgid ""']:
