@@ -375,7 +375,11 @@ pub struct State {
     own: Vec<Own>,
     /// the window of rustcut is in use
     front: bool,
+    /// when somebody looked last which plugins will be needed
+    expected: Option<Instant>,
     desk: Option<Desk>,
+    /// messages with a button that tries the plugin with this id again
+    offers: Vec<(String, String)>,
 }
 
 /// One that only answers questions, for the settings that are open.
@@ -428,16 +432,15 @@ fn windows(ed: &mut Editor, front: bool) {
     all.retain_mut(|o| {
         let p = ed.p.clone();
         let Some(e) = effect(&p, o.seat).filter(|e| e.plugin().is_some_and(|p| o.window.is_for(p))) else { return false };
-        match o.window.is_open() {
-            Ok(true) => {}
-            Ok(false) => return false,
+        let open = match o.window.is_open() {
+            Ok(open) => open,
             Err(why) => {
                 if o.asked {
                     ed.complain(No::Broken(why).says(o.name));
                 }
                 return false;
             }
-        }
+        };
         if let Some((turned, state)) = o.window.news() {
             // all that was not turned here is in the state, when it has one
             let ours = |of: &Value| state.is_none() || e.turned.iter().any(|t| t.of.key == of.key);
@@ -449,13 +452,13 @@ fn windows(ed: &mut Editor, front: bool) {
             if state.is_some() || !turned.is_empty() {
                 mixer::by_window(ed, o.seat, &turned, state);
             }
-        } else if ed.rate == 0.0 {
+        } else if open && ed.rate == 0.0 {
             o.window.tell(e.state.as_ref(), &e.turned_at(mixer::moment(&p, o.seat.0, ed.head()) as f64));
         }
         if front != ed.plugins.front {
             o.window.front(front);
         }
-        true
+        open
     });
     ed.plugins.own = all;
     ed.plugins.front = front;
@@ -523,7 +526,13 @@ fn numbers_of_a_plugin_are_short() {
 
 /// In every picture: what went wrong with one, ending those nobody uses, and the question about those of a stranger.
 pub fn tick(ed: &mut Editor) {
-    plugins::news().into_iter().for_each(|n| ed.complain(n));
+    for (text, again) in plugins::news() {
+        if let Some(id) = again {
+            take_back(ed, &id);
+            ed.plugins.offers.push((text.clone(), id));
+        }
+        ed.complain(text);
+    }
     plugins::tidy();
     for (seat, of, delay) in plugins::later() {
         ed.in_every_step(|p| {
@@ -540,6 +549,11 @@ pub fn tick(ed: &mut Editor) {
     }
     if ed.plugins.desk.as_ref().is_some_and(|d| d.used.elapsed() > Duration::from_secs(5)) {
         ed.plugins.desk = None;
+    }
+    // so that they are there when somebody presses play
+    if ed.rate == 0.0 && ed.plugins.expected.is_none_or(|t| t.elapsed() > Duration::from_secs(1)) {
+        ed.plugins.expected = Some(Instant::now());
+        plugins::expect(crate::audio::coming(&ed.p, ed.p.fps.sample(ed.head()), 2 * SR, true), true);
     }
     let now = ed.opened();
     if std::mem::replace(&mut ed.plugins.seen, now) != now {
@@ -600,24 +614,48 @@ fn question(ed: &mut Editor, ctx: &Context) {
     }
 }
 
-fn no(e: &Effect) -> Option<No> {
-    plugins::trouble(e.plugin()?, e.state.as_ref())
-}
 /// Why the plugin with these settings is not heard.
 pub fn why_silent(e: &Effect) -> Option<String> {
-    Some(match no(e)? {
+    Some(match plugins::trouble(e)? {
         No::Missing => t!("It isn't installed here, so you hear the sound without it. It stays in the project.").into(),
         No::Stranger => t!("The project comes from another computer, and nobody has switched on its plugins yet.").into(),
         No::Broken(why) => tf!("{why}. You hear the sound without it"),
-        _ => t!("It crashed or was too slow, so it's off during playback.").into(),
+        No::Slow => {
+            t!("It can't keep up, so you hear the sound without it. Your export will have it. It can help to switch off other effects.")
+                .into()
+        }
+        _ => t!("It crashed twice, so it's off until you try it again.").into(),
     })
 }
 /// The same in the window of the effect.
 pub fn trouble(ed: &mut Editor, ui: &mut Ui, e: &Effect) {
     let Some(text) = why_silent(e) else { return };
     ui.label(RichText::new(text).color(theme::KEY));
-    if no(e) == Some(No::Stranger) && ui.add(big("Switch them on...")).clicked() {
-        ed.plugins.asks = true;
+    match (plugins::trouble(e), e.plugin()) {
+        (Some(No::Stranger), _) if ui.add(big("Switch them on...")).clicked() => ed.plugins.asks = true,
+        (Some(No::Slow | No::Off | No::Broken(_)), Some(p)) if ui.button(t!("Try again")).clicked() => try_again(ed, &p.of.id),
+        _ => {}
+    }
+}
+/// What was said about this one before is not true any more.
+fn take_back(ed: &mut Editor, id: &str) {
+    let old: Vec<_> = ed.plugins.offers.extract_if(.., |o| o.1 == id).collect();
+    ed.toasts.retain(|t| !old.iter().any(|o| o.0 == t.0));
+}
+fn try_again(ed: &mut Editor, id: &str) {
+    plugins::try_again(id);
+    take_back(ed, id);
+    // compound clips were mixed without it
+    ed.bank.forget_failures(false);
+}
+pub fn offers(ed: &Editor, text: &str) -> bool {
+    ed.plugins.offers.iter().any(|o| o.0 == text)
+}
+/// The button beside a message about a plugin, which goes away with it.
+pub fn offer(ed: &mut Editor, ui: &mut Ui, text: &str) {
+    let Some(id) = ed.plugins.offers.iter().find(|o| o.0 == text).map(|o| o.1.clone()) else { return };
+    if ui.button(t!("Try again")).clicked() {
+        try_again(ed, &id);
     }
 }
 
@@ -640,4 +678,19 @@ fn plugins_are_found_where_they_lie() {
     std::fs::write(&one, "another").unwrap();
     assert!(old.1 == 1 && stamp(&one).1 == 7);
     crate::media::tests::clear(&d);
+}
+
+#[test]
+fn what_is_turned_just_before_a_window_is_closed_is_kept() {
+    use crate::audio::Whose;
+    let mut ed = Editor::new(Default::default(), crate::render::Renderer::new(crate::render::Gpu::headless().unwrap()));
+    let of = plugins::tests::plugin("closed", "hand");
+    let set = |v: f32| PluginState::new(v.to_le_bytes().to_vec());
+    ed.edit().tracks[0].effects = vec![Effect { state: set(0.5), ..Effect::new(Fx::Plugin(of)) }];
+    ed.p.allow_plugins();
+    open_window(&mut ed, (Whose::Strip(0), 0), true);
+    ed.plugins.own[0].window.is_turned_and_closed();
+    windows(&mut ed, false);
+    assert!(ed.plugins.own.is_empty());
+    assert_eq!(ed.p.tracks[0].effects[0].state, set(0.25));
 }

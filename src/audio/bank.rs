@@ -298,6 +298,9 @@ impl Bank {
         all.iter().find_map(|p| p.lacks.as_ref()).map_or(Ok(()), |why| Err(crate::plugins::without(why)))?;
         Ok(all)
     }
+    pub(super) fn stop(&self) -> Arc<AtomicBool> {
+        self.1.stop.clone()
+    }
     pub(super) fn exports(&self) -> bool {
         self.1.export
     }

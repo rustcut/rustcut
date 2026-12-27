@@ -19,6 +19,7 @@ use std::time::Duration;
 pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progress) {
     let bank = &bank.until(prog.stop.clone());
     let _awake = Awake::new(false);
+    let _until = plugins::until(Some(prog.stop.clone()));
     project.wait_for_effects(&prog.stop);
     let _held = hold_effect_files();
     let (strange, lost): (Vec<_>, Vec<_>) = project.missing_effects().into_iter().partition(|m| m.1 == Missing::Asks);
@@ -67,6 +68,8 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
     let _ = std::fs::remove_file(&sound);
     let _ = std::fs::remove_file(sound.with_extension("chapters"));
     (0..set.captions.len()).for_each(|n| _ = std::fs::remove_file(text_file(&sound, n)));
+    // whatever went wrong after that is no news
+    let r = if prog.stop.load(Ordering::Relaxed) { r.map_err(|_| CANCELLED.into()) } else { r };
     let r = match r {
         Ok(()) => put(&part, &set.path, set.folder(), set.replace),
         Err(e) => {
@@ -242,7 +245,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     p.hide_captions(wanted);
     _ = plugins::failed();
     if !matches!(set.format, Format::Gif | Format::Png | Format::Frames)
-        && let Some((of, _, no)) = plugins::settle(&mut p, (from, to)).into_iter().next()
+        && let Some((of, _, no)) = plugins::settle(&mut p, (from, to), false).into_iter().next()
     {
         return Err(plugins::without(&no.says(of.of.name)));
     }

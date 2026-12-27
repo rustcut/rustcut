@@ -1,4 +1,5 @@
-//! A VST3 file inside of the test program: one plugin that makes everything half as loud, and one that is 1000 samples late too.
+//! A VST3 file inside of the test program: one plugin that makes everything half as loud, one that is 1000 samples late too, and one
+//! for each way in which real ones answer when rustcut turns their gain.
 // SAFETY, for all of this file: only our own host calls it, with pointers that are good as long as the call
 #![allow(clippy::undocumented_unsafe_blocks)]
 use super::test_plugin::DELAY;
@@ -10,7 +11,19 @@ use vst3::Steinberg::Vst::*;
 use vst3::Steinberg::*;
 use vst3::{Class, ComPtr, ComRef, ComWrapper};
 
-pub const IDS: [&str; 2] = ["01010101010101010101010101010101", "02020202020202020202020202020202"];
+/// The first says nothing. The others say the same value, a rounded one, the one before it a moment later, that something is not
+/// saved, that values have changed, or all of that. "Many" has more values than are shown at once,
+/// and "Crash" does so when it is turned up.
+// stays English
+const NAMES: [&str; 11] = ["Half", "Late", "Same", "Rounded", "Old", "Dirty", "Changed", "All", "Many", "Slow", "Crash"];
+/// the number of the one with this name
+#[cfg(test)]
+pub fn id(name: &str) -> String {
+    let i = NAMES.iter().position(|n| n.eq_ignore_ascii_case(name)).unwrap();
+    format!("{:02X}", i + 1).repeat(16)
+}
+/// where the gain is among the many
+const MANY: i32 = 40;
 
 struct Factory;
 pub fn factory() -> ComPtr<IPluginFactory> {
@@ -28,20 +41,22 @@ impl IPluginFactoryTrait for Factory {
         kResultOk
     }
     unsafe fn countClasses(&self) -> int32 {
-        3
+        NAMES.len() as i32 + 1
     }
     // stays English
     unsafe fn getClassInfo(&self, i: int32, info: *mut PClassInfo) -> tresult {
         unsafe {
             (*info).cid = [i as c_char + 1; 16];
-            put(&mut (*info).name, ["Half", "Late", "Its window"][i as usize]);
-            put(&mut (*info).category, if i < 2 { "Audio Module Class" } else { "Component Controller Class" });
+            let name = NAMES.get(i as usize);
+            put(&mut (*info).name, name.unwrap_or(&"Its window"));
+            put(&mut (*info).category, if name.is_some() { "Audio Module Class" } else { "Component Controller Class" });
         }
         kResultOk
     }
     unsafe fn createInstance(&self, cid: FIDString, iid: FIDString, obj: *mut *mut c_void) -> tresult {
-        let late = unsafe { *cid } == 2;
-        let new = State { late, gain: Cell::new(0.5), line: RefCell::new([[0.0; 2]; DELAY].into()) };
+        let name = NAMES[unsafe { *cid } as usize - 1];
+        let line = RefCell::new([[0.0; 2]; DELAY].into());
+        let new = State { name, late: name == "Late", gain: Cell::new(0.5), line, told: Cell::new(0.5), host: Default::default() };
         let p = ComWrapper::new(new).to_com_ptr::<FUnknown>().unwrap();
         let p = std::mem::ManuallyDrop::new(p);
         unsafe {
@@ -53,10 +68,96 @@ impl IPluginFactoryTrait for Factory {
 }
 
 struct State {
+    name: &'static str,
     late: bool,
+    /// what its half with the values was told last, and who wants to hear about them
+    told: Cell<f64>,
+    host: RefCell<Option<ComPtr<IComponentHandler>>>,
     gain: Cell<f32>,
     line: RefCell<VecDeque<[f32; 2]>>,
 }
+impl State {
+    // stays English
+    fn answer(&self, v: f64) {
+        let before = self.told.replace(v);
+        let Some(host) = self.host.borrow().clone() else { return };
+        let is = |name: &str| self.name == name || self.name == "All";
+        let hand = |host: &ComPtr<IComponentHandler>, v: f64| unsafe {
+            host.beginEdit(7);
+            host.performEdit(7, v);
+            host.endEdit(7);
+        };
+        if is("Same") {
+            hand(&host, v);
+        }
+        if is("Rounded") {
+            hand(&host, (v * 5.0).round() / 5.0);
+        }
+        if is("Dirty") {
+            unsafe { host.cast::<IComponentHandler2>().unwrap().setDirty(1) };
+        }
+        if is("Changed") {
+            unsafe { host.restartComponent(RestartFlags_::kParamValuesChanged as i32) };
+        }
+        if is("Old") {
+            let host = Everywhere(host);
+            std::thread::spawn(move || {
+                let host = host;
+                std::thread::sleep(std::time::Duration::from_millis(12));
+                hand(&host.0, before);
+            });
+        }
+    }
+}
+/// others do that with a clock on the main thread, and our host takes it from everywhere
+struct Everywhere(ComPtr<IComponentHandler>);
+unsafe impl Send for Everywhere {}
+
+/// a window with nothing in it
+struct View;
+impl Class for View {
+    type Interfaces = (IPlugView,);
+}
+impl IPlugViewTrait for View {
+    unsafe fn isPlatformTypeSupported(&self, _: FIDString) -> tresult {
+        kResultOk
+    }
+    unsafe fn attached(&self, _: *mut c_void, _: FIDString) -> tresult {
+        kResultOk
+    }
+    unsafe fn removed(&self) -> tresult {
+        kResultOk
+    }
+    unsafe fn onWheel(&self, _: f32) -> tresult {
+        kResultFalse
+    }
+    unsafe fn onKeyDown(&self, _: char16, _: int16, _: int16) -> tresult {
+        kResultFalse
+    }
+    unsafe fn onKeyUp(&self, _: char16, _: int16, _: int16) -> tresult {
+        kResultFalse
+    }
+    unsafe fn getSize(&self, size: *mut ViewRect) -> tresult {
+        unsafe { size.write(ViewRect { left: 0, top: 0, right: 240, bottom: 120 }) };
+        kResultOk
+    }
+    unsafe fn onSize(&self, _: *mut ViewRect) -> tresult {
+        kResultOk
+    }
+    unsafe fn onFocus(&self, _: TBool) -> tresult {
+        kResultOk
+    }
+    unsafe fn setFrame(&self, _: *mut IPlugFrame) -> tresult {
+        kResultOk
+    }
+    unsafe fn canResize(&self) -> tresult {
+        kResultFalse
+    }
+    unsafe fn checkSizeConstraint(&self, _: *mut ViewRect) -> tresult {
+        kResultFalse
+    }
+}
+
 impl Class for State {
     type Interfaces = (IComponent, IAudioProcessor, IEditController);
 }
@@ -136,6 +237,7 @@ impl IAudioProcessorTrait for State {
         }
         kNotImplemented
     }
+    // stays English
     unsafe fn process(&self, data: *mut ProcessData) -> tresult {
         unsafe {
             let d = &*data;
@@ -148,6 +250,12 @@ impl IAudioProcessorTrait for State {
                 if q.getParameterId() == 7 {
                     self.gain.set(v as f32);
                 }
+            }
+            if self.name == "Slow" {
+                std::thread::sleep(std::time::Duration::from_millis(8));
+            }
+            if self.name == "Crash" && self.gain.get() > 0.8 {
+                std::process::abort();
             }
             let (from, to) = ((*d.inputs).__field0.channelBuffers32, (*d.outputs).__field0.channelBuffers32);
             let mut line = self.line.borrow_mut();
@@ -177,12 +285,15 @@ impl IEditControllerTrait for State {
         kNotImplemented
     }
     unsafe fn getParameterCount(&self) -> int32 {
-        1
+        if self.name == "Many" { MANY + 1 } else { 1 }
     }
-    unsafe fn getParameterInfo(&self, _: int32, info: *mut ParameterInfo) -> tresult {
+    // stays English
+    unsafe fn getParameterInfo(&self, i: int32, info: *mut ParameterInfo) -> tresult {
+        let gain = i + 1 == unsafe { self.getParameterCount() };
+        let name = if gain { "Gain".into() } else { format!("Number {i}") };
         unsafe {
-            (*info).id = 7;
-            (*info).title.iter_mut().zip("Gain".encode_utf16()).for_each(|(to, c)| *to = c as TChar);
+            (*info).id = if gain { 7 } else { 100 + i as u32 };
+            (*info).title.iter_mut().zip(name.encode_utf16()).for_each(|(to, c)| *to = c as TChar);
             (*info).defaultNormalizedValue = 0.5;
             (*info).flags = ParameterInfo_::ParameterFlags_::kCanAutomate as i32;
         }
@@ -205,13 +316,17 @@ impl IEditControllerTrait for State {
     unsafe fn getParamNormalized(&self, _: ParamID) -> ParamValue {
         self.gain.get() as f64
     }
-    unsafe fn setParamNormalized(&self, _: ParamID, _: ParamValue) -> tresult {
+    unsafe fn setParamNormalized(&self, id: ParamID, v: ParamValue) -> tresult {
+        if id == 7 {
+            self.answer(v);
+        }
         kResultOk
     }
-    unsafe fn setComponentHandler(&self, _: *mut IComponentHandler) -> tresult {
+    unsafe fn setComponentHandler(&self, host: *mut IComponentHandler) -> tresult {
+        *self.host.borrow_mut() = unsafe { ComRef::from_raw(host) }.map(|h| h.to_com_ptr());
         kResultOk
     }
     unsafe fn createView(&self, _: FIDString) -> *mut IPlugView {
-        std::ptr::null_mut()
+        ComWrapper::new(View).to_com_ptr::<IPlugView>().unwrap().into_raw()
     }
 }
