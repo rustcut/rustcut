@@ -261,7 +261,9 @@ fn all_effects_of_a_picture_share_what_it_may_cost() {
         // what they draw has gone to the card without this, one by one
         drop(enc);
         let bytes = read(&gpu, gpu.device.create_command_encoder(&Default::default()), &out, [0, 0, 1, 1]).unwrap();
-        assert_eq!(unhalf(u16::from_le_bytes([bytes[0], bytes[1]])), unhalf(half(chain.left as f32)));
+        let (drawn, left) = (unhalf(u16::from_le_bytes([bytes[0], bytes[1]])), chain.left as f32);
+        // some drivers round to a half float and some cut it off
+        assert!((drawn - left).abs() <= left / 1024.0, "{drawn} {left}");
         (chain.left, chain.room)
     };
     assert_eq!(had(8).0, alone.1, "the first eight have all they may have");
