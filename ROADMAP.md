@@ -10,16 +10,16 @@ Version 1.0 is the full editor: every list from 0.1 to 0.9, plus the production 
 |---|---|---|---|---|
 | 0.1 | Cut a real video and export it | 44 | 3 | 47 |
 | 0.2 | Animate anything: keyframes, tweens, speed ramps | 27 | 2 | 29 |
-| 0.3 | Effects, masks, green screen, transitions, 3D | 22 | 12 | 36 |
+| 0.3 | Effects, masks, green screen, transitions, 3D | 22 | 12 | 34 |
 | 0.4 | Text, speech to text, captions, editing by transcript | 6 | 10 | 28 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Full colour grading and HDR | 4 | 7 | 17 |
 | 0.7 | Huge projects, multicam, professional formats | 4 | 12 | 40 |
-| 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 18 |
-| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 8 | 13 | 44 |
-| 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 11 | 27 |
+| 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 20 |
+| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 13 | 45 |
+| 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 143 of 311 done, 78 started.
+**Until production:** 144 of 312 done, 79 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -144,7 +144,6 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Stickers, emoji, GIFs and Lottie animations. *So far: all emoji, and GIF, APNG and WebP that go round. No Lottie, docs/DECISIONS.md says why.*
 - [x] Split screens, picture in picture and gameplay with webcam from ready-made layouts
 - [ ] Progress bar, timer and countdown. *So far: all three are there, with one look each for the timer and the countdown. Their figures are our own, another font is not possible yet.*
-- [ ] Node view for complex compositing
 
 **Masks and keying**
 - [x] Shape and pen masks with feather, expand, invert and combine
@@ -172,7 +171,6 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] A small collection of really good transitions: slides, spins, zooms, blurs, glitches, light leaks, shapes and luma wipes. The large library comes with 0.9
 - [x] Adjustable length, direction, easing and alignment for each one
 - [x] Apply one transition to every cut at once
-- [ ] Morph cut that hides a jump in an interview
 
 **3D**
 - [ ] Layers in 3D space, with camera, lights, shadows and depth of field. *So far: all of it is built and was tried in the window with a software renderer: ready scenes, camera moves, handles, focus on a layer, three kinds of light, a floor. On Windows with a real graphics card two people tried the ready title in a room, the rest not yet.*
@@ -334,6 +332,8 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 These run on your PC. Models are downloaded only when you first use a tool.
 
 **Picture**
+- [ ] Node view for complex compositing
+- [ ] Morph cut that hides a jump in an interview
 - [ ] Background removal without a green screen † *So far: finds people in videos and photos, in the background and without a graphics card. Not things or animals, and one can not paint what was missed.*
 - [ ] Select any object with a click and follow it through the shot. *So far: a box drawn around it, or one of a usual size with a click, is followed both ways.*
 - [ ] Remove an object and fill in what was behind it
