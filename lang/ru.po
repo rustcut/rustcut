@@ -45,6 +45,11 @@ msgstr "на диске мало места, для этого звука нуж
 msgid "ffmpeg stopped responding, the file may be on a drive that is gone"
 msgstr "ffmpeg перестал отвечать. Возможно, диск с этим файлом отключён"
 
+# ---------- audio/plugin.rs ----------
+
+msgid "The plugin {} changed its delay during the export, so its sound would no longer be in sync. It helps to keep the values that change its delay the same"
+msgstr "Плагин {} изменил свою задержку во время экспорта, и его звук разошёлся бы с остальным. Поможет, если параметры, от которых зависит задержка, не меняются"
+
 # ---------- audio/record.rs ----------
 
 msgid "To record the computer's sound, rustcut needs the program parec. It is in the package pulseaudio-utils, or libpulse."
@@ -1077,9 +1082,6 @@ msgstr "Наклон"
 msgid "Carousel"
 msgstr "Карусель"
 
-msgid "Ticker"
-msgstr "Бегущая строка"
-
 msgid "Bounce"
 msgstr "Отскок"
 
@@ -1115,6 +1117,9 @@ msgstr "Волна"
 
 msgid "Jitter"
 msgstr "Дрожание"
+
+msgid "Ticker"
+msgstr "Бегущая строка"
 
 # ---------- model/automation.rs ----------
 
@@ -5166,6 +5171,9 @@ msgstr "В плагине {name} произошёл сбой"
 msgid "The plugin {name} is waiting for your yes, because this project comes from another computer. Open the project in rustcut to switch it on"
 msgstr "Плагин {name} ждёт вашего разрешения: этот проект сделан на другом компьютере. Откройте его в окне rustcut"
 
+msgid "The plugin reports an error"
+msgstr "Плагин сообщает об ошибке"
+
 msgid "The plugin {name} has crashed{how} and was restarted"
 msgstr "В плагине {name} произошёл сбой{how}. Он запущен заново"
 
@@ -5181,11 +5189,17 @@ msgstr "Его настройки занимают больше {} МБ"
 msgid "Its settings are missing from the project"
 msgstr "В проекте нет его настроек"
 
+msgid "{why}. You hear the sound without it"
+msgstr "{why}. Звук идёт без него"
+
 msgid "The plugin hangs or crashes when it's opened"
 msgstr "Плагин зависает или падает при открытии"
 
 msgid "The plugin {name} is too slow for this computer, so it's off during playback. Your export will have it"
 msgstr "Плагин {name} слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет"
+
+msgid "{why}. Switch the effect off to export without it"
+msgstr "{why}. Чтобы экспортировать без этого эффекта, выключите его"
 
 # ---------- plugins/vst3.rs ----------
 

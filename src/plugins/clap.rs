@@ -37,6 +37,7 @@ use std::cell::Cell;
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
+use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::mpsc::Sender;
 use std::thread::ThreadId;
 use std::time::Duration;
@@ -156,7 +157,14 @@ impl Library {
 
     /// One of them, ready to get sound. `n` is what it is called in `Msg`.
     pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>, state: Option<&[u8]>, offline: bool) -> Result<Running, String> {
-        let hooks = Box::new(Hooks { n, tx, main: std::thread::current().id(), plugin: Cell::new(null()), clocks: Cell::new(0) });
+        let hooks = Box::new(Hooks {
+            n,
+            tx,
+            main: std::thread::current().id(),
+            plugin: Cell::new(null()),
+            clocks: Cell::new(0),
+            restarts: AtomicBool::new(false),
+        });
         let host = Box::new(clap_host {
             clap_version: CLAP_VERSION,
             host_data: (&raw const *hooks).cast_mut().cast(),
@@ -215,6 +223,8 @@ struct Hooks {
     /// these two are only for the main thread
     plugin: Cell<*const clap_plugin>,
     clocks: Cell<u32>,
+    /// it has asked for `Msg::Restart` and did not get it yet
+    restarts: AtomicBool,
 }
 
 /// # Safety
@@ -338,7 +348,9 @@ unsafe extern "C" fn nothing(_: *const clap_host) {}
 unsafe extern "C" fn restart(host: *const clap_host) {
     // SAFETY: as above
     let h = unsafe { hooks(host) };
-    _ = h.tx.send(Msg::Restart(h.n));
+    if !h.restarts.swap(true, SeqCst) {
+        _ = h.tx.send(Msg::Restart(h.n));
+    }
 }
 unsafe extern "C" fn callback(host: *const clap_host) {
     // SAFETY: as above
@@ -406,6 +418,7 @@ unsafe impl Send for Running {}
 impl Running {
     /// on the main thread
     pub fn activate(&mut self) -> bool {
+        self.hooks.restarts.store(false, SeqCst);
         for (side, ports) in [true, false].into_iter().zip(&mut [vec![], vec![]]) {
             if let Some(clap_plugin_audio_ports { count: Some(count), get: Some(get) }) =
                 ask::<clap_plugin_audio_ports>(self.plugin, CLAP_EXT_AUDIO_PORTS)
@@ -433,6 +446,10 @@ impl Running {
     }
     pub fn main(&self) -> Main {
         Main(self.plugin)
+    }
+    /// It wants to be started again, and what it makes until then is not right.
+    pub fn restarts(&self) -> bool {
+        self.hooks.restarts.load(SeqCst)
     }
     /// How many channels its main ports have. Without any it makes sound by itself or only listens.
     pub fn channels(&self) -> [usize; 2] {

@@ -4,6 +4,7 @@ use crate::audio::{Bands, Frame, Heard, Mixer, bands};
 use crate::lock::Mutex;
 use crate::media::{cache_dir, cache_grew, ffmpeg, free_space, inside, no_start, open};
 use crate::model::*;
+use crate::plugins;
 use memmap2::{Mmap, MmapMut};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -23,6 +24,8 @@ pub struct Pcm {
     bands: OnceLock<Bands>,
     looking: AtomicBool,
     looked: AtomicUsize,
+    /// Why a plugin is not heard in the mix of this timeline. Only a whole one is found in the cache again.
+    pub lacks: Option<String>,
     path: PathBuf,
     /// a shared lock on the cache file tells every rustcut that it is in use
     _file: std::fs::File,
@@ -50,7 +53,7 @@ impl Pcm {
         let (count, peaks) = read_end(&map, channels).ok_or_else(damaged)?;
         let _ = f.set_modified(std::time::SystemTime::now()); // the cache drops what was not used for longest
         let (bands, looking, looked) = (OnceLock::new(), AtomicBool::new(false), AtomicUsize::new(0));
-        Ok(Pcm { map, count, channels, peaks, bands, looking, looked, path: path.into(), _file: f })
+        Ok(Pcm { map, count, channels, peaks, bands, looking, looked, lacks: None, path: path.into(), _file: f })
     }
     #[cfg(test)]
     pub(super) fn path(&self) -> &Path {
@@ -155,7 +158,7 @@ pub fn decode(path: &Path, how: Heard, channels: u8, repairs: &[Repair]) -> Resu
         let mut c = ffmpeg();
         c.arg("-copyts");
         open(&mut c, path);
-        convert(c.args(["-map", &sound]), &af, count, part)
+        convert(c.args(["-map", &sound]), &af, count, part).map(|()| None)
     })
 }
 
@@ -172,8 +175,8 @@ pub(super) fn mixed(seat: &Seat, q: &Project, path: &Path, how: Heard, channels:
         let gone: Vec<Id> = q.media.iter().filter(|m| !m.is_line() && !m.path.exists()).map(|m| m.id).collect();
         let clips = q.tracks.iter_mut().flat_map(|t| &mut t.clips);
         clips.filter(|c| c.media().is_some_and(|m| gone.contains(&m))).for_each(|c| c.muted = true);
-        let q = &q;
-        let _all = seat.aside(|| seat.bank.wait_all(q, &AtomicBool::new(false)))?;
+        let all = seat.aside(|| seat.bank.wait_all(&q, &AtomicBool::new(false)))?;
+        let mut lacks = all.iter().find_map(|p| p.lacks.clone());
         let say = |e: std::io::Error| crate::model::plain(&e);
         // 60 s after the last heard sound, so echoes can end
         let heard = q.tracks.iter().filter(|t| q.hears(t)).flat_map(|t| &t.clips).filter(|c| q.sounds(c)).map(|c| c.end()).max();
@@ -182,17 +185,48 @@ pub(super) fn mixed(seat: &Seat, q: &Project, path: &Path, how: Heard, channels:
             return Err(t!("this timeline is longer than a day").into());
         }
         room_for(part, end as f64 / SR as f64, count)?;
-        let mut f = std::io::BufWriter::with_capacity(1 << 20, std::fs::File::create(part).map_err(say)?);
-        let mut mixer = Mixer::new(None);
-        let mut block = vec![0f32; SR as usize / 2 * count];
-        for at in (0..end).step_by(SR as usize / 2) {
-            let now = &mut block[..(end - at).min(SR / 2) as usize * count];
-            mixer.mix_to(q, &seat.bank, at, 1, now, count);
-            crate::plugins::failed().map_or(Ok(()), Err)?;
-            std::io::Write::write_all(&mut f, bytemuck::cast_slice(now)).map_err(say)?;
+        let mut lost = |p: &Plugin, state: Option<u64>, why: String, asks: bool| {
+            if !seat.bank.exports() && !asks {
+                plugins::does_not_work(p, state, why.clone());
+            }
+            _ = lacks.get_or_insert(why);
+        };
+        for (p, state, no) in plugins::settle(&mut q, (0, i64::MAX / 4)) {
+            lost(&p, state, no.says(p.of.name), no == plugins::No::Stranger);
         }
-        std::io::Write::flush(&mut f).map_err(say)
+        // one that fails on the way is left out from the beginning
+        while let Err((p, why)) = mix_into(&q, seat, part, end, count).map_err(say)? {
+            let mut state = None;
+            q.each_heard_plugin((0, i64::MAX / 4), |e, _| {
+                if e.plugin().is_some_and(|o| o.of == p.of) {
+                    state = state.or(e.state.as_ref().map(PluginState::id));
+                    e.off = true;
+                }
+            });
+            lost(&p, state, why, false);
+        }
+        Ok(lacks)
     })
+}
+
+/// Writes the whole mix. The inner error is a plugin that failed, and why.
+fn mix_into(q: &Project, seat: &Seat, part: &Path, end: i64, count: usize) -> std::io::Result<Result<(), (Plugin, String)>> {
+    let mut f = std::io::BufWriter::with_capacity(1 << 20, std::fs::File::create(part)?);
+    let mut mixer = Mixer::new(None);
+    let mut block = vec![0f32; SR as usize / 2 * count];
+    _ = plugins::failed();
+    for at in (0..end).step_by(SR as usize / 2) {
+        let now = &mut block[..(end - at).min(SR / 2) as usize * count];
+        mixer.mix_to(q, &seat.bank, at, 1, now, count);
+        if let Some(f) = plugins::which_failed() {
+            return Ok(Err(f));
+        }
+        std::io::Write::write_all(&mut f, bytemuck::cast_slice(now))?;
+    }
+    // it asks its plugins once more
+    drop(mixer);
+    std::io::Write::flush(&mut f)?;
+    Ok(plugins::which_failed().map_or(Ok(()), Err))
 }
 
 /// files that are being made, and how large they will be
@@ -223,8 +257,13 @@ fn stamp(path: &Path) -> Result<Stamp, String> {
     Ok((meta.len(), meta.modified().ok()))
 }
 
-/// A sound from the cache, `make` writes its samples when it is missing.
-fn cached(of: (&Path, &[Stamp]), how: Heard, channels: u8, make: impl FnOnce(&Path, usize) -> Result<(), String>) -> Result<Pcm, String> {
+/// A sound from the cache, `make` writes its samples when it is missing. It says what is missing in them, see `Pcm::lacks`.
+fn cached(
+    of: (&Path, &[Stamp]),
+    how: Heard,
+    channels: u8,
+    make: impl FnOnce(&Path, usize) -> Result<Option<String>, String>,
+) -> Result<Pcm, String> {
     use std::hash::{Hash, Hasher};
     let mut h = std::hash::DefaultHasher::new();
     // it changes when sounds are decoded in another way, or timelines are mixed in another way
@@ -242,11 +281,15 @@ fn cached(of: (&Path, &[Stamp]), how: Heard, channels: u8, make: impl FnOnce(&Pa
     let part = file.with_extension(format!("{}-{}.part", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     let made = make(&part, count);
     GROWING.lock().unwrap().retain(|g| g.0 != part);
-    let made = made.and_then(|_| {
+    let mut file = file;
+    let made = made.and_then(|lacks| {
         let held = finish(&part, count).map_err(|e| plain(&e))?;
-        std::fs::rename(&part, &file).map_err(|e| e.to_string()).map(|_| held)
+        if lacks.is_some() {
+            file = part.with_extension("sound"); // a name of its own, so nobody takes it for the whole one
+        }
+        std::fs::rename(&part, &file).map_err(|e| e.to_string()).map(|_| (held, lacks))
     });
-    let _held = match made {
+    let (_held, lacks) = match made {
         Ok(f) => f,
         Err(e) => {
             let _ = std::fs::remove_file(&part);
@@ -254,7 +297,7 @@ fn cached(of: (&Path, &[Stamp]), how: Heard, channels: u8, make: impl FnOnce(&Pa
             return Pcm::load(&file, count).map_err(|_| e);
         }
     };
-    let pcm = Pcm::load(&file, count).map_err(|e| e.to_string());
+    let pcm = Pcm::load(&file, count).map(|p| Pcm { lacks, ..p }).map_err(|e| e.to_string());
     cache_grew();
     pcm
 }
@@ -269,7 +312,7 @@ fn repaired(
     cached(of, how, channels, |part, _| {
         let p = whole()?;
         room_for(part, p.count as f64 / p.channels as f64 / SR as f64, p.channels)?;
-        patch(&p, part, repairs).map_err(|e| plain(&e))
+        patch(&p, part, repairs).map_err(|e| plain(&e)).map(|()| p.lacks)
     })
 }
 

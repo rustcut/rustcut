@@ -155,10 +155,13 @@ fn look(ed: &Editor) {
             }
         });
         SEARCH.going.store(false, Relaxed);
-        Msg::Said(Ok(match all().len() {
-            0 => t!("No plugins found. Add the folder yours are in").into(),
-            1 => t!("Found one plugin").into(),
-            n => tf!("Found {n} plugins"),
+        Msg::Do(Box::new(|ed| {
+            ed.bank.forget_failures(false);
+            match all().len() {
+                0 => ed.say("No plugins found. Add the folder yours are in"),
+                1 => ed.say("Found one plugin"),
+                n => ed.say(tf!("Found {n} plugins")),
+            }
         }))
     });
 }
@@ -411,6 +414,14 @@ fn effect(p: &Project, (whose, i): Seat) -> Option<&Effect> {
     whose.effects(p)?.get(i)
 }
 
+/// What a hand has just done in the windows is in the project after this. Before it is saved, exported or closed.
+pub fn catch_up(ed: &mut Editor) {
+    if !ed.plugins.own.is_empty() {
+        ed.plugins.own.iter().for_each(|o| o.window.catch_up());
+        windows(ed, ed.plugins.front);
+    }
+}
+
 /// The windows and the project hear of each other.
 fn windows(ed: &mut Editor, front: bool) {
     let mut all = std::mem::take(&mut ed.plugins.own);
@@ -514,6 +525,19 @@ fn numbers_of_a_plugin_are_short() {
 pub fn tick(ed: &mut Editor) {
     plugins::news().into_iter().for_each(|n| ed.complain(n));
     plugins::tidy();
+    for (seat, of, delay) in plugins::later() {
+        ed.in_every_step(|p| {
+            let known = |e: &Effect| {
+                e.plugin().is_some_and(|p| p.of.id == of.0 && p.delay < delay) && e.state.as_ref().map(PluginState::id) == of.1
+            };
+            effect(p, seat).filter(|e| known(e))?;
+            let mut p = p.clone();
+            if let Fx::Plugin(x) = &mut seat.0.effects_mut(&mut p)?.get_mut(seat.1)?.fx {
+                x.delay = delay;
+            }
+            Some(p)
+        });
+    }
     if ed.plugins.desk.as_ref().is_some_and(|d| d.used.elapsed() > Duration::from_secs(5)) {
         ed.plugins.desk = None;
     }
@@ -571,20 +595,28 @@ fn question(ed: &mut Editor, ctx: &Context) {
         ed.p.allow_plugins();
         // now it differs from its file, so the yes is saved with it
         ed.in_every_step(|p| Some(p.marked()));
+        // compound clips were mixed without them
+        ed.bank.forget_failures(false);
     }
 }
 
-/// Why the plugin with these settings is not heard, in the window of the effect.
+fn no(e: &Effect) -> Option<No> {
+    plugins::trouble(e.plugin()?, e.state.as_ref())
+}
+/// Why the plugin with these settings is not heard.
+pub fn why_silent(e: &Effect) -> Option<String> {
+    Some(match no(e)? {
+        No::Missing => t!("It isn't installed here, so you hear the sound without it. It stays in the project.").into(),
+        No::Stranger => t!("The project comes from another computer, and nobody has switched on its plugins yet.").into(),
+        No::Broken(why) => tf!("{why}. You hear the sound without it"),
+        _ => t!("It crashed or was too slow, so it's off during playback.").into(),
+    })
+}
+/// The same in the window of the effect.
 pub fn trouble(ed: &mut Editor, ui: &mut Ui, e: &Effect) {
-    let Some(p) = e.plugin() else { return };
-    let Some(no) = plugins::trouble(p, e.state.as_ref()) else { return };
-    let text = match no {
-        No::Missing => t!("It isn't installed here, so you hear the sound without it. It stays in the project."),
-        No::Stranger => t!("The project comes from another computer, and nobody has switched on its plugins yet."),
-        _ => t!("It crashed or was too slow, so it's off during playback."),
-    };
+    let Some(text) = why_silent(e) else { return };
     ui.label(RichText::new(text).color(theme::KEY));
-    if no == No::Stranger && ui.add(big("Switch them on...")).clicked() {
+    if no(e) == Some(No::Stranger) && ui.add(big("Switch them on...")).clicked() {
         ed.plugins.asks = true;
     }
 }

@@ -311,6 +311,38 @@ impl Project {
             }
         });
     }
+    /// Every plugin among the effects of the open timeline that is not switched off, and whether somebody hears it in these frames.
+    /// Those in compound clips belong to the timelines of these.
+    pub fn each_heard_plugin(&mut self, (from, to): (i64, i64), mut f: impl FnMut(&mut Effect, bool)) {
+        let n = self.tracks.len();
+        // a transition lets a clip begin earlier and end later
+        let more = self.tracks.iter().flat_map(|t| &t.clips).filter_map(|c| Some(c.trans.as_ref()?.len)).max().unwrap_or(0);
+        let (from, to) = (from - more, to + more);
+        let brings = |t: &Track| self.hears(t) && t.clips.iter().any(|c| self.sounds(c) && c.start < to && c.end() > from);
+        let mut heard: Vec<bool> = self.strips().map(brings).collect();
+        // from the tracks into the groups, which can lie in each other
+        while let Some(b) = (n..heard.len()).find(|b| {
+            let of = self.buses[b - n].id;
+            let goes = |(i, t): (usize, &Track)| heard[i] && t.goes().any(|to| to == of);
+            !heard[*b] && self.hears(&self.buses[b - n]) && self.strips().enumerate().any(goes)
+        }) {
+            heard[b] = true;
+        }
+        let clips: BTreeSet<Id> = (0..n)
+            .filter(|i| heard[*i])
+            .flat_map(|i| &self.tracks[i].clips)
+            .filter(|c| self.sounds(c) && c.start < to && c.end() > from)
+            .map(|c| c.id)
+            .collect();
+        for (t, heard) in self.tracks.iter_mut().chain(&mut self.buses).zip(heard) {
+            let of_clips = t.clips.iter_mut().flat_map(|c| {
+                let heard = clips.contains(&c.id);
+                c.sound_effects.iter_mut().map(move |e| (e, heard))
+            });
+            let all = t.effects.iter_mut().map(|e| (e, heard)).chain(of_clips);
+            all.filter(|(e, _)| !e.off && matches!(e.fx, Fx::Plugin(_))).for_each(|(e, heard)| f(e, heard));
+        }
+    }
     /// Plugins that wait for a yes, each once.
     pub fn strange_plugins(&self) -> Vec<Plugin> {
         let mut all: Vec<Plugin> = vec![];

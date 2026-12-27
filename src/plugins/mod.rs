@@ -22,7 +22,7 @@ use crate::lock::{Condvar, Mutex};
 use crate::model::{
     Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, from_base64, plugin_allowed, plugin_value, to_base64,
 };
-use shared::{CHANGES, FROM, SLEEPS, Shared, WANTED};
+use shared::{CHANGES, ERRS, FROM, SLEEPS, Shared, WANTED};
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Write};
@@ -44,10 +44,14 @@ const LOADS: Duration = Duration::from_secs(60);
 const LOOKS: Duration = Duration::from_secs(20);
 /// how long an export waits for one chunk
 const HANGS: Duration = Duration::from_secs(10);
+/// how long a process may take to end
+const ENDS: Duration = Duration::from_secs(3);
 /// so long one that nobody uses stays, for the next jump of the playhead
 const IDLE: Duration = Duration::from_secs(30);
 /// A plugin that dies is started again once.
 const LIVES: u32 = 2;
+/// so often one gets a piece of sound before its delay counts, when it does not stay the same earlier
+const TRIES: usize = 20;
 
 /// What there is to know about all of them.
 struct All {
@@ -57,11 +61,23 @@ struct All {
     deaths: BTreeMap<PathBuf, u32>,
     /// these are too slow for playing here
     slow: Vec<String>,
+    /// Those that do not work while playing with this state, and why. Somebody was told.
+    broken: Vec<((String, Option<u64>), String)>,
+    /// effects whose plugin is later than the project says: where, which with which state, and samples
+    late: Vec<(Seat, (String, Option<u64>), u32)>,
     idle: Vec<(Arc<Plug>, Instant)>,
     news: Vec<String>,
 }
-static ALL: Mutex<All> =
-    Mutex::new(All { known: BTreeMap::new(), running: BTreeMap::new(), deaths: BTreeMap::new(), slow: vec![], idle: vec![], news: vec![] });
+static ALL: Mutex<All> = Mutex::new(All {
+    known: BTreeMap::new(),
+    running: BTreeMap::new(),
+    deaths: BTreeMap::new(),
+    slow: vec![],
+    broken: vec![],
+    late: vec![],
+    idle: vec![],
+    news: vec![],
+});
 
 /// where an effect is: on what, and the how manieth there
 pub type Seat = (Whose, usize);
@@ -77,7 +93,9 @@ fn ring() {
 
 /// The plugin with this id, "clap:" or "vst3:" and what its maker calls it, is in this file.
 pub fn know(id: &str, file: &Path) {
-    ALL.lock().unwrap().known.insert(id.into(), file.into());
+    let mut all = ALL.lock().unwrap();
+    all.known.insert(id.into(), file.into());
+    all.broken.retain(|b| b.0.0 != id);
 }
 /// what went wrong since somebody asked last, each a sentence for the window
 pub fn news() -> Vec<String> {
@@ -98,6 +116,8 @@ pub enum No {
     Stranger,
     /// it was switched off, `news` has said why
     Off,
+    /// it said that it could not make this chunk
+    Errs,
     /// a sentence
     Broken(String),
 }
@@ -111,6 +131,7 @@ impl No {
             No::Stranger => tf!(
                 "The plugin {name} is waiting for your yes, because this project comes from another computer. Open the project in rustcut to switch it on"
             ),
+            No::Errs => tf!("{name}: {}", t!("The plugin reports an error")),
             No::Broken(why) => tf!("{name}: {why}"),
         }
     }
@@ -124,6 +145,8 @@ struct Process {
     input: Mutex<Result<ChildStdin, String>>,
     plugs: Mutex<BTreeMap<u32, Weak<Plug>>>,
     dead: AtomicBool,
+    #[cfg(test)]
+    pid: AtomicU32,
     _ticks: Ticks,
 }
 
@@ -166,6 +189,8 @@ impl Process {
             input: Mutex::new(Err(first)),
             plugs: Default::default(),
             dead: AtomicBool::new(false),
+            #[cfg(test)]
+            pid: AtomicU32::new(0),
             _ticks: Ticks::new(),
         });
         let me = Arc::downgrade(&p);
@@ -177,6 +202,8 @@ impl Process {
                 me.upgrade().iter().for_each(|p| p.died(None));
                 return;
             };
+            #[cfg(test)]
+            me.upgrade().iter().for_each(|p| p.pid.store(child.id(), SeqCst));
             let (input, output) = (child.stdin.take(), child.stdout.take());
             if let (Some(p), Some(mut input)) = (me.upgrade(), input) {
                 let mut waits = p.input.lock().unwrap();
@@ -192,7 +219,7 @@ impl Process {
             match me.upgrade() {
                 Some(p) => p.died(Some(child)),
                 // the last plug was pulled, its input is closed
-                None => _ = child.wait(),
+                None => ends(child),
             }
         });
         Ok(p)
@@ -243,6 +270,14 @@ impl Process {
                 {
                     plug.words.lock().unwrap().insert((id, bits), Some(text.into()));
                 }
+            }
+            Some("delay") => {
+                plug.asks.store(false, SeqCst);
+                plug.set_nothing();
+            }
+            Some("catch") => {
+                plug.catches.store(false, SeqCst);
+                plug.set_nothing();
             }
             Some("turned") => {
                 if let Some((id, v)) = rest.split_once(' ')
@@ -296,6 +331,16 @@ impl Process {
     }
 }
 
+/// It has nothing to do any more and ends itself, or it hangs.
+fn ends(mut child: Child) {
+    let begin = Instant::now();
+    while matches!(child.try_wait(), Ok(None)) && begin.elapsed() < ENDS {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    _ = child.kill();
+    _ = child.wait();
+}
+
 /// This program as the one that runs a plugin, or only looks what is in the file.
 fn command(file: &Path, look: bool) -> std::io::Result<Command> {
     let mut c = Command::new(std::env::current_exe()?);
@@ -339,6 +384,11 @@ pub struct Plug {
     asked: AtomicBool,
     /// what it writes for a value, None while it is asked
     words: Mutex<HashMap<(u32, u32), Option<String>>>,
+    /// how late it is was asked, and what a hand has just done in its window
+    asks: AtomicBool,
+    catches: AtomicBool,
+    /// see `hold_as`
+    offline: bool,
     /// the number of the next chunk, numbers never come again
     next: AtomicU32,
     /// Its last chunk came too late. Until it has caught up nobody who is in a hurry waits for it, the others need that time.
@@ -391,6 +441,67 @@ impl Plug {
         // stays English
         self.process.say(&format!("load {} {}\n", self.n, packed(bytes)));
     }
+    /// Its process has ended by itself.
+    pub fn died(&self) -> bool {
+        self.process.dead.load(SeqCst)
+    }
+    /// How many samples late it is now that it has done all it was handed. This waits for it.
+    pub fn delay(&self) -> Result<u32, No> {
+        self.asks.store(true, SeqCst);
+        // stays English
+        self.answer(&format!("delay {}\n", self.n), &self.asks, HANGS)?;
+        self.state()
+    }
+    /// Says this and waits until `flag` is off again.
+    fn answer(&self, line: &str, flag: &AtomicBool, most: Duration) -> Result<(), No> {
+        self.process.say(line);
+        let begin = Instant::now();
+        let mut state = self.state.lock().unwrap();
+        while flag.load(SeqCst) {
+            if let Err(no) = &*state
+                && *no != No::Loads
+            {
+                return Err(no.clone());
+            }
+            let left = most.saturating_sub(begin.elapsed());
+            if left.is_zero() {
+                return Err(No::Loads);
+            }
+            state = self.news.wait_timeout(state, left).unwrap().0;
+        }
+        Ok(())
+    }
+    /// Lets it run in silence with these values and forget that.
+    pub fn prepare(&self, turned: &[(u32, f32)]) -> Result<(), No> {
+        for i in 0..AHEAD * 2 {
+            let k = self.hand(&[[0.0; 2]; crate::audio::CHUNK], if i == 0 { turned } else { &[] });
+            self.take(k)?;
+        }
+        self.delay()?;
+        self.shared.at(FROM).store(self.next.load(SeqCst), SeqCst);
+        Ok(())
+    }
+    /// How late it is with these values. Many only know once they have run, so it gets silence and then noise.
+    fn tried(&self, turned: &[(u32, f32)]) -> Result<u32, No> {
+        let mut noise = 1u32;
+        let mut last = None;
+        for round in 0..TRIES {
+            let mut all = [0; AHEAD * 2].map(|_| [[0.0; 2]; crate::audio::CHUNK]);
+            for v in all.iter_mut().flatten().flatten().filter(|_| round > 1) {
+                noise = noise.wrapping_mul(1664525).wrapping_add(1013904223);
+                *v = (noise >> 16) as f32 / 65536.0 * 0.2 - 0.1;
+            }
+            let all: Vec<u32> = all.iter().enumerate().map(|(i, c)| self.hand(c, if round + i == 0 { turned } else { &[] })).collect();
+            all.into_iter().try_for_each(|k| self.take(k).map(|_| ()))?;
+            let now = self.delay()?;
+            if round > 3 && last.replace(now) == Some(now) {
+                break;
+            }
+            last = Some(now);
+        }
+        last.ok_or(No::Loads)
+    }
+
     /// How it is set now. None when it has nothing to say about that.
     fn saved(&self) -> Result<Option<PluginState>, No> {
         *self.says.lock().unwrap() = None;
@@ -468,8 +579,11 @@ impl Plug {
         k
     }
 
-    /// The chunk with this number. `No::Loads` when it is not there in time.
-    pub fn take(&self, k: u32) -> Result<Chunk, No> {
+    /// The chunk with this number, and how many samples late the plugin was. `No::Loads` when it is not there in time.
+    pub fn take(&self, k: u32) -> Result<(Chunk, u32), No> {
+        self.taken(k).and_then(|c| if c.1 == ERRS { Err(No::Errs) } else { Ok(c) })
+    }
+    fn taken(&self, k: u32) -> Result<(Chunk, u32), No> {
         if let Some(c) = self.shared.back(k) {
             self.behind.store(false, Relaxed);
             return Ok(c);
@@ -485,7 +599,7 @@ impl Plug {
         HURRY.set(HURRY.get().map(|h| h.saturating_sub(begin.elapsed())));
         r
     }
-    fn wait(&self, k: u32) -> Result<Chunk, No> {
+    fn wait(&self, k: u32) -> Result<(Chunk, u32), No> {
         let mut state = self.state.lock().unwrap();
         if HURRY.get().is_none() {
             let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
@@ -549,7 +663,7 @@ impl std::ops::Deref for Hold {
 }
 impl Drop for Hold {
     fn drop(&mut self) {
-        if !self.0.process.dead.load(SeqCst) {
+        if !self.0.process.dead.load(SeqCst) && !matches!(self.0.state(), Err(No::Broken(_))) {
             ALL.lock().unwrap().idle.push((self.0.clone(), Instant::now()));
         }
     }
@@ -601,6 +715,7 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
         hurries()
             && i.0.id == *id
             && !i.0.shows.load(SeqCst)
+            && !i.0.offline
             && *i.0.told.lock().unwrap() == told
             && fits(&i.0)
             && !i.0.process.dead.load(SeqCst)
@@ -637,6 +752,9 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
         shows: AtomicBool::new(false),
         hand: Default::default(),
         said: Default::default(),
+        asks: AtomicBool::new(false),
+        catches: AtomicBool::new(false),
+        offline,
         list: Mutex::new(Err(vec![])),
         asked: AtomicBool::new(false),
         words: Default::default(),
@@ -649,35 +767,89 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
     Ok(Hold(plug))
 }
 
-/// Loads every plugin of a project and writes down how late each is. Err when one can not be had. This takes its time.
-pub fn settle(p: &mut Project) -> Result<(), String> {
-    let mut end = Ok(());
-    p.each_sound_effect(|e| {
+/// Loads every plugin that is heard in these frames of the open timeline and writes down how late each is, all others are switched
+/// off. What does not work is switched off too, and comes back with its state and the reason. This takes its time.
+pub fn settle(p: &mut Project, frames: (i64, i64)) -> Vec<(Plugin, Option<u64>, No)> {
+    let mut failed: Vec<(Plugin, Option<u64>, No)> = vec![];
+    p.each_heard_plugin(frames, |e, heard| {
         let state = e.state.clone();
-        if let (Fx::Plugin(p), false, Ok(())) = (&mut e.fx, e.off, &end) {
-            end = loaded(p, state.as_ref(), true).map(|(_, d)| p.delay = d).map_err(|no| no.says(&p.of.name));
+        // values that change on their way could make it later there
+        let mut times: Vec<i64> = e.lines.values().flat_map(|l| l.keys.iter().map(|k| k.t)).chain([0]).collect();
+        times.sort();
+        times.dedup();
+        let mut values: Vec<_> = times.iter().map(|t| e.turned_at(*t as f64)).collect();
+        values.dedup();
+        let step = values.len().div_ceil(MOMENTS).max(1);
+        let Fx::Plugin(p) = &mut e.fx else { return };
+        if !heard {
+            e.off = true;
+            return;
+        }
+        let late = || -> Result<u32, No> {
+            let plug = loaded(p, state.as_ref(), true)?;
+            values.iter().step_by(step).try_fold(0, |most, v| Ok(plug.tried(v)?.max(most)))
+        };
+        match late() {
+            Ok(d) => p.delay = d,
+            Err(no) => {
+                failed.push((*p, state.as_ref().map(PluginState::id), no));
+                e.off = true;
+            }
         }
     });
-    end
+    failed
+}
+/// so many moments of a value with keys are tried
+const MOMENTS: usize = 32;
+
+/// This one does not work while playing. Says so once.
+pub fn does_not_work(p: &Plugin, state: Option<u64>, why: String) {
+    let of = (p.of.id.clone(), state);
+    let mut all = ALL.lock().unwrap();
+    if all.broken.iter().any(|b| b.0 == of) {
+        return;
+    }
+    all.news.push(tf!("{why}. You hear the sound without it"));
+    all.broken.push((of, why));
+    drop(all);
+    ring();
+}
+/// It does after all.
+pub fn works(p: &Plugin, state: Option<u64>) {
+    ALL.lock().unwrap().broken.retain(|b| (&b.0.0, b.0.1) != (&p.of.id, state));
+}
+/// The plugin that plays there is later than its effect says.
+pub fn is_later(seat: Seat, p: &Plugin, state: Option<u64>, delay: u32) {
+    let of = (p.of.id.clone(), state);
+    let mut all = ALL.lock().unwrap();
+    all.late.retain(|l| l.0 != seat);
+    all.late.push((seat, of, delay));
+    drop(all);
+    ring();
+}
+/// What `is_later` was told since somebody asked last.
+pub fn later() -> Vec<(Seat, (String, Option<u64>), u32)> {
+    std::mem::take(&mut ALL.lock().unwrap().late)
 }
 /// One that only answers questions.
 pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
     hold_as(p, state, &[], false, None)
 }
-/// Loads a plugin, and says how many samples late it is.
-fn loaded(p: &Plugin, state: Option<&PluginState>, offline: bool) -> Result<(Hold, u32), No> {
+/// Loads a plugin and waits until it is there.
+fn loaded(p: &Plugin, state: Option<&PluginState>, offline: bool) -> Result<Hold, No> {
     let plug = hold_as(p, state, &[], offline, None)?;
     let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
-    let delay = plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone()?;
-    Ok((plug, delay))
+    plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone()?;
+    Ok(plug)
 }
 /// A plugin that somebody puts into a project now, as an effect.
 pub fn ready(p: Plugin) -> Result<Effect, String> {
     allow_plugin(&p, None);
     let of = || {
-        let (plug, delay) = loaded(&p, None, false)?;
+        let plug = loaded(&p, None, false)?;
         let state = plug.saved()?;
         allow_plugin(&p, state.as_ref());
+        let delay = plug.tried(&[])?;
         Ok(Effect { state, ..Effect::new(Fx::Plugin(Plugin { delay, ..p })) })
     };
     of().map_err(|no: No| no.says(&p.of.name))
@@ -753,6 +925,13 @@ impl Window {
             wake_all();
         }
     }
+    /// Whatever somebody has just done in it is there at once, for a project that is saved or exported now.
+    pub fn catch_up(&self) {
+        // stays English
+        let line = format!("catch {}\n", self.plug.n);
+        self.plug.catches.store(true, SeqCst);
+        _ = self.plug.answer(&line, &self.plug.catches, Duration::from_secs(1));
+    }
     /// The window of rustcut is in use, or another program.
     // stays English
     pub fn front(&self, on: bool) {
@@ -785,6 +964,10 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
     }
     let all = ALL.lock().unwrap();
     let Some(file) = all.known.get(&p.of.id) else { return Some(No::Missing) };
+    let of = state.map(PluginState::id);
+    if let Some(b) = all.broken.iter().find(|b| (&b.0.0, b.0.1) == (&p.of.id, of)) {
+        return Some(No::Broken(b.1.clone()));
+    }
     let off = all.slow.contains(&p.of.id) || all.deaths.get(file).is_some_and(|d| *d >= LIVES);
     off.then_some(No::Off)
 }
@@ -835,7 +1018,8 @@ thread_local! {
     /// How long this thread may still wait for all plugins together, None for as long as it takes.
     static HURRY: Cell<Option<Duration>> = const { Cell::new(None) };
     static TOUCHED: RefCell<Vec<Arc<Process>>> = const { RefCell::new(vec![]) };
-    static FAILED: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// which, and a sentence
+    static FAILED: RefCell<Option<(Plugin, String)>> = const { RefCell::new(None) };
 }
 
 /// For the player: the sound that this thread mixes next is heard in a moment, so it goes on without what comes too late.
@@ -855,8 +1039,20 @@ pub fn wake_all() {
 }
 /// Why what this thread has mixed since it asked last lacks a plugin. Only when it had the time to wait.
 pub fn failed() -> Option<String> {
+    which_failed().map(|f| f.1)
+}
+/// For an export: an error when anything lacks a plugin.
+pub fn all_worked() -> Result<(), String> {
+    failed().map_or(Ok(()), |why| Err(without(&why)))
+}
+/// what else one can do about it
+pub fn without(why: &str) -> String {
+    tf!("{why}. Switch the effect off to export without it")
+}
+/// the same, and which one it was
+pub fn which_failed() -> Option<(Plugin, String)> {
     FAILED.take()
 }
-pub fn fail(why: String) {
-    FAILED.with_borrow_mut(|f| _ = f.get_or_insert(why));
+pub fn fail(p: &Plugin, why: String) {
+    FAILED.with_borrow_mut(|f| _ = f.get_or_insert((*p, why)));
 }

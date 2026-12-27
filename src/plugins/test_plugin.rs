@@ -10,11 +10,12 @@ use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_plugin_latency};
 use clap_sys::ext::params::{
     CLAP_EXT_PARAMS, CLAP_PARAM_IS_AUTOMATABLE, CLAP_PARAM_IS_HIDDEN, CLAP_PARAM_IS_STEPPED, clap_param_info, clap_plugin_params,
 };
+use clap_sys::ext::render::{CLAP_EXT_RENDER, CLAP_RENDER_OFFLINE, clap_plugin_render};
 use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
 use clap_sys::factory::plugin_factory::clap_plugin_factory;
 use clap_sys::host::clap_host;
 use clap_sys::plugin::{clap_plugin, clap_plugin_descriptor};
-use clap_sys::process::{CLAP_PROCESS_CONTINUE, clap_process};
+use clap_sys::process::{CLAP_PROCESS_CONTINUE, CLAP_PROCESS_ERROR, clap_process};
 use clap_sys::stream::{clap_istream, clap_ostream};
 use clap_sys::version::CLAP_VERSION;
 use std::collections::VecDeque;
@@ -24,8 +25,11 @@ use std::time::Duration;
 
 pub const FILE: &str = "/rustcut-test-plugin";
 pub const DELAY: usize = 1000;
+/// samples "later" is late once its gain is 1 or more
+pub const LATER: usize = 3000;
 
-const IDS: [&CStr; 9] = [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand"];
+const IDS: [&CStr; 13] =
+    [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays"];
 
 pub static ENTRY: clap_plugin_entry =
     clap_plugin_entry { clap_version: CLAP_VERSION, init: Some(init), deinit: Some(deinit), get_factory: Some(factory) };
@@ -59,6 +63,15 @@ struct State {
     chunks: usize,
     /// what it makes of the sound, and all of its state
     gain: f32,
+    /// what "later" is late by since it was started, and wants to be by its gain
+    late: usize,
+    offline: bool,
+    host: *const clap_host,
+}
+impl State {
+    fn wants(&self) -> usize {
+        if self.gain >= 1.0 { LATER } else { 200 }
+    }
 }
 
 unsafe extern "C" fn init(_: *const c_char) -> bool {
@@ -75,11 +88,19 @@ unsafe extern "C" fn count(_: *const clap_plugin_factory) -> u32 {
 unsafe extern "C" fn about(_: *const clap_plugin_factory, i: u32) -> *const clap_plugin_descriptor {
     ABOUT.get(i as usize).map_or(null(), |a| a)
 }
-unsafe extern "C" fn create(_: *const clap_plugin_factory, _: *const clap_host, id: *const c_char) -> *const clap_plugin {
+unsafe extern "C" fn create(_: *const clap_plugin_factory, host: *const clap_host, id: *const c_char) -> *const clap_plugin {
     // SAFETY: the host gives a text that ends with a zero
     let id = unsafe { CStr::from_ptr(id) };
     let Some(i) = IDS.iter().position(|x| *x == id) else { return null() };
-    let state = Box::new(State { id: IDS[i], line: [[0.0; 2]; DELAY].into(), chunks: 0, gain: 0.5 });
+    let state = Box::new(State { id: IDS[i], line: [[0.0; 2]; DELAY].into(), chunks: 0, gain: 0.5, late: 200, offline: false, host });
+    #[cfg(unix)]
+    if id == c"stays" {
+        extern "C" fn stay() {
+            std::thread::sleep(Duration::from_secs(60));
+        }
+        // SAFETY: it is a function that takes nothing
+        unsafe { libc::atexit(stay) };
+    }
     Box::into_raw(Box::new(clap_plugin {
         desc: &ABOUT[i],
         plugin_data: Box::into_raw(state).cast(),
@@ -108,7 +129,13 @@ unsafe extern "C" fn start(p: *const clap_plugin) -> bool {
     unsafe { state(p) }.id != c"broken"
 }
 unsafe extern "C" fn nothing(_: *const clap_plugin) {}
-unsafe extern "C" fn activate(_: *const clap_plugin, _: f64, _: u32, _: u32) -> bool {
+unsafe extern "C" fn activate(p: *const clap_plugin, _: f64, _: u32, _: u32) -> bool {
+    // SAFETY: see `state`
+    let s = unsafe { state(p) };
+    if s.id == c"later" {
+        s.late = s.wants();
+        s.line = vec![[0.0; 2]; s.late].into();
+    }
     true
 }
 unsafe extern "C" fn destroy(p: *const clap_plugin) {
@@ -133,12 +160,14 @@ unsafe extern "C" fn extension(_: *const clap_plugin, id: *const c_char) -> *con
         flush: None,
     };
     static STATE: clap_plugin_state = clap_plugin_state { save: Some(save), load: Some(load) };
+    static RENDER: clap_plugin_render = clap_plugin_render { has_hard_realtime_requirement: None, set: Some(render) };
     static LATENCY: clap_plugin_latency = clap_plugin_latency { get: Some(delay) };
     // SAFETY: the host gives a text that ends with a zero
     match unsafe { CStr::from_ptr(id) } {
         i if i == CLAP_EXT_AUDIO_PORTS => (&raw const PORTS).cast(),
         i if i == CLAP_EXT_PARAMS => (&raw const PARAMS).cast(),
         i if i == CLAP_EXT_STATE => (&raw const STATE).cast(),
+        i if i == CLAP_EXT_RENDER => (&raw const RENDER).cast(),
         i if i == CLAP_EXT_LATENCY => (&raw const LATENCY).cast(),
         _ => null(),
     }
@@ -211,7 +240,17 @@ unsafe extern "C" fn port(p: *const clap_plugin, _: u32, _: bool, info: *mut cla
 }
 unsafe extern "C" fn delay(p: *const clap_plugin) -> u32 {
     // SAFETY: see `state`
-    if unsafe { state(p) }.id == c"late" { DELAY as u32 } else { 0 }
+    let s = unsafe { state(p) };
+    match s.id {
+        i if i == c"late" => DELAY as u32,
+        i if i == c"later" => s.late as u32,
+        _ => 0,
+    }
+}
+unsafe extern "C" fn render(p: *const clap_plugin, mode: i32) -> bool {
+    // SAFETY: see `state`
+    unsafe { state(p) }.offline = mode == CLAP_RENDER_OFFLINE;
+    true
 }
 unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) -> i32 {
     // SAFETY: the host gives one port on each side with as many channels as it was told, each with `frames_count` samples
@@ -223,6 +262,7 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
             i if i == c"hang" && s.chunks > 100 => loop {
                 std::thread::sleep(Duration::from_secs(1));
             },
+            i if i == c"errs" => return CLAP_PROCESS_ERROR,
             i if i == c"slow" && s.chunks.is_multiple_of(4) => std::thread::sleep(Duration::from_millis(30)),
             _ => {}
         }
@@ -235,6 +275,9 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
                 let e = &*std::ptr::from_ref(e).cast::<clap_event_param_value>();
                 if e.param_id == 7 {
                     s.gain = e.value as f32;
+                    if let (true, Some(f)) = (s.id == c"later" && s.wants() != s.late, (*s.host).request_restart) {
+                        f(s.host);
+                    }
                 }
             }
         }
@@ -263,11 +306,16 @@ unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) ->
             let mut v = [0f32; 2];
             let n = from.channel_count as usize;
             (0..n).for_each(|c| v[c] = *(*from.data32.add(c)).add(i));
-            if s.id == c"late" {
+            if s.id == c"late" || s.id == c"later" {
                 s.line.push_back(v);
                 v = s.line.pop_front().unwrap_or_default();
             }
-            (0..n).for_each(|c| *(*to.data32.add(c)).add(i) = v[c] * s.gain);
+            let gain = match s.id {
+                id if id == c"later" => 0.5,
+                id if id == c"offline" && s.offline => 0.125,
+                _ => s.gain,
+            };
+            (0..n).for_each(|c| *(*to.data32.add(c)).add(i) = v[c] * gain);
         }
     }
     CLAP_PROCESS_CONTINUE

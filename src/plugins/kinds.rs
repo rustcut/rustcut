@@ -60,6 +60,9 @@ impl Running {
             Running::Vst3(x) => Main::Vst3(x.main()),
         }
     }
+    pub fn restarts(&self) -> bool {
+        either!(Running, self, x => x.restarts())
+    }
     pub fn activate(&mut self) -> bool {
         either!(Running, self, x => x.activate())
     }

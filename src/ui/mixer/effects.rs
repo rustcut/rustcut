@@ -67,7 +67,7 @@ pub fn list(ed: &mut Editor, ui: &mut Ui, rect: Rect, whose: Whose) {
         let effects = whose.effects(&ed.p).cloned().unwrap_or_default();
         for (i, e) in effects.iter().enumerate() {
             let open = ed.mixer.open == Some(Open::Effect(whose, i));
-            let r = row(ui, i, t!(e.fx.name()), !e.off, open);
+            let r = row(ui, i, t!(e.fx.name()), !e.off, open, crate::ui::plugins::why_silent(e));
             r.main.dnd_set_drag_payload(Held(whose, i));
             if r.main.clicked() {
                 ed.mixer.open = (!open).then_some(Open::Effect(whose, i));
@@ -93,7 +93,7 @@ pub fn list(ed: &mut Editor, ui: &mut Ui, rect: Rect, whose: Whose) {
         if let Whose::Strip(t) = whose
             && ed.p.strip(t).is_some_and(|t| !t.duck.by.is_empty())
         {
-            let r = row(ui, usize::MAX, "Lowered", true, ed.mixer.open == Some(Open::Duck(t)));
+            let r = row(ui, usize::MAX, "Lowered", true, ed.mixer.open == Some(Open::Duck(t)), None);
             if r.main.clicked() {
                 ed.mixer.open = Some(Open::Duck(t));
             }
@@ -138,7 +138,8 @@ struct Row {
     remove: bool,
 }
 
-fn row(ui: &mut Ui, i: usize, name: &str, on: bool, open: bool) -> Row {
+/// `trouble` is why nobody hears it although it is on.
+fn row(ui: &mut Ui, i: usize, name: &str, on: bool, open: bool, trouble: Option<String>) -> Row {
     let rect = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::hover()).0;
     let id = ui.scope_id().with(("effect", i));
     let main = ui.interact(rect, id, Sense::click_and_drag());
@@ -146,7 +147,12 @@ fn row(ui: &mut Ui, i: usize, name: &str, on: bool, open: bool) -> Row {
     let over = main.contains_pointer();
     let paint = ui.painter_at(rect);
     under(&paint, rect, &main, open, theme::RAISED);
-    let color = if on { theme::TEXT } else { theme::DIM };
+    let color = match &trouble {
+        Some(_) if on => theme::KEY,
+        _ if on => theme::TEXT,
+        _ => theme::DIM,
+    };
+    let main = if let Some(why) = trouble.filter(|_| on) { main.on_hover_text(why) } else { main };
     paint.text(pos2(rect.left() + 18.0, rect.center().y), Align2::LEFT_CENTER, name, theme::SMALL, color);
 
     let left = rect.with_max_x(rect.left() + 17.0);

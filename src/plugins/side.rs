@@ -5,6 +5,8 @@
 //! | `new N ID`, and with tabs the memory for its sound and `offline` or `plays` | `here N DELAY` in samples, or `bad N` and a sentence |
 //! | the same with a state behind another tab | |
 //! | `load N` and a state | `here`, chunks wait meanwhile |
+//! | `delay N` | `here`, and `delay N` once it is not being started again |
+//! | `catch N` | what somebody has just done in its window, see below, and `catch N` |
 //! | `save N` | `state N` and how it is set now |
 //! | `values N` | `value N` for each, with tabs: number, least, most, start, now, step, name, part. Then `values N` |
 //! | `text N ID BITS` | the same with a tab and what the plugin writes for this value |
@@ -19,7 +21,7 @@
 //! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
 use super::clap::Value;
 use super::kinds::{Library, Main, Running};
-use super::shared::{ASKED, CHANGES, FROM, SLEEPS, SLOTS, Shared, WANTED};
+use super::shared::{ASKED, CHANGES, ERRS, FROM, SLEEPS, SLOTS, Shared, WANTED};
 use super::window::{Windows, call_all};
 use super::{packed, unpacked};
 use crate::audio::CHUNK;
@@ -38,6 +40,10 @@ pub enum Msg {
     Line(String),
     /// the plugin wants to be switched off and on again, to change its delay for example
     Restart(u32),
+    /// how late it is, asked for by rustcut. True the first time: what the plugin has asked for before comes first.
+    Delay(u32, bool),
+    /// the thread for sound has told the plugin all, for `catch`
+    Told(u32),
     Callback(u32),
     /// in the window of the plugin: this value, and whether a hand is on something
     Turned(u32, u32, f32),
@@ -69,6 +75,10 @@ enum Job {
     Rest(u32, bool),
     /// say what was turned, and take this
     Flush(u32, Option<(u32, f32)>),
+    /// it is late by this now
+    Late(u32, u32),
+    /// tell the plugin what was turned, and answer with `Msg::Told`
+    Tell(u32),
     /// its window is open: some say what was turned only when they are asked
     Shows(u32, bool),
 }
@@ -85,6 +95,8 @@ pub struct Unit {
     /// the chunk that is next, and where this piece of sound began
     next: u32,
     from: u32,
+    late: u32,
+    offline: bool,
     /// for the next chunk
     turned: Vec<(u32, f32)>,
     /// then it gets silence, or it never hears of what was turned
@@ -98,11 +110,19 @@ const SILENT: Duration = Duration::from_millis(60);
 impl Unit {
     /// chunks that wait
     fn waiting(&self) -> u32 {
-        if self.shared.at(CHANGES).load(SeqCst) == 1 {
+        // an export has the time to wait until it was started again, and is the same every time
+        if self.shared.at(CHANGES).load(SeqCst) == 1 || self.offline && self.all.iter().any(Running::restarts) {
             return 0;
         }
         let from = self.shared.at(FROM).load(SeqCst);
         self.shared.at(ASKED).load(SeqCst).wrapping_sub(self.next.max(from)).min(i32::MAX as u32)
+    }
+
+    /// Tells it what was turned while nothing is played. Some do nothing at all without samples.
+    fn silence(&mut self) {
+        self.flush = self.shows.then(|| Instant::now() + SILENT);
+        let turned = std::mem::take(&mut self.turned);
+        self.all.iter_mut().for_each(|r| _ = r.run(&mut [[0.0; 2]; CHUNK], None, &turned));
     }
 
     /// Does the next one. True when somebody has waited for it.
@@ -124,13 +144,14 @@ impl Unit {
         let mut chunk = self.shared.handed(k);
         turned.extend(self.shared.turned(k));
         let two = self.all.len() == 2;
+        let mut good = true;
         for (i, r) in self.all.iter_mut().enumerate() {
-            r.run(&mut chunk, two.then_some(i), &turned);
+            good &= r.run(&mut chunk, two.then_some(i), &turned);
         }
         if !turned.is_empty() && SHOWN.load(Relaxed) {
             _ = tx.send(Msg::Follow(self.n, turned));
         }
-        self.shared.give(k, &chunk);
+        self.shared.give(k, &chunk, if good { self.late } else { ERRS });
         self.next = k + 1;
         let wanted = self.shared.at(WANTED);
         let w = wanted.load(SeqCst);
@@ -158,6 +179,11 @@ fn sound(jobs: Receiver<Job>, tx: Sender<Msg>, sleeps: Arc<Shared>, say: impl Fn
                         (u.shows, u.flush) = (on, on.then(Instant::now));
                     }
                 }
+                Job::Late(n, late) => all.iter_mut().filter(|u| u.n == n).for_each(|u| u.late = late),
+                Job::Tell(n) => {
+                    all.iter_mut().filter(|u| u.n == n && u.flush.is_some()).for_each(|u| u.silence());
+                    _ = tx.send(Msg::Told(n));
+                }
                 Job::Flush(n, new) => {
                     if let Some(u) = all.iter_mut().find(|u| u.n == n) {
                         u.turned.extend(new);
@@ -174,12 +200,7 @@ fn sound(jobs: Receiver<Job>, tx: Sender<Msg>, sleeps: Arc<Shared>, say: impl Fn
             continue;
         }
         let now = Instant::now();
-        for u in all.iter_mut().filter(|u| u.flush.is_some_and(|f| f <= now)) {
-            u.flush = u.shows.then(|| now + SILENT);
-            let turned = std::mem::take(&mut u.turned);
-            // some do nothing at all without samples
-            u.all.iter_mut().for_each(|r| _ = r.run(&mut [[0.0; 2]; CHUNK], None, &turned));
-        }
+        all.iter_mut().filter(|u| u.flush.is_some_and(|f| f <= now)).for_each(|u| u.silence());
         let flush = all.iter().filter_map(|u| u.flush).min();
         sleeps.store(1, SeqCst);
         // it may have asked in this moment and not seen that we sleep
@@ -235,6 +256,26 @@ fn private() -> std::io::Result<(File, File)> {
     }
 }
 
+/// Ends this process at once. What plugins want to do at its end is not done, many crash or hang there.
+fn end() -> ! {
+    #[cfg(unix)]
+    // SAFETY: it takes a number and does not come back
+    unsafe {
+        libc::_exit(0)
+    }
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetCurrentProcess() -> isize;
+            fn TerminateProcess(process: isize, code: u32) -> i32;
+        }
+        // SAFETY: a process may always end itself
+        unsafe { TerminateProcess(GetCurrentProcess(), 0) };
+        std::process::abort()
+    }
+}
+
 /// the language of the window, for what goes wrong
 fn speak() {
     std::env::var("RUSTCUT_SPEAK").iter().for_each(|l| crate::lang::speak(l));
@@ -244,14 +285,14 @@ fn speak() {
 pub fn look(file: &Path) -> Result<(), String> {
     speak();
     let (_, mut out) = private().map_err(|e| e.to_string())?;
-    let end = Library::open(file).map(|l| {
+    let all = Library::open(file).map(|l| {
         let all: Vec<_> = l.all().into_iter().map(|a| format!("plugin\t{}\t{}\t{}\n", a.id, a.name, a.maker)).collect();
         std::mem::forget(l);
         // stays English. Without it one that has only instruments would be taken for one that crashed
         all.concat() + "that is all\n"
     });
-    _ = out.write_all(end.unwrap_or_else(|e| format!("bad\t{}\n", e.lines().next().unwrap_or(""))).as_bytes());
-    std::process::exit(0);
+    _ = out.write_all(all.unwrap_or_else(|e| format!("bad\t{}\n", e.lines().next().unwrap_or(""))).as_bytes());
+    end()
 }
 
 // stays English
@@ -271,6 +312,14 @@ fn value(n: u32, v: &Value) -> String {
 // stays English
 fn with_text(line: &str, text: &str) -> String {
     format!("{line}\t{text}")
+}
+// stays English
+fn late(n: u32) -> String {
+    format!("delay {n}")
+}
+// stays English
+fn caught(n: u32) -> String {
+    format!("catch {n}")
 }
 // stays English
 fn turned(n: u32, id: u32, v: f32) -> String {
@@ -321,7 +370,7 @@ pub fn run(file: &Path) -> Result<(), String> {
             _ = tx.send(Msg::End);
             // a plugin that hangs would stay for ever
             std::thread::sleep(Duration::from_secs(3));
-            std::process::exit(0);
+            end();
         });
     }
     let give = |j: Job| {
@@ -333,6 +382,8 @@ pub fn run(file: &Path) -> Result<(), String> {
     let mut mains: HashMap<u32, (Vec<Main>, Arc<Shared>)> = HashMap::new();
     let mut windows = Windows::default();
     let mut edits = Edits::default();
+    // those that are being started again, and whether somebody has asked how late they are meanwhile
+    let mut resting: HashMap<u32, bool> = HashMap::new();
     loop {
         SHOWN.store(windows.any(), Relaxed);
         match next(&rx, &mut windows, &mut edits) {
@@ -364,10 +415,13 @@ pub fn run(file: &Path) -> Result<(), String> {
                         let Some((all, shared)) = mains.get(&n) else { continue };
                         edits.quiet(n);
                         let took = unpacked(rest).is_some_and(|s| all.iter().all(|m| m.load(&s)));
+                        give(Job::Late(n, all[0].delay()));
                         shared.at(CHANGES).store(0, SeqCst);
                         worker.unpark();
                         say(&if took { here(n, all[0].delay()) } else { bad(n, t!("The plugin doesn't accept its saved settings")) });
                     }
+                    "delay" => _ = tx.send(Msg::Delay(n, true)),
+                    "catch" => give(Job::Tell(n)),
                     "save" => {
                         let state = mains.get(&n).map(|(all, _)| all[0].save());
                         say(&says(n, state.unwrap_or(Some(vec![]))));
@@ -401,16 +455,41 @@ pub fn run(file: &Path) -> Result<(), String> {
                     _ => {}
                 }
             }
-            Msg::Restart(n) => give(Job::Rest(n, true)),
+            Msg::Restart(n) => {
+                resting.entry(n).or_insert(false);
+                give(Job::Rest(n, true))
+            }
+            Msg::Delay(n, true) => _ = tx.send(Msg::Delay(n, false)),
+            Msg::Delay(n, false) => match (resting.get_mut(&n), mains.get(&n)) {
+                (Some(asked), _) => *asked = true,
+                (None, Some((all, _))) => {
+                    let delay = all[0].delay();
+                    give(Job::Late(n, delay));
+                    say(&here(n, delay));
+                    say(&late(n));
+                }
+                _ => {}
+            },
+            Msg::Told(n) => {
+                if let (true, Some((all, _))) = (edits.take(n), mains.get(&n)) {
+                    say(&own(n, keep(all)));
+                }
+                say(&caught(n));
+            }
             Msg::Rests(mut u, back) => {
                 u.all.iter_mut().for_each(Running::deactivate);
+                let asked = resting.remove(&u.n) == Some(true);
                 if !back {
                     mains.remove(&u.n);
                     edits.forget(u.n);
                     continue;
                 }
                 if u.all.iter_mut().all(Running::activate) {
-                    say(&here(u.n, u.all[0].main().delay()));
+                    u.late = u.all[0].main().delay();
+                    say(&here(u.n, u.late));
+                    if asked {
+                        say(&late(u.n));
+                    }
                     give(Job::Add(u));
                 } else {
                     say(&bad(u.n, t!("The plugin didn't start")));
@@ -434,19 +513,22 @@ pub fn run(file: &Path) -> Result<(), String> {
             Msg::Closed(n) => windows.hide(n),
             Msg::Save(n) => {
                 let Some((all, _)) = mains.get(&n) else { continue };
-                let state = all[0].save();
-                // the other channel has no window of its own
-                if let Some(s) = state.as_ref().filter(|s| !s.is_empty()) {
-                    all[1..].iter().for_each(|m| _ = m.load(s));
-                }
-                say(&own(n, state));
+                say(&own(n, keep(all)));
             }
             Msg::Callback(n) => mains.get(&n).into_iter().flat_map(|m| &m.0).for_each(Main::call),
             Msg::End => break,
         }
     }
-    // many plugins crash when they are taken apart at the end, and nobody needs that
-    std::process::exit(0);
+    end()
+}
+
+/// How a plugin is set after a hand was on it. The other channel has no window of its own and gets the same.
+fn keep(all: &[Main]) -> Option<Vec<u8>> {
+    let state = all[0].save();
+    if let Some(s) = state.as_ref().filter(|s| !s.is_empty()) {
+        all[1..].iter().for_each(|m| _ = m.load(s));
+    }
+    state
 }
 
 /// What somebody changes in the windows of plugins, until it is worth saying so.
@@ -493,6 +575,10 @@ impl Edits {
     }
     fn is_quiet(&self, n: u32) -> bool {
         self.quiet.get(&n).is_some_and(|q| *q > Instant::now())
+    }
+    /// Whether it has changed since it was saved last. Then it is saved now.
+    fn take(&mut self, n: u32) -> bool {
+        self.all.remove(&n).is_some_and(|e| e.0.is_some())
     }
     /// one that is to be saved now
     fn due(&mut self) -> Option<u32> {
@@ -541,5 +627,5 @@ fn unit(
         all.push(library.make(id, n, tx.clone(), state, offline)?);
     }
     let delay = all[0].main().delay();
-    Ok((Unit { n, shared, all, next: 0, from: 0, turned: vec![], flush: None, shows: false }, delay))
+    Ok((Unit { n, shared, all, next: 0, from: 0, late: delay, offline, turned: vec![], flush: None, shows: false }, delay))
 }

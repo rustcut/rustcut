@@ -29,7 +29,7 @@ pub(super) fn write(
         return Err(t!("there is no sound to export").into());
     }
     *prog.stage.lock().unwrap() = "Preparing the sound";
-    let _all = bank.wait_all(p, &prog.stop)?;
+    let _all = bank.wait_whole(p, &prog.stop)?;
     let (mut at, end) = (p.fps.sample(from), p.fps.sample(to));
     let boost = matched(p, bank, (at, end), &prog.stop);
     let mut split = Splitter::new(p, &all, by, boost);
@@ -71,6 +71,8 @@ pub(super) fn write(
         at += n as i64;
         prog.done.store(p.fps.frame_of_sample(at) - from, Ordering::Relaxed);
     }
+    drop(split);
+    let lost = lost.or(crate::plugins::failed()).map(|why| crate::plugins::without(&why));
     let (mut silent, mut loud, mut failed) = (vec![], vec![], lost);
     let count = files.len();
     for ((mut child, path, top), s) in files.into_iter().zip(&all) {

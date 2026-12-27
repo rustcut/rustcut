@@ -20,7 +20,11 @@ pub const SLEEPS: usize = 3;
 pub const CHANGES: usize = 4;
 /// for each place in the ring the number of the chunk that came back, plus one
 const MADE: usize = 16;
-const NUMBERS: usize = 256;
+/// for each place how many samples the plugin was late when it made that chunk, or `ERRS`
+const LATE: usize = MADE + SLOTS as usize;
+/// the plugin said that it could not
+pub const ERRS: u32 = u32::MAX;
+const NUMBERS: usize = 512;
 const CHUNKS: usize = 2 * SLOTS as usize * size_of::<Chunk>();
 /// Values of the plugin that change with a chunk: how many, then the number and the value of each.
 type Turns = [[u32; 2]; 256];
@@ -115,16 +119,18 @@ impl Shared {
         let all = unsafe { self.turns(k).read_volatile() };
         all[1..].iter().take(all[0][0] as usize).map(|t| (t[0], f32::from_bits(t[1]))).collect()
     }
-    pub fn give(&self, k: u32, chunk: &Chunk) {
+    /// `late` in samples, or `ERRS`.
+    pub fn give(&self, k: u32, chunk: &Chunk, late: u32) {
         self.write(true, k, chunk);
+        self.at(LATE + (k % SLOTS) as usize).store(late, SeqCst);
         self.at(MADE + (k % SLOTS) as usize).store(k + 1, SeqCst);
     }
     pub fn is_back(&self, k: u32) -> bool {
         self.at(MADE + (k % SLOTS) as usize).load(SeqCst) == k + 1
     }
-    /// None when it is not back
-    pub fn back(&self, k: u32) -> Option<Chunk> {
-        self.is_back(k).then(|| self.read(true, k))
+    /// The chunk and what `give` said about it, None when it is not back.
+    pub fn back(&self, k: u32) -> Option<(Chunk, u32)> {
+        self.is_back(k).then(|| (self.read(true, k), self.at(LATE + (k % SLOTS) as usize).load(SeqCst)))
     }
 }
 
@@ -152,4 +158,4 @@ fn clean(dir: &Path) {
     });
 }
 
-const _: () = assert!(CHUNK == 256 && (MADE + SLOTS as usize) * 4 <= NUMBERS);
+const _: () = assert!(CHUNK == 256 && (LATE + SLOTS as usize) * 4 <= NUMBERS);

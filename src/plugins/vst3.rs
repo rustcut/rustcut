@@ -11,6 +11,8 @@ use std::ffi::{CStr, CString, c_char, c_void};
 use std::path::{Path, PathBuf};
 use std::ptr::null_mut;
 use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::mpsc::Sender;
 #[cfg(target_os = "linux")]
 use vst3::ComRef;
@@ -167,7 +169,10 @@ impl Library {
         let whole = format!("vst3:{id}");
         let (class, _) = self.classes().into_iter().find(|c| c.1.id == whole).ok_or_else(gone)?;
         let host = ComWrapper::new(Host).to_com_ptr::<IHostApplication>().ok_or_else(gone)?;
-        let handler = ComWrapper::new(Handler { n, tx: tx.clone() }).to_com_ptr::<IComponentHandler>().ok_or_else(gone)?;
+        let restarts = Arc::new(AtomicBool::new(false));
+        let handler = ComWrapper::new(Handler { n, tx: tx.clone(), restarts: restarts.clone() })
+            .to_com_ptr::<IComponentHandler>()
+            .ok_or_else(gone)?;
         // SAFETY: on the main thread, in the order the standard asks for. `Main` keeps everything the plugin got a pointer to
         unsafe {
             let sound: ComPtr<IComponent> = self.create(&class).ok_or_else(gone)?;
@@ -198,7 +203,7 @@ impl Library {
                 return Err(t!("The plugin doesn't accept its saved settings").into());
             }
             let heard = ComWrapper::new(Changes::default()).to_com_ptr::<IParameterChanges>().ok_or_else(gone)?;
-            let mut r = Running { main, works, ports: [vec![], vec![]], goes: false, offline, heard };
+            let mut r = Running { main, works, ports: [vec![], vec![]], goes: false, offline, heard, restarts };
             if r.activate() { Ok(r) } else { Err(gone()) }
         }
     }
@@ -352,6 +357,8 @@ impl IAttributeListTrait for List {
 struct Handler {
     n: u32,
     tx: Sender<Msg>,
+    /// see `Running::restarts`
+    restarts: Arc<AtomicBool>,
 }
 impl Class for Handler {
     type Interfaces = (IComponentHandler, IComponentHandler2);
@@ -374,7 +381,7 @@ impl IComponentHandlerTrait for Handler {
     unsafe fn restartComponent(&self, flags: int32) -> tresult {
         // its delay, its channels, or all of it
         const NEW: int32 = (RestartFlags_::kLatencyChanged | RestartFlags_::kIoChanged | RestartFlags_::kReloadComponent) as int32;
-        if flags & NEW != 0 {
+        if flags & NEW != 0 && !self.restarts.swap(true, SeqCst) {
             _ = self.tx.send(Msg::Restart(self.n));
         }
         // somebody has chosen a sound in its window
@@ -718,6 +725,7 @@ pub struct Running {
     offline: bool,
     /// what the plugin says about its values goes in here
     heard: ComPtr<IParameterChanges>,
+    restarts: Arc<AtomicBool>,
 }
 
 // SAFETY: a plugin may be handed from its main thread to the one for sound and back, the standard says which thread calls what.
@@ -728,9 +736,14 @@ impl Running {
     pub fn main(&self) -> Main {
         self.main.clone()
     }
+    /// It wants to be started again, and what it makes until then is not right.
+    pub fn restarts(&self) -> bool {
+        self.restarts.load(SeqCst)
+    }
 
     /// on the main thread
     pub fn activate(&mut self) -> bool {
+        self.restarts.store(false, SeqCst);
         let sound = &self.main.sound;
         // SAFETY: on the main thread, it is not active, and it fills in the structs when it says yes
         unsafe {

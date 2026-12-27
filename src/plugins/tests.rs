@@ -1,4 +1,4 @@
-use super::test_plugin::{DELAY, FILE};
+use super::test_plugin::{DELAY, FILE, LATER};
 use super::*;
 use crate::audio::tests::Studio;
 use crate::audio::{CHUNK, Frame, Mixer};
@@ -188,7 +188,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 9);
+    assert_eq!(all.len(), 13);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -199,7 +199,7 @@ fn a_file_says_what_is_in_it() {
     // an export finds out by itself how late they are
     let mut s = studio("plugin-settle", &[plugin("settle", "late")]);
     s.p.tracks[0].clips[0].sound_effects.push(Effect::new(Fx::Plugin(plugin("settle", "late"))));
-    settle(&mut s.p).unwrap();
+    assert!(settle(&mut s.p, (0, 90)).is_empty());
     let late = |e: &Effect| matches!(e.fx, Fx::Plugin(p) if p.delay == DELAY as u32);
     assert!(late(&s.p.tracks[0].effects[0]) && late(&s.p.tracks[0].clips[0].sound_effects[0]));
 }
@@ -455,13 +455,9 @@ fn what_a_hand_does_in_a_window_is_kept() {
     // what is told something is not there for a moment, and too often would be too slow
     let there = |w: &Window| w.plug.process.plugs.lock().unwrap().values().filter_map(Weak::upgrade).all(|p| p.state().is_ok());
     assert!(soon(&mut || there(&w) && play(&s, 3072, 0.0625)));
-    let mut news = None;
-    assert!(soon(&mut || {
-        w.plug.hand(&[[0.0; 2]; CHUNK], &[]);
-        wake_all();
-        news = w.news();
-        news.is_some()
-    }));
+    // whoever saves now does not wait until the hand has been calm for a while
+    w.catch_up();
+    let news = w.news();
     let (turned, state) = news.unwrap();
     assert_eq!((turned, state.as_ref()), (vec![(7, 0.25)], set(0.25).as_ref()));
     assert!(w.value(7).is_some_and(|v| v.name == "Gain") && w.news().is_none());
@@ -480,6 +476,198 @@ fn what_a_hand_does_in_a_window_is_kept() {
     w.tell(set(0.125).as_ref(), &[(7, 0.0625)]);
     assert!(soon(&mut || w.plug.saved() == Ok(set(0.0625))));
     HURRY.set(None);
+}
+
+fn whole(s: &Studio) -> Vec<Frame> {
+    mix(&mut Mixer::new(None), s, 0, 48000, 1024)
+}
+fn later(s: &mut Studio, delay: u32) {
+    let Fx::Plugin(p) = &mut s.p.tracks[0].effects[0].fx else { panic!() };
+    p.delay = delay;
+}
+
+/// Many plugins only say how late they are once they run with the values they have.
+#[test]
+fn an_export_is_in_sync_with_a_plugin_that_gets_later() {
+    let dry = whole(&studio("plugin-later-plain", &[]));
+    let of = plugin("later", "later");
+    let mut s = studio("plugin-later", &[of]);
+    let delay = |s: &Studio| s.p.tracks[0].effects[0].plugin().unwrap().delay;
+    let right = |s: &mut Studio, late: u32| {
+        assert!(settle(&mut s.p, (0, 90)).is_empty());
+        assert_eq!(delay(s), late);
+        let (a, b) = (whole(s), whole(s));
+        assert_eq!(failed(), None);
+        assert_eq!(most(&a, &b, 1.0), 0.0);
+        a
+    };
+    let off = |a: &[Frame]| most(a, &dry, 0.5);
+    assert_eq!(ready(of).unwrap().plugin().unwrap().delay, 200);
+    assert!(off(&right(&mut s, 200)) < 1e-6);
+    s.p.tracks[0].effects[0].turn(gain(), 2.0, 0);
+    assert!(off(&right(&mut s, LATER as u32)) < 1e-6);
+    s.p.tracks[0].effects[0].turned.clear();
+    s.p.tracks[0].effects[0].state = set(2.0);
+    s.p.allow_plugins();
+    assert!(off(&right(&mut s, LATER as u32)) < 1e-6);
+
+    // half way through: in sync before and after, only the change itself is heard
+    let e = &mut s.p.tracks[0].effects[0];
+    e.state = set(0.5);
+    e.turn(gain(), 0.5, 0);
+    let a = e.line("7").unwrap();
+    [(0, 0.5), (14, 0.5), (15, 2.0)].iter().for_each(|(t, v)| a.key(*t, *v));
+    s.p.allow_plugins();
+    let wet = right(&mut s, LATER as u32);
+    assert!(most(&wet[..20000], &dry[..20000], 0.5) < 1e-6 && most(&wet[32000..], &dry[32000..], 0.5) < 1e-6);
+    // nobody has foreseen it
+    later(&mut s, 200);
+    whole(&s);
+    assert!(failed().unwrap().contains("changed its delay"));
+
+    // the player says so, and goes on
+    later(&mut s, 200);
+    ready(of).unwrap();
+    let mut m = Mixer::new(None);
+    hurry(Duration::from_secs(10));
+    s.p.tracks[0].effects[0].state = set(2.0);
+    (s.p.tracks[0].effects[0].turned, s.p.tracks[0].effects[0].lines) = Default::default();
+    s.p.allow_plugins();
+    let told = (0..50).find_map(|i| {
+        hurry(Duration::from_secs(10));
+        mix(&mut m, &s, i * 4096, 4096, 1024);
+        std::thread::sleep(Duration::from_millis(20));
+        super::later().into_iter().find(|l| l.1.0 == of.of.id)
+    });
+    HURRY.set(None);
+    let (seat, (_, state), delay) = told.unwrap();
+    assert_eq!((seat, state, delay), ((Whose::Strip(0), 0), set(2.0).map(|s| s.id()), LATER as u32));
+}
+
+#[test]
+fn one_that_reports_errors_stops_an_export_and_is_told_once() {
+    let of = plugin("errs", "errs");
+    let s = studio("plugin-errs", &[of]);
+    let out = s.dir.join("a.wav");
+    let why = crate::export::tests::go(&s.p, &out, |x| x.format = crate::export::Format::Wav).unwrap_err();
+    assert!(why.contains("reports an error") && why.contains("Switch the effect off"), "{why}");
+    assert!(!out.exists());
+
+    for (id, state) in [("errs", None), ("half", PluginState::new(vec![1, 2, 3])), ("broken", None)] {
+        let test = format!("told-{id}");
+        let of = plugin(&test, id);
+        let mut s = studio(&test, &[of]);
+        s.p.tracks[0].effects[0].state = state.clone();
+        s.p.allow_plugins();
+        let said = || ALL.lock().unwrap().news.iter().filter(|n| n.starts_with(&format!("{id}: "))).count();
+        let before = said();
+        let mut m = Mixer::new(None);
+        let there = (0..400).any(|i| {
+            hurry(Duration::from_millis(5));
+            mix(&mut m, &s, i * 1024 % 48000, 1024, 1024);
+            std::thread::sleep(Duration::from_millis(10));
+            matches!(trouble(&of, state.as_ref()), Some(No::Broken(_)))
+        });
+        (0..300).for_each(|i| {
+            hurry(Duration::from_millis(5));
+            mix(&mut m, &s, i * 1024 % 48000, 1024, 1024);
+        });
+        HURRY.set(None);
+        assert!(there, "{id}");
+        assert_eq!(said(), before + 1, "{id}");
+        assert!(ALL.lock().unwrap().idle.iter().filter(|x| x.0.id == of.of.id).count() < 2, "{id} is started again and again");
+    }
+}
+
+#[test]
+fn only_what_is_heard_can_stop_an_export() {
+    use crate::export::Format::*;
+    use crate::export::tests::go;
+    let gone = Plugin::new("clap:not.here.heard", "Gone", "x");
+    allow_plugin(&gone, None);
+    let mut s = studio("plugin-unheard", &[]);
+    let t = s.p.add_track(TrackKind::Audio);
+    s.p.tracks[t].effects = vec![Effect::new(Fx::Plugin(gone))];
+    let of = |p: &Project, format| go(p, &s.dir.join("a").with_extension(format!("{format:?}")), |x| x.format = format).err();
+    assert_eq!(of(&s.p, Wav), None, "an empty track");
+    let mut q = s.p.clone();
+    q.tracks[t].effects.clear();
+    q.tracks[0].effects = vec![Effect::new(Fx::Plugin(gone))];
+    assert_eq!((of(&q, Png), of(&q, Gif)), (None, None));
+    assert!(of(&q, Wav).unwrap().contains("isn't installed here. Switch the effect off"));
+    // a group gets it from the track
+    let to = q.add_bus("G");
+    let e = std::mem::take(&mut q.tracks[0].effects);
+    q.buses[0].effects = e;
+    assert_eq!(of(&q, Wav), None);
+    let feed = Feed { to, level: Anim { v: 1.0, ..Default::default() }, pre: false };
+    q.tracks[0].sends.push(feed);
+    assert!(of(&q, Wav).is_some());
+    let mut m = s.p.clone();
+    m.tracks[0].effects = vec![Effect::new(Fx::Plugin(gone))];
+    m.tracks[0].clips[0].start += 30;
+    let c = Clip { start: 0, len: 20, ..m.tracks[0].clips[0].clone() };
+    m.tracks[t].effects.clear();
+    m.tracks[t].clips = vec![Clip { id: m.id(), ..c }];
+    let part = |x: &mut crate::export::Settings| (x.format, x.range) = (Wav, Some((0, 20)));
+    assert!(go(&m, &s.dir.join("part.wav"), part).is_ok(), "it comes after the part");
+}
+
+#[test]
+fn a_compound_clip_is_heard_without_a_plugin_and_with_it_after_the_yes() {
+    let test = "inside-strange";
+    let mut s = studio(test, &[plugin(test, "half")]);
+    let clips = s.p.tracks[0].clips.iter().map(|c| c.id).collect();
+    let mut effects = std::mem::take(&mut s.p.tracks[0].effects);
+    effects[0].state = set(0.25);
+    s.p.tracks[0].clips[0].sound_effects = effects;
+    let dry = whole(&studio("inside-strange-plain", &[]));
+    s.p.make_compound(&clips).unwrap();
+    let stop = AtomicBool::new(false);
+    s.bank.wait_all(&s.p, &stop).unwrap();
+    assert!(most(&whole(&s), &dry, 1.0) < 1e-6);
+    assert!(s.bank.wait_whole(&s.p, &stop).err().unwrap().contains("is waiting for your yes"));
+    s.p.allow_plugins();
+    s.bank.forget_failures(false);
+    s.bank.wait_whole(&s.p, &stop).unwrap();
+    assert!(most(&whole(&s), &dry, 0.25) < 1e-6);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_process_ends_whatever_the_plugin_does_at_the_end() {
+    // SAFETY: with 0 it only asks whether there is such a process
+    let there = |pid: u32| unsafe { libc::kill(pid as i32, 0) } == 0;
+    let soon = |f: &dyn Fn() -> bool| (0..200).any(|_| f() || (std::thread::sleep(Duration::from_millis(10)), false).1);
+    let plug = loaded(&plugin("stays", "stays"), None, true).unwrap();
+    let pid = plug.process.pid.load(SeqCst);
+    assert!(there(pid));
+    let arc = plug.0.clone();
+    drop(plug);
+    ALL.lock().unwrap().idle.retain(|i| !Arc::ptr_eq(&i.0, &arc));
+    drop(arc);
+    assert!(soon(&|| !there(pid)), "it waits for the end code of the plugin");
+    let begin = Instant::now();
+    ends(Command::new("sleep").arg("60").spawn().unwrap());
+    assert!(begin.elapsed() < ENDS * 2);
+}
+
+#[test]
+fn playing_after_an_export_is_not_done_as_in_an_export() {
+    let of = plugin("render", "offline");
+    let mut s = studio("plugin-render", &[of]);
+    let dry = whole(&studio("plugin-render-plain", &[]));
+    assert!(settle(&mut s.p, (0, 90)).is_empty());
+    assert!(most(&whole(&s), &dry, 0.125) < 1e-6);
+    let mut m = Mixer::new(None);
+    let soon = (0..100).any(|_| {
+        hurry(Duration::from_secs(10));
+        let wet = mix(&mut m, &s, 7, 9000, 9000);
+        std::thread::sleep(Duration::from_millis(20));
+        most(&wet[4096..], &dry[4103..9007], 0.5) < 1e-6
+    });
+    HURRY.set(None);
+    assert!(soon);
 }
 
 /// The other standard, with all that differs in it.

@@ -174,6 +174,7 @@ impl Editor {
 
     /// Save now. Projects with a name do this by themselves too, here they also get a backup.
     pub fn save(&mut self) {
+        crate::ui::plugins::catch_up(self);
         match self.path.clone() {
             Some(path) if self.trust() && self.write_now() => {
                 backup(&config_dir().join("backups"), &path);
@@ -192,6 +193,7 @@ impl Editor {
 
     /// Give the project a file, it saves itself there from now on. Tells whether that worked.
     fn put_at(&mut self, path: &Path) -> bool {
+        crate::ui::plugins::catch_up(self);
         let mut path = path.to_path_buf();
         if path.extension().is_none_or(|e| e != "rustcut") {
             // the dialog did not ask about this name
@@ -368,6 +370,7 @@ impl Editor {
 
     /// do `then`, after asking when work would be lost
     pub(in crate::ui) fn leave_for(&mut self, then: Then) {
+        crate::ui::plugins::catch_up(self);
         if self.speaking() {
             // its clip comes in a moment, and it belongs to this project
             self.end_recording();

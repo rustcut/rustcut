@@ -21,12 +21,19 @@ pub struct PluginDsp {
     out: VecDeque<Option<u32>>,
     /// what came back, the newest last. None where it did not.
     back: VecDeque<Option<Chunk>>,
+    /// samples it was late with the last one that did
+    delay: u32,
+    /// for the end, when nobody says any more which one it is
+    of: Option<Plugin>,
+    /// the state with which it did not work, only another one is worth trying again
+    tried: Option<u64>,
+    works: bool,
     dry: VecDeque<Chunk>,
     /// the last sample that was heard, whether the plugin was in it, and what is left of the step between the two
     last: (Frame, bool),
     step: Frame,
-    /// chunks since it is there, and how many of them did not come in time
-    seen: (u32, u32),
+    /// chunks since it is there, how many of them did not come in time, and with how many of these it said that it could not
+    seen: (u32, u32, u32),
 }
 
 impl PluginDsp {
@@ -43,11 +50,18 @@ impl PluginDsp {
             hold: None,
             out: VecDeque::new(),
             back: VecDeque::new(),
+            delay: 0,
+            of: None,
+            tried: None,
+            works: false,
             dry: VecDeque::new(),
             last: ([0.0; 2], false),
             step: [0.0; 2],
-            seen: (0, 0),
+            seen: (0, 0, 0),
         }
+    }
+    fn state_id(&self) -> Option<u64> {
+        self.state.as_ref().map(PluginState::id)
     }
 
     /// has one that suits what the project says now
@@ -59,12 +73,15 @@ impl PluginDsp {
                 self.gone(None);
             }
         }
+        if matches!(self.hold, Some(Err(No::Broken(_) | No::Errs))) && self.tried != self.state_id() {
+            self.hold = None;
+        }
         match &self.hold {
             Some(Ok(h)) => h.tell(self.state.as_ref()),
             Some(Err(_)) => {}
             None => {
                 self.told.clear();
-                let new = plugins::hold(p, self.state.as_ref(), &self.turned, self.seat);
+                let new = plugins::hold(p, self.state.as_ref(), &self.turned, self.seat).and_then(|h| self.prepared(h));
                 if let Err(no) = &new {
                     PluginDsp::missing(p, no);
                 }
@@ -73,16 +90,27 @@ impl PluginDsp {
         }
     }
 
+    /// It has the values from the project and has got over them before the first sound, or that would be cut where it is started
+    /// again for a new delay. Only when there is time.
+    fn prepared(&self, h: Hold) -> Result<Hold, No> {
+        if !plugins::hurries() {
+            h.prepare(&self.turned)?;
+        }
+        Ok(h)
+    }
+
     /// Whoever has time to wait must not go on without it.
     fn missing(p: &Plugin, why: &No) {
         if plugins::hurries() {
             return;
         }
-        plugins::fail(why.says(&p.of.name));
+        plugins::fail(p, why.says(p.of.name));
     }
 
     pub fn run(&mut self, p: &Plugin, _: &Levels, buf: &mut Chunk) -> Work {
         let late = PluginDsp::late(p);
+        let room = ((late - AHEAD) * CHUNK) as u32;
+        self.of = Some(*p);
         self.dry.push_back(*buf);
         let dry = if self.dry.len() > late { self.dry.pop_front().unwrap() } else { [[0.0; 2]; CHUNK] };
 
@@ -102,8 +130,9 @@ impl PluginDsp {
                 _ => Err(No::Loads),
             };
             let came = match got {
-                Ok(c) => {
+                Ok((c, delay)) => {
                     self.count(p, true);
+                    self.is_late(p, delay, room);
                     Some(c)
                 }
                 Err(why) => {
@@ -115,8 +144,7 @@ impl PluginDsp {
         }
 
         // `delay` samples behind what went in is what the plugin made of it. The rest up to whole chunks we wait ourselves.
-        let delay = self.plug().map_or(Ok(0), |h| h.state()).unwrap_or(0) as usize;
-        let wait = ((late - AHEAD) * CHUNK).saturating_sub(delay);
+        let wait = room.saturating_sub(self.delay) as usize;
         let (whole, rest) = (wait / CHUNK, wait % CHUNK);
         while self.back.len() > (late - AHEAD) + 2 {
             self.back.pop_front();
@@ -151,14 +179,39 @@ impl PluginDsp {
     fn plug(&self) -> Option<&Hold> {
         self.hold.as_ref()?.as_ref().ok()
     }
+    /// Later than there is `room` for in the mix: the player hears that the project has to know, an export must not go on.
+    fn is_late(&mut self, p: &Plugin, delay: u32, room: u32) {
+        let new = std::mem::replace(&mut self.delay, delay) != delay;
+        if !plugins::hurries() {
+            if delay > room {
+                PluginDsp::does_not_fit(p);
+            }
+        } else if let (true, Some(seat)) = (delay > room && (new || !self.works), self.seat) {
+            plugins::is_later(seat, p, self.state_id(), delay);
+        }
+        if !std::mem::replace(&mut self.works, true) && plugins::hurries() {
+            plugins::works(p, self.state_id());
+        }
+    }
+    fn does_not_fit(p: &Plugin) {
+        plugins::fail(
+            p,
+            tf!(
+                "The plugin {} changed its delay during the export, so its sound would no longer be in sync. It helps to keep the values that change its delay the same",
+                p.of.name
+            ),
+        );
+    }
     fn gone(&mut self, why: Option<No>) {
+        self.works = false;
         self.hold = why.map(Err);
         self.out.iter_mut().for_each(|k| *k = None);
     }
 
     fn went_wrong(&mut self, p: &Plugin, why: No) {
         match why {
-            No::Loads if plugins::hurries() => {
+            No::Loads | No::Errs if plugins::hurries() => {
+                self.seen.2 += (why == No::Errs) as u32;
                 // it may never see what was turned in a chunk that it leaves out
                 self.told.values_mut().for_each(|v| *v = f32::NAN);
                 if self.plug().is_some_and(|h| h.state().is_ok()) {
@@ -169,27 +222,48 @@ impl PluginDsp {
             No::Stranger | No::Missing if plugins::hurries() => {
                 self.seen.0 += 1;
                 if self.seen.0 >= LOOKS {
-                    self.seen = (0, 0);
+                    self.seen = (0, 0, 0);
                     self.gone(None);
                 }
             }
             why => {
                 PluginDsp::missing(p, &why);
                 // one that has crashed may be there again
-                let again = plugins::hurries() && matches!(why, No::Broken(_)) && self.plug().is_some();
+                let again = plugins::hurries() && self.plug().is_some_and(|h| h.died());
+                if !again && plugins::hurries() && matches!(why, No::Broken(_)) {
+                    self.tried = self.state_id();
+                    plugins::does_not_work(p, self.tried, why.says(p.of.name));
+                }
                 self.gone((!again).then_some(why));
             }
         }
     }
 
     fn count(&mut self, p: &Plugin, came: bool) {
-        self.seen = (self.seen.0 + 1, self.seen.1 + !came as u32);
+        self.seen = (self.seen.0 + 1, self.seen.1 + !came as u32, self.seen.2);
         if self.seen.0 >= LOOKS {
             if plugins::hurries() && self.seen.1 > LOOKS / 2 {
-                plugins::too_slow(&p.of.id, &p.of.name);
-                self.gone(Some(No::Off));
+                if self.seen.2 > self.seen.1 / 2 {
+                    self.tried = self.state_id();
+                    plugins::does_not_work(p, self.tried, No::Errs.says(p.of.name));
+                    self.gone(Some(No::Errs));
+                } else {
+                    plugins::too_slow(&p.of.id, p.of.name);
+                    self.gone(Some(No::Off));
+                }
             }
-            self.seen = (0, 0);
+            self.seen = (0, 0, 0);
+        }
+    }
+}
+
+/// In an export it is asked once more at the end, or a change in the last moment would go unseen.
+impl Drop for PluginDsp {
+    fn drop(&mut self) {
+        let Some(p) = self.of.filter(|_| !plugins::hurries() && !std::thread::panicking()) else { return };
+        let room = ((PluginDsp::late(&p) - AHEAD) * CHUNK) as u32;
+        if self.plug().is_some_and(|h| h.delay().is_ok_and(|d| d > room)) {
+            PluginDsp::does_not_fit(&p);
         }
     }
 }

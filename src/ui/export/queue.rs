@@ -88,6 +88,9 @@ impl State {
 }
 
 pub(super) fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, set: Settings) {
+    let open = Arc::ptr_eq(p, &ed.p);
+    crate::ui::plugins::catch_up(ed);
+    let p = &if open { ed.p.clone() } else { p.clone() };
     ed.settings.export.folder = PathBuf::from(st.folder.trim());
     ed.save_settings();
     add(ed, st, p, set);

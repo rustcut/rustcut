@@ -241,7 +241,11 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     }
     p.hide_captions(wanted);
     _ = plugins::failed();
-    plugins::settle(&mut p)?;
+    if !matches!(set.format, Format::Gif | Format::Png | Format::Frames)
+        && let Some((of, _, no)) = plugins::settle(&mut p, (from, to)).into_iter().next()
+    {
+        return Err(plugins::without(&no.says(of.of.name)));
+    }
     let p = p;
     if let Some((m, computer)) = p.needs().into_iter().filter(|m| away::held(&m.path)).find_map(|m| Some((m, away::computer(&m.path)?))) {
         return Err(tf!("{} is on the computer {computer}. Open the project in rustcut and allow it to connect there", m.name));
@@ -287,7 +291,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     }
     if wants_sound && has_sound {
         *prog.stage.lock().unwrap() = "Preparing the sound";
-        let _all = bank.wait_all(heard, &prog.stop)?;
+        let _all = bank.wait_whole(heard, &prog.stop)?;
         let mut f = std::io::BufWriter::with_capacity(1 << 20, std::fs::File::create(sound).map_err(file_error)?);
         let (mut at, end) = (p.fps.sample(from), p.fps.sample(to));
         let mut block = vec![0f32; 48000 * channels];
@@ -296,7 +300,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
         while at < end && !stopped() {
             let n = (end - at).min(48000) as usize;
             mixer.mix_to(heard, bank, at, 1, &mut block[..n * channels], channels);
-            plugins::failed().map_or(Ok(()), Err)?;
+            plugins::all_worked()?;
             f.write_all(bytemuck::cast_slice(&block[..n * channels])).map_err(file_error)?;
             at += n as i64;
             if !picture {
@@ -304,6 +308,9 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
             }
         }
         f.flush().map_err(file_error)?;
+        // it asks its plugins once more
+        drop(mixer);
+        plugins::all_worked()?;
     }
     if stopped() {
         return Err(CANCELLED.into());
