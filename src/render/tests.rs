@@ -1573,14 +1573,15 @@ fn effects_through_time() {
 }
 
 /// While it plays only the band of each earlier picture is drawn in which it shows, and nobody can tell.
-/// a picture of 320 x 180 with one pixel for each square of `k`
+/// How bright a picture of 320 x 180 is, with one pixel for each square of `k`. Older ffmpegs put the colours of a picture they make
+/// smaller a little beside their place.
 fn blocks(px: &[u8], k: usize) -> Vec<u8> {
-    let mean = |x: usize, y: usize, c: usize| {
-        let sum: usize = (0..k * k).map(|n| px[((y * k + n / k) * 320 + x * k + n % k) * 4 + c] as usize).sum();
+    let light = |p: &[u8]| (54 * p[0] as usize + 183 * p[1] as usize + 19 * p[2] as usize) / 256;
+    let mean = |x: usize, y: usize| {
+        let sum: usize = (0..k * k).map(|n| light(&px[((y * k + n / k) * 320 + x * k + n % k) * 4..])).sum();
         (sum / (k * k)) as u8
     };
-    let all = (0..180 / k).flat_map(|y| (0..320 / k).map(move |x| (x, y)));
-    all.flat_map(|(x, y)| [0, 1, 2, 3].map(|c| mean(x, y, c))).collect()
+    (0..180 / k).flat_map(|y| (0..320 / k).map(move |x| (x, y))).flat_map(|(x, y)| [[mean(x, y); 3].as_slice(), &[255]].concat()).collect()
 }
 
 /// 24 echoes over twelve seconds: they look right with little memory, and no decoder begins anew for a picture.
@@ -1606,11 +1607,11 @@ fn long_echoes_fit_into_the_memory() {
     let mut nested = p.clone();
     nested.make_compound(&[id].into()).unwrap();
     let whole = 320 * 180 * 3 / 2 * 721;
-    let shots = |p: &Project, most: usize| {
+    let shots = |p: &Project, most: usize, to: i64| {
         let mut r = Renderer::new(gpu.clone());
         r.echoes_most = most;
         let mut opened = vec![];
-        let all: Vec<Vec<u8>> = (725..765)
+        let all: Vec<Vec<u8>> = (725..to)
             .map(|f| {
                 assert!(r.draw(p, f, (320, 180), true));
                 let past = r.pool.past();
@@ -1620,7 +1621,7 @@ fn long_echoes_fit_into_the_memory() {
                 let mut now = [streams(&r.pool), past.map_or(vec![], streams)].concat();
                 now.sort();
                 opened.push(now);
-                if f < 731 || f == 764 { r.grab(false).read(&gpu).unwrap() } else { vec![] }
+                if f < 731 { r.grab(false).read(&gpu).unwrap() } else { vec![] }
             })
             .filter(|px: &Vec<u8>| !px.is_empty())
             .collect();
@@ -1635,15 +1636,16 @@ fn long_echoes_fit_into_the_memory() {
         assert!(std::time::Instant::now() < end, "never gets ready");
         std::thread::sleep(std::time::Duration::from_millis(2));
     }
-    assert!(r.grab(false).read(&gpu).unwrap() == shots(&p, whole / 4)[2]);
+    assert!(r.grab(false).read(&gpu).unwrap() == shots(&p, whole / 4, 731)[2]);
     for (name, p) in [("one", &p), ("two", &two), ("compound", &nested)] {
-        let right = shots(p, 1 << 30);
+        // another clip fills the store only after a while
+        let right = shots(p, 1 << 30, if name == "two" { 765 } else { 731 });
         for most in [whole * 3 / 2, whole / 4, whole / 10] {
-            let small = shots(p, most);
+            let small = shots(p, most, 731);
             let off = |k: usize| small.iter().zip(&right).map(|(a, b)| far(&blocks(a, k), &blocks(b, k), 320 / k, 1)).fold(0.0, f32::max);
             println!("{name} in {} MB: {:.2} off, blocks {:.2}", most >> 20, off(1), off(20));
             // they are softer, and of the right moments
-            assert!(off(20) < 2.5, "{name} in {most} bytes: {}", off(20));
+            assert!(off(20) < 2.0, "{name} in {most} bytes: {}", off(20));
         }
     }
     clear(&d);

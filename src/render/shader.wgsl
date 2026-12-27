@@ -68,7 +68,8 @@ fn picture(uv: vec2f) -> vec4f {
     }
     let y = (textureSampleLevel(t0, smp, uv, 0.0).r * 255.0 - 16.0) / 219.0;
     // nv12 colour samples sit on the left pixel of each pair
-    let c = (textureSampleLevel(t1, smp, uv + vec2f(0.5 / l.texel.x, 0.0), 0.0).rg * 255.0 - 128.0) / 224.0;
+    let wide = f32(textureDimensions(t0).x); // not l.texel, the earlier pictures of an echo can be smaller
+    let c = (textureSampleLevel(t1, smp, uv + vec2f(0.5 / wide, 0.0), 0.0).rg * 255.0 - 128.0) / 224.0;
     let rgb = vec3f(y + 1.5748 * c.y, y - 0.187324 * c.x - 0.468124 * c.y, y + 1.8556 * c.x);
     return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), 1.0);
 }
