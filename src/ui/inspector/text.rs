@@ -216,6 +216,11 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     if out.response.changed() {
         style(ed, sel, |s| s.text = new.clone());
     }
+    let p = ed.p.clone();
+    if sel.clips().any(|c| p.clip(c.id).is_some_and(|c| ed.renderer.too_long(&p, c))) {
+        let text = t!("This text is so long that it gets softer. Put it into several clips to keep it sharp.");
+        ui.add(egui::Label::new(egui::RichText::new(text).color(theme::KEY)).wrap());
+    }
     if ed.focus_text {
         ui.memory_mut(|m| m.request_focus(id));
         let mut state = out.state;

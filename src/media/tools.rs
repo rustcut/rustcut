@@ -81,6 +81,11 @@ pub fn room_for_pictures(memory: u64) -> usize {
     (memory / 28).clamp(128 << 20, 512 << 20) as usize
 }
 
+/// The same for the earlier pictures that echoes and time slices are made of.
+pub fn room_for_echoes() -> usize {
+    (memory() / 8).clamp(128 << 20, 2 << 30) as usize
+}
+
 #[test]
 fn a_small_computer_keeps_fewer_pictures() {
     println!("this one has {:.1} GB", memory() as f64 / 1e9);

@@ -8650,6 +8650,9 @@ msgstr "Их слова в списке субтитров."
 msgid "Different texts, typing replaces all"
 msgstr "Разные тексты, ввод заменит все"
 
+msgid "This text is so long that it gets softer. Put it into several clips to keep it sharp."
+msgstr "Текст слишком длинный и теряет резкость. Разделите его на несколько клипов, чтобы он остался чётким."
+
 msgid "Flat"
 msgstr "Плоский"
 
