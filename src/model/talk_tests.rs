@@ -477,4 +477,32 @@ fn three_hours_with_thousands_of_cuts() {
     let t = p.transcript();
     println!("read again in {:?}", again.elapsed());
     assert_eq!((t.words.iter().filter(|w| w.gone.is_none()).count(), t.words.len()), (21_600, 27_000));
+    let start = std::time::Instant::now();
+    p.bring_back(&t, &|_| true);
+    println!("all of it back in {:?}", start.elapsed());
+    assert!(start.elapsed().as_secs() < 5);
+    assert_eq!((p.tracks[0].clips.len(), p.end()), (1, 330_000));
+}
+
+#[test]
+fn a_word_said_hundreds_of_times() {
+    for word in ["you ", "young "] {
+        let p = film(&word.repeat(140));
+        let mut p = p.clone();
+        let words = (0..800).map(|i| Said { text: word.trim().into(), start: i * 60, end: i * 60 + 50, sure: 90 }).collect();
+        p.media[0].talks = vec![Talk { words: Arc::new(words), ..Default::default() }];
+        let start = std::time::Instant::now();
+        p.transcript().finds(&p);
+        println!("{word}: {:?}", start.elapsed());
+        assert!(start.elapsed().as_millis() < 1500);
+    }
+}
+
+#[test]
+fn a_word_over_a_cut_goes_as_a_whole() {
+    let mut p = film("one two three four");
+    p.split(1, 47); // in the middle of "two"
+    cut(&mut p, "two");
+    assert_eq!((heard(&p), spans(&p, 0).len()), ("one three four".into(), 2));
+    assert_eq!(p.end(), 1788);
 }
