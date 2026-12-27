@@ -101,6 +101,9 @@ jobs:
         if: matrix.part == 'tests'
         run: |
           export PATH=~/rustcut/ffmpeg-small/bin:$PATH
+          # the one of this machine is closed to programs without a window, `the_system_keeps_a_secret` needs an open one
+          security create-keychain -p test test.keychain && security default-keychain -s test.keychain
+          security unlock-keychain -p test test.keychain && security set-keychain-settings test.keychain
           cargo test --no-fail-fast & t=$!
           # They take 4 minutes. A test that hung once took the machine and its log along, so say where it stands and end it
           (

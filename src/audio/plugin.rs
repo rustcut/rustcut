@@ -8,7 +8,8 @@ use std::collections::{BTreeMap, VecDeque};
 const LOOKS: u32 = SR as u32 / CHUNK as u32;
 /// Two seconds in which it does not count when it is slow: it begins, or works out what a change needs.
 const GRACE: u32 = 2 * LOOKS;
-/// After so many chunks it is quiet when most of them were missing, and heard again when none is. A second of that would be a stutter.
+/// After so many chunks it is quiet when most of them were missing, and heard again when less than a quarter is. A second of that
+/// would be a stutter.
 const SHORT: u32 = LOOKS / 4;
 
 pub struct PluginDsp {
@@ -43,6 +44,8 @@ pub struct PluginDsp {
     /// the first two of these since a moment ago, and that it is quiet because of them
     short: (u32, u32),
     rests: bool,
+    /// chunks it has been quiet for when that counted
+    rested: u32,
     /// the settings it had in the last chunk, and chunks until it counts again when it is slow
     known: u64,
     grace: u32,
@@ -77,6 +80,7 @@ impl PluginDsp {
             seen: (0, 0, 0),
             short: (0, 0),
             rests: false,
+            rested: 0,
             known: 0,
             grace: GRACE,
             excused: true,
@@ -114,7 +118,7 @@ impl PluginDsp {
             Some(Err(_)) => {}
             None => {
                 self.told.clear();
-                (self.grace, self.seen, self.short, self.rests) = (GRACE, (0, 0, 0), (0, 0), false);
+                (self.grace, self.seen, self.short, self.rests, self.rested) = (GRACE, (0, 0, 0), (0, 0), false, 0);
                 let slow = plugins::hurries() && plugins::is_slow(&p.of.id, self.settings);
                 let new = if slow { Err(No::Slow) } else { plugins::hold(p, self.state.as_ref(), &self.turned, self.seat) };
                 let new = new.and_then(|h| self.prepared(h));
@@ -279,6 +283,10 @@ impl PluginDsp {
         }
     }
 
+    fn is_slow(&mut self, p: &Plugin) {
+        plugins::too_slow(p, self.settings);
+        self.gone(Some(No::Slow));
+    }
     fn count(&mut self, p: &Plugin, came: bool) {
         if self.seen.0 == 0 {
             self.excused = self.grace > 0;
@@ -286,12 +294,17 @@ impl PluginDsp {
         self.grace = self.grace.saturating_sub(1);
         self.short = (self.short.0 + 1, self.short.1 + !came as u32);
         if self.short.0 >= SHORT {
-            self.rests = plugins::hurries() && (self.short.1 > SHORT / 2 || self.rests && self.short.1 > 0);
+            self.rests = plugins::hurries() && self.short.1 > if self.rests { SHORT / 4 } else { SHORT / 2 };
             self.short = (0, 0);
+        }
+        self.rested = if self.rests && self.grace == 0 { self.rested + 1 } else { 0 };
+        // not late enough for the second below, but nobody has heard it for as long
+        if self.rested >= LOOKS {
+            return self.is_slow(p);
         }
         self.seen = (self.seen.0 + 1, self.seen.1 + !came as u32, self.seen.2);
         if self.seen.0 >= LOOKS {
-            if plugins::hurries() && self.seen.1 == 0 {
+            if plugins::hurries() && self.seen.1 <= LOOKS / 4 {
                 plugins::keeps_up(&p.of.id, self.settings);
             }
             if plugins::hurries() && self.seen.1 > LOOKS / 2 {
@@ -300,8 +313,7 @@ impl PluginDsp {
                     plugins::does_not_work(p, self.tried, No::Errs.says(p.of.name));
                     self.gone(Some(No::Errs));
                 } else if !self.excused {
-                    plugins::too_slow(p, self.settings);
-                    self.gone(Some(No::Slow));
+                    self.is_slow(p);
                 }
             }
             self.seen = (0, 0, 0);
@@ -318,4 +330,25 @@ impl Drop for PluginDsp {
             PluginDsp::does_not_fit(&p);
         }
     }
+}
+
+#[test]
+fn one_that_was_quiet_is_heard_again_or_somebody_is_told() {
+    // after a change nothing comes for 1.6 seconds, then every so manieth chunk is late
+    let after = |late: fn(u32) -> bool| {
+        let p = Plugin::new("clap:counted", "Counted", "");
+        let mut d = PluginDsp::new(&p, 0);
+        plugins::hurry(std::time::Duration::ZERO);
+        (0..LOOKS * 8 / 5).for_each(|_| d.count(&p, false));
+        assert!(d.rests);
+        let quiet = (0..LOOKS * 5).take_while(|k| {
+            d.count(&p, !late(*k));
+            d.rests && d.hold.is_none()
+        });
+        (quiet.count() as f32 / LOOKS as f32, matches!(d.hold, Some(Err(No::Slow))))
+    };
+    let (secs, off) = after(|k| k % 20 == 0);
+    assert!(secs < 0.6 && !off, "{secs} s, {off}");
+    let (secs, off) = after(|k| k % 5 < 2);
+    assert!(secs < 1.6 && off, "{secs} s, {off}");
 }

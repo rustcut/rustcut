@@ -1280,7 +1280,7 @@ pub fn too_slow(p: &Plugin, settings: u64) {
     drop(all);
     ring();
 }
-/// It has not missed a chunk for a second.
+/// It has missed next to nothing for a second.
 pub fn keeps_up(id: &str, settings: u64) {
     ALL.lock().unwrap().slow.retain(|s| s.id != id || s.settings != settings);
 }

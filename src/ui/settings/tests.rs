@@ -204,8 +204,8 @@ fn the_key_and_the_password_are_not_in_the_file() {
 fn the_system_keeps_a_secret() {
     use secrets::{Gone, real};
     let name = "test";
-    for value in ["пароль 1", "2"] {
-        let kept = real::keep(name, value).unwrap();
+    for value in ["пароль 1", "another one"] {
+        let kept = real::keep(name, value).expect("the system keeps it");
         assert!(!kept.contains(value));
         assert_eq!(real::open(name, &kept).unwrap(), value);
     }
