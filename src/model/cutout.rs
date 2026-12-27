@@ -1,74 +1,12 @@
 //! Taking parts of the time out of all tracks that belong together, and bringing them back. What is taken out is not thrown
 //! away: it goes into `Project::bin` as it was, track by track, and the clip beside the cut says which part of the bin is missing
 //! there. So what comes back is what was there, on every track equally long, whatever happened to the clips around it since.
-use super::timeline::Timeline;
+use super::cut_bin::*;
+use super::make_way::*;
 use crate::model::*;
-use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::ops::Range;
 use std::sync::Arc;
-
-/// Parts of the bin that are missing at a cut, from where and how long, in the order they were on the timeline.
-type Missing = Vec<(i64, i64)>;
-
-/// What a cut did to a clip that only made way for it: a picture or a caption over the talk. It is taken back with the cut.
-#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub struct Moved {
-    /// what was cut out there, as a part of the bin
-    pub cut: (i64, i64),
-    /// where it began and where it begins since, counted from the cut
-    pub start: (i64, i64),
-    /// How long it was and how long it is since. The second is 0 when somebody has moved or trimmed it, then that counts.
-    pub len: (i64, i64),
-    /// the track it was on, when it had to go to another one
-    #[serde(default, skip_serializing_if = "is_nobody")]
-    pub home: Id,
-    /// words a caption lost, their time counts from the cut
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub words: Vec<Word>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<Wrote>,
-}
-fn is_nobody(id: &Id) -> bool {
-    *id == NOBODY
-}
-
-/// A caption before it lost words, to have its lines and signs again when nobody has changed the text that was left.
-#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub struct Wrote {
-    was: String,
-    left: String,
-    said: Vec<Word>,
-}
-
-impl Moved {
-    /// to other frames
-    pub(super) fn scale(&mut self, f: &dyn Fn(i64) -> i64) {
-        self.cut = (f(self.cut.0), f(self.cut.0 + self.cut.1) - f(self.cut.0));
-        let own = self.len.1 != 0;
-        [&mut self.start, &mut self.len].into_iter().for_each(|x| *x = (f(x.0), f(x.1)));
-        self.len = (self.len.0.max(1), if own { self.len.1.max(1) } else { 0 });
-        self.words.iter_mut().chain(self.text.iter_mut().flat_map(|t| &mut t.said)).for_each(|w| (w.t, w.len) = (f(w.t), f(w.len)));
-    }
-    /// Something else has moved the clip or the cut, so both ends of the way are meant from here on.
-    fn anchor(&mut self, start: i64, len: i64, cut: i64) {
-        if self.len.1 != 0 {
-            let (start, by) = (start - cut, start - cut - self.start.1);
-            (self.start, self.len) = ((self.start.0 + by, start), (self.len.0 + len - self.len.1, len));
-        }
-    }
-}
-
-/// A frame when these parts of the time are shut, and whether it lies in one.
-fn shut(parts: &[(i64, i64)], t: i64) -> (i64, bool) {
-    let gone: i64 = parts.iter().map(|p| (t - p.0).clamp(0, p.1)).sum();
-    (t - gone, parts.iter().any(|p| (p.0..p.0 + p.1).contains(&t)))
-}
-/// these parts without what lies from `x` on
-fn opened(parts: &[(i64, i64)], (x, len): (i64, i64)) -> Vec<(i64, i64)> {
-    let halves = parts.iter().flat_map(|&(a, n)| [(a, (a + n).min(x)), (a.max(x + len), a + n)]);
-    halves.filter(|h| h.0 < h.1).map(|h| (h.0, h.1 - h.0)).collect()
-}
 
 /// a cut at which something comes back
 pub(super) struct Return {
@@ -79,81 +17,6 @@ pub(super) struct Return {
     pub parts: Vec<Range<i64>>,
 }
 
-/// how much is missing there
-pub(super) fn long(m: &[(i64, i64)]) -> i64 {
-    m.iter().map(|x| x.1).sum()
-}
-
-/// the frames `r` of what is missing, as parts of the bin
-fn piece(m: &[(i64, i64)], r: Range<i64>) -> Missing {
-    let mut at = 0;
-    let part = m.iter().filter_map(|&(from, len)| {
-        let (a, b) = (r.start.max(at), r.end.min(at + len));
-        at += len;
-        (a < b).then(|| (from + a - (at - len), b - a))
-    });
-    part.collect()
-}
-
-fn add(to: &mut Missing, (from, len): (i64, i64)) {
-    // a copy of a clip knows the same as the first one
-    if len <= 0 || to.contains(&(from, len)) {
-        return;
-    }
-    match to.last_mut().filter(|l| l.0 + l.1 == from) {
-        Some(l) => l.1 += len,
-        None => to.push((from, len)),
-    }
-}
-
-/// The number of a clip in the bin that only says: this track was cut here too, and had nothing.
-const NOBODY: Id = 0;
-/// In the bin this stands in `cut_after` of a clip that went on behind the cut.
-const GOES_ON: (i64, i64) = (0, 1);
-
-/// How the clips on a track of the bin got there. A track of the project can have one of each, with its number.
-#[derive(Clone, Copy, PartialEq)]
-enum Lies {
-    /// all of the track was cut
-    Whole,
-    /// only what is grouped with something on such a track
-    Grouped,
-    /// a picture or caption that lay in the cut completely
-    Guest,
-}
-impl Lies {
-    fn of(t: &Track) -> Lies {
-        match (t.mute, t.hide) {
-            (_, true) => Lies::Guest,
-            (true, _) => Lies::Grouped,
-            _ => Lies::Whole,
-        }
-    }
-}
-fn bin_track(bin: &mut Timeline, t: &Track, id: Id, lies: Lies) -> usize {
-    bin.tracks.iter().position(|b| b.id == id && Lies::of(b) == lies).unwrap_or_else(|| {
-        let new = Track::new(t.kind, t.name.clone());
-        bin.tracks.push(Track { id, mute: lies == Lies::Grouped, hide: lies == Lies::Guest, ..new });
-        bin.tracks.len() - 1
-    })
-}
-/// what a track of the bin has in this part of it
-fn between(t: &Track, (from, len): (i64, i64)) -> Vec<&Clip> {
-    let first = t.clips.partition_point(|c| c.end() <= from);
-    t.clips[first..].iter().take_while(|c| c.start < from + len).collect()
-}
-/// Say that a track of the bin was cut in all of this part, also where it has nothing.
-fn fill(t: &mut Track, (from, len): (i64, i64)) {
-    let spans: Vec<(i64, i64)> = between(t, (from, len)).iter().map(|c| (c.start, c.end())).chain([(from + len, from + len)]).collect();
-    let mut at = from;
-    for (a, b) in spans {
-        if a > at {
-            t.clips.push(Clip { off: true, ..Clip::new(NOBODY, Kind::Controller, at, a - at) });
-        }
-        at = at.max(b);
-    }
-    t.sort();
-}
 /// The same clip but for its number, its group and what is missing around it.
 fn like(c: &Clip, of: &Clip) -> bool {
     let src_in = if (c.src_in - of.src_in).abs() < 1e-6 { of.src_in } else { c.src_in };
@@ -271,360 +134,16 @@ impl Step {
     }
 }
 
-/// A cut that is taken back, for the clips that made way for it.
-struct Back {
-    cut: (i64, i64),
-    /// what is still shut of it, counted from its start
-    shut: Vec<(i64, i64)>,
-    /// where time comes in, and where the cut began. By the voices, then by the main track, which can have been locked for others
-    at: (i64, i64),
-    from: (i64, i64),
-    /// how much longer these get
-    long: (i64, i64),
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum Sort {
-    /// goes exactly where the clip goes that it is grouped with
-    Grouped,
-    Picture,
-    Sound,
-    Caption,
-}
-
-/// A clip that looks for its place.
-struct Seat {
-    c: Clip,
-    kind: Sort,
-    start: i64,
-    len: i64,
-    /// start and length before the step that is going on
-    was: (i64, i64),
-    /// it lay in a cut completely, and where in the bin it goes
-    gone: Option<i64>,
-    /// its track has no room: the number of the one it wants to go to, `NOBODY` for any
-    away: Option<Id>,
-    moved: Vec<Moved>,
-}
-
-/// The clips of a track that is not cut as a whole.
-struct Lane {
-    t: usize,
-    /// they go along with the main track
-    linked: bool,
-    seats: Vec<Seat>,
-}
-
-/// What pictures did in a step, for the sounds that are grouped with them: how much shorter one with this group and end got, None
-/// when it is gone.
-type Less = HashMap<(Id, i64), Option<i64>>;
-
-impl Lane {
-    /// The time from `a` to `b` goes, and lies at `cut` in the bin. What is behind moves up. A picture over the cut keeps its
-    /// length, one that begins in it begins at it, and nobody gets shorter than he has to: only when the next picture would find its
-    /// place taken, by as much, and at the end like a trim. One that lies in the cut completely goes with it. Sounds are not cut,
-    /// but those that belong to a picture stay as long as that.
-    fn cut(&mut self, (a, b): (i64, i64), cut: (i64, i64), less: &mut Less, fps: Fps) {
-        let (n, linked) = (b - a, self.linked);
-        for s in &mut self.seats {
-            s.was = (s.start, s.len);
-            if s.gone.is_some() {
-                continue;
-            }
-            let end = s.start + s.len;
-            let inside = s.start >= a && s.start < b && end <= b;
-            let key = s.c.group.map(|g| (g, end));
-            match s.kind {
-                Sort::Caption => s.lose((a, b), cut, fps),
-                Sort::Grouped if inside => s.gone = Some(cut.0 + s.start - a),
-                Sort::Grouped => s.start -= if s.start >= b { n } else { 0 },
-                Sort::Picture if inside && linked => {
-                    s.gone = Some(cut.0 + s.start - a);
-                    key.into_iter().for_each(|k| _ = less.insert(k, None));
-                }
-                Sort::Sound if inside && linked && key.is_some_and(|k| less.get(&k) == Some(&None)) => s.gone = Some(cut.0 + s.start - a),
-                _ if linked => s.start = if s.start >= b { s.start - n } else { s.start.min(a) },
-                _ => {}
-            }
-        }
-        // the order on a track stays, so the next one says how much room there is
-        let mut next = i64::MAX;
-        for s in self.seats.iter_mut().rev().filter(|s| s.gone.is_none()) {
-            let over = s.start + s.len - next;
-            if s.kind == Sort::Picture && over > 0 {
-                s.len = (s.len - over).max(1);
-                s.c.group.into_iter().for_each(|g| _ = less.insert((g, s.was.0 + s.was.1), Some(over)));
-            }
-            next = s.start;
-        }
-    }
-
-    /// Sounds follow what their pictures did, nobody lies over another, and what does not go back by itself is written down.
-    fn settle(&mut self, (a, b): (i64, i64), cut: (i64, i64), less: &Less) {
-        let mut free = 0;
-        for s in self.seats.iter_mut().filter(|s| s.gone.is_none() && s.kind != Sort::Caption) {
-            let with = s.c.group.and_then(|g| less.get(&(g, s.was.0 + s.was.1))).copied().flatten().unwrap_or(0);
-            if s.kind == Sort::Sound && with > 0 {
-                s.len = (s.len - with).max(1);
-            }
-            let stood = s.away.is_none();
-            if s.start < free && stood {
-                match s.kind {
-                    Sort::Grouped => s.away = Some(NOBODY),
-                    _ => s.start = free,
-                }
-            }
-            if s.away.is_none() {
-                free = s.start + s.len;
-            }
-            let goes = s.kind == Sort::Grouped || self.linked;
-            let back = if goes && s.start >= a { s.start + b - a } else { s.start };
-            if (back, s.len) != s.was || stood && s.away.is_some() {
-                let (start, len) = ((s.was.0 - a, s.start - a), (s.was.1, s.len));
-                s.moved.push(Moved { cut, start, len, home: NOBODY, words: vec![], text: None });
-            }
-        }
-    }
-
-    /// The way back for those who made way.
-    fn back(&mut self, step: &Back, partner: &dyn Fn(Option<Id>) -> i64, fps: Fps) {
-        let mut said = HashSet::new();
-        for s in &mut self.seats {
-            let i = s.moved.iter().position(|m| m.cut == step.cut);
-            let from = if s.kind == Sort::Picture || s.kind == Sort::Sound { step.from.1 } else { step.from.0 };
-            i.into_iter().for_each(|i| s.moved[i].anchor(s.start, s.len, from));
-            let own = i.map(|i| &s.moved[i]).filter(|m| m.len.1 != 0);
-            s.was = (s.start, s.len);
-            match s.kind {
-                Sort::Caption => s.say(step, i, &mut said, fps),
-                Sort::Grouped => {
-                    s.away = own.map(|m| m.home).filter(|h| *h != NOBODY && step.shut.is_empty()).or(s.away);
-                    s.start += if s.start >= step.at.0 { partner(s.c.group) } else { 0 };
-                }
-                _ if !self.linked => {}
-                _ => match own {
-                    Some(m) => {
-                        s.start = step.from.1 + shut(&step.shut, m.start.0).0;
-                        s.len = if step.shut.is_empty() { m.len.0 } else { m.len.0.min(s.len + step.long.1) };
-                    }
-                    None => s.start += if s.start >= step.at.1 { step.long.1 } else { 0 },
-                },
-            }
-        }
-        self.no_overlaps(step.cut);
-        for s in &mut self.seats {
-            let from = if s.kind == Sort::Picture || s.kind == Sort::Sound { step.from.1 } else { step.from.0 };
-            s.moved.retain_mut(|m| {
-                if m.cut == step.cut && m.len.1 != 0 {
-                    (m.start.1, m.len.1) = (s.start - from, s.len);
-                }
-                m.cut != step.cut || !step.shut.is_empty()
-            });
-        }
-    }
-
-    fn no_overlaps(&mut self, cut: (i64, i64)) {
-        self.seats.sort_by_key(|s| s.start);
-        let mut free = 0;
-        for i in 0..self.seats.len() {
-            let next = self.seats[i + 1..].iter().find(|n| n.away.is_none()).map(|n| n.start);
-            let s = &mut self.seats[i];
-            if s.away.is_none() && s.start < free {
-                match s.kind {
-                    Sort::Grouped => s.away = Some(NOBODY),
-                    _ => s.start = free,
-                }
-            }
-            if s.away.is_some() {
-                continue;
-            }
-            // what somebody has put there since stays as it is, only what gets longer again is kept short
-            let longer = s.moved.iter().any(|m| m.cut == cut && m.len.1 != 0);
-            if let Some(x) = next.filter(|x| longer && *x > s.start && s.start + s.len > *x) {
-                s.len = x - s.start;
-            }
-            free = s.start + s.len;
-        }
-    }
-
-    /// One comes back that lay in the cut completely.
-    fn come(&mut self, mut c: Clip, kind: Sort, step: &Back) {
-        let mut moved = std::mem::take(&mut c.moved);
-        moved.retain(|m| m.cut != step.cut || !step.shut.is_empty());
-        let (start, len) = (c.start, c.len);
-        // those that had to make way are kept shorter than they were, but not what somebody has put there since
-        let made_way = |s: &Seat| s.start < start && s.moved.iter().any(|m| m.cut == step.cut && m.len.1 != 0);
-        let over = |s: &&mut Seat| s.away.is_none() && s.start < start + len && s.start + s.len > start;
-        let taken = self.seats.iter_mut().filter(over).any(|s| !made_way(s));
-        if !taken {
-            self.seats.iter_mut().filter(over).for_each(|s| s.len = start - s.start);
-        } else if kind == Sort::Caption {
-            return;
-        }
-        let away = taken.then_some(NOBODY);
-        self.seats.push(Seat { c, kind, start, len, was: (start, len), gone: None, away, moved });
-        self.seats.sort_by_key(|s| s.start);
-    }
-}
-
-/// A caption that starts at a cut, or before or behind it, loses what was said while it was `shut`. None when nothing is left.
-fn lose_words(c: &mut Clip, cut: (i64, i64), parts: &[(i64, i64)], fps: Fps) -> Option<Moved> {
-    let old = c.clone();
-    if !c.lose(&|t| shut(parts, t), fps) {
-        *c = old;
-        return None;
-    }
-    let text = |c: &Clip| c.words().unwrap_or("").to_string();
-    let (was, left) = (text(&old), text(c));
-    let gone = old.spoken().into_iter().filter(|w| was != left && shut(parts, old.start + w.t + w.len / 2).1);
-    let words = gone.map(|w| Word { text: was[w.at].into(), t: old.start + w.t, len: w.len, sure: w.sure }).collect();
-    let text = Some(Wrote { was, left, said: old.said.to_vec() });
-    Some(Moved { cut, start: (old.start, c.start), len: (old.len, c.len), home: NOBODY, words, text })
-}
-
-/// A picture or a caption that lay in a cut completely, when it can be seen again. A caption comes with its first word.
-fn guest(c: &Clip, captions: bool, step: &Back, fps: Fps) -> Option<Clip> {
-    let mut c = c.clone();
-    let own = c.moved.iter().position(|m| m.cut == step.cut).map(|i| c.moved.remove(i));
-    let mark = c.start - step.cut.0;
-    (c.start, c.len) = own.map_or((mark, c.len), |m| (m.start.0, m.len.0));
-    if captions && !step.shut.is_empty() {
-        let moved = lose_words(&mut c, step.cut, &step.shut, fps)?;
-        c.moved.push(moved);
-    } else if step.shut.iter().any(|p| p.0 < mark + c.len && p.0 + p.1 > mark) {
-        return None;
-    } else {
-        c.start = shut(&step.shut, c.start).0;
-    }
-    c.start += if captions { step.from.0 } else { step.from.1 };
-    Some(c)
-}
-
-impl Seat {
-    /// A caption when time goes: its words in there go, and it with the last of them.
-    fn lose(&mut self, (a, b): (i64, i64), cut: (i64, i64), fps: Fps) {
-        let (start, len, n) = (self.start, self.len, b - a);
-        if start >= b {
-            self.start -= n;
-        }
-        if start >= b || start + len <= a {
-            return;
-        }
-        self.c.start = start - a;
-        match lose_words(&mut self.c, cut, &[(0, n)], fps) {
-            Some(m) => {
-                (self.start, self.len) = (a + self.c.start, self.c.len);
-                self.moved.push(m);
-            }
-            None => {
-                let (from, till) = (start.max(a), (start + len).min(b));
-                self.gone = Some(cut.0 + from - a);
-                let (start, len) = ((start - a, from - a), (len, till - from));
-                self.moved.push(Moved { cut, start, len, home: NOBODY, words: vec![], text: None });
-                (self.start, self.len) = (from, till - from);
-            }
-        }
-    }
-
-    /// And when time comes back. `said` has what other captions on this track have taken already.
-    fn say(&mut self, step: &Back, rec: Option<usize>, said: &mut HashSet<(i64, String)>, fps: Fps) {
-        let (at, n, was) = (step.at.0, step.long.0, self.start);
-        let begins = |t: i64| if t >= at { t + n } else { t };
-        let place = |t: i64| step.from.0 + shut(&step.shut, t).0;
-        let end = self.start + self.len;
-        let touches = self.start <= at && end >= at;
-        let (mut start, mut till) = (begins(self.start), if end > at { end + n } else { end });
-        let (mut words, mut wrote) = (vec![], None);
-        if let Some(m) = rec.map(|i| &mut self.moved[i]) {
-            if m.len.1 != 0 {
-                (start, till) = (place(m.start.0), place(m.start.0 + m.len.0));
-                wrote = m.text.take_if(|_| step.shut.is_empty());
-            }
-            if touches {
-                let back = m.words.extract_if(.., |w| !shut(&step.shut, w.t + w.len / 2).1);
-                let back = back.filter(|w| said.insert((w.t, w.text.clone())));
-                words = back.map(|w| Word { t: place(w.t) - start, ..w }).collect();
-            }
-        }
-        if (start, till) == (was, end) && words.is_empty() {
-            return;
-        }
-        let c = &mut self.c;
-        c.start = start;
-        c.set_tail((till - start).max(1), fps);
-        c.retime(|w| w.t = begins(was + w.t) - start);
-        match wrote.filter(|t| c.words() == Some(&t.left)) {
-            Some(t) => {
-                c.said = t.said.into();
-                c.write(t.was);
-            }
-            None => c.say_again(&words),
-        }
-        (self.start, self.len) = (start, c.len);
-    }
-}
-
-impl Clip {
-    fn cut_loose_ends(mut self) -> Clip {
-        self.cut_after.clear();
-        self
-    }
-    /// a copy of it is somewhere else, where nothing is missing
-    pub(super) fn forget_cuts(&mut self) {
-        (self.cut_before, self.cut_after, self.moved) = (vec![], vec![], vec![]);
-    }
-    /// `thrown`: how much is in the bin
-    pub(super) fn tidy_cuts(&mut self, thrown: i64) {
-        let fits = |x: (i64, i64)| (0..thrown).contains(&x.0) && (1..=thrown - x.0).contains(&x.1);
-        // nothing can be missing twice, and a stranger could make billions of words out of a few
-        let mut left = thrown;
-        for m in [&mut self.cut_before, &mut self.cut_after] {
-            m.retain(|x| {
-                fits(*x) && {
-                    left -= x.1;
-                    left >= 0
-                }
-            });
-        }
-        let sane = |x: (i64, i64)| (-FAR..FAR).contains(&x.0) && (-FAR..FAR).contains(&x.1);
-        self.moved.retain(|m| {
-            let words = m.words.iter().chain(m.text.iter().flat_map(|t| &t.said));
-            fits(m.cut)
-                && sane(m.start)
-                && sane(m.len)
-                && m.len.0 > 0
-                && words.into_iter().all(|w| sane((w.t, w.len)) && w.text.len() <= 400)
-        });
-        self.moved.truncate(2000);
-    }
-
-    /// Words come back into a caption, each where it was said. `words` count in its frames.
-    fn say_again(&mut self, words: &[Word]) {
-        for w in words {
-            let mut text = self.words().unwrap_or("").to_string();
-            let next = self.spoken().into_iter().find(|s| s.t > w.t).map(|s| s.at.start);
-            match next {
-                Some(at) => text.insert_str(at, &format!("{} ", w.text)),
-                None => text = format!("{} {}", text.trim_end(), w.text).trim_start().into(),
-            }
-            let mut said = self.said.to_vec();
-            said.insert(said.partition_point(|s| s.t <= w.t), w.clone());
-            self.said = said.into();
-            self.write(text);
-        }
-    }
-}
-
 /// Clips that are cut and moved together.
-struct Belongs {
+pub(super) struct Belongs {
     /// everything on these tracks
-    whole: BTreeSet<usize>,
+    pub whole: BTreeSet<usize>,
     /// and what is grouped with something on them, wherever it is
     groups: HashSet<Id>,
 }
 
 impl Belongs {
-    fn has(&self, t: usize, track: &Track, c: &Clip) -> bool {
+    pub fn has(&self, t: usize, track: &Track, c: &Clip) -> bool {
         !track.lock && (self.whole.contains(&t) || c.group.is_some_and(|g| self.groups.contains(&g)))
     }
 }
@@ -684,7 +203,7 @@ impl Project {
     }
 
     /// Take these parts of the time out of the voices and of all that belongs to them, and close the gaps. Pictures and titles over
-    /// them make way, see `Lane::cut`, and captions lose the words that went. `ranges` as `in_order` gives them.
+    /// them make way, see `Row::cut`, and captions lose the words that went. `ranges` as `in_order` gives them.
     pub fn cut_out(&mut self, ranges: &[(i64, i64)]) {
         if ranges.is_empty() {
             return;
@@ -692,13 +211,14 @@ impl Project {
         let was = self.split_at(&ranges.iter().flat_map(|r| [r.0, r.1]).collect::<Vec<_>>(), self.belongs());
         let (own, voices, fps) = (self.belongs(), self.voices_on(), self.fps);
         let cuts = Cuts::new(ranges);
+        // it looks into the bin to see what was moved by hand
+        let mut lanes = self.lanes_beside(&own);
         let mut bin = self.open_bin();
         let base = bin.range.map_or(0, |r| r.1);
         let place = |n: usize, t: i64| base + cuts.gone[n] + t - ranges[n].0;
-        let mut lanes = self.lanes_beside(&own);
 
         // what was missing already, by the cut it goes into, and which clip shall know of all of it
-        let mut known: Vec<Vec<(i64, Missing)>> = vec![vec![]; ranges.len()];
+        let mut known: Vec<Vec<(i64, Parts)>> = vec![vec![]; ranges.len()];
         let mut keeper: Vec<Option<(usize, Id, bool)>> = vec![None; ranges.len()];
         for c in lanes.iter_mut().flat_map(|l| &mut l.seats).map(|s| &mut s.c) {
             for (at, missing) in [(c.start, &mut c.cut_before), (c.start + c.len, &mut c.cut_after)] {
@@ -784,10 +304,7 @@ impl Project {
             lanes.iter_mut().for_each(|l| l.settle((a, b), (place(n, a), b - a), &less));
         }
         for l in &mut lanes {
-            let id = self.track_id_if(l.t, l.seats.iter().any(|s| s.gone.is_some() || s.away.is_some()));
-            for s in l.seats.iter_mut().filter(|s| s.away.is_some()) {
-                s.moved.last_mut().into_iter().for_each(|m| m.home = id);
-            }
+            let id = self.track_id_if(l.t, l.seats.iter().any(|s| s.gone.is_some()));
             for mut s in l.seats.extract_if(.., |s| s.gone.is_some()) {
                 let into = bin_track(&mut bin, &self.tracks[l.t], id, if s.kind == Sort::Grouped { Lies::Grouped } else { Lies::Guest });
                 (s.c.start, s.c.len, s.c.moved) = (s.gone.expect("it is"), s.len, s.moved);
@@ -810,106 +327,8 @@ impl Project {
                 Some(*clips.get_mut(i)?.group.get_or_insert(g))
             });
         }
-        self.sit_down(lanes);
+        self.sit_down(lanes, &own);
         self.pack_main();
-    }
-
-    /// The clips on tracks that are not cut as a whole, taken off to find new places. Locked tracks stay.
-    fn lanes_beside(&mut self, own: &Belongs) -> Vec<Lane> {
-        self.know_hands();
-        let linked = self.linked && self.of_kind(TrackKind::Video).first().is_some_and(|t| own.whole.contains(t));
-        let mut out = vec![];
-        for t in (0..self.tracks.len()).filter(|t| !own.whole.contains(t)) {
-            let track = &mut self.tracks[t];
-            if track.lock || track.clips.is_empty() {
-                continue;
-            }
-            let clips = std::mem::take(&mut track.clips);
-            let sort = |c: &Clip| match () {
-                _ if own.has(t, track, c) => Sort::Grouped,
-                _ if track.captions => Sort::Caption,
-                _ if track.kind == TrackKind::Video => Sort::Picture,
-                _ => Sort::Sound,
-            };
-            let seats = clips.into_iter().map(|mut c| {
-                let (start, len, moved) = (c.start, c.len, std::mem::take(&mut c.moved));
-                Seat { kind: sort(&c), start, len, was: (start, len), gone: None, away: None, moved, c }
-            });
-            out.push(Lane { t, linked, seats: seats.collect() });
-        }
-        // who shares a group with a picture has to go the same way
-        out.sort_by_key(|l| self.tracks[l.t].kind != TrackKind::Video);
-        out
-    }
-
-    /// Where every cut is that somebody still knows, by its part of the bin: the frame at which it began.
-    fn cut_places(&self) -> HashMap<(i64, i64), i64> {
-        let mut out: HashMap<(i64, i64), (i64, i64)> = HashMap::new();
-        let Some(bin) = &self.bin else { return HashMap::new() };
-        let still = self.still_missing(&[]);
-        let marks = &bin.0.markers;
-        let missing = self.tracks.iter().flat_map(|t| &t.clips);
-        let missing = missing.flat_map(|c| [(c.start, &c.cut_before), (c.end(), &c.cut_after)]);
-        for (at, &(x, len)) in missing.flat_map(|(at, all)| all.iter().map(move |m| (at, m))) {
-            let first = marks.partition_point(|m| m.t + m.len <= x);
-            for m in marks[first..].iter().take_while(|m| m.t < x + len) {
-                let o = x.max(m.t);
-                let known = still[still.partition_point(|s| s.0 + s.1 <= m.t)..].iter().take_while(|s| s.0 < o);
-                let shut: i64 = known.map(|s| (s.0 + s.1).min(o) - s.0.max(m.t)).sum();
-                let new = (o, at - (o - m.t - shut));
-                out.entry((m.t, m.len)).and_modify(|p| *p = (*p).min(new)).or_insert(new);
-            }
-        }
-        out.into_iter().map(|(cut, p)| (cut, p.1)).collect()
-    }
-
-    /// See which of the clips that made way for a cut were moved or trimmed since. Before anything else changes them.
-    pub(super) fn know_hands(&mut self) {
-        let places = self.cut_places();
-        for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips) {
-            for m in &mut c.moved {
-                if places.get(&m.cut) != Some(&(c.start - m.start.1)) || m.len.1 != c.len {
-                    m.len.1 = 0;
-                }
-            }
-        }
-    }
-    /// And after everything has its place.
-    pub(super) fn anchor(&mut self) {
-        let places = self.cut_places();
-        for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips) {
-            let (start, len) = (c.start, c.len);
-            let place = |m: &mut Moved| places.get(&m.cut).map(|at| m.anchor(start, len, *at));
-            c.moved.iter_mut().for_each(|m| _ = place(m));
-        }
-    }
-
-    /// Everybody goes to the place that was found for him.
-    fn sit_down(&mut self, lanes: Vec<Lane>) {
-        let fps = self.fps;
-        let mut away = vec![];
-        for l in lanes {
-            for s in l.seats {
-                let mut c = Clip { start: s.start, moved: s.moved, ..s.c };
-                if c.len != s.len {
-                    c.set_tail(s.len, fps);
-                }
-                match s.away {
-                    Some(home) => away.push((l.t, home, c)),
-                    None => self.tracks[l.t].clips.push(c),
-                }
-            }
-        }
-        for (t, home, c) in away {
-            let home = self.tracks.iter().position(|t| home != NOBODY && t.id == home && !t.lock).unwrap_or(t);
-            let track = &mut self.tracks[home];
-            if track.free(c.start, c.end()) {
-                track.clips.insert(track.clips.partition_point(|o| o.start < c.start), c);
-            } else {
-                self.place(self.tracks[t].kind, c);
-            }
-        }
-        self.anchor();
     }
 
     /// Bring back what was cut out, on every track that was cut there as it was, and for the same time.
@@ -925,7 +344,7 @@ impl Project {
             let c = &self.tracks[places[&r.clip].0].clips[places[&r.clip].1];
             if r.after { c.cut_after.clone() } else { c.cut_before.clone() }
         };
-        let all: Vec<(Return, i64, Missing)> =
+        let all: Vec<(Return, i64, Parts)> =
             all.into_iter().filter_map(|r| Some((place(self, &r)?, known(&r), r))).map(|(at, m, r)| (r, at, m)).collect();
 
         // only the tracks that were cut there make room
@@ -962,7 +381,7 @@ impl Project {
         let mut firsts: HashMap<(usize, usize), (bool, Id)> = HashMap::new();
         let mut lasts: HashMap<usize, Id> = HashMap::new();
         let mut holes = vec![];
-        let each = |j: usize, (r, at, missing): &(Return, i64, Missing)| {
+        let each = |j: usize, (r, at, missing): &(Return, i64, Parts)| {
             let wants = |(t, b): &(usize, &Track)| ((*t, j), *t == places[&r.clip].0 || self.wants(*t, b, missing, *at));
             whole.iter().map(wants).collect::<Vec<_>>()
         };
@@ -1030,7 +449,7 @@ impl Project {
             self.tracks.iter().enumerate().flat_map(|(t, tr)| tr.clips.iter().enumerate().map(move |(i, c)| (c.id, (t, i)))).collect();
         for (j, (r, _, missing)) in all.iter().enumerate() {
             let whole = long(missing);
-            let mut set = |p: &mut Project, id: Id, after: bool, m: Missing, add: bool| {
+            let mut set = |p: &mut Project, id: Id, after: bool, m: Parts, add: bool| {
                 let c = match index.get(&id) {
                     Some(&(t, i)) => Some(&mut p.tracks[t].clips[i]),
                     None => lanes.iter_mut().flat_map(|l| &mut l.seats).map(|s| &mut s.c).find(|c| c.id == id),
@@ -1072,7 +491,7 @@ impl Project {
         let with: HashMap<Id, usize> =
             own.whole.iter().flat_map(|&t| self.tracks[t].clips.iter().filter_map(move |c| Some((c.group?, t)))).collect();
         for (j, (r, at, missing)) in all.iter().enumerate() {
-            let mut steps: Vec<Step> = vec![];
+            let (base, mut steps): (_, Vec<Step>) = (moved, vec![]);
             let mut from = 0;
             for (n, &(x, len)) in missing.iter().enumerate() {
                 for (k, part) in r.parts.iter().enumerate() {
@@ -1110,7 +529,7 @@ impl Project {
                 let gain = |t: usize| mine.iter().flat_map(|s| &s.gain).filter(|g| g.0 == t).map(|g| g.1).sum::<i64>();
                 let long = (mine.iter().map(|s| s.time()).sum::<i64>(), main.map_or(0, gain));
                 let partner = |g: Option<Id>| g.and_then(|g| with.get(&g)).map_or(0, |t| gain(*t));
-                let at = (at + moved.0 + before, at + moved.1 + before);
+                let at = (at + base.0 + before, at + base.1 + before);
                 let step = Back { cut, shut: left.clone(), at, from: (at.0 - open, at.1 - open), long };
                 for l in &mut lanes {
                     let id = self.tracks[l.t].id;
@@ -1160,7 +579,7 @@ impl Project {
                 moved = (moved.0 + long.0, moved.1 + long.1);
             }
         }
-        self.sit_down(lanes);
+        fresh.extend(self.sit_down(lanes, &own));
         self.pack_main();
         let mut one = HashMap::new();
         for t in 0..self.tracks.len() {
@@ -1217,7 +636,7 @@ impl Project {
     }
 
     /// What of a clip lies between two frames.
-    fn part_of(&self, c: &Clip, from: i64, to: i64) -> Clip {
+    pub(super) fn part_of(&self, c: &Clip, from: i64, to: i64) -> Clip {
         if c.start >= from && c.end() <= to {
             return c.clone();
         }
@@ -1363,6 +782,11 @@ impl Project {
         let mut one = a.clone();
         one.set_tail(a.len + b.len, self.fps);
         (one.fade_out, one.anim_out, one.cut_after) = (b.fade_out, b.anim_out.clone(), b.cut_after.clone());
+        one.moved.iter_mut().for_each(|m| m.join(0, b.len));
+        for m in b.moved.iter().filter(|m| a.moved.iter().all(|o| o.cut != m.cut)) {
+            one.moved.push(m.clone());
+            one.moved.last_mut().expect("just now").join(a.len, 0);
+        }
         self.gives(&one, a, b).then_some(one)
     }
 
@@ -1372,171 +796,5 @@ impl Project {
             Project { fps: self.fps, next_id: one.id + 1, tracks: vec![Track::new(TrackKind::Video, String::new())], ..Default::default() };
         p.tracks[0].clips.push(one.clone());
         p.cut(one.id, b.start).is_some() && like(&p.tracks[0].clips[0], a) && like(&p.tracks[0].clips[1], b)
-    }
-
-    /// the bin, to put something in
-    fn open_bin(&mut self) -> Timeline {
-        self.bin.take().map_or_else(
-            || Timeline { magnetic: false, linked: false, tracks: vec![], range: None, ..self.blank() },
-            |b| Arc::unwrap_or_clone(b.0),
-        )
-    }
-
-    /// Every part of the bin that some clip misses, in order.
-    fn still_missing(&self, lanes: &[Lane]) -> Missing {
-        let clips = self.tracks.iter().flat_map(|t| &t.clips).chain(lanes.iter().flat_map(|l| &l.seats).map(|s| &s.c));
-        let all: Vec<(i64, i64)> = clips.flat_map(|c| c.cut_before.iter().chain(&c.cut_after)).map(|x| (x.0, x.0 + x.1)).collect();
-        in_order(all).into_iter().map(|r| (r.0, r.1 - r.0)).collect()
-    }
-
-    /// After a file was taken out of the bin or changed there. `before`: how the bin was.
-    pub(super) fn keep_filled(&mut self, before: &Line) {
-        let Some(bin) = self.bin.as_mut().map(|b| Arc::make_mut(&mut b.0)) else { return };
-        for (t, was) in bin.tracks.iter_mut().zip(&before.0.tracks).filter(|(_, was)| Lies::of(was) == Lies::Whole) {
-            was.clips.iter().for_each(|c| fill(t, (c.start, c.len)));
-        }
-    }
-
-    /// Throw away what nobody misses any more. What is left keeps its place, that is how clips know it.
-    fn sweep_bin(&mut self) {
-        let still = self.still_missing(&[]);
-        let touches = |a: i64, z: i64| still.get(still.partition_point(|m| m.0 + m.1 <= a)).is_some_and(|m| m.0 < z);
-        self.tracks.iter_mut().flat_map(|t| &mut t.clips).for_each(|c| c.moved.retain(|m| touches(m.cut.0, m.cut.0 + m.cut.1)));
-        let Some(bin) = self.bin.take().filter(|_| !still.is_empty()) else {
-            self.bin = None;
-            return;
-        };
-        let mut bin = Arc::unwrap_or_clone(bin.0);
-        for t in &mut bin.tracks {
-            if Lies::of(t) == Lies::Guest {
-                t.clips.retain(|c| touches(c.start, c.end()));
-                continue;
-            }
-            let clips = std::mem::take(&mut t.clips);
-            for c in clips {
-                let first = still.partition_point(|m| m.0 + m.1 <= c.start);
-                let parts = still[first..].iter().take_while(|m| m.0 < c.end());
-                t.clips.extend(parts.map(|m| self.part_of(&c, m.0.max(c.start), (m.0 + m.1).min(c.end()))));
-            }
-        }
-        bin.tracks.retain(|t| !t.clips.is_empty());
-        bin.markers.retain(|m| touches(m.t, m.t + m.len));
-        self.bin = Some(Line(Arc::new(bin)));
-    }
-
-    /// After any edit: when a clip is gone that knew what was cut out beside it, the one next to it knows it from now on.
-    pub fn keep_cuts(&mut self, before: &Project) {
-        let known = |p: &Project| !p.still_missing(&[]).is_empty();
-        if self.open != before.open || self.bin.is_none() || !known(before) {
-            return;
-        }
-        let here: HashMap<Id, (usize, usize)> =
-            self.tracks.iter().enumerate().flat_map(|(t, tr)| tr.clips.iter().enumerate().map(move |(i, c)| (c.id, (t, i)))).collect();
-        let bin = self.bin.clone().expect("it was just there").0;
-        let mut given: HashMap<Id, usize> = HashMap::new();
-        for t in &before.tracks {
-            for (i, c) in t.clips.iter().enumerate() {
-                for (after, all) in [(false, &c.cut_before), (true, &c.cut_after)] {
-                    if all.is_empty() {
-                        continue;
-                    }
-                    let still = self.still_missing(&[]);
-                    let gone = |x: &&(i64, i64)| {
-                        let next = still.get(still.partition_point(|m| m.0 + m.1 <= x.0));
-                        next.is_none_or(|m| m.0 >= x.0 + x.1) && bin.tracks.iter().any(|t| !between(t, **x).is_empty())
-                    };
-                    let gone: Missing = all.iter().filter(gone).copied().collect();
-                    if gone.is_empty() {
-                        continue;
-                    }
-                    let k = i + after as usize;
-                    let left = t.clips[..k].iter().rev().find_map(|c| here.get(&c.id)).map(|h| (*h, true));
-                    let right = || t.clips[k..].iter().find_map(|c| here.get(&c.id)).map(|h| (*h, false));
-                    // on another track, when nothing is left on this one
-                    let at = if after { c.end() } else { c.start };
-                    let other = || {
-                        let all = before.tracks.iter().flat_map(|t| &t.clips).filter(|c| c.end() <= at);
-                        all.max_by_key(|c| (here.contains_key(&c.id), c.end())).and_then(|c| here.get(&c.id)).map(|h| (*h, true))
-                    };
-                    let any = || here.values().min().map(|h| (*h, false));
-                    let Some(((t, i), after)) = left.or_else(right).or_else(other).or_else(any) else { continue };
-                    let c = &mut self.tracks[t].clips[i];
-                    if after {
-                        gone.into_iter().for_each(|x| add(&mut c.cut_after, x));
-                    } else {
-                        let n = given.entry(c.id).or_default();
-                        let next = *n + gone.len();
-                        c.cut_before.splice(*n..*n, gone);
-                        *n = next;
-                    }
-                }
-            }
-        }
-    }
-
-    /// The clips of `q` come here, and what was cut out beside them. Gives that for `join_bin`, once its tracks have a place.
-    pub(super) fn take_bin(&mut self, q: &mut Project) -> Vec<Track> {
-        let Some(other) = q.bin.take().map(|b| Arc::unwrap_or_clone(b.0)) else { return vec![] };
-        let mut bin = self.open_bin();
-        let base = bin.range.map_or(0, |r| r.1);
-        bin.markers.extend(other.markers.into_iter().map(|m| Marker { t: m.t + base, ..m }));
-        bin.range = Some((0, base + other.range.map_or(1, |r| r.1)));
-        self.bin = Some(Line(Arc::new(bin)));
-        for c in q.tracks.iter_mut().flat_map(|t| &mut t.clips) {
-            c.cut_before.iter_mut().chain(&mut c.cut_after).for_each(|x| x.0 += base);
-            c.moved.iter_mut().for_each(|m| m.cut.0 += base);
-        }
-        let mut tracks = other.tracks;
-        for c in tracks.iter_mut().flat_map(|t| &mut t.clips) {
-            c.start += base;
-            c.moved.iter_mut().for_each(|m| m.cut.0 += base);
-        }
-        tracks
-    }
-
-    /// `ids`: which number the tracks have here
-    pub(super) fn join_bin(&mut self, tracks: Vec<Track>, ids: &HashMap<Id, Id>) {
-        let Some(bin) = self.bin.as_mut().map(|b| Arc::make_mut(&mut b.0)) else { return };
-        for t in tracks {
-            let into = bin_track(bin, &t, ids.get(&t.id).copied().unwrap_or(t.id), Lies::of(&t));
-            bin.tracks[into].clips.extend(t.clips);
-            bin.tracks[into].sort();
-        }
-    }
-
-    /// Whether a track that was cut wants this back. Not when it went on there with something that somebody has thrown away since,
-    /// or a snippet of it would be heard alone.
-    pub(super) fn wants(&self, t: usize, b: &Track, missing: &[(i64, i64)], at: i64) -> bool {
-        let second = self.fps.f64() as i64;
-        let near = |c: &Clip| c.start <= at + second && c.end() >= at - second;
-        let all: Vec<(&Clip, &(i64, i64))> = missing.iter().flat_map(|m| between(b, *m).into_iter().map(move |c| (c, m))).collect();
-        let torn = all.first().is_some_and(|(c, m)| c.id != NOBODY && (c.start < m.0 || c.seam == Seam::Torn));
-        let goes_on = all.last().is_some_and(|(c, m)| c.id != NOBODY && (c.end() > m.0 + m.1 || c.cut_after == [GOES_ON]));
-        !torn && !goes_on || self.tracks[t].clips.iter().any(near)
-    }
-
-    /// The bin of a file from a stranger has to be in order like any timeline. Returns how much is in it.
-    pub(super) fn check_bin(&mut self, ids: &BTreeSet<Id>, files: &BTreeSet<Id>) -> Result<i64, String> {
-        let Some(bin) = self.bin.take() else { return Ok(0) };
-        let mut good = Ok(());
-        let new = self.with_line(bin.clone(), |p| {
-            (p.bin, p.magnetic, p.linked) = (None, false, false);
-            p.tracks.iter_mut().for_each(Track::sort);
-            // what they follow is not in there, but it will be around them again
-            let clips = p.tracks.iter_mut().flat_map(|t| &mut t.clips);
-            let own: Vec<_> = clips.map(|c| (c.follow.take(), c.cut_after == [GOES_ON], std::mem::take(&mut c.moved))).collect();
-            good = p.check_open(ids, files);
-            let thrown = p.range.map_or(0, |r| r.1);
-            for (c, (follow, on, moved)) in p.tracks.iter_mut().flat_map(|t| &mut t.clips).zip(own) {
-                (c.follow, c.moved) = (follow, moved);
-                c.tidy_cuts(thrown);
-                c.cut_after = if on { vec![GOES_ON] } else { vec![] };
-            }
-        });
-        good?;
-        let bin = new.unwrap_or(bin);
-        let long = bin.0.range.map_or(0, |r| r.1);
-        self.bin = Some(bin);
-        Ok(long)
     }
 }

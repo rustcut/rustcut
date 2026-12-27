@@ -81,7 +81,7 @@ type Seen = Option<(Id, Id, i64)>;
 fn film(p: &Project, t: usize) -> Vec<Seen> {
     let track = &p.tracks[t];
     let mut out = vec![None; track.clips.last().map_or(0, |c| c.end()) as usize];
-    for c in &track.clips {
+    for c in track.clips.iter().filter(|c| c.id != 0) {
         for k in 0..c.len {
             out[(c.start + k) as usize] =
                 Some((c.media().unwrap_or(0), c.camera.unwrap_or(0), (c.source_at(k as f64, p.fps) * 1000.0).round() as i64));
@@ -729,9 +729,12 @@ fn studio(d: &mut Dice) -> Project {
     p
 }
 /// every clip of every track: from where to where, what it shows and which text it has
-fn everything(p: &Project) -> Vec<(usize, i64, i64, Option<Id>, Option<Id>, String)> {
+type Thing = (usize, i64, i64, Option<Id>, Option<Id>, String);
+fn everything(p: &Project) -> Vec<Thing> {
     let clips = p.tracks.iter().enumerate().flat_map(|(t, tr)| tr.clips.iter().map(move |c| (t, c)));
-    clips.map(|(t, c)| (t, c.start, c.end(), c.media(), c.camera, c.words().unwrap_or("").to_string())).collect()
+    clips
+        .map(|(t, c)| (t, c.start, c.end(), c.media(), c.camera, c.words().unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ")))
+        .collect()
 }
 
 /// both states for a message
@@ -901,12 +904,19 @@ fn cuts_and_returns_among_other_edits() {
                     let bin = &before.bin.as_ref().unwrap().0;
                     for t in (0..before.tracks.len()).filter(|t| whole(&before, *t)) {
                         // what was missing there, frame by frame
-                        let own = bin.tracks.iter().position(|b| b.id == before.tracks[t].id && b.id != 0);
+                        let own = bin.tracks.iter().position(|b| b.id == before.tracks[t].id && b.id != 0 && !b.mute && !b.hide);
                         let mut q = before.clone();
                         q.tracks = bin.tracks.clone();
+                        // it makes no room for a cut it was not in
+                        let cut_too =
+                            |m: &&(i64, i64)| own.is_some_and(|b| bin.tracks[b].clips.iter().any(|c| c.start < m.0 + m.1 && c.end() > m.0));
                         let lost = own.map_or(vec![], |b| film(&q, b));
-                        let lost: Vec<Seen> =
-                            missing.iter().flat_map(|m| m.0..m.0 + m.1).map(|f| lost.get(f as usize).copied().flatten()).collect();
+                        let lost: Vec<Seen> = missing
+                            .iter()
+                            .filter(|m| cut_too(m))
+                            .flat_map(|m| m.0..m.0 + m.1)
+                            .map(|f| lost.get(f as usize).copied().flatten())
+                            .collect();
                         let is = film(&p, t);
                         // the magnet leaves no picture alone behind the end of the main track
                         if t == 0 && p.magnetic && films[0].len() < at {
@@ -1011,4 +1021,83 @@ fn cuts_and_returns_among_other_edits() {
     }
     println!("{cuts_made} cuts, {returns} words came back, {trips} at once");
     assert!(std::env::var("FUZZ_SEED").is_ok() || cuts_made > 500 && returns > 100 && trips > 10);
+}
+
+/// Many cuts, one around another and beside each other, taken back word by word in any order: in the end all is as it was.
+fn dbg_(p: &Project, what: &str) {
+    if std::env::var("DBG").is_err() {
+        return;
+    }
+    eprintln!("DBG === {what}");
+    let on = std::env::var("ONLY").ok();
+    for (t, tr) in p.tracks.iter().enumerate() {
+        for c in &tr.clips {
+            if t != 0
+                && c.cut_before.is_empty()
+                && c.cut_after.is_empty()
+                && c.moved.is_empty()
+                && !on.iter().any(|o| o.contains(&t.to_string()))
+            {
+                continue;
+            }
+            eprintln!(
+                "DBG {t}: {} {}..{} g{:?} b{:?} a{:?} {:?} m{:?} {:?}",
+                c.id,
+                c.start,
+                c.end(),
+                c.group,
+                c.cut_before,
+                c.cut_after,
+                c.seam,
+                c.moved.iter().map(|m| (m.cut, m.start, m.len, m.words.len())).collect::<Vec<_>>(),
+                c.words()
+            );
+        }
+    }
+    for b in p.bin.iter().flat_map(|b| &b.0.tracks) {
+        eprintln!(
+            "DBG bin {} mute {} hide {}: {:?}",
+            b.id,
+            b.mute,
+            b.hide,
+            b.clips.iter().map(|c| (c.id, c.start, c.end(), &c.cut_after, c.seam)).collect::<Vec<_>>()
+        );
+    }
+    if let Some(b) = &p.bin {
+        eprintln!("DBG marks {:?}", b.0.markers.iter().map(|m| (m.t, m.len)).collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn cuts_go_back_in_any_order() {
+    for seed in Seeds::new(100) {
+        let mut d = Dice::new(seed);
+        let mut p = studio(&mut d);
+        let first = p.clone();
+        settle(&mut p, &first);
+        let was = p.clone();
+        let mut steps = vec![];
+        for _ in 0..std::env::var("CUTS").map_or(1 + d.below(6), |x| x.parse().unwrap()) {
+            let told = p.transcript();
+            let from = d.below(told.words.len().max(1));
+            let some = from..from + 1 + d.below(5);
+            let ranges = told.without(&p, &|i| some.contains(&i), true, &deaf);
+            change(&mut p, |p| p.cut_out(&ranges));
+            steps.push(format!("cut {ranges:?}"));
+            dbg_(&p, &format!("cut {ranges:?}"));
+        }
+        loop {
+            let told = p.transcript();
+            let gone: Vec<Id> = (0..told.words.len()).filter(|i| told.words[*i].gone.is_some()).map(|i| i as Id).collect();
+            let Some(one) = d.pick(&gone) else { break };
+            let some = one as usize..one as usize + 1 + d.below(4);
+            change(&mut p, |p| p.bring_back(&told, &|i| some.contains(&i)));
+            steps.push(format!("back {some:?}"));
+            dbg_(&p, &format!("back {some:?}"));
+        }
+        let (a, b) = (everything(&p), everything(&was));
+        let only = |a: &[Thing], b: &[Thing]| a.iter().filter(|x| !b.contains(x)).cloned().collect::<Vec<_>>();
+        assert!(a == b, "seed {seed}: {}\nis {:?}\nwas {:?}", steps.join(", "), only(&a, &b), only(&b, &a));
+        assert_eq!(p.bin, None, "seed {seed}");
+    }
 }

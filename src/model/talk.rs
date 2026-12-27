@@ -209,7 +209,9 @@ impl Project {
         for (t, c) in self.bin.iter().flat_map(|b| &b.0.tracks).flat_map(|t| t.clips.iter().map(move |c| (t, c))) {
             let edge = |k: f64| c.start as f64 + k.clamp(0.0, c.len as f64);
             let words = self.words_on(c, self.fps, known).into_iter();
-            all.extend(words.map(|(a, b, word)| (c.start as f64 + (a + b) / 2.0, Spot { from: edge(a), to: edge(b), word }, t)));
+            // rounded up it would count to the next clip
+            let middle = |a: f64, b: f64| (c.start as f64 + (a + b) / 2.0).min(c.end() as f64 - 1e-3);
+            all.extend(words.map(|(a, b, word)| (middle(a, b), Spot { from: edge(a), to: edge(b), word }, t)));
         }
         all.sort_by(|a, b| a.0.total_cmp(&b.0));
         all
@@ -579,7 +581,7 @@ impl Project {
         let mut all = vec![];
         for ((clip, after), mut words) in cuts.into_iter().filter(|c| c.1.iter().any(|w| w.1)) {
             let Some(c) = places.get(&clip).map(|&(t, i)| &self.tracks[t].clips[i]) else { continue };
-            let whole = super::cutout::long(if after { &c.cut_after } else { &c.cut_before });
+            let whole = super::cut_bin::long(if after { &c.cut_after } else { &c.cut_before });
             // the frame a word is counted by. Two voices can have a word in the same one, then both come
             let frame = |g: &Gone| g.middle.floor() as i64;
             words.sort_by_key(|w| frame(&w.0));

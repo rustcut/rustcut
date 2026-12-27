@@ -40,6 +40,9 @@ pub struct Project {
     /// they were on, clips say what of it is missing beside them. See cutout.rs
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bin: Option<Line>,
+    /// A cut in the transcript was just made or taken back, and what lies over it has found its place already.
+    #[serde(skip)]
+    pub in_place: bool,
     /// what somebody wants to say, for the teleprompter
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub script: String,
@@ -113,6 +116,7 @@ impl Default for Project {
             buses: vec![],
             speakers: Speakers::default(),
             bin: None,
+            in_place: false,
             script: String::new(),
             open: 0,
             luts: vec![],

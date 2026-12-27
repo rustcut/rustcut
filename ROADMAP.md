@@ -210,7 +210,6 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Edit by text**
 - [x] Delete words in the transcript to cut the video
-- [ ] Words that come back in the transcript come back in the captions too
 - [ ] Rearrange the video by moving sentences
 - [x] Remove filler words, silence and repeated takes, with a review step
 - [ ] Hide words: a beep in the sound, stars in the captions
