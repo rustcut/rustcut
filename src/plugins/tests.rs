@@ -755,3 +755,21 @@ fn a_real_plugin() {
         );
     }
 }
+
+/// As the slider in the settings of a track does it, with the tidying up when it is let go.
+#[test]
+fn a_value_on_a_track_can_be_turned_again() {
+    let mut p = Project::default();
+    p.tracks[0].effects = vec![Effect::new(Fx::Plugin(plugin("again", "half")))];
+    assert!(p.tracks[0].effects[0].turn(gain(), 0.25, 0));
+    for v in [0.75, 0.5] {
+        p.tracks[0].set_value(Lane::Fx(0, 0), 0, v);
+        for when in ["held", "let go"] {
+            let t = &p.tracks[0];
+            assert_eq!((t.value(Lane::Fx(0, 0), 0.0), t.effects[0].turned_at(0.0)[0].1), (v, v), "{when}");
+            p.check().unwrap();
+        }
+        let file = Project::read(&p.text().unwrap(), "a file").unwrap();
+        assert_eq!(file.tracks[0].effects[0].turned_at(0.0)[0].1, v);
+    }
+}
