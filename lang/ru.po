@@ -5143,6 +5143,9 @@ msgstr "Видео кончается с последней картинкой"
 msgid "Changed the motion blur"
 msgstr "Изменено размытие движения"
 
+msgid "Changed the tempo"
+msgstr "Изменён темп"
+
 msgid "Changed the mix"
 msgstr "Изменён микс"
 
@@ -8537,6 +8540,21 @@ msgstr "Пять динамиков вокруг и сабвуфер. На дв�
 
 msgid "Seven speakers around you and a subwoofer. With two speakers you hear it mixed down"
 msgstr "Семь динамиков вокруг и сабвуфер. На двух динамиках слышно сведённый звук"
+
+msgid " BPM"
+msgstr " BPM"
+
+msgid "Tempo"
+msgstr "Темп"
+
+msgid "From the music"
+msgstr "Из музыки"
+
+msgid "Plugins that chop or repeat the sound follow this tempo and the beat of the music"
+msgstr "Плагины, которые режут или повторяют звук, следуют этому темпу и битам музыки"
+
+msgid "There's no music with a steady beat here. Find the beats of a clip first"
+msgstr "Здесь нет музыки с ровным ритмом. Сначала найдите биты музыки в клипе"
 
 msgid "Press M to add a marker at the playhead, or Shift+M for one that moves with its clip."
 msgstr "Нажмите M, чтобы поставить маркер под плейхедом, или Shift+M для маркера, который движется с клипом."

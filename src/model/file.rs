@@ -191,6 +191,7 @@ impl Project {
         p.media.iter_mut().for_each(|m| m.parts.retain(|x| ok(x.from, 0.0, 1e7) && ok(x.to, x.from, 1e7)));
         p.media.iter_mut().for_each(|m| m.beats.tidy());
         p.media.iter_mut().filter(|m| !m.matrix.is_empty()).for_each(|m| m.matrix = matrix(&m.matrix).into());
+        p.tempo.tidy();
         p.effect_files.retain(|t| t.len() <= FILE_LETTERS);
         p.effect_files.truncate(EFFECT_FILES_MOST.most);
         p.hold();

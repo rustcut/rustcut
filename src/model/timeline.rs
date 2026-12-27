@@ -428,7 +428,7 @@ impl Project {
         let driven = self.tracks.iter().flat_map(|t| &t.clips).any(|c| c.drives.iter().any(moved));
         let tracks: Vec<Track> = if driven { self.tracks.clone() } else { self.tracks.iter().map(track).collect() };
         let mut h = std::hash::DefaultHasher::new();
-        serde_json::to_string(&(self.fps, &tracks, &self.buses, &self.master, self.speakers)).unwrap_or_default().hash(&mut h);
+        serde_json::to_string(&(self.fps, &tracks, &self.buses, &self.master, self.speakers, self.tempo)).unwrap_or_default().hash(&mut h);
         used.hash(&mut h);
         h.finish()
     }

@@ -21,7 +21,7 @@
 //! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
 use super::kinds::{Library, Main, Running, is_vst2};
 use super::parts::{Saved, Unsaved, Value, damaged_settings, packed, unpacked};
-use super::shared::{ASKED, CHANGES, ERRS, FROM, SLEEPS, SLOTS, Shared, WANTED};
+use super::shared::{ASKED, CHANGES, ERRS, FROM, Moment, SLEEPS, SLOTS, Shared, WANTED};
 use super::window::{Windows, call_all, messages};
 use crate::audio::CHUNK;
 use crate::lock::Mutex;
@@ -115,6 +115,8 @@ pub struct Unit {
     next: u32,
     from: u32,
     late: u32,
+    /// where the last chunk was
+    at: Moment,
     /// for the next chunk
     turned: Vec<(u32, f32)>,
     /// then it gets silence, or it never hears of what was turned
@@ -141,7 +143,7 @@ impl Unit {
     fn silence(&mut self) {
         self.flush = self.shows.then(|| Instant::now() + SILENT);
         let turned = std::mem::take(&mut self.turned);
-        self.all.iter_mut().for_each(|r| _ = r.run(&mut [[0.0; 2]; CHUNK], None, &turned));
+        self.all.iter_mut().for_each(|r| _ = r.run(&mut [[0.0; 2]; CHUNK], None, &turned, self.at));
     }
 
     /// Does the next one. True when somebody has waited for it.
@@ -169,10 +171,11 @@ impl Unit {
         if !turned.is_empty() {
             _ = tx.send(Msg::Follow(self.n, turned.clone()));
         }
+        self.at = self.shared.moment(k);
         let two = self.all.len() == 2;
         let mut good = true;
         for (i, r) in self.all.iter_mut().enumerate() {
-            good &= r.run(&mut chunk, two.then_some(i), &turned);
+            good &= r.run(&mut chunk, two.then_some(i), &turned, self.at);
         }
         self.shared.give(k, &chunk, if good { self.late } else { ERRS });
         self.next = k + 1;
@@ -697,5 +700,5 @@ fn unit(
         all.extend(library.make(id, n, tx.clone(), state, offline).ok());
     }
     let delay = all[0].main().delay();
-    Ok((Unit { n, shared, all, next: 0, from: 0, late: delay, turned: vec![], flush: None, shows: false }, delay))
+    Ok((Unit { n, shared, all, next: 0, from: 0, late: delay, at: Moment::NONE, turned: vec![], flush: None, shows: false }, delay))
 }

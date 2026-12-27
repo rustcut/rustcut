@@ -282,7 +282,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 18);
+    assert_eq!(all.len(), 19);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -984,6 +984,32 @@ fn nothing_is_lost_when_a_plugin_is_started_again_at_the_beginning() {
     for _ in 0..3 {
         let (wet, dry) = with(e.clone(), "plugin-switches");
         assert!(most(&wet, &dry, 0.5) < 1e-6 && failed().is_none());
+    }
+}
+
+/// Each of these gives back the beat and the tempo it was told.
+#[test]
+fn a_plugin_knows_on_which_beat_of_the_timeline_it_is() {
+    let of = |p: Plugin| Effect::new(Fx::Plugin(p));
+    for e in [of(plugin("clock", "clock")), of(vst3("clock", "clock")), ready(wrong("clock")).unwrap()] {
+        for on_clip in [false, true] {
+            let mut s = studio("plugin-clock", &[]);
+            s.p.tempo = Tempo { bpm: 90.0, from: 0.5 };
+            s.p.tracks[0].clips[0].start = 15;
+            let e = vec![e.clone()];
+            if on_clip {
+                s.p.tracks[0].clips[0].sound_effects = e
+            } else {
+                s.p.tracks[0].effects = e
+            }
+            let out = whole(&s);
+            for k in [120, 121, 180] {
+                let [beat, bpm] = out[k * CHUNK + 100];
+                let want = ((k * CHUNK) as f32 / 48000.0 - 0.5) * 1.5;
+                assert!((beat * 100.0 - want).abs() < 0.002 && (bpm * 1000.0 - 90.0).abs() < 0.01, "{on_clip} {k}: {beat} {want} {bpm}");
+            }
+            assert_eq!(failed(), None);
+        }
     }
 }
 

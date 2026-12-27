@@ -1,5 +1,6 @@
 //! Opens .clap files and runs what is in them. Only in the process of a plugin, see side.rs.
 use super::parts::*;
+use super::shared::Moment;
 use super::side::Msg;
 use super::window::{self, Inside};
 use crate::audio::{CHUNK, Chunk};
@@ -8,8 +9,10 @@ use asks::*;
 use clap_sys::audio_buffer::clap_audio_buffer;
 use clap_sys::entry::clap_plugin_entry;
 use clap_sys::events::{
-    CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_GESTURE_BEGIN, CLAP_EVENT_PARAM_GESTURE_END, CLAP_EVENT_PARAM_VALUE, clap_event_header,
-    clap_event_param_gesture, clap_event_param_value, clap_input_events, clap_output_events,
+    CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_GESTURE_BEGIN, CLAP_EVENT_PARAM_GESTURE_END, CLAP_EVENT_PARAM_VALUE, CLAP_EVENT_TRANSPORT,
+    CLAP_TRANSPORT_HAS_BEATS_TIMELINE, CLAP_TRANSPORT_HAS_SECONDS_TIMELINE, CLAP_TRANSPORT_HAS_TEMPO, CLAP_TRANSPORT_HAS_TIME_SIGNATURE,
+    CLAP_TRANSPORT_IS_PLAYING, clap_event_header, clap_event_param_gesture, clap_event_param_value, clap_event_transport,
+    clap_input_events, clap_output_events,
 };
 use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
 use clap_sys::ext::gui::{
@@ -28,6 +31,7 @@ use clap_sys::ext::state::{CLAP_EXT_STATE, clap_host_state, clap_plugin_state};
 use clap_sys::ext::thread_check::{CLAP_EXT_THREAD_CHECK, clap_host_thread_check};
 use clap_sys::ext::timer_support::{CLAP_EXT_TIMER_SUPPORT, clap_host_timer_support, clap_plugin_timer_support};
 use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
+use clap_sys::fixedpoint::{CLAP_BEATTIME_FACTOR, CLAP_SECTIME_FACTOR};
 use clap_sys::host::clap_host;
 use clap_sys::plugin::{clap_plugin, clap_plugin_descriptor};
 use clap_sys::plugin_features::{CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, CLAP_PLUGIN_FEATURE_INSTRUMENT};
@@ -444,7 +448,7 @@ impl Running {
     }
     /// One chunk on the thread for sound. A plugin with one channel gets `side` of it, or both added up. False when it can not.
     /// `turned` are values that are other ones from now on.
-    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)]) -> bool {
+    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)], at: Moment) -> bool {
         // SAFETY: on the thread for sound, and it is active
         if !self.works && !unsafe { (*self.plugin).start_processing.is_none_or(|f| f(self.plugin)) } {
             return false;
@@ -463,10 +467,35 @@ impl Running {
         let mut turns: Vec<clap_event_param_value> = turned.iter().map(|(id, v)| turn(*id, *v)).collect();
         let events = clap_input_events { ctx: (&raw mut turns).cast(), size: Some(how_many), get: Some(which) };
         let heard = clap_output_events { ctx: (&raw const *self.hooks).cast_mut().cast(), try_push: Some(heard) };
+        let fixed = |x: f64, one: i64| (x * one as f64).round() as i64;
+        let secs = at.sample / SR as f64;
+        // SAFETY: zeros are a good one
+        let song = clap_event_transport {
+            header: clap_event_header {
+                size: size_of::<clap_event_transport>() as u32,
+                time: 0,
+                space_id: CLAP_CORE_EVENT_SPACE_ID,
+                type_: CLAP_EVENT_TRANSPORT,
+                flags: 0,
+            },
+            flags: CLAP_TRANSPORT_HAS_TEMPO
+                | CLAP_TRANSPORT_HAS_BEATS_TIMELINE
+                | CLAP_TRANSPORT_HAS_SECONDS_TIMELINE
+                | CLAP_TRANSPORT_HAS_TIME_SIGNATURE
+                | CLAP_TRANSPORT_IS_PLAYING,
+            song_pos_beats: fixed(at.beats, CLAP_BEATTIME_FACTOR),
+            song_pos_seconds: fixed(secs, CLAP_SECTIME_FACTOR),
+            tempo: at.bpm,
+            bar_start: fixed(at.bar(), CLAP_BEATTIME_FACTOR),
+            bar_number: (at.bar() / 4.0) as i32,
+            tsig_num: 4,
+            tsig_denom: 4,
+            ..unsafe { std::mem::zeroed() }
+        };
         let now = clap_process {
             steady_time: -1,
             frames_count: CHUNK as u32,
-            transport: null(),
+            transport: &song,
             audio_inputs: ins.as_ptr(),
             audio_outputs: outs.as_mut_ptr(),
             audio_inputs_count: ins.len() as u32,

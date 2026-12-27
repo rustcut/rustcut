@@ -17,6 +17,8 @@ pub struct PluginDsp {
     pub turned: Vec<(u32, f32)>,
     /// see `Effect::settings`
     pub settings: u64,
+    /// where the next chunk is
+    pub at: plugins::Moment,
     /// where it is, for the window of the plugin
     pub seat: Option<plugins::Seat>,
     /// what it knows of that already
@@ -67,6 +69,7 @@ impl PluginDsp {
             state: None,
             turned: vec![],
             settings: 0,
+            at: plugins::Moment::NONE,
             seat: None,
             told: BTreeMap::new(),
             hold: None,
@@ -168,7 +171,7 @@ impl PluginDsp {
         self.look(p);
         let told = &self.told;
         let new: Vec<(u32, f32)> = self.turned.iter().copied().filter(|(id, v)| told.get(id) != Some(v)).collect();
-        let handed = self.plug().map(|h| h.hand(buf, &new));
+        let handed = self.plug().map(|h| h.hand_at(buf, &new, self.at));
         if handed.is_some() {
             self.told.extend(new);
         }

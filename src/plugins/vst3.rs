@@ -1,6 +1,7 @@
 //! Opens .vst3 files and runs what is in them. Only in the process of a plugin, see side.rs. A plugin has two halves here: one
 //! that makes the sound and one that knows its values, often in one object.
 use super::parts::*;
+use super::shared::Moment;
 use super::side::Msg;
 use super::window::{self, Inside};
 use crate::audio::{CHUNK, Chunk};
@@ -814,7 +815,7 @@ impl Running {
             unsafe { self.works.setProcessing(0) };
         }
     }
-    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)]) -> bool {
+    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)], at: Moment) -> bool {
         put_in(&mut self.ports[0], chunk, side);
         if !self.goes {
             // many do not know this and say no
@@ -831,6 +832,19 @@ impl Running {
             __field0: AudioBusBuffers__type0 { channelBuffers32: c.as_mut_ptr() },
         };
         let [mut ins, mut outs] = places.each_mut().map(|p| p.iter_mut().map(buffer).collect::<Vec<_>>());
+        use ProcessContext_::StatesAndFlags_::*;
+        // SAFETY: zeros are a good one
+        let mut song = ProcessContext {
+            state: (kPlaying | kProjectTimeMusicValid | kTempoValid | kBarPositionValid | kTimeSigValid) as u32,
+            sampleRate: SR as f64,
+            projectTimeSamples: at.sample as i64,
+            projectTimeMusic: at.beats,
+            barPositionMusic: at.bar(),
+            tempo: at.bpm,
+            timeSigNumerator: 4,
+            timeSigDenominator: 4,
+            ..unsafe { std::mem::zeroed() }
+        };
         let mut now = ProcessData {
             processMode: if self.offline { ProcessModes_::kOffline } else { ProcessModes_::kRealtime } as i32,
             symbolicSampleSize: SymbolicSampleSizes_::kSample32 as i32,
@@ -843,7 +857,7 @@ impl Running {
             outputParameterChanges: self.heard.as_ptr(),
             inputEvents: null_mut(),
             outputEvents: null_mut(),
-            processContext: null_mut(),
+            processContext: &mut song,
         };
         // SAFETY: all of it lives until the call is over, and every channel has room for CHUNK samples
         if !yes(unsafe { self.works.process(&mut now) }) {

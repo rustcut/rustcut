@@ -41,6 +41,7 @@ use std::time::{Duration, Instant};
 pub use kinds::program;
 pub use parts::{About, without_bits};
 use parts::{packed, unpacked};
+pub use shared::Moment;
 pub use side::{look, run};
 
 /// chunks between handing one out and taking it back
@@ -666,13 +667,16 @@ impl Plug {
         ALL.lock().unwrap().news.push(No::Broken(why).says(&name));
     }
 
-    /// Hands out the next chunk and gives its number.
+    /// Hands out the next chunk and gives its number. One that is no part of the timeline, to try something.
     pub fn hand(&self, chunk: &Chunk, turned: &[(u32, f32)]) -> u32 {
+        self.hand_at(chunk, turned, Moment::NONE)
+    }
+    pub fn hand_at(&self, chunk: &Chunk, turned: &[(u32, f32)], at: Moment) -> u32 {
         if !turned.is_empty() {
             self.turned.lock().unwrap().extend(turned.iter().copied());
         }
         let k = self.next.fetch_add(1, SeqCst);
-        self.shared.hand(k, chunk, turned);
+        self.shared.hand(k, chunk, turned, at);
         TOUCHED.with_borrow_mut(|t| {
             if !t.iter().any(|p| Arc::ptr_eq(p, &self.process)) {
                 t.push(self.process.clone());

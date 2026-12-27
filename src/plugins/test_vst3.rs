@@ -15,7 +15,7 @@ use vst3::{Class, ComPtr, ComRef, ComWrapper};
 /// saved, that values have changed, or all of that. "Many" has more values than are shown at once,
 /// and "Crash" does so when it is turned up.
 // stays English
-const NAMES: [&str; 11] = ["Half", "Late", "Same", "Rounded", "Old", "Dirty", "Changed", "All", "Many", "Slow", "Crash"];
+const NAMES: [&str; 12] = ["Half", "Late", "Same", "Rounded", "Old", "Dirty", "Changed", "All", "Many", "Slow", "Crash", "Clock"];
 /// the number of the one with this name
 #[cfg(test)]
 pub fn id(name: &str) -> String {
@@ -258,6 +258,12 @@ impl IAudioProcessorTrait for State {
                 std::process::abort();
             }
             let (from, to) = ((*d.inputs).__field0.channelBuffers32, (*d.outputs).__field0.channelBuffers32);
+            if self.name == "Clock" {
+                let t = &*d.processContext;
+                let v = [t.projectTimeMusic / 100.0, t.tempo / 1000.0];
+                (0..2).for_each(|c| std::slice::from_raw_parts_mut(*to.add(c), CHUNK).fill(v[c] as f32));
+                return kResultOk;
+            }
             let mut line = self.line.borrow_mut();
             for i in 0..CHUNK {
                 let mut v = [0, 1].map(|c| *(*from.add(c)).add(i));

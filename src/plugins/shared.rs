@@ -28,7 +28,26 @@ const NUMBERS: usize = 512;
 const CHUNKS: usize = 2 * SLOTS as usize * size_of::<Chunk>();
 /// Values of the plugin that change with a chunk: how many, then the number and the value of each.
 type Turns = [[u32; 2]; 256];
-const BYTES: usize = NUMBERS + CHUNKS + SLOTS as usize * size_of::<Turns>();
+/// where a chunk is on the timeline
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[repr(C)]
+pub struct Moment {
+    /// samples from its start
+    pub sample: f64,
+    /// a beat is a quarter of a bar
+    pub beats: f64,
+    /// beats per minute
+    pub bpm: f64,
+}
+impl Moment {
+    pub const NONE: Moment = Moment { sample: 0.0, beats: 0.0, bpm: 120.0 };
+    /// the beat with which its bar has begun
+    pub fn bar(&self) -> f64 {
+        (self.beats / 4.0).floor() * 4.0
+    }
+}
+const TURNS: usize = SLOTS as usize * size_of::<Turns>();
+const BYTES: usize = NUMBERS + CHUNKS + TURNS + SLOTS as usize * size_of::<Moment>();
 
 pub struct Shared {
     map: MmapMut,
@@ -100,9 +119,20 @@ impl Shared {
         unsafe { self.map.as_ptr().add(NUMBERS + CHUNKS).cast_mut().cast::<Turns>().add((k % SLOTS) as usize) }
     }
 
+    fn place_of_moment(&self, k: u32) -> *mut Moment {
+        // SAFETY: there is room for them behind the values, see BYTES, and all before is a multiple of eight bytes
+        unsafe { self.map.as_ptr().add(NUMBERS + CHUNKS + TURNS).cast_mut().cast::<Moment>().add((k % SLOTS) as usize) }
+    }
+    pub fn moment(&self, k: u32) -> Moment {
+        // SAFETY: any bytes are numbers, and `hand` has written them before it said that the chunk is there
+        unsafe { self.place_of_moment(k).read_volatile() }
+    }
+
     /// `turned` are values that are other ones from this chunk on, 255 at most.
-    pub fn hand(&self, k: u32, chunk: &Chunk, turned: &[(u32, f32)]) {
+    pub fn hand(&self, k: u32, chunk: &Chunk, turned: &[(u32, f32)], at: Moment) {
         self.write(false, k, chunk);
+        // SAFETY: as for the values below
+        unsafe { self.place_of_moment(k).write_volatile(at) };
         let n = turned.len().min(255);
         let mut all: Turns = [[0; 2]; 256];
         all[0][0] = n as u32;
@@ -159,5 +189,5 @@ fn clean(dir: &Path) {
 }
 
 // a 32 bit program reads the same memory, so nothing in it may depend on that
-const _: () = assert!(BYTES == 197_120 && size_of::<Chunk>() == 2048 && size_of::<Turns>() == 2048 && size_of::<AtomicU32>() == 4);
+const _: () = assert!(BYTES == 197_888 && size_of::<Chunk>() == 2048 && size_of::<Turns>() == 2048 && size_of::<AtomicU32>() == 4);
 const _: () = assert!(CHUNK == 256 && MADE == 16 && LATE == 48 && SLOTS == 32 && NUMBERS == 512 && CHUNKS == 131_072);

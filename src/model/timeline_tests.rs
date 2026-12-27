@@ -506,6 +506,29 @@ fn a_copy_that_gets_the_same_numbers_has_the_files_of_its_project() {
 }
 
 #[test]
+fn the_tempo_is_that_of_the_music_when_its_beat_is_steady() {
+    let (mut p, _) = film();
+    assert_eq!(p.tempo_of_music(), None);
+    // each is off by some ms, and one is missing
+    let mut at: Vec<f64> = (0..20).map(|i| 0.1 + i as f64 * 0.4 + if i % 2 == 0 { 0.008 } else { -0.008 }).collect();
+    at.remove(7);
+    p.media[1].beats = Beats { at: at.clone(), bar: 4, first: 1 };
+    let begins =
+        p.beats(p.tracks.iter().flat_map(|t| &t.clips).find(|c| c.media() == Some(p.media[1].id)).unwrap()).find(|b| b.1).unwrap().0;
+    let t = p.tempo_of_music().unwrap();
+    assert!((t.bpm - 150.0).abs() < 1.0 && (-1.6..=0.0).contains(&t.from), "{t:?}");
+    let beat = t.beats(p.fps.secs(begins)).rem_euclid(4.0);
+    assert!(beat.min(4.0 - beat) < 0.1, "a bar begins there: {beat}");
+    // somebody plays it by hand, faster and faster
+    p.media[1].beats.at = (0..20).map(|i| (i as f64 * 0.6).powf(0.8)).collect();
+    assert_eq!(p.tempo_of_music(), None);
+    // what a file says has limits
+    p.tempo = Tempo { bpm: 1e9, from: f64::NAN };
+    p.check().unwrap();
+    assert_eq!((p.tempo, p.tempo.told()), (Tempo::default(), 120.0));
+}
+
+#[test]
 fn beats_and_markers_are_known_outside() {
     let (mut p, [_, b, c, text, music]) = film();
     p.media[1].beats = Beats { at: (0..20).map(|i| i as f64 / 2.0).collect(), bar: 4, first: 0 };
