@@ -363,6 +363,10 @@ pub struct Renderer {
     seen: HashSet<u64>,
     /// clips whose effects had to work on a smaller picture than one sees
     pub softened: HashSet<u64>,
+    /// bytes for the earlier pictures of echoes, above that they are smaller
+    pub echoes_most: usize,
+    /// bytes that the echoes in this picture need in the pool
+    echoes: usize,
     /// how many pixels timelines inside may still take in this frame, and how many may still get their decoders ready
     room: (i64, i32),
     /// what was drawn last has no hole
@@ -489,6 +493,8 @@ impl Renderer {
             insides: Insides::default(),
             seen: HashSet::new(),
             softened: HashSet::new(),
+            echoes_most: crate::media::room_for_echoes(),
+            echoes: 0,
             room: (0, 0),
             full: false,
             luma,
@@ -629,7 +635,10 @@ impl Renderer {
         self.films = self.footage.unwrap_or(size);
         self.chain.quick = self.quick;
         self.pool.turn_page();
+        self.echoes = 0;
         let ready = self.scene(p, frame, size, wait);
+        // only now, or the clips below would throw away what an echo above them needs
+        self.pool.echoes = self.echoes;
         if !wait {
             self.pool.thin_out();
         }
@@ -1836,6 +1845,35 @@ impl Renderer {
         let (now, rest): (Vec<_>, Vec<_>) = std::mem::take(effects).into_iter().partition(|e| !earlier(e).is_empty());
         *effects = rest;
         let Some(m) = p.media_of(c).filter(|m| m.video && !m.still && !c.freeze) else { return out };
+        let long = now.iter().map(|e| earlier(e)[0]).max().unwrap_or(0) as usize + 1 + 16;
+        let films = self.films;
+        // one picture of every clip on screen comes in while one of this clip gets older
+        let one = |c: &Clip| {
+            let Some(m) = p.media_of(c).filter(|m| m.video && !m.still) else { return 0 };
+            match &m.line {
+                Some(l) => films.0 as usize * films.1 as usize * 4 * l.0.tracks.len(),
+                None => spec(p, c, m, films, self.limit()).frame_bytes(),
+            }
+        };
+        let shown = |t: &Track| t.showing(frame).map_or(0, |s| s.leaving.into_iter().chain([s.clip]).map(|i| one(&t.clips[i])).sum());
+        let all: usize = p.tracks.iter().filter(|t| t.kind == TrackKind::Video && !t.hide).map(shown).sum();
+        let need = all.max(one(c)) * long;
+        let small = need > self.echoes_most;
+        let (mut scale, mut mine) = (1.0, None);
+        if small {
+            let echoes = |t: &&Track| t.clips.iter().any(|c| c.effects.iter().any(|e| !e.off && e.kind().is_some_and(|k| k.looks_back())));
+            let share = self.echoes_most / p.tracks.iter().filter(echoes).count().max(1);
+            // in steps, as every size needs another decoder
+            let k = ((share as f32 / (one(c) * long) as f32).sqrt().log2() * 4.0).floor() / 4.0;
+            scale = 2f32.powf(k.min(0.0));
+            let mut past = self.pool.take_past();
+            past.keep = self.echoes_most;
+            mine = Some(std::mem::replace(&mut self.pool, past));
+            self.films = ((films.0 as f32 * scale) as u32, (films.1 as f32 * scale) as u32);
+        } else {
+            self.echoes = self.echoes.max(need);
+            self.pool.echoes = self.pool.echoes.max(need);
+        }
         for e in now {
             let back = earlier(&e);
             // as many textures as pictures lie between the oldest and now, so each is sent to the card once
@@ -1847,16 +1885,16 @@ impl Renderer {
                 let id = OLDER | (k.rem_euclid(round.min(4096)) as u64) << SLOT | key;
                 if m.is_line() {
                     // what lies in there was shown a moment ago
-                    let tracks = m.line.as_ref().map_or(1, |l| l.0.tracks.len());
-                    self.pool.keep = self.pool.keep.max(size.0 as usize * size.1 as usize * 4 * tracks * (round as usize + 16));
-                    let right = self.nested(p, c, (key, id), k, (size.0 as f32, size.1 as f32), wait);
+                    let right = self.nested(p, c, (key, id), k, (size.0 as f32 * scale, size.1 as f32 * scale), wait);
                     *ready &= right.unwrap_or(true);
                     ids.extend(right.map(|_| id));
                     continue;
                 }
-                let l = pick(p, c, m, self.films, k, self.limit());
-                let bytes = l.spec.w as usize * l.spec.h as usize * if l.spec.alpha { 4 } else { 2 };
-                self.pool.keep = self.pool.keep.max(bytes * (round as usize + 16));
+                let mut l = pick(p, c, m, films, k, self.limit());
+                if small {
+                    let even = |x: u32| ((x as f32 * scale / 2.0) as u32 * 2).max(2);
+                    (l.spec.w, l.spec.h) = (even(l.spec.w), even(l.spec.h));
+                }
                 self.pool.rate = Some(l.rate);
                 let (f, right) = self.pool.get(key, &l.spec, l.k, wait);
                 *ready &= right;
@@ -1874,6 +1912,11 @@ impl Renderer {
             if !ids.is_empty() {
                 out.push((e, ids));
             }
+        }
+        if let Some(mine) = mine {
+            self.films = films;
+            let past = std::mem::replace(&mut self.pool, mine);
+            self.pool.give_past(past);
         }
         out
     }

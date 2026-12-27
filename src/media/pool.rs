@@ -15,6 +15,10 @@ pub struct Pool {
     pub(crate) bytes: usize,
     /// bytes of recent frames to keep, 0 for exports
     pub keep: usize,
+    /// what echoes need more than that in the picture that is drawn
+    pub echoes: usize,
+    /// smaller earlier pictures for echoes that would not fit in here, with decoders of their own
+    past: Option<Box<Pool>>,
     pub ahead: usize,
     /// decoders take less memory
     pub lean: bool,
@@ -89,6 +93,25 @@ impl Pool {
             (s.reverse, k) = (Some(FAR), FAR - 1 - k);
         }
         Want { spec: s, k, source: h.finish() }
+    }
+
+    /// The one for smaller earlier pictures. It goes back with `give_past`.
+    pub fn take_past(&mut self) -> Pool {
+        let mut past = *self.past.take().unwrap_or_default();
+        (past.step, past.rate, past.ahead, past.lean) = (self.step, self.rate, self.ahead, self.lean);
+        (past.many, past.picture, past.only_proxies) = (self.many, self.picture, self.only_proxies);
+        past.proxies = self.proxies.clone();
+        past
+    }
+    pub fn give_past(&mut self, past: Pool) {
+        self.past = Some(past.into());
+    }
+    #[cfg(test)]
+    pub fn past(&self) -> Option<&Pool> {
+        self.past.as_deref()
+    }
+    fn room(&self) -> usize {
+        self.keep.max(self.echoes)
     }
 
     fn open(&self, spec: &Spec, first: i64, from: i64) -> Stream {
@@ -218,7 +241,7 @@ impl Pool {
                     let mut s = self.open(&w.spec, w.k + lead, w.k + lead);
                     s.lead = lead;
                     s
-                } else if back && !wait && self.keep > 0 {
+                } else if back && !wait && self.room() > 0 {
                     self.open(&w.spec, (w.k - fps as i64 / 2).max(0).min(w.k), w.k)
                 } else {
                     self.open(&w.spec, w.k, w.k)
@@ -249,7 +272,7 @@ impl Pool {
             (frame, right) = s.get(w.k, wait, |_, _| {});
         }
         self.streams.insert(clip, s);
-        if self.keep > 0 {
+        if self.room() > 0 {
             for (i, f) in seen {
                 self.bytes += f.data.len();
                 match self.recent.insert(w.key(i), f) {
@@ -257,7 +280,7 @@ impl Pool {
                     None => self.order.push_back(w.key(i)),
                 }
             }
-            while self.bytes > self.keep
+            while self.bytes > self.room()
                 && let Some(old) = self.order.pop_front()
             {
                 self.bytes -= self.recent.remove(&old).map_or(0, |f| f.data.len());
@@ -324,6 +347,7 @@ impl Pool {
     /// The player begins with another picture.
     pub fn turn_page(&mut self) {
         self.picture += 1;
+        self.past.iter_mut().for_each(|p| p.picture = self.picture);
     }
 
     /// It has asked for all it needs. A mouse on its way over many short clips starts a decoder in each of them: one that still
@@ -334,6 +358,7 @@ impl Pool {
         let mut rest: Vec<_> = self.streams.iter().filter(|(_, s)| s.picture != now).map(|(id, s)| (s.used, *id)).collect();
         rest.sort_unstable();
         rest.iter().rev().skip(SPARE).for_each(|(_, id)| _ = self.streams.remove(id));
+        self.past.iter_mut().for_each(|p| p.thin_out());
     }
 
     pub fn close_unused(&mut self, after: Duration) {
@@ -341,6 +366,11 @@ impl Pool {
         self.rest.retain(|_, r| r.1.elapsed() < after);
         if let Some(r) = &self.reader {
             r.forget(after);
+        }
+        // nobody has asked for an echo since then
+        if let Some(p) = &mut self.past {
+            p.close_unused(after);
+            self.past.take_if(|p| p.streams.is_empty());
         }
     }
     /// this file was written over
@@ -355,8 +385,10 @@ impl Pool {
         self.recent.clear();
         self.order.clear();
         self.bytes = 0;
+        self.past = None;
     }
     pub fn keep_only(&mut self, clips: &HashSet<u64>) {
         self.streams.retain(|id, _| clips.contains(&(id & !(AGAIN | GUIDE))));
+        self.past.iter_mut().for_each(|p| p.keep_only(clips));
     }
 }
