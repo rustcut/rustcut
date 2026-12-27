@@ -4156,6 +4156,11 @@ msgstr "Улучшить голос"
 msgid "Voice changer"
 msgstr "Изменение голоса"
 
+#. the button that looks for filler words and pauses
+msgctxt "transcript"
+msgid "Clean up"
+msgstr "Почистить"
+
 msgid "Clean up"
 msgstr "Очистка"
 
@@ -12593,6 +12598,12 @@ msgstr "Ни одного слова не распознано"
 msgid "Nobody seems to speak in the clips on the timeline"
 msgstr "Похоже, в клипах на таймлайне никто не говорит"
 
+msgid "Recognise again"
+msgstr "Распознать заново"
+
+msgid "The new text replaces the old one, and the words you've corrected in it. Your cuts stay"
+msgstr "Новый текст заменит старый вместе с исправленными словами. Склейки останутся"
+
 msgid "Turn what is said into text. Delete a word or a sentence there, and it's cut out of the video"
 msgstr "Речь станет текстом. Удалите в нём слово или фразу, и они исчезнут из видео"
 
@@ -12620,6 +12631,9 @@ msgstr "Сделать субтитры"
 msgid "From these words, without listening again"
 msgstr "Из этого текста, без нового распознавания"
 
+msgid "When the language was the wrong one"
+msgstr "Если язык был выбран неверно"
+
 msgid "Copy all of the text"
 msgstr "Скопировать весь текст"
 
@@ -12637,11 +12651,6 @@ msgstr "Текста одной записи ещё нет"
 
 msgid "{n} recordings have no text yet"
 msgstr "Ещё нет текста {n} {n|записи|записей|записей}"
-
-#. the button that looks for filler words and pauses
-msgctxt "transcript"
-msgid "Clean up"
-msgstr "Почистить"
 
 msgid "Select words and press Delete to cut them out"
 msgstr "Выделите слова и нажмите Delete, чтобы вырезать"

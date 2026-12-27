@@ -300,6 +300,14 @@ fn the_history_says_which_words() {
 }
 
 #[test]
+fn words_do_not_go_along_in_a_template() {
+    let mut p = film("one two three");
+    p.split(1, 45);
+    let (q, _) = p.as_template(&[1].into());
+    assert!(q.media.iter().any(|m| m.id == 100) && q.media.iter().all(|m| m.talks.is_empty()));
+}
+
+#[test]
 fn paragraphs_end_at_pauses_and_with_the_speaker() {
     let mut p = film("one two | three four");
     let parts = |p: &Project| {

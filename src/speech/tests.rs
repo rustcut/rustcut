@@ -150,7 +150,7 @@ fn whole_files_are_heard_once() {
     s.clip(0, one, 30, 30, 0);
     s.clip(0, two, 60, 30, 0).side = Channel::Left;
     s.clip(1, song, 0, 90, 0);
-    let all = unheard(&s.p);
+    let all = unheard(&s.p, false);
     assert_eq!(all, [(one, 0, Channel::Both), (two, 0, Channel::Left)]);
     let q = in_a_row(&s.p, &all);
     assert_eq!(
@@ -165,14 +165,14 @@ fn whole_files_are_heard_once() {
     for ((id, ..), t) in all.iter().zip(talks) {
         s.p.media.iter_mut().find(|m| m.id == *id).unwrap().talks.push(t);
     }
-    assert_eq!(unheard(&s.p), []);
+    assert_eq!((unheard(&s.p, false), unheard(&s.p, true)), (vec![], all));
     // the two sides apart are heard already when all of it was
     s.p.tracks[0].clips[0].side = Channel::Right;
-    assert_eq!(unheard(&s.p), []);
+    assert_eq!(unheard(&s.p, false), []);
     let new = s.p.make_compound(&s.p.tracks[0].clips.iter().map(|c| c.id).collect()).unwrap().0;
     s.p.media.iter_mut().find(|m| m.id == two).unwrap().talks.clear();
     assert!(s.p.clip(new).is_some());
-    assert_eq!(unheard(&s.p), [(two, 0, Channel::Left)]);
+    assert_eq!(unheard(&s.p, false), [(two, 0, Channel::Left)]);
 }
 
 /// A program that stands in for the engine. On a graphics card it breaks after the first word.
@@ -258,7 +258,7 @@ fn really_cuts() {
     let mut p = Project::load(&PathBuf::from(get("PROJECT"))).unwrap();
     let bank = Bank::default();
     let order = Order { who: Who::Tracks([0].into()), model: PathBuf::from(get("MODEL")), language: "auto".into(), card: false };
-    let voices = unheard(&p);
+    let voices = unheard(&p, false);
     let talks = listen_to(&p, &voices, &bank, &order, &Progress::default()).unwrap();
     for (v, t) in voices.iter().zip(talks) {
         p.media.iter_mut().find(|m| m.id == v.0).unwrap().talks.push(t);

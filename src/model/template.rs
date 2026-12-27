@@ -347,6 +347,8 @@ impl Project {
         }
         let needed: BTreeSet<Id> = p.needs().iter().map(|m| m.id).collect();
         p.media.retain(|m| m.is_line() || needed.contains(&m.id));
+        // also what was cut out of the video
+        p.media.iter_mut().for_each(|m| m.talks.clear());
         let traces: BTreeSet<Id> = p.media.iter().flat_map(|m| &m.traces).map(|t| t.id).collect();
         for c in p.tracks.iter_mut().flat_map(|t| &mut t.clips) {
             c.follow = c.follow.filter(|f| f.trace.is_none_or(|t| traces.contains(&t)));

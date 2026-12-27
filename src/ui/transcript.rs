@@ -40,6 +40,8 @@ pub struct State {
     run: Option<Arc<Progress>>,
     /// it listens as soon as its model is here
     wanted: bool,
+    /// somebody wants to listen anew, in another language for example
+    again: bool,
     language: String,
     /// a word that is corrected, by its place, and what is typed
     fixing: Option<(usize, String)>,
@@ -155,7 +157,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             prog.stop.store(true, Ordering::Relaxed);
             st.run = None;
         }
-    } else if sheet.t.words.is_empty() {
+    } else if sheet.t.words.is_empty() || st.again {
         nothing(ed, ui, &mut st, &sheet);
     } else {
         text(ed, ui, &mut st, &sheet);
@@ -168,7 +170,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
 /// Nothing is known yet: what this is for, and the button that listens.
 fn nothing(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
     let all = ui.available_rect_before_wrap();
-    if sheet.unheard.is_empty() {
+    if sheet.unheard.is_empty() && !st.again {
         let silent = !ed.p.media.iter().any(|m| !m.talks.is_empty()) || ed.p.end() == 0;
         let (what, hint) = if silent {
             (t!("No speech on the timeline yet"), t!("Put a video or a recording there. Then you can cut it by deleting words"))
@@ -176,16 +178,28 @@ fn nothing(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
             (t!("No words were recognised"), t!("Nobody seems to speak in the clips on the timeline"))
         };
         widgets::empty(ui, all, icons::TEXT_T, what, hint);
+        let low = all.with_min_y((all.center().y + 50.0).min(all.bottom() - theme::BAR));
+        ui.scope_builder(UiBuilder::new().max_rect(low).layout(Layout::top_down(Align::Center)), |ui| {
+            st.again = !silent && ui.add(widgets::big("Recognise again")).clicked();
+        });
         return;
     }
     // both parts together in the middle, or as low as the buttons need it
-    let high = 4.0 * theme::BAR + 16.0;
+    let high = if st.again { 5.0 } else { 4.0 } * theme::BAR + 16.0;
     let low = all.with_min_y((all.center().y + 10.0).min(all.bottom() - high).max(all.top()));
     let above = all.with_max_y(low.top()).with_min_y((low.top() - 130.0).max(all.top()));
-    let hint = t!("Turn what is said into text. Delete a word or a sentence there, and it's cut out of the video");
-    widgets::empty(ui, above, icons::TEXT_T, "Cut the video by its words", hint);
+    let (what, hint) = if st.again {
+        (t!("Recognise again"), t!("The new text replaces the old one, and the words you've corrected in it. Your cuts stay"))
+    } else {
+        let hint = t!("Turn what is said into text. Delete a word or a sentence there, and it's cut out of the video");
+        (t!("Cut the video by its words"), hint)
+    };
+    widgets::empty(ui, above, icons::TEXT_T, what, hint);
     ui.scope_builder(UiBuilder::new().max_rect(low).layout(Layout::top_down(Align::Center)), |ui| {
         listen(ed, ui, st);
+        if st.again && ui.add(widgets::big("Cancel")).clicked() {
+            (st.again, st.wanted) = (false, false);
+        }
     });
 }
 
@@ -220,11 +234,12 @@ fn begin(ed: &mut Editor, st: &mut State) {
     let item = MODELS[which].item;
     let (p, bank) = (ed.base.clone(), ed.bank.clone());
     let there = |v: &Voice| p.media(v.0).is_some_and(|m| m.path.is_file());
-    let voices: Vec<Voice> = speech::unheard(&p).into_iter().filter(there).collect();
+    let voices: Vec<Voice> = speech::unheard(&p, st.again).into_iter().filter(there).collect();
     let Some(path) = item.path() else { return };
     if voices.is_empty() {
         return ed.complain("The files on the timeline are missing");
     }
+    st.again = false;
     let prog = Arc::new(Progress::default());
     st.run = Some(prog.clone());
     let order = Order { who: Who::Tracks([0].into()), model: path, language: c.language, card: which == 1 };
@@ -254,9 +269,11 @@ fn heard(ed: &mut Editor, was: &Project, voices: &[Voice], talks: Vec<Talk>) {
     ed.in_every_step(|p| {
         let mut p = p.clone();
         for (v, talk) in voices.iter().zip(&talks) {
-            let same = |m: &&mut Media| m.id == v.0 && was.media(v.0).is_some_and(|o| o.path == m.path);
-            let m = p.media.iter_mut().find(same);
-            m.filter(|m| !m.talks.iter().any(|t| (t.sound, t.side) == (v.1, v.2))).into_iter().for_each(|m| m.talks.push(talk.clone()));
+            let same = |m: &Media| m.id == v.0 && was.media(v.0).is_some_and(|o| o.path == m.path);
+            for m in p.media.iter_mut().filter(|m| same(m)) {
+                m.talks.retain(|t| (t.sound, t.side) != (v.1, v.2));
+                m.talks.push(talk.clone());
+            }
         }
         Some(p)
     });
@@ -292,7 +309,7 @@ fn refresh(ed: &mut Editor, ui: &Ui, st: &mut State, p: &Arc<Project>) {
             new
         }
         (new, old) => {
-            let new = lay(ui, p, key, new.unwrap_or_default(), speech::unheard(p), st, wide, parts);
+            let new = lay(ui, p, key, new.unwrap_or_default(), speech::unheard(p, false), st, wide, parts);
             st.sel = st.sel.zip(old).and_then(|(sel, s)| {
                 let at = |i| same_place(&s.t, &s.items, &new, i);
                 at(sel.0).zip(at(sel.1))
@@ -555,6 +572,9 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
                 ui.set_min_width(200.0);
                 if ui.button(t!("Create captions")).on_hover_text(t!("From these words, without listening again")).clicked() {
                     captions(ed, sheet);
+                }
+                if ui.button(t!("Recognise again")).on_hover_text(t!("When the language was the wrong one")).clicked() {
+                    st.again = true;
                 }
                 if ui.button(t!("Copy all of the text")).clicked() {
                     let all = sheet.t.parts.iter().map(|r| spoken(sheet, r.clone())).filter(|t| !t.is_empty());

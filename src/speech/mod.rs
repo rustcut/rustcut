@@ -272,22 +272,26 @@ pub fn listen(p: &Project, bank: &Bank, order: &Order, prog: &Progress) -> Resul
 /// a sound of a file: which file, which of its sounds, and which side
 pub type Voice = (Id, u8, Channel);
 
-/// The sounds that somebody speaks in, as far as one can tell, and that nobody has listened to yet.
-pub fn unheard(p: &Project) -> Vec<Voice> {
-    fn look(p: &Project, seen: &mut BTreeSet<Id>, out: &mut Vec<Voice>) {
+/// The sounds that somebody speaks in, as far as one can tell, and that nobody has listened to yet. `again`: also the others.
+pub fn unheard(p: &Project, again: bool) -> Vec<Voice> {
+    fn look(p: &Project, again: bool, seen: &mut BTreeSet<Id>, out: &mut Vec<Voice>) {
         let clips = speaks(p).into_iter().flat_map(|t| &p.tracks[t].clips).filter(|c| p.sounds(c));
         for (c, m) in clips.filter_map(|c| Some((c, p.media_of(c)?))) {
             if m.is_line() {
                 if seen.insert(m.id) {
-                    p.inside(m).iter().for_each(|q| look(q, seen, out));
+                    p.inside(m).iter().for_each(|q| look(q, again, seen, out));
                 }
-            } else if m.talk(c.sound, c.side).is_none() && !out.contains(&(m.id, c.sound, c.side)) {
-                out.push((m.id, c.sound, c.side));
+                continue;
+            }
+            let known = m.talk(c.sound, c.side).map(|t| &m.talks[t]);
+            let voice = known.map_or((m.id, c.sound, c.side), |t| (m.id, t.sound, t.side));
+            if (again || known.is_none()) && !out.contains(&voice) {
+                out.push(voice);
             }
         }
     }
     let mut out = vec![];
-    look(p, &mut BTreeSet::new(), &mut out);
+    look(p, again, &mut BTreeSet::new(), &mut out);
     out
 }
 
