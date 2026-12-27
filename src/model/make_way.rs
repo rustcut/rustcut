@@ -306,7 +306,7 @@ impl Row {
         moved.retain(|m| m.cut != step.cut || !step.shut.is_empty());
         let (start, len) = (c.start, c.len);
         // those that had to make way are kept shorter than they were, but not what somebody has put there since
-        let made_way = |s: &Seat| s.start < start && s.wants().is_some();
+        let made_way = |s: &Seat| kind != Sort::Grouped && s.start < start && s.wants().is_some();
         let over = |s: &&mut Seat| s.away.is_none() && s.start < start + len && s.start + s.len > start;
         let taken = self.seats.iter_mut().filter(over).any(|s| !made_way(s));
         if !taken {
@@ -435,7 +435,6 @@ impl Seat {
         let begins = |t: i64| if t >= at { t + n } else { t };
         let place = |t: i64| step.from.0 + shut(&step.shut, t).0;
         let end = self.start + self.len;
-        let touches = self.start <= at && end >= at;
         let (mut start, mut till) = (begins(self.start), if end > at { end + n } else { end });
         let (mut words, mut wrote) = (vec![], None);
         if let Some(m) = rec.map(|i| &mut self.moved[i]) {
@@ -443,10 +442,8 @@ impl Seat {
                 (start, till) = (place(m.start.0), place(m.start.0 + m.len.0));
                 wrote = m.text.take_if(|_| step.shut.is_empty());
             }
-            if touches {
-                let back = m.words.extract_if(.., |w| !shut(&step.shut, w.t + w.len / 2).1);
-                words = back.map(|w| Word { t: place(w.t) - start, len: (place(w.t + w.len) - place(w.t)).max(1), ..w }).collect();
-            }
+            let back = m.words.extract_if(.., |w| !shut(&step.shut, w.t + w.len / 2).1);
+            words = back.map(|w| Word { t: place(w.t) - start, len: (place(w.t + w.len) - place(w.t)).max(1), ..w }).collect();
         }
         if (start, till) == (was, end) && words.is_empty() {
             return;
@@ -575,6 +572,11 @@ impl Project {
                 }
                 if c.len != s.len {
                     c.set_tail(s.len, fps);
+                }
+                // somebody may have chosen another part of its file since
+                let most = self.longest(&c).max(s.was.1);
+                if c.len > most {
+                    c.set_tail(most, fps);
                 }
                 match s.away {
                     Some(home) => away.push((l.t, home, c)),

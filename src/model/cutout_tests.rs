@@ -962,6 +962,14 @@ fn cuts_and_returns_among_other_edits() {
                     let after = told.words[one as usize].gone.unwrap().after;
                     let at = if after { c.end() } else { c.start } as usize;
                     let missing = if after { &c.cut_after } else { &c.cut_before };
+                    // with the last word of a cut comes what is missing of it at other places too, then a frame lies elsewhere
+                    let others = |p: &Project, but: Option<(Id, bool)>| {
+                        let clips = p.tracks.iter().flat_map(|t| &t.clips);
+                        let all = clips.flat_map(|c| [((c.id, false), &c.cut_before), ((c.id, true), &c.cut_after)]);
+                        let all = all.filter(|m| Some(m.0) != but).flat_map(|m| m.1.clone());
+                        all.flat_map(|m| m.0..m.0 + m.1).collect::<BTreeSet<i64>>()
+                    };
+                    let elsewhere = !others(&before, Some((c.id, after))).is_subset(&others(&p, None));
                     let grown: Vec<i64> = (0..p.tracks.len())
                         .filter(|t| whole(&before, *t) && films[*t].len() > at)
                         .map(|t| film(&p, t).len() as i64 - films[t].len() as i64)
@@ -973,7 +981,7 @@ fn cuts_and_returns_among_other_edits() {
                         list(&before, &p)
                     );
                     let bin = &before.bin.as_ref().unwrap().0;
-                    for t in (0..before.tracks.len()).filter(|t| whole(&before, *t)) {
+                    for t in (0..before.tracks.len()).filter(|t| !elsewhere && whole(&before, *t)) {
                         // what was missing there, frame by frame
                         let own = bin.tracks.iter().position(|b| b.id == before.tracks[t].id && b.id != 0 && !b.mute && !b.hide);
                         let mut q = before.clone();
