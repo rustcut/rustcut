@@ -11129,11 +11129,17 @@ msgstr "{n|Найден|Найдено|Найдено} {n} {n|плагин|пл�
 msgid "The plugin hangs or crashes when it's opened"
 msgstr "Плагин зависает или падает при открытии"
 
+msgid "No plugin is called that"
+msgstr "Плагина с таким именем нет"
+
 msgid "Plugins"
 msgstr "Плагины"
 
 msgid "Look for plugins"
 msgstr "Найти плагины"
+
+msgid "Add a folder..."
+msgstr "Добавить папку..."
 
 msgid "All plugins..."
 msgstr "Все плагины..."
@@ -11146,9 +11152,6 @@ msgstr "Плагины CLAP, VST3 и VST2 для звука. Каждый из �
 
 msgid "In the folders where plugins are usually installed, and in yours"
 msgstr "В папках, куда их обычно ставят, и в ваших"
-
-msgid "Add a folder..."
-msgstr "Добавить папку..."
 
 msgid "No plugins yet"
 msgstr "Плагинов пока нет"
