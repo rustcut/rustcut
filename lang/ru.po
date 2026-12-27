@@ -6673,12 +6673,6 @@ msgstr "В проекте есть свои эффекты"
 msgid "They're small programs for your graphics card, made by somebody else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust whoever sent you the project."
 msgstr "Это небольшие программы для видеокарты, и написал их кто-то другой. Прочитать ваши файлы или выйти в интернет они не могут, но плохой эффект может затормозить компьютер. Включайте их, если доверяете тому, кто прислал проект."
 
-msgid "Switch them on"
-msgstr "Включить"
-
-msgid "Leave them off"
-msgstr "Не включать"
-
 msgid "Clips are shown without them, and they stay in the project"
 msgstr "Клипы будут показаны без них, а в проекте эффекты останутся"
 
@@ -8822,6 +8816,9 @@ msgstr "Как будто вырезано из бумаги"
 
 msgid "Their words are in the list of captions."
 msgstr "Их слова в списке субтитров."
+
+msgid "This text is so long that it gets softer. Put it into several clips to keep it sharp."
+msgstr "Текст слишком длинный и теряет резкость. Разделите его на несколько клипов, чтобы он остался чётким."
 
 msgid "Different texts, typing replaces all"
 msgstr "Разные тексты, ввод заменит все"
@@ -13131,6 +13128,14 @@ msgstr "Загрузка версии {version}, {:.1} из {:.1} МБ"
 
 msgid "Downloading version {version}"
 msgstr "Загрузка версии {version}"
+
+# ---------- ui/widgets/controls.rs ----------
+
+msgid "Switch them on"
+msgstr "Включить"
+
+msgid "Leave them off"
+msgstr "Не включать"
 
 # ---------- ui/workspace.rs ----------
 

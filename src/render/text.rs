@@ -37,6 +37,10 @@ pub struct Text {
     emoji: Vec<ID>,
     /// a font of this computer for figures that the wished one does not have
     figures: String,
+    /// how many pixels a side of a texture may have
+    pub most: u32,
+    /// Pixels that are painted at once, each takes about 45 bytes meanwhile.
+    band: usize,
 }
 
 /// Does a text begin with a sign that is a letter? The font of the emoji has figures too, as nothing, to put them on
@@ -81,7 +85,7 @@ impl Default for Text {
         let emoji = db.faces().filter(|f| f.families.iter().any(|f| f.0 == EMOJI)).map(|f| f.id).collect();
         let fonts =
             FontSystem::new_with_locale_and_db_and_fallback(locale, db, Own([&[EMOJI], PlatformFallback.common_fallback()].concat()));
-        Text { fonts, cache: SwashCache::new(), emoji, figures }
+        Text { fonts, cache: SwashCache::new(), emoji, figures, most: 8192, band: 1 << 20 }
     }
 }
 
@@ -113,20 +117,48 @@ impl Text {
 
     /// draw the text as it looks on a canvas of `w` by `h`, cut to its own size
     pub fn draw(&mut self, s: &TextStyle, w: u32, h: u32) -> Frame {
-        self.paint(s, w, h, false).frame
+        self.fitting(s, w, h).0
+    }
+
+    /// The same, and how much smaller it had to be than on that canvas, 1 for almost every text.
+    pub fn fitting(&mut self, s: &TextStyle, w: u32, h: u32) -> (Frame, f32) {
+        let (l, k) = self.smaller(s, w, h, false);
+        (l.frame, k)
+    }
+
+    fn smaller(&mut self, s: &TextStyle, w: u32, h: u32, split: bool) -> (Letters, f32) {
+        let mut k = 1.0;
+        loop {
+            let of = |x: u32| ((x as f32 * k) as u32).max(1);
+            let (wide, high) = match self.paint(s, of(w), of(h), split) {
+                Ok(l) => return (l, k),
+                Err(size) => size,
+            };
+            let less = (1..).map(|n| 0.9f32.powi(n)).find(|x| self.fits(wide * x, high * x));
+            k *= less.unwrap_or(0.5);
+        }
+    }
+
+    /// Can a picture of this size be drawn, folded when it is higher than a texture?
+    pub fn fits(&self, w: f32, h: f32) -> bool {
+        // 256 MB
+        const PIXELS: f32 = (64 << 20) as f32;
+        let columns = if h <= self.most as f32 { 1.0 } else { (h / (self.most - 2) as f32).ceil() };
+        w * columns <= self.most as f32 && w * h <= PIXELS
     }
 
     /// The same without its background, with a map of which pixel belongs to which letter.
     pub fn letters(&mut self, s: &TextStyle, w: u32, h: u32) -> Letters {
-        self.paint(s, w, h, true)
+        self.smaller(s, w, h, true).0
     }
 
     /// Where the cursor can stand, in reading order. Nothing for a text that shows nothing.
     pub fn places(&mut self, s: &TextStyle, w: u32, h: u32) -> Vec<Caret> {
-        self.paint(s, w, h, false).places
+        self.smaller(s, w, h, false).0.places
     }
 
-    fn paint(&mut self, s: &TextStyle, w: u32, h: u32, split: bool) -> Letters {
+    /// Err with its size when that is too large, see `fits`
+    fn paint(&mut self, s: &TextStyle, w: u32, h: u32, split: bool) -> Result<Letters, (f32, f32)> {
         let k = h as f32 / 1080.0;
         let size = (s.size * k).max(1.0);
         let mut b = Buffer::new(&mut self.fonts, Metrics::new(size, size * 1.2));
@@ -161,6 +193,11 @@ impl Text {
             // keep the full line height, so the text does not jump when letters change
             y0 = y0.min(run.line_top as i32);
             y1 = y1.max((run.line_top + run.line_height) as i32);
+        }
+        // before anything as large as that is made
+        let widest = b.layout_runs().map(|r| r.line_w).fold(0.0, f32::max);
+        if y0 < y1 && !self.fits(widest, (y1 - y0) as f32) && s.size * k > 1.0 {
+            return Err((widest, (y1 - y0) as f32));
         }
         // glyphs that make up one character count as one letter, in reading order
         let mut names: Vec<_> = b.layout_runs().enumerate().flat_map(|(i, r)| r.glyphs.iter().map(move |g| (i, g.start))).collect();
@@ -209,7 +246,7 @@ impl Text {
             }
         }
         if dots.is_empty() {
-            return Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], size, places: vec![] };
+            return Ok(Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], size, places: vec![] });
         }
 
         if let Some(wide) = s.wide {
@@ -219,8 +256,11 @@ impl Text {
         let shadow = s.shadow * k;
         let (pad, more) = room_around(s, h as f32);
         // an odd size keeps the middle of the ink on a pixel, so it is not drawn softer
-        let long = |ink: i32, canvas: u32| ((ink + pad * 2) + ((ink ^ canvas as i32) & 1)).min(8192) as usize;
+        let long = |ink: i32, canvas: u32| ((ink + pad * 2) + ((ink ^ canvas as i32) & 1)) as usize;
         let (w, h) = (long(x1 - x0, w), long(y1 - y0, h));
+        if !self.fits(w as f32, h as f32) && s.size * k > 1.0 {
+            return Err((w as f32, h as f32));
+        }
         let mut places = vec![];
         for (line, run) in b.layout_runs().enumerate() {
             let from = starts.get(run.line_i).copied().unwrap_or(0);
@@ -244,87 +284,122 @@ impl Text {
         }
         places.sort_by_key(|p| (p.line, p.byte));
         places.dedup_by_key(|p| (p.line, p.byte));
-        // premultiplied, 0..1
-        let mut ink = vec![[0f32; 4]; w * h];
-        let mut owner = vec![(u32::MAX, 0u8); if split { w * h } else { 0 }];
-        for (x, y, c, n) in dots {
-            let (x, y) = ((x - x0 + pad) as usize, (y - y0 + pad) as usize); // far too large when it is left of all
-            if x < w && y < h {
-                let a = c.a() as f32 / 255.0;
-                let top = [c.r() as f32 / 255.0 * a, c.g() as f32 / 255.0 * a, c.b() as f32 / 255.0 * a, a];
-                over(&mut ink[y * w + x], top);
-                if split && c.a() > owner[y * w + x].1 {
-                    owner[y * w + x] = (n, c.a());
+        // a long one in bands, all of it at once would take a gigabyte. What is around a band reaches into it
+        let around = 2 * pad as usize + 8;
+        let band = if w * h <= self.band { h } else { (self.band / w).max(4 * around) };
+        // ponytail: past 1000 letters neighbours move together
+        let group = names.len() as u32 / 1000 + 1;
+        let none = vec![[f32::MAX, f32::MAX, f32::MIN, f32::MIN]; if split { names.len().div_ceil(group as usize) } else { 0 }];
+        // the pixels of a band, whose letter each is, and where its letters are
+        let one = |from: usize| {
+            let (mut data, mut map, mut boxes) = (Vec::with_capacity(w * band.min(h - from) * 4), vec![], none.clone());
+            let to = (from + band).min(h);
+            let top = from.saturating_sub(around);
+            let high = (to + around).min(h) - top;
+            // premultiplied, 0..1
+            let mut ink = vec![[0f32; 4]; w * high];
+            let mut owner = vec![(u32::MAX, 0u8); if split { w * high } else { 0 }];
+            for &(x, y, c, n) in &dots {
+                // far too large when it is left of all or above
+                let (x, y) = ((x - x0 + pad) as usize, ((y - y0 + pad) as usize).wrapping_sub(top));
+                if x < w && y < high {
+                    let a = c.a() as f32 / 255.0;
+                    let dot = [c.r() as f32 / 255.0 * a, c.g() as f32 / 255.0 * a, c.b() as f32 / 255.0 * a, a];
+                    over(&mut ink[y * w + x], dot);
+                    if split && c.a() > owner[y * w + x].1 {
+                        owner[y * w + x] = (n, c.a());
+                    }
                 }
             }
-        }
-        let mut body: Vec<f32> = ink.iter().map(|p| p[3]).collect();
-        if outline > 0.0 {
-            let far = distance(&body, w, h);
-            body = far.iter().map(|d| (outline + 0.5 - d).clamp(0.0, 1.0)).collect();
-        }
-
-        let mut out = vec![[0f32; 4]; w * h];
-        if let Some(c) = s.back.filter(|_| !split) {
-            let more = more as usize;
-            for row in out.chunks_exact_mut(w).skip(more).take(h - 2 * more) {
-                row[more..w - more].fill(premultiply(c, 1.0));
-            }
-        }
-        for r in boxes_behind {
-            let [l, t, r, b] = [r[0] - x0 as f32, r[1] - y0 as f32, r[2] - x0 as f32, r[3] - y0 as f32].map(|v| v + pad as f32);
-            let color = s.say.map_or([0; 4], |say| say.color);
-            let round = size * 0.14;
-            for y in (t.max(0.0) as usize)..(b.ceil() as usize).min(h) {
-                for x in (l.max(0.0) as usize)..(r.ceil() as usize).min(w) {
-                    let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
-                    let dx = (l + round - px).max(px - r + round).max(0.0);
-                    let dy = (t + round - py).max(py - b + round).max(0.0);
-                    over(&mut out[y * w + x], premultiply(color, (round + 0.5 - dx.hypot(dy)).clamp(0.0, 1.0)));
-                }
-            }
-        }
-        if shadow > 0.0 {
-            let soft = blur(&body, w, h, (shadow / 2.0) as usize);
-            let d = (shadow * 0.7) as usize;
-            for y in d..h {
-                for x in d..w {
-                    over(&mut out[y * w + x], [0.0, 0.0, 0.0, soft[(y - d) * w + x - d] * 0.75]);
-                }
-            }
-        }
-        for (i, p) in out.iter_mut().enumerate() {
+            let mut body: Vec<f32> = ink.iter().map(|p| p[3]).collect();
             if outline > 0.0 {
-                over(p, premultiply(s.outline_color, body[i]));
+                let far = distance(&body, w, high);
+                body = far.iter().map(|d| (outline + 0.5 - d).clamp(0.0, 1.0)).collect();
             }
-            over(p, ink[i].map(|v| v * a as f32 / 255.0));
-        }
-        let mut data: Vec<u8> = out
-            .iter()
-            .flat_map(|p| {
+
+            let mut out = vec![[0f32; 4]; w * high];
+            if let Some(c) = s.back.filter(|_| !split) {
+                let more = more as usize;
+                for (y, row) in out.chunks_exact_mut(w).enumerate() {
+                    if (more..h - more).contains(&(top + y)) {
+                        row[more..w - more].fill(premultiply(c, 1.0));
+                    }
+                }
+            }
+            for r in &boxes_behind {
+                let [l, t, r, b] = [r[0] - x0 as f32, r[1] - y0 as f32, r[2] - x0 as f32, r[3] - y0 as f32].map(|v| v + pad as f32);
+                let (t, b) = (t - top as f32, b - top as f32);
+                let color = s.say.map_or([0; 4], |say| say.color);
+                let round = size * 0.14;
+                for y in (t.max(0.0) as usize)..(b.ceil() as usize).min(high) {
+                    for x in (l.max(0.0) as usize)..(r.ceil() as usize).min(w) {
+                        let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+                        let dx = (l + round - px).max(px - r + round).max(0.0);
+                        let dy = (t + round - py).max(py - b + round).max(0.0);
+                        over(&mut out[y * w + x], premultiply(color, (round + 0.5 - dx.hypot(dy)).clamp(0.0, 1.0)));
+                    }
+                }
+            }
+            if shadow > 0.0 {
+                let soft = blur(&body, w, high, (shadow / 2.0) as usize);
+                let d = (shadow * 0.7) as usize;
+                for y in d..high {
+                    for x in d..w {
+                        over(&mut out[y * w + x], [0.0, 0.0, 0.0, soft[(y - d) * w + x - d] * 0.75]);
+                    }
+                }
+            }
+            for (i, p) in out.iter_mut().enumerate() {
+                if outline > 0.0 {
+                    over(p, premultiply(s.outline_color, body[i]));
+                }
+                over(p, ink[i].map(|v| v * a as f32 / 255.0));
+            }
+            let mine = (from - top) * w..(to - top) * w;
+            data.extend(out[mine.clone()].iter().flat_map(|p| {
                 let a = p[3].max(1e-6);
                 [p[0] / a, p[1] / a, p[2] / a, p[3]].map(|v| (v * 255.0 + 0.5) as u8)
-            })
-            .collect();
-        let mut boxes = vec![];
-        if split {
-            let owner = nearest(owner.into_iter().map(|o| o.0).collect(), w, h);
-            // ponytail: past 1000 letters neighbours move together
-            let group = names.len() as u32 / 1000 + 1;
-            boxes = vec![[f32::MAX, f32::MAX, f32::MIN, f32::MIN]; names.len().div_ceil(group as usize)];
-            data.reserve(w * h * 2);
-            for (i, n) in owner.into_iter().enumerate() {
-                let n = n / group;
-                data.extend((n as u16 + 1).to_le_bytes());
-                if out[i][3] > 0.0 {
-                    let (x, y, b) = ((i % w) as f32, (i / w) as f32, &mut boxes[n as usize]);
-                    *b = [b[0].min(x), b[1].min(y), b[2].max(x + 1.0), b[3].max(y + 1.0)];
+            }));
+            if split {
+                let owner = nearest(owner.into_iter().map(|o| o.0).collect(), w, high);
+                for i in mine {
+                    let n = owner[i] / group;
+                    map.extend((n as u16 + 1).to_le_bytes());
+                    if out[i][3] > 0.0 {
+                        let (x, y, b) = ((i % w) as f32, (top + i / w) as f32, &mut boxes[n as usize]);
+                        *b = [b[0].min(x), b[1].min(y), b[2].max(x + 1.0), b[3].max(y + 1.0)];
+                    }
                 }
             }
-            let (w, h) = (w as f32, h as f32);
-            boxes.iter_mut().for_each(|b| *b = [b[0] / w, b[1] / h, b[2] / w, b[3] / h]);
+            (data, map, boxes)
+        };
+        let (mut data, mut map, mut boxes) = (vec![], vec![], none.clone());
+        let from: Vec<usize> = (0..h).step_by(band).collect();
+        // as many at a time as there is memory for
+        for some in from.chunks(std::thread::available_parallelism().map_or(1, |n| n.get()).min(4)) {
+            let made: Vec<_> = match some {
+                [from] => vec![one(*from)],
+                _ => std::thread::scope(|all| {
+                    let hands: Vec<_> = some.iter().map(|from| all.spawn(|| one(*from))).collect();
+                    hands.into_iter().map(|h| h.join().expect("it does the same as without threads")).collect()
+                }),
+            };
+            for (pixels, letters, places) in made {
+                if h > band {
+                    data.reserve_exact((w * h * if split { 6 } else { 4 }).saturating_sub(data.len()));
+                }
+                if data.is_empty() {
+                    data = pixels
+                } else {
+                    data.extend(pixels)
+                }
+                map.extend(letters);
+                boxes.iter_mut().zip(places).for_each(|(b, p)| *b = [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[2]), b[3].max(p[3])]);
+            }
         }
-        Letters { frame: Frame { w: w as u32, h: h as u32, rgba: true, data }, boxes, size, places }
+        data.extend(map);
+        boxes.iter_mut().for_each(|b| *b = [b[0] / w as f32, b[1] / h as f32, b[2] / w as f32, b[3] / h as f32]);
+        Ok(Letters { frame: Frame { w: w as u32, h: h as u32, rgba: true, data }, boxes, size, places })
     }
 }
 
@@ -387,7 +462,8 @@ fn distance(cover: &[f32], w: usize, h: usize) -> Vec<f32> {
         for q in 1..n {
             loop {
                 let p = v[k];
-                let s = ((f[q] + (q * q) as f32) - (f[p] + (p * p) as f32)) / (2 * (q - p)) as f32;
+                // the squares of a long text have no room for a fraction in 32 bits
+                let s = ((f[q] as f64 + (q * q) as f64 - f[p] as f64 - (p * p) as f64) / (2 * (q - p)) as f64) as f32;
                 if s <= z[k] && k > 0 {
                     k -= 1;
                     continue;
@@ -526,6 +602,42 @@ mod tests {
             ((0..f.w).filter(|x| column(*x, [250, 10, 10])).collect(), (0..f.w).filter(|x| column(*x, [255; 3])).collect());
         let (left, right) = (rest.iter().filter(|x| **x < lit[0]).max().unwrap(), rest.iter().find(|x| **x > lit[lit.len() - 1]).unwrap());
         assert!(lit[0] - left > 8 && right - lit[lit.len() - 1] > 8, "{left} {} {} {right}", lit[0], lit[lit.len() - 1]);
+    }
+
+    /// A long text is painted in bands, and looks as if it was not.
+    #[test]
+    fn bands_are_not_seen() {
+        let say = Some(crate::model::Say { how: How::Box, color: [200, 40, 40, 255] });
+        let lines: Vec<String> = (0..60).map(|i| format!("Somebody {i} as an extra")).collect();
+        let text = lines.join("\n");
+        let lit = text.find("30").map(|at| crate::model::Lit { at: at - 9..at + 2, grown: 4 });
+        let s = TextStyle { text, size: 40.0, outline: 6.0, shadow: 12.0, back: Some([10, 20, 60, 120]), say, lit, ..Default::default() };
+        let (mut one, mut many) = (Text::default(), Text::default());
+        (one.band, many.band) = (usize::MAX, 200_000);
+        let (a, b) = (one.draw(&s, 1920, 1080), many.draw(&s, 1920, 1080));
+        assert!((a.w, a.h) == (b.w, b.h) && a.h > 2800, "{} x {}", a.w, a.h);
+        let off = a.data.iter().zip(&b.data).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
+        assert!(off <= 1, "{off}");
+        // what rounding leaves of a shadow makes boxes larger, and nobody sees it
+        let s = TextStyle { shadow: 0.0, ..s };
+        let (a, b) = (one.letters(&s, 1920, 1080), many.letters(&s, 1920, 1080));
+        let size = [a.frame.w, a.frame.h, a.frame.w, a.frame.h].map(|x| x as f32);
+        let apart = |(a, b): (&[f32; 4], &[f32; 4])| (0..4).map(|i| (a[i] - b[i]).abs() * size[i]).fold(0.0, f32::max);
+        let apart = a.boxes.iter().zip(&b.boxes).map(apart).fold(0.0, f32::max);
+        // the letter of a pixel only counts where there is ink
+        let rgba = a.frame.w as usize * a.frame.h as usize * 4;
+        let letter = |l: &Letters, i: usize| [l.frame.data[rgba + i * 2], l.frame.data[rgba + i * 2 + 1]];
+        let ink: Vec<usize> = (0..rgba / 4).filter(|i| a.frame.data[i * 4 + 3] > 0).collect();
+        let others = ink.iter().filter(|i| letter(&a, **i) != letter(&b, **i)).count();
+        println!("{} boxes, {apart:.1} pixels apart, {others} of {} pixels belong to another letter", a.boxes.len(), ink.len());
+        assert!(a.boxes.len() == b.boxes.len() && a.boxes.len() > 600 && apart < 4.0 && others < ink.len() / 1000);
+        // far too much text is drawn smaller, and all of it
+        let s = TextStyle { text: "A line of a very long story\n".repeat(6000), size: 96.0, ..Default::default() };
+        let (f, k) = many.fitting(&s, 1920, 1080);
+        println!("{} x {}, {k:.2} of its size", f.w, f.h);
+        assert!(k < 0.8 && f.h > 40_000 && many.fits(f.w as f32, f.h as f32));
+        let last = &f.data[(f.h as usize - 200) * f.w as usize * 4..];
+        assert!(last.chunks(4).any(|p| p[3] > 200), "the last line is there");
     }
 
     #[test]

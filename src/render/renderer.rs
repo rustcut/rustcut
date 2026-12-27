@@ -331,9 +331,9 @@ pub struct Renderer {
     films: (u32, u32),
     /// playing goes around between these frames, so the other end has to be ready in time
     pub round: Option<(i64, i64)>,
-    text: Text,
+    pub(super) text: Text,
     /// by clip and canvas size, the preview and `natural` ask for different ones
-    texts: HashMap<(Id, u32, u32), (TextStyle, Arc<Frame>)>,
+    texts: HashMap<(Id, u32, u32), (TextStyle, Arc<Frame>, f32)>,
     /// texts that move letter by letter right now, with the boxes of the letters and the font size
     letters: HashMap<Id, (TextStyle, u32, u32, Arc<Frame>, Vec<[f32; 4]>, f32)>,
     /// shapes with the pixels asked for in a canvas height, and how many they got
@@ -363,6 +363,10 @@ pub struct Renderer {
     seen: HashSet<u64>,
     /// clips whose effects had to work on a smaller picture than one sees
     pub softened: HashSet<u64>,
+    /// bytes for the earlier pictures of echoes, above that they are smaller
+    pub echoes_most: usize,
+    /// bytes that the echoes in this picture need in the pool
+    echoes: usize,
     /// how many pixels timelines inside may still take in this frame, and how many may still get their decoders ready
     room: (i64, i32),
     /// what was drawn last has no hole
@@ -489,6 +493,8 @@ impl Renderer {
             insides: Insides::default(),
             seen: HashSet::new(),
             softened: HashSet::new(),
+            echoes_most: crate::media::room_for_echoes(),
+            echoes: 0,
             room: (0, 0),
             full: false,
             luma,
@@ -515,6 +521,7 @@ impl Renderer {
             steady: Steady::default(),
             gpu,
         };
+        r.text.most = r.limit();
         ASKED.call_once(|| FOUR.store(r.red([102, 240]) == Some(false), Ordering::Relaxed));
         r
     }
@@ -559,15 +566,23 @@ impl Renderer {
         *self.keys.entry((self.inside, id)).or_insert(new)
     }
 
-    fn text_frame(&mut self, key: u64, s: &TextStyle, size: (u32, u32), sharp: f32) -> Arc<Frame> {
+    /// The picture of a text, `sharp` times as large as on this canvas. Less when that is too large to draw, it says how much.
+    fn text_frame(&mut self, key: u64, s: &TextStyle, size: (u32, u32), sharp: f32) -> (Arc<Frame>, f32) {
         let h = (size.1 as f32 * sharp) as u32;
         let w = (size.0 as f32 * sharp) as u32;
         if let Some(t) = self.texts.get(&(key, w, h)).filter(|t| t.0 == *s) {
-            return t.1.clone();
+            return (t.1.clone(), sharp * t.2);
         }
-        let f = Arc::new(self.text.draw(s, w, h));
-        self.texts.insert((key, w, h), (s.clone(), f.clone()));
-        f
+        let (f, k) = self.text.fitting(s, w, h);
+        let f = Arc::new(f);
+        self.texts.insert((key, w, h), (s.clone(), f.clone(), k));
+        (f, sharp * k)
+    }
+
+    /// Is a text so long that an export has it softer than it could be?
+    pub fn too_long(&mut self, p: &Project, c: &Clip) -> bool {
+        let (sharp, (w, h)) = (detail(p, c).clamp(0.5, 4.0), self.natural(p, c));
+        !self.text.fits(w * sharp, h * sharp)
     }
 
     fn shape(&mut self, id: Id, now: ShapeNow, unit: f32) -> (Arc<Frame>, f32) {
@@ -599,8 +614,8 @@ impl Renderer {
             Kind::Text(_) => {
                 let k = p.h as f32 / 540.0;
                 let Some(s) = c.style((self.now - c.start) as f64) else { return (1.0, 1.0) };
-                let f = self.text_frame(c.id, &s, ((p.w as f32 / k) as u32, 540), 1.0);
-                (f.w as f32 * k, f.h as f32 * k)
+                let (f, sharp) = self.text_frame(c.id, &s, ((p.w as f32 / k) as u32, 540), 1.0);
+                (f.w as f32 * k / sharp, f.h as f32 * k / sharp)
             }
         }
     }
@@ -614,7 +629,7 @@ impl Renderer {
     /// How far down in its picture a clip ends, as a part of its height: below the letters of a text there is empty room.
     pub fn ground(&mut self, p: &Project, c: &Clip) -> f32 {
         let Some(s) = c.style((self.now - c.start) as f64) else { return 1.0 };
-        let f = self.text_frame(c.id, &s, ((p.w as f32 / p.h as f32 * 540.0) as u32, 540), 1.0);
+        let (f, _) = self.text_frame(c.id, &s, ((p.w as f32 / p.h as f32 * 540.0) as u32, 540), 1.0);
         let row = f.w as usize * 4;
         let last = f.data.chunks_exact(row.max(1)).take(f.h as usize).rposition(|r| r.iter().skip(3).step_by(4).any(|a| *a > 127));
         last.map_or(1.0, |y| (y + 1) as f32 / f.h as f32)
@@ -629,9 +644,14 @@ impl Renderer {
         self.films = self.footage.unwrap_or(size);
         self.chain.quick = self.quick;
         self.pool.turn_page();
+        self.echoes = 0;
+        self.sound.picture_begins();
         self.chain.begin_picture(Some(size));
         let ready = self.scene(p, frame, size, wait);
         self.chain.begin_picture(None);
+        self.sound.picture_ends();
+        // only now, or the clips below would throw away what an echo above them needs
+        self.pool.echoes = self.echoes;
         if !wait {
             self.pool.thin_out();
         }
@@ -843,7 +863,7 @@ impl Renderer {
                     Kind::Text(s) => {
                         let s = style.as_deref().unwrap_or(s);
                         let sharp = detail(p, c).clamp(0.5, 4.0);
-                        let f = self.text_frame(key, s, size, sharp);
+                        let (f, sharp) = self.text_frame(key, s, size, sharp);
                         let n = (f.w as f32 / sharp, f.h as f32 / sharp);
                         (Some(f), n)
                     }
@@ -1838,6 +1858,35 @@ impl Renderer {
         let (now, rest): (Vec<_>, Vec<_>) = std::mem::take(effects).into_iter().partition(|e| !earlier(e).is_empty());
         *effects = rest;
         let Some(m) = p.media_of(c).filter(|m| m.video && !m.still && !c.freeze) else { return out };
+        let long = now.iter().map(|e| earlier(e)[0]).max().unwrap_or(0) as usize + 1 + 16;
+        let films = self.films;
+        // one picture of every clip on screen comes in while one of this clip gets older
+        let one = |c: &Clip| {
+            let Some(m) = p.media_of(c).filter(|m| m.video && !m.still) else { return 0 };
+            match &m.line {
+                Some(l) => films.0 as usize * films.1 as usize * 4 * l.0.tracks.len(),
+                None => spec(p, c, m, films, self.limit()).frame_bytes(),
+            }
+        };
+        let shown = |t: &Track| t.showing(frame).map_or(0, |s| s.leaving.into_iter().chain([s.clip]).map(|i| one(&t.clips[i])).sum());
+        let all: usize = p.tracks.iter().filter(|t| t.kind == TrackKind::Video && !t.hide).map(shown).sum();
+        let need = all.max(one(c)) * long;
+        let small = need > self.echoes_most;
+        let (mut scale, mut mine) = (1.0, None);
+        if small {
+            let echoes = |t: &&Track| t.clips.iter().any(|c| c.effects.iter().any(|e| !e.off && e.kind().is_some_and(|k| k.looks_back())));
+            let share = self.echoes_most / p.tracks.iter().filter(echoes).count().max(1);
+            // in steps, as every size needs another decoder
+            let k = ((share as f32 / (one(c) * long) as f32).sqrt().log2() * 4.0).floor() / 4.0;
+            scale = 2f32.powf(k.min(0.0));
+            let mut past = self.pool.take_past();
+            past.keep = self.echoes_most;
+            mine = Some(std::mem::replace(&mut self.pool, past));
+            self.films = ((films.0 as f32 * scale) as u32, (films.1 as f32 * scale) as u32);
+        } else {
+            self.echoes = self.echoes.max(need);
+            self.pool.echoes = self.pool.echoes.max(need);
+        }
         for e in now {
             let back = earlier(&e);
             // as many textures as pictures lie between the oldest and now, so each is sent to the card once
@@ -1849,16 +1898,16 @@ impl Renderer {
                 let id = OLDER | (k.rem_euclid(round.min(4096)) as u64) << SLOT | key;
                 if m.is_line() {
                     // what lies in there was shown a moment ago
-                    let tracks = m.line.as_ref().map_or(1, |l| l.0.tracks.len());
-                    self.pool.keep = self.pool.keep.max(size.0 as usize * size.1 as usize * 4 * tracks * (round as usize + 16));
-                    let right = self.nested(p, c, (key, id), k, (size.0 as f32, size.1 as f32), wait);
+                    let right = self.nested(p, c, (key, id), k, (size.0 as f32 * scale, size.1 as f32 * scale), wait);
                     *ready &= right.unwrap_or(true);
                     ids.extend(right.map(|_| id));
                     continue;
                 }
-                let l = pick(p, c, m, self.films, k, self.limit());
-                let bytes = l.spec.w as usize * l.spec.h as usize * if l.spec.alpha { 4 } else { 2 };
-                self.pool.keep = self.pool.keep.max(bytes * (round as usize + 16));
+                let mut l = pick(p, c, m, films, k, self.limit());
+                if small {
+                    let even = |x: u32| ((x as f32 * scale / 2.0) as u32 * 2).max(2);
+                    (l.spec.w, l.spec.h) = (even(l.spec.w), even(l.spec.h));
+                }
                 self.pool.rate = Some(l.rate);
                 let (f, right) = self.pool.get(key, &l.spec, l.k, wait);
                 *ready &= right;
@@ -1876,6 +1925,11 @@ impl Renderer {
             if !ids.is_empty() {
                 out.push((e, ids));
             }
+        }
+        if let Some(mine) = mine {
+            self.films = films;
+            let past = std::mem::replace(&mut self.pool, mine);
+            self.pool.give_past(past);
         }
         out
     }
@@ -1921,7 +1975,7 @@ impl Renderer {
         let same = self.pictures.get(&id).is_some_and(|p| (p.frame.w, p.frame.h, p.frame.data.len()) == (f.w, f.h, f.data.len()));
         let d = &self.gpu.device;
         if !same {
-            let tex = planes(d, &f);
+            let tex = planes(d, &f, self.text.most);
             let views = [tex[0].create_view(&Default::default()), tex[1].create_view(&Default::default())];
             let bind = self.bind([&views[0], &views[1]]);
             self.pictures.insert(id, Picture { frame: f.clone(), tex, bind });
@@ -2027,7 +2081,13 @@ impl Renderer {
 }
 
 /// textures for a picture: brightness and colour, or rgba and the map of the letters
-pub(super) fn planes(d: &wgpu::Device, f: &Frame) -> [wgpu::Texture; 2] {
+/// How a text that is higher than a texture may be lies in one: in columns side by side, each `most` high, with a line of its
+/// neighbours above and below. How many there are, one when it fits as it is. The other end is `folded` in shader.wgsl.
+fn fold(f: &Frame, most: u32) -> u32 {
+    if f.rgba && f.h > most { f.h.div_ceil(most - 2) } else { 1 }
+}
+
+pub(super) fn planes(d: &wgpu::Device, f: &Frame, most: u32) -> [wgpu::Texture; 2] {
     use wgpu::TextureFormat::*;
     let make = |w, h, format| {
         d.create_texture(&wgpu::TextureDescriptor {
@@ -2044,8 +2104,9 @@ pub(super) fn planes(d: &wgpu::Device, f: &Frame) -> [wgpu::Texture; 2] {
     let two = if loses_two_channels() { Rgba8Unorm } else { Rg8Unorm };
     if f.rgba {
         // a text split into letters brings a map of them
-        let map = f.data.len() as u32 > f.w * f.h * 4;
-        [make(f.w, f.h, Rgba8Unorm), if map { make(f.w, f.h, two) } else { make(1, 1, two) }]
+        let map = f.data.len() > f.w as usize * f.h as usize * 4;
+        let (w, h) = (f.w * fold(f, most), if fold(f, most) > 1 { most } else { f.h });
+        [make(w, h, Rgba8Unorm), if map { make(w, h, two) } else { make(1, 1, two) }]
     } else {
         [make(f.w, f.h, R8Unorm), make(f.w / 2, f.h / 2, two)]
     }
@@ -2056,7 +2117,17 @@ pub(super) fn fill(q: &wgpu::Queue, tex: &[wgpu::Texture; 2], f: &Frame) {
     work_tests::count(|w| w.sent += f.data.len());
     let write = |tex: &wgpu::Texture, data: &[u8], row: u32| {
         let layout = wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(row), rows_per_image: None };
-        q.write_texture(tex.as_image_copy(), data, layout, tex.size());
+        if !f.rgba || f.h <= tex.height() {
+            return q.write_texture(tex.as_image_copy(), data, layout, tex.size());
+        }
+        let own = tex.height() - 2;
+        for n in 0..f.h.div_ceil(own) {
+            let (from, to) = ((n * own).saturating_sub(1), ((n + 1) * own + 1).min(f.h));
+            let origin = wgpu::Origin3d { x: n * f.w, y: (n == 0) as u32, z: 0 };
+            let to_texture = wgpu::TexelCopyTextureInfo { origin, ..tex.as_image_copy() };
+            let size = wgpu::Extent3d { width: f.w, height: to - from, depth_or_array_layers: 1 };
+            q.write_texture(to_texture, &data[from as usize * row as usize..to as usize * row as usize], layout, size);
+        }
     };
     let pairs = |tex: &wgpu::Texture, data: &[u8], row: u32| {
         if tex.format() == wgpu::TextureFormat::Rg8Unorm {
@@ -2066,7 +2137,7 @@ pub(super) fn fill(q: &wgpu::Queue, tex: &[wgpu::Texture; 2], f: &Frame) {
         write(tex, &four, row * 2);
     };
     if f.rgba {
-        let (rgba, map) = f.data.split_at((f.w * f.h * 4) as usize);
+        let (rgba, map) = f.data.split_at(f.w as usize * f.h as usize * 4);
         write(&tex[0], rgba, f.w * 4);
         if !map.is_empty() {
             pairs(&tex[1], map, f.w * 2);

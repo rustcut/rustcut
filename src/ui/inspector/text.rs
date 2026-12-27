@@ -203,6 +203,12 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         ui.weak(t!("Their words are in the list of captions."));
         return;
     }
+    let p = ed.p.clone();
+    if sel.clips().any(|c| p.clip(c.id).is_some_and(|c| ed.renderer.too_long(&p, c))) {
+        let text = t!("This text is so long that it gets softer. Put it into several clips to keep it sharp.");
+        ui.add(egui::Label::new(egui::RichText::new(text).color(theme::KEY)).wrap());
+        ui.add_space(4.0);
+    }
     let (text, mixed) = look(sel, |s| s.text.clone());
     let mut new = if mixed { String::new() } else { text };
     let id = ui.scope_id().with("words");

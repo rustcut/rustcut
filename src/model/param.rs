@@ -103,7 +103,8 @@ impl Param {
     pub fn info(self) -> ParamInfo {
         let (name, min, max, default, unit, show) = match self {
             Param::X => ("Position X", -2.0, 2.0, 0.0, "%", 100.0),
-            Param::Y => ("Position Y", -2.0, 2.0, 0.0, "%", 100.0),
+            // credits are many canvases high
+            Param::Y => ("Position Y", -50.0, 50.0, 0.0, "%", 100.0),
             Param::Z => ("Position Z", -50.0, 50.0, 0.0, "%", 100.0),
             Param::TurnX => ("Rotation X", -3600.0, 3600.0, 0.0, "°", 1.0),
             Param::TurnY => ("Rotation Y", -3600.0, 3600.0, 0.0, "°", 1.0),

@@ -1573,6 +1573,84 @@ fn effects_through_time() {
 }
 
 /// While it plays only the band of each earlier picture is drawn in which it shows, and nobody can tell.
+/// How bright a picture of 320 x 180 is, with one pixel for each square of `k`. Older ffmpegs put the colours of a picture they make
+/// smaller a little beside their place.
+fn blocks(px: &[u8], k: usize) -> Vec<u8> {
+    let light = |p: &[u8]| (54 * p[0] as usize + 183 * p[1] as usize + 19 * p[2] as usize) / 256;
+    let mean = |x: usize, y: usize| {
+        let sum: usize = (0..k * k).map(|n| light(&px[((y * k + n / k) * 320 + x * k + n % k) * 4..])).sum();
+        (sum / (k * k)) as u8
+    };
+    (0..180 / k).flat_map(|y| (0..320 / k).map(move |x| (x, y))).flat_map(|(x, y)| [[mean(x, y); 3].as_slice(), &[255]].concat()).collect()
+}
+
+/// 24 echoes over twelve seconds: they look right with little memory, and no decoder begins anew for a picture.
+#[test]
+fn long_echoes_fit_into_the_memory() {
+    let d = dir("echoes");
+    let gpu = Gpu::headless().unwrap();
+    let film = d.join("film.mp4");
+    make(&["-f", "lavfi", "-i", "testsrc2=s=320x180:r=60:d=14", "-c:v", "libx264", "-qp", "8", "-g", "60", "-pix_fmt", "yuv420p"], &film);
+    let mut p = Project { w: 320, h: 180, magnetic: false, fps: Fps { num: 60, den: 1 }, ..Default::default() };
+    let id = put(&mut p, 0, &film, 0, 800, 0);
+    let c = p.clip_mut(id).unwrap();
+    c.add_effect(EffectKind::find("echo").unwrap());
+    for (key, v) in [("copies", 24.0), ("gap", 0.5)] {
+        let s = c.effects[0].slot(key, 0).unwrap();
+        c.anim_mut(s).unwrap().v = v;
+    }
+    let mut two = p.clone();
+    // as large, and other pictures of the film
+    let mut above = Clip { id: two.id(), src_in: 0.505, ..Clip::new(0, p.tracks[0].clips[0].kind.clone(), 0, 800) };
+    above.anim(Param::X).v = 0.5;
+    two.place_on_top(above);
+    let mut nested = p.clone();
+    nested.make_compound(&[id].into()).unwrap();
+    let whole = 320 * 180 * 3 / 2 * 721;
+    let shots = |p: &Project, most: usize, to: i64| {
+        let mut r = Renderer::new(gpu.clone());
+        r.echoes_most = most;
+        let mut opened = vec![];
+        let all: Vec<Vec<u8>> = (725..to)
+            .map(|f| {
+                assert!(r.draw(p, f, (320, 180), true));
+                let past = r.pool.past();
+                let stored = r.pool.bytes + past.map_or(0, |p| p.bytes);
+                assert!(stored <= most, "{stored} bytes of {most}");
+                let streams = |p: &crate::media::Pool| p.streams.values().map(|s| s.opened).collect::<Vec<_>>();
+                let mut now = [streams(&r.pool), past.map_or(vec![], streams)].concat();
+                now.sort();
+                opened.push(now);
+                if f < 731 { r.grab(false).read(&gpu).unwrap() } else { vec![] }
+            })
+            .filter(|px: &Vec<u8>| !px.is_empty())
+            .collect();
+        assert!(opened[1..].windows(2).all(|w| w[0] == w[1]), "a decoder began anew: {opened:?}");
+        all
+    };
+    // the player does not wait, and ends with the same picture
+    let mut r = Renderer::new(gpu.clone());
+    (r.echoes_most, r.pool.keep) = (whole / 4, 1 << 24);
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while !r.draw(&p, 727, (320, 180), false) {
+        assert!(std::time::Instant::now() < end, "never gets ready");
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert!(r.grab(false).read(&gpu).unwrap() == shots(&p, whole / 4, 731)[2]);
+    for (name, p) in [("one", &p), ("two", &two), ("compound", &nested)] {
+        // another clip fills the store only after a while
+        let right = shots(p, 1 << 30, if name == "two" { 765 } else { 731 });
+        for most in [whole * 3 / 2, whole / 4, whole / 10] {
+            let small = shots(p, most, 731);
+            let off = |k: usize| small.iter().zip(&right).map(|(a, b)| far(&blocks(a, k), &blocks(b, k), 320 / k, 1)).fold(0.0, f32::max);
+            println!("{name} in {} MB: {:.2} off, blocks {:.2}", most >> 20, off(1), off(20));
+            // they are softer, and of the right moments
+            assert!(off(20) < 2.0, "{name} in {most} bytes: {}", off(20));
+        }
+    }
+    clear(&d);
+}
+
 #[test]
 fn time_slices_look_the_same_in_bands() {
     let d = dir("bands");
@@ -1872,6 +1950,49 @@ fn colours_come_through_a_texture_with_four_channels() {
     };
     assert!(look(false) == look(true));
     clear(&d);
+}
+
+/// Credits that are higher than a texture may be: every line looks as in a short text, also where a column ends.
+#[test]
+fn long_credits_have_every_line() {
+    let gpu = Gpu::headless().unwrap();
+    let mut r = Renderer::new(gpu.clone());
+    r.text.most = 2048;
+    // the lines around `n`, with others in their place when they are further away
+    let project = |lines: std::ops::Range<usize>, n: f32, change: &dyn Fn(&mut Clip)| {
+        let text: Vec<String> = lines.clone().map(|i| format!("Mxg person {:03} gxM", i)).collect();
+        let s = TextStyle { text: text.join("\n"), size: 60.0, outline: 3.0, ..Default::default() };
+        let mut p = Project { w: 640, h: 360, magnetic: false, ..Default::default() };
+        let mut c = Clip::new(1, Kind::Text(s), 0, 30);
+        let middle = (lines.start + lines.end) as f32 / 2.0;
+        // a line is 72 of 1080 high
+        c.anim(Param::Y).v = (middle - n) * 72.0 / 1080.0;
+        change(&mut c);
+        p.tracks[0].clips.push(c);
+        p
+    };
+    let mut shot = |p: &Project| {
+        assert!(r.draw(p, 5, (640, 360), true));
+        r.grab(false).read(&gpu).unwrap()
+    };
+    let plain = |_: &mut Clip| {};
+    let effect = |c: &mut Clip| _ = c.add_effect(EffectKind::find("sharpen").unwrap());
+    let letters = |c: &mut Clip| c.add_motion(When::Loop, Motion::new(MotionKind::Wave, Fps { num: 30, den: 1 }));
+    let mut seen = 0;
+    for n in (10..290).step_by(7) {
+        // twenty lines more on both sides than the fifteen one sees
+        let (long, short) = (project(0..300, n as f32, &plain), project(n.max(20) - 20..n.max(20) + 20, n as f32, &plain));
+        let off = far(&shot(&long), &shot(&short), 640, 1);
+        assert!(off < 0.6, "line {n}: {off}");
+        seen += 1;
+    }
+    assert_eq!(seen, 40);
+    // the last line in the middle, as it is, through an effect and letter by letter
+    for (name, change) in [("plain", &plain as &dyn Fn(&mut Clip)), ("effect", &effect), ("letters", &letters)] {
+        let lit = shot(&project(0..300, 299.0, change)).chunks(4).take(640 * 200).filter(|p| p[0] > 150).count();
+        println!("{name}: {lit} bright pixels");
+        assert!(lit > 3000, "{name}: {lit}");
+    }
 }
 
 #[test]

@@ -376,6 +376,34 @@ pub fn window(ctx: &Context, title: &str, id: &str, open: &mut bool, width: f32,
     ctx.data_mut(|d| d.insert_temp(typing(), field));
 }
 
+/// Asks whether something that came with a project may run here: `names` with what is said over each, `why` it asks, and `without`
+/// what happens after a no. None as long as nobody has answered.
+pub fn trust(ctx: &Context, title: &str, id: &str, names: &[(&str, &str)], why: &str, without: &str) -> Option<bool> {
+    let (mut open, mut said) = (true, None);
+    window(ctx, title, id, &mut open, 460.0, None, |ui| {
+        egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
+            for (name, about) in names {
+                let r = ui.label(super::seen(name));
+                if !about.is_empty() {
+                    r.on_hover_text(super::seen(about));
+                }
+            }
+        });
+        ui.add_space(10.0);
+        ui.label(why);
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.add(main("Switch them on")).clicked() {
+                said = Some(true);
+            }
+            if ui.add(big("Leave them off")).on_hover_text(without).clicked() {
+                said = Some(false);
+            }
+        });
+    });
+    said.or((!open).then_some(false))
+}
+
 pub fn room(ctx: &Context) -> f32 {
     (ctx.content_rect().height() - 110.0).max(120.0)
 }

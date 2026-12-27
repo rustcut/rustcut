@@ -16,6 +16,7 @@ use std::time::Duration;
 
 /// Runs to the end on the calling thread. `gpu` can be shared with the window.
 pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progress) {
+    let bank = &bank.until(prog.stop.clone());
     let _awake = Awake::new(false);
     project.wait_for_effects(&prog.stop);
     let _held = hold_effect_files();

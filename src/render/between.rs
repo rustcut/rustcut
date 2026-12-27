@@ -87,7 +87,7 @@ impl Passes {
     pub fn make(&self, d: &wgpu::Device, q: &wgpu::Queue, slot: &mut Option<Tween>, [a, b]: [&Arc<Frame>; 2], x: f32, how: Between) {
         let fits = |t: &Tween| (t.a.w, t.a.h, t.a.rgba) == (a.w, a.h, a.rgba);
         if !slot.as_ref().is_some_and(fits) {
-            let tex = [planes(d, a), planes(d, b)];
+            let tex = [a, b].map(|f| planes(d, f, u32::MAX));
             fill(q, &tex[0], a);
             fill(q, &tex[1], b);
             let out = canvas(d, a.w, a.h, Rgba8Unorm);

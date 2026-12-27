@@ -9,7 +9,7 @@ use crate::ui::editor::Msg;
 use crate::ui::export::{open_page, open_with_system, show_in_folder};
 use crate::ui::library::{effects, transitions};
 use crate::ui::settings::config_dir;
-use crate::ui::widgets::{big, icon_at, icons, main, seen, window};
+use crate::ui::widgets::{big, icon_at, icons, trust};
 use crate::ui::{Editor, theme};
 use eframe::egui::{self, ColorImage, RichText, Sense, TextureHandle, Ui};
 use std::collections::{BTreeMap, HashMap};
@@ -223,24 +223,16 @@ fn question(ed: &mut Editor) {
     if all.is_empty() {
         return;
     }
-    let (mut open, mut yes) = (true, false);
-    window(&ed.ctx.clone(), t!("This project brings its own effects"), "strange effects", &mut open, 460.0, None, |ui| {
-        egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| all.iter().for_each(|f| _ = ui.label(seen(&f.name))));
-        ui.add_space(10.0);
-        ui.label(t!("They're small programs for your graphics card, made by somebody else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust whoever sent you the project."));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            yes = ui.add(main("Switch them on")).clicked();
-            if ui.add(big("Leave them off")).on_hover_text(t!("Clips are shown without them, and they stay in the project")).clicked() {
-                ed.effect_files.asked = Some(ed.opened());
-            }
-        });
-    });
-    if yes {
-        allow(ed, all.into_iter().map(|f| f.text));
-    }
-    if !open {
-        ed.effect_files.asked = Some(ed.opened());
+    let names: Vec<_> = all.iter().map(|f| (f.name.as_str(), "")).collect();
+    let title = t!("This project brings its own effects");
+    let why = t!(
+        "They're small programs for your graphics card, made by somebody else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust whoever sent you the project."
+    );
+    let without = t!("Clips are shown without them, and they stay in the project");
+    match trust(&ed.ctx.clone(), title, "strange effects", &names, why, without) {
+        Some(true) => allow(ed, all.into_iter().map(|f| f.text)),
+        Some(false) => ed.effect_files.asked = Some(ed.opened()),
+        None => {}
     }
 }
 
