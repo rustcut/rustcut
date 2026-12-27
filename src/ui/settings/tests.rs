@@ -97,3 +97,28 @@ fn a_damaged_file_is_kept_without_secrets() {
         assert!(!left.contains("k3y") && !left.contains("pass") && left.contains("\"ru\""), "{left}");
     }
 }
+
+#[test]
+fn a_yes_in_one_window_outlives_the_other() {
+    let d = crate::media::tests::dir("settings-yes");
+    let file = d.join("settings.json");
+    let yes = |from: usize, n: usize| (from..from + n).map(|i| format!("{i}")).collect::<Vec<_>>();
+    let mut one = Settings { effects: yes(0, 30), computers: yes(0, 30), ..Default::default() };
+    one.save_to(&file, |_, _| Ok(())).unwrap();
+    let start = || {
+        let mut s = read(&std::fs::read_to_string(&file).unwrap()).0;
+        s.was = Was::now(&s);
+        s
+    };
+    let (mut one, mut two) = (start(), start());
+    (one.effects.push("a".into()), one.computers.push("nas".into()));
+    one.save_to(&file, |_, _| Ok(())).unwrap();
+    two.effects.push("b".into());
+    two.save_to(&file, |_, _| Ok(())).unwrap();
+    two.computers.push("other".into());
+    two.save_to(&file, |_, _| Ok(())).unwrap();
+    let s = start();
+    assert!(s.effects.len() == 32 && ["a", "b"].iter().all(|e| s.effects.iter().any(|x| x == e)), "{:?}", s.effects);
+    assert!(s.computers.len() == 32 && ["nas", "other"].iter().all(|e| s.computers.iter().any(|x| x == e)), "{:?}", s.computers);
+    crate::media::tests::clear(&d);
+}

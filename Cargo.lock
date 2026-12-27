@@ -2299,6 +2299,7 @@ dependencies = [
 name = "rustcut"
 version = "0.3.0-beta.9"
 dependencies = [
+ "arboard",
  "block2 0.6.2",
  "bytemuck",
  "clap-sys",
@@ -2310,6 +2311,7 @@ dependencies = [
  "egui_tiles",
  "epaint",
  "epaint_default_fonts",
+ "image",
  "libc",
  "libloading",
  "memmap2",

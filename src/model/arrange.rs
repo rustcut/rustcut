@@ -269,6 +269,22 @@ impl Project {
         Some(start)
     }
 
+    /// Put new clips behind each other where one sees them: on one track over all pictures of that time, on the main one when there are
+    /// none. Captions are not covered while there is a free track below them.
+    pub fn place_over(&mut self, kind: TrackKind, clips: Vec<Clip>) {
+        let (Some(from), Some(to)) = (clips.first().map(|c| c.start), clips.last().map(|c| c.end())) else { return };
+        let all: Vec<&Track> = self.of_kind(kind).into_iter().map(|t| &self.tracks[t]).collect();
+        let hides = |t: &&Track| kind == TrackKind::Video && !t.captions && !t.free(from, to);
+        let over = all.iter().rposition(hides).map_or(0, |i| i + 1);
+        let open = |t: &&Track| !t.lock && !t.captions && t.free(from, to);
+        let row = all.iter().skip(over).position(open).map_or(all.len(), |i| over + i);
+        let mut at = from;
+        for c in clips {
+            let len = c.len;
+            at = self.drop_in(kind, Clip { start: at, ..c }, row, at, Landing::Fit).unwrap_or(at) + len;
+        }
+    }
+
     pub fn place_on_top(&mut self, clip: Clip) {
         let used = |t: &usize| !self.tracks[*t].free(clip.start, clip.end());
         let video = self.of_kind(TrackKind::Video);

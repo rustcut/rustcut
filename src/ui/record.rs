@@ -211,8 +211,13 @@ impl Editor {
 
     /// next to the project, or with the videos as long as it has no file
     pub fn recordings(&self) -> PathBuf {
+        self.beside("Recordings")
+    }
+
+    /// A folder beside the project for files that rustcut makes itself. Before the first save all of them go to the videos.
+    pub fn beside(&self, name: &str) -> PathBuf {
         match self.path.as_ref().and_then(|p| p.parent()) {
-            Some(dir) => dir.join("Recordings"),
+            Some(dir) => dir.join(name),
             None => videos().join("rustcut recordings"),
         }
     }

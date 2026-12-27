@@ -16,8 +16,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, SystemTime};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::{Duration, Instant, SystemTime};
 
 /// how long trying one may take. A driver that has more to think about than that would hold up the window too.
 const PATIENCE: Duration = Duration::from_secs(20);
@@ -45,7 +45,7 @@ pub struct State {
 }
 
 /// Has the folder been looked at since the start? Before that nobody knows what is in it already.
-static LOOKED: AtomicBool = AtomicBool::new(false);
+static LOOKED: AtomicBool = AtomicBool::new(cfg!(test));
 
 struct Watch {
     /// this program as it was started, an update may put another one in its place
@@ -125,8 +125,9 @@ impl Watch {
     }
 
     fn ask(&self, text: &str) -> std::io::Result<Result<(), String>> {
+        static N: AtomicUsize = AtomicUsize::new(0);
         // stays English
-        let file = cache_dir().join(format!("trying-{}.wgsl", std::process::id()));
+        let file = cache_dir().join(format!("trying-{}-{}.wgsl", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
         std::fs::write(&file, text)?;
         let mut c = Command::new(&self.exe);
         c.arg("effect").arg(&file).env("RUSTCUT_SPEAK", crate::lang::now().code).env("WGPU_BACKEND", &self.backend);
@@ -179,6 +180,21 @@ pub fn now(p: &Project, gpu: &Gpu) {
     }
 }
 
+/// For a picture of a project that is not open: as long as this is there, its thread sees what the project brings and somebody has
+/// said yes to, beside what is in the folder. Can take long, they are tried first.
+pub fn lend(p: &Project, gpu: &Gpu) -> Option<Held> {
+    if p.effect_files.is_empty() {
+        return None;
+    }
+    let start = Instant::now();
+    while !LOOKED.load(Ordering::Relaxed) && start.elapsed() < 3 * PATIENCE {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let mut w = Watch::new(gpu, folder())?;
+    let works = p.effect_files.iter().filter(|t| effect_allowed(t) && w.tried(t, false) == Some(Ok(())));
+    Some(hold_effect_files_with(works.cloned()))
+}
+
 /// In every picture: forgets what was drawn with an older version, and says once what a project lacks.
 pub fn tick(ed: &mut Editor) {
     let now = (effect_files_changed(), ed.opened());
@@ -213,13 +229,23 @@ fn allow(ed: &mut Editor, texts: impl Iterator<Item = Arc<str>>) {
     }
 }
 
-/// Asks about the effects of strangers.
-pub fn show(ed: &mut Editor, ctx: &egui::Context) {
-    if ed.effect_files.asked == Some(ed.opened()) || !LOOKED.load(Ordering::Relaxed) {
-        return;
+/// the effects of strangers that somebody still has to be asked about
+pub fn waiting(ed: &Editor) -> Vec<EffectFile> {
+    let asks = ed.effect_files.asked != Some(ed.opened()) && LOOKED.load(Ordering::Relaxed);
+    if asks { ed.p.strange_effects() } else { vec![] }
+}
+pub fn answer(ed: &mut Editor, all: Vec<EffectFile>, yes: bool) {
+    if yes {
+        allow(ed, all.into_iter().map(|f| f.text));
+    } else {
+        ed.effect_files.asked = Some(ed.opened());
     }
-    let all = ed.p.strange_effects();
-    if all.is_empty() {
+}
+
+/// Asks about the effects of strangers. With plugins in the project their question is about both.
+pub fn show(ed: &mut Editor, ctx: &egui::Context) {
+    let all = waiting(ed);
+    if all.is_empty() || ed.plugins.asks {
         return;
     }
     let names: Vec<_> = all.iter().map(|f| (f.name.as_str(), "")).collect();
@@ -228,25 +254,39 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         "They're small programs for your graphics card, made by someone else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust the person who sent you the project."
     );
     let without = t!("Clips are shown without them, and they stay in the project");
-    match trust(ctx, title, "strange effects", &names, why, without) {
-        Some(true) => allow(ed, all.into_iter().map(|f| f.text)),
-        Some(false) => ed.effect_files.asked = Some(ed.opened()),
-        None => {}
+    if let Some(yes) = trust(ctx, title, "strange effects", &names, why, without) {
+        answer(ed, all, yes);
     }
 }
 
-/// Why the effect or the transition with this key is not shown, or not as it is in its file now.
-pub fn trouble(ed: &mut Editor, ui: &mut Ui, key: &str) {
+/// Why the effect or the transition with this key is not shown, or not as it is in its file now. `who` is its clip and its number.
+pub fn why(ed: &Editor, key: &str, who: (Id, Id)) -> Option<String> {
+    let f = effect_file(key)?;
+    if let Some(e) = f.wrong {
+        return Some(e);
+    }
+    if f.asks {
+        return Some(t!("It came with the project and is off until you allow it").into());
+    }
+    let c = ed.renderer.crowded().iter().find(|c| (c.clip, c.effect) == who)?;
+    Some(if c.out {
+        t!("There are too many heavy effects from files in this frame, so this one is left out").into()
+    } else {
+        t!("There are many heavy effects from files in this frame, so this one may stop early").into()
+    })
+}
+
+/// The same as a line below it, with what one can do.
+pub fn trouble(ed: &mut Editor, ui: &mut Ui, key: &str, who: (Id, Id)) {
     let Some(f) = effect_file(key) else { return };
     if f.waits() {
         ui.weak(t!("It's being tested on this computer"));
-    } else if let Some(e) = &f.wrong {
-        ui.label(RichText::new(e).color(theme::KEY));
-    } else if f.asks {
-        ui.label(RichText::new(t!("It came with the project and is off until you allow it")).color(theme::KEY));
-        if ui.add(big("Switch it on")).clicked() {
-            allow(ed, [f.text].into_iter());
-        }
+    }
+    if let Some(why) = why(ed, key, who) {
+        ui.label(RichText::new(why).color(theme::KEY));
+    }
+    if f.asks && ui.add(big("Switch it on")).clicked() {
+        allow(ed, [f.text].into_iter());
     }
 }
 

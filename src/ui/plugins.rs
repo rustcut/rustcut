@@ -8,7 +8,7 @@ use crate::ui::editor::Msg;
 use crate::ui::fetching::bar;
 use crate::ui::settings::config_dir;
 use crate::ui::widgets::{big, empty, icons, main, seen, trust, window};
-use crate::ui::{Editor, mixer, theme};
+use crate::ui::{Editor, effect_files, mixer, theme};
 use eframe::egui::containers::menu::{MenuConfig, SubMenuButton};
 use eframe::egui::{self, Align, Button, Context, Layout, PopupCloseBehavior, RichText, ScrollArea, TextEdit, Ui, vec2};
 use serde::{Deserialize, Serialize};
@@ -366,7 +366,7 @@ pub fn secret() {
 pub struct State {
     /// the project that was looked at, and whether its question is open
     seen: usize,
-    asks: bool,
+    pub asks: bool,
     /// the window with all of them
     pub shows: bool,
     own: Vec<Own>,
@@ -536,21 +536,42 @@ pub fn show(ed: &mut Editor, ctx: &Context) {
     }
 }
 
+/// One question for all that a project brings, also when it has effects from files.
 fn question(ed: &mut Editor, ctx: &Context) {
     let all = ed.p.strange_plugins();
-    let names: Vec<_> = all.iter().map(|p| (p.of.name, p.of.maker)).collect();
-    let why = t!(
-        "This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. Switch them on if you trust the person who sent you the project."
-    );
-    let without = t!("You hear the project without them, and they stay in it");
-    let said =
-        if all.is_empty() { Some(false) } else { trust(ctx, t!("This project uses plugins"), "strange plugins", &names, why, without) };
-    if said == Some(true) {
+    if all.is_empty() {
+        ed.plugins.asks = false;
+        return;
+    }
+    let effects = effect_files::waiting(ed);
+    let names: Vec<_> = all.iter().map(|p| (p.of.name, p.of.maker)).chain(effects.iter().map(|f| (f.name.as_str(), ""))).collect();
+    let (title, why, without) = if effects.is_empty() {
+        (
+            t!("This project uses plugins"),
+            t!(
+                "This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. Switch them on if you trust the person who sent you the project."
+            ),
+            t!("You hear the project without them, and they stay in it"),
+        )
+    } else {
+        (
+            t!("This project uses plugins and brings its own effects"),
+            t!(
+                "This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. The effects are small programs for your graphics card, and a bad one can slow your computer down. Switch them on if you trust the person who sent you the project."
+            ),
+            t!("You see and hear the project without them, and they stay in it"),
+        )
+    };
+    let Some(yes) = trust(ctx, title, "strange plugins", &names, why, without) else { return };
+    ed.plugins.asks = false;
+    if !effects.is_empty() {
+        effect_files::answer(ed, effects, yes);
+    }
+    if yes {
         ed.p.allow_plugins();
         // now it differs from its file, so the yes is saved with it
         ed.in_every_step(|p| Some(p.marked()));
     }
-    ed.plugins.asks = said.is_none();
 }
 
 /// Why the plugin with these settings is not heard, in the window of the effect.

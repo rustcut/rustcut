@@ -27,6 +27,7 @@ mod mark;
 mod mixer;
 mod multicam;
 mod music;
+mod paste;
 mod plugins;
 mod preview;
 mod prompter;

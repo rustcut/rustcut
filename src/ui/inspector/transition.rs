@@ -99,7 +99,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
 
     let around = |c: &Clip| place(c).map_or((0, 0), |(t, i)| t.around(i));
     let missing = |c: &Clip| place(c).map_or((0, 0), |(t, i)| p.missing(t, i));
-    effect_files::trouble(ed, ui, &first.look.kind);
+    effect_files::trouble(ed, ui, &first.look.kind, (sel.clips().next().map_or(0, |c| c.id), TRANS));
     if unknown && file.is_none() {
         ui.weak(t!("This version does not know this transition and shows a dissolve. It stays in the project."));
     }

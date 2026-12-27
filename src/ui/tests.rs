@@ -7,6 +7,10 @@ use crate::render::{Gpu, Renderer};
 use crate::ui::{Action, Drop, Editor, Swap};
 use std::sync::Arc;
 
+fn paste(ed: &mut Editor) {
+    ed.put_copied(crate::ui::paste::Copied::Own, ed.head());
+}
+
 /// The same project, whichever timeline is open: going to another one is no step.
 fn same(a: &Project, b: &Project) -> bool {
     let mut b = b.clone();
@@ -286,11 +290,13 @@ fn into_a_compound_clip_and_back() {
     // put into itself it is refused, and the same clip in another place is not
     ed.sel = [clip].into();
     done(&mut ed, Action::Copy);
-    done(&mut ed, Action::Paste);
+    paste(&mut ed);
+    ed.settle();
     assert_eq!(ed.p.uses(inner), 2);
     ed.enter(clip);
     let before = ed.p.clone();
-    done(&mut ed, Action::Paste);
+    paste(&mut ed);
+    ed.settle();
     assert!(same(&ed.p, &before) && ed.toasts.iter().any(|t| t.0.contains("contain itself")), "{:?}", ed.toasts);
     done(&mut ed, Action::LeaveTimeline);
     ed.sel = [clip].into();
@@ -333,7 +339,7 @@ fn clips_go_to_another_project() {
     other.media = vec![file(20, "holiday.mp4")];
     other.tracks[0].id = 7;
     ed.replace_project(other, None);
-    ed.act(Action::Paste);
+    paste(&mut ed);
     ed.settle();
     let c = ed.p.tracks[0].clips[0].clone();
     assert_eq!(ed.p.media_of(&c).unwrap().name, "film.mp4");
@@ -347,7 +353,7 @@ fn clips_go_to_another_project() {
     ed.sel = ed.p.tracks.iter().flat_map(|t| &t.clips).map(|c| c.id).collect();
     ed.copy();
     ed.seek(0);
-    ed.act(Action::Paste);
+    paste(&mut ed);
     let of =
         |under| ed.p.tracks.iter().filter(|t| t.under == under).flat_map(|t| &t.clips).map(|c| c.kind == ground.kind).collect::<Vec<_>>();
     assert_eq!((of(true), of(false)), (vec![true; 2], vec![false; 2]));
