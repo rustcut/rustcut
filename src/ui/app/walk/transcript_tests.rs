@@ -125,14 +125,19 @@ fn words_are_cut_in_the_window() {
             w.look("clean up");
             let places =
                 |w: &Walk| (1..9).find(|n| w.find(&if *n == 1 { t!("Cut 1 place").into() } else { tf!("Cut {n} places") }).is_some());
-            assert_eq!(places(&w), Some(4), "the sentence, the pause after it, and two um: {:?}", w.now);
+            assert_eq!(
+                places(&w),
+                Some(3),
+                "the sentence and two um. The file is missing, so nobody knows whether the pause is quiet: {:?}",
+                w.now
+            );
             w.click_word("um,");
             w.look("one is kept");
-            assert_eq!(places(&w), Some(3));
+            assert_eq!(places(&w), Some(2));
             w.click_word("like");
             w.look("one more");
-            assert_eq!(places(&w), Some(4));
-            w.click(&tf!("Cut {n} places", n = 4));
+            assert_eq!(places(&w), Some(3));
+            w.click(&tf!("Cut {n} places", n = 3));
             w.look("cleaned");
             assert_eq!(said(&w), "Now we saw the plank and, um, paint it. I it.");
             assert_eq!(w.app.ed.steps().1, w.app.ed.steps().0.len() - 1);
@@ -147,6 +152,76 @@ fn words_are_cut_in_the_window() {
             assert!(cut.is_empty(), "{cut:?}");
         }
     }
+}
+
+#[test]
+fn delete_never_reaches_the_timeline() {
+    let button = |pos, button, pressed| Event::PointerButton { pos, button, pressed, modifiers: Modifiers::NONE };
+    let fresh = || {
+        let mut w = Walk::new(film(), vec2(1600.0, 900.0));
+        w.app.ed.sel = [1].into();
+        w.hit(Key::T, Modifiers::ALT);
+        w.look("transcript");
+        w
+    };
+    let count = |w: &Walk| (said(w).split(' ').count(), w.app.ed.p.tracks[0].clips.len());
+    let all = count(&fresh());
+    // pressed and let go in one picture
+    let mut w = fresh();
+    let at = w.word("paint");
+    w.frame(vec![Event::PointerMoved(at)]);
+    w.frame(vec![button(at, PointerButton::Primary, true), button(at, PointerButton::Primary, false)]);
+    w.hit(Key::Delete, Modifiers::NONE);
+    assert_eq!((count(&w), said(&w).contains("paint")), ((all.0 - 1, 2), false));
+    // while the menu of a word is open
+    let mut w = fresh();
+    let at = w.word("paint");
+    w.click_at(at, PointerButton::Secondary);
+    w.look("menu of a word");
+    assert!(w.find(t!("Correct the word")).is_some());
+    w.hit(Key::Delete, Modifiers::NONE);
+    assert_eq!((count(&w), said(&w).contains("paint")), ((all.0 - 1, 2), false));
+    w.look("after it");
+    assert!(w.find(t!("Correct the word")).is_none());
+    // and right after something was chosen in it
+    let at = w.word("like");
+    w.click_at(at, PointerButton::Secondary);
+    w.look("menu of a word");
+    w.click(t!("Cut out"));
+    w.hit(Key::Delete, Modifiers::NONE);
+    assert!(count(&w).1 >= 2, "the clips are still there");
+    // below the text there is no word, and nothing is chosen
+    let mut w = fresh();
+    let below = w.word("like") + vec2(0.0, 150.0);
+    w.click_at(below, PointerButton::Primary);
+    assert_eq!(w.app.ed.head(), 0);
+    w.hit(Key::Delete, Modifiers::NONE);
+    w.hit(Key::Backspace, Modifiers::NONE);
+    assert_eq!(count(&w), all);
+}
+
+#[test]
+fn words_of_somebody_else_are_shown_before_they_go() {
+    let mut p = film();
+    let words = Arc::new(vec![Said { text: "never".into(), start: 1000, end: 1400, sure: 90 }]);
+    let guest =
+        Media { id: 10, video: false, path: "guest.wav".into(), talks: vec![Talk { words, ..Default::default() }], ..p.media[0].clone() };
+    p.media.push(guest);
+    p.tracks[1].clips = vec![Clip::new(2, Kind::Media(10), 0, 300)];
+    let mut w = Walk::new(p, vec2(1600.0, 900.0));
+    w.hit(Key::T, Modifiers::ALT);
+    w.look("transcript");
+    let red = |w: &Walk| w.now.iter().any(|n| n.0.contains(t!("and 1 of someone else")));
+    w.click_word("paint");
+    w.look("nobody else");
+    assert!(!red(&w));
+    w.click_word("we");
+    w.look("somebody else");
+    assert!(red(&w), "{:?}", w.now);
+    // cleaning up leaves out what somebody else speaks over
+    w.click(crate::lang::text_in("transcript", "Clean up"));
+    w.look("clean up");
+    assert!(!red(&w));
 }
 
 #[test]

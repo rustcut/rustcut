@@ -10972,6 +10972,23 @@ msgstr "каждом 2-м"
 msgid "every 4th"
 msgstr "каждом 4-м"
 
+# ---------- ui/paste.rs ----------
+
+msgid "There's nothing to paste"
+msgstr "Вставлять нечего"
+
+msgid "Those clips were copied in another rustcut window, and they can't go from one to the other yet"
+msgstr "Эти клипы скопированы в другом окне rustcut, а переносить их между окнами пока нельзя"
+
+msgid "This file is on the computer {name}. Drag it into the window once, then rustcut may open files from there"
+msgstr "Этот файл на компьютере {name}. Один раз перетащите его в окно, и rustcut сможет открывать файлы оттуда"
+
+msgid "This text is too long for a clip, up to {} characters fit"
+msgstr "Для клипа текст слишком длинный, помещается до {} символов"
+
+msgid "The copied picture can't be read"
+msgstr "Не удалось прочитать скопированную картинку"
+
 # ---------- ui/preview/draw.rs ----------
 
 msgid "There is no drawing here to erase"
@@ -11682,21 +11699,6 @@ msgstr "ещё {n}"
 
 msgid "Copy something first"
 msgstr "Сначала что-нибудь скопируйте"
-
-msgid "There's nothing to paste"
-msgstr "Вставлять нечего"
-
-msgid "Those clips were copied in another rustcut window, and they can't go from one to the other yet"
-msgstr "Эти клипы скопированы в другом окне rustcut, а переносить их между окнами пока нельзя"
-
-msgid "This file is on the computer {name}. Drag it into the window once, then rustcut may open files from there"
-msgstr "Этот файл на компьютере {name}. Один раз перетащите его в окно, и rustcut сможет открывать файлы оттуда"
-
-msgid "This text is too long for a clip, up to {} characters fit"
-msgstr "Для клипа текст слишком длинный, помещается до {} символов"
-
-msgid "The copied picture can't be read"
-msgstr "Не удалось прочитать скопированную картинку"
 
 msgid "This is the outermost timeline"
 msgstr "Это самый внешний таймлайн"
@@ -12658,6 +12660,12 @@ msgstr "пауза {secs:.1} → {keep:.1} с"
 msgid "pause {secs:.1} s"
 msgstr "пауза {secs:.1} с"
 
+msgid "and 1 of someone else"
+msgstr "и 1 другого голоса"
+
+msgid "and {n} of someone else"
+msgstr "и {n} другого голоса"
+
 msgid "Create captions"
 msgstr "Сделать субтитры"
 
@@ -12705,6 +12713,9 @@ msgstr "{1} {1|слово|слова|слов}"
 
 msgid "{words}, {secs:.1} s"
 msgstr "{words}, {secs:.1} с"
+
+msgid "Another voice says something at the same time, crossed out in red. That goes too"
+msgstr "В это время говорит кто-то ещё, его слова зачёркнуты красным. Они тоже исчезнут"
 
 msgid "Was cut out. Click to bring it back"
 msgstr "Вырезано. Нажмите, чтобы вернуть"

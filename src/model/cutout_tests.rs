@@ -17,7 +17,19 @@ fn talk(at: &[(&str, f64)]) -> Vec<Talk> {
 }
 fn file(p: &mut Project, dur: f64, video: bool, talks: Vec<Talk>) -> Id {
     let id = p.id();
-    p.media.push(Media { id, path: format!("{id}").into(), name: format!("{id}"), dur, video, audio: true, w: 64, h: 36, fps: 30.0, talks, ..Default::default() });
+    p.media.push(Media {
+        id,
+        path: format!("{id}").into(),
+        name: format!("{id}"),
+        dur,
+        video,
+        audio: true,
+        w: 64,
+        h: 36,
+        fps: 30.0,
+        talks,
+        ..Default::default()
+    });
     id
 }
 fn clip(p: &mut Project, t: usize, media: Id, start: i64, len: i64, from: f64) -> Id {
@@ -70,7 +82,8 @@ fn film(p: &Project, t: usize) -> Vec<Seen> {
     let mut out = vec![None; track.clips.last().map_or(0, |c| c.end()) as usize];
     for c in &track.clips {
         for k in 0..c.len {
-            out[(c.start + k) as usize] = Some((c.media().unwrap_or(0), c.camera.unwrap_or(0), (c.source_at(k as f64, p.fps) * 1000.0).round() as i64));
+            out[(c.start + k) as usize] =
+                Some((c.media().unwrap_or(0), c.camera.unwrap_or(0), (c.source_at(k as f64, p.fps) * 1000.0).round() as i64));
         }
     }
     out
@@ -279,7 +292,11 @@ fn only_what_is_grouped_goes_along() {
     let was = all(&p);
     cut(&mut p, "two");
     let cut_len = 600 - p.tracks[0].clips.last().unwrap().end();
-    assert_eq!(spans(&p, 1), [(0, 400), (450 - cut_len, 510 - cut_len), (520, 620)], "the music plays on, the jingle goes with the picture");
+    assert_eq!(
+        spans(&p, 1),
+        [(0, 400), (450 - cut_len, 510 - cut_len), (520, 620)],
+        "the music plays on, the jingle goes with the picture"
+    );
     assert!(p.clip(far).is_some());
     back(&mut p, "two");
     same(&p, &was);
@@ -404,10 +421,15 @@ fn list(a: &Project, b: &Project) -> String {
 
 /// which clips are cut together, worked out here once more: the main track, those with words, and what is grouped with them
 fn goes_along(p: &Project, t: usize, c: &Clip) -> bool {
-    let words = |t: &Track| t.clips.iter().any(|c| p.sounds(c) && p.media_of(c).is_some_and(|m| !m.is_line() && !m.talks.is_empty() && !m.talks[0].words.is_empty()));
+    let words = |t: &Track| {
+        t.clips
+            .iter()
+            .any(|c| p.sounds(c) && p.media_of(c).is_some_and(|m| !m.is_line() && !m.talks.is_empty() && !m.talks[0].words.is_empty()))
+    };
     let main = p.of_kind(TrackKind::Video)[0];
     let whole = |t: usize| (t == main || words(&p.tracks[t])) && !p.tracks[t].lock;
-    let grouped = || (0..p.tracks.len()).filter(|t| whole(*t)).flat_map(|t| &p.tracks[t].clips).any(|o| o.group.is_some() && o.group == c.group);
+    let grouped =
+        || (0..p.tracks.len()).filter(|t| whole(*t)).flat_map(|t| &p.tracks[t].clips).any(|o| o.group.is_some() && o.group == c.group);
     !p.tracks[t].lock && (whole(t) || grouped())
 }
 fn whole(p: &Project, t: usize) -> bool {
@@ -463,16 +485,31 @@ fn cuts_and_returns_among_other_edits() {
             match d.below(12) {
                 0..=3 => {
                     let from = d.below(told.words.len().max(1));
-                    let some: BTreeSet<usize> = if d.yes() { (from..from + 1 + d.below(6)).collect() } else { (0..told.words.len()).filter(|_| d.below(9) == 0).collect() };
+                    let some: BTreeSet<usize> = if d.yes() {
+                        (from..from + 1 + d.below(6)).collect()
+                    } else {
+                        (0..told.words.len()).filter(|_| d.below(9) == 0).collect()
+                    };
                     let level = |c: &Clip, k: f64| Some((c.source_at(k, before.fps) * 9.0).sin() as f32 * 30.0 - 30.0);
                     let ranges = told.without(&p, &|i| some.contains(&i), d.yes(), &level);
                     change(&mut p, |p| p.cut_out(&ranges));
                     cuts_made += ranges.len();
                     for t in (0..before.tracks.len()).filter(|t| whole(&before, *t)) {
-                        let left: Vec<Seen> = films[t].iter().enumerate().filter(|(f, _)| !ranges.iter().any(|r| (r.0..r.1).contains(&(*f as i64)))).map(|x| *x.1).collect();
-                        alike(&film(&p, t), &left).unwrap_or_else(|e| panic!("{}: track {t}, {e}, {ranges:?}, {}", place("cut"), list(&before, &p)));
+                        let left: Vec<Seen> = films[t]
+                            .iter()
+                            .enumerate()
+                            .filter(|(f, _)| !ranges.iter().any(|r| (r.0..r.1).contains(&(*f as i64))))
+                            .map(|x| *x.1)
+                            .collect();
+                        alike(&film(&p, t), &left)
+                            .unwrap_or_else(|e| panic!("{}: track {t}, {e}, {ranges:?}, {}", place("cut"), list(&before, &p)));
                     }
-                    let mut left: Vec<Vec<i64>> = grouped(&before).into_iter().enumerate().filter(|(f, _)| !ranges.iter().any(|r| (r.0..r.1).contains(&(*f as i64)))).map(|x| x.1).collect();
+                    let mut left: Vec<Vec<i64>> = grouped(&before)
+                        .into_iter()
+                        .enumerate()
+                        .filter(|(f, _)| !ranges.iter().any(|r| (r.0..r.1).contains(&(*f as i64))))
+                        .map(|x| x.1)
+                        .collect();
                     while left.last().is_some_and(|f| f.is_empty()) {
                         left.pop();
                     }
@@ -480,7 +517,12 @@ fn cuts_and_returns_among_other_edits() {
                     let after = p.transcript();
                     let left: Vec<WordId> = after.words.iter().filter(|w| w.gone.is_none()).map(|w| w.word).collect();
                     for i in some.iter().filter(|i| told.words.get(**i).is_some_and(|w| w.gone.is_none())) {
-                        assert!(!left.contains(&told.words[*i].word) || told.words.iter().filter(|w| w.word == told.words[*i].word && w.gone.is_none()).count() > 1, "{}", place("a word is still there"));
+                        assert!(
+                            !left.contains(&told.words[*i].word)
+                                || told.words.iter().filter(|w| w.word == told.words[*i].word && w.gone.is_none()).count() > 1,
+                            "{}",
+                            place("a word is still there")
+                        );
                     }
                     // straight back again is as if nothing had happened
                     if !ranges.is_empty() && d.below(3) == 0 && !before.transcript().words.iter().any(|w| w.gone.is_some()) {
@@ -489,7 +531,12 @@ fn cuts_and_returns_among_other_edits() {
                         for (t, was) in films.iter().enumerate().filter(|(t, _)| whole(&before, *t)) {
                             alike(&film(&q, t), was).unwrap_or_else(|e| panic!("{}: track {t}, {e}", place("back at once")));
                         }
-                        assert!(close(&grouped(&q), &grouped(&before)), "{}{}", place("what is grouped came back elsewhere"), list(&before, &q));
+                        assert!(
+                            close(&grouped(&q), &grouped(&before)),
+                            "{}{}",
+                            place("what is grouped came back elsewhere"),
+                            list(&before, &q)
+                        );
                         let bare = |p: &Project| p.tracks[0].clips.iter().map(|c| (c.start, c.len, c.camera)).collect::<Vec<_>>();
                         assert_eq!(bare(&q), bare(&before), "{}", place("cuts that were not there"));
                         trips += 1;
@@ -500,15 +547,24 @@ fn cuts_and_returns_among_other_edits() {
                     let all_of_it = d.yes();
                     let Some(one) = d.pick(&gone.iter().map(|i| *i as Id).collect::<Vec<_>>()) else { continue };
                     let cut = |i: usize| (told.words[i].clip, told.words[i].gone.map(|g| g.after));
-                    let some: BTreeSet<usize> = gone.iter().copied().filter(|i| cut(*i) == cut(one as usize) && (all_of_it || d.yes())).collect();
+                    let some: BTreeSet<usize> =
+                        gone.iter().copied().filter(|i| cut(*i) == cut(one as usize) && (all_of_it || d.yes())).collect();
                     change(&mut p, |p| p.bring_back(&told, &|i| some.contains(&i)));
                     returns += some.len();
                     let c = before.clip(told.words[one as usize].clip).unwrap();
                     let after = told.words[one as usize].gone.unwrap().after;
                     let at = if after { c.end() } else { c.start } as usize;
                     let missing = if after { &c.cut_after } else { &c.cut_before };
-                    let grown: Vec<i64> = (0..p.tracks.len()).filter(|t| whole(&before, *t) && films[*t].len() > at).map(|t| film(&p, t).len() as i64 - films[t].len() as i64).collect();
-                    assert!(grown.windows(2).all(|w| w[0] == w[1]), "{}: {grown:?}", place("tracks that belong together have come apart"));
+                    let grown: Vec<i64> = (0..p.tracks.len())
+                        .filter(|t| whole(&before, *t) && films[*t].len() > at)
+                        .map(|t| film(&p, t).len() as i64 - films[t].len() as i64)
+                        .collect();
+                    assert!(
+                        grown.windows(2).all(|w| w[0] == w[1]),
+                        "{}: {grown:?}, at {at} {missing:?} {}",
+                        place("tracks that belong together have come apart"),
+                        list(&before, &p)
+                    );
                     let bin = &before.bin.as_ref().unwrap().0;
                     for t in (0..before.tracks.len()).filter(|t| whole(&before, *t)) {
                         // what was missing there, frame by frame
@@ -516,7 +572,8 @@ fn cuts_and_returns_among_other_edits() {
                         let mut q = before.clone();
                         q.tracks = bin.tracks.clone();
                         let lost = own.map_or(vec![], |b| film(&q, b));
-                        let lost: Vec<Seen> = missing.iter().flat_map(|m| m.0..m.0 + m.1).map(|f| lost.get(f as usize).copied().flatten()).collect();
+                        let lost: Vec<Seen> =
+                            missing.iter().flat_map(|m| m.0..m.0 + m.1).map(|f| lost.get(f as usize).copied().flatten()).collect();
                         let is = film(&p, t);
                         // the magnet leaves no picture alone behind the end of the main track
                         if t == 0 && p.magnetic && films[0].len() < at {
@@ -524,19 +581,54 @@ fn cuts_and_returns_among_other_edits() {
                             continue;
                         }
                         let old = |r: std::ops::Range<usize>| r.map(|f| films[t].get(f).copied().flatten()).collect::<Vec<_>>();
-                        alike(&is[..at.min(is.len())], &old(0..at.min(is.len()))).unwrap_or_else(|e| panic!("{}: track {t}, {e}, at {at} {missing:?} {:?}, {}", place("before what came back"), some, list(&before, &p)));
+                        alike(&is[..at.min(is.len())], &old(0..at.min(is.len()))).unwrap_or_else(|e| {
+                            panic!(
+                                "{}: track {t}, {e}, at {at} {missing:?} {:?}, {}",
+                                place("before what came back"),
+                                some,
+                                list(&before, &p)
+                            )
+                        });
                         if all_of_it && some.len() == gone.iter().filter(|i| cut(**i) == cut(one as usize)).count() {
                             // with the magnet a hole in the main track is filled with a picture that stands still
                             let end = at + lost.len();
                             let there: Vec<Seen> = (at..end).map(|f| is.get(f).copied().flatten()).collect();
-                            let filled = |a: &[Seen], b: &[Seen]| a.iter().zip(b).map(|(a, b)| if b.is_none() { None } else { *a }).collect::<Vec<_>>();
-                            alike(&filled(&there, &lost), &lost).unwrap_or_else(|e| panic!("{}: track {t}, {e}, at {at} {missing:?} {:?}, {}", place("what came back"), some, list(&before, &p)));
+                            let filled = |a: &[Seen], b: &[Seen]| {
+                                a.iter().zip(b).map(|(a, b)| if b.is_none() { None } else { *a }).collect::<Vec<_>>()
+                            };
+                            alike(&filled(&there, &lost), &lost).unwrap_or_else(|e| {
+                                panic!("{}: track {t}, {e}, at {at} {missing:?} {:?}, {}", place("what came back"), some, list(&before, &p))
+                            });
                             let rest: Vec<Seen> = (end..is.len().max(end)).map(|f| is[f]).collect();
-                            alike(&rest, &old(at..films[t].len().max(at))).unwrap_or_else(|e| panic!("{}: track {t}, {e}, at {at} {missing:?} {:?}, {}", place("behind what came back"), some, list(&before, &p)));
+                            alike(&rest, &old(at..films[t].len().max(at))).unwrap_or_else(|e| {
+                                panic!(
+                                    "{}: track {t}, {e}, at {at} {missing:?} {:?}, {}",
+                                    place("behind what came back"),
+                                    some,
+                                    list(&before, &p)
+                                )
+                            });
                         }
                     }
                     let left: BTreeSet<WordId> = p.transcript().words.iter().filter(|w| w.gone.is_none()).map(|w| w.word).collect();
-                    assert!(some.iter().all(|i| left.contains(&told.words[*i].word)), "{}", place("a word did not come back"));
+                    let lost: Vec<&Told> = some.iter().map(|i| &told.words[*i]).filter(|w| !left.contains(&w.word)).collect();
+                    assert!(
+                        lost.is_empty(),
+                        "{}: {lost:?}, at {at} {missing:?} of {some:?} {:?} {}",
+                        place("a word did not come back"),
+                        bin.tracks
+                            .iter()
+                            .map(|t| (
+                                t.id,
+                                t.clips
+                                    .iter()
+                                    .filter(|c| missing.iter().any(|m| c.start < m.0 + m.1 && c.end() > m.0))
+                                    .map(|c| (c.start, c.end(), c.media(), c.speed))
+                                    .collect::<Vec<_>>()
+                            ))
+                            .collect::<Vec<_>>(),
+                        list(&before, &p)
+                    );
                 }
                 7 => {
                     // undo and redo

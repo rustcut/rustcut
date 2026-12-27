@@ -234,11 +234,18 @@ impl Project {
             knows.remove(&(c.id, false)).into_iter().for_each(|m| c.cut_before = m);
             knows.remove(&(c.id, true)).into_iter().for_each(|m| c.cut_after = m);
         }
-        // the half that something was grouped with can be gone, then it goes with another one
+        // The clip that something was grouped with can be gone. Then it goes with another half of that, or with what is there now, or
+        // it would stay behind when more is cut.
         let left: BTreeSet<Id> = own.whole.iter().flat_map(|&t| &self.tracks[t].clips).filter_map(|c| c.group).collect();
         let root = |g: Id| was.get(&g).copied().unwrap_or(g);
-        for g in lifted.iter_mut().filter_map(|l| l.2.group.as_mut()).filter(|g| !left.contains(g)) {
-            *g = left.iter().copied().find(|l| root(*l) == root(*g)).unwrap_or(*g);
+        let lead = self.of_kind(TrackKind::Video).first().copied().filter(|t| own.whole.contains(t)).or(own.whole.first().copied());
+        for (_, _, c) in &mut lifted {
+            let Some(g) = c.group.filter(|g| !left.contains(g)) else { continue };
+            c.group = left.iter().copied().find(|l| root(*l) == root(g)).or_else(|| {
+                let clips = &mut self.tracks[lead?].clips;
+                let i = clips.partition_point(|o| o.start <= c.start).saturating_sub(1);
+                Some(*clips.get_mut(i)?.group.get_or_insert(g))
+            });
         }
         bin.range = Some((0, base + gone));
         self.bin = Some(Line(Arc::new(bin)));
@@ -322,7 +329,8 @@ impl Project {
             }
         }
 
-        let homes: HashMap<Id, usize> = bin.0.tracks.iter().filter_map(|b| Some((b.id, self.tracks.iter().position(|t| t.id == b.id)?))).collect();
+        let homes: HashMap<Id, usize> =
+            bin.0.tracks.iter().filter_map(|b| Some((b.id, self.tracks.iter().position(|t| t.id == b.id)?))).collect();
         let mut used: HashSet<Id> = self.tracks.iter().flat_map(|t| &t.clips).chain(lifted.iter().map(|l| &l.2)).map(|c| c.id).collect();
         let mut fresh = HashSet::new();
         let mut last: HashMap<usize, Id> = HashMap::new();
@@ -372,10 +380,11 @@ impl Project {
             }
             let mine = |id: Id| self.tracks[chunk.home].clips.iter().rposition(|c| c.id == id).map(|i| (chunk.home, i));
             // the first that came back behind it, or the last one before it, or else who knew of it
-            let (t, i, after) = match first.map(|f| (f.1, f.2, false)).or(last.get(&chunk.home).and_then(|id| mine(*id)).map(|x| (x.0, x.1, true))) {
-                Some(x) => x,
-                None => mine(chunk.knows).map_or((0, usize::MAX, false), |x| (x.0, x.1, chunk.after)),
-            };
+            let (t, i, after) =
+                match first.map(|f| (f.1, f.2, false)).or(last.get(&chunk.home).and_then(|id| mine(*id)).map(|x| (x.0, x.1, true))) {
+                    Some(x) => x,
+                    None => mine(chunk.knows).map_or((0, usize::MAX, false), |x| (x.0, x.1, chunk.after)),
+                };
             let Some(c) = self.tracks[t].clips.get_mut(i) else { continue };
             let known = if after { &mut c.cut_after } else { &mut c.cut_before };
             *known = if after { [&known[..], &chunk.left].concat() } else { [&chunk.left[..], known].concat() };
@@ -415,13 +424,22 @@ impl Project {
     /// The main track has no gaps with the magnet on. Where something else than before was cut there, its picture stands still
     /// for as long as the others need, or it would run away from them.
     fn fill_main(&mut self, t: usize, parts: &[(i64, i64)]) {
+        let mut holes = vec![];
         for &(a, b) in parts {
+            let mut at = a;
+            for c in self.tracks[t].clips.iter().filter(|c| c.end() > a) {
+                if c.start > at {
+                    holes.push((at, c.start.min(b)));
+                }
+                at = c.end();
+                if at >= b {
+                    break;
+                }
+            }
+        }
+        for (from, b) in holes {
             let clips = &self.tracks[t].clips;
             let next = clips.partition_point(|c| c.start < b);
-            let from = next.checked_sub(1).map_or(0, |i| clips[i].end()).max(a);
-            if from >= b || next == clips.len() {
-                continue;
-            }
             let like = next.checked_sub(1).unwrap_or(next);
             let mut c = clips[like].clone();
             let edge = if like == next { 0 } else { c.len - 1 };
@@ -458,7 +476,8 @@ impl Project {
         if c.start >= from && c.end() <= to {
             return c.clone();
         }
-        let mut p = Project { fps: self.fps, next_id: c.id + 1, tracks: vec![Track::new(TrackKind::Video, String::new())], ..Default::default() };
+        let mut p =
+            Project { fps: self.fps, next_id: c.id + 1, tracks: vec![Track::new(TrackKind::Video, String::new())], ..Default::default() };
         p.tracks[0].clips.push(c.clone());
         p.cut(c.id, to);
         let half = p.cut(c.id, from).and_then(|id| p.clip(id).cloned());
@@ -491,12 +510,17 @@ impl Project {
                 continue;
             };
             let whole = a.cut_after.is_empty() && c.cut_before.is_empty() && self.goes_on(a, &c);
-            let one = (whole && c.seam == Seam::Torn && self.camera_of(a) == self.camera_of(&c)).then(|| self.mended(a, &c, fresh)).flatten();
+            let one =
+                (whole && c.seam == Seam::Torn && self.camera_of(a) == self.camera_of(&c)).then(|| self.mended(a, &c, fresh)).flatten();
             touched = one.is_some();
             match one {
                 Some(one) => {
                     if let (Some(mut a), Some(mut b)) = (a.group, c.group) {
-                        [&mut a, &mut b].into_iter().for_each(|g| while let Some(n) = groups.get(g) { *g = *n });
+                        [&mut a, &mut b].into_iter().for_each(|g| {
+                            while let Some(n) = groups.get(g) {
+                                *g = *n
+                            }
+                        });
                         if a != b {
                             groups.insert(b, a);
                         }
@@ -547,7 +571,8 @@ impl Project {
     /// Does this clip, cut in two, give `a` and `b`? Numbers and groups do not count. Only one of them has to look the same, and
     /// both show the same part of the file.
     pub(super) fn gives(&self, one: &Clip, a: &Clip, b: &Clip, left: bool, right: bool) -> bool {
-        let mut p = Project { fps: self.fps, next_id: one.id + 1, tracks: vec![Track::new(TrackKind::Video, String::new())], ..Default::default() };
+        let mut p =
+            Project { fps: self.fps, next_id: one.id + 1, tracks: vec![Track::new(TrackKind::Video, String::new())], ..Default::default() };
         p.tracks[0].clips.push(one.clone());
         if p.cut(one.id, b.start).is_none() {
             return false;

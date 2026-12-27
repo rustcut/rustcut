@@ -34,6 +34,8 @@ pub struct Gone {
     /// from when to when, in frames of all that is missing there
     from: f64,
     to: f64,
+    /// its middle, which counts when only a part of it is there
+    middle: f64,
 }
 
 /// A word on the timeline.
@@ -198,14 +200,15 @@ impl Project {
         (0..self.tracks.len()).filter(|&t| speaks(&self.tracks[t])).collect()
     }
 
-    /// The words in the bin by their time there, with the number of the track they were on.
-    fn thrown(&self, known: &mut Known) -> Vec<(f64, f64, WordId, Id)> {
+    /// The words in the bin by the time of their middle, with the number of the track they were on.
+    fn thrown(&self, known: &mut Known) -> Vec<(f64, Spot, Id)> {
         let mut all = vec![];
         for (t, c) in self.bin.iter().flat_map(|b| &b.0.tracks).flat_map(|t| t.clips.iter().map(move |c| (t, c))) {
             let edge = |k: f64| c.start as f64 + k.clamp(0.0, c.len as f64);
-            all.extend(self.words_on(c, self.fps, known).into_iter().map(|(a, b, word)| (edge(a), edge(b), word, t.id)));
+            let words = self.words_on(c, self.fps, known).into_iter();
+            all.extend(words.map(|(a, b, word)| (c.start as f64 + (a + b) / 2.0, Spot { from: edge(a), to: edge(b), word }, t.id)));
         }
-        all.sort_by(|a, b| (a.0 + a.1).total_cmp(&(b.0 + b.1)));
+        all.sort_by(|a, b| a.0.total_cmp(&b.0));
         all
     }
 
@@ -222,16 +225,15 @@ impl Project {
                     let (mut at, place) = (0, if after { c.end() } else { c.start } as f64);
                     let mut here = HashSet::new();
                     for &(from, len) in missing {
-                        let middle = |w: &(f64, f64, WordId, Id)| (w.0 + w.1) / 2.0;
                         let (a, b) = (from as f64, (from + len) as f64);
-                        let part = thrown.partition_point(|w| middle(w) < a)..thrown.partition_point(|w| middle(w) < b);
-                        for &(x, y, word, number) in &thrown[part] {
+                        let part = thrown.partition_point(|w| w.0 < a)..thrown.partition_point(|w| w.0 < b);
+                        for &(middle, Spot { from, to, word }, number) in &thrown[part] {
                             let track = by_number.get(&number).copied().unwrap_or(track);
                             if count > MOST || self.tracks[track].mute || !here.insert(word) {
                                 continue;
                             }
                             let inside = |t: f64| (t.clamp(a, b) - a) + at as f64;
-                            let gone = Some(Gone { after, from: inside(x), to: inside(y) });
+                            let gone = Some(Gone { after, from: inside(from), to: inside(to), middle: inside(middle) });
                             tracks[track].push(Told { word, track, clip: c.id, from: place, to: place, gone });
                             count += 1;
                         }
@@ -424,7 +426,9 @@ impl Transcript {
             part * 3.0 > w.to - w.from
         };
         let echo = |w: &Told| going.get(&text(w)).is_some_and(|all| all.iter().any(|t| (t - w.from).abs() < 0.5 * p.fps.f64()));
-        (0..self.words.len()).filter(|&i| self.words[i].gone.is_none() && !out(i) && lost(&self.words[i]) && !echo(&self.words[i])).collect()
+        (0..self.words.len())
+            .filter(|&i| self.words[i].gone.is_none() && !out(i) && lost(&self.words[i]) && !echo(&self.words[i]))
+            .collect()
     }
 
     /// How loud most of the words are.
@@ -564,7 +568,7 @@ impl Project {
             let Some(c) = places.get(&clip).map(|&(t, i)| &self.tracks[t].clips[i]) else { continue };
             let whole = super::cutout::long(if after { &c.cut_after } else { &c.cut_before });
             // the frame a word is counted by. Two voices can have a word in the same one, then both come
-            let frame = |g: &Gone| ((g.from + g.to) / 2.0).floor() as i64;
+            let frame = |g: &Gone| g.middle.floor() as i64;
             words.sort_by_key(|w| frame(&w.0));
             words.dedup_by(|b, a| frame(&a.0) == frame(&b.0) && (a.1 |= b.1) == ());
             let mut edges = vec![0];
