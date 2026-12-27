@@ -5074,6 +5074,11 @@ msgstr "Плагин зависает или падает при открыти�
 msgid "The plugin {name} is too slow for this computer, so it is off while you play. An export has it"
 msgstr "Плагин {name} слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет"
 
+# ---------- plugins/vst3.rs ----------
+
+msgid "This is no VST3 plugin"
+msgstr "Это не плагин VST3"
+
 # ---------- render/gpu.rs ----------
 
 msgid "no usable graphics driver{why}"
@@ -5471,6 +5476,9 @@ msgstr "Экспорт"
 
 msgid "Settings"
 msgstr "Настройки"
+
+msgid "Plugins for sound"
+msgstr "Плагины для звука"
 
 msgid "Search everything"
 msgstr "Найти что угодно"
@@ -5883,6 +5891,9 @@ msgstr "рендер вывод сохранить видео поделитьс
 
 msgid "preferences options"
 msgstr "параметры опции"
+
+msgid "vst vst3 clap audio effects manager scan"
+msgstr "вст vst vst3 clap плагины звук эффекты поиск"
 
 msgid "help learn how to start guide tour introduction lesson example"
 msgstr "помощь справка научиться обучение как начать урок пример туториал инструкция новичок"
@@ -10769,22 +10780,46 @@ msgstr "каждом 4-м"
 
 # ---------- ui/plugins.rs ----------
 
-msgid "{name} is among the plugins now"
-msgstr "{name} теперь в списке плагинов"
+msgid "No plugins were found. Add the folder where yours are"
+msgstr "Плагины не нашлись. Добавьте папку, где они лежат"
+
+msgid "One plugin is there"
+msgstr "Найден один плагин"
+
+msgid "{n} plugins are there"
+msgstr "Найдено плагинов: {n}"
 
 msgid "Plugins"
 msgstr "Плагины"
 
-msgid "Add a CLAP plugin..."
-msgstr "Добавить плагин CLAP..."
+msgid "Look for plugins"
+msgstr "Найти плагины"
 
-msgid "A plugin is a program of somebody else. Add only those you trust."
-msgstr "Плагин это чужая программа. Добавляйте только те, которым доверяете."
+msgid "All plugins..."
+msgstr "Все плагины..."
+
+msgid "Search plugins"
+msgstr "Поиск плагинов"
+
+msgid "CLAP and VST3 plugins for sound. Each is a program of somebody else, so install only those you trust. One that crashes takes only its own sound with it."
+msgstr "Плагины CLAP и VST3 для звука. Каждый из них это чужая программа, поэтому ставьте только те, которым доверяете. Если плагин упадёт, пропадёт только его звук."
+
+msgid "In the folders where they are installed, and in yours"
+msgstr "В папках, куда их обычно ставят, и в ваших"
+
+msgid "Another folder..."
+msgstr "Другая папка..."
+
+msgid "No plugins yet"
+msgstr "Плагинов пока нет"
+
+msgid "Install some, then look for them here"
+msgstr "Установите их, а потом найдите здесь"
 
 msgid "This project uses plugins"
 msgstr "В этом проекте есть плагины"
 
-msgid "The project was made on another computer. It has settings in it that your plugins would read, and a plugin can do what any program can. Switch them on when you trust whoever sent it."
+msgid "The project was made on another computer. It has settings in it that your plugins would read, and a plugin can do what any program can. Switch them on if you trust whoever sent it."
 msgstr "Проект сделан на другом компьютере. В нём сохранены настройки, которые прочитают ваши плагины, а плагин может всё то же, что и любая программа. Включайте их, если доверяете тому, кто прислал проект."
 
 msgid "Switch them on"

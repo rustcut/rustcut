@@ -16,8 +16,17 @@ fn the_other_side() {
 
 /// One of them as an effect. Every test has a process of its own, or one that crashes would be seen in others.
 fn plugin(test: &str, id: &str) -> Plugin {
-    let whole = format!("clap:{test}.{id}");
-    know(&whole, id, &Path::new(FILE).join(test));
+    // the same ids are in all files here, what is behind the space is only for this list
+    let whole = format!("clap:{id} {test}");
+    know(&whole, &Path::new(FILE).join(test));
+    named(whole, id)
+}
+fn vst3(test: &str, id: &str) -> Plugin {
+    let whole = format!("vst3:{} {test}", test_vst3::IDS[(id == "late") as usize]);
+    know(&whole, &Path::new(FILE).join(test).with_extension("vst3"));
+    named(whole, id)
+}
+fn named(whole: String, id: &str) -> Plugin {
     let p = Plugin::new(&whole, id, "rustcut");
     allow_plugin(&p, None);
     p
@@ -142,7 +151,7 @@ fn what_is_too_slow_is_off_while_playing_and_there_in_an_export() {
 fn a_project_names_an_id_and_never_a_file() {
     let mut s = studio("plugin-saved", &[Plugin { delay: 77, ..plugin("saved", "half") }]);
     let text = s.p.text().unwrap();
-    assert!(text.contains("clap:saved.half") && !text.contains(FILE), "{text}");
+    assert!(text.contains("clap:half saved") && !text.contains(FILE), "{text}");
     assert_eq!(serde_json::from_str::<serde_json::Value>(&text).unwrap()["version"], PLUGS);
     assert_eq!(Project::read(&text, "a").unwrap().tracks[0].effects, s.p.tracks[0].effects);
 
@@ -180,7 +189,7 @@ fn processes_end_when_nobody_needs_them() {
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
     assert_eq!(all.len(), 8);
-    assert_eq!(all[2], About { id: "late".into(), name: "Test".into(), maker: "rustcut".into() });
+    assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
     assert_eq!((e.plugin().unwrap().delay, e.state), (DELAY as u32, set(0.5)));
@@ -382,7 +391,7 @@ fn values_are_turned_and_have_keys() {
 #[test]
 fn a_plugin_says_what_can_be_turned() {
     let of = plugin("says", "half");
-    let plug = loaded(&of, None).unwrap().0;
+    let plug = desk(&of, None).unwrap();
     let soon = |f: &dyn Fn() -> bool| (0..500).any(|_| f() || (std::thread::sleep(Duration::from_millis(10)), false).1);
     assert!(soon(&|| plug.list().is_some()));
     let all = plug.list().unwrap();
@@ -416,6 +425,50 @@ fn a_plugin_says_what_can_be_turned() {
     assert!(!e.turn(plugin_value(255, "x", [0.0, 1.0, 0.0], 0.0), 1.0, 0));
 }
 
+/// The other standard, with all that differs in it.
+#[test]
+fn a_vst3_plugin_does_the_same() {
+    let all = look_into(&Path::new(FILE).join("look.vst3")).unwrap();
+    assert_eq!(
+        all.iter().map(|a| (&*a.id, &*a.name, &*a.maker)).collect::<Vec<_>>(),
+        [("vst3:01010101010101010101010101010101", "Half", "rustcut"), ("vst3:02020202020202020202020202020202", "Late", "rustcut")]
+    );
+    let test = "three";
+    let e = ready(vst3(test, "late")).unwrap();
+    // four bytes for the length, and only one half has something to say
+    assert_eq!((e.plugin().unwrap().delay, e.state.as_ref().unwrap().bytes().unwrap()), (DELAY as u32, &[4, 0, 0, 0, 0, 0, 0, 63][..]));
+
+    let dry = mix(&mut Mixer::new(None), &studio("plugin-three-plain", &[]), 0, 48000, 1024);
+    let mut s = studio("plugin-three", &[vst3(test, "half")]);
+    s.p.tracks[0].effects.extend([e, Effect::new(Fx::Plugin(plugin(test, "half")))]);
+    let wet = mix(&mut Mixer::new(None), &s, 0, 48000, 1024);
+    assert!(most(&wet, &dry, 0.125) < 1e-6 && failed().is_none());
+
+    let gain = plugin_value(7, "Gain", [0.0, 1.0, 0.5], 0.0);
+    s.p.tracks[0].effects[0].turn(gain, 1.0, 0);
+    s.p.tracks[0].effects[1].state = PluginState::new([&4u32.to_le_bytes()[..], &0.25f32.to_le_bytes()].concat());
+    s.p.allow_plugins();
+    let wet = mix(&mut Mixer::new(None), &s, 0, 48000, 1024);
+    assert!(most(&wet, &dry, 0.125) < 1e-6 && failed().is_none());
+    // a player that jumps
+    hurry(Duration::from_secs(10));
+    s.p.tracks[0].effects.iter().for_each(|e| drop(desk(e.plugin().unwrap(), e.state.as_ref()).unwrap()));
+    std::thread::sleep(Duration::from_millis(1500));
+    let mut m = Mixer::new(None);
+    for from in [20480, 5120] {
+        hurry(Duration::from_secs(10));
+        let wet = mix(&mut m, &s, from, 9000, 1024);
+        assert!(most(&wet, &dry[from as usize..], 0.125) < 1e-6, "{from}");
+    }
+    HURRY.set(None);
+
+    let plug = desk(&vst3(test, "half"), None).unwrap();
+    let soon = |f: &dyn Fn() -> bool| (0..500).any(|_| f() || (std::thread::sleep(Duration::from_millis(10)), false).1);
+    assert!(soon(&|| plug.list().is_some()));
+    assert!(std::ptr::eq(plug.list().unwrap()[0].of, gain) && plug.list().unwrap()[0].now == 0.5);
+    assert!(soon(&|| plug.words(7, 0.75).is_some_and(|w| w == "75 per cent")));
+}
+
 /// `RUSTCUT_CLAP=file.clap cargo test a_real_plugin -- --ignored --nocapture`
 #[test]
 #[ignore = "needs a plugin of somebody else"]
@@ -424,7 +477,7 @@ fn a_real_plugin() {
     let plain = studio("plugin-real-plain", &[]);
     let dry = mix(&mut Mixer::new(None), &plain, 0, 48000, 48000);
     for a in look_into(&file).unwrap() {
-        know(&a.id, &a.id, &file);
+        know(&a.id, &file);
         let e = match ready(Plugin::new(&a.id, &a.name, &a.maker)) {
             Ok(e) => e,
             Err(e) => {

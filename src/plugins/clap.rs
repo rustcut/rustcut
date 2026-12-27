@@ -13,6 +13,7 @@ use clap_sys::ext::params::{
     CLAP_EXT_PARAMS, CLAP_PARAM_IS_AUTOMATABLE, CLAP_PARAM_IS_HIDDEN, CLAP_PARAM_IS_READONLY, CLAP_PARAM_IS_STEPPED, clap_param_info,
     clap_plugin_params,
 };
+use clap_sys::ext::render::{CLAP_EXT_RENDER, CLAP_RENDER_OFFLINE, clap_plugin_render};
 use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
 use clap_sys::ext::thread_check::{CLAP_EXT_THREAD_CHECK, clap_host_thread_check};
 use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
@@ -30,7 +31,7 @@ use std::thread::ThreadId;
 /// a port with more has nothing to do with stereo sound
 const CHANNELS_MOST: u32 = 64;
 const PORTS_MOST: u32 = 16;
-const VALUES_MOST: u32 = 20_000;
+pub const VALUES_MOST: u32 = 20_000;
 
 pub struct Library {
     factory: *const clap_plugin_factory,
@@ -74,7 +75,7 @@ pub struct Value {
 }
 
 /// On a Mac it is a folder, and the program lies in it.
-fn program(path: &Path) -> PathBuf {
+pub fn program(path: &Path) -> PathBuf {
     let inside = path.join("Contents").join("MacOS");
     let named = inside.join(path.file_stem().unwrap_or_default());
     let first = || std::fs::read_dir(&inside).ok()?.flatten().map(|f| f.path()).next();
@@ -120,12 +121,18 @@ impl Library {
             let f = &*self.factory;
             let (Some(count), Some(get)) = (f.get_plugin_count, f.get_plugin_descriptor) else { return vec![] };
             let all = (0..count(f).min(1000)).filter_map(|i| get(f, i).as_ref());
-            all.map(|d| About { id: words(d.id), name: words(d.name), maker: words(d.vendor) }).filter(|a| !a.id.is_empty()).collect()
+            all.map(|d| About {
+                id: Some(words(d.id)).filter(|i| !i.is_empty()).map_or(String::new(), |i| format!("clap:{i}")),
+                name: words(d.name),
+                maker: words(d.vendor),
+            })
+            .filter(|a| !a.id.is_empty())
+            .collect()
         }
     }
 
     /// One of them, ready to get sound. `n` is what it is called in `Msg`.
-    pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>, state: Option<&[u8]>) -> Result<Running, String> {
+    pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>, state: Option<&[u8]>, offline: bool) -> Result<Running, String> {
         let hooks = Box::new(Hooks { n, tx, main: std::thread::current().id() });
         let host = Box::new(clap_host {
             clap_version: CLAP_VERSION,
@@ -154,6 +161,9 @@ impl Library {
             }
             if state.is_some_and(|s| !r.main().load(s)) {
                 return Err(t!("The plugin does not take its settings").into());
+            }
+            if let (true, Some(f)) = (offline, ask::<clap_plugin_render>(plugin, CLAP_EXT_RENDER).and_then(|r| r.set)) {
+                f(plugin, CLAP_RENDER_OFFLINE);
             }
             if !r.activate() {
                 return Err(gone());
@@ -241,7 +251,7 @@ unsafe extern "C" fn any_event(_: *const clap_output_events, _: *const clap_even
 }
 
 /// channels of a port with the sound in them
-type Port = Vec<Box<[f32; CHUNK]>>;
+pub type Port = Vec<Box<[f32; CHUNK]>>;
 
 pub struct Running {
     plugin: *const clap_plugin,
@@ -312,22 +322,8 @@ impl Running {
             return false;
         }
         self.works = true;
-        if let Some(main) = self.ports[0].first_mut() {
-            let mono = main.len() == 1;
-            for (c, to) in main.iter_mut().enumerate() {
-                to.iter_mut().zip(&*chunk).for_each(|(to, v)| {
-                    *to = match side {
-                        None if mono => (v[0] + v[1]) * 0.5,
-                        Some(s) if mono => v[s],
-                        _ => v.get(c).copied().unwrap_or(0.0),
-                    }
-                });
-            }
-        }
-        let mut places = self
-            .ports
-            .each_mut()
-            .map(|p| p.iter_mut().map(|c| c.iter_mut().map(|c| c.as_mut_ptr()).collect::<Vec<_>>()).collect::<Vec<_>>());
+        put_in(&mut self.ports[0], chunk, side);
+        let mut places = places(&mut self.ports);
         let buffer = |c: &mut Vec<*mut f32>| clap_audio_buffer {
             data32: c.as_mut_ptr(),
             data64: null_mut(),
@@ -354,18 +350,41 @@ impl Running {
         if !unsafe { (*self.plugin).process.is_some_and(|f| f(self.plugin, &now) != CLAP_PROCESS_ERROR) } {
             return false;
         }
-        let Some(main) = self.ports[1].first().filter(|m| !m.is_empty()) else { return true };
-        let mono = main.len() == 1;
-        for (i, v) in chunk.iter_mut().enumerate() {
-            // nobody wants to hear what comes after one that is no number
-            let clean = |x: f32| if x.is_finite() { x.clamp(-64.0, 64.0) } else { 0.0 };
-            match side {
-                Some(s) if mono => v[s] = clean(main[0][i]),
-                _ => *v = [clean(main[0][i]), clean(main[mono as usize ^ 1][i])],
-            }
-        }
+        take_out(&self.ports[1], chunk, side);
         true
     }
+}
+
+/// The sound of a chunk into the main port. One with one channel gets `side` of it, or both added up.
+pub fn put_in(ports: &mut [Port], chunk: &Chunk, side: Option<usize>) {
+    let Some(main) = ports.first_mut() else { return };
+    let mono = main.len() == 1;
+    for (c, to) in main.iter_mut().enumerate() {
+        to.iter_mut().zip(chunk).for_each(|(to, v)| {
+            *to = match side {
+                None if mono => (v[0] + v[1]) * 0.5,
+                Some(s) if mono => v[s],
+                _ => v.get(c).copied().unwrap_or(0.0),
+            }
+        });
+    }
+}
+/// and back. Without a port the sound stays as it is.
+pub fn take_out(ports: &[Port], chunk: &mut Chunk, side: Option<usize>) {
+    let Some(main) = ports.first().filter(|m| !m.is_empty()) else { return };
+    let mono = main.len() == 1;
+    for (i, v) in chunk.iter_mut().enumerate() {
+        // nobody wants to hear what comes after one that is no number
+        let clean = |x: f32| if x.is_finite() { x.clamp(-64.0, 64.0) } else { 0.0 };
+        match side {
+            Some(s) if mono => v[s] = clean(main[0][i]),
+            _ => *v = [clean(main[0][i]), clean(main[mono as usize ^ 1][i])],
+        }
+    }
+}
+/// Where the channels of all ports are, as both standards want it.
+pub fn places(ports: &mut [Vec<Port>; 2]) -> [Vec<Vec<*mut f32>>; 2] {
+    ports.each_mut().map(|p| p.iter_mut().map(|c| c.iter_mut().map(|c| c.as_mut_ptr()).collect()).collect())
 }
 
 /// What it has to say about this, None when it knows nothing of it.

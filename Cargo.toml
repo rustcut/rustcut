@@ -33,6 +33,8 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 unicode-bidi = "0.3"
 # the type cosmic-text asks for a list of fallback fonts with
 unicode-script = "0.5"
+# the same as clap-sys for .vst3, made from the headers of the SDK 3.8, which are MIT
+vst3 = "0.3"
 # the path renderer cosmic-text draws letters with
 zeno = "0.3"
 zune-jpeg = "0.5"

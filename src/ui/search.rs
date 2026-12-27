@@ -8,7 +8,7 @@ use crate::ui::library::{effects, emoji, freesound, looks, luts, materials, medi
 use crate::ui::settings::{self, Section};
 use crate::ui::widgets::{self, icons};
 use crate::ui::workspace::Panel;
-use crate::ui::{Action, Editor, keys, saved, theme};
+use crate::ui::{Action, Editor, keys, plugins, saved, theme};
 use eframe::egui::{
     self, Align2, Color32, Key, Modifiers, Painter, Rect, Role, ScrollArea, Sense, TextEdit, TextureHandle, Ui, pos2, vec2,
 };
@@ -38,6 +38,7 @@ enum What {
     Layout(&'static Layout),
     Visual(usize),
     Voice(&'static str),
+    Plugin(crate::plugins::About),
     Sound(&'static str),
     Emoji(&'static Emoji),
     Setting(Section, String),
@@ -110,6 +111,7 @@ impl What {
             What::Layout(_) => Group::Layouts,
             What::Visual(_) => Group::Visualisers,
             What::Voice(_) => Group::Voices,
+            What::Plugin(_) => Group::Sounds,
             What::Sound(_) => Group::Sounds,
             What::Emoji(_) => Group::Emoji,
             What::Setting(..) => Group::Settings,
@@ -262,6 +264,12 @@ fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<
     for (group, names) in GROUPS {
         let hint = |n: &str| Fx::by_name(n).map_or("", |f| f.hint());
         out.extend(names.iter().map(|n| Entry::new(What::Sound(n), n, &[group, hint(n), "sound effect audio"], group)));
+    }
+    for a in plugins::all() {
+        let hint = format!("{}, {}", a.maker, plugins::kind(&a));
+        // stays English
+        let words = lang::low(&format!("{hint} plugin vst sound effect"));
+        out.push(Entry::own(What::Plugin(a.clone()), a.name, &words, hint));
     }
     let all = crate::model::emoji().iter();
     out.extend(all.map(|e| {
@@ -625,6 +633,7 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
         What::Marker(..) => icon(icons::FLAG_PENNANT),
         What::Sound(_) => icon(icons::EQUALIZER),
         What::Voice(v) => icon(sound::sign(v)),
+        What::Plugin(_) => icon(icons::EQUALIZER),
         What::Lut(..) => icon(icons::PALETTE),
         What::Freesound => icon(icons::MAGNIFYING_GLASS),
         What::Clip(id, _) => {
@@ -727,6 +736,11 @@ fn run(ed: &mut Editor, e: &Entry) {
         What::Voice(v) => {
             if let Some(sel) = heard(ed) {
                 sound::wear_voice(ed, &sel, Some(v));
+            }
+        }
+        What::Plugin(a) => {
+            if let Some(sel) = heard(ed) {
+                plugins::put(ed, a, sel.ids.iter().copied().map(crate::audio::Whose::Clip).collect());
             }
         }
         What::Sound(name) => {

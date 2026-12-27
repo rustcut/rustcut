@@ -2,7 +2,7 @@
 //!
 //! | rustcut says | and gets back |
 //! |---|---|
-//! | `new N ID` and, behind a tab, the memory for its sound | `here N DELAY` in samples, or `bad N` and a sentence |
+//! | `new N ID`, and with tabs the memory for its sound and `offline` or `plays` | `here N DELAY` in samples, or `bad N` and a sentence |
 //! | the same with a state behind another tab | |
 //! | `load N` and a state | `here`, chunks wait meanwhile |
 //! | `save N` | `state N` and how it is set now |
@@ -12,7 +12,8 @@
 //! | `wake` | `woke N` whenever a chunk is done that somebody waits for |
 //!
 //! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
-use super::clap::{Library, Main, Running, Value};
+use super::clap::Value;
+use super::kinds::{Library, Main, Running};
 use super::shared::{ASKED, CHANGES, FROM, SLEEPS, SLOTS, Shared, WANTED};
 use super::{packed, unpacked};
 use crate::lock::Mutex;
@@ -260,9 +261,13 @@ pub fn run(file: &Path) -> Result<(), String> {
                 match what {
                     "new" => {
                         let mut parts = rest.split('\t');
-                        let (id, memory, state) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""), parts.next().and_then(unpacked));
+                        let (id, memory, offline) =
+                            (parts.next().unwrap_or(""), parts.next().unwrap_or(""), parts.next() == Some("offline"));
+                        let state = parts.next().and_then(unpacked);
+                        // what is behind it is for the tests
+                        let id = id.split(' ').next().unwrap_or("");
                         let library = library.get_or_insert_with(|| Library::open(file));
-                        let unit = |l: &Library| unit(l, id, n, &tx, Path::new(memory), state.as_deref());
+                        let unit = |l: &Library| unit(l, id, n, &tx, Path::new(memory), (state.as_deref(), offline));
                         match library.as_ref().map_err(|e| e.clone()).and_then(unit) {
                             Ok((u, delay)) => {
                                 mains.insert(n, (u.all.iter().map(Running::main).collect(), u.shared.clone()));
@@ -320,11 +325,18 @@ pub fn run(file: &Path) -> Result<(), String> {
     std::process::exit(0);
 }
 
-fn unit(library: &Library, id: &str, n: u32, tx: &Sender<Msg>, memory: &Path, state: Option<&[u8]>) -> Result<(Unit, u32), String> {
+fn unit(
+    library: &Library,
+    id: &str,
+    n: u32,
+    tx: &Sender<Msg>,
+    memory: &Path,
+    (state, offline): (Option<&[u8]>, bool),
+) -> Result<(Unit, u32), String> {
     let shared = Arc::new(Shared::open(memory).map_err(|e| e.to_string())?);
-    let mut all = vec![library.make(id, n, tx.clone(), state)?];
+    let mut all = vec![library.make(id, n, tx.clone(), state, offline)?];
     if all[0].channels() == [1, 1] {
-        all.push(library.make(id, n, tx.clone(), state)?);
+        all.push(library.make(id, n, tx.clone(), state, offline)?);
     }
     let delay = all[0].main().delay();
     Ok((Unit { n, shared, all, next: 0, from: 0 }, delay))

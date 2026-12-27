@@ -5,12 +5,16 @@
 //! A chunk that is handed out is taken back `AHEAD` chunks later. So the plugins work side by side while the mixer goes on, and
 //! one wake is enough for a block. What waiting for every answer costs is in docs/DECISIONS.md.
 mod clap;
+mod kinds;
 mod shared;
 mod side;
 #[cfg(test)]
 mod test_plugin;
 #[cfg(test)]
+mod test_vst3;
+#[cfg(test)]
 mod tests;
+mod vst3;
 
 use crate::audio::Chunk;
 use crate::lock::{Condvar, Mutex};
@@ -28,6 +32,7 @@ use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
 pub use clap::About;
+pub use kinds::program;
 pub use side::{look, run};
 
 /// chunks between handing one out and taking it back
@@ -45,8 +50,8 @@ const LIVES: u32 = 2;
 
 /// What there is to know about all of them.
 struct All {
-    /// What the plugin with this id is called in which file. A project only knows the id.
-    known: BTreeMap<String, (String, PathBuf)>,
+    /// In which file the plugin with this id is. A project only knows the id.
+    known: BTreeMap<String, PathBuf>,
     running: BTreeMap<PathBuf, Weak<Process>>,
     deaths: BTreeMap<PathBuf, u32>,
     /// these are too slow for playing here
@@ -57,9 +62,9 @@ struct All {
 static ALL: Mutex<All> =
     Mutex::new(All { known: BTreeMap::new(), running: BTreeMap::new(), deaths: BTreeMap::new(), slow: vec![], idle: vec![], news: vec![] });
 
-/// The plugin of a project with this id is the one called `own` in this file.
-pub fn know(id: &str, own: &str, file: &Path) {
-    ALL.lock().unwrap().known.insert(id.into(), (own.into(), file.into()));
+/// The plugin with this id, "clap:" or "vst3:" and what its maker calls it, is in this file.
+pub fn know(id: &str, file: &Path) {
+    ALL.lock().unwrap().known.insert(id.into(), file.into());
 }
 /// what went wrong since somebody asked last, each a sentence for the window
 pub fn news() -> Vec<String> {
@@ -465,6 +470,10 @@ impl Drop for Hold {
 /// One of these plugins, for a new piece of sound. It may still be loading.
 /// `turned` are the values it will be told.
 pub fn hold(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)]) -> Result<Hold, No> {
+    hold_as(p, state, turned, !hurries())
+}
+/// `offline`: it may take its time, some do it better then
+fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offline: bool) -> Result<Hold, No> {
     let id = &p.of.id;
     if !plugin_allowed(p, state) {
         return Err(No::Stranger);
@@ -477,7 +486,8 @@ pub fn hold(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)]) -> R
     if HURRY.get().is_some() && all.slow.iter().any(|s| s == id) {
         return Err(No::Off);
     }
-    let (own, file) = all.known.get(id).cloned().ok_or(No::Missing)?;
+    let file = all.known.get(id).cloned().ok_or(No::Missing)?;
+    let own = id.split_once(':').map_or("", |i| i.1);
     if all.deaths.get(&file).is_some_and(|d| *d >= LIVES) {
         return Err(No::Off);
     }
@@ -521,8 +531,9 @@ pub fn hold(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)]) -> R
     });
     process.plugs.lock().unwrap().insert(plug.n, Arc::downgrade(&plug));
     let state = state.and_then(|s| s.bytes()).map_or(String::new(), packed);
+    let how = if offline { "offline" } else { "plays" };
     // stays English
-    process.say(&format!("new {} {own}\t{}\t{state}\n", plug.n, plug.shared.path().display()));
+    process.say(&format!("new {} {own}\t{}\t{how}\t{state}\n", plug.n, plug.shared.path().display()));
     Ok(Hold(plug))
 }
 
@@ -532,14 +543,18 @@ pub fn settle(p: &mut Project) -> Result<(), String> {
     p.each_sound_effect(|e| {
         let state = e.state.clone();
         if let (Fx::Plugin(p), false, Ok(())) = (&mut e.fx, e.off, &end) {
-            end = loaded(p, state.as_ref()).map(|(_, d)| p.delay = d).map_err(|no| no.says(&p.of.name));
+            end = loaded(p, state.as_ref(), true).map(|(_, d)| p.delay = d).map_err(|no| no.says(&p.of.name));
         }
     });
     end
 }
+/// One that only answers questions.
+pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {
+    hold_as(p, state, &[], false)
+}
 /// Loads a plugin, and says how many samples late it is.
-fn loaded(p: &Plugin, state: Option<&PluginState>) -> Result<(Hold, u32), No> {
-    let plug = hold(p, state, &[])?;
+fn loaded(p: &Plugin, state: Option<&PluginState>, offline: bool) -> Result<(Hold, u32), No> {
+    let plug = hold_as(p, state, &[], offline)?;
     let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
     let delay = plug.news.wait_timeout_while(plug.state.lock().unwrap(), LOADS, loads).unwrap().0.clone()?;
     Ok((plug, delay))
@@ -548,7 +563,7 @@ fn loaded(p: &Plugin, state: Option<&PluginState>) -> Result<(Hold, u32), No> {
 pub fn ready(p: Plugin) -> Result<Effect, String> {
     allow_plugin(&p, None);
     let of = || {
-        let (plug, delay) = loaded(&p, None)?;
+        let (plug, delay) = loaded(&p, None, false)?;
         let state = plug.saved()?;
         allow_plugin(&p, state.as_ref());
         Ok(Effect { state, ..Effect::new(Fx::Plugin(Plugin { delay, ..p })) })
@@ -561,7 +576,7 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
         return Some(No::Stranger);
     }
     let all = ALL.lock().unwrap();
-    let Some((_, file)) = all.known.get(&p.of.id) else { return Some(No::Missing) };
+    let Some(file) = all.known.get(&p.of.id) else { return Some(No::Missing) };
     let off = all.slow.contains(&p.of.id) || all.deaths.get(file).is_some_and(|d| *d >= LIVES);
     off.then_some(No::Off)
 }

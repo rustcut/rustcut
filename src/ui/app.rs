@@ -253,6 +253,7 @@ impl App {
         inspector::attributes::show(ed, &ctx);
         export::show(ed, &ctx);
         mixer::window(ed, &ctx);
+        crate::ui::plugins::show(ed, &ctx);
         settings::show(ed, &ctx);
         search::show(ed, &ctx);
         music::show(ed, &ctx);
@@ -343,6 +344,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                     Action::ImportCaptions,
                     Action::Export,
                     Action::Settings,
+                    Action::Plugins,
                 ] {
                     item(ed, ui, a, true);
                 }
