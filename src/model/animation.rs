@@ -251,6 +251,16 @@ pub struct Motion {
     /// or it goes by what is heard, `beat` does not count then
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub listen: Option<Listen>,
+    /// Of a ticker: from the end of one copy to the beginning of the next, as a part of the picture. With 1 there is only one.
+    #[serde(default = "all_of_it", skip_serializing_if = "is_all")]
+    pub gap: f32,
+}
+
+fn all_of_it() -> f32 {
+    1.0
+}
+fn is_all(gap: &f32) -> bool {
+    *gap == 1.0
 }
 
 impl Motion {
@@ -268,6 +278,7 @@ impl Motion {
             wait: 0,
             beat: (kind == MotionKind::Beat) as u8,
             listen: None,
+            gap: 1.0,
         }
     }
 
@@ -282,6 +293,7 @@ impl Motion {
         self.wait = self.wait.clamp(0, FAR);
         self.beat = self.beat.min(64);
         self.strength = self.strength.clamp(0.0, 2.0);
+        self.gap = self.gap.clamp(0.0, 1.0);
         self.ease.tidy();
         self.listen.iter_mut().for_each(|l| l.tidy());
     }
@@ -295,8 +307,10 @@ pub struct Pose {
     pub shift: [f32; 2],
     /// 1 is just outside the canvas on `side`
     pub travel: f32,
-    /// parts of the way out on `side` and in again from the opposite one
+    /// parts of a round of a ticker: the way on `side` to where the copy before was
     pub through: f32,
+    /// of a ticker: its `gap`, and how many rounds it has done
+    pub row: Option<(f32, i64)>,
     pub side: Side,
     pub scale: [f32; 2],
     /// degrees
@@ -325,6 +339,7 @@ impl Pose {
         shift: [0.0; 2],
         travel: 0.0,
         through: 0.0,
+        row: None,
         side: Side::Left,
         scale: [1.0; 2],
         turn: 0.0,
@@ -518,6 +533,7 @@ impl Motion {
     /// `u` counts periods, every whole number looks the same
     fn cycle(&self, u: f64, secs: f32, seed: u64) -> Pose {
         let mut p = Pose { side: self.side, ..Pose::REST };
+        let rounds = u.floor() as i64;
         let u = if self.kind.whole() { u.clamp(0.0, 1.0) } else { u.rem_euclid(1.0) } as f32;
         let s = self.strength;
         let one = self.ease.at(there_and_back(u));
@@ -594,7 +610,7 @@ impl Motion {
                 };
                 p.scale = [1.0 + 0.16 * s * (beat(0.12) + 0.6 * beat(0.34)); 2];
             }
-            MotionKind::Ticker => p.through = self.ease.at(u),
+            MotionKind::Ticker => (p.through, p.row) = (self.ease.at(u), Some((self.gap, rounds))),
             MotionKind::Breathe => p.alpha = (1.0 - 0.55 * s * one).max(0.0),
             MotionKind::Neon => {
                 let slots = (secs * 14.0).round().max(4.0);

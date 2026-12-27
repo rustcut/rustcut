@@ -9150,6 +9150,13 @@ msgstr "Убрать: {}"
 msgid "One cycle"
 msgstr "Один круг"
 
+msgctxt "animation"
+msgid "Gap"
+msgstr "Промежуток"
+
+msgid "The distance from the end of one copy to the beginning of the next. 100 % is the whole picture, so only one is there"
+msgstr "Расстояние от конца одной копии до начала следующей. 100 % — это весь кадр, поэтому копия только одна"
+
 msgid "Same for in and out"
 msgstr "Одинаково в начале и в конце"
 
