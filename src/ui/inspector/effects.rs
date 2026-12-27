@@ -101,12 +101,23 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     if button(if e.off { icons::EYE_SLASH } else { icons::EYE }, None, if e.off { t!("Switch on") } else { t!("Switch off") }) {
         each(ed, sel, first, e.id, |c, i| c.effects[i].off = !e.off);
     }
-    let color = if e.off { theme::DIM } else { theme::TEXT };
+    let why = effect_files::why(ed, &e.kind, (first.id, e.id)).filter(|_| !e.off);
+    let color = if e.off {
+        theme::DIM
+    } else if why.is_some() {
+        theme::KEY
+    } else {
+        theme::TEXT
+    };
     let caret = if open { icons::CARET_DOWN } else { icons::CARET_RIGHT };
     let mut at = all.left_center();
     icons::paint(ui.painter(), at + vec2(11.0, 0.0), if hot { icons::DOTS_SIX_VERTICAL } else { caret }, 12.0, theme::DIM, false);
     at.x += 22.0;
     elide(ui.painter(), at, rest.right() - at.x, name, theme::BODY, color);
+    // folded nobody would see the line below it
+    if let Some(why) = why.filter(|_| !open) {
+        r.clone().on_hover_text(why);
+    }
     if r.clicked() {
         open = !open;
         ui.data_mut(|d| d.insert_temp(id, open));

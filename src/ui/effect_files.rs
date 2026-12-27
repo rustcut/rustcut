@@ -252,25 +252,33 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
 }
 
 /// Why the effect or the transition with this key is not shown, or not as it is in its file now. `who` is its clip and its number.
-pub fn trouble(ed: &mut Editor, ui: &mut Ui, key: &str, who: (Id, Id)) {
-    if let Some(c) = ed.renderer.crowded().iter().find(|c| (c.clip, c.effect) == who) {
-        let text = if c.out {
-            t!("There are too many heavy effects from files in this frame, so this one is left out")
-        } else {
-            t!("There are many heavy effects from files in this frame, so this one may stop early")
-        };
-        ui.label(RichText::new(text).color(theme::KEY));
+pub fn why(ed: &Editor, key: &str, who: (Id, Id)) -> Option<String> {
+    let f = effect_file(key)?;
+    if let Some(e) = f.wrong {
+        return Some(e);
     }
+    if f.asks {
+        return Some(t!("It came with the project and is off until you allow it").into());
+    }
+    let c = ed.renderer.crowded().iter().find(|c| (c.clip, c.effect) == who)?;
+    Some(if c.out {
+        t!("There are too many heavy effects from files in this frame, so this one is left out").into()
+    } else {
+        t!("There are many heavy effects from files in this frame, so this one may stop early").into()
+    })
+}
+
+/// The same as a line below it, with what one can do.
+pub fn trouble(ed: &mut Editor, ui: &mut Ui, key: &str, who: (Id, Id)) {
     let Some(f) = effect_file(key) else { return };
     if f.waits() {
         ui.weak(t!("It's being tested on this computer"));
-    } else if let Some(e) = &f.wrong {
-        ui.label(RichText::new(e).color(theme::KEY));
-    } else if f.asks {
-        ui.label(RichText::new(t!("It came with the project and is off until you allow it")).color(theme::KEY));
-        if ui.add(big("Switch it on")).clicked() {
-            allow(ed, [f.text].into_iter());
-        }
+    }
+    if let Some(why) = why(ed, key, who) {
+        ui.label(RichText::new(why).color(theme::KEY));
+    }
+    if f.asks && ui.add(big("Switch it on")).clicked() {
+        allow(ed, [f.text].into_iter());
     }
 }
 
