@@ -799,7 +799,7 @@ fn unpacked(text: &str) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-/// What is in this file. A process of its own opens it, for the case that it crashes.
+/// The effects in this file, none when it only has instruments. A process of its own opens it, for the case that it crashes.
 pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
     let c = command(file, true).map_err(|e| crate::model::plain(&e))?;
     let out = crate::media::within(c, LOOKS).map_err(|e| e.to_string())?;
@@ -813,7 +813,9 @@ pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
             all.push(About { id: id.into(), name: name.into(), maker: maker.into() });
         }
     }
-    if all.is_empty() { Err(t!("The plugin hangs or crashes when it's opened").into()) } else { Ok(all) }
+    // stays English
+    let whole = text.lines().last() == Some("that is all");
+    if whole { Ok(all) } else { Err(t!("The plugin hangs or crashes when it's opened").into()) }
 }
 /// This one does not keep up while playing. An export has the time for it.
 pub fn too_slow(id: &str, name: &str) {

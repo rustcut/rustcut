@@ -240,14 +240,15 @@ fn speak() {
     std::env::var("RUSTCUT_SPEAK").iter().for_each(|l| crate::lang::speak(l));
 }
 
-/// `rustcut plugin look FILE`: a line for each plugin in it, its id, name and maker with tabs between them.
+/// `rustcut plugin look FILE`: a line for each effect in it, its id, name and maker with tabs between them, and one for the end.
 pub fn look(file: &Path) -> Result<(), String> {
     speak();
     let (_, mut out) = private().map_err(|e| e.to_string())?;
     let end = Library::open(file).map(|l| {
         let all: Vec<_> = l.all().into_iter().map(|a| format!("plugin\t{}\t{}\t{}\n", a.id, a.name, a.maker)).collect();
         std::mem::forget(l);
-        all.concat()
+        // stays English. Without it one that has only instruments would be taken for one that crashed
+        all.concat() + "that is all\n"
     });
     _ = out.write_all(end.unwrap_or_else(|e| format!("bad\t{}\n", e.lines().next().unwrap_or(""))).as_bytes());
     std::process::exit(0);

@@ -135,6 +135,11 @@ impl Library {
                 }
                 let mut more: PClassInfo2 = std::mem::zeroed();
                 let known = two.as_ref().is_some_and(|f| yes(f.getClassInfo2(i, &mut more)));
+                // what plays notes has nothing to do with a sound that is there
+                let sorts = text8(&more.subCategories);
+                if sorts.contains("Instrument") && !sorts.contains("Fx") {
+                    continue;
+                }
                 let maker = Some(text8(&more.vendor)).filter(|v| known && !v.is_empty()).unwrap_or(text8(&whole.vendor));
                 all.push((c.cid, About { id: format!("vst3:{}", hex(&c.cid)), name: text8(&c.name), maker }));
             }

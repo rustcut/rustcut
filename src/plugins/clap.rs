@@ -28,7 +28,8 @@ use clap_sys::ext::thread_check::{CLAP_EXT_THREAD_CHECK, clap_host_thread_check}
 use clap_sys::ext::timer_support::{CLAP_EXT_TIMER_SUPPORT, clap_host_timer_support, clap_plugin_timer_support};
 use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
 use clap_sys::host::clap_host;
-use clap_sys::plugin::clap_plugin;
+use clap_sys::plugin::{clap_plugin, clap_plugin_descriptor};
+use clap_sys::plugin_features::{CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, CLAP_PLUGIN_FEATURE_INSTRUMENT};
 use clap_sys::process::{CLAP_PROCESS_ERROR, clap_process};
 use clap_sys::stream::{clap_istream, clap_ostream};
 use clap_sys::version::{CLAP_VERSION, clap_version_is_compatible};
@@ -133,13 +134,23 @@ impl Library {
             let f = &*self.factory;
             let (Some(count), Some(get)) = (f.get_plugin_count, f.get_plugin_descriptor) else { return vec![] };
             let all = (0..count(f).min(1000)).filter_map(|i| get(f, i).as_ref());
-            all.map(|d| About {
-                id: Some(words(d.id)).filter(|i| !i.is_empty()).map_or(String::new(), |i| format!("clap:{i}")),
-                name: words(d.name),
-                maker: words(d.vendor),
-            })
-            .filter(|a| !a.id.is_empty())
-            .collect()
+            // what plays notes has nothing to do with a sound that is there
+            let effect = |d: &&clap_plugin_descriptor| {
+                let is = |what: &CStr| {
+                    let mut all =
+                        (0..100).map(|i| if d.features.is_null() { null() } else { *d.features.add(i) }).take_while(|f| !f.is_null());
+                    all.any(|f| CStr::from_ptr(f) == what)
+                };
+                is(CLAP_PLUGIN_FEATURE_AUDIO_EFFECT) || !is(CLAP_PLUGIN_FEATURE_INSTRUMENT)
+            };
+            all.filter(effect)
+                .map(|d| About {
+                    id: Some(words(d.id)).filter(|i| !i.is_empty()).map_or(String::new(), |i| format!("clap:{i}")),
+                    name: words(d.name),
+                    maker: words(d.vendor),
+                })
+                .filter(|a| !a.id.is_empty())
+                .collect()
         }
     }
 

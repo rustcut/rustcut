@@ -11037,20 +11037,14 @@ msgstr "Плагинов пока нет"
 msgid "Install some, then look for them here"
 msgstr "Установите их, а потом найдите здесь"
 
-msgid "This project uses plugins"
-msgstr "В этом проекте есть плагины"
-
 msgid "This project was made on another computer. It contains settings that your plugins would read, and a plugin can do anything a program can. Switch them on if you trust the person who sent you the project."
 msgstr "Проект сделан на другом компьютере. В нём сохранены настройки, которые прочитают ваши плагины, а плагин может всё то же, что и любая программа. Включайте их, если доверяете тому, кто прислал проект."
 
-msgid "Switch them on"
-msgstr "Включить"
-
-msgid "Leave them off"
-msgstr "Не включать"
-
 msgid "You hear the project without them, and they stay in it"
 msgstr "Проект будет звучать без них, но в нём они останутся"
+
+msgid "This project uses plugins"
+msgstr "В этом проекте есть плагины"
 
 msgid "It isn't installed here, so you hear the sound without it. It stays in the project."
 msgstr "Здесь он не установлен, поэтому звук идёт без него. В проекте он останется."
