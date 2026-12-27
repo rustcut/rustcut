@@ -481,7 +481,7 @@ impl Action {
             Action::Listen => "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text",
             Action::Export => "render deliver save video share publish",
             Action::Settings => "preferences options",
-            Action::Plugins => "vst vst3 clap audio effects manager scan",
+            Action::Plugins => "vst vst2 vst3 clap audio effects manager scan",
             Action::Tutorial => "help learn how to start guide tour introduction lesson example",
             Action::PasteSettings => "attributes effects copy grade",
             Action::Duplicate => "clone",

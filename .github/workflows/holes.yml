@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["Cargo.lock", "tools/ffmpeg.sh", "tools/speech.sh", "tools/holes.py", ".github/workflows/holes.yml"]
+    paths: ["Cargo.lock", "plugin32/Cargo.lock", "tools/ffmpeg.sh", "tools/speech.sh", "tools/holes.py", ".github/workflows/holes.yml"]
 permissions:
   contents: read
 jobs:

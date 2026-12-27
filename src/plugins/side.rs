@@ -7,7 +7,7 @@
 //! | `load N` and a state | `here`, chunks wait meanwhile |
 //! | `delay N` | `here`, and `delay N` once it is not being started again |
 //! | `catch N` | what somebody has just done in its window, see below, and `catch N` |
-//! | `save N` | `state N` and how it is set now |
+//! | `save N` | `state N` and how it is set now, or `large` or `refused` |
 //! | `values N` | `value N` for each, with tabs: number, least, most, start, now, step, name, part. Then `values N` |
 //! | `text N ID BITS` | the same with a tab and what the plugin writes for this value |
 //! | `end N` | |
@@ -19,11 +19,10 @@
 //! how it is set now.
 //!
 //! A state is its length, a colon, and base64. `here` comes again when the delay changes. When its input ends the process does too.
-use super::clap::Value;
-use super::kinds::{Library, Main, Running};
+use super::kinds::{Library, Main, Running, is_vst2};
+use super::parts::{Saved, Unsaved, Value, damaged_settings, packed, unpacked};
 use super::shared::{ASKED, CHANGES, ERRS, FROM, SLEEPS, SLOTS, Shared, WANTED};
-use super::window::{Windows, call_all};
-use super::{packed, unpacked};
+use super::window::{Windows, call_all, messages};
 use crate::audio::CHUNK;
 use crate::lock::Mutex;
 use std::collections::{HashMap, HashSet};
@@ -86,6 +85,29 @@ enum Job {
 /// any window of a plugin is open
 static SHOWN: AtomicBool = AtomicBool::new(false);
 
+/// What is left of an echo gets smaller for ever, and numbers next to nothing take processors up to a hundred times as long. Plugins
+/// expect that the host has made them 0 on this thread.
+fn tiny_is_nothing() {
+    // SAFETY: it changes how this thread computes and nothing else
+    #[cfg(any(target_arch = "x86_64", all(target_arch = "x86", target_feature = "sse")))]
+    // stays English
+    unsafe {
+        let mut how = 0u32;
+        std::arch::asm!("stmxcsr [{0}]", in(reg) &raw mut how);
+        how |= 0x8040;
+        std::arch::asm!("ldmxcsr [{0}]", in(reg) &raw const how);
+    }
+    #[cfg(target_arch = "aarch64")]
+    // SAFETY: as above
+    // stays English
+    unsafe {
+        let mut how: u64;
+        std::arch::asm!("mrs {0}, fpcr", out(reg) how);
+        how |= 1 << 24;
+        std::arch::asm!("msr fpcr, {0}", in(reg) how);
+    }
+}
+
 /// one plugin on one strip
 pub struct Unit {
     n: u32,
@@ -96,7 +118,6 @@ pub struct Unit {
     next: u32,
     from: u32,
     late: u32,
-    offline: bool,
     /// for the next chunk
     turned: Vec<(u32, f32)>,
     /// then it gets silence, or it never hears of what was turned
@@ -110,8 +131,9 @@ const SILENT: Duration = Duration::from_millis(60);
 impl Unit {
     /// chunks that wait
     fn waiting(&self) -> u32 {
-        // an export has the time to wait until it was started again, and is the same every time
-        if self.shared.at(CHANGES).load(SeqCst) == 1 || self.offline && self.all.iter().any(Running::restarts) {
+        // One that wants to be started again may be made for something else already, other channels for example. And an export is the
+        // same every time only when it waits for that.
+        if self.shared.at(CHANGES).load(SeqCst) == 1 || self.all.iter().any(Running::restarts) {
             return 0;
         }
         let from = self.shared.at(FROM).load(SeqCst);
@@ -131,6 +153,9 @@ impl Unit {
         if from != self.from {
             (self.from, self.next) = (from, from.max(self.next));
             self.all.iter_mut().for_each(Running::reset);
+            if self.all.iter().any(Running::restarts) {
+                return false;
+            }
         }
         // Nobody waits for those any more, and soon they would be written over. An export never gets this far ahead.
         let mut turned = std::mem::take(&mut self.turned);
@@ -161,6 +186,7 @@ impl Unit {
 
 // stays English
 fn sound(jobs: Receiver<Job>, tx: Sender<Msg>, sleeps: Arc<Shared>, say: impl Fn(&str)) {
+    tiny_is_nothing();
     let mut all: Vec<Box<Unit>> = vec![];
     let sleeps = sleeps.at(SLEEPS);
     loop {
@@ -218,14 +244,16 @@ fn private() -> std::io::Result<(File, File)> {
     #[cfg(unix)]
     {
         use std::os::fd::{AsRawFd, FromRawFd};
-        // SAFETY: these three calls only take numbers, and what comes out of `dup` belongs to nobody else
+        // SAFETY: these calls only take numbers, and what comes out of `fcntl` belongs to nobody else
         let own = |fd: i32| unsafe {
-            let own = libc::dup(fd);
+            // programs that the plugin starts do not get it, or rustcut would wait for them too
+            let own = libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 3);
             if own < 0 || libc::dup2(nothing.as_raw_fd(), fd) < 0 {
                 return Err(std::io::Error::last_os_error());
             }
             Ok(File::from_raw_fd(own))
         };
+        _ = own(2);
         Ok((own(0)?, own(1)?))
     }
     #[cfg(windows)]
@@ -235,6 +263,7 @@ fn private() -> std::io::Result<(File, File)> {
         unsafe extern "system" {
             fn GetStdHandle(which: u32) -> usize;
             fn SetStdHandle(which: u32, to: usize) -> i32;
+            fn SetHandleInformation(handle: usize, which: u32, to: u32) -> i32;
             fn SetErrorMode(mode: u32) -> u32;
         }
         // SAFETY: it takes a number. Without it Windows shows a window for every crash and holds the process until somebody looks
@@ -245,6 +274,8 @@ fn private() -> std::io::Result<(File, File)> {
             unsafe {
                 let own = GetStdHandle(which as u32);
                 SetStdHandle(which as u32, nothing);
+                // programs that the plugin starts do not get it, or rustcut would wait for them too
+                SetHandleInformation(own, 1, 0);
                 if own == 0 || own == usize::MAX {
                     Err(std::io::ErrorKind::BrokenPipe.into())
                 } else {
@@ -252,6 +283,7 @@ fn private() -> std::io::Result<(File, File)> {
                 }
             }
         };
+        _ = own(-12);
         Ok((own(-10)?, own(-11)?))
     }
 }
@@ -285,11 +317,11 @@ fn speak() {
 pub fn look(file: &Path) -> Result<(), String> {
     speak();
     let (_, mut out) = private().map_err(|e| e.to_string())?;
-    let all = Library::open(file).map(|l| {
-        let all: Vec<_> = l.all().into_iter().map(|a| format!("plugin\t{}\t{}\t{}\n", a.id, a.name, a.maker)).collect();
+    let all = Library::open(file).and_then(|l| {
+        let all: Vec<_> = l.all()?.into_iter().map(|a| format!("plugin\t{}\t{}\t{}\n", a.id, a.name, a.maker)).collect();
         std::mem::forget(l);
         // stays English. Without it one that has only instruments would be taken for one that crashed
-        all.concat() + "that is all\n"
+        Ok(all.concat() + "that is all\n")
     });
     _ = out.write_all(all.unwrap_or_else(|e| format!("bad\t{}\n", e.lines().next().unwrap_or(""))).as_bytes());
     end()
@@ -326,8 +358,16 @@ fn turned(n: u32, id: u32, v: f32) -> String {
     format!("turned {n} {id} {v}")
 }
 // stays English
-fn own(n: u32, state: Option<Vec<u8>>) -> String {
-    state.map_or(format!("own {n} -"), |s| format!("own {n} {}", packed(&s)))
+fn own(n: u32, state: Saved) -> String {
+    format!("own {n} {}", saved(state))
+}
+// stays English
+fn saved(state: Saved) -> String {
+    match state {
+        Ok(s) => packed(&s),
+        Err(Unsaved::TooLarge) => "large".into(),
+        Err(Unsaved::Refused) => "refused".into(),
+    }
 }
 // stays English
 fn shown(n: u32, r: Result<bool, String>) -> String {
@@ -336,10 +376,9 @@ fn shown(n: u32, r: Result<bool, String>) -> String {
         Err(why) => format!("window {n} 0 {}", why.lines().next().unwrap_or("")),
     }
 }
-/// None is too much
 // stays English
-fn says(n: u32, state: Option<Vec<u8>>) -> String {
-    state.map_or(format!("state {n} -"), |s| format!("state {n} {}", packed(&s)))
+fn says(n: u32, state: Saved) -> String {
+    format!("state {n} {}", saved(state))
 }
 
 pub fn run(file: &Path) -> Result<(), String> {
@@ -380,7 +419,7 @@ pub fn run(file: &Path) -> Result<(), String> {
     // all that needs the plugins ends before it is closed
     let mut library: Option<Result<Library, String>> = None;
     let mut mains: HashMap<u32, (Vec<Main>, Arc<Shared>)> = HashMap::new();
-    let mut windows = Windows::default();
+    let mut windows = Windows::new(is_vst2(file));
     let mut edits = Edits::default();
     // those that are being started again, and whether somebody has asked how late they are meanwhile
     let mut resting: HashMap<u32, bool> = HashMap::new();
@@ -414,17 +453,17 @@ pub fn run(file: &Path) -> Result<(), String> {
                     "load" => {
                         let Some((all, shared)) = mains.get(&n) else { continue };
                         edits.quiet(n);
-                        let took = unpacked(rest).is_some_and(|s| all.iter().all(|m| m.load(&s)));
+                        let took = unpacked(rest).ok_or_else(damaged_settings).and_then(|s| all.iter().try_for_each(|m| m.load(&s)));
                         give(Job::Late(n, all[0].delay()));
                         shared.at(CHANGES).store(0, SeqCst);
                         worker.unpark();
-                        say(&if took { here(n, all[0].delay()) } else { bad(n, t!("The plugin doesn't accept its saved settings")) });
+                        say(&took.map_or_else(|e| bad(n, &e), |()| here(n, all[0].delay())));
                     }
                     "delay" => _ = tx.send(Msg::Delay(n, true)),
                     "catch" => give(Job::Tell(n)),
                     "save" => {
                         let state = mains.get(&n).map(|(all, _)| all[0].save());
-                        say(&says(n, state.unwrap_or(Some(vec![]))));
+                        say(&says(n, state.unwrap_or(Ok(vec![]))));
                     }
                     "values" => {
                         let all = mains.get(&n).map(|(all, _)| all[0].values()).unwrap_or_default();
@@ -484,15 +523,20 @@ pub fn run(file: &Path) -> Result<(), String> {
                     edits.forget(u.n);
                     continue;
                 }
-                if u.all.iter_mut().all(Running::activate) {
+                let goes = u.all.iter_mut().try_for_each(Running::activate);
+                if let Err(why) = goes {
+                    // nothing may reach it after it was closed
+                    windows.hide(u.n);
+                    mains.remove(&u.n);
+                    edits.forget(u.n);
+                    say(&bad(u.n, &why));
+                } else {
                     u.late = u.all[0].main().delay();
                     say(&here(u.n, u.late));
                     if asked {
                         say(&late(u.n));
                     }
                     give(Job::Add(u));
-                } else {
-                    say(&bad(u.n, t!("The plugin didn't start")));
                 }
             }
             Msg::Turned(n, id, v) => {
@@ -523,9 +567,11 @@ pub fn run(file: &Path) -> Result<(), String> {
 }
 
 /// How a plugin is set after a hand was on it. The other channel has no window of its own and gets the same.
-fn keep(all: &[Main]) -> Option<Vec<u8>> {
+fn keep(all: &[Main]) -> Saved {
     let state = all[0].save();
-    if let Some(s) = state.as_ref().filter(|s| !s.is_empty()) {
+    if let Ok(s) = &state
+        && !s.is_empty()
+    {
         all[1..].iter().for_each(|m| _ = m.load(s));
     }
     state
@@ -607,7 +653,10 @@ fn next(rx: &Receiver<Msg>, windows: &mut Windows, edits: &mut Edits) -> Msg {
         let most = call_all().min(if edits.all.is_empty() { Duration::MAX } else { Duration::from_millis(20) });
         if windows.any() {
             windows.turn(most);
-        } else if let Ok(m) = rx.recv_timeout(most) {
+            continue;
+        }
+        messages();
+        if let Ok(m) = rx.recv_timeout(if cfg!(windows) { most.min(Duration::from_millis(20)) } else { most }) {
             return m;
         }
     }
@@ -624,8 +673,10 @@ fn unit(
     let shared = Arc::new(Shared::open(memory).map_err(|e| e.to_string())?);
     let mut all = vec![library.make(id, n, tx.clone(), state, offline)?];
     if all[0].channels() == [1, 1] {
-        all.push(library.make(id, n, tx.clone(), state, offline)?);
+        // One that is alone gets both sides added up. A process for the second would keep them apart, but hardly one refuses: every
+        // other host opens a plugin many times in one process.
+        all.extend(library.make(id, n, tx.clone(), state, offline).ok());
     }
     let delay = all[0].main().delay();
-    Ok((Unit { n, shared, all, next: 0, from: 0, late: delay, offline, turned: vec![], flush: None, shows: false }, delay))
+    Ok((Unit { n, shared, all, next: 0, from: 0, late: delay, turned: vec![], flush: None, shows: false }, delay))
 }

@@ -49,7 +49,7 @@ struct PluginSaved {
 
 impl Plugin {
     /// ten seconds
-    const LATEST: u32 = 10 * SR as u32;
+    pub const LATEST: u32 = 10 * SR as u32;
 
     pub fn new(id: &str, name: &str, maker: &str) -> Plugin {
         static ALL: Mutex<Vec<&'static PluginName>> = Mutex::new(vec![]);

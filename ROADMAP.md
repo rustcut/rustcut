@@ -362,7 +362,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Large transition library, ours and from others
 - [x] Shader effects and transitions as a single file, reloaded while you edit it. They go along in the project, wait there for a yes on another computer, and a bad one can not hang the program
 - [ ] Saved animations and saved sets of effects bring the files of their effects along, as projects do
-- [ ] OpenFX video plugins, and VST3 and CLAP audio plugins in the mixer. *So far: CLAP and VST3 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*
+- [ ] VST3, CLAP and VST2 plugins for sound. *So far: CLAP, VST3 and VST2 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*
 
 **Library**
 - [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets
@@ -466,6 +466,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Plugin manager: install, update, switch off, and safe mode without plugins
 
 **Everything else that few people miss**
+- [ ] OpenFX plugins for the picture
 - [ ] Node view for complex compositing
 - [ ] Morph cut that hides a jump in an interview
 - [ ] Depth maps for relighting, fog and background blur

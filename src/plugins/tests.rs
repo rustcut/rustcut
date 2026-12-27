@@ -18,12 +18,20 @@ fn the_other_side() {
 pub fn plugin(test: &str, id: &str) -> Plugin {
     // the same ids are in all files here, what is behind the space is only for this list
     let whole = format!("clap:{id} {test}");
-    know(&whole, &Path::new(FILE).join(test));
+    know(&whole, &Path::new(FILE).join(test), false);
     named(whole, id)
 }
 fn vst3(test: &str, id: &str) -> Plugin {
     let whole = format!("vst3:{} {test}", test_vst3::id(id));
-    know(&whole, &Path::new(FILE).join(test).with_extension("vst3"));
+    know(&whole, &Path::new(FILE).join(test).with_extension("vst3"), false);
+    named(whole, id)
+}
+fn vst2(test: &str, id: &str) -> Plugin {
+    let file = Path::new(FILE).join(test).with_extension("vst");
+    let own = look_into(&file).unwrap().into_iter().find(|a| a.name.to_lowercase() == id).unwrap().id;
+    // the same ids are in all files here, what is behind the space is only for this list
+    let whole = format!("{own} {test}");
+    know(&whole, &file, false);
     named(whole, id)
 }
 fn named(whole: String, id: &str) -> Plugin {
@@ -248,7 +256,7 @@ fn a_project_names_an_id_and_never_a_file() {
         s.p.allow_plugins();
         mix(&mut Mixer::new(None), &s, 0, 2000, 2000);
         assert_eq!(failed().unwrap(), "The plugin Evil isn't installed here");
-        assert!(!ALL.lock().unwrap().running.keys().any(|f| f.to_string_lossy().contains("evil")));
+        assert!(!ALL.lock().unwrap().running.keys().any(|f| f.0.to_string_lossy().contains("evil")));
     }
     let huge = text.replace("\"delay\":77", "\"delay\":4000000000");
     let Fx::Plugin(p) = Project::read(&huge, "a").unwrap().tracks[0].effects[0].fx else { panic!() };
@@ -259,7 +267,7 @@ fn a_project_names_an_id_and_never_a_file() {
 fn processes_end_when_nobody_needs_them() {
     let s = studio("plugin-ends", &[plugin("ends", "half")]);
     let file = Path::new(FILE).join("ends");
-    let there = || ALL.lock().unwrap().running.get(&file).and_then(Weak::upgrade).is_some();
+    let there = || ALL.lock().unwrap().running.get(&(file.clone(), 0)).and_then(Weak::upgrade).is_some();
     mix(&mut Mixer::new(None), &s, 0, 5000, 1024);
     assert!(there(), "it idles for the next jump");
     let old: Vec<_> = ALL.lock().unwrap().idle.extract_if(.., |i| i.0.process.file == file).collect();
@@ -274,7 +282,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 17);
+    assert_eq!(all.len(), 18);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -406,7 +414,7 @@ fn a_state_of_a_stranger_waits_for_a_yes() {
     hurry(Duration::from_secs(5));
     let mut m = Mixer::new(None);
     assert!(most(&mix(&mut m, &s, 0, 9000, 1024), &dry, 1.0) < 1e-6);
-    assert!(!ALL.lock().unwrap().running.contains_key(&Path::new(FILE).join("strange")));
+    assert!(!ALL.lock().unwrap().running.contains_key(&(Path::new(FILE).join("strange"), 0)));
 
     // the yes counts at once, also while it plays
     s.p.allow_plugins();
@@ -718,7 +726,7 @@ fn a_clip_has_its_plugin_from_its_first_sample_on() {
     HURRY.set(None);
     let first = wet.iter().zip(&right).position(|(a, b)| (a[0] - b[0]).abs() > 1e-5);
     assert_eq!(first, None, "of {}", wet.len());
-    let process = ALL.lock().unwrap().running[&Path::new(FILE).join("ahead")].upgrade().unwrap();
+    let process = ALL.lock().unwrap().running[&(Path::new(FILE).join("ahead"), 0)].upgrade().unwrap();
     let started = process.plugs.lock().unwrap().values().filter_map(Weak::upgrade).filter(|p| !p.offline).count();
     assert_eq!(started, 3, "one for each clip");
 }
@@ -858,6 +866,249 @@ fn a_vst3_plugin_does_the_same() {
     assert!(soon(&|| plug.words(7, 0.75).is_some_and(|w| w == "75 per cent")));
 }
 
+/// The oldest standard: what it can do, and what plugins of that time do wrong.
+#[test]
+fn a_vst2_plugin_does_the_same() {
+    let names =
+        |file: &str| look_into(&Path::new(FILE).join(file)).unwrap().into_iter().map(|a| (a.id, a.name, a.maker)).collect::<Vec<_>>();
+    let shell = names("look.vst");
+    assert_eq!(shell.iter().map(|a| (&*a.1, &*a.2)).collect::<Vec<_>>(), [("Half", "Müller"), ("Late", "Müller")]);
+    assert!(shell[0].0.starts_with("vst2:48616C66-") && shell[1].0.starts_with("vst2:4C617465-"));
+    assert_eq!(names("alone.vst"), shell[..1], "the same one in another file");
+    assert_eq!(names("synth.vst"), []);
+
+    let test = "two";
+    let e = ready(vst2(test, "late")).unwrap();
+    assert_eq!((e.plugin().unwrap().delay, e.state.as_ref().unwrap().bytes().unwrap()), (DELAY as u32, &[b'b', 0, 0, 0, 63][..]));
+    let half = ready(vst2(test, "half")).unwrap();
+    assert_eq!(half.state.as_ref().unwrap().bytes().unwrap(), [b'v', 0, 0, 0, 0, 0, 0, 0, 63]);
+    let dry = whole(&studio("plugin-two-plain", &[]));
+    let mut s = studio("plugin-two", &[]);
+    s.p.tracks[0].effects = vec![e, half];
+    let wet = whole(&s);
+    assert!(most(&wet, &dry, 0.25) < 1e-6 && failed().is_none());
+
+    let plug = desk(s.p.tracks[0].effects[1].plugin().unwrap(), None).unwrap();
+    let soon = |f: &dyn Fn() -> bool| (0..500).any(|_| f() || (std::thread::sleep(Duration::from_millis(10)), false).1);
+    assert!(soon(&|| plug.list().is_some()));
+    let list = plug.list().unwrap();
+    assert_eq!(list.iter().map(|p| (p.of.key, p.of.name, p.now)).collect::<Vec<_>>(), [("1", "Gain", 0.5)]);
+    assert!(soon(&|| plug.words(1, 0.75).is_some_and(|w| w == "75 %")));
+    assert_eq!(plug.saved().unwrap().unwrap().bytes().unwrap()[5..], 0.5f32.to_le_bytes(), "it is set as before");
+
+    // values with keys, a state, and one that jumps
+    let effects = &mut s.p.tracks[0].effects;
+    effects[1].turn(list[0].of, 1.0, 0);
+    effects[0].state = PluginState::new([&b"b"[..], &0.25f32.to_le_bytes()].concat());
+    s.p.allow_plugins();
+    assert!(most(&whole(&s), &dry, 0.25) < 1e-6 && failed().is_none());
+    s.p.tracks[0].effects.iter().for_each(|e| drop(desk(e.plugin().unwrap(), e.state.as_ref()).unwrap()));
+    std::thread::sleep(Duration::from_millis(1500));
+    let mut m = Mixer::new(None);
+    for from in [20480, 5120] {
+        hurry(Duration::from_secs(10));
+        let wet = mix(&mut m, &s, from, 9000, 1024);
+        assert!(most(&wet, &dry[from as usize..], 0.25) < 1e-6, "{from}");
+    }
+    HURRY.set(None);
+}
+
+/// One that does something wrong, see test_vst2.rs.
+fn wrong(what: &str) -> Plugin {
+    let test = format!("wrong-{what}");
+    vst2(&test, "half")
+}
+/// what an export makes of it, and the sound before that
+fn with(e: Effect, name: &str) -> (Vec<Frame>, Vec<Frame>) {
+    let mut s = studio(name, &[]);
+    let dry = whole(&s);
+    s.p.tracks[0].effects = vec![e];
+    (whole(&s), dry)
+}
+
+#[test]
+fn a_vst2_plugin_that_wants_more_channels_has_room_for_them() {
+    let e = ready(wrong("grows")).unwrap();
+    let (wet, dry) = with(e, "plugin-grows");
+    assert_eq!(failed(), None);
+    assert!(most(&wet, &dry, 0.5) < 1e-6);
+    assert!(!ALL.lock().unwrap().news.iter().any(|n| n.contains("wrong-grows")));
+}
+
+#[test]
+fn a_vst2_plugin_may_get_its_number_late() {
+    let (wet, dry) = with(ready(wrong("number")).unwrap(), "plugin-number");
+    assert!(most(&wet, &dry, 0.5) < 1e-6 && failed().is_none());
+}
+
+/// Its delay is another one each time it is switched off and on, so it is started again before the first chunk.
+#[test]
+fn nothing_is_lost_when_a_plugin_is_started_again_at_the_beginning() {
+    let e = ready(wrong("switches")).unwrap();
+    assert_eq!(e.plugin().unwrap().delay, DELAY as u32);
+    for _ in 0..3 {
+        let (wet, dry) = with(e.clone(), "plugin-switches");
+        assert!(most(&wet, &dry, 0.5) < 1e-6 && failed().is_none());
+    }
+}
+
+#[test]
+fn nobody_waits_hours_for_a_plugin() {
+    let why = ready(wrong("late")).unwrap_err();
+    assert!(why.contains("10 seconds"), "{why}");
+}
+
+#[test]
+fn a_vst2_plugin_with_one_channel_that_is_there_once_gets_both_sides() {
+    let (wet, dry) = with(ready(wrong("mono")).unwrap(), "plugin-once");
+    let sum: Vec<Frame> = dry.iter().map(|v| [(v[0] + v[1]) * 0.5; 2]).collect();
+    assert!(most(&wet, &sum, 0.5) < 1e-6 && failed().is_none());
+}
+
+/// Whoever reports a sentence has to report the right one, or nobody finds out what it was.
+#[test]
+fn every_cause_has_a_sentence_of_its_own() {
+    let look = |name: &str| look_into(&Path::new(FILE).join(name)).unwrap_err();
+    let start = |p: Plugin, state: Option<&[u8]>| {
+        let state = state.and_then(|s| PluginState::new(s.to_vec()));
+        allow_plugin(&p, state.as_ref());
+        loaded(&p, state.as_ref(), false).err().expect("it does not start").says("X")
+    };
+    let half = vst2("causes", "half");
+    let other = |id: &str, file: &str| {
+        know(id, &Path::new(FILE).join(file), false);
+        named(id.into(), "x")
+    };
+    let all = [
+        ("(VSTPluginMain)", look("wrong-null.vst")),
+        ("isn't a VST2 plugin", look("wrong-magic.vst")),
+        ("too many channels", ready(wrong("many")).unwrap_err()),
+        ("(init)", ready(plugin("causes", "broken")).unwrap_err()),
+        ("isn't in its file", start(other("clap:other", "causes"), None)),
+        ("isn't in its file", start(other("vst3:other", "causes.vst3"), None)),
+        ("isn't in its file", start(other("vst2:48616C66-0000000000000000", "causes.vst"), None)),
+        ("another version", start(half, Some(b"bany"))),
+        ("another version", start(half, Some(&[&b"v"[..], &[0; 12]].concat()))),
+        ("are damaged", start(half, Some(b"what"))),
+        ("are damaged", start(vst3("causes", "half"), Some(b"no"))),
+        ("doesn't accept its saved", start(vst3("causes", "half"), Some(&[1, 0, 0, 0, 7]))),
+    ];
+    for (says, why) in all {
+        assert!(why.contains(says), "{says}: {why}");
+    }
+    // it asks for more than anybody has while it plays
+    with(ready(wrong("bursts")).unwrap(), "plugin-bursts");
+    let why = failed().unwrap();
+    assert!(why.contains("too many channels"), "{why}");
+    // the program that should run it is not one
+    let p = Process::start(Path::new(FILE)).unwrap();
+    p.died(Err(std::io::ErrorKind::PermissionDenied.into()));
+    assert!(ALL.lock().unwrap().news.iter().any(|n| n.contains("couldn't be started")));
+}
+
+#[test]
+fn settings_that_are_empty_or_not_said_do_not_stop_a_plugin() {
+    let e = ready(wrong("empty")).unwrap();
+    assert_eq!(e.state.unwrap().bytes().unwrap(), [b'v', 0, 0, 0, 0, 0, 0, 0, 63], "no bytes of its own, so its values");
+    assert_eq!(ready(plugin("mute", "mute")).unwrap().state, None);
+    let all = ALL.lock().unwrap().news.clone();
+    assert!(all.iter().any(|n| n.contains("mute") && n.contains("couldn't save its settings")), "{all:?}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_program_that_a_plugin_starts_does_not_hold_the_search() {
+    let begin = Instant::now();
+    let p = wrong("starts");
+    ready(p).unwrap();
+    assert!(begin.elapsed() < Duration::from_secs(10), "{:?}", begin.elapsed());
+}
+
+#[test]
+fn the_64_bit_file_of_a_plugin_goes_before_the_other() {
+    let file = |name: &str| Path::new(FILE).join(name);
+    let is = |name: &str| ALL.lock().unwrap().known["vst2:both"].iter().flatten().next() == Some(&file(name));
+    know("vst2:both", &file("32"), true);
+    assert!(is("32"));
+    know("vst2:both", &file("64"), false);
+    assert!(is("64"));
+    know("vst2:both", &file("32"), true);
+    assert!(is("64"));
+    // and when it is taken away the other one is there still
+    let p = Plugin::new("vst2:both", "Both", "");
+    allow_plugin(&p, None);
+    know("vst2:both", &file("gone"), false);
+    know("vst2:both", &file("alone.vst"), true);
+    assert_ne!(desk(&p, None).err(), Some(No::Missing));
+}
+
+/// a file that tools/try-windows.sh brings along, None where that was not started
+#[cfg(windows)]
+fn real(name: &str) -> Option<PathBuf> {
+    let file = std::env::current_exe().unwrap().with_file_name(name);
+    assert!(file.is_file() || std::env::var_os("RUSTCUT_NEEDS_32").is_none(), "{name} is missing");
+    file.is_file().then_some(file)
+}
+
+/// The real thing: another program, other sizes of everything, and the memory between the two.
+#[cfg(windows)]
+#[test]
+fn a_32_bit_plugin_plays_in_its_own_program() {
+    let Some(file) = real("test32.dll") else { return };
+    assert!(runs_bits32() && is_bits32(&file));
+    let all = look_into(&file).unwrap();
+    // the same as in the 64 bit one, so a project works with either
+    let other = look_into(&Path::new(FILE).join("look.vst")).unwrap();
+    assert_eq!(all, other);
+    let effects = all.iter().map(|a| {
+        know(&a.id, &file, true);
+        ready(Plugin::new(&a.id, &a.name, &a.maker)).unwrap()
+    });
+    let mut s = studio("plugin-32", &[]);
+    s.p.tracks[0].effects = effects.collect();
+    assert_eq!(s.p.tracks[0].effects[1].plugin().unwrap().delay, DELAY as u32);
+    let dry = whole(&studio("plugin-32-plain", &[]));
+    assert!(most(&whole(&s), &dry, 0.25) < 1e-6 && failed().is_none());
+    s.p.tracks[0].effects[0].turn(plugin_value(1, "Gain", [0.0, 1.0, 0.5], 0.0), 1.0, 0);
+    assert!(settle(&mut s.p, (0, 90), false).is_empty());
+    assert!(most(&whole(&s), &dry, 0.5) < 1e-6 && failed().is_none());
+}
+
+/// It is written in C with an interface of its own, so a mistake in ours shows.
+#[cfg(windows)]
+#[test]
+fn a_plugin_in_c_plays_with_32_and_64_bit() {
+    let mut ids = vec![];
+    for name in ["small32.dll", "small64.dll"] {
+        let Some(file) = real(name) else { return };
+        let all = look_into(&file).unwrap();
+        let [a] = &all[..] else { panic!("{all:?}") };
+        ids.push(a.id.clone());
+        let whole_id = format!("{} {name}", a.id);
+        know(&whole_id, &file, is_bits32(&file));
+        let p = Plugin::new(&whole_id, &a.name, &a.maker);
+        let mut e = ready(p).unwrap();
+        e.turn(plugin_value(0, "Gain", [0.0, 1.0, 0.5], 0.0), 0.25, 0);
+        let (wet, dry) = with(e, name);
+        assert!(most(&wet, &dry, 0.25) < 1e-6 && failed().is_none(), "{name}");
+    }
+    assert_eq!(ids[0], ids[1], "one plugin, whatever its name says about the file");
+}
+
+#[test]
+fn only_vst2_plugins_may_be_for_32_bit() {
+    let d = crate::media::tests::dir("plugin-32-kinds");
+    for (name, says) in
+        [("a.vst3", "when they're VST2"), ("a.clap", "when they're VST2"), ("a.dll", if cfg!(windows) { "missing" } else { "on Windows" })]
+    {
+        std::fs::write(d.join(name), header::tests::dll(false, &["VSTPluginMain"])).unwrap();
+        let why = look_into(&d.join(name)).unwrap_err();
+        // beside the tests at GitHub lies the program for the last one
+        assert!(why.contains(says) || name == "a.dll" && runs_bits32(), "{name}: {why}");
+    }
+    crate::media::tests::clear(&d);
+}
+
 /// `RUSTCUT_CLAP=file.clap cargo test a_real_plugin -- --ignored --nocapture`
 #[test]
 #[ignore = "needs a plugin of somebody else"]
@@ -866,7 +1117,7 @@ fn a_real_plugin() {
     let plain = studio("plugin-real-plain", &[]);
     let dry = mix(&mut Mixer::new(None), &plain, 0, 48000, 48000);
     for a in look_into(&file).unwrap() {
-        know(&a.id, &file);
+        know(&a.id, &file, false);
         let e = match ready(Plugin::new(&a.id, &a.name, &a.maker)) {
             Ok(e) => e,
             Err(e) => {

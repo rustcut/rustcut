@@ -1,6 +1,6 @@
 //! Opens .vst3 files and runs what is in them. Only in the process of a plugin, see side.rs. A plugin has two halves here: one
 //! that makes the sound and one that knows its values, often in one object.
-use super::clap::{About, Port, VALUES_MOST, Value, take_out};
+use super::parts::*;
 use super::side::Msg;
 use super::window::{self, Inside};
 use crate::audio::{CHUNK, Chunk};
@@ -101,7 +101,7 @@ impl Library {
                 let file = unix::Library::from_raw(raw);
                 let entry = *file.get::<unsafe extern "C" fn(*mut c_void) -> bool>(start).map_err(|_| no())?;
                 if !entry(with) {
-                    return Err(t!("The plugin didn't start").into());
+                    return Err(refused(&String::from_utf8_lossy(&start[..start.len() - 1])));
                 }
                 libloading::Library::from(file)
             };
@@ -112,12 +112,12 @@ impl Library {
                 if let Ok(entry) = file.get::<unsafe extern "system" fn() -> bool>(b"InitDll\0")
                     && !entry()
                 {
-                    return Err(t!("The plugin didn't start").into());
+                    return Err(refused("InitDll"));
                 }
                 file
             };
             let get = *file.get::<unsafe extern "system" fn() -> *mut IPluginFactory>(b"GetPluginFactory\0").map_err(|_| no())?;
-            let factory = ComPtr::from_raw(get()).ok_or_else(no)?;
+            let factory = ComPtr::from_raw(get()).ok_or_else(|| refused("GetPluginFactory"))?;
             Ok(Library { factory, _file: Some(file) })
         }
     }
@@ -165,9 +165,10 @@ impl Library {
 
     /// One of them, ready to get sound. `n` is what it is called in `Msg`.
     pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>, state: Option<&[u8]>, offline: bool) -> Result<Running, String> {
-        let gone = || t!("The plugin didn't start").to_string();
+        // these are our own, so this is for the compiler
+        let gone = || refused("host");
         let whole = format!("vst3:{id}");
-        let (class, _) = self.classes().into_iter().find(|c| c.1.id == whole).ok_or_else(gone)?;
+        let (class, _) = self.classes().into_iter().find(|c| c.1.id == whole).ok_or_else(not_in_file)?;
         let host = ComWrapper::new(Host).to_com_ptr::<IHostApplication>().ok_or_else(gone)?;
         let restarts = Arc::new(AtomicBool::new(false));
         let handler = ComWrapper::new(Handler { n, tx: tx.clone(), restarts: restarts.clone() })
@@ -175,11 +176,11 @@ impl Library {
             .ok_or_else(gone)?;
         // SAFETY: on the main thread, in the order the standard asks for. `Main` keeps everything the plugin got a pointer to
         unsafe {
-            let sound: ComPtr<IComponent> = self.create(&class).ok_or_else(gone)?;
+            let sound: ComPtr<IComponent> = self.create(&class).ok_or_else(|| refused("createInstance"))?;
             if !yes(sound.initialize(host.as_ptr().cast())) {
-                return Err(gone());
+                return Err(refused("initialize"));
             }
-            let works: ComPtr<IAudioProcessor> = sound.cast().ok_or_else(gone)?;
+            let works: ComPtr<IAudioProcessor> = sound.cast().ok_or_else(|| refused("IAudioProcessor"))?;
             let mut other: TUID = [0; 16];
             let (values, apart) = match sound.cast::<IEditController>() {
                 Some(c) => (Some(c), false),
@@ -199,12 +200,11 @@ impl Library {
             let view = Default::default();
             let main = Main { n, tx, sound, works: works.clone(), values, view, _host: host, _handler: handler };
             main.tell_values();
-            if state.is_some_and(|s| !main.load(s)) {
-                return Err(t!("The plugin doesn't accept its saved settings").into());
-            }
+            state.map_or(Ok(()), |s| main.load(s))?;
             let heard = ComWrapper::new(Changes::default()).to_com_ptr::<IParameterChanges>().ok_or_else(gone)?;
             let mut r = Running { main, works, ports: [vec![], vec![]], goes: false, offline, heard, restarts };
-            if r.activate() { Ok(r) } else { Err(gone()) }
+            r.activate()?;
+            Ok(r)
         }
     }
 }
@@ -316,13 +316,10 @@ impl IAttributeListTrait for List {
         unsafe { self.with(id, |i| if let Item::Float(v) = i { Some(value.write(*v)) } else { None }) }
     }
     unsafe fn setString(&self, id: AttrID, string: *const TChar) -> tresult {
-        if string.is_null() {
-            return kInvalidArgument;
-        }
-        unsafe {
-            let len = (0..STATE_MOST).take_while(|i| *string.add(*i) != 0).count();
-            self.put(id, Item::Text(std::slice::from_raw_parts(string, len).to_vec()))
-        }
+        // without an address it is an empty one, as for the bytes below
+        let all = |i: &usize| !string.is_null() && unsafe { *string.add(*i) } != 0;
+        let text = (0..STATE_MOST).take_while(all).map(|i| unsafe { *string.add(i) }).collect();
+        unsafe { self.put(id, Item::Text(text)) }
     }
     unsafe fn getString(&self, id: AttrID, string: *mut TChar, bytes: uint32) -> tresult {
         let room = bytes as usize / size_of::<TChar>();
@@ -337,10 +334,11 @@ impl IAttributeListTrait for List {
         }
     }
     unsafe fn setBinary(&self, id: AttrID, data: *const c_void, bytes: uint32) -> tresult {
-        if data.is_null() {
+        if data.is_null() && bytes > 0 {
             return kInvalidArgument;
         }
-        unsafe { self.put(id, Item::Bytes(std::slice::from_raw_parts(data.cast(), bytes as usize).to_vec())) }
+        let all = if bytes == 0 { vec![] } else { unsafe { std::slice::from_raw_parts(data.cast(), bytes as usize) }.to_vec() };
+        unsafe { self.put(id, Item::Bytes(all)) }
     }
     unsafe fn getBinary(&self, id: AttrID, data: *mut *const c_void, bytes: *mut uint32) -> tresult {
         unsafe {
@@ -474,7 +472,9 @@ impl IBStreamTrait for Bytes {
         let all = self.all.borrow();
         let n = (n.max(0) as usize).min(all.len().saturating_sub(self.at.get()));
         unsafe {
-            to.cast::<u8>().copy_from_nonoverlapping(all.as_ptr().add(self.at.get().min(all.len())), n);
+            if n > 0 {
+                to.cast::<u8>().copy_from_nonoverlapping(all.as_ptr().add(self.at.get()), n);
+            }
             if !was.is_null() {
                 was.write(n as i32);
             }
@@ -604,36 +604,46 @@ impl Main {
         unsafe { self.works.getLatencySamples() }
     }
     /// The length of the first part, the state of the half with the sound, and the one of the half with the values.
-    pub fn save(&self) -> Option<Vec<u8>> {
+    pub fn save(&self) -> Saved {
         let get = |f: &dyn Fn(*mut IBStream) -> tresult| {
             let (bytes, s) = stream(&[]);
             let done = yes(f(s.as_ptr()));
-            if bytes.full.get() { None } else { Some(if done { bytes.all.take() } else { vec![] }) }
+            match bytes.all.take() {
+                _ if bytes.full.get() => Err(Unsaved::TooLarge),
+                all if done || all.is_empty() => Ok(all),
+                _ => Err(Unsaved::Refused),
+            }
         };
         let sound = get(&|s| unsafe { self.sound.getState(s) })?;
         let values = get(&|s| self.values.as_ref().map_or(kResultFalse, |c| unsafe { c.getState(s) }))?;
         if sound.is_empty() && values.is_empty() {
-            return Some(vec![]);
+            return Ok(vec![]);
         }
         let all = [&(sound.len() as u32).to_le_bytes()[..], &sound, &values].concat();
-        (all.len() <= STATE_MOST).then_some(all)
+        if all.len() <= STATE_MOST { Ok(all) } else { Err(Unsaved::TooLarge) }
     }
-    pub fn load(&self, state: &[u8]) -> bool {
-        let Some((len, rest)) = state.split_first_chunk::<4>() else { return false };
-        let Some((sound, values)) = rest.split_at_checked(u32::from_le_bytes(*len) as usize) else { return false };
+    pub fn load(&self, state: &[u8]) -> Result<(), String> {
+        let Some((len, rest)) = state.split_first_chunk::<4>() else { return Err(damaged_settings()) };
+        let Some((sound, values)) = rest.split_at_checked(u32::from_le_bytes(*len) as usize) else {
+            return Err(damaged_settings());
+        };
         unsafe {
             if !sound.is_empty() && !yes(self.sound.setState(stream(sound).1.as_ptr())) {
-                return false;
+                return Err(refused_settings());
             }
             if let Some(c) = &self.values {
-                c.setComponentState(stream(sound).1.as_ptr());
+                if !sound.is_empty() {
+                    c.setComponentState(stream(sound).1.as_ptr());
+                }
                 if !values.is_empty() {
                     c.setState(stream(values).1.as_ptr());
                 }
             }
         }
-        true
+        Ok(())
     }
+    /// a CLAP plugin asks for that
+    pub fn call(&self) {}
     /// Its window shows these values, the half with the sound has them already.
     pub fn follow(&self, turned: &[(u32, f32)]) {
         let Some(c) = &self.values else { return };
@@ -643,19 +653,19 @@ impl Main {
     pub fn shows(&self) -> bool {
         self.values.is_some()
     }
-    /// Puts what it shows into this window. None when it has nothing to show.
-    pub fn open(&self, parent: usize, scale: f64) -> Option<Inside> {
+    /// Puts what it shows into this window.
+    pub fn open(&self, parent: usize, scale: f64) -> Result<Inside, String> {
         let kind = match () {
             _ if cfg!(windows) => kPlatformTypeHWND,
             _ if cfg!(target_os = "macos") => kPlatformTypeNSView,
             _ => kPlatformTypeX11EmbedWindowID,
         };
         unsafe {
-            let view = ComPtr::from_raw(self.values.as_ref()?.createView(ViewType::kEditor))?;
+            let view = self.values.as_ref().and_then(|c| ComPtr::from_raw(c.createView(ViewType::kEditor))).ok_or_else(window::nothing)?;
             if !yes(view.isPlatformTypeSupported(kind)) {
-                return None;
+                return Err(window::refused("isPlatformTypeSupported"));
             }
-            let frame = ComWrapper::new(Frame { n: self.n, tx: self.tx.clone() }).to_com_ptr::<IPlugFrame>()?;
+            let frame = ComWrapper::new(Frame { n: self.n, tx: self.tx.clone() }).to_com_ptr::<IPlugFrame>().ok_or_else(window::nothing)?;
             view.setFrame(frame.as_ptr());
             if let (false, Some(s)) = (cfg!(target_os = "macos"), view.cast::<IPlugViewContentScaleSupport>()) {
                 s.setContentScaleFactor(scale as f32);
@@ -665,12 +675,12 @@ impl Main {
             view.getSize(&mut size);
             if !yes(view.attached(parent as *mut c_void, kind)) {
                 view.setFrame(null_mut());
-                return None;
+                return Err(window::refused("attached"));
             }
             view.getSize(&mut size);
             let resizes = yes(view.canResize());
             *self.view.borrow_mut() = Some(view);
-            Some(Inside { size: wide(&size), resizes })
+            Ok(Inside { size: wide(&size), resizes })
         }
     }
     /// Be as large as this. Says how large it is then.
@@ -744,7 +754,7 @@ impl Running {
     }
 
     /// on the main thread
-    pub fn activate(&mut self) -> bool {
+    pub fn activate(&mut self) -> Result<(), String> {
         self.restarts.store(false, SeqCst);
         let sound = &self.main.sound;
         // SAFETY: on the main thread, it is not active, and it fills in the structs when it says yes
@@ -778,9 +788,12 @@ impl Running {
                 maxSamplesPerBlock: CHUNK as i32,
                 sampleRate: SR as f64,
             };
-            yes(self.works.canProcessSampleSize(setup.symbolicSampleSize))
-                && yes(self.works.setupProcessing(&mut setup))
-                && yes(sound.setActive(1))
+            match () {
+                _ if !yes(self.works.canProcessSampleSize(setup.symbolicSampleSize)) => Err(refused("canProcessSampleSize")),
+                _ if !yes(self.works.setupProcessing(&mut setup)) => Err(refused("setupProcessing")),
+                _ if !yes(sound.setActive(1)) => Err(refused("setActive")),
+                _ => Ok(()),
+            }
         }
     }
     /// on the main thread, after `rest`
@@ -802,7 +815,7 @@ impl Running {
         }
     }
     pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>, turned: &[(u32, f32)]) -> bool {
-        super::clap::put_in(&mut self.ports[0], chunk, side);
+        put_in(&mut self.ports[0], chunk, side);
         if !self.goes {
             // many do not know this and say no
             // SAFETY: it is active
@@ -811,7 +824,7 @@ impl Running {
         }
         let queue = |t: &(u32, f32)| ComWrapper::new(Queue(t.0, t.1.clamp(0.0, 1.0) as f64)).to_com_ptr();
         let new = ComWrapper::new(Changes(turned.iter().filter_map(queue).collect())).to_com_ptr::<IParameterChanges>();
-        let mut places = super::clap::places(&mut self.ports);
+        let mut places = places(&mut self.ports);
         let buffer = |c: &mut Vec<*mut f32>| AudioBusBuffers {
             numChannels: c.len() as i32,
             silenceFlags: 0,
@@ -858,5 +871,25 @@ impl Drop for Running {
             }
             m.sound.terminate();
         }
+    }
+}
+
+#[test]
+#[allow(clippy::undocumented_unsafe_blocks)] // all pointers are to what lies here, or null with a length of 0
+fn nothing_is_not_wrong() {
+    let list = ComWrapper::new(List::default()).to_com_ptr::<IAttributeList>().unwrap();
+    let (mut at, mut n) = (std::ptr::null(), 5);
+    let id = c"a".as_ptr();
+    unsafe {
+        assert_eq!(list.setBinary(id, std::ptr::null(), 0), kResultOk);
+        assert_eq!((list.getBinary(id, &mut at, &mut n), n), (kResultOk, 0));
+        assert_eq!(list.setBinary(id, std::ptr::null(), 4), kInvalidArgument);
+        let mut text = [7 as TChar; 4];
+        assert_eq!(list.setString(id, std::ptr::null()), kResultOk);
+        assert_eq!((list.getString(id, text.as_mut_ptr(), 8), text[0]), (kResultOk, 0));
+        let (_, s) = stream(b"abc");
+        let mut n = 5;
+        assert_eq!((s.read(null_mut(), 0, &mut n), n), (kResultOk, 0));
+        assert_eq!((s.write(null_mut(), 0, &mut n), n), (kResultOk, 0));
     }
 }

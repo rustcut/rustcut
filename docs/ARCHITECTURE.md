@@ -100,8 +100,9 @@ src/
              template/music the songs for them, computed. The window is ui/templates.rs, the panel ui/templates/panel.rs
   lang.rs    the language of the window: `t!`, `tf!`, plural forms, the language of the system. Every folder may use it. The files are in lang/
   cli.rs     rustcut render ...
-  plugins/   CLAP and VST3 plugins for sound, each file in a process of its own. mod is the side of rustcut, side the process, clap and vst3 what is in it
-             (all calls into other people's code, kinds is one face for both), window the windows they open, shared the memory between the two, test_plugin some that crash, hang and are late.
+  plugins/   CLAP, VST3 and VST2 plugins for sound, each file in a process of its own. mod is the side of rustcut, side the process, clap, vst3 and vst2 what is in it
+             (all calls into other people's code, kinds is one face for them, header a look into a file before it is opened), window the windows they open, shared the memory between the two, test_plugin some that crash, hang and are late.
+             plugin32/ in the main folder is the same process as a small program for 32 bit VST2 plugins on Windows.
              Looking for them on this computer, the window with all and the menu are ui/plugins.rs
   checkup.rs tries every decoder and encoder, for Settings > Check this computer and `rustcut check`
   crash.rs   the note that stays when the program dies without a panic, what is in it no longer allocates or locks

@@ -47,3 +47,7 @@ print("Source code: https://github.com/rustcut/rustcut\n\nIt contains the librar
 print("\nWithout a licence file of their own:\n" + "\n".join(none))
 for text, names in sorted(texts.values(), key=lambda t: t[1][0]):
     print("\n" + "=" * 100 + "\n" + ", ".join(names) + "\n" + "=" * 100 + "\n\n" + text)
+# no library, but its numbers are in src/plugins/vst2_api.rs
+here = os.path.dirname(os.path.abspath(__file__))
+print("\n" + "=" * 100 + "\nvst-rs, https://github.com/RustAudio/vst-rs\n" + "=" * 100 + "\n")
+print(open(os.path.join(here, "../src/plugins/vst-rs-license.txt"), encoding="utf8").read())

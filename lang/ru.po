@@ -893,14 +893,14 @@ msgstr "Не запускается {name}, программа, с помощь�
 msgid "Open a terminal, type this line and press Enter:"
 msgstr "Откройте терминал, введите эту строку и нажмите Enter:"
 
-msgid "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
-msgstr "Она должна лежать рядом с rustcut.exe. Распакуйте весь архив в отдельную папку и запустите rustcut оттуда. Если программа снова пропадёт, её удалил антивирус."
-
 msgid "It belongs inside rustcut. Download rustcut again and drag it into the Applications folder."
 msgstr "Она должна быть внутри rustcut. Скачайте rustcut ещё раз и перетащите его в папку «Программы»."
 
 msgid "Install the package ffmpeg, the way you install other programs on this system."
 msgstr "Установите пакет ffmpeg так же, как другие программы в этой системе."
+
+msgid "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
+msgstr "Она должна лежать рядом с rustcut.exe. Распакуйте весь архив в отдельную папку и запустите rustcut оттуда. Если программа снова пропадёт, её удалил антивирус."
 
 # ---------- media/people.rs ----------
 
@@ -5151,11 +5151,14 @@ msgstr "Изменён микс"
 msgid "This isn't a CLAP plugin"
 msgstr "Это не плагин CLAP"
 
-msgid "The plugin didn't start"
-msgstr "Плагин не запустился"
+msgid "The plugin was made for another version of CLAP"
+msgstr "Плагин сделан для другой версии CLAP"
 
-msgid "The plugin doesn't accept its saved settings"
-msgstr "Плагин не принимает свои настройки"
+msgid "There's no plugin in this file"
+msgstr "В этом файле нет плагина"
+
+msgid "The plugin can't load settings any more"
+msgstr "Плагин больше не умеет загружать настройки"
 
 # ---------- plugins/mod.rs ----------
 
@@ -5177,6 +5180,9 @@ msgstr "Плагин {name} ждёт вашего разрешения: этот
 msgid "The plugin reports an error"
 msgstr "Плагин сообщает об ошибке"
 
+msgid "Its program couldn't be started: {}"
+msgstr "Не удалось запустить его программу: {}"
+
 msgid "The plugin {name} has crashed{how} and was restarted"
 msgstr "В плагине {name} произошёл сбой{how}. Он запущен заново"
 
@@ -5185,6 +5191,15 @@ msgstr "В плагине {name} снова произошёл сбой{how}, о
 
 msgid "The plugin {name} has crashed{how}"
 msgstr "В плагине {name} произошёл сбой{how}"
+
+msgid "It couldn't save its settings, so the project doesn't have them"
+msgstr "Он не смог сохранить свои настройки, в проекте их нет"
+
+msgid "It says that it's more than 10 seconds late"
+msgstr "По его словам, он опаздывает больше чем на 10 секунд"
+
+msgid "It took longer than {} seconds to start"
+msgstr "За {} секунд он так и не запустился"
 
 msgid "Its settings are larger than {} MB"
 msgstr "Его настройки занимают больше {} МБ"
@@ -5195,8 +5210,20 @@ msgstr "В проекте нет его настроек"
 msgid "{why}. You hear the sound without it"
 msgstr "{why}. Звук идёт без него"
 
-msgid "The plugin hangs or crashes when it's opened"
-msgstr "Плагин зависает или падает при открытии"
+msgid "This is a 32 bit plugin. rustcut can only run those when they're VST2"
+msgstr "Это 32-битный плагин. rustcut умеет запускать такие, только если это VST2"
+
+msgid "The plugin hangs when it's opened"
+msgstr "Плагин зависает при открытии"
+
+msgid "The plugin crashes when it's opened"
+msgstr "Плагин падает при открытии"
+
+msgid "This is a 32 bit plugin, and rustcut-plugin32.exe is missing. It is the program that runs those."
+msgstr "Это 32-битный плагин, а программы rustcut-plugin32.exe, которая запускает такие, нет на месте."
+
+msgid "This is a 32 bit plugin, rustcut can only run those on Windows"
+msgstr "Это 32-битный плагин, rustcut умеет запускать такие только в Windows"
 
 msgid "The plugin {name} can't keep up, so you hear the sound without it for now. It gets another try the next time you press Play, and your export will have it"
 msgstr "Плагин {name} не успевает, поэтому пока звук идёт без него. При следующем запуске воспроизведения он попробует ещё раз, а в экспорте он будет"
@@ -5207,6 +5234,34 @@ msgstr "Плагин {name} не успел три раза подряд и пр
 msgid "{why}. Switch the effect off to export without it"
 msgstr "{why}. Чтобы экспортировать без этого эффекта, выключите его"
 
+# ---------- plugins/parts.rs ----------
+
+msgid "The plugin didn't start"
+msgstr "Плагин не запустился"
+
+msgid "This plugin isn't in its file any more"
+msgstr "В файле больше нет этого плагина"
+
+msgid "The plugin doesn't accept its saved settings"
+msgstr "Плагин не принимает свои настройки"
+
+msgid "Its saved settings are damaged"
+msgstr "Его сохранённые настройки повреждены"
+
+# ---------- plugins/vst2.rs ----------
+
+msgid "This isn't a VST2 plugin"
+msgstr "Это не плагин VST2"
+
+msgid "This plugin is too old for rustcut"
+msgstr "Этот плагин слишком старый для rustcut"
+
+msgid "Its settings were saved by another version of the plugin"
+msgstr "Его настройки сохранены другой версией плагина"
+
+msgid "The plugin has too many channels for rustcut"
+msgstr "У плагина слишком много каналов для rustcut"
+
 # ---------- plugins/vst3.rs ----------
 
 msgid "This isn't a VST3 plugin"
@@ -5216,6 +5271,9 @@ msgstr "Это не плагин VST3"
 
 msgid "It has no window of its own"
 msgstr "У него нет своего окна"
+
+msgid "Its window didn't open"
+msgstr "Его окно не открылось"
 
 # ---------- render/effect_file.rs ----------
 
@@ -6059,8 +6117,8 @@ msgstr "рендер вывод сохранить видео поделитьс
 msgid "preferences options"
 msgstr "параметры опции"
 
-msgid "vst vst3 clap audio effects manager scan"
-msgstr "вст vst vst3 clap плагины звук эффекты поиск"
+msgid "vst vst2 vst3 clap audio effects manager scan"
+msgstr "вст vst vst2 vst3 clap плагины звук эффекты поиск"
 
 msgid "help learn how to start guide tour introduction lesson example"
 msgstr "помощь справка научиться обучение как начать урок пример туториал инструкция новичок"
@@ -11068,6 +11126,9 @@ msgstr "Найден один плагин"
 msgid "Found {n} plugins"
 msgstr "{n|Найден|Найдено|Найдено} {n} {n|плагин|плагина|плагинов}"
 
+msgid "The plugin hangs or crashes when it's opened"
+msgstr "Плагин зависает или падает при открытии"
+
 msgid "Plugins"
 msgstr "Плагины"
 
@@ -11080,8 +11141,8 @@ msgstr "Все плагины..."
 msgid "Search plugins"
 msgstr "Поиск плагинов"
 
-msgid "CLAP and VST3 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."
-msgstr "Плагины CLAP и VST3 для звука. Каждый из них это чужая программа, поэтому ставьте только те, которым доверяете. Если плагин упадёт, пропадёт только его звук."
+msgid "CLAP, VST3 and VST2 plugins for sound. Each one is a program made by somebody else, so only install those you trust. If one crashes, you only lose its own sound."
+msgstr "Плагины CLAP, VST3 и VST2 для звука. Каждый из них это чужая программа, поэтому ставьте только те, которым доверяете. Если плагин упадёт, пропадёт только его звук."
 
 msgid "In the folders where plugins are usually installed, and in yours"
 msgstr "В папках, куда их обычно ставят, и в ваших"

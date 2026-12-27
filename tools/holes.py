@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Asks osv.dev for known security holes in everything that rustcut ships: the crates in Cargo.lock, and what ffmpeg.sh and
+"""Asks osv.dev for known security holes in everything that rustcut ships: the crates in both Cargo.lock, and what ffmpeg.sh and
 speech.sh fetch. It sends only names, versions and commits of public libraries. Fails when there is one.
 .github/workflows/holes.yml runs it every day, release.sh before it packs."""
 import json, os, re, sys, urllib.request
@@ -31,7 +31,7 @@ def sources(script):
 def main():
     scripts = "".join(open(f"tools/{f}.sh").read() for f in ("ffmpeg", "speech"))
     c = sources(scripts)
-    all = crates(open("Cargo.lock").read()) + c
+    all = list(dict(crates(open("Cargo.lock").read()) + crates(open("plugin32/Cargo.lock").read())).items()) + c
     assert len(all) > 300 and len(c) > 15, "the lists are read wrongly"
     answers = ask("querybatch", {"queries": [q for _, q in all]})["results"]
     bad = 0
