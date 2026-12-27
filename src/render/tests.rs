@@ -357,6 +357,33 @@ fn animations_as_keys() {
     assert_eq!(bake(&p, &k, When::Out, 0, natural).unwrap().params[&Param::X].keys.len(), 4);
 }
 
+/// Out on one side and in again on the other one, at the same speed all the way, also when it does not stand in the middle.
+#[test]
+fn a_ticker_goes_out_and_comes_in_on_the_other_side() {
+    let (canvas, natural) = ((640.0, 360.0), (200.0, 40.0));
+    let fps = Project::default().fps;
+    for side in [Side::Left, Side::Right, Side::Up, Side::Down] {
+        let mut c = Clip::new(5, Kind::Text(TextStyle::default()), 0, 400);
+        c.anim(Param::X).v = 0.2;
+        c.anim_loop = vec![Motion { len: 100, side, ..Motion::new(MotionKind::Ticker, fps) }];
+        let axis = (side.vec()[1] != 0.0) as usize;
+        let at = |t: i64| {
+            let u = place(&c, t as f64, &c.poses(t as f64, 0, fps), natural, canvas);
+            let (a, b) = (u.at(0.0, 0.0), u.at(1.0, 1.0));
+            [[a[0], b[0]], [a[1], b[1]]][axis]
+        };
+        let steps: Vec<f32> = (0..100).map(|t| (at(t + 1)[0] - at(t)[0]) * side.vec()[axis]).collect();
+        let back: Vec<usize> = (0..100).filter(|t| steps[*t] < 0.0).collect();
+        assert_eq!(back.len(), 1, "{side:?}: {steps:?}");
+        let speed = steps[0];
+        assert!(speed > 1.0 && steps.iter().enumerate().all(|(t, s)| t == back[0] || (s - speed).abs() < 0.01), "{side:?}: {steps:?}");
+        let size = [canvas.0, canvas.1][axis];
+        let gone = |[a, b]: [f32; 2]| (b - speed).min(size - a - speed) < 0.0;
+        assert!(gone(at(back[0] as i64)) && gone(at(back[0] as i64 + 1)), "{side:?}: nobody sees it jump");
+        assert_eq!(at(0), at(100));
+    }
+}
+
 #[test]
 fn proxies_look_like_the_source() {
     let d = dir("proxylook");

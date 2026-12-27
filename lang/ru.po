@@ -1077,6 +1077,9 @@ msgstr "Наклон"
 msgid "Carousel"
 msgstr "Карусель"
 
+msgid "Ticker"
+msgstr "Бегущая строка"
+
 msgid "Bounce"
 msgstr "Отскок"
 

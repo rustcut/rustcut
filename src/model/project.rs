@@ -52,7 +52,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = OWN_EFFECTS;
+pub const VERSION: u32 = TICKER;
+/// Something in it goes through the picture like a ticker. An older rustcut can not read that.
+pub const TICKER: u32 = 11;
 /// It has effects from files in it. An older rustcut would forget the files.
 pub const OWN_EFFECTS: u32 = 10;
 /// It was made from a template or has several cameras in one clip. An older rustcut would forget which clips wait for a picture and
