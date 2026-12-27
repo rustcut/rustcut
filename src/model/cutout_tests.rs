@@ -303,6 +303,25 @@ fn only_what_is_grouped_goes_along() {
 }
 
 #[test]
+fn a_track_that_lost_all_of_its_words_still_goes_along() {
+    let mut p = Project { fps: FPS, ..Default::default() };
+    let m = file(&mut p, 20.0, true, talk(&[("one", 1.0), ("two", 5.0), ("three", 9.0)]));
+    let (guest, bell) = (file(&mut p, 1.0, false, talk(&[("hm", 0.3)])), file(&mut p, 5.0, false, vec![]));
+    clip(&mut p, 0, m, 0, 600, 0.0);
+    clip(&mut p, 1, guest, 90, 30, 0.0);
+    clip(&mut p, 1, bell, 400, 60, 0.0);
+    p.linked = false;
+    let was = all(&p);
+    cut(&mut p, "hm");
+    assert_eq!(spans(&p, 1), [(370, 430)]);
+    cut(&mut p, "two");
+    let gone = 600 - p.tracks[0].clips.last().unwrap().end();
+    assert_eq!(spans(&p, 1), [(400 - gone, 460 - gone)]);
+    back(&mut p, "hm two");
+    same(&p, &was);
+}
+
+#[test]
 fn a_microphone_that_is_off_keeps_its_place() {
     let mut p = Project { fps: FPS, ..Default::default() };
     let m = file(&mut p, 20.0, true, talk(&[("one", 1.0), ("two", 5.0)]));
@@ -427,7 +446,8 @@ fn goes_along(p: &Project, t: usize, c: &Clip) -> bool {
             .any(|c| p.sounds(c) && p.media_of(c).is_some_and(|m| !m.is_line() && !m.talks.is_empty() && !m.talks[0].words.is_empty()))
     };
     let main = p.of_kind(TrackKind::Video)[0];
-    let whole = |t: usize| (t == main || words(&p.tracks[t])) && !p.tracks[t].lock;
+    let had = |t: &Track| t.id != 0 && p.bin.iter().flat_map(|b| &b.0.tracks).any(|b| b.id == t.id && words(b));
+    let whole = |t: usize| (t == main || words(&p.tracks[t]) || had(&p.tracks[t])) && !p.tracks[t].lock;
     let grouped =
         || (0..p.tracks.len()).filter(|t| whole(*t)).flat_map(|t| &p.tracks[t].clips).any(|o| o.group.is_some() && o.group == c.group);
     !p.tracks[t].lock && (whole(t) || grouped())

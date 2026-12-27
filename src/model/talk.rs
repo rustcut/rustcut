@@ -190,14 +190,17 @@ impl Project {
         out
     }
 
-    /// The tracks with a voice whose words are known, also those that are switched off right now: they must not lose their place.
+    /// The tracks with a voice whose words are known, also those that are switched off right now: they must not lose their place. One
+    /// whose words were all cut out still is one, or what else lies on it would stay behind.
     pub(super) fn voices_on(&self) -> BTreeSet<usize> {
         let mut known = Known::new();
         let mut speaks = |t: &Track| {
             let mut files = t.clips.iter().filter(|c| self.sounds(c)).filter_map(|c| Some((self.media_of(c)?, c.sound, c.side)));
             files.any(|(m, sound, side)| (m.is_line() || !m.talks.is_empty()) && !self.spots(m, sound, side, &mut known).is_empty())
         };
-        (0..self.tracks.len()).filter(|&t| speaks(&self.tracks[t])).collect()
+        let silent: BTreeSet<Id> = self.bin.iter().flat_map(|b| &b.0.tracks).filter(|t| speaks(t)).map(|t| t.id).collect();
+        let had = |t: &Track| t.id != 0 && silent.contains(&t.id);
+        (0..self.tracks.len()).filter(|&t| had(&self.tracks[t]) || speaks(&self.tracks[t])).collect()
     }
 
     /// The words in the bin by the time of their middle, with the number of the track they were on.
