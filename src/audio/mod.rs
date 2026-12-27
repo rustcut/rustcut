@@ -15,7 +15,7 @@ mod meter;
 mod mix;
 mod pcm;
 mod player;
-mod plugin;
+pub mod plugin;
 mod quiet;
 mod record;
 mod remix;

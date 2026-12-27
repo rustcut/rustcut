@@ -500,18 +500,18 @@ impl Plug {
         self.state.lock().unwrap().clone()
     }
 
-    /// It has to be set like this from the next chunk on.
-    pub fn tell(&self, state: Option<&PluginState>) {
-        let Some((id, bytes)) = state.and_then(|s| Some((s.id(), s.bytes()?))) else { return };
+    /// It has to be set like this from the next chunk on. True when that is new for it, and its values have to be told again.
+    pub fn tell(&self, state: Option<&PluginState>) -> bool {
+        let Some((id, bytes)) = state.and_then(|s| Some((s.id(), s.bytes()?))) else { return false };
         let mut told = self.told.lock().unwrap();
         if told.replace(id) == Some(id) {
-            return;
+            return false;
         }
         // It comes from its own window, so it is set like this or is already further on.
         let mut said = self.said.lock().unwrap();
         if let Some(i) = said.iter().position(|s| *s == id) {
             said.drain(..=i);
-            return;
+            return false;
         }
         said.clear();
         self.turned.lock().unwrap().clear();
@@ -520,6 +520,11 @@ impl Plug {
         self.set(Err(No::Loads));
         // stays English
         self.process.say(&format!("load {} {}\n", self.n, packed(bytes)));
+        true
+    }
+    /// chunks it has never looked into
+    pub fn lost(&self) -> std::ops::Range<u32> {
+        self.shared.lost()
     }
     /// Waits until it is there.
     fn loaded(&self) -> Result<(), No> {
