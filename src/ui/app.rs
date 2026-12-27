@@ -66,6 +66,8 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         theme::apply(&cc.egui_ctx);
         trouble::watch(&cc.egui_ctx);
         cc.egui_ctx.add_plugin(keys::Clipboard);
+        #[cfg(debug_assertions)]
+        super::names::Names::wanted().into_iter().for_each(|n| cc.egui_ctx.add_plugin(n));
         let state = cc.wgpu_render_state.clone().ok_or(t!("no graphics"))?;
         let gpu = Gpu { device: state.device.clone(), queue: state.queue.clone(), backend: state.adapter.get_info().backend, name };
         let mut ed = Editor::new(cc.egui_ctx.clone(), Renderer::new(gpu));

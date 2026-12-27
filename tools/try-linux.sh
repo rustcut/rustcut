@@ -4,6 +4,9 @@
 set -e
 cd "$(dirname "$0")/.."
 [ -z "$(git status --porcelain)" ] || { echo "commit first, unfinished work is fine"; exit 1; }
+# seconds here instead of ten minutes there
+python3 tools/lang.py check
+tools/remote.sh "cargo fmt --check > /dev/null || { echo 'run tools/fmt.sh'; exit 1; }; cargo metadata --locked --format-version 1 > /dev/null || { echo 'commit Cargo.lock'; exit 1; }"
 export GH_TOKEN=$(gh auth token -u mehhovcki-ai)
 repo=rustcut/rustcut commit=$(git rev-parse HEAD)
 branch=ci-linux-$(basename "$PWD")
