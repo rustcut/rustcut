@@ -4,10 +4,12 @@
 # A program and not a function, or `timeout 100 cargo test` would walk past the line. Two builds share a third of the cores.
 # RUSTCUT_FIRST=1 goes past the line, for what people wait for.
 [ "$(df --output=avail -BG . | tail -1 | tr -dc 0-9)" -gt 30 ] || echo "error: less than 30 GB are left here, somebody has to delete target folders of old trees" >&2
+# a test that was killed leaves its ffmpeg behind, one ran for 14 hours on five cores and filled the disk
+pkill -KILL -u "$UID" -P 1 --older 3600 -f 'ffmpeg .*rustcut'
 case $1 in fmt | metadata) exec ~/rustcut/tools/cargo/bin/cargo "$@" ;; esac # done in a second
 all=($(python3 -c 'import os; print(*sorted(os.sched_getaffinity(0)))'))
 n=$((${#all[@]} / 3))
-busy() { [ "$(cat "/sys/fs/cgroup/user.slice/user-$UID.slice/pids.current" 2> /dev/null || echo 0)" -gt 2200 ]; }
+busy() { [ "$(cat /sys/fs/cgroup/pids.current 2> /dev/null || echo 0)" -gt 3000 ]; } # of the whole machine, about 1100 when nobody builds
 # whoever came first is the only one who looks for a free place, the others wait behind this
 [ "$RUSTCUT_FIRST" ] || { exec 8> ~/rustcut/line.lock && flock 8; }
 while :; do
