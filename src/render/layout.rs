@@ -2,7 +2,7 @@
 use crate::media::Spec;
 use crate::model::*;
 use crate::render::space::{self, Aff, Eye};
-use crate::render::{Leads, carry, carry_in_space, eye};
+use crate::render::{Carry, Leads, carry, carry_in_space, eye};
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
@@ -120,27 +120,116 @@ fn bend(p: &Pose, at: [f32; 2], size: f32) -> Mat {
     mul(moved(at[0], at[1]), mul(turned(p.turn), mul(m, moved(-at[0], -at[1]))))
 }
 
-/// corners of a layer on the canvas, as fractions of the canvas, for the handles in the preview
-pub fn outline(p: &Project, c: &Clip, frame: i64, natural: (f32, f32), leads: &Leads) -> [[f32; 2]; 4] {
-    let (w, h) = (p.w as f32, p.h as f32);
-    placed(p, c, frame, natural, leads).corners().map(|[x, y]| [x / w, y / h])
+/// Where a clip is at a frame of the project, in canvas pixels. Of a row of copies it is the one to work with, see `nearest`.
+pub fn placed(p: &Project, c: &Clip, frame: i64, natural: (f32, f32), leads: &Leads) -> Uniform {
+    nearest(&row(p, c, frame, natural, leads)).u
 }
 
-/// where a clip is at a frame of the project, in canvas pixels
-pub fn placed(p: &Project, c: &Clip, frame: i64, natural: (f32, f32), leads: &Leads) -> Uniform {
+/// every place where a clip is seen at a frame of the project
+pub fn row(p: &Project, c: &Clip, frame: i64, natural: (f32, f32), leads: &Leads) -> Vec<Placed> {
     let t = (frame - c.start) as f64;
     let tail = p.find(c.id).map_or(0, |(t, i)| p.tracks[t].tail(i));
     let now = &*leads.live(p, c, t);
     let canvas = (p.w as f32, p.h as f32);
     if c.space.is_some() {
         let to = (eye(p, frame as f64, canvas, leads), carry_in_space(p, c, natural, frame as f64, leads));
-        return place_in(now, t, &now.poses(t, tail, p.fps), natural, canvas, Some(&to)).0;
+        return row_in(now, t, &now.poses(t, tail, p.fps), natural, canvas, Way { deep: Some(&to), ..Default::default() });
     }
-    let mut u = place(now, t, &now.poses(t, tail, p.fps), natural, canvas);
-    if let Some(m) = carry(p, c, natural, frame as f64, leads) {
-        m.put(&mut u, 1.0);
+    let by = carry(p, c, natural, frame as f64, leads).map(|m| (m, 1.0));
+    row_in(now, t, &now.poses(t, tail, p.fps), natural, canvas, Way { by, around: posted(p, now, t), ..Default::default() })
+}
+
+/// In a 360° timeline what is flat stands somewhere around, or it would be bent. Backgrounds are all around by themselves.
+pub(super) fn posted(p: &Project, c: &Clip, t: f64) -> bool {
+    p.globe && c.space.is_none() && c.material().is_none() && c.globe_at(t).is_none_or(|g| g.get("view") != WHOLE)
+}
+
+/// what is between the numbers of a clip and where it is seen
+#[derive(Default)]
+pub struct Way<'a> {
+    /// for one in space the camera, and what following does to it
+    pub(super) deep: Option<&'a (Eye, Option<Aff>)>,
+    /// for one that is flat what following does to it, and how much larger than the project the canvas is
+    pub(super) by: Option<(Carry, f32)>,
+    /// the left edge of the picture and its right one are the same place, see `posted`
+    pub(super) around: bool,
+}
+
+/// A place where a clip is drawn. A ticker makes a row of them, everything else has one.
+#[derive(Clone, Copy)]
+pub struct Placed {
+    pub u: Uniform,
+    /// from uv to the world, see `place_in`
+    pub(super) world: Option<Aff>,
+    /// Which one of the row it is, across and down. It keeps this on its whole way.
+    pub(super) nth: [i64; 2],
+    /// how far tickers have moved it, in canvas pixels
+    pub aside: [f32; 2],
+    /// The picture is close. Only the one that others follow can be somewhere else.
+    pub(super) here: bool,
+}
+
+impl Placed {
+    /// whether some of it can be on the canvas, without what effects draw around it
+    pub fn seen(&self) -> bool {
+        (0..2).all(|i| {
+            let ends = self.u.corners().map(|c| c[i]);
+            ends.iter().any(|x| *x > 0.0) && ends.iter().any(|x| *x < self.u.origin[i + 2])
+        })
     }
-    u
+}
+
+/// Of those that are seen the one that is closest to where the clip is without a ticker. It moves along when the clip is dragged.
+pub fn nearest(row: &[Placed]) -> &Placed {
+    let far = |s: &Placed| if s.here && s.seen() { s.aside[0].hypot(s.aside[1]) } else { f32::INFINITY };
+    row.iter().min_by(|a, b| far(a).total_cmp(&far(b))).expect("a clip is somewhere")
+}
+
+/// Pixels from one copy of a ticker to the next, for something that is `wide` along the way. With a gap of 1 as far as from outside
+/// to outside. Not less than a part of the picture, or a dot would have thousands of copies. `ring` when a whole number has to fit.
+fn lap(wide: f32, size: f32, gap: f32, ring: bool) -> f32 {
+    let round = ((size + wide) * 1.02 * gap + wide * (1.0 - gap)).max(size / 40.0);
+    if ring { size / (size / round).floor().max(1.0) } else { round }
+}
+
+/// The same for the ticker `m` of a clip.
+pub fn lap_of(p: &Project, c: &Clip, m: &Motion, t: f64, natural: (f32, f32)) -> f32 {
+    let canvas = (p.w as f32, p.h as f32);
+    let axis = (m.side.vec()[1] != 0.0) as usize;
+    let u = place(c, t, &[], natural, canvas);
+    let front = c.space.and_then(|_| place_in(c, t, &[], natural, canvas, Some(&(Eye::plain(canvas), None))).1);
+    let (low, high) = ends(&front.map_or(u.corners(), |w| in_the_world(&w, u.crop)), axis);
+    lap(high - low, [canvas.0, canvas.1][axis], m.gap, axis == 0 && m.gap < 1.0 && posted(p, c, t))
+}
+
+/// the corners of what is seen of a clip in space from the front, wherever the camera is
+fn in_the_world(world: &Aff, [l, t, r, b]: [f32; 4]) -> [[f32; 2]; 4] {
+    [[l, t], [r, t], [r, b], [l, b]].map(|[u, v]| world.at([u as f64, v as f64, 0.0])).map(|[x, y, _]| [x as f32, y as f32])
+}
+
+fn ends(corners: &[[f32; 2]; 4], axis: usize) -> (f32, f32) {
+    let all = corners.map(|c| c[axis]);
+    (all.iter().copied().fold(f32::MAX, f32::min), all.iter().copied().fold(f32::MIN, f32::max))
+}
+
+/// how far it is until something is outside at the beginning, and at the end
+fn ways((low, high): (f32, f32), size: f32) -> [f32; 2] {
+    [-high.max(0.0) * 1.02, (size - low).max(0.0) * 1.02]
+}
+
+/// a row of copies along one axis, in canvas pixels
+#[derive(Clone, Copy, Default)]
+struct Row {
+    /// from one to the next, 0 without a ticker
+    round: f32,
+    /// how far the one that others follow has gone, and which one it is
+    by: f32,
+    nth: i64,
+    /// the first and the last one, counted from that one
+    from: i64,
+    to: i64,
+    /// its copies are apart by less than the picture
+    close: bool,
 }
 
 /// size of a picture at 100% scale: as big as fits on the canvas
@@ -165,7 +254,15 @@ pub(super) fn place_in(
     canvas: (f32, f32),
     to: Option<&(Eye, Option<Aff>)>,
 ) -> (Uniform, Option<Aff>) {
-    let at = t;
+    let first = row_in(c, t, poses, natural, canvas, Way { deep: to, ..Default::default() })[0];
+    (first.u, first.world)
+}
+
+/// `place_in` for every copy that a ticker makes. The first one is the one others follow: it goes out completely before it comes in
+/// again on the other side, so it can be outside.
+pub fn row_in(c: &Clip, t: f64, poses: &[Pose], natural: (f32, f32), canvas: (f32, f32), way: Way) -> Vec<Placed> {
+    let Way { deep: to, by: carried, around } = way;
+    let at_frame = t;
     let g = |p| c.get(p, t);
     let scale = g(Param::Scale).max(0.0001);
     let [wide, high] = c.ratio(t);
@@ -190,7 +287,7 @@ pub(super) fn place_in(
     u.put(mul(own, local));
     let deep = to.map(|to| {
         let flat = Aff([[w as f64, 0.0, 0.0, (-u0 * w) as f64], [0.0, h as f64, 0.0, (-v0 * h) as f64], [0.0, 0.0, scale as f64, 0.0]]);
-        let own = space::own(c, at, natural, canvas);
+        let own = space::own(c, at_frame, natural, canvas);
         let before = move |by: [f64; 2]| {
             let own = Aff::moved([by[0], by[1], 0.0]).of(own);
             to.1.map_or(own, |m| m.of(own))
@@ -199,7 +296,7 @@ pub(super) fn place_in(
     });
     // how much larger it looks than its own numbers say
     let mut seen = 1.0;
-    let mut world = deep.as_ref().map(|(_, before, flat)| before([0.0; 2]).of(*flat));
+    let world = deep.as_ref().map(|(_, before, flat)| before([0.0; 2]).of(*flat));
     if let (Some((eye, ..)), Some(world)) = (&deep, &world)
         && let Some((m, k)) = eye.place(world)
     {
@@ -212,6 +309,12 @@ pub(super) fn place_in(
     let mut all = ONE;
     let mut round = Aff::ONE;
     let mut by = [0.0; 2];
+    let mut rows = [Row::default(); 2];
+    // tickers along the same way make one row
+    let gap = |axis: usize| {
+        let same = poses.iter().filter(|p| (p.side.vec()[1] != 0.0) as usize == axis);
+        same.filter_map(|p| p.row).map(|r| r.0).fold(1.0, f32::min)
+    };
     for p in poses.iter().filter(|p| **p != Pose::REST) {
         let at = p.pivot.map_or([0.0; 2], |[x, y]| [(crop[0] + x * cw - u0) * w, (crop[1] + y * ch - v0) * h]);
         if deep.is_some() {
@@ -220,16 +323,55 @@ pub(super) fn place_in(
             all = mul(bend(p, at, w.max(h)), all);
         }
         let axis = (p.side.vec()[1] != 0.0) as usize;
-        let ends = rest.map(|c| c[axis]);
-        let (low, high) = (ends.iter().copied().fold(f32::MAX, f32::min), ends.iter().copied().fold(f32::MIN, f32::max));
+        let (low, high) = ends(&rest, axis);
         let size = [canvas.0, canvas.1][axis];
-        let (back, forth) = (-high.max(0.0) * 1.02, (size - low).max(0.0) * 1.02);
-        let (out, other) = if p.side.vec()[axis] < 0.0 { (back, forth) } else { (forth, back) };
-        by[axis] += p.travel * out;
-        if p.through != 0.0 {
+        let row = &mut rows[axis];
+        let way = |ends| {
+            let [back, forth] = ways(ends, size);
+            if p.side.vec()[axis] < 0.0 { (back, forth) } else { (forth, back) }
+        };
+        // a row goes out with all that is in it
+        let all_of_it =
+            if row.close { (low + row.by + row.from as f32 * row.round, high + row.by + row.to as f32 * row.round) } else { (low, high) };
+        by[axis] += p.travel * way(all_of_it).0;
+        if let Some((_, rounds)) = p.row {
+            let (out, other) = way((low, high));
+            let gap = gap(axis);
+            row.close = gap < 1.0;
+            let ring = around && row.close && axis == 0;
+            row.round = match &deep {
+                _ if !row.close => (out - other).abs(),
+                Some((.., flat)) => {
+                    let (low, high) = ends(&in_the_world(&space::own(c, at_frame, natural, canvas).of(*flat), crop), axis);
+                    lap((high - low) * seen, size, gap, ring)
+                }
+                None => lap(high - low, size, gap, ring),
+            };
+            // so many rounds take it from outside to outside, or once around
+            let long = if ring { size } else { (out - other).abs() };
+            let many = (long / row.round - 1e-3).ceil().max(1.0) as i64;
+            let mut n = rounds.rem_euclid(many);
+            let gone = p.through + n as f32;
             // easing can go below zero first, that is no way out on the other side
-            let round = p.through * (out - other).abs() >= out.abs();
-            by[axis] += (p.through - round as u8 as f32) * (out - other);
+            if gone > 0.0 && gone * row.round >= out.abs() {
+                n -= many;
+            }
+            let on = (p.through + n as f32) * row.round.copysign(out - other);
+            by[axis] += on;
+            row.by += on;
+            row.nth += (n - rounds) * if out < other { -1 } else { 1 };
+            // Effects draw around it, and other animations make it larger. In space one can see more than the canvas.
+            let room = (size + high - low) * if deep.is_some() { 1.0 } else { 0.25 };
+            let canvas = [[0.0, 0.0], [canvas.0, 0.0], [canvas.0, canvas.1], [0.0, canvas.1]];
+            let (left, right) = match &carried {
+                Some((m, k)) => ends(&canvas.map(|c| m.back(c.map(|x| x / k)).map(|x| x * k)), axis),
+                None => (0.0, size),
+            };
+            row.from = ((left.max(-size) - room - high - row.by) / row.round).ceil() as i64;
+            row.to = ((right.min(2.0 * size) + room - low - row.by) / row.round).floor() as i64;
+            if ring {
+                (row.from, row.to) = (0, many - 1);
+            }
         }
         by = [by[0] + p.shift[0] * canvas.0, by[1] + p.shift[1] * canvas.1];
 
@@ -249,19 +391,34 @@ pub(super) fn place_in(
     if all != ONE {
         u.put(mul(own, mul(all, local)));
     }
-    if let Some((eye, before, flat)) = &deep {
-        let now = before(by.map(|x| (x / seen) as f64)).of(round).of(*flat);
-        match eye.place(&now) {
-            Some((m, _)) => u.put(m),
-            // the camera has passed it
-            None => u.more[0] = 0.0,
+    let spot = |n: [i64; 2]| {
+        let on = [0, 1].map(|i| n[i] as f32 * rows[i].round);
+        let (mut u, mut world, by) = (u, world, [by[0] + on[0], by[1] + on[1]]);
+        if let Some((eye, before, flat)) = &deep {
+            let now = before(by.map(|x| (x / seen) as f64)).of(round).of(*flat);
+            match eye.place(&now) {
+                Some((m, _)) => u.put(m),
+                // the camera has passed it
+                None => u.more[0] = 0.0,
+            }
+            u.more[0] *= eye.in_front(&now);
+            world = Some(now);
+        } else if by != [0.0; 2] {
+            u.shift(1.0, by);
         }
-        u.more[0] *= eye.in_front(&now);
-        world = Some(now);
-    } else if by != [0.0; 2] {
-        u.shift(1.0, by);
-    }
-    (u, world)
+        if let Some((m, k)) = &carried {
+            m.put(&mut u, *k);
+        }
+        let here = (0..2).all(|i| (rows[i].from..=rows[i].to).contains(&n[i]));
+        Placed { u, world, nth: [0, 1].map(|i| rows[i].nth + n[i]), aside: [0, 1].map(|i| rows[i].by + on[i]), here }
+    };
+    let [across, down] = rows.map(|r| r.from..=r.to);
+    let others = across.flat_map(|x| down.clone().map(move |y| [x, y])).filter(|n| *n != [0; 2]);
+    let close = rows.iter().any(|r| r.close);
+    let first = spot([0; 2]);
+    // with a whole picture between them two are only seen at once when something has made them larger
+    let both = |s: &Placed| close || first.seen() && s.seen();
+    std::iter::once(first).chain(others.map(spot).filter(both)).collect()
 }
 
 impl Uniform {

@@ -5,12 +5,8 @@ use eframe::wgpu;
 const GAP: f32 = 1.5;
 const MOST: f32 = 64.0;
 
-/// What a layer looks like while the shutter is open: one list of boxes for every sample, a single one when it hardly
-/// moves. `at` gives the boxes at a moment, `angle` is how much of a frame the shutter is open, in degrees.
-pub(super) fn samples(angle: f32, t: f64, end: f64, at: impl Fn(f64) -> Vec<Uniform>) -> Vec<Vec<Uniform>> {
-    times(angle, t, end, &at).into_iter().map(at).collect()
-}
-
+/// The moments of which a layer is the sum while the shutter is open, a single one when it hardly moves. `at` gives its boxes
+/// at a moment, `angle` is how much of a frame the shutter is open, in degrees.
 pub(super) fn times(angle: f32, t: f64, end: f64, at: &impl Fn(f64) -> Vec<Uniform>) -> Vec<f64> {
     let half = angle.clamp(0.0, 360.0) as f64 / 720.0;
     let (from, to) = ((t - half).max(t.min(0.0)), (t + half).min(end));
