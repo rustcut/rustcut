@@ -2,7 +2,7 @@
 //! has at every frame.
 use super::fuzz::{Dice, Seeds};
 use super::*;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 const FPS: Fps = Fps { num: 30, den: 1 };
@@ -43,6 +43,7 @@ fn settle(p: &mut Project, before: &Project) {
     p.keep_a_main();
     p.pack_main();
     p.follow_main(before);
+    p.keep_cuts(before);
     p.settle_lines();
     p.as_saved().unwrap();
 }
@@ -306,17 +307,17 @@ fn only_what_is_grouped_goes_along() {
 fn a_track_that_lost_all_of_its_words_still_goes_along() {
     let mut p = Project { fps: FPS, ..Default::default() };
     let m = file(&mut p, 20.0, true, talk(&[("one", 1.0), ("two", 5.0), ("three", 9.0)]));
-    let (guest, bell) = (file(&mut p, 1.0, false, talk(&[("hm", 0.3)])), file(&mut p, 5.0, false, vec![]));
+    let (guest, bell) = (file(&mut p, 1.0, false, talk(&[("hm", 0.4)])), file(&mut p, 5.0, false, vec![]));
     clip(&mut p, 0, m, 0, 600, 0.0);
-    clip(&mut p, 1, guest, 90, 30, 0.0);
+    clip(&mut p, 1, guest, 90, 21, 0.2);
     clip(&mut p, 1, bell, 400, 60, 0.0);
     p.linked = false;
     let was = all(&p);
     cut(&mut p, "hm");
-    assert_eq!(spans(&p, 1), [(370, 430)]);
+    assert_eq!(spans(&p, 1), [(379, 439)]);
     cut(&mut p, "two");
     let gone = 600 - p.tracks[0].clips.last().unwrap().end();
-    assert_eq!(spans(&p, 1), [(400 - gone, 460 - gone)]);
+    assert_eq!(spans(&p, 1), [(400 - gone, 460 - gone)], "it has no words any more, but it goes along");
     back(&mut p, "hm two");
     same(&p, &was);
 }
@@ -389,6 +390,288 @@ fn what_is_cut_out_is_saved_and_in_order() {
     assert!(q.tracks[0].clips[1].cut_before.is_empty());
 }
 
+/// "one" to "six" every two seconds, on the main track and with a second microphone if there are words for it
+fn show(second: &[(&str, f64)]) -> Project {
+    let mut p = Project { fps: FPS, ..Default::default() };
+    let words = [("one", 1.0), ("two", 3.0), ("three", 5.0), ("four", 7.0), ("five", 9.0), ("six", 11.0)];
+    let m = file(&mut p, 20.0, true, talk(&words));
+    clip(&mut p, 0, m, 0, 600, 0.0);
+    if !second.is_empty() {
+        let mic = file(&mut p, 20.0, false, talk(second));
+        clip(&mut p, 1, mic, 0, 600, 0.0);
+    }
+    p
+}
+
+#[test]
+fn an_edit_beside_a_cut_leaves_its_words_there() {
+    type Do = fn(&mut Project, i64);
+    let edits: [(&str, Do); 5] = [
+        ("the first frames behind it", |p, at| _ = p.take_out((at, at + 5), true)),
+        ("the clip behind it", |p, _| p.delete(&[p.tracks[0].clips[1].id].into(), true)),
+        ("the clip before it", |p, _| p.delete(&[p.tracks[0].clips[0].id].into(), true)),
+        ("a cut in the clip before it", |p, at| _ = p.split(p.tracks[0].clips[0].id, at - 9)),
+        ("all but the last clip", |p, _| p.delete(&p.tracks[0].clips[..2].iter().map(|c| c.id).collect(), true)),
+    ];
+    for (what, f) in edits {
+        let mut p = show(&[]);
+        change(&mut p, |p| _ = p.split(p.tracks[0].clips[0].id, 400));
+        cut(&mut p, "two");
+        let at = p.tracks[0].clips[0].end();
+        change(&mut p, |p| f(p, at));
+        assert_eq!(heard(&p, true), "two", "{what}");
+        let was = p.end();
+        back(&mut p, "two");
+        assert_eq!((heard(&p, true), heard(&p, false).contains("two")), (String::new(), true), "{what}");
+        assert!(p.end() > was + 9, "{what}");
+        assert_eq!(p.bin, None, "{what}");
+    }
+}
+
+#[test]
+fn parts_a_stranger_repeats_do_not_stop_anybody() {
+    let mut p = show(&[]);
+    cut(&mut p, "two");
+    let long = p.bin.as_ref().unwrap().0.range.unwrap().1;
+    for c in &mut p.tracks[0].clips {
+        (c.cut_before, c.cut_after) = (vec![(0, long); 100_000], vec![(0, long); 100_000]);
+    }
+    p.check().unwrap();
+    let c = &p.tracks[0].clips;
+    assert!(c.iter().all(|c| c.cut_before.iter().chain(&c.cut_after).map(|x| x.1).sum::<i64>() <= long));
+    assert_eq!(heard(&p, true), "two two");
+}
+
+#[test]
+fn one_word_of_three_comes_back_with_the_looks_of_today() {
+    let both = [Param::Volume, Param::Opacity];
+    let look = |c: &mut Clip, v: f32| both.iter().for_each(|p| _ = c.params.insert(*p, Anim { v, ..Default::default() }));
+    let looks = |c: &Clip| both.map(|p| c.get(p, 0.0));
+    let mut p = show(&[]);
+    ["two", "three", "four"].into_iter().for_each(|w| cut(&mut p, w));
+    change(&mut p, |p| p.tracks[0].clips.iter_mut().for_each(|c| look(c, 0.3)));
+    for word in ["three", "two", "four"] {
+        back(&mut p, word);
+        assert!(p.tracks[0].clips.iter().all(|c| looks(c) == [0.3; 2]), "{word}");
+    }
+    assert_eq!(spans(&p, 0), [(0, 600)]);
+    // all of them at once
+    cut(&mut p, "two three four");
+    change(&mut p, |p| p.tracks[0].clips.iter_mut().for_each(|c| look(c, 0.7)));
+    back(&mut p, "three");
+    assert!(p.tracks[0].clips.iter().all(|c| looks(c) == [0.7; 2]));
+}
+
+#[test]
+fn only_what_was_cut_makes_room_again() {
+    let mut p = show(&[("yes", 2.0), ("no", 8.0)]);
+    p.tracks[0].lock = true;
+    let was = all(&p);
+    cut(&mut p, "yes");
+    assert_eq!(film(&p, 0), was[0]);
+    p.tracks[0].lock = false;
+    back(&mut p, "yes");
+    same(&p, &was);
+    assert_eq!((spans(&p, 0), spans(&p, 1)), (vec![(0, 600)], vec![(0, 600)]));
+    // this one was not known to have words when something was cut
+    let mut p = show(&[("yes", 2.0), ("no", 8.0)]);
+    let mic = p.tracks[1].clips[0].media().unwrap();
+    let heard_later = std::mem::take(&mut p.media.iter_mut().find(|m| m.id == mic).unwrap().talks);
+    p.linked = false;
+    let was = all(&p);
+    cut(&mut p, "two");
+    p.media.iter_mut().find(|m| m.id == mic).unwrap().talks = heard_later;
+    back(&mut p, "two");
+    same(&p, &was);
+}
+
+#[test]
+fn a_microphone_that_was_thrown_away_stays_away() {
+    for track in [false, true] {
+        let mut p = show(&[("yes", 3.1), ("no", 8.0)]);
+        cut(&mut p, "two");
+        assert_eq!(heard(&p, true), "two yes");
+        change(&mut p, |p| {
+            if track {
+                p.tracks.remove(1);
+            } else {
+                p.delete(&p.tracks[1].clips.iter().map(|c| c.id).collect(), false);
+            }
+        });
+        assert_eq!(heard(&p, true), "two", "nobody can bring it back, so it is not offered");
+        back(&mut p, "two");
+        assert!(p.tracks.iter().skip(1).all(|t| t.clips.is_empty()));
+        assert_eq!((heard(&p, false), p.bin.is_none()), ("one two three four five six".into(), true));
+    }
+}
+
+#[test]
+fn words_come_back_whoever_knows_of_them() {
+    // the first microphone remembers the cut, the word belongs to the second
+    for turn in [(|t: &mut Track| t.lock = true) as fn(&mut Track), |t| t.mute = true] {
+        let mut p = show(&[("yes", 2.0), ("no", 8.0)]);
+        let was = all(&p);
+        cut(&mut p, "yes");
+        let knows = p.tracks.iter().position(|t| t.clips.iter().any(|c| !c.cut_before.is_empty() || !c.cut_after.is_empty())).unwrap();
+        turn(&mut p.tracks[knows]);
+        assert_eq!(heard(&p, true), "yes");
+        back(&mut p, "yes");
+        assert_eq!(heard(&p, false).split(' ').filter(|w| *w == "yes").count(), 1);
+        assert_eq!(film(&p, 1), was[1]);
+    }
+}
+
+/// pictures without sound, each from where to where, on a new track over the talk
+fn over(p: &mut Project, spans: &[(i64, i64)]) -> usize {
+    let t = p.add_track(TrackKind::Video);
+    let m = file(p, 100.0, true, vec![]);
+    p.media.iter_mut().find(|x| x.id == m).unwrap().audio = false;
+    spans.iter().for_each(|(a, b)| _ = clip(p, t, m, *a, b - a, *a as f64 / 30.0));
+    t
+}
+
+#[test]
+fn pictures_over_a_cut_are_no_shorter_than_they_have_to_be() {
+    let mut p = show(&[]);
+    cut(&mut p, "two");
+    // where the word lies
+    let (a, n) = (p.tracks[0].clips[0].end(), 600 - p.end());
+    let b = a + n;
+    let up = |x: i64| x - n;
+    let cases: [(&[(i64, i64)], &[(i64, i64)]); 8] = [
+        // over it, with room behind
+        (&[(a - 40, b + 10), (b + 100, b + 160)], &[(a - 40, b + 10), (up(b + 100), up(b + 160))]),
+        // and without: only what the next one needs
+        (&[(a - 40, b + 10), (b + 20, b + 60)], &[(a - 40, up(b + 20)), (up(b + 20), up(b + 60))]),
+        // it begins in there
+        (&[(a + 4, b + 50), (b + 100, b + 160)], &[(a, a + b + 50 - a - 4), (up(b + 100), up(b + 160))]),
+        (&[(a + 4, b + 50), (b + 50, b + 90)], &[(a, up(b + 50)), (up(b + 50), up(b + 90))]),
+        // it ends in there
+        (&[(a - 40, a + 5), (b + 100, b + 160)], &[(a - 40, a + 5), (up(b + 100), up(b + 160))]),
+        (&[(a - 40, a + 5), (b, b + 40)], &[(a - 40, a), (a, a + 40)]),
+        // all of it lies in there
+        (&[(a - 40, a - 10), (a + 2, a + 9), (b + 30, b + 60)], &[(a - 40, a - 10), (up(b + 30), up(b + 60))]),
+        // one begins in there before another that does too
+        (&[(a - 40, a + 5), (a + 5, b + 30), (b + 30, b + 60)], &[(a - 40, a), (a, up(b + 30)), (up(b + 30), up(b + 60))]),
+    ];
+    for (n, (before, after)) in cases.into_iter().enumerate() {
+        let mut p = show(&[]);
+        let t = over(&mut p, before);
+        let was = p.tracks.clone();
+        cut(&mut p, "two");
+        assert_eq!(spans(&p, t), after, "case {n}");
+        back(&mut p, "two");
+        assert_eq!(spans(&p, t), before, "case {n}, back");
+        let bare = |t: &Track| t.clips.iter().map(|c| (c.id, c.src_in, c.moved.len())).collect::<Vec<_>>();
+        assert_eq!(bare(&p.tracks[t]), bare(&was[t]), "case {n}");
+    }
+}
+
+#[test]
+fn a_picture_and_its_own_sound_make_way_together() {
+    let mut p = show(&[]);
+    let t = over(&mut p, &[(60, 130), (130, 200)]);
+    let bed = p.add_track(TrackKind::Audio);
+    let song = file(&mut p, 100.0, false, vec![]);
+    for i in 0..2 {
+        let c = p.tracks[t].clips[i].clone();
+        let sound = clip(&mut p, bed, song, c.start, c.len, 0.0);
+        let g = p.id();
+        [c.id, sound].iter().for_each(|id| p.clip_mut(*id).unwrap().group = Some(g));
+    }
+    let music = p.add_track(TrackKind::Audio);
+    clip(&mut p, music, song, 0, 500, 10.0);
+    let was = all(&p);
+    cut(&mut p, "two");
+    assert_eq!(spans(&p, t), spans(&p, bed));
+    assert!(spans(&p, t)[0].1 < 130 && spans(&p, t)[0].1 == spans(&p, t)[1].0);
+    assert_eq!(spans(&p, music), [(0, 500)]);
+    back(&mut p, "two");
+    same(&p, &was);
+}
+
+#[test]
+fn a_picture_somebody_has_changed_since_stays() {
+    let mut p = show(&[]);
+    let t = over(&mut p, &[(60, 130), (130, 200), (250, 300)]);
+    let was = spans(&p, t);
+    cut(&mut p, "two");
+    let first = p.tracks[t].clips[0].id;
+    change(&mut p, |p| p.trim_end(first, 90, false));
+    back(&mut p, "two");
+    assert_eq!(spans(&p, t), [(60, 90), was[1], was[2]]);
+    // the same with one that is locked by now
+    let mut p = show(&[]);
+    let t = over(&mut p, &[(60, 130), (130, 200)]);
+    cut(&mut p, "two");
+    let now = spans(&p, t);
+    p.tracks[t].lock = true;
+    back(&mut p, "two");
+    assert_eq!(spans(&p, t), now);
+}
+
+/// a track of captions: from where to where, and the text, whose words are said one after the other in that time
+fn subtitles(p: &mut Project, all: &[(i64, i64, &str)]) -> usize {
+    let like = Clip::new(0, Kind::Text(TextStyle::default()), 0, 1);
+    let fps = p.fps.f64();
+    let ms = |f: i64| (f as f64 * 1000.0 / fps).round() as i64;
+    let cue = |&(a, b, text): &(i64, i64, &str)| {
+        let n = text.split_whitespace().count() as i64;
+        let word = |(i, w): (usize, &str)| {
+            let at = |i: i64| ms(a) + ms(b - a) * i / n;
+            Said { text: w.into(), start: at(i as i64), end: at(i as i64 + 1), sure: 90 }
+        };
+        Cue { start: ms(a), end: ms(b), text: text.into(), said: text.split_whitespace().enumerate().map(word).collect() }
+    };
+    p.add_captions("Captions", all.iter().map(cue).collect(), 0, &like);
+    p.tracks.iter().position(|t| t.captions).unwrap()
+}
+fn lines(p: &Project, t: usize) -> Vec<(i64, i64, String)> {
+    p.tracks[t].clips.iter().map(|c| (c.start, c.end(), c.words().unwrap().to_string())).collect()
+}
+
+#[test]
+fn words_come_back_into_their_captions() {
+    let all = [(20, 160, "one\nand two then three."), (160, 230, "Four, five"), (300, 360, "six")];
+    let mut p = show(&[]);
+    let t = subtitles(&mut p, &all);
+    let was = p.tracks[t].clone();
+    let bare = |t: &Track| t.clips.iter().map(|c| (c.start, c.len, c.words().unwrap().to_string(), c.said.clone())).collect::<Vec<_>>();
+    for words in ["two", "two three", "one two three four five six", "four", "six"] {
+        cut(&mut p, words);
+        assert_ne!(lines(&p, t), all.map(|x| (x.0, x.1, x.2.to_string())), "{words}");
+        back(&mut p, words);
+        assert_eq!(bare(&p.tracks[t]), bare(&was), "{words}");
+    }
+    // one by one, and in another order
+    cut(&mut p, "two three four");
+    for w in ["four", "two", "three"] {
+        back(&mut p, w);
+    }
+    assert_eq!(
+        bare(&p.tracks[t]).iter().map(|c| (c.0, c.1)).collect::<Vec<_>>(),
+        bare(&was).iter().map(|c| (c.0, c.1)).collect::<Vec<_>>()
+    );
+    let words =
+        |p: &Project| lines(p, t).iter().flat_map(|l| l.2.split_whitespace().map(String::from).collect::<Vec<_>>()).collect::<Vec<_>>();
+    assert_eq!(words(&p).join(" "), "one and two then three. Four, five six");
+}
+
+#[test]
+fn words_come_back_into_a_caption_corrected_since() {
+    let mut p = show(&[]);
+    let t = subtitles(&mut p, &[(20, 160, "one and two then three"), (300, 360, "six")]);
+    cut(&mut p, "two");
+    let left = lines(&p, t)[0].2.clone();
+    assert!(!left.contains("two") && left.contains("three"), "{left}");
+    change(&mut p, |p| {
+        let c = &mut p.tracks[t].clips[0];
+        c.write(left.replace("three", "THREE!"));
+    });
+    back(&mut p, "two");
+    assert_eq!(lines(&p, t)[0], (20, 160, "one and two then THREE!".into()));
+}
+
 /// two cameras in one clip and two files on the main track, a microphone, a second voice, and music with one clip that is grouped
 fn studio(d: &mut Dice) -> Project {
     let mut at = 0.3;
@@ -399,7 +682,8 @@ fn studio(d: &mut Dice) -> Project {
     }
     let (mut p, id, cams) = cameras(&[]);
     p.set_fps([FPS, Fps { num: 24, den: 1 }, Fps { num: 60000, den: 1001 }][d.below(3)]);
-    let f = |s: f64| (s * p.fps.f64()) as i64;
+    let fps = p.fps.f64();
+    let f = |s: f64| (s * fps) as i64;
     let (second, all) = (f(1.0), f(40.0));
     p.magnetic = d.yes();
     p.linked = d.yes();
@@ -425,7 +709,29 @@ fn studio(d: &mut Dice) -> Project {
         let (g, main) = (p.id(), p.tracks[0].clips.last().unwrap().id);
         [jingle, main].iter().for_each(|id| p.clip_mut(*id).unwrap().group = Some(g));
     }
+    // pictures over the talk, some with a sound of their own
+    let (over, bed) = (p.add_track(TrackKind::Video), p.add_track(TrackKind::Audio));
+    let shown = file(&mut p, 90.5, true, vec![]);
+    let mut at = d.below(second as usize) as i64;
+    while at < all + second {
+        let len = 3 + d.below(3 * second as usize) as i64;
+        let c = clip(&mut p, over, shown, at, len, 2.0);
+        if d.below(3) == 0 {
+            let sound = clip(&mut p, bed, shown, at, len, 2.0);
+            let g = p.id();
+            [c, sound].iter().for_each(|id| p.clip_mut(*id).unwrap().group = Some(g));
+        }
+        at += len + if d.yes() { 0 } else { d.below(second as usize) as i64 };
+    }
+    let lines: Vec<(i64, i64, String)> =
+        words.chunks(4).map(|w| (f(w[0].1), f(w[w.len() - 1].1 + 0.3), w.iter().map(|w| w.0).collect::<Vec<_>>().join(" "))).collect();
+    subtitles(&mut p, &lines.iter().map(|l| (l.0, l.1, &l.2[..])).collect::<Vec<_>>());
     p
+}
+/// every clip of every track: from where to where, what it shows and which text it has
+fn everything(p: &Project) -> Vec<(usize, i64, i64, Option<Id>, Option<Id>, String)> {
+    let clips = p.tracks.iter().enumerate().flat_map(|(t, tr)| tr.clips.iter().map(move |c| (t, c)));
+    clips.map(|(t, c)| (t, c.start, c.end(), c.media(), c.camera, c.words().unwrap_or("").to_string())).collect()
 }
 
 /// both states for a message
@@ -544,6 +850,12 @@ fn cuts_and_returns_among_other_edits() {
                             place("a word is still there")
                         );
                     }
+                    let place_of = |p: &Project| -> BTreeMap<Id, i64> {
+                        p.tracks.iter().filter(|t| t.kind == TrackKind::Video).flat_map(|t| &t.clips).map(|c| (c.id, c.start)).collect()
+                    };
+                    let now = place_of(&p);
+                    let late = place_of(&before).into_iter().find(|(id, was)| now.get(id).is_some_and(|n| n > was));
+                    assert_eq!(late, None, "{}: {ranges:?}{}", place("a picture is later than before"), list(&before, &p));
                     // straight back again is as if nothing had happened
                     if !ranges.is_empty() && d.below(3) == 0 && !before.transcript().words.iter().any(|w| w.gone.is_some()) {
                         let mut q = p.clone();
@@ -557,8 +869,9 @@ fn cuts_and_returns_among_other_edits() {
                             place("what is grouped came back elsewhere"),
                             list(&before, &q)
                         );
-                        let bare = |p: &Project| p.tracks[0].clips.iter().map(|c| (c.start, c.len, c.camera)).collect::<Vec<_>>();
-                        assert_eq!(bare(&q), bare(&before), "{}", place("cuts that were not there"));
+                        let (a, b) = (everything(&q), everything(&before));
+                        let n = a.iter().zip(&b).take_while(|(a, b)| a == b).count();
+                        assert_eq!((a.get(n), a.len()), (b.get(n), b.len()), "{}: {ranges:?}{}", place("not as it was"), list(&before, &p));
                         trips += 1;
                     }
                 }
@@ -613,6 +926,14 @@ fn cuts_and_returns_among_other_edits() {
                             // with the magnet a hole in the main track is filled with a picture that stands still
                             let end = at + lost.len();
                             let there: Vec<Seen> = (at..end).map(|f| is.get(f).copied().flatten()).collect();
+                            // what was around it has been thrown away, then a snippet does not come back alone
+                            let near = at.saturating_sub(p.fps.f64() as usize + 1)..at + p.fps.f64() as usize + 1;
+                            let alone = !before.tracks[t].clips.iter().any(|c| {
+                                near.contains(&(c.start as usize))
+                                    || near.contains(&(c.end() as usize))
+                                    || c.start < at as i64 && c.end() > at as i64
+                            });
+                            let lost = if alone && there.iter().all(|x| x.is_none()) { there.clone() } else { lost };
                             let filled = |a: &[Seen], b: &[Seen]| {
                                 a.iter().zip(b).map(|(a, b)| if b.is_none() { None } else { *a }).collect::<Vec<_>>()
                             };
@@ -689,5 +1010,5 @@ fn cuts_and_returns_among_other_edits() {
         }
     }
     println!("{cuts_made} cuts, {returns} words came back, {trips} at once");
-    assert!(cuts_made > 500 && returns > 100 && trips > 10);
+    assert!(std::env::var("FUZZ_SEED").is_ok() || cuts_made > 500 && returns > 100 && trips > 10);
 }

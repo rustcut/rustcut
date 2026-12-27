@@ -391,7 +391,7 @@ impl Project {
         // cut it anew and look whether the same comes out
         let mut one = Clip { fade_out: b.fade_out, anim_out: b.anim_out.clone(), cut_after: b.cut_after.clone(), ..a.clone() };
         one.set_tail(a.len + b.len, self.fps);
-        if !self.gives(&one, a, b, true, true) {
+        if !self.gives(&one, a, b) {
             return None;
         }
         let clips = &mut self.tracks[t].clips;

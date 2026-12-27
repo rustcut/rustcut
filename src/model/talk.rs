@@ -203,13 +203,13 @@ impl Project {
         (0..self.tracks.len()).filter(|&t| had(&self.tracks[t]) || speaks(&self.tracks[t])).collect()
     }
 
-    /// The words in the bin by the time of their middle, with the number of the track they were on.
-    fn thrown(&self, known: &mut Known) -> Vec<(f64, Spot, Id)> {
+    /// The words in the bin by the time of their middle, with the track they were on.
+    fn thrown(&self, known: &mut Known) -> Vec<(f64, Spot, &Track)> {
         let mut all = vec![];
         for (t, c) in self.bin.iter().flat_map(|b| &b.0.tracks).flat_map(|t| t.clips.iter().map(move |c| (t, c))) {
             let edge = |k: f64| c.start as f64 + k.clamp(0.0, c.len as f64);
             let words = self.words_on(c, self.fps, known).into_iter();
-            all.extend(words.map(|(a, b, word)| (c.start as f64 + (a + b) / 2.0, Spot { from: edge(a), to: edge(b), word }, t.id)));
+            all.extend(words.map(|(a, b, word)| (c.start as f64 + (a + b) / 2.0, Spot { from: edge(a), to: edge(b), word }, t)));
         }
         all.sort_by(|a, b| a.0.total_cmp(&b.0));
         all
@@ -222,26 +222,35 @@ impl Project {
         let by_number: HashMap<Id, usize> = self.tracks.iter().enumerate().filter(|(_, t)| t.id != 0).map(|(n, t)| (t.id, n)).collect();
         let mut tracks: Vec<Vec<Told>> = vec![vec![]; self.tracks.len()];
         let mut count = 0;
-        for (track, t) in self.tracks.iter().enumerate().filter(|(_, t)| !t.mute) {
+        for (track, t) in self.tracks.iter().enumerate() {
             for (i, c) in t.clips.iter().enumerate() {
                 for (after, missing) in [(false, &c.cut_before), (true, &c.cut_after)] {
-                    let (mut at, place) = (0, if after { c.end() } else { c.start } as f64);
+                    let (mut before, at) = (0, if after { c.end() } else { c.start });
                     let mut here = HashSet::new();
+                    // who gets something back there, each track by its number
+                    let mut wants: HashMap<Id, Option<usize>> = HashMap::new();
                     for &(from, len) in missing {
+                        if count > MOST {
+                            break;
+                        }
                         let (a, b) = (from as f64, (from + len) as f64);
                         let part = thrown.partition_point(|w| w.0 < a)..thrown.partition_point(|w| w.0 < b);
-                        for &(middle, Spot { from, to, word }, number) in &thrown[part] {
-                            let track = by_number.get(&number).copied().unwrap_or(track);
-                            if count > MOST || self.tracks[track].mute || !here.insert(word) {
-                                continue;
-                            }
-                            let inside = |t: f64| (t.clamp(a, b) - a) + at as f64;
+                        for &(middle, Spot { from, to, word }, lost) in &thrown[part] {
+                            let track = wants.entry(lost.id).or_insert_with(|| {
+                                let own = by_number.get(&lost.id).copied().filter(|t| !self.tracks[*t].mute)?;
+                                (own == track || self.wants(own, lost, missing, at)).then_some(own)
+                            });
+                            let Some(track) = track.filter(|_| count <= MOST && here.insert(word)) else { continue };
+                            let inside = |t: f64| (t.clamp(a, b) - a) + before as f64;
                             let gone = Some(Gone { after, from: inside(from), to: inside(to), middle: inside(middle) });
-                            tracks[track].push(Told { word, track, clip: c.id, from: place, to: place, gone });
+                            tracks[track].push(Told { word, track, clip: c.id, from: at as f64, to: at as f64, gone });
                             count += 1;
                         }
-                        at += len;
+                        before += len;
                     }
+                }
+                if t.mute || count > MOST {
+                    continue;
                 }
                 // a word goes on over a cut that changes nothing
                 let on = |o: Option<&Clip>, f: &dyn Fn(&Clip) -> bool| o.filter(|o| f(o)).map_or(0.0, |o| o.len as f64);
@@ -563,7 +572,8 @@ impl Project {
                 cuts.push(((w.clip, g.after), vec![]));
                 cuts.len() - 1
             });
-            cuts[n].1.push((g, back(i)));
+            // one on a locked track can not
+            cuts[n].1.push((g, back(i) && !self.tracks[w.track].lock));
         }
         let places = places(self);
         let mut all = vec![];

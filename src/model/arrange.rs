@@ -351,8 +351,8 @@ impl Project {
                 let Some(&(was_t, i)) = place.get(&c.id) else { continue };
                 let was = &before.tracks[was_t].clips[i];
                 let own = c.cut_since(was, self.fps);
-                if was_t != t || (c.start != was.start && c.start != was.start + own) {
-                    continue; // moved by hand
+                if was_t != t || (c.start != was.start && c.start != was.start + own) || c.moved != was.moved {
+                    continue; // moved by hand, or a cut in the transcript has found its place
                 }
                 let Some(host) = old.iter().find(|h| h.start <= was.start && was.start < h.end()) else { continue };
                 let Some(now) = self.tracks[main].clips.iter().find(|n| n.id == host.id) else { continue };

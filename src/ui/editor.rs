@@ -462,6 +462,7 @@ impl Editor {
             p.keep_a_main();
             p.pack_main();
             p.follow_main(&base);
+            p.keep_cuts(&base);
             let head = self.head();
             self.renderer.orphans(&base, Arc::make_mut(&mut self.p), head);
             if self.settings.drop_empty_tracks {

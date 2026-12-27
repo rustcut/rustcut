@@ -100,6 +100,7 @@ pub use captions::*;
 pub use clip::*;
 pub use credit::*;
 pub use curve::*;
+pub use cutout::Moved;
 pub use drive::*;
 pub use drives::*;
 pub use ease::*;

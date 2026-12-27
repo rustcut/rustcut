@@ -275,6 +275,7 @@ impl Project {
     pub fn set_fps(&mut self, fps: Fps) {
         let r = fps.f64() / self.fps.f64();
         let f = |t: i64| (t as f64 * r).round() as i64;
+        self.know_hands();
         self.bin = self.bin.take().map(|bin| self.with_line(bin.clone(), |p| p.set_fps(fps)).unwrap_or(bin));
         for t in &mut self.tracks {
             let mut wall = 0;
@@ -297,6 +298,7 @@ impl Project {
                 c.marks.iter_mut().for_each(|m| (m.t, m.len) = (f(m.t), f(m.len)));
                 c.retime(|w| (w.t, w.len) = (f(w.t), f(w.len)));
                 c.cut_before.iter_mut().chain(&mut c.cut_after).for_each(|x| *x = (f(x.0), f(x.0 + x.1) - f(x.0)));
+                c.moved.iter_mut().for_each(|m| m.scale(&f));
                 for a in c.anims_mut() {
                     a.keys.iter_mut().for_each(|k| k.t = f(k.t));
                     a.keys.dedup_by_key(|k| k.t);
@@ -320,8 +322,9 @@ impl Project {
             let c = &mut self.tracks[t].clips[i];
             c.len = c.len.min(most.saturating_add(2));
         }
-        self.markers.iter_mut().for_each(|m| (m.t, m.len) = (f(m.t), f(m.len)));
+        self.markers.iter_mut().for_each(|m| (m.t, m.len) = (f(m.t), f(m.t + m.len) - f(m.t)));
         self.range = self.range.map(|(a, b)| (f(a), f(b).max(f(a) + 1)));
+        self.anchor();
     }
 }
 

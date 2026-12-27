@@ -283,7 +283,10 @@ impl Project {
     pub(super) fn everywhere(&mut self, change: impl Fn(&mut Project)) {
         self.in_all_lines(|p| {
             change(p);
-            p.bin = p.bin.take().map(|bin| p.with_line(bin.clone(), &change).unwrap_or(bin));
+            if let Some(bin) = p.bin.take() {
+                p.bin = Some(p.with_line(bin.clone(), &change).unwrap_or_else(|| bin.clone()));
+                p.keep_filled(&bin);
+            }
         });
     }
 
@@ -897,7 +900,7 @@ impl Project {
             }
             q.next_id = self.next_id;
             q.set_fps(self.fps);
-            self.take_bin(&mut q);
+            let lost = self.take_bin(&mut q);
             let (from, to) = c.part(self.fps);
             let (from, to) = ((from * self.fps.f64()).round() as i64, (to * self.fps.f64()).round() as i64);
             let last = self.uses(m.id) == 1;
@@ -918,7 +921,7 @@ impl Project {
                     self.buses.push(b);
                 }
             }
-            out.extend(self.spread(t, i, &c, q.tracks, c.start - from, locked));
+            out.extend(self.spread(t, i, &c, q.tracks, c.start - from, locked, lost));
             if last && all {
                 self.media.retain(|x| x.id != m.id);
                 self.forget_the_last_line();
@@ -927,8 +930,18 @@ impl Project {
         out
     }
 
-    /// The clips of these tracks go `by` later, on tracks around `home`. `was` is what lay there at place `i`.
-    fn spread(&mut self, home: usize, i: usize, was: &Clip, from: Vec<Track>, by: i64, locked: Vec<bool>) -> BTreeSet<Id> {
+    /// The clips of these tracks go `by` later, on tracks around `home`. `was` is what lay there at place `i`, `lost` what was cut
+    /// out of them.
+    fn spread(
+        &mut self,
+        home: usize,
+        i: usize,
+        was: &Clip,
+        from: Vec<Track>,
+        by: i64,
+        locked: Vec<bool>,
+        lost: Vec<Track>,
+    ) -> BTreeSet<Id> {
         let main = self.of_kind(TrackKind::Video).first() == Some(&home) && self.magnetic;
         let mut out = BTreeSet::new();
         let mut same: HashMap<Id, usize> = HashMap::new();
@@ -1008,6 +1021,7 @@ impl Project {
         for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|c| out.contains(&c.id)) {
             c.matte.iter_mut().for_each(|m| m.track = ids.get(&m.track).copied().unwrap_or(m.track));
         }
+        self.join_bin(lost, &ids);
         for at in landed {
             self.tracks[at].duck.by.iter_mut().for_each(|b| *b = ids.get(b).copied().unwrap_or(*b));
         }

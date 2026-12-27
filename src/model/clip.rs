@@ -166,6 +166,9 @@ pub struct Clip {
     pub cut_before: Vec<(i64, i64)>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cut_after: Vec<(i64, i64)>,
+    /// what cuts did to it that did not cut it, see cutout.rs
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub moved: Vec<Moved>,
     #[serde(default, skip_serializing_if = "Seam::is_none")]
     pub seam: Seam,
     /// what the user calls it, empty: as its file
@@ -234,6 +237,7 @@ impl Clip {
             camera: None,
             cut_before: vec![],
             cut_after: vec![],
+            moved: vec![],
             seam: Seam::None,
             name: String::new(),
             color: None,

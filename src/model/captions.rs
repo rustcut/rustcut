@@ -58,6 +58,7 @@ impl Clip {
             name: String::new(),
             ..self.clone()
         };
+        c.forget_cuts();
         c.write(text);
         c.off = false;
         c
