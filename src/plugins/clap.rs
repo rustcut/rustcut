@@ -9,7 +9,7 @@ use clap_sys::audio_buffer::clap_audio_buffer;
 use clap_sys::entry::clap_plugin_entry;
 use clap_sys::events::{
     CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_GESTURE_BEGIN, CLAP_EVENT_PARAM_GESTURE_END, CLAP_EVENT_PARAM_VALUE, clap_event_header,
-    clap_event_param_value, clap_input_events, clap_output_events,
+    clap_event_param_gesture, clap_event_param_value, clap_input_events, clap_output_events,
 };
 use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
 use clap_sys::ext::gui::{
@@ -365,8 +365,10 @@ unsafe extern "C" fn heard(all: *const clap_output_events, event: *const clap_ev
                 let v = &*event.cast::<clap_event_param_value>();
                 h.tx.send(Msg::Turned(h.n, v.param_id, v.value as f32))
             }
-            CLAP_EVENT_PARAM_GESTURE_BEGIN => h.tx.send(Msg::Hand(h.n, true)),
-            CLAP_EVENT_PARAM_GESTURE_END => h.tx.send(Msg::Hand(h.n, false)),
+            CLAP_EVENT_PARAM_GESTURE_BEGIN | CLAP_EVENT_PARAM_GESTURE_END if e.size as usize >= size_of::<clap_event_param_gesture>() => {
+                let g = &*event.cast::<clap_event_param_gesture>();
+                h.tx.send(Msg::Hand(h.n, g.param_id, e.type_ == CLAP_EVENT_PARAM_GESTURE_BEGIN))
+            }
             _ => Ok(()),
         };
     }

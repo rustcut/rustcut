@@ -362,8 +362,8 @@ impl Class for Handler {
     type Interfaces = (IComponentHandler, IComponentHandler2);
 }
 impl IComponentHandlerTrait for Handler {
-    unsafe fn beginEdit(&self, _: ParamID) -> tresult {
-        _ = self.tx.send(Msg::Hand(self.n, true));
+    unsafe fn beginEdit(&self, id: ParamID) -> tresult {
+        _ = self.tx.send(Msg::Hand(self.n, id, true));
         kResultOk
     }
     unsafe fn performEdit(&self, id: ParamID, v: ParamValue) -> tresult {
@@ -372,8 +372,8 @@ impl IComponentHandlerTrait for Handler {
         _ = self.tx.send(Msg::Turned(self.n, id, v as f32));
         kResultOk
     }
-    unsafe fn endEdit(&self, _: ParamID) -> tresult {
-        _ = self.tx.send(Msg::Hand(self.n, false));
+    unsafe fn endEdit(&self, id: ParamID) -> tresult {
+        _ = self.tx.send(Msg::Hand(self.n, id, false));
         kResultOk
     }
     unsafe fn restartComponent(&self, flags: int32) -> tresult {

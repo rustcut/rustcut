@@ -154,6 +154,11 @@ impl Windows {
     pub fn has(&self, n: u32) -> bool {
         self.app.open.iter().any(|o| o.n == n)
     }
+    /// Somebody works in one of them and not in the window of rustcut. That one says so, as the system may take a part of the plugin
+    /// for another window.
+    pub fn in_use(&self) -> bool {
+        !self.app.front
+    }
     pub fn news(&mut self) -> Option<(u32, Result<bool, String>)> {
         self.app.news.pop()
     }

@@ -30,7 +30,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering::*};
+use std::sync::atomic::Ordering::*;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
 
@@ -46,14 +46,14 @@ pub enum Msg {
     Callback(u32),
     /// in the window of the plugin: this value, and whether a hand is on something
     Turned(u32, u32, f32),
-    Hand(u32, bool),
+    Hand(u32, u32, bool),
     /// something else about it is not as before, or may be so
     Dirty(u32),
     /// it has something to say on the thread for sound
     Flush(u32),
     /// the half with the sound should know this value
     Pass(u32, u32, f32),
-    /// its window should show what came with the sound
+    /// Rustcut turns these now, and its window should show them.
     Follow(u32, Vec<(u32, f32)>),
     Resize(u32, (u32, u32)),
     /// its window is not there any more
@@ -81,9 +81,6 @@ enum Job {
     /// its window is open: some say what was turned only when they are asked
     Shows(u32, bool),
 }
-
-/// any window of a plugin is open
-static SHOWN: AtomicBool = AtomicBool::new(false);
 
 /// What is left of an echo gets smaller for ever, and numbers next to nothing take processors up to a hundred times as long. Plugins
 /// expect that the host has made them 0 on this thread.
@@ -168,13 +165,14 @@ impl Unit {
         let k = self.next;
         let mut chunk = self.shared.handed(k);
         turned.extend(self.shared.turned(k));
+        // before the plugin gets them, or its answer would be there first
+        if !turned.is_empty() {
+            _ = tx.send(Msg::Follow(self.n, turned.clone()));
+        }
         let two = self.all.len() == 2;
         let mut good = true;
         for (i, r) in self.all.iter_mut().enumerate() {
             good &= r.run(&mut chunk, two.then_some(i), &turned);
-        }
-        if !turned.is_empty() && SHOWN.load(Relaxed) {
-            _ = tx.send(Msg::Follow(self.n, turned));
         }
         self.shared.give(k, &chunk, if good { self.late } else { ERRS });
         self.next = k + 1;
@@ -424,7 +422,6 @@ pub fn run(file: &Path) -> Result<(), String> {
     // those that are being started again, and whether somebody has asked how late they are meanwhile
     let mut resting: HashMap<u32, bool> = HashMap::new();
     loop {
-        SHOWN.store(windows.any(), Relaxed);
         match next(&rx, &mut windows, &mut edits) {
             Msg::Line(l) => {
                 let mut words = l.splitn(3, ' ');
@@ -539,16 +536,27 @@ pub fn run(file: &Path) -> Result<(), String> {
                     give(Job::Add(u));
                 }
             }
+            // an answer to what rustcut has turned, which may be older than that by now
+            Msg::Turned(n, id, _) | Msg::Pass(n, id, _) if edits.is_ours(n, Some(id), &windows) => {}
+            Msg::Hand(n, id, on) if !(!on && edits.is_held(n)) && edits.is_ours(n, Some(id), &windows) => {}
+            Msg::Dirty(n) if edits.is_ours(n, None, &windows) => {}
             Msg::Turned(n, id, v) => {
                 if edits.turned(n, id, windows.any()) {
                     say(&turned(n, id, v));
                 }
             }
-            Msg::Hand(n, on) => edits.hand(n, on),
+            Msg::Hand(n, _, on) => edits.hand(n, on),
             Msg::Dirty(n) => edits.dirty(n),
             Msg::Flush(n) => give(Job::Flush(n, None)),
             Msg::Pass(n, id, v) => give(Job::Flush(n, Some((id, v)))),
-            Msg::Follow(n, all) => mains.get(&n).iter().for_each(|m| m.0[0].follow(&all)),
+            Msg::Follow(n, all) => {
+                let Some((mains, _)) = mains.get(&n) else { continue };
+                edits.ours.entry(n).or_default().extend(all.iter().map(|t| (t.0, Instant::now())));
+                // no test has a screen
+                if windows.any() || cfg!(test) {
+                    mains[0].follow(&all);
+                }
+            }
             Msg::Resize(n, size) => windows.resize(n, size),
             Msg::Shown(n, r) => {
                 give(Job::Shows(n, r == Ok(true)));
@@ -586,6 +594,8 @@ struct Edits {
     quiet: HashMap<u32, Instant>,
     /// what somebody can turn, others are meters
     known: HashMap<u32, HashSet<u32>>,
+    /// when rustcut has turned which value of a plugin
+    ours: HashMap<u32, HashMap<u32, Instant>>,
 }
 
 impl Edits {
@@ -599,6 +609,15 @@ impl Edits {
         self.all.remove(&n);
         self.quiet.remove(&n);
         self.known.remove(&n);
+        self.ours.remove(&n);
+    }
+    /// Rustcut has just turned this value, or any. What the plugin says about it then is no hand, unless its window is in use.
+    fn is_ours(&self, n: u32, id: Option<u32>, windows: &Windows) -> bool {
+        let new = |t: (&u32, &Instant)| id.is_none_or(|id| id == *t.0) && t.1.elapsed() < 2 * Edits::CALM;
+        !(windows.has(n) && windows.in_use()) && self.ours.get(&n).is_some_and(|o| o.iter().any(new))
+    }
+    fn is_held(&self, n: u32) -> bool {
+        self.all.get(&n).is_some_and(|e| e.1 > 0)
     }
     fn hand(&mut self, n: u32, on: bool) {
         let e = self.all.entry(n).or_default();
@@ -606,7 +625,7 @@ impl Edits {
     }
     /// Whether a hand has done that. Not all say when one is there.
     fn turned(&mut self, n: u32, id: u32, any_window: bool) -> bool {
-        let held = self.all.get(&n).is_some_and(|e| e.1 > 0);
+        let held = self.is_held(n);
         let known = self.known.get(&n).is_none_or(|k| k.contains(&id));
         let by_hand = known && (held || any_window && self.known.contains_key(&n) && !self.is_quiet(n));
         if by_hand {

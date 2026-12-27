@@ -519,6 +519,25 @@ fn a_plugin_says_what_can_be_turned() {
     assert!(!e.turn(plugin_value(255, "x", [0.0, 1.0, 0.0], 0.0), 1.0, 0));
 }
 
+/// Many answer when rustcut turns a value: with the same, a rounded or an older one, or that all of it is another one now.
+#[test]
+fn what_a_plugin_answers_does_not_win_over_what_was_turned() {
+    for name in ["same", "rounded", "old", "dirty", "changed", "all"] {
+        let of = vst3("answers", name);
+        let plug = desk(&of, None).unwrap();
+        for v in [0.2, 0.4, 0.62] {
+            let k = plug.hand(&[[0.5; 2]; CHUNK], &[(7, v)]);
+            plug.take(k).unwrap();
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        std::thread::sleep(Duration::from_millis(400));
+        let (out, _) = plug.take(plug.hand(&[[0.5; 2]; CHUNK], &[])).unwrap();
+        assert_eq!(out[0], [0.31; 2], "{name}: it is heard as it was turned last");
+        let hand = plug.hand.lock().unwrap();
+        assert!(hand.turned.is_empty() && hand.state.is_none(), "{name}: {:?}, no step back of its own", hand.turned);
+    }
+}
+
 /// What somebody turns in the window of a plugin gets into the project, and the one that plays is not told what it has said itself.
 #[test]
 fn what_a_hand_does_in_a_window_is_kept() {

@@ -126,8 +126,8 @@ extern "C" fn called(e: *mut Effect, what: i32, index: i32, value: isize, ptr: *
             can.contains(&unsafe { CStr::from_ptr(ptr.cast()) }) as isize
         }
         host::UPDATE => say(&Msg::Dirty),
-        host::BEGIN => say(&|n| Msg::Hand(n, true)),
-        host::END => say(&|n| Msg::Hand(n, false)),
+        host::BEGIN => say(&|n| Msg::Hand(n, index as u32, true)),
+        host::END => say(&|n| Msg::Hand(n, index as u32, false)),
         _ => 0,
     }
 }
