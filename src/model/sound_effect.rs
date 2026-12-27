@@ -1,4 +1,5 @@
 //! What an effect on a track, a bus or a clip can be set to. How it sounds is in `audio/`.
+use crate::lock::Mutex;
 use crate::model::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -121,6 +122,7 @@ pub enum Fx {
     Declip(Declip),
     Isolate(Isolate),
     Aged(Aged),
+    Plugin(Plugin),
 }
 
 pub struct Knob<'a> {
@@ -604,17 +606,73 @@ pub const GROUPS: [(&str, &[&str]); 6] = [
     ),
 ];
 
+/// A plugin of somebody else. The project says which one, where its file is every computer knows for itself.
+#[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(from = "PluginSaved", into = "PluginSaved")]
+pub struct Plugin {
+    pub of: &'static PluginName,
+    /// samples it is late, as it said last
+    pub delay: u32,
+}
+
+#[derive(PartialEq, Debug)]
+pub struct PluginName {
+    /// "clap:" and the id its maker gave it
+    pub id: String,
+    pub name: String,
+    pub maker: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct PluginSaved {
+    id: String,
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    maker: String,
+    #[serde(default)]
+    delay: u32,
+}
+
+impl Plugin {
+    /// ten seconds
+    const LATEST: u32 = 10 * SR as u32;
+
+    pub fn new(id: &str, name: &str, maker: &str) -> Plugin {
+        static ALL: Mutex<Vec<&'static PluginName>> = Mutex::new(vec![]);
+        let short = |s: &str| s.chars().filter(|c| !c.is_control()).take(200).collect::<String>();
+        let new = PluginName { id: short(id), name: short(name), maker: short(maker) };
+        let mut all = ALL.lock().unwrap();
+        let of = all.iter().copied().find(|n| **n == new).unwrap_or_else(|| {
+            all.push(Box::leak(Box::new(new)));
+            all[all.len() - 1]
+        });
+        Plugin { of, delay: 0 }
+    }
+}
+impl From<PluginSaved> for Plugin {
+    fn from(s: PluginSaved) -> Plugin {
+        Plugin { delay: s.delay.min(Plugin::LATEST), ..Plugin::new(&s.id, &s.name, &s.maker) }
+    }
+}
+impl From<Plugin> for PluginSaved {
+    fn from(p: Plugin) -> PluginSaved {
+        PluginSaved { id: p.of.id.clone(), name: p.of.name.clone(), maker: p.of.maker.clone(), delay: p.delay }
+    }
+}
+
 macro_rules! every {
     ($($v:ident, $name:literal, $hint:literal;)*) => {
         impl Fx {
+            /// ours, without plugins
             pub fn all() -> Vec<Fx> {
                 vec![$(Fx::$v($v::default())),*]
             }
             pub fn name(&self) -> &'static str {
-                match self { $(Fx::$v(_) => $name),* }
+                match self { $(Fx::$v(_) => $name,)* Fx::Plugin(p) => &p.of.name }
             }
             pub fn hint(&self) -> &'static str {
-                match self { $(Fx::$v(_) => $hint),* }
+                match self { $(Fx::$v(_) => $hint,)* Fx::Plugin(p) => &p.of.maker }
             }
         }
     };
@@ -686,6 +744,7 @@ impl Fx {
             Fx::Declip(x) => x.knobs(),
             Fx::Isolate(x) => x.knobs(),
             Fx::Aged(x) => x.knobs(),
+            Fx::Plugin(_) => vec![],
         }
     }
     /// what sorts of this effect there are, and which it is
@@ -713,6 +772,8 @@ impl Fx {
         match self {
             Fx::Reverb(r) if r.mix > 0.0 => r.decay as f64,
             Fx::Delay(d) if d.mix > 0.0 => (d.time as f64 * 0.001 * (1.0 + 3.0 / -(d.feedback.max(0.001) as f64).log10())).min(15.0),
+            // ponytail: ask the plugin once its values are known here
+            Fx::Plugin(_) => 3.0,
             _ => 0.0,
         }
     }
@@ -783,6 +844,7 @@ impl Fx {
         let echo = |amount, length| Fx::Echo(Echo { amount, length });
         let wind = |amount, freq| Fx::Wind(Wind { amount, freq });
         match self {
+            Fx::Plugin(_) => vec![],
             Fx::Eq(_) => vec![
                 ("Clear voice", eq(&[(0, 90.0, 0.0), (2, 300.0, -3.0), (3, 3500.0, 3.0), (4, 9000.0, 2.0)])),
                 ("Warm voice", eq(&[(0, 60.0, 0.0), (1, 180.0, 3.0), (2, 400.0, -2.0), (4, 9000.0, -1.5)])),

@@ -160,6 +160,12 @@ fn row(ui: &mut Ui, i: usize, name: &str, on: bool, open: bool) -> Row {
     Row { main, power: power.clicked(), remove }
 }
 
+/// at the end of the list, with its settings open
+pub fn put_effect(ed: &mut Editor, whose: Whose, fx: Fx) {
+    change(ed, whose, |l| l.push(Effect::new(fx)));
+    ed.mixer.open = Some(Open::Effect(whose, whose.effects(&ed.p).map_or(0, |l| l.len().saturating_sub(1))));
+}
+
 fn add(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
     ui.visuals_mut().widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
     ui.menu_button(RichText::new(t!("+ Effect")).weak(), |ui| {
@@ -181,9 +187,9 @@ fn add(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
             });
         }
         if let Some(fx) = new {
-            change(ed, whose, |l| l.push(Effect::new(fx)));
-            ed.mixer.open = Some(Open::Effect(whose, whose.effects(&ed.p).map_or(0, |l| l.len().saturating_sub(1))));
+            put_effect(ed, whose, fx);
         }
+        crate::ui::plugins::menu(ed, ui, whose);
         if let Whose::Strip(t) = whose
             && ui.button(t!(LOWERED)).on_hover_text(t!("Turns this down while others sound, for music under a voice")).clicked()
         {

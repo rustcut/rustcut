@@ -190,6 +190,7 @@ impl Mixer {
             if let Some(m) = &self.meters {
                 m.clear();
             }
+            crate::plugins::jumped();
             ready &= self.warm_up(p, bank, Plan::new(p));
             ready &= self.chunk(p, bank);
             self.used = LATE;
@@ -206,6 +207,7 @@ impl Mixer {
             self.used += n;
             out = rest;
         }
+        crate::plugins::wake_all();
         ready
     }
 

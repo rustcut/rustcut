@@ -4,6 +4,7 @@ use crate::media::{
     camera_progress, camera_way, ffmpeg, free_memory, input, no_start, people_finish, people_going, people_open, people_ready,
 };
 use crate::model::*;
+use crate::plugins;
 use crate::render::{Gpu, Renderer, footage_in, people_in};
 use std::collections::VecDeque;
 use std::fs::File;
@@ -227,6 +228,8 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
         prog.note(t!("This part of the video has no captions, or not in every language."));
     }
     p.hide_captions(wanted);
+    _ = plugins::failed();
+    plugins::settle(&mut p)?;
     let p = p;
     if let Some((m, computer)) = p.needs().into_iter().filter(|m| away::held(&m.path)).find_map(|m| Some((m, away::computer(&m.path)?))) {
         return Err(tf!(
@@ -284,6 +287,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
         while at < end && !stopped() {
             let n = (end - at).min(48000) as usize;
             mixer.mix_to(heard, bank, at, 1, &mut block[..n * channels], channels);
+            plugins::failed().map_or(Ok(()), Err)?;
             f.write_all(bytemuck::cast_slice(&block[..n * channels])).map_err(file_error)?;
             at += n as i64;
             if !picture {

@@ -1,0 +1,352 @@
+//! Opens .clap files and runs what is in them. Only in the process of a plugin, see side.rs.
+use super::side::Msg;
+use crate::audio::{CHUNK, Chunk};
+use crate::model::SR;
+use clap_sys::audio_buffer::clap_audio_buffer;
+use clap_sys::entry::clap_plugin_entry;
+use clap_sys::events::{clap_event_header, clap_input_events, clap_output_events};
+use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
+use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_host_latency, clap_plugin_latency};
+use clap_sys::ext::thread_check::{CLAP_EXT_THREAD_CHECK, clap_host_thread_check};
+use clap_sys::factory::plugin_factory::{CLAP_PLUGIN_FACTORY_ID, clap_plugin_factory};
+use clap_sys::host::clap_host;
+use clap_sys::plugin::clap_plugin;
+use clap_sys::process::{CLAP_PROCESS_ERROR, clap_process};
+use clap_sys::version::{CLAP_VERSION, clap_version_is_compatible};
+use std::ffi::{CStr, CString, c_char, c_void};
+use std::path::{Path, PathBuf};
+use std::ptr::{null, null_mut};
+use std::sync::mpsc::Sender;
+use std::thread::ThreadId;
+
+/// a port with more has nothing to do with stereo sound
+const CHANNELS_MOST: u32 = 64;
+const PORTS_MOST: u32 = 16;
+
+pub struct Library {
+    factory: *const clap_plugin_factory,
+    entry: *const clap_plugin_entry,
+    /// last, the two above lie in it
+    _file: Option<libloading::Library>,
+}
+
+/// what one says about itself
+#[derive(Clone, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
+pub struct About {
+    pub id: String,
+    pub name: String,
+    pub maker: String,
+}
+
+/// # Safety
+/// `text` is null or ends with a zero.
+unsafe fn words(text: *const c_char) -> String {
+    if text.is_null() {
+        return String::new();
+    }
+    // SAFETY: as promised above
+    unsafe { CStr::from_ptr(text) }.to_string_lossy().chars().filter(|c| !c.is_control()).take(100).collect()
+}
+
+/// On a Mac it is a folder, and the program lies in it.
+fn program(path: &Path) -> PathBuf {
+    let inside = path.join("Contents").join("MacOS");
+    let named = inside.join(path.file_stem().unwrap_or_default());
+    let first = || std::fs::read_dir(&inside).ok()?.flatten().map(|f| f.path()).next();
+    if named.is_file() { named } else { first().unwrap_or(path.into()) }
+}
+
+impl Library {
+    pub fn open(path: &Path) -> Result<Library, String> {
+        #[cfg(test)]
+        if path.starts_with(super::test_plugin::FILE) {
+            return Library::with(path, &super::test_plugin::ENTRY, None);
+        }
+        // SAFETY: this runs code of somebody else, that is why it has a process of its own
+        let file = unsafe { libloading::Library::new(program(path)) }.map_err(|e| e.to_string())?;
+        // SAFETY: the standard says what this name is
+        let entry =
+            unsafe { file.get::<*const clap_plugin_entry>(b"clap_entry\0") }.map_err(|_| t!("This is no CLAP plugin").to_string())?;
+        let entry = *entry;
+        Library::with(path, entry, Some(file))
+    }
+
+    fn with(path: &Path, entry: *const clap_plugin_entry, file: Option<libloading::Library>) -> Result<Library, String> {
+        let no = || t!("This is no CLAP plugin").to_string();
+        let name = CString::new(path.to_string_lossy().as_bytes()).map_err(|_| no())?;
+        // SAFETY: from here on the plugin keeps to the standard or brings down only this process. The functions are called in the
+        // order and on the threads it asks for, all pointers live as long as it says.
+        unsafe {
+            let e = entry.as_ref().filter(|e| clap_version_is_compatible(e.clap_version)).ok_or_else(no)?;
+            if !e.init.ok_or_else(no)?(name.as_ptr()) {
+                return Err(t!("The plugin did not start").into());
+            }
+            let factory = e.get_factory.ok_or_else(no)?(CLAP_PLUGIN_FACTORY_ID.as_ptr()).cast::<clap_plugin_factory>();
+            if factory.is_null() {
+                return Err(no());
+            }
+            Ok(Library { factory, entry, _file: file })
+        }
+    }
+
+    pub fn all(&self) -> Vec<About> {
+        // SAFETY: see `with`
+        unsafe {
+            let f = &*self.factory;
+            let (Some(count), Some(get)) = (f.get_plugin_count, f.get_plugin_descriptor) else { return vec![] };
+            let all = (0..count(f).min(1000)).filter_map(|i| get(f, i).as_ref());
+            all.map(|d| About { id: words(d.id), name: words(d.name), maker: words(d.vendor) }).filter(|a| !a.id.is_empty()).collect()
+        }
+    }
+
+    /// One of them, ready to get sound. `n` is what it is called in `Msg`.
+    pub fn make(&self, id: &str, n: u32, tx: Sender<Msg>) -> Result<Running, String> {
+        let hooks = Box::new(Hooks { n, tx, main: std::thread::current().id() });
+        let host = Box::new(clap_host {
+            clap_version: CLAP_VERSION,
+            host_data: (&raw const *hooks).cast_mut().cast(),
+            name: c"rustcut".as_ptr(),
+            vendor: c"rustcut".as_ptr(),
+            url: c"https://github.com/rustcut/rustcut".as_ptr(),
+            version: concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast(),
+            get_extension: Some(extension),
+            request_restart: Some(restart),
+            request_process: Some(nothing),
+            request_callback: Some(callback),
+        });
+        let id = CString::new(id).map_err(|e| e.to_string())?;
+        let gone = || t!("The plugin did not start").to_string();
+        // SAFETY: see `with`. `host` lies in a box that `Running` keeps until the plugin is destroyed
+        unsafe {
+            let create = (*self.factory).create_plugin.ok_or_else(gone)?;
+            let plugin = create(self.factory, &*host, id.as_ptr());
+            if plugin.is_null() {
+                return Err(gone());
+            }
+            let mut r = Running { plugin, ports: [vec![], vec![]], works: false, _host: host, _hooks: hooks };
+            if !(*plugin).init.is_some_and(|f| f(plugin)) || !r.activate() {
+                return Err(gone());
+            }
+            Ok(r)
+        }
+    }
+}
+
+impl Drop for Library {
+    fn drop(&mut self) {
+        // SAFETY: see `with`, whoever drops it has no plugin of it any more
+        unsafe {
+            if let Some(f) = (*self.entry).deinit {
+                f()
+            }
+        }
+    }
+}
+
+struct Hooks {
+    n: u32,
+    tx: Sender<Msg>,
+    main: ThreadId,
+}
+
+/// # Safety
+/// Only for the host that `make` gives to a plugin.
+unsafe fn hooks<'a>(host: *const clap_host) -> &'a Hooks {
+    // SAFETY: `make` has put it there and `Running` keeps it
+    unsafe { &*(*host).host_data.cast::<Hooks>() }
+}
+unsafe extern "C" fn extension(_: *const clap_host, id: *const c_char) -> *const c_void {
+    static THREADS: clap_host_thread_check = clap_host_thread_check { is_main_thread: Some(is_main), is_audio_thread: Some(is_audio) };
+    static LATENCY: clap_host_latency = clap_host_latency { changed: Some(nothing) };
+    // SAFETY: the plugin asks with a name that ends with a zero
+    match unsafe { CStr::from_ptr(id) } {
+        i if i == CLAP_EXT_THREAD_CHECK => (&raw const THREADS).cast(),
+        // it changes only while the plugin is not active, and then it is asked anyway
+        i if i == CLAP_EXT_LATENCY => (&raw const LATENCY).cast(),
+        _ => null(),
+    }
+}
+unsafe extern "C" fn is_main(host: *const clap_host) -> bool {
+    // SAFETY: the plugin gives back what it got
+    unsafe { hooks(host) }.main == std::thread::current().id()
+}
+unsafe extern "C" fn is_audio(host: *const clap_host) -> bool {
+    // SAFETY: as above
+    unsafe { hooks(host) }.main != std::thread::current().id()
+}
+unsafe extern "C" fn nothing(_: *const clap_host) {}
+unsafe extern "C" fn restart(host: *const clap_host) {
+    // SAFETY: as above
+    let h = unsafe { hooks(host) };
+    _ = h.tx.send(Msg::Restart(h.n));
+}
+unsafe extern "C" fn callback(host: *const clap_host) {
+    // SAFETY: as above
+    let h = unsafe { hooks(host) };
+    _ = h.tx.send(Msg::Callback(h.n));
+}
+
+unsafe extern "C" fn no_events(_: *const clap_input_events) -> u32 {
+    0
+}
+unsafe extern "C" fn no_event(_: *const clap_input_events, _: u32) -> *const clap_event_header {
+    null()
+}
+unsafe extern "C" fn any_event(_: *const clap_output_events, _: *const clap_event_header) -> bool {
+    true
+}
+
+/// channels of a port with the sound in them
+type Port = Vec<Box<[f32; CHUNK]>>;
+
+pub struct Running {
+    plugin: *const clap_plugin,
+    /// what goes in and what comes out, the first of each is the main one
+    ports: [Vec<Port>; 2],
+    works: bool,
+    _host: Box<clap_host>,
+    _hooks: Box<Hooks>,
+}
+
+// SAFETY: a plugin may be handed from its main thread to the one for sound and back, as long as only one has it. That is what the
+// standard asks for, and `Running` is never shared.
+unsafe impl Send for Running {}
+
+impl Running {
+    /// what it is asked about, null when it knows nothing of that
+    fn ask<T>(&self, what: &CStr) -> Option<&T> {
+        // SAFETY: the standard says which struct belongs to the name, and it lives as long as the plugin
+        unsafe { (*self.plugin).get_extension?(self.plugin, what.as_ptr()).cast::<T>().as_ref() }
+    }
+
+    /// on the main thread
+    pub fn activate(&mut self) -> bool {
+        for (side, ports) in [true, false].into_iter().zip(&mut [vec![], vec![]]) {
+            if let Some(clap_plugin_audio_ports { count: Some(count), get: Some(get) }) =
+                self.ask::<clap_plugin_audio_ports>(CLAP_EXT_AUDIO_PORTS)
+            {
+                // SAFETY: the plugin fills in the struct when it says yes, zeros are a good one until then
+                unsafe {
+                    for i in 0..count(self.plugin, side).min(PORTS_MOST) {
+                        let mut info: clap_audio_port_info = std::mem::zeroed();
+                        let known = get(self.plugin, i, side, &mut info);
+                        ports.push(
+                            (0..if known { info.channel_count.min(CHANNELS_MOST) } else { 0 }).map(|_| Box::new([0.0; CHUNK])).collect(),
+                        );
+                    }
+                }
+            }
+            self.ports[!side as usize] = std::mem::take(ports);
+        }
+        // SAFETY: on the main thread, and it is not active
+        unsafe { (*self.plugin).activate.is_some_and(|f| f(self.plugin, SR as f64, 1, CHUNK as u32)) }
+    }
+    /// on the main thread, after `rest`
+    pub fn deactivate(&mut self) {
+        // SAFETY: it is active and gets no sound now
+        unsafe { (*self.plugin).deactivate.iter().for_each(|f| f(self.plugin)) }
+    }
+    /// samples it is late, on the main thread
+    pub fn delay(&self) -> u32 {
+        // SAFETY: it is active
+        self.ask::<clap_plugin_latency>(CLAP_EXT_LATENCY).and_then(|l| l.get).map_or(0, |f| unsafe { f(self.plugin) })
+    }
+    pub fn main(&self) -> Main {
+        Main(self.plugin)
+    }
+    /// How many channels its main ports have. Without any it makes sound by itself or only listens.
+    pub fn channels(&self) -> [usize; 2] {
+        [0, 1].map(|i| self.ports[i].first().map_or(0, |p| p.len()))
+    }
+
+    /// Forget what was heard, on the thread for sound.
+    pub fn reset(&mut self) {
+        // SAFETY: on the thread for sound, and it is active
+        unsafe { (*self.plugin).reset.iter().for_each(|f| f(self.plugin)) }
+    }
+    /// No more sound for now, on the thread for sound.
+    pub fn rest(&mut self) {
+        if std::mem::take(&mut self.works) {
+            // SAFETY: `run` has started it
+            unsafe { (*self.plugin).stop_processing.iter().for_each(|f| f(self.plugin)) }
+        }
+    }
+    /// One chunk on the thread for sound. A plugin with one channel gets `side` of it, or both added up. False when it can not.
+    pub fn run(&mut self, chunk: &mut Chunk, side: Option<usize>) -> bool {
+        // SAFETY: on the thread for sound, and it is active
+        if !self.works && !unsafe { (*self.plugin).start_processing.is_none_or(|f| f(self.plugin)) } {
+            return false;
+        }
+        self.works = true;
+        if let Some(main) = self.ports[0].first_mut() {
+            let mono = main.len() == 1;
+            for (c, to) in main.iter_mut().enumerate() {
+                to.iter_mut().zip(&*chunk).for_each(|(to, v)| {
+                    *to = match side {
+                        None if mono => (v[0] + v[1]) * 0.5,
+                        Some(s) if mono => v[s],
+                        _ => v.get(c).copied().unwrap_or(0.0),
+                    }
+                });
+            }
+        }
+        let mut places = self
+            .ports
+            .each_mut()
+            .map(|p| p.iter_mut().map(|c| c.iter_mut().map(|c| c.as_mut_ptr()).collect::<Vec<_>>()).collect::<Vec<_>>());
+        let buffer = |c: &mut Vec<*mut f32>| clap_audio_buffer {
+            data32: c.as_mut_ptr(),
+            data64: null_mut(),
+            channel_count: c.len() as u32,
+            latency: 0,
+            constant_mask: 0,
+        };
+        let [ins, mut outs] = places.each_mut().map(|p| p.iter_mut().map(buffer).collect::<Vec<_>>());
+        let events = clap_input_events { ctx: null_mut(), size: Some(no_events), get: Some(no_event) };
+        let heard = clap_output_events { ctx: null_mut(), try_push: Some(any_event) };
+        let now = clap_process {
+            steady_time: -1,
+            frames_count: CHUNK as u32,
+            transport: null(),
+            audio_inputs: ins.as_ptr(),
+            audio_outputs: outs.as_mut_ptr(),
+            audio_inputs_count: ins.len() as u32,
+            audio_outputs_count: outs.len() as u32,
+            in_events: &events,
+            out_events: &heard,
+        };
+        // SAFETY: all of it lives until the call is over, and every channel has room for CHUNK samples
+        if !unsafe { (*self.plugin).process.is_some_and(|f| f(self.plugin, &now) != CLAP_PROCESS_ERROR) } {
+            return false;
+        }
+        let Some(main) = self.ports[1].first().filter(|m| !m.is_empty()) else { return true };
+        let mono = main.len() == 1;
+        for (i, v) in chunk.iter_mut().enumerate() {
+            // nobody wants to hear what comes after one that is no number
+            let clean = |x: f32| if x.is_finite() { x.clamp(-64.0, 64.0) } else { 0.0 };
+            match side {
+                Some(s) if mono => v[s] = clean(main[0][i]),
+                _ => *v = [clean(main[0][i]), clean(main[mono as usize ^ 1][i])],
+            }
+        }
+        true
+    }
+}
+
+/// What the main thread may do with a plugin while another thread has it for sound. It ends before the plugin does.
+pub struct Main(*const clap_plugin);
+
+impl Main {
+    /// it has asked for that
+    pub fn call(&self) {
+        // SAFETY: on the main thread, which is the only one that destroys it
+        unsafe { (*self.0).on_main_thread.iter().for_each(|f| f(self.0)) }
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        // SAFETY: on the main thread, and nobody else has it
+        unsafe { (*self.plugin).destroy.iter().for_each(|f| f(self.plugin)) }
+    }
+}

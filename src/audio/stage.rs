@@ -18,6 +18,7 @@ pub fn late(fx: &Fx) -> usize {
         Fx::Isolate(_) => IsolateDsp::LATE,
         Fx::Aged(_) => TapeDsp::LATE,
         Fx::Enhance(e) => e.chain().iter().map(late).sum(),
+        Fx::Plugin(p) => PluginDsp::late(p),
         _ => 0,
     }
 }
@@ -79,7 +80,7 @@ dsps! {
     Expander: ExpandDsp, Transients: HitDsp, Exciter: ExciteDsp, Width: WidthDsp,
     Chorus: ChorusDsp, Flanger: FlangeDsp, Phaser: PhaseDsp, Tremolo: TremoloDsp, Distortion: DirtDsp,
     Voice: VoiceDsp, Noise: NoiseDsp, Hum: HumDsp, Clicks: ClickDsp, Mouth: ClickDsp, Echo: EchoDsp, Wind: WindDsp,
-    Enhance: EnhanceDsp, Declip: DeclipDsp, Isolate: IsolateDsp, Aged: TapeDsp,
+    Enhance: EnhanceDsp, Declip: DeclipDsp, Isolate: IsolateDsp, Aged: TapeDsp, Plugin: PluginDsp,
 }
 
 pub struct Stage {
@@ -98,7 +99,8 @@ impl Stage {
         Stage { now: *fx, off, dsp: vec![], on, dry: Default::default(), warm: 0, at }
     }
     pub fn fits(&self, fx: &Fx) -> bool {
-        std::mem::discriminant(&self.now) == std::mem::discriminant(fx) && late(&self.now) == late(fx)
+        let another = |a: &Fx| matches!((a, fx), (Fx::Plugin(a), Fx::Plugin(b)) if a.of != b.of);
+        !another(&self.now) && std::mem::discriminant(&self.now) == std::mem::discriminant(fx) && late(&self.now) == late(fx)
     }
     pub fn run(&mut self, fx: &Fx, off: bool, bufs: &mut [Chunk]) -> Work {
         let was_off = std::mem::replace(&mut self.off, off);

@@ -15,6 +15,7 @@ mod meter;
 mod mix;
 mod pcm;
 mod player;
+mod plugin;
 mod record;
 mod remix;
 mod repair;
@@ -33,6 +34,8 @@ mod sync;
 mod tape;
 #[cfg(test)]
 pub mod tests;
+#[cfg(test)]
+mod trip_tests;
 mod turns;
 
 pub use alike::*;
@@ -51,6 +54,7 @@ pub use meter::*;
 pub use mix::*;
 pub use pcm::*;
 pub use player::*;
+pub use plugin::*;
 pub use record::*;
 pub use remix::*;
 pub use room::*;

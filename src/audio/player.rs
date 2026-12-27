@@ -135,6 +135,9 @@ impl Play {
     }
 }
 
+/// how long one block waits for plugins, a block is heard for 21 ms
+const PATIENCE: Duration = Duration::from_millis(5);
+
 /// Mix `out` as it sounds from sample `at` on at `speed`, for so many channels. Up to double speed, faster is only noise.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn mix_at(m: &mut Mixer, p: &Project, bank: &Bank, at: i64, speed: i64, channels: usize, all: &mut Vec<f32>, out: &mut [Wide]) {
@@ -231,6 +234,7 @@ impl Player {
                         let (project, channels) = (s.project.clone(), s.channels);
                         drop(s);
                         let mut raw = vec![Wide::default(); piece.needs()];
+                        crate::plugins::hurry(PATIENCE);
                         let mix = || mix_at(&mut mixer, &project, &bank, piece.at, piece.way, channels, &mut wide, &mut raw);
                         if std::panic::catch_unwind(std::panic::AssertUnwindSafe(mix)).is_err() {
                             mixer = Mixer::new(Some(me.1.clone()));
@@ -250,6 +254,7 @@ impl Player {
                     continue;
                 };
                 // A bug in here must not end this thread: without it nothing ever plays again, and the picture waits for the sound.
+                crate::plugins::hurry(PATIENCE);
                 let mix = || mix_at(&mut mixer, &project, &bank, at, speed, channels, &mut wide, &mut block[..n]);
                 if std::panic::catch_unwind(std::panic::AssertUnwindSafe(mix)).is_err() {
                     mixer = Mixer::new(Some(me.1.clone()));

@@ -188,6 +188,7 @@ pub(super) fn mixed(seat: &Seat, q: &Project, path: &Path, how: Heard, channels:
         for at in (0..end).step_by(SR as usize / 2) {
             let now = &mut block[..(end - at).min(SR / 2) as usize * count];
             mixer.mix_to(q, &seat.bank, at, 1, now, count);
+            crate::plugins::failed().map_or(Ok(()), Err)?;
             std::io::Write::write_all(&mut f, bytemuck::cast_slice(now)).map_err(say)?;
         }
         std::io::Write::flush(&mut f).map_err(say)

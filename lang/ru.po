@@ -560,6 +560,9 @@ msgstr "Изучаем движение камеры"
 msgid "there are too many files with this name"
 msgstr "слишком много файлов с таким именем"
 
+msgid "could not write to {}: {}"
+msgstr "не удалось записать в {}: {}"
+
 msgid "everything is written, but it could not get its name: {why}. It is {}"
 msgstr "всё записано, но переименовать не удалось: {why}. Результат лежит здесь: {}"
 
@@ -586,9 +589,6 @@ msgstr "для DNxHR нужно хотя бы 256 x 120. ProRes подходит
 
 msgid "ProRes and DNxHR go into a file that ends with .mov"
 msgstr "ProRes и DNxHR записываются в файл .mov"
-
-msgid "could not write to {}: {}"
-msgstr "не удалось записать в {}: {}"
 
 msgid "Preparing the sound"
 msgstr "Подготовка звука"
@@ -5028,6 +5028,40 @@ msgstr "Изменено размытие движения"
 msgid "Changed the mix"
 msgstr "Изменён микс"
 
+# ---------- plugins/clap.rs ----------
+
+msgid "This is no CLAP plugin"
+msgstr "Это не плагин CLAP"
+
+msgid "The plugin did not start"
+msgstr "Плагин не запустился"
+
+# ---------- plugins/mod.rs ----------
+
+msgid "The plugin {name} does not answer any more"
+msgstr "Плагин {name} перестал отвечать"
+
+msgid "The plugin {name} is not installed here"
+msgstr "Плагин {name} здесь не установлен"
+
+msgid "The plugin {name} has crashed"
+msgstr "В плагине {name} произошёл сбой"
+
+msgid "The plugin {name} has crashed{how}. It was started again"
+msgstr "В плагине {name} произошёл сбой{how}. Он запущен заново"
+
+msgid "The plugin {name} has crashed again{how}, so it stays off until rustcut is started anew"
+msgstr "В плагине {name} снова произошёл сбой{how}, он отключён до перезапуска rustcut"
+
+msgid "The plugin {name} has crashed{how}"
+msgstr "В плагине {name} произошёл сбой{how}"
+
+msgid "The plugin hangs or crashes when it is opened"
+msgstr "Плагин зависает или падает при открытии"
+
+msgid "The plugin {name} is too slow for this computer, so it is off while you play. An export has it"
+msgstr "Плагин {name} слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет"
+
 # ---------- render/gpu.rs ----------
 
 msgid "no usable graphics driver{why}"
@@ -6490,6 +6524,9 @@ msgstr "В этом файле {n} {n|звуковая дорожка|звуко
 msgid "Found {n} more in the same folder"
 msgstr "В той же папке {n|найден|найдено|найдено} ещё {n}"
 
+msgid "Another project is open now, so nothing was done with the file you chose"
+msgstr "Сейчас открыт другой проект, поэтому выбранный файл не использован"
+
 # ---------- ui/export/choice.rs ----------
 
 msgid "blocky, tiny file"
@@ -7247,9 +7284,6 @@ msgstr "Искать"
 
 msgid "Look"
 msgstr "Вид"
-
-msgid "Another project is open now, so nothing was done with the file you chose"
-msgstr "Сейчас открыт другой проект, поэтому выбранный файл не использован"
 
 msgid "None of them are in this folder"
 msgstr "В этой папке их нет"
@@ -10640,6 +10674,20 @@ msgstr "каждом 2-м"
 
 msgid "every 4th"
 msgstr "каждом 4-м"
+
+# ---------- ui/plugins.rs ----------
+
+msgid "{name} is among the plugins now"
+msgstr "{name} теперь в списке плагинов"
+
+msgid "Plugins"
+msgstr "Плагины"
+
+msgid "Add a CLAP plugin..."
+msgstr "Добавить плагин CLAP..."
+
+msgid "A plugin is a program of somebody else. Add only those you trust."
+msgstr "Плагин это чужая программа. Добавляйте только те, которым доверяете."
 
 # ---------- ui/preview/draw.rs ----------
 

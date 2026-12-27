@@ -1,0 +1,475 @@
+//! Plugins for sound, each file in a process of its own: what crashes or hangs there takes only its own sound with it.
+//! This is the side of rustcut, audio/plugin.rs is the effect in the mixer. The process is side.rs, and the memory between the
+//! two is shared.rs.
+//!
+//! A chunk that is handed out is taken back `AHEAD` chunks later. So the plugins work side by side while the mixer goes on, and
+//! one wake is enough for a block. What waiting for every answer costs is in docs/DECISIONS.md.
+mod clap;
+mod shared;
+mod side;
+#[cfg(test)]
+mod test_plugin;
+#[cfg(test)]
+mod tests;
+
+use crate::audio::Chunk;
+use crate::lock::{Condvar, Mutex};
+use crate::model::{Fx, Plugin, Project};
+use shared::{FROM, SLEEPS, Shared, WANTED};
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
+use std::io::{BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::*};
+use std::sync::{Arc, Weak};
+use std::time::{Duration, Instant};
+
+pub use clap::About;
+pub use side::{look, run};
+
+/// chunks between handing one out and taking it back
+pub const AHEAD: usize = 4;
+/// how long loading one may take, some read a lot of samples
+const LOADS: Duration = Duration::from_secs(60);
+/// how long one may take to say what is in it
+const LOOKS: Duration = Duration::from_secs(20);
+/// how long an export waits for one chunk
+const HANGS: Duration = Duration::from_secs(10);
+/// so long one that nobody uses stays, for the next jump of the playhead
+const IDLE: Duration = Duration::from_secs(30);
+/// A plugin that dies is started again once.
+const LIVES: u32 = 2;
+
+/// What there is to know about all of them.
+struct All {
+    /// What the plugin with this id is called in which file. A project only knows the id.
+    known: BTreeMap<String, (String, PathBuf)>,
+    running: BTreeMap<PathBuf, Weak<Process>>,
+    deaths: BTreeMap<PathBuf, u32>,
+    /// these are too slow for playing here
+    slow: Vec<String>,
+    idle: Vec<(Arc<Plug>, Instant)>,
+    news: Vec<String>,
+}
+static ALL: Mutex<All> =
+    Mutex::new(All { known: BTreeMap::new(), running: BTreeMap::new(), deaths: BTreeMap::new(), slow: vec![], idle: vec![], news: vec![] });
+
+/// The plugin of a project with this id is the one called `own` in this file.
+pub fn know(id: &str, own: &str, file: &Path) {
+    ALL.lock().unwrap().known.insert(id.into(), (own.into(), file.into()));
+}
+/// what went wrong since somebody asked last, each a sentence for the window
+pub fn news() -> Vec<String> {
+    std::mem::take(&mut ALL.lock().unwrap().news)
+}
+/// Ends those nobody has used for a while. Now and then, from any thread.
+pub fn tidy() {
+    let old: Vec<_> = ALL.lock().unwrap().idle.extract_if(.., |i| i.1.elapsed() > IDLE).collect();
+    drop(old); // outside of the lock, they may be the last of their process
+}
+
+/// Why there is no sound from a plugin. Everything but `Loads` stays as it is.
+#[derive(Clone, PartialEq, Debug)]
+pub enum No {
+    Loads,
+    Missing,
+    /// it was switched off, `news` has said why
+    Off,
+    /// a sentence
+    Broken(String),
+}
+
+impl No {
+    pub fn says(&self, name: &str) -> String {
+        match self {
+            No::Loads => tf!("The plugin {name} does not answer any more"),
+            No::Missing => tf!("The plugin {name} is not installed here"),
+            No::Off => tf!("The plugin {name} has crashed"),
+            No::Broken(why) => tf!("{name}: {why}"),
+        }
+    }
+}
+
+struct Process {
+    file: PathBuf,
+    /// only for the number that says whether it sleeps
+    shared: Shared,
+    /// lines that wait until it has started
+    input: Mutex<Result<ChildStdin, String>>,
+    plugs: Mutex<BTreeMap<u32, Weak<Plug>>>,
+    dead: AtomicBool,
+    _ticks: Ticks,
+}
+
+/// Windows looks at its clock every 15.6 ms, and so long every wait can take that should be over after 5. As long as this is there
+/// it looks every millisecond.
+struct Ticks;
+#[cfg(windows)]
+#[link(name = "winmm")]
+unsafe extern "system" {
+    fn timeBeginPeriod(ms: u32) -> u32;
+    fn timeEndPeriod(ms: u32) -> u32;
+}
+impl Ticks {
+    fn new() -> Ticks {
+        #[cfg(windows)]
+        // SAFETY: it takes a number
+        unsafe {
+            timeBeginPeriod(1);
+        }
+        Ticks
+    }
+}
+impl Drop for Ticks {
+    fn drop(&mut self) {
+        #[cfg(windows)]
+        // SAFETY: `new` has said the same number
+        unsafe {
+            timeEndPeriod(1);
+        }
+    }
+}
+
+impl Process {
+    fn start(file: &Path) -> std::io::Result<Arc<Process>> {
+        let shared = Shared::new()?;
+        let first = format!("{}\n", shared.path().display());
+        let p = Arc::new(Process {
+            file: file.into(),
+            shared,
+            input: Mutex::new(Err(first)),
+            plugs: Default::default(),
+            dead: AtomicBool::new(false),
+            _ticks: Ticks::new(),
+        });
+        let me = Arc::downgrade(&p);
+        let file = file.to_path_buf();
+        // starting a program takes longer than a block of sound
+        std::thread::spawn(move || {
+            let child = command(&file, false).and_then(|mut c| c.spawn());
+            let Ok(mut child) = child else {
+                me.upgrade().iter().for_each(|p| p.died(None));
+                return;
+            };
+            let (input, output) = (child.stdin.take(), child.stdout.take());
+            if let (Some(p), Some(mut input)) = (me.upgrade(), input) {
+                let mut waits = p.input.lock().unwrap();
+                if let Err(lines) = &*waits {
+                    _ = input.write_all(lines.as_bytes());
+                }
+                *waits = Ok(input);
+            }
+            for l in BufReader::new(output.expect("it is a pipe")).lines().map_while(Result::ok) {
+                let Some(p) = me.upgrade() else { break };
+                p.heard(&l);
+            }
+            match me.upgrade() {
+                Some(p) => p.died(Some(child)),
+                // the last plug was pulled, its input is closed
+                None => _ = child.wait(),
+            }
+        });
+        Ok(p)
+    }
+
+    fn say(&self, line: &str) {
+        match &mut *self.input.lock().unwrap() {
+            Ok(input) => _ = input.write_all(line.as_bytes()),
+            Err(waits) => *waits += line,
+        }
+    }
+    fn wake(&self) {
+        if self.shared.at(SLEEPS).swap(0, SeqCst) == 1 {
+            self.say("wake\n");
+        }
+    }
+
+    fn plug(&self, n: u32) -> Option<Arc<Plug>> {
+        self.plugs.lock().unwrap().get(&n)?.upgrade()
+    }
+    fn heard(&self, line: &str) {
+        let mut words = line.splitn(3, ' ');
+        let (what, n, rest) = (words.next(), words.next().and_then(|n| n.parse().ok()), words.next().unwrap_or(""));
+        let Some(plug) = n.and_then(|n| self.plug(n)) else { return };
+        match what {
+            Some("here") => plug.set(Ok(rest.parse().unwrap_or(0))),
+            Some("bad") => plug.set(Err(No::Broken(rest.into()))),
+            Some("woke") => plug.set_nothing(),
+            _ => return,
+        }
+        [&plug.shared, &self.shared].into_iter().for_each(Shared::is_open);
+    }
+    /// It ended by itself.
+    fn died(&self, child: Option<Child>) {
+        let how = child.and_then(|mut c| c.wait().ok()).map_or(String::new(), |s| format!(" ({s})"));
+        self.dead.store(true, SeqCst);
+        let name = self.file.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+        let mut all = ALL.lock().unwrap();
+        let deaths = all.deaths.entry(self.file.clone()).or_default();
+        *deaths += 1;
+        let again = *deaths < LIVES;
+        all.news.push(if again {
+            tf!("The plugin {name} has crashed{how}. It was started again")
+        } else {
+            tf!("The plugin {name} has crashed again{how}, so it stays off until rustcut is started anew")
+        });
+        // what idles in it is of no use any more
+        let gone: Vec<_> = all.idle.extract_if(.., |i| std::ptr::eq(&*i.0.process, self)).collect();
+        drop(all);
+        drop(gone);
+        let plugs: Vec<_> = self.plugs.lock().unwrap().values().filter_map(Weak::upgrade).collect();
+        plugs.iter().for_each(|p| p.set(Err(No::Broken(tf!("The plugin {name} has crashed{how}")))));
+    }
+}
+
+/// This program as the one that runs a plugin, or only looks what is in the file.
+fn command(file: &Path, look: bool) -> std::io::Result<Command> {
+    let mut c = Command::new(std::env::current_exe()?);
+    #[cfg(not(test))]
+    c.arg("plugin").args(look.then_some("look")).arg(file);
+    #[cfg(test)]
+    c.args(["--exact", "plugins::tests::the_other_side", "--ignored", "--nocapture"])
+        .env("RUSTCUT_TEST_PLUGIN", file)
+        .env("RUSTCUT_TEST_LOOK", look.to_string());
+    c.env("RUSTCUT_SPEAK", crate::lang::now().code);
+    c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut c, 0x0800_0000); // no console window
+    Ok(c)
+}
+
+/// A plugin on one pair of speakers of one strip.
+pub struct Plug {
+    id: String,
+    n: u32,
+    process: Arc<Process>,
+    shared: Shared,
+    /// its delay in samples once it is there
+    state: Mutex<Result<u32, No>>,
+    news: Condvar,
+    /// the number of the next chunk, numbers never come again
+    next: AtomicU32,
+    /// Its last chunk came too late. Until it has caught up nobody who is in a hurry waits for it, the others need that time.
+    behind: AtomicBool,
+}
+
+impl Plug {
+    fn set(&self, to: Result<u32, No>) {
+        *self.state.lock().unwrap() = to;
+        self.news.notify_all();
+    }
+    fn set_nothing(&self) {
+        // whoever is about to wait has the lock
+        drop(self.state.lock().unwrap());
+        self.news.notify_all();
+    }
+    /// its delay in samples
+    pub fn state(&self) -> Result<u32, No> {
+        self.state.lock().unwrap().clone()
+    }
+
+    /// Hands out the next chunk and gives its number.
+    pub fn hand(&self, chunk: &Chunk) -> u32 {
+        let k = self.next.fetch_add(1, SeqCst);
+        self.shared.hand(k, chunk);
+        TOUCHED.with_borrow_mut(|t| {
+            if !t.iter().any(|p| Arc::ptr_eq(p, &self.process)) {
+                t.push(self.process.clone());
+            }
+        });
+        k
+    }
+
+    /// The chunk with this number. `No::Loads` when it is not there in time.
+    pub fn take(&self, k: u32) -> Result<Chunk, No> {
+        if let Some(c) = self.shared.back(k) {
+            self.behind.store(false, Relaxed);
+            return Ok(c);
+        }
+        wake_all();
+        if hurries() && self.behind.load(Relaxed) {
+            self.state()?;
+            return Err(No::Loads);
+        }
+        let begin = Instant::now();
+        let r = self.wait(k);
+        self.behind.store(r.is_err(), Relaxed);
+        HURRY.set(HURRY.get().map(|h| h.saturating_sub(begin.elapsed())));
+        r
+    }
+    fn wait(&self, k: u32) -> Result<Chunk, No> {
+        let mut state = self.state.lock().unwrap();
+        if HURRY.get().is_none() {
+            let loads = |s: &mut Result<u32, No>| *s == Err(No::Loads);
+            state = self.news.wait_timeout_while(state, LOADS, loads).unwrap().0;
+        }
+        state.clone()?;
+        let begin = Instant::now();
+        let most = HURRY.get().unwrap_or(HANGS);
+        loop {
+            self.shared.at(WANTED).store(k + 1, SeqCst);
+            if let Some(c) = self.shared.back(k) {
+                return Ok(c);
+            }
+            state.clone()?;
+            let left = most.saturating_sub(begin.elapsed());
+            if left.is_zero() {
+                return Err(No::Loads);
+            }
+            state = self.news.wait_timeout(state, left).unwrap().0;
+        }
+    }
+}
+
+// stays English
+impl Drop for Plug {
+    fn drop(&mut self) {
+        self.process.plugs.lock().unwrap().remove(&self.n);
+        self.process.say(&format!("end {}\n", self.n));
+    }
+}
+
+/// Holds a plug as long as somebody uses it. Then it idles for the next one, who may need it in a moment after a jump.
+pub struct Hold(Arc<Plug>);
+impl std::ops::Deref for Hold {
+    type Target = Plug;
+    fn deref(&self) -> &Plug {
+        &self.0
+    }
+}
+impl Drop for Hold {
+    fn drop(&mut self) {
+        if !self.0.process.dead.load(SeqCst) {
+            ALL.lock().unwrap().idle.push((self.0.clone(), Instant::now()));
+        }
+    }
+}
+
+/// One of these plugins, for a new piece of sound. It may still be loading.
+pub fn hold(id: &str) -> Result<Hold, No> {
+    let mut all = ALL.lock().unwrap();
+    if HURRY.get().is_some() && all.slow.iter().any(|s| s == id) {
+        return Err(No::Off);
+    }
+    let (own, file) = all.known.get(id).cloned().ok_or(No::Missing)?;
+    if all.deaths.get(&file).is_some_and(|d| *d >= LIVES) {
+        return Err(No::Off);
+    }
+    // Many plugins keep something of the sound before when they are told to forget it. An export has to be the same every time, so
+    // it gets a new one.
+    let idles = |i: &(Arc<Plug>, Instant)| hurries() && i.0.id == id && !i.0.process.dead.load(SeqCst);
+    if let Some(i) = all.idle.iter().rposition(idles) {
+        let plug = all.idle.swap_remove(i).0;
+        plug.shared.at(FROM).store(plug.next.load(SeqCst), SeqCst);
+        return Ok(Hold(plug));
+    }
+    let broken = |e: std::io::Error| No::Broken(crate::model::plain(&e));
+    let process = match all.running.get(&file).and_then(Weak::upgrade).filter(|p| !p.dead.load(SeqCst)) {
+        Some(p) => p,
+        None => {
+            let p = Process::start(&file).map_err(broken)?;
+            all.running.insert(file, Arc::downgrade(&p));
+            p
+        }
+    };
+    drop(all);
+    static N: AtomicU32 = AtomicU32::new(1);
+    let plug = Arc::new(Plug {
+        id: id.into(),
+        n: N.fetch_add(1, Relaxed),
+        process: process.clone(),
+        shared: Shared::new().map_err(broken)?,
+        state: Mutex::new(Err(No::Loads)),
+        news: Condvar::new(),
+        next: AtomicU32::new(0),
+        behind: AtomicBool::new(false),
+    });
+    process.plugs.lock().unwrap().insert(plug.n, Arc::downgrade(&plug));
+    // stays English
+    process.say(&format!("new {} {own}\t{}\n", plug.n, plug.shared.path().display()));
+    Ok(Hold(plug))
+}
+
+/// Loads every plugin of a project and writes down how late each is. Err when one can not be had. This takes its time.
+pub fn settle(p: &mut Project) -> Result<(), String> {
+    let mut end = Ok(());
+    p.in_all_lines(|p| {
+        let strips = p.tracks.iter_mut().chain(&mut p.buses).flat_map(|t| {
+            let clips = t.clips.iter_mut().flat_map(|c| &mut c.sound_effects);
+            t.effects.iter_mut().chain(clips)
+        });
+        for e in strips.filter(|e| !e.off) {
+            let Fx::Plugin(plugin) = &mut e.fx else { continue };
+            if end.is_ok() {
+                end = delay(&plugin.of.id).map(|d| plugin.delay = d).map_err(|no| no.says(&plugin.of.name));
+            }
+        }
+    });
+    end
+}
+/// The same for a plugin that is to be put into a project.
+pub fn ready(p: Plugin) -> Result<Plugin, String> {
+    delay(&p.of.id).map(|delay| Plugin { delay, ..p }).map_err(|no| no.says(&p.of.name))
+}
+/// What is in this file. A process of its own opens it, for the case that it crashes.
+pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
+    let c = command(file, true).map_err(|e| crate::model::plain(&e))?;
+    let out = crate::media::within(c, LOOKS).map_err(|e| e.to_string())?;
+    let text = String::from_utf8_lossy(&out.stdout);
+    if let Some(why) = text.lines().find_map(|l| l.strip_prefix("bad\t")) {
+        return Err(why.into());
+    }
+    let mut all = vec![];
+    for l in text.lines() {
+        if let ["plugin", id, name, maker] = l.split('\t').collect::<Vec<_>>()[..] {
+            all.push(About { id: id.into(), name: name.into(), maker: maker.into() });
+        }
+    }
+    if all.is_empty() { Err(t!("The plugin hangs or crashes when it is opened").into()) } else { Ok(all) }
+}
+/// Loads a plugin and asks how many samples late it is.
+fn delay(id: &str) -> Result<u32, No> {
+    let plug = hold(id)?;
+    let state = plug.state.lock().unwrap();
+    plug.news.wait_timeout_while(state, LOADS, |s| *s == Err(No::Loads)).unwrap().0.clone()
+}
+
+/// This one does not keep up while playing. An export has the time for it.
+pub fn too_slow(id: &str, name: &str) {
+    let mut all = ALL.lock().unwrap();
+    if !all.slow.iter().any(|s| s == id) {
+        all.slow.push(id.into());
+        all.news.push(tf!("The plugin {name} is too slow for this computer, so it is off while you play. An export has it"));
+    }
+}
+
+thread_local! {
+    /// How long this thread may still wait for all plugins together, None for as long as it takes.
+    static HURRY: Cell<Option<Duration>> = const { Cell::new(None) };
+    static TOUCHED: RefCell<Vec<Arc<Process>>> = const { RefCell::new(vec![]) };
+    static FAILED: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
+/// For the player: the sound that this thread mixes next is heard in a moment, so it goes on without what comes too late.
+pub fn hurry(most: Duration) {
+    HURRY.set(Some(most));
+}
+pub fn hurries() -> bool {
+    HURRY.get().is_some()
+}
+/// The mixer jumped and has more to do before it goes on.
+pub fn jumped() {
+    HURRY.set(HURRY.get().map(|h| h + Duration::from_millis(60)));
+}
+/// So that they work while nobody waits. At the end of a block.
+pub fn wake_all() {
+    TOUCHED.take().iter().for_each(|p| p.wake());
+}
+/// Why what this thread has mixed since it asked last lacks a plugin. Only when it had the time to wait.
+pub fn failed() -> Option<String> {
+    FAILED.take()
+}
+pub fn fail(why: String) {
+    FAILED.with_borrow_mut(|f| _ = f.get_or_insert(why));
+}

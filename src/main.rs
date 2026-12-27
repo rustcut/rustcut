@@ -15,6 +15,7 @@ mod freesound;
 mod lock;
 mod media;
 mod model;
+mod plugins;
 mod presence;
 mod render;
 mod speech;
@@ -23,8 +24,14 @@ mod ui;
 mod update;
 
 fn main() {
-    crash::watch(Some(&ui::config_dir()));
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // it is there to die instead of rustcut, whoever has started it says so
+    match &args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["plugin", "look", file] => std::process::exit(plugins::look(file.as_ref()).is_err() as i32),
+        ["plugin", file] => std::process::exit(plugins::run(file.as_ref()).is_err() as i32),
+        _ => {}
+    }
+    crash::watch(Some(&ui::config_dir()));
     if cli::wants(&args) {
         std::process::exit(cli::run(&args));
     }

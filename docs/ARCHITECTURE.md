@@ -63,6 +63,7 @@ src/
     scopes   waveform, parade, vectorscope and histogram of a finished picture, counted on the card
   audio/     pcm (decoded sound), bank (all of them), player, scrub (heard while the playhead is moved), meter (levels for the ui), loudness (LUFS)
     mix      Mixer: tracks, groups and sends into the sound of player and export
+    plugin   a plugin of somebody else as an effect, with its delay taken out and the sound without it when it fails
     clips    the clips of a track: speed, fades, gain, effects of their own
     stretch  another speed at the same pitch
     stems    the mix in parts, for each track or group, all at once and in sum the mix
@@ -95,6 +96,9 @@ src/
              template/music the songs for them, computed. The window is ui/templates.rs, the panel ui/templates/panel.rs
   lang.rs    the language of the window: `t!`, `tf!`, plural forms, the language of the system. Every folder may use it. The files are in lang/
   cli.rs     rustcut render ...
+  plugins/   CLAP plugins for sound, each file in a process of its own. mod is the side of rustcut, side the process, clap what is in it
+             (all calls into other people's code), shared the memory between the two, test_plugin some that crash, hang and are late.
+             The list of those that somebody has added, and the menu, is ui/plugins.rs
   checkup.rs tries every decoder and encoder, for Settings > Check this computer and `rustcut check`
   crash.rs   the note that stays when the program dies without a panic, what is in it no longer allocates or locks
   update.rs  finds, checks and installs new releases, made by tools/release.sh
@@ -135,6 +139,7 @@ Lower folders never use higher ones: `model` knows nothing else, `ui` may use ev
 - **Saving is automatic.** `ui/files/saver.rs` is the only thread that writes projects: into their file once they have one, into `autosave/` before that. A lock file per draft and per open project tells windows apart, the system frees it after a crash. `tools/crash.sh` proves it with kill -9.
 - **After a panic the project file is left alone.** `Editor::after_a_bug` takes back what that picture did to the project, and until somebody saves on purpose every change goes into a draft beside it (`Work::apart`). The next start offers both.
 - **Whoever puts a file into the cache says `cache_grew()`.** It cleans down to the limit in the background, at most once a minute, and leaves what somebody has open or is still writing. So hold a shared lock on a new file until it is loaded.
+- **Whoever mixes says whether he has time.** `plugins::hurry` before mixing: only the player does, it goes on without a plugin that is late. All others wait, and ask `plugins::failed()` afterwards, or a file would lack an effect and nobody knew.
 - **A few sounds are decoded at a time** (`hire` in audio/bank.rs), what is heard or waited for goes first. Who waits for other sounds while one is being made does that in `Seat::aside`, or all seats wait for each other.
 - **Whoever writes a project into a file writes `p.packed()`.** Effects only know the number of their LUT, `packed` puts the tables beside them.
 - **What can be made can be saved.** `Editor::commit` sends every step through `Project::as_saved`, the same `check` that opens a file. A list that gets too long is refused there with the sentence in `limits.rs`, so opening never drops what the window took.

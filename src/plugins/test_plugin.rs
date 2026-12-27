@@ -1,0 +1,163 @@
+//! A CLAP file inside of the test program, with plugins that do what others do by accident.
+use crate::audio::CHUNK;
+use clap_sys::entry::clap_plugin_entry;
+use clap_sys::ext::audio_ports::{CLAP_EXT_AUDIO_PORTS, clap_audio_port_info, clap_plugin_audio_ports};
+use clap_sys::ext::latency::{CLAP_EXT_LATENCY, clap_plugin_latency};
+use clap_sys::factory::plugin_factory::clap_plugin_factory;
+use clap_sys::host::clap_host;
+use clap_sys::plugin::{clap_plugin, clap_plugin_descriptor};
+use clap_sys::process::{CLAP_PROCESS_CONTINUE, clap_process};
+use clap_sys::version::CLAP_VERSION;
+use std::collections::VecDeque;
+use std::ffi::{CStr, c_char, c_void};
+use std::ptr::null;
+use std::time::Duration;
+
+pub const FILE: &str = "/rustcut-test-plugin";
+pub const DELAY: usize = 1000;
+
+const IDS: [&CStr; 7] = [c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken"];
+
+pub static ENTRY: clap_plugin_entry =
+    clap_plugin_entry { clap_version: CLAP_VERSION, init: Some(init), deinit: Some(deinit), get_factory: Some(factory) };
+static FACTORY: clap_plugin_factory =
+    clap_plugin_factory { get_plugin_count: Some(count), get_plugin_descriptor: Some(about), create_plugin: Some(create) };
+// stays English
+static ABOUT: [clap_plugin_descriptor; IDS.len()] = {
+    let mut all = [clap_plugin_descriptor {
+        clap_version: CLAP_VERSION,
+        id: null(),
+        name: c"Test".as_ptr(),
+        vendor: c"rustcut".as_ptr(),
+        url: null(),
+        manual_url: null(),
+        support_url: null(),
+        version: null(),
+        description: null(),
+        features: null(),
+    }; IDS.len()];
+    let mut i = 0;
+    while i < IDS.len() {
+        all[i].id = IDS[i].as_ptr();
+        i += 1;
+    }
+    all
+};
+
+struct State {
+    id: &'static CStr,
+    line: VecDeque<[f32; 2]>,
+    chunks: usize,
+}
+
+unsafe extern "C" fn init(_: *const c_char) -> bool {
+    println!("a plugin that talks\nwake 1");
+    true
+}
+unsafe extern "C" fn deinit() {}
+unsafe extern "C" fn factory(_: *const c_char) -> *const c_void {
+    (&raw const FACTORY).cast()
+}
+unsafe extern "C" fn count(_: *const clap_plugin_factory) -> u32 {
+    IDS.len() as u32
+}
+unsafe extern "C" fn about(_: *const clap_plugin_factory, i: u32) -> *const clap_plugin_descriptor {
+    ABOUT.get(i as usize).map_or(null(), |a| a)
+}
+unsafe extern "C" fn create(_: *const clap_plugin_factory, _: *const clap_host, id: *const c_char) -> *const clap_plugin {
+    // SAFETY: the host gives a text that ends with a zero
+    let id = unsafe { CStr::from_ptr(id) };
+    let Some(i) = IDS.iter().position(|x| *x == id) else { return null() };
+    let state = Box::new(State { id: IDS[i], line: [[0.0; 2]; DELAY].into(), chunks: 0 });
+    Box::into_raw(Box::new(clap_plugin {
+        desc: &ABOUT[i],
+        plugin_data: Box::into_raw(state).cast(),
+        init: Some(start),
+        destroy: Some(destroy),
+        activate: Some(activate),
+        deactivate: Some(nothing),
+        start_processing: Some(start),
+        stop_processing: Some(nothing),
+        reset: Some(reset),
+        process: Some(process),
+        get_extension: Some(extension),
+        on_main_thread: Some(nothing),
+    }))
+}
+
+/// # Safety
+/// Only for a plugin out of `create`.
+#[allow(clippy::mut_from_ref)]
+unsafe fn state<'a>(p: *const clap_plugin) -> &'a mut State {
+    // SAFETY: `create` has put it there, and the host calls from one thread at a time
+    unsafe { &mut *(*p).plugin_data.cast::<State>() }
+}
+unsafe extern "C" fn start(p: *const clap_plugin) -> bool {
+    // SAFETY: see `state`
+    unsafe { state(p) }.id != c"broken"
+}
+unsafe extern "C" fn nothing(_: *const clap_plugin) {}
+unsafe extern "C" fn activate(_: *const clap_plugin, _: f64, _: u32, _: u32) -> bool {
+    true
+}
+unsafe extern "C" fn destroy(p: *const clap_plugin) {
+    // SAFETY: both came out of a box in `create`
+    unsafe {
+        drop(Box::from_raw((*p).plugin_data.cast::<State>()));
+        drop(Box::from_raw(p.cast_mut()));
+    }
+}
+unsafe extern "C" fn reset(p: *const clap_plugin) {
+    // SAFETY: see `state`
+    unsafe { state(p) }.line.iter_mut().for_each(|v| *v = [0.0; 2]);
+}
+unsafe extern "C" fn extension(_: *const clap_plugin, id: *const c_char) -> *const c_void {
+    static PORTS: clap_plugin_audio_ports = clap_plugin_audio_ports { count: Some(one), get: Some(port) };
+    static LATENCY: clap_plugin_latency = clap_plugin_latency { get: Some(delay) };
+    // SAFETY: the host gives a text that ends with a zero
+    match unsafe { CStr::from_ptr(id) } {
+        i if i == CLAP_EXT_AUDIO_PORTS => (&raw const PORTS).cast(),
+        i if i == CLAP_EXT_LATENCY => (&raw const LATENCY).cast(),
+        _ => null(),
+    }
+}
+unsafe extern "C" fn one(_: *const clap_plugin, _: bool) -> u32 {
+    1
+}
+unsafe extern "C" fn port(p: *const clap_plugin, _: u32, _: bool, info: *mut clap_audio_port_info) -> bool {
+    // SAFETY: the host gives a struct to fill in, for the rest see `state`
+    unsafe { (*info).channel_count = if state(p).id == c"mono" { 1 } else { 2 } };
+    true
+}
+unsafe extern "C" fn delay(p: *const clap_plugin) -> u32 {
+    // SAFETY: see `state`
+    if unsafe { state(p) }.id == c"late" { DELAY as u32 } else { 0 }
+}
+unsafe extern "C" fn process(p: *const clap_plugin, now: *const clap_process) -> i32 {
+    // SAFETY: the host gives one port on each side with as many channels as it was told, each with `frames_count` samples
+    unsafe {
+        let s = state(p);
+        s.chunks += 1;
+        match s.id {
+            i if i == c"crash" && s.chunks > 100 => std::process::abort(),
+            i if i == c"hang" && s.chunks > 100 => loop {
+                std::thread::sleep(Duration::from_secs(1));
+            },
+            i if i == c"slow" && s.chunks.is_multiple_of(4) => std::thread::sleep(Duration::from_millis(30)),
+            _ => {}
+        }
+        let (from, to) = (&*(*now).audio_inputs, &*(*now).audio_outputs);
+        assert!((*now).frames_count as usize == CHUNK);
+        for i in 0..CHUNK {
+            let mut v = [0f32; 2];
+            let n = from.channel_count as usize;
+            (0..n).for_each(|c| v[c] = *(*from.data32.add(c)).add(i));
+            if s.id == c"late" {
+                s.line.push_back(v);
+                v = s.line.pop_front().unwrap_or_default();
+            }
+            (0..n).for_each(|c| *(*to.data32.add(c)).add(i) = v[c] * 0.5);
+        }
+    }
+    CLAP_PROCESS_CONTINUE
+}

@@ -72,7 +72,7 @@ fn settings(ed: &mut Editor, ui: &mut Ui, whose: Whose, i: usize) {
     }
     let was = fx;
     let mut off = e.off;
-    let fresh = Fx::by_name(fx.name()).unwrap_or(fx);
+    let fresh = if matches!(fx, Fx::Plugin(_)) { fx } else { Fx::by_name(fx.name()).unwrap_or(fx) };
     ui.horizontal(|ui| {
         let mut on = !off;
         ui.checkbox(&mut on, t!("On"));
