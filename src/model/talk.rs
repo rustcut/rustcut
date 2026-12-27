@@ -252,9 +252,13 @@ impl Project {
             (Some(Gone::After), Some(c)) => (c.1 as f64, c.1 as f64),
             _ => (w.from, w.to),
         };
-        // What was between two words in their file counts too, or the text would flow together once its pauses are cut.
+        // What was between two words in their file counts too, or the text would flow together once its pauses are cut. Another
+        // recording is always a new paragraph.
         let paused = |a: &Told, b: &Told, now: f64| {
-            let near = (a.word.media, a.word.talk) == (b.word.media, b.word.talk) && a.word.n.abs_diff(b.word.n) == 1;
+            if a.word.media != b.word.media {
+                return f64::MAX;
+            }
+            let near = a.word.talk == b.word.talk && a.word.n.abs_diff(b.word.n) == 1;
             let (first, next) = if a.word.n < b.word.n { (a, b) } else { (b, a) };
             let own = self.word(first.word).zip(self.word(next.word)).filter(|_| near);
             now.max(own.map_or(0.0, |(x, y)| (y.start - x.end) as f64 / 1000.0 * second))

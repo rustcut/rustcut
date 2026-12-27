@@ -326,6 +326,12 @@ fn paragraphs_end_at_pauses_and_with_the_speaker() {
     p.tracks[1].clips.push(Clip::new(61, Kind::Media(103), 0, 1800));
     p.media[1].talks = vec![talk("never")];
     assert_eq!(parts(&p), [(0, "one two".to_string()), (1, "hello".into()), (0, "three four".into())]);
+    // another recording right behind it
+    let mut p = film("one two");
+    p.media.push(Media { id: 102, talks: vec![talk("three")], ..p.media[0].clone() });
+    p.trim_end(1, 52, true);
+    p.tracks[0].clips.push(Clip { src_in: 1.0, ..Clip::new(7, Kind::Media(102), 52, 30) });
+    assert_eq!(parts(&p), [(0, "one two".to_string()), (0, "three".into())]);
     let p = film(&"We go on and on. ".repeat(30));
     let all = parts(&p);
     assert!(all.len() == 3 && all.iter().all(|p| p.1.ends_with("on.")), "{all:?}");

@@ -48,6 +48,8 @@ pub struct State {
     /// keys that were meant for the text
     keys: Vec<(Key, Modifiers)>,
     tidy: Option<Tidy>,
+    /// the mouse has not moved since a cut, so nothing is said about what lies under it
+    still: Option<Pos2>,
     /// this word comes into view
     reveal: Option<usize>,
     /// somebody has scrolled away while it plays, so the text does not follow
@@ -545,6 +547,7 @@ fn act(ed: &mut Editor, ui: &Ui, st: &mut State, sheet: &Sheet, what: Do) {
             ed.edit().cut_out(&cuts, &sheet.t.tracks());
             // the cursor stays before the next word, also when the text is another one
             st.sel = Some((r.end, r.end));
+            st.still = ui.input(|i| i.pointer.latest_pos());
             if let Some(first) = cuts.first() {
                 ed.seek(first.0);
             }
@@ -899,7 +902,7 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
                 _ => "",
             };
             let r = r.clone().on_hover_cursor(icon);
-            if !hint.is_empty() && !r.dragged() {
+            if !hint.is_empty() && !r.dragged() && mouse != st.still {
                 r.on_hover_text_at_pointer(hint);
             }
         } else if let Some(Hit::Pause(n)) = under {
