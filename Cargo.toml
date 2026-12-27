@@ -72,8 +72,12 @@ unsafe_op_in_unsafe_fn = "deny"
 [lints.clippy]
 undocumented_unsafe_blocks = "warn"
 
+# Our own crate is not optimised, that takes a minute after every edit. For heavy sums CARGO_PROFILE_DEV_OPT_LEVEL=1 does it, and
+# then lto = "off" keeps rustc from optimising all parts of the crate together once more.
 [profile.dev]
 debug = "line-tables-only"
+lto = "off"
+[profile.dev.package."*"]
 opt-level = 1
 
 # pictures of proxies are decoded while the mouse moves

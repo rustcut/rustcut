@@ -1,8 +1,10 @@
-//! Puts the icon into the .exe. Without windres the program is the same, only without a picture in the explorer.
+//! Puts the icon into the .exe. Without windres the program is the same, only without a picture in the explorer. And tests with a
+//! time limit are told whether they were optimised.
 use std::process::Command;
 
 fn main() {
     println!("cargo:rerun-if-changed=assets/rustcut.ico");
+    println!("cargo:rustc-env=OPT_LEVEL={}", std::env::var("OPT_LEVEL").unwrap());
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }

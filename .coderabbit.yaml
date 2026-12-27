@@ -1,0 +1,11 @@
+# Reads pull requests, into next too. Only what it finds, nothing around it.
+reviews:
+  profile: chill
+  high_level_summary: false
+  sequence_diagrams: false
+  related_issues: false
+  related_prs: false
+  suggested_reviewers: false
+  suggested_labels: false
+  auto_review:
+    base_branches: ["^next$"]

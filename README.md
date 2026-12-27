@@ -36,7 +36,7 @@ Cutting, titles, transitions, effects, colour, sound, templates that only need y
 
 <br clear="both">
 
-<img src="docs/crabs/cry.png" height="26" alt=""> What it can not do yet: edit several cameras at once, plugins. The [roadmap](ROADMAP.md) has the long list, with what is done and what is only half done.
+<img src="docs/crabs/cry.png" height="26" alt=""> What it can not do yet: grade or export HDR, plugins for the picture, Macs with an Intel processor. The [roadmap](ROADMAP.md) has the long list, with what is done and what is only half done.
 
 <a id="install"></a>
 

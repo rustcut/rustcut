@@ -7,6 +7,7 @@ export GH_TOKEN=$(gh auth token -u mehhovcki-ai)
 [ -z "$(git status --porcelain)" ] || { echo "commit your changes first"; exit 1; }
 commit=$(git rev-parse HEAD) file=tests-${commit:0:12}.zip
 tools/remote.sh 'export RUSTFLAGS="--remap-path-prefix=$HOME="
+    export CARGO_PROFILE_DEV_OPT_LEVEL=1 # as in pull.yml
     exe=$(cargo test --locked --no-run --target x86_64-pc-windows-gnullvm --target-dir target/wintest 2>&1 | tee /dev/stderr | sed -n "s/.*Executable.*(\(.*\))/\1/p")
     tools/plugin32.sh test
     d=target/wintest/tests small=target/win32/i686-pc-windows-gnullvm/release; rm -rf $d && mkdir $d && llvm-strip -o $d/tests.exe "$exe"
