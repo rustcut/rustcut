@@ -428,16 +428,15 @@ fn windows(ed: &mut Editor, front: bool) {
     all.retain_mut(|o| {
         let p = ed.p.clone();
         let Some(e) = effect(&p, o.seat).filter(|e| e.plugin().is_some_and(|p| o.window.is_for(p))) else { return false };
-        match o.window.is_open() {
-            Ok(true) => {}
-            Ok(false) => return false,
+        let open = match o.window.is_open() {
+            Ok(open) => open,
             Err(why) => {
                 if o.asked {
                     ed.complain(No::Broken(why).says(o.name));
                 }
                 return false;
             }
-        }
+        };
         if let Some((turned, state)) = o.window.news() {
             // all that was not turned here is in the state, when it has one
             let ours = |of: &Value| state.is_none() || e.turned.iter().any(|t| t.of.key == of.key);
@@ -449,13 +448,13 @@ fn windows(ed: &mut Editor, front: bool) {
             if state.is_some() || !turned.is_empty() {
                 mixer::by_window(ed, o.seat, &turned, state);
             }
-        } else if ed.rate == 0.0 {
+        } else if open && ed.rate == 0.0 {
             o.window.tell(e.state.as_ref(), &e.turned_at(mixer::moment(&p, o.seat.0, ed.head()) as f64));
         }
         if front != ed.plugins.front {
             o.window.front(front);
         }
-        true
+        open
     });
     ed.plugins.own = all;
     ed.plugins.front = front;
@@ -640,4 +639,19 @@ fn plugins_are_found_where_they_lie() {
     std::fs::write(&one, "another").unwrap();
     assert!(old.1 == 1 && stamp(&one).1 == 7);
     crate::media::tests::clear(&d);
+}
+
+#[test]
+fn what_is_turned_just_before_a_window_is_closed_is_kept() {
+    use crate::audio::Whose;
+    let mut ed = Editor::new(Default::default(), crate::render::Renderer::new(crate::render::Gpu::headless().unwrap()));
+    let of = plugins::tests::plugin("closed", "hand");
+    let set = |v: f32| PluginState::new(v.to_le_bytes().to_vec());
+    ed.edit().tracks[0].effects = vec![Effect { state: set(0.5), ..Effect::new(Fx::Plugin(of)) }];
+    ed.p.allow_plugins();
+    open_window(&mut ed, (Whose::Strip(0), 0), true);
+    ed.plugins.own[0].window.is_turned_and_closed();
+    windows(&mut ed, false);
+    assert!(ed.plugins.own.is_empty());
+    assert_eq!(ed.p.tracks[0].effects[0].state, set(0.25));
 }

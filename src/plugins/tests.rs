@@ -15,7 +15,7 @@ fn the_other_side() {
 }
 
 /// One of them as an effect. Every test has a process of its own, or one that crashes would be seen in others.
-fn plugin(test: &str, id: &str) -> Plugin {
+pub fn plugin(test: &str, id: &str) -> Plugin {
     // the same ids are in all files here, what is behind the space is only for this list
     let whole = format!("clap:{id} {test}");
     know(&whole, &Path::new(FILE).join(test));

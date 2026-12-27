@@ -13,7 +13,7 @@ mod test_plugin;
 #[cfg(test)]
 mod test_vst3;
 #[cfg(test)]
-mod tests;
+pub mod tests;
 mod vst3;
 mod window;
 
@@ -901,19 +901,24 @@ pub fn show(p: &Plugin, state: Option<&PluginState>, seat: Seat, title: &str) ->
     Ok(Window { plug, was: false })
 }
 impl Window {
-    /// False when somebody has closed it, or an error when it can not be opened.
+    /// False when somebody has closed it, or an error when it can not be opened. What a hand did last is in `news` then.
     pub fn is_open(&mut self) -> Result<bool, String> {
         if let Err(No::Broken(_)) = self.plug.state() {
             return Ok(false);
         }
         self.plug.list(); // for `value`, which has no time to wait
-        match self.plug.hand.lock().unwrap().window.take() {
+        let window = self.plug.hand.lock().unwrap().window.take();
+        match window {
             Some(Err(why)) => return Err(why),
-            Some(Ok(false)) if self.was => return Ok(false),
-            Some(Ok(there)) => self.was = there,
-            None => {}
+            Some(Ok(false)) if self.was => {}
+            Some(Ok(there)) => {
+                self.was = there;
+                return Ok(true);
+            }
+            None => return Ok(true),
         }
-        Ok(true)
+        self.catch_up();
+        Ok(false)
     }
     /// What somebody has turned in it and how it is set now, once the hand is off.
     pub fn news(&self) -> Option<(Vec<(u32, f32)>, Option<PluginState>)> {
@@ -960,6 +965,18 @@ impl Window {
     /// what it calls this value, None when it does not know, or has not said it yet
     pub fn value(&self, id: u32) -> Option<&'static Value> {
         self.plug.list()?.iter().map(|p| p.of).find(|v| v.key.parse() == Ok(id))
+    }
+}
+#[cfg(test)]
+impl Window {
+    /// A hand turns something in it, and then somebody clicks its cross at once. There is no screen in a test.
+    pub fn is_turned_and_closed(&mut self) {
+        while self.plug.hand.lock().unwrap().window.is_none() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        (0..41).for_each(|_| _ = self.plug.take(self.plug.hand(&[[0.0; 2]; crate::audio::CHUNK], &[])));
+        self.was = true;
+        self.plug.hand.lock().unwrap().window = Some(Ok(false));
     }
 }
 impl Drop for Window {
