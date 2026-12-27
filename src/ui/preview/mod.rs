@@ -100,7 +100,7 @@ impl Screen {
         });
         let (h, news) = self.smooth.lines(wanted, every, ed.ctx.input(|i| i.time));
         if news {
-            ed.say("This is a lot for your computer, so the player is less sharp until you stop. The export stays as it is");
+            ed.say("This is a lot for your computer, so the player is less sharp until you stop. The export is not affected");
         }
         let of = |h: u32| ((ed.p.w * h / ed.p.h).max(2) / 2 * 2, h / 2 * 2);
         let size = of(h);

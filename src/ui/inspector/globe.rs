@@ -20,7 +20,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         whole(ed, &sel);
     }
     let mut rest = line(ui, theme::ROW);
-    let hint = t!("The file has everything around the camera, and you choose what is seen of it");
+    let hint = t!("The file has everything around the camera, and you choose which part is seen");
     if toggle(ui, take(&mut rest, toggle_room(ui, "Look around", 118.0)), icons::ARROWS_OUT_CARDINAL, "Look around", on)
         .on_hover_text(hint)
         .clicked()
@@ -35,7 +35,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     if !on {
         if sel.clips().any(|c| sel.p.media_of(c).is_some_and(|m| !m.globe)) {
-            ui.weak(t!("Twice as wide as high: this may be a 360° video."));
+            ui.weak(t!("Twice as wide as it is high: this may be a 360° video."));
         }
         return;
     }

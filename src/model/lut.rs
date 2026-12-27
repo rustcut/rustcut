@@ -121,7 +121,7 @@ impl Cube {
         }
         // all bits of the exponent: endless, or no number
         if data.iter().flatten().any(|v| v & 0x7c00 == 0x7c00) {
-            return Err(t!("there are colours in this LUT that are no numbers").into());
+            return Err(t!("some colours in this LUT are not numbers").into());
         }
         let mut c = Cube { id: 0, name, side, ends, data };
         let ends = c.ends.iter().flatten().flat_map(|v| v.to_le_bytes());
@@ -184,7 +184,7 @@ impl Cube {
                     && !["nan", "inf"].contains(&&*w.to_lowercase()) => {}
                 _ => {
                     if side == 0 {
-                        return Err(t!("this is no LUT, it does not say how large its table is (LUT_3D_SIZE)").into());
+                        return Err(t!("this is not a LUT, it does not say how large its table is (LUT_3D_SIZE)").into());
                     }
                     if data.len() == side.pow(3) || words.len() != 3 {
                         return Err(odd());
@@ -194,7 +194,7 @@ impl Cube {
             }
         }
         if side == 0 {
-            return Err(t!("this is no LUT, it does not say how large its table is (LUT_3D_SIZE)").into());
+            return Err(t!("this is not a LUT, it does not say how large its table is (LUT_3D_SIZE)").into());
         }
         if data.len() != side.pow(3) {
             return Err(tf!("this LUT is cut off: {} of {} colours are there", data.len(), side.pow(3)));
@@ -341,7 +341,7 @@ mod tests {
             (with("1 1 0", "1 inf 0"), "line 10"),
             (with("1 1 0", "1 1"), "line 10"),
             (with("1 1 0", "0,5 1 0"), "line 10"),
-            (with("1 1 0", "1e9 1 0"), "no numbers"),
+            (with("1 1 0", "1e9 1 0"), "not numbers"),
             (with("MIN -1", "MIN 1"), "ends before it begins"),
             (with("MIN -1", "MIN -1e30"), "damaged"),
             (with("3D_SIZE", "1D_SIZE"), "1D"),

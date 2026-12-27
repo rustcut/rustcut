@@ -43,7 +43,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         ui.weak(t!("Length"));
         let mut secs = ed.settings.transition;
         let r = ui.add_sized([56.0, theme::ROW], DragValue::new(&mut secs).range(0.04..=10.0).speed(0.01).max_decimals(2).suffix(t!(" s")));
-        let r = r.on_hover_text(t!("Of every new transition, however it is added"));
+        let r = r.on_hover_text(t!("For every new transition, however it is added"));
         ed.settings.transition = secs;
         if r.drag_stopped() || r.lost_focus() {
             ed.save_settings();

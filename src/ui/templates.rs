@@ -415,7 +415,7 @@ fn cards(ed: &mut Editor, ctx: &egui::Context) {
             ui.weak(t!("Choose one, drop your clips into it, done. Everything in it can be changed."));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(8.0);
-                add = ui.add(big("Add from a file")).on_hover_text(t!("A template somebody gave you")).clicked();
+                add = ui.add(big("Add from a file")).on_hover_text(t!("A template someone gave you")).clicked();
             });
         });
         ui.add_space(8.0);
@@ -539,7 +539,9 @@ fn save(ed: &mut Editor, ctx: &egui::Context) {
             }
             go |= out.response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         });
-        ui.weak(t!("Its card shows the picture that is in the player now, and all of the video in small while the mouse is on it."));
+        ui.weak(t!(
+            "Its card shows the picture that is in the player now, and a small preview of the whole video while the mouse is on it."
+        ));
         let before = s.chosen.clone();
         ui.add_space(6.0);
         ui.label(RichText::new(t!("Which clips do others replace with their own?")).font(theme::strong(theme::BODY.size)));
@@ -608,7 +610,7 @@ fn make(ed: &Editor, s: &Save, name: String) {
             Ok(()) => {
                 ed.templates.save = None;
                 ed.show_templates();
-                ed.say(tf!("{name} is one of your templates now. Its three dots save it as a file to send to somebody"));
+                ed.say(tf!("{name} is one of your templates now. Its three dots save it as a file to send to someone"));
             }
             Err(e) => match &mut ed.templates.save {
                 Some(s) => (s.trouble, s.busy) = (e, false),
@@ -649,16 +651,16 @@ fn clips(ed: &Editor, ui: &mut Ui, p: &Project, chosen: &mut BTreeSet<Id>) {
 }
 
 fn goes_along(ui: &mut Ui, s: &Save) {
-    ui.label(t!("Your own clips with a number do not go along. A picture with that number takes their place."));
+    ui.label(t!("Your own clips with a number are not included. A picture with that number takes their place."));
     if s.along.is_empty() {
         return;
     }
     let all: u64 = s.along.iter().map(|f| f.1).sum();
     let names: Vec<&str> = s.along.iter().take(6).map(|f| &f.0[..]).collect();
     let more = if s.along.len() > 6 { tf!(" and {} more", s.along.len() - 6) } else { String::new() };
-    ui.add(egui::Label::new(tf!("These files go along, {}: {}", size_name(all), names.join(", ") + &more)).wrap());
+    ui.add(egui::Label::new(tf!("These files are included, {}: {}", size_name(all), names.join(", ") + &more)).wrap());
     if s.along.iter().any(|f| f.2) {
-        let warn = t!("There is music or sound among them. Pass it on only if it is yours, or if its licence allows that.");
+        let warn = t!("There is music or sound among them. Only pass it on if it is yours, or if its licence allows it.");
         ui.add(egui::Label::new(RichText::new(warn).color(theme::KEY)).wrap());
     }
 }

@@ -60,9 +60,9 @@ pub enum Join {
 
 impl Join {
     pub const ALL: [(Join, &'static str, &'static str); 3] = [
-        (Join::Add, "Add", "What is inside is seen too"),
-        (Join::TakeAway, "Take away", "What is inside is not seen"),
-        (Join::Overlap, "Overlap", "Only what is also inside this one is seen"),
+        (Join::Add, "Add", "What is inside is shown too"),
+        (Join::TakeAway, "Take away", "What is inside is hidden"),
+        (Join::Overlap, "Overlap", "Only what is also inside this one is shown"),
     ];
 }
 

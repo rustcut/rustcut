@@ -19,7 +19,7 @@ pub static SOLID: EffectKind = EffectKind {
         Value::share("polish", "Polish", 0.5),
         Value::choice("front", "Front", &["As it is", "Colour"]),
         Value::colour("front_colour", "Front colour", [1.0; 4]),
-        Value::choice("side", "Sides", &["As the front", "Colour"]),
+        Value::choice("side", "Sides", &["Same as front", "Colour"]),
         Value::colour("side_colour", "Side colour", [0.5, 0.5, 0.5, 1.0]),
         Value::share("glow", "Glow", 0.0),
     ],

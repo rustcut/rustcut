@@ -35,7 +35,7 @@ pub static ALL: [Item; 3] = [
     Item {
         file: "ggml-parakeet-tdt-0.6b-v3-q4_k.bin",
         name: "Parakeet, by NVIDIA",
-        about: "Writes down what is said in 25 languages of Europe",
+        about: "Writes down what is said in 25 European languages",
         from: PARAKEET,
         size: 415_611_879,
         sha256: "8b205b8b39c6535e153de6fb11c51db46125d45c4f16ba496fe41a0fe71b885e",
@@ -51,7 +51,7 @@ pub static ALL: [Item; 3] = [
     Item {
         file: "rvm_mobilenetv3_fp16.onnx",
         name: "Robust Video Matting, by Lin, Yang, Saleemi and Sengupta",
-        about: "Finds people in a video, to take the background away",
+        about: "Finds people in a video, to remove the background",
         from: MATTING,
         size: 7_503_483,
         sha256: "6a0d5ce6cc17702613be548559879b4521ed424cfe14ddc48d1acaa44d616f64",
@@ -187,7 +187,7 @@ impl Item {
         // two windows that write into one file make rubbish. The system lets go of the lock when one of them crashes
         let lock = at.with_extension("lock");
         let held = std::fs::File::options().read(true).write(true).create(true).truncate(false).open(lock).map_err(plain)?;
-        held.try_lock().map_err(|_| t!("Another window of rustcut is fetching it"))?;
+        held.try_lock().map_err(|_| t!("Another rustcut window is already downloading it"))?;
         if length(&part) > self.size {
             std::fs::remove_file(&part).map_err(plain)?;
         }
@@ -198,7 +198,7 @@ impl Item {
         let sum = std::fs::File::open(&part).and_then(sha256).map_err(plain)?;
         if sum != self.sha256 {
             let _ = std::fs::remove_file(&part);
-            return Err(t!("What came is not the right file, it was thrown away").into());
+            return Err(t!("The download was not the right file, so it was deleted").into());
         }
         std::fs::rename(&part, at).map_err(plain)
     }
@@ -215,12 +215,12 @@ impl Item {
     fn remove_in(&self, dir: &Path) -> Result<(), String> {
         let at = dir.join(self.file);
         if job(&at, |j| j.error.is_none()) == Some(true) {
-            return Err(tf!("{} is on its way, stop it first", self.name));
+            return Err(tf!("{} is still downloading, stop it first", self.name));
         }
         JOBS.lock().unwrap().as_mut().map(|jobs| jobs.remove(&at));
         for p in [part(&at), at.with_extension("lock"), at] {
             if p.exists() {
-                std::fs::remove_file(&p).map_err(|e| tf!("{} can not be deleted: {}", self.name, crate::model::plain(&e)))?;
+                std::fs::remove_file(&p).map_err(|e| tf!("{} can't be deleted: {}", self.name, crate::model::plain(&e)))?;
             }
         }
         Ok(())
@@ -373,7 +373,7 @@ mod tests {
         let other = std::fs::File::create(home.join("m.lock")).unwrap();
         other.try_lock().unwrap();
         assert!(!fetch(item, &home, &from));
-        assert!(matches!(item.state_in(&home), State::Failed(e) if e.contains("Another window")));
+        assert!(matches!(item.state_in(&home), State::Failed(e) if e.contains("Another rustcut window")));
         drop(other);
         assert!(fetch(item, &home, &from));
         crate::media::tests::clear(&d);

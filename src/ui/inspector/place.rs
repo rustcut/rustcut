@@ -36,10 +36,10 @@ pub enum How {
 }
 
 const SPOTS: [Spot; 5] = [
-    Spot { name: "Fit", hint: "All of the picture, as large as it goes", area: [0.0, 0.0, 1.0, 1.0], how: How::Fit, lean: 0.5 },
+    Spot { name: "Fit", hint: "The whole picture, as large as it fits", area: [0.0, 0.0, 1.0, 1.0], how: How::Fit, lean: 0.5 },
     Spot { name: "Fill", hint: "No empty borders, the edges may be cut off", area: [0.0, 0.0, 1.0, 1.0], how: How::Fill, lean: 0.5 },
-    Spot { name: "Left", hint: "Left half, for two videos next to each other", area: [0.0, 0.0, 0.5, 1.0], how: How::Cut, lean: 0.5 },
-    Spot { name: "Right", hint: "Right half, for two videos next to each other", area: [0.5, 0.0, 1.0, 1.0], how: How::Cut, lean: 0.5 },
+    Spot { name: "Left", hint: "Left half, for two videos side by side", area: [0.0, 0.0, 0.5, 1.0], how: How::Cut, lean: 0.5 },
+    Spot { name: "Right", hint: "Right half, for two videos side by side", area: [0.5, 0.0, 1.0, 1.0], how: How::Cut, lean: 0.5 },
     Spot { name: "Corner", hint: "Small in the corner, over another video", area: [0.64, 0.64, 0.96, 0.96], how: How::Fit, lean: 1.0 },
 ];
 
@@ -188,7 +188,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     cell(ed, ui, take(&mut rest, longer + if wide { 84.0 } else { 100.0 }), sel, t!("Size "), Param::Scale);
     let open = apart(ui, &first);
     let sign = if open { icons::LOCK_SIMPLE_OPEN } else { icons::LOCK_SIMPLE };
-    let hint = if open { t!("Width and height change together again") } else { t!("Stretch it in width or height alone") };
+    let hint = if open { t!("Width and height change together again") } else { t!("Stretch only the width or the height") };
     if icon_at(ui, take(&mut rest, 22.0), ui.scope_id().with("apart"), sign, None, hint).on_hover_text(hint).clicked() {
         for c in sel.clips() {
             ui.data_mut(|d| d.insert_temp(lock(c.id), !open));
@@ -427,7 +427,7 @@ pub fn turn(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let moves = |c: &Clip| [Param::X, Param::Y].iter().any(|p| c.anim_at(*p).is_some_and(|a| a.keys.len() > 1));
     if along || sel.clips().any(moves) {
         let mut on = along;
-        let hint = t!("It looks where it is going, like a car or an arrow. The angle above counts on top");
+        let hint = t!("It faces the way it is moving, like a car or an arrow. The angle above is added to that");
         if ui.checkbox(&mut on, t!("Turn along its path")).on_hover_text(hint).changed() {
             sel.change(ed, |c| c.orient = on);
         }
@@ -459,7 +459,7 @@ const SHAPES: [(&str, &str, Option<f32>); 5] = [
     ("16:9", "Wide, for YouTube and television", Some(16.0 / 9.0)),
     ("9:16", "Tall, for phones", Some(9.0 / 16.0)),
     ("1:1", "Square", Some(1.0)),
-    ("4:5", "A little higher than wide, for posts", Some(0.8)),
+    ("4:5", "A little taller than wide, for posts", Some(0.8)),
 ];
 
 /// The crop is made in the player, where there is room to aim. Here is the switch for it and the usual shapes.
@@ -479,9 +479,9 @@ pub fn crop(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         }
     };
     if r.on_hover_text(if one {
-        t!("Pull the edges in the player")
+        t!("Drag the edges in the player")
     } else {
-        t!("Pulling the edges works with one clip, the shapes with all")
+        t!("Dragging the edges works with one clip, the shapes with several")
     })
     .clicked()
     {

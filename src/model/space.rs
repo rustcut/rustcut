@@ -185,7 +185,7 @@ pub static SPACE_PRESETS: [SpacePreset; 15] = {
         },
         SpacePreset {
             name: "Turning",
-            hint: "It turns around itself, for a phone, a logo or a cover",
+            hint: "It spins on the spot, for a phone, a logo or a cover",
             search: "rotate spin phone product logo",
             thing: Thing::Turning,
         },
@@ -212,7 +212,7 @@ pub static SPACE_PRESETS: [SpacePreset; 15] = {
         ),
         SpacePreset {
             name: "Handheld",
-            hint: "As if somebody held the camera",
+            hint: "As if the camera were held by hand",
             search: "camera shake hand",
             thing: Thing::Camera(&[], SOFT, Some(MotionKind::Handheld)),
         },
@@ -222,7 +222,7 @@ pub static SPACE_PRESETS: [SpacePreset; 15] = {
         light("Soft light", "A large light with soft shadows", "light_soft"),
         SpacePreset {
             name: "Floor",
-            hint: "To stand on, with light so that shadows fall on it",
+            hint: "Something to stand on, with light so that shadows fall on it",
             search: "ground plane shadow stage",
             thing: Thing::Floor,
         },

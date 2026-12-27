@@ -11,7 +11,7 @@ pub fn fits(_: &Track, _: &Clip, m: Option<&Media>) -> bool {
 
 /// what these edits are called, both let the pitch go along
 const STYLES: [(&str, f64, &str); 2] =
-    [("Slowed", 0.8, "Slower and deeper, 0.8x with the pitch along"), ("Nightcore", 1.2, "Faster and higher, 1.2x with the pitch along")];
+    [("Slowed", 0.8, "Slower and deeper, 0.8x, pitch included"), ("Nightcore", 1.2, "Faster and higher, 1.2x, pitch included")];
 const QUICK: [f64; 6] = [0.25, 0.5, 1.0, 1.5, 2.0, 4.0];
 
 pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
@@ -36,7 +36,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     if !frozen && sel.only(|t, _, _| t.kind == TrackKind::Video).is_none() {
         return;
     }
-    let hint = t!("Hold the first picture for the whole clip. Shift+F holds the one at the playhead for two seconds instead");
+    let hint = t!("Hold the first frame for the whole clip. Shift+F holds the one at the playhead for two seconds instead");
     if toggle(ui, take(&mut rest, w), icons::SNOWFLAKE, "Freeze", frozen).on_hover_text(hint).clicked() {
         let p = sel.p.clone();
         sel.change(ed, |c| {
@@ -72,9 +72,9 @@ fn speed(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let area = line(ui, theme::BAR);
     let area = area.with_max_x(area.right().min(area.left() + 400.0));
     let ways = [
-        (Way::Normal, crate::lang::text_in("speed", "Normal"), t!("The same speed all the way")),
-        (Way::Curve, t!("Curve"), t!("The speed changes on the way, with a curve you can bend here or on the clip")),
-        (Way::Keys, t!("Keyframes"), t!("Keyframes say which moment of the footage is shown when")),
+        (Way::Normal, crate::lang::text_in("speed", "Normal"), t!("The same speed all the way through")),
+        (Way::Curve, t!("Curve"), t!("The speed changes along the way, with a curve you can bend here or on the clip")),
+        (Way::Keys, t!("Keyframes"), t!("Keyframes set which moment of the footage is shown when")),
     ];
     if let Some(i) = choice(ui, area, &ways.map(|w| (w.1, w.2, w.0 == now && !unlike))) {
         let to = ways[i].0;

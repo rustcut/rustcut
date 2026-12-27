@@ -27,7 +27,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         let r = ui.allocate_rect(area, Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
         r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("New from a template")));
         drop_frame(ui, area, r.hovered());
-        empty(ui, area, icons::LAYOUT, "Choose a template", "Your clips go into its slots, cuts and effects are there already");
+        empty(ui, area, icons::LAYOUT, "Choose a template", "Your clips go into its slots, cuts and effects are already there");
         if r.clicked() {
             ed.show_templates();
         }
@@ -76,7 +76,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         if !texts.is_empty() {
             row::group(ui, "Texts", false);
             for font in lost_fonts(ed, ui, &texts).iter() {
-                let words = tf!("The font {font} is not on this computer, another one takes its place.");
+                let words = tf!("The font {font} is not on this computer, so another one takes its place.");
                 ui.add(egui::Label::new(egui::RichText::new(words).color(theme::KEY)).wrap());
             }
             for c in &texts {
@@ -148,7 +148,7 @@ fn place(ed: &Editor, ui: &mut Ui, p: &Project, c: &Clip, n: usize, rect: Rect) 
     let short = match c.fits() {
         Fit::Whole => None,
         Fit::Slower(k) => Some((tf!("Short, at {:.0} %", k * 100.0), t!("It is shorter than its slot, so it plays slower"))),
-        Fit::Again => Some((t!("Short, repeats").into(), t!("It is far shorter than its slot, so it begins again"))),
+        Fit::Again => Some((t!("Short, repeats").into(), t!("It is far shorter than its slot, so it starts again"))),
     };
     if let Some((word, _)) = &short {
         elide(paint, pic.left_bottom() + vec2(0.0, 25.0), rect.width(), word, theme::SMALL, theme::KEY);
@@ -171,7 +171,7 @@ fn place(ed: &Editor, ui: &mut Ui, p: &Project, c: &Clip, n: usize, rect: Rect) 
     r.context_menu(|ui| {
         for (word, on, what) in [
             (t!("Another clip"), true, Do::Ask(c.id)),
-            (t!("Take it out"), !c.is_open(), Do::Empty(c.id)),
+            (t!("Remove it"), !c.is_open(), Do::Empty(c.id)),
             (t!("Show it on the timeline"), true, Do::Show(c.id)),
         ] {
             if ui.add_enabled(on, egui::Button::new(word)).clicked() {
@@ -307,9 +307,9 @@ fn part(ed: &mut Editor, ui: &mut Ui, p: &Project, c: &Clip, m: &Media) {
         }
         let (from, to) = c.part(p.fps);
         if slides {
-            ui.weak(tf!("Seen from {} to {}, of {}", length(from), length(to), length(m.dur)));
+            ui.weak(tf!("Shown from {} to {}, of {}", length(from), length(to), length(m.dur)));
         } else {
-            ui.weak(t!("Pull the frame to choose what is seen"));
+            ui.weak(t!("Drag the frame to choose what is shown"));
         }
     });
 }

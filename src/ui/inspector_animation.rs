@@ -71,7 +71,7 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
     .map(|(tab, name)| (tab, used(tab, name)));
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), theme::ROW), Sense::hover());
     let mut tabs = all.each_ref().map(|(tab, name)| (name.as_str(), "", view.tab == *tab && !view.saved)).to_vec();
-    tabs.push((crate::lang::text_in("animation", "Saved"), t!("Your own animations, to use them on other clips"), view.saved));
+    tabs.push((crate::lang::text_in("animation", "Saved"), t!("Your own animations, to use on other clips"), view.saved));
     let chosen = widgets::choice(ui, rect, &tabs);
     let end = ui.ctx().read_response(ui.scope_id().with(tabs[2].0));
     end.into_iter().for_each(|a| crate::ui::tutorial::spot(ui, ("part", "Loop"), a.rect));
@@ -195,7 +195,7 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
         ui.add_space(4.0);
         if !(m.kind.whole() || m.beat > 0 && m.listen.is_none()) {
             ui.horizontal(|ui| {
-                ui.weak(if edges { t!("Length") } else { t!("One round") });
+                ui.weak(if edges { t!("Length") } else { t!("One cycle") });
                 ui.spacing_mut().slider_width = (ui.available_width() - 70.0).max(60.0);
                 let mut secs = p.fps.secs(m.len);
                 let longest = if edges { p.fps.secs(first.len).clamp(0.2, 10.0) } else { 30.0 };
@@ -262,7 +262,7 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
                     }
                 }
             }
-            let tip = t!("Writes it as keyframes on position, size, rotation and opacity, to change it in the Keyframes panel");
+            let tip = t!("Turns it into keyframes for position, size, rotation and opacity, which you can change in the Keyframes panel");
             keys = ui.button(t!("Turn into keyframes")).on_hover_text(tip).clicked();
         });
         // only what was touched, other selected clips keep the rest of their settings
@@ -377,7 +377,7 @@ fn one_by_one(ed: &mut Editor, ui: &mut egui::Ui, ids: &BTreeSet<Id>, when: &[Wh
     if secs > 0.0 {
         let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), theme::ROW), Sense::hover());
         let hints =
-            [t!("The one on the left begins"), t!("The one on the right begins"), t!("From the middle to both sides"), t!("In no order")];
+            [t!("The one on the left starts"), t!("The one on the right starts"), t!("From the middle outwards"), t!("In random order")];
         let all: Vec<_> = Order::ALL.iter().zip(hints).map(|((o, name), hint)| (*name, hint, o == order)).collect();
         if let Some(i) = widgets::choice(ui, rect, &all) {
             *order = Order::ALL[i].0;
@@ -397,7 +397,7 @@ fn yours(ed: &mut Editor, ui: &mut egui::Ui, ids: &BTreeSet<Id>, first: &Clip) {
     let all = saved::all::<Project>(ui.ctx());
     ui.add_space(4.0);
     if all.is_empty() {
-        let text = t!("Animate a clip, with keyframes or ready-made ones, and save it here to use it on others.");
+        let text = t!("Animate a clip, with keyframes or ready-made animations, and save it here to use it on others.");
         ui.add(egui::Label::new(egui::RichText::new(text).weak()).wrap());
         ui.add_space(4.0);
     }

@@ -251,7 +251,7 @@ fn recent(ed: &mut Editor, ui: &mut Ui) {
             let r = ui.interact(rect, ui.scope_id().with("templates"), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
             r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("Templates")));
             ui.painter().rect_filled(pic, theme::ROUND, theme::BACK);
-            empty(ui, pic, icons::LAYOUT, "Templates", "Ready videos that only need your clips");
+            empty(ui, pic, icons::LAYOUT, "Templates", "Ready-made videos that only need your clips");
             if r.contains_pointer() || r.has_focus() {
                 ring(ui.painter(), pic, r.has_focus());
             }
@@ -279,7 +279,7 @@ fn recent(ed: &mut Editor, ui: &mut Ui) {
         let gone = about.is_some_and(|a| a.looked && a.is.is_none());
         let (line, color) = match about.and_then(|a| a.is) {
             Some((secs, age)) => (format!("{}, {}", clock(secs), ago(age)), theme::DIM),
-            None if gone => (t!("Not there any more, or not readable").into(), theme::BAD),
+            None if gone => (t!("No longer there, or not readable").into(), theme::BAD),
             None => (String::new(), theme::DIM),
         };
         words(ui, rect, &name, &line, color);
@@ -290,7 +290,7 @@ fn recent(ed: &mut Editor, ui: &mut Ui) {
         let cross = Rect::from_min_size(pic.right_top() + vec2(-26.0, 4.0), vec2(22.0, 22.0));
         if over
             && chip(ui, ui.painter(), cross, r.id.with("remove"), icons::X)
-                .on_hover_text(t!("Take it off this list, the file stays"))
+                .on_hover_text(t!("Remove it from this list, the file stays"))
                 .clicked()
         {
             remove = Some(path.clone());
@@ -301,7 +301,7 @@ fn recent(ed: &mut Editor, ui: &mut Ui) {
             if ui.button(t!("Open")).clicked() {
                 open = Some(path.clone());
             }
-            if ui.button(t!("Take off this list")).clicked() {
+            if ui.button(t!("Remove from this list")).clicked() {
                 remove = Some(path.clone());
             }
         });
@@ -328,21 +328,21 @@ fn drafts(ed: &mut Editor, ui: &mut Ui) {
         let pic = rect.with_max_y(rect.bottom() - WORDS);
         // the pictures are numbered as they were at the start
         image(ui.painter(), pic, ed.files.start.about.get(&What::Draft(l.number)));
-        let name = l.work.path.as_ref().and_then(|p| p.file_stem()).map_or(t!("Project without a name").into(), |s| s.to_string_lossy());
+        let name = l.work.path.as_ref().and_then(|p| p.file_stem()).map_or(t!("Untitled project").into(), |s| s.to_string_lossy());
         match &l.trouble {
             None if l.work.apart => words(ui, rect, &name, t!(super::AFTER_A_BUG), theme::DIM),
             None => {
                 let about = tf!("{}, {}. Not saved when rustcut closed", clock(l.work.project.main_secs()), ago(l.age));
                 words(ui, rect, &name, &about, theme::DIM)
             }
-            Some(e) => words(ui, rect, &name, &tf!("Can not be opened: {e}"), theme::BAD),
+            Some(e) => words(ui, rect, &name, &tf!("Can't be opened: {e}"), theme::BAD),
         }
         let low = Rect::from_min_max(pos2(pic.left() + 6.0, pic.bottom() - theme::BAR - 6.0), pic.max - vec2(6.0, 6.0));
         let mut ui = ui.new_child(UiBuilder::new().max_rect(low).id_salt(i).layout(Layout::left_to_right(Align::Center)));
         if l.trouble.is_none() && ui.add(main("Continue")).clicked() {
             open = Some(i);
         }
-        if ui.add(big("Delete")).on_hover_text(t!("Throw this draft away")).clicked() {
+        if ui.add(big("Delete")).on_hover_text(t!("Delete this draft")).clicked() {
             delete = Some(i);
         }
     }

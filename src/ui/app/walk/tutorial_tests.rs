@@ -84,8 +84,8 @@ impl Walk {
             return self.follow(told.key, ring);
         }
         match self.step().unwrap() {
-            Step::Person | Step::Sources if self.find(t!("Go on")).is_some() => {
-                let at = self.find(t!("Go on")).unwrap();
+            Step::Person | Step::Sources if self.find(t!("Keep going")).is_some() => {
+                let at = self.find(t!("Keep going")).unwrap();
                 return self.press(at);
             }
             Step::Turn if self.asks() == At::Named("Library") => {
@@ -161,7 +161,7 @@ impl Walk {
         let to = say.to;
         if say.enough {
             self.look(&self.place.clone());
-            let at = self.find(t!("Go on")).unwrap();
+            let at = self.find(t!("Keep going")).unwrap();
             return self.press(at);
         }
         let to = to.map(|at| (at, self.ring_of(at)));
@@ -470,7 +470,7 @@ fn what_people_do_instead() {
         // nobody is quicker than the panels
         (0..5).for_each(|_| w.frame(vec![]));
         w.look("the bubble has its place");
-        w.click(if w.find("Go on").is_some() { "Go on" } else { "Skip this step" });
+        w.click(if w.find("Keep going").is_some() { "Keep going" } else { "Skip this step" });
         w.look("skipped");
         assert!(seen.len() < 50, "it goes nowhere: {seen:?}");
         seen.extend(Some(w.key_now()).filter(|k| !k.is_empty()));
@@ -482,7 +482,7 @@ fn what_people_do_instead() {
     let mut w = begin(NEW[0], "en");
     w.key(Key::Escape);
     w.look("asked");
-    w.click("Go on");
+    w.click("Keep going");
     w.look("goes on");
     assert_eq!(w.key_now(), "library");
     w.app.ed.settings.reached = "remove".into();

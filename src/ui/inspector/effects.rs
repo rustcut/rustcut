@@ -42,7 +42,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     if ed.renderer.softened.contains(&first.id) {
         ui.add_space(4.0);
-        let text = t!("The picture is so large here that its effects make it a little softer.");
+        let text = t!("The picture is scaled up so far here that its effects make it a little softer.");
         ui.add(egui::Label::new(RichText::new(text).color(theme::KEY)).wrap());
     }
     let mut heads = vec![];
@@ -199,12 +199,12 @@ fn footage(ed: &Editor, ui: &mut Ui, c: &Clip) {
     match film.map(|m| crate::media::camera_progress(&m.path)) {
         None => {
             _ = ui.weak(t!(
-                "It needs a video that plays, a still picture neither shakes nor flickers. In a compound clip it goes on the videos inside."
+                "It needs a moving video, a still picture neither shakes nor flickers. In a compound clip, put it on the videos inside."
             ))
         }
-        Some(Some(Err(()))) => _ = ui.weak(t!("This file could not be read to its end, so nothing is changed.")),
+        Some(Some(Err(()))) => _ = ui.weak(t!("This file could not be read to the end, so nothing is changed.")),
         Some(Some(Ok(x))) => {
-            ui.weak(tf!("Looking at the whole video, {:.0} %", x * 100.0));
+            ui.weak(tf!("Analysing the whole video, {:.0} %", x * 100.0));
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));
         }
         Some(None) => {}
@@ -215,7 +215,7 @@ fn footage(ed: &Editor, ui: &mut Ui, c: &Clip) {
 fn people(ed: &mut Editor, ui: &mut Ui, c: &Clip) {
     let Some((track, i)) = ed.p.tracks.iter().find_map(|t| Some((t, t.clips.iter().position(|x| x.id == c.id)?))) else { return };
     let Some(m) = ed.p.film_of(c).cloned() else {
-        _ = ui.weak(t!("It needs a video or a photo. In a compound clip it goes on the videos inside."));
+        _ = ui.weak(t!("It needs a video or a photo. In a compound clip, put it on the videos inside."));
         return;
     };
     let part = track.part_shown(i, &m, ed.p.fps);
@@ -226,13 +226,13 @@ fn people(ed: &mut Editor, ui: &mut Ui, c: &Clip) {
         return;
     }
     if let Some(e) = &g.failed {
-        ui.label(RichText::new(tf!("Looking for people did not work: {e}")).color(theme::KEY));
+        ui.label(RichText::new(tf!("Looking for people failed: {e}")).color(theme::KEY));
     } else if g.nobody {
-        ui.label(RichText::new(t!("Nobody was found in this clip, so nothing is taken away.")).color(theme::KEY));
+        ui.label(RichText::new(t!("Nobody was found in this clip, so nothing is removed.")).color(theme::KEY));
     } else if g.done < g.all {
         let x = g.done as f32 / g.all as f32;
         ui.horizontal(|ui| {
-            let words = if g.stopped { t!("Go on looking") } else { t!("Stop") };
+            let words = if g.stopped { t!("Keep looking") } else { t!("Stop") };
             if ui.button(words).clicked() {
                 people_stop(&m, !g.stopped);
             }
@@ -242,7 +242,7 @@ fn people(ed: &mut Editor, ui: &mut Ui, c: &Clip) {
         ui.weak(if g.stopped {
             t!("The rest of the clip keeps its background.")
         } else {
-            t!("Looking for people, from the playhead on. What is ready can be seen already, you can go on editing.")
+            t!("Looking for people, starting at the playhead. What is ready already shows, and you can keep editing.")
         });
         ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));
     }

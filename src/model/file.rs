@@ -58,7 +58,7 @@ fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
 pub fn plain(e: &std::io::Error) -> String {
     use std::io::ErrorKind::*;
     match e.kind() {
-        PermissionDenied | ReadOnlyFilesystem => t!("this folder can not be written to").into(),
+        PermissionDenied | ReadOnlyFilesystem => t!("this folder can't be written to").into(),
         StorageFull => t!("the disk is full").into(),
         NotFound | NotADirectory => t!("the folder does not exist").into(),
         _ => e.to_string(),
@@ -89,7 +89,7 @@ fn numbers(text: &str) -> serde_json::Result<Project> {
     Err(e)
 }
 
-const NEWER: &str = "this project was made with a newer rustcut";
+const NEWER: &str = "this project was made with a newer version of rustcut";
 
 impl Project {
     pub fn save(&self, path: &Path) -> Result<(), String> {

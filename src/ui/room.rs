@@ -16,12 +16,12 @@ impl Editor {
             match on[..] {
                 [] => {}
                 [t] => return Ok(p.hole(t, r).into_iter().collect()),
-                _ => return Err("Several tracks sound in the marked range. Select the clip of the voice first"),
+                _ => return Err("Several tracks have sound in the marked range. Select the clip with the voice first"),
             }
         }
         let found = p.holes(&self.sel, self.head());
         if found.is_empty() {
-            return Err("There is no hole here. Right click a gap between two clips, or mark the part that should be quiet");
+            return Err("There is no gap here. Right click a gap between two clips, or mark the part that should be quiet");
         }
         Ok(found)
     }
@@ -50,7 +50,7 @@ impl Editor {
                         p.find(h.like).zip(ed.p.find(h.like)).is_some_and(|((a, _), (b, _))| p.tracks[a].clips == ed.p.tracks[b].clips);
                     if !still && new.is_empty() {
                         let _ = std::fs::remove_file(&m.path);
-                        ed.say("The clips have changed meanwhile, try it again");
+                        ed.say("The clips have changed in the meantime, try again");
                         return;
                     }
                     let media = ed.adopt(m);

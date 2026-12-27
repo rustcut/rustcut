@@ -23,7 +23,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
             false,
             thing,
             t!("Follow a thing"),
-            t!("A face, a car, a hand: mark it in the player, and texts, blur and pictures can go with it"),
+            t!("A face, a car, a hand: mark it in the player, and texts, blur and pictures can move with it"),
         ),
         (true, surface, t!("Follow a surface"), t!("A screen, a sign or a wall with its four corners, to put a picture on it")),
     ] {
@@ -33,7 +33,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     if traces.is_empty() {
         let area = line(ui, 130.0);
-        empty(ui, area, icons::CROSSHAIR_SIMPLE, "Nothing is followed yet", "Texts, blur and pictures can go with it");
+        empty(ui, area, icons::CROSSHAIR_SIMPLE, "Nothing is followed yet", "Texts, blur and pictures can move with it");
     }
     for t in &traces {
         head(ed, ui, &c, t, &used);
@@ -60,7 +60,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace, used: &[(Id, usize)])
     ui.painter().rect_filled(all, theme::ROUND, if r.hovered() || r.has_focus() { theme::HOVER } else { theme::RAISED });
     let bin = all.with_min_x(all.right() - 26.0).shrink2(vec2(0.0, 2.0));
     if icon_at(ui, bin, id.with("remove"), icons::X, None, "Remove")
-        .on_hover_text(t!("Remove. What goes with it stays where it is now"))
+        .on_hover_text(t!("Remove. What moves with it stays where it is now"))
         .clicked()
     {
         ed.forget_thing(t.id);
@@ -121,14 +121,14 @@ fn body(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
     if ed.tracing.progress(t.id).is_some() {
         let mut rest = line(ui, theme::ROW);
         let button = take(&mut rest, 60.0);
-        if ui.put(button, Button::new(t!("Stop"))).on_hover_text(t!("What was found until now stays")).clicked() {
+        if ui.put(button, Button::new(t!("Stop"))).on_hover_text(t!("What was found so far stays")).clicked() {
             ed.tracing.stop(t.id);
         }
         elide(
             ui.painter(),
             rest.left_center() + vec2(4.0, 0.0),
             rest.width(),
-            t!("Looking for it in every picture"),
+            t!("Looking for it in every frame"),
             theme::BODY,
             theme::DIM,
         );
@@ -139,14 +139,14 @@ fn body(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
         let fps = t.trail.fps.f64();
         let misses = part.1 * fps > t.trail.end() as f64 + 1.5 || part.0 * fps < t.trail.first as f64 - 1.5;
         let words = match () {
-            _ if here < DOUBTFUL => t!("Not sure here. Put the box right in the player, and it goes on from there"),
-            _ if misses => t!("It was not followed through all of the clip"),
-            _ => t!("Pull the box in the player where it is wrong, and it goes on from there"),
+            _ if here < DOUBTFUL => t!("Not sure here. Correct the box in the player, and it goes on from there"),
+            _ if misses => t!("It was not followed through the whole clip"),
+            _ => t!("Drag the box in the player where it is wrong, and it goes on from there"),
         };
         ui.add(egui::Label::new(egui::RichText::new(words).weak()).wrap());
         if misses && range(&ed.p, c).is_some() {
             let button = take(&mut line(ui, theme::ROW), 90.0);
-            if ui.put(button, Button::new(t!("Go on"))).on_hover_text(t!("Look for it in the rest of the clip")).clicked() {
+            if ui.put(button, Button::new(t!("Keep going"))).on_hover_text(t!("Look for it in the rest of the clip")).clicked() {
                 ed.go_on_with(c.id, t.id);
             }
         }
@@ -164,7 +164,7 @@ fn body(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
             ed.hide_thing(c.id, t.id);
             ed.say("Hidden with the effect \"Hide an area\", it is under Effects");
         }
-        if ui.put(name, Button::new(t!("Add a name")).truncate()).on_hover_text(t!("A text above it that goes along")).clicked() {
+        if ui.put(name, Button::new(t!("Add a name")).truncate()).on_hover_text(t!("A text above it that moves along")).clicked() {
             ed.name_thing(c.id, t.id);
         }
     }
@@ -179,7 +179,7 @@ fn film(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
     let on = c.aim.is_some_and(|a| a.to == t.id);
     let wide = ed.p.w > ed.p.h;
     let [keep, upright] = two(ui, t!("Keep in view"), if wide { t!("Make it upright") } else { "" }, 20.0);
-    let hint = t!("The clip moves calmly so that this stays in the picture. Where on the canvas is up to its position");
+    let hint = t!("The clip moves smoothly so that this stays in the picture. Its position sets where on the canvas");
     if toggle(ui, keep, icons::CROSSHAIR_SIMPLE, "Keep in view", on).on_hover_text(hint).clicked() {
         ed.film_thing(c.id, (!on).then_some(t.id), false);
     }
@@ -191,7 +191,7 @@ fn film(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
     }
     let Some(aim) = c.aim.filter(|_| on) else { return };
     let n = Num { min: 0.0, max: 100.0, slide: (0.0, 100.0), log: false, step: 0.5, decimals: 0, unit: "%" };
-    if let Some(v) = row::plain(ui, "Calm", (aim.calm as f64 * 100.0, false), &n, 50.0)
+    if let Some(v) = row::plain(ui, "Smoothing", (aim.calm as f64 * 100.0, false), &n, 50.0)
         && let Some(a) = ed.edit().clip_mut(c.id).and_then(|c| c.aim.as_mut())
     {
         a.calm = (v / 100.0) as f32;
@@ -208,7 +208,7 @@ fn attach(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
     let area = row.wide();
     let on = all.iter().filter(|o| o.follow.is_some_and(|f| f.trace == Some(t.id))).count();
     let words = match (all.len(), on) {
-        (0, _) => t!("Nothing lies over it").into(),
+        (0, _) => t!("Nothing is on top of it").into(),
         (_, 0) => t!("Choose a clip").to_string(),
         (_, 1) => t!("1 clip").into(),
         (_, n) => tf!("{n} clips"),
@@ -259,7 +259,7 @@ fn bar(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
     let (before, after) = (find(Box::new((0..at.clamp(0, c.len)).rev())), find(Box::new((at + 1).max(0)..c.len)));
     let mut go = None;
     for (rect, sign, to, hint) in [
-        (back, icons::CARET_LEFT, before, t!("To the place before, where it was not sure")),
+        (back, icons::CARET_LEFT, before, t!("To the previous place where it was not sure")),
         (next, icons::CARET_RIGHT, after, t!("To the next place where it was not sure")),
     ] {
         let hit = ui.add_enabled_ui(to.is_some(), |ui| icon_at(ui, rect, ui.scope_id().with(hint), sign, None, hint)).inner;
@@ -290,7 +290,7 @@ fn bar(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
     if let Some(p) = r.interact_pointer_pos().filter(|_| r.is_pointer_button_down_on() || r.clicked()) {
         go = Some(frame(p.x));
     }
-    r.on_hover_text(t!("How sure it was: green is good, yellow is worth a look, red was not seen"));
+    r.on_hover_text(t!("How sure it was: green is good, yellow is worth a look, red was not found"));
     if let Some(k) = go {
         ed.scrub(c.start + k);
     }
@@ -343,7 +343,7 @@ pub fn goes_with(ed: &mut Editor, ui: &mut Ui, sel: &Sel, c: &Clip, on: On) {
     let Some(now) = on.of(&mut mine).map(|s| *s) else { return };
     let traces = p.media_of(c).map_or(&[][..], |m| &m.traces);
     let name = |id: Id| traces.iter().find(|t| t.id == id).map_or("?".into(), |t| crate::lang::given(&t.name));
-    let mut row = Row::new(ui, "Goes with");
+    let mut row = Row::new(ui, "Follows");
     let area = row.wide();
     let mut pick: Option<Option<Id>> = None;
     let mut new = false;
@@ -399,7 +399,7 @@ pub fn goes_with(ed: &mut Editor, ui: &mut Ui, sel: &Sel, c: &Clip, on: On) {
     } else if let Some(s) = now {
         let rect = line(ui, theme::ROW);
         let parts = [
-            (t!("Position"), t!("Goes where it goes"), s.place),
+            (t!("Position"), t!("Moves where it moves"), s.place),
             (t!("Size"), t!("Grows and shrinks with it"), s.size),
             (t!("Turn"), t!("Turns with it"), s.turn),
         ];

@@ -88,7 +88,7 @@ fn corners(ed: &mut Editor, ui: &mut Ui, paint: &Painter, rect: Rect, sel: &Sel,
         } else if r.double_clicked() {
             fade(ed, sel, start, 0);
         }
-        r.on_hover_text(tf!("{name}: drag the corner. Double click takes it away"));
+        r.on_hover_text(tf!("{name}: drag the corner. Double click removes it"));
     }
 }
 
@@ -186,6 +186,6 @@ pub fn sound(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     corners(ed, ui, &paint, rect, sel, &c);
     if under.is_some() && held.is_none() {
-        r.on_hover_text_at_pointer(tf!("Drag it to change the volume. {}+click adds a key or takes it away", keys::ALT));
+        r.on_hover_text_at_pointer(tf!("Drag it to change the volume. {}+click adds or removes a key", keys::ALT));
     }
 }

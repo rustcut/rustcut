@@ -12,9 +12,9 @@ pub type Names<'a> = &'a dyn Fn(Option<&str>, &str) -> Option<f64>;
 
 /// every function and what it is for, for the help in the window
 pub const FUNCTIONS: [(&str, &str); 12] = [
-    ("wiggle(3, 20)", "restless, 3 times a second and up to 20 to each side"),
+    ("wiggle(3, 20)", "restless, 3 times a second and up to 20 either way"),
     ("noise(time)", "soft and random, -1 to 1"),
-    ("random(frame)", "another number from 0 to 1 for every whole number"),
+    ("random(frame)", "a different number from 0 to 1 for each whole number"),
     ("sin(time * 2)", "swings from -1 to 1"),
     ("cos(time * 2)", "the same a quarter later"),
     ("if(time > 2, 10, 0)", "one or the other"),
@@ -23,7 +23,7 @@ pub const FUNCTIONS: [(&str, &str); 12] = [
     ("min(a, b)", "the smaller one"),
     ("max(a, b)", "the larger one"),
     ("abs(x)", "without its sign"),
-    ("floor(x)", "down to a whole number"),
+    ("floor(x)", "rounded down to a whole number"),
 ];
 
 struct Reader<'a> {
@@ -39,7 +39,7 @@ type Got = Result<f64, String>;
 /// The result, or what is wrong in words. `seed` makes random things different for every clip.
 pub fn formula(text: &str, names: Names, seed: u64) -> Got {
     if text.len() > LONGEST {
-        return Err(tf!("too long, {LONGEST} letters are the most"));
+        return Err(tf!("too long, the limit is {LONGEST} characters"));
     }
     let mut r = Reader { text, at: 0, deep: 0, names, seed };
     if r.rest().is_empty() {
@@ -141,7 +141,7 @@ impl<'a> Reader<'a> {
         let a = if self.eat("^") {
             self.deep += 1;
             if self.deep > DEEPEST {
-                return Err(t!("too many powers of each other").into());
+                return Err(t!("too many powers of powers").into());
             }
             let b = self.signed()?;
             self.deep -= 1;
@@ -159,7 +159,7 @@ impl<'a> Reader<'a> {
         }
         if self.eat("\"") {
             let rest = &self.text[self.at..];
-            let end = rest.find('"').ok_or(t!("a quote is not closed"))?;
+            let end = rest.find('"').ok_or(t!("a quotation mark is not closed"))?;
             let clip = &rest[..end];
             self.at += end + 1;
             self.need(".")?;
@@ -181,7 +181,7 @@ impl<'a> Reader<'a> {
                 if name == "pi" {
                     return Ok(PI);
                 }
-                (self.names)(None, &name).ok_or(tf!("nobody knows \"{name}\""))
+                (self.names)(None, &name).ok_or(tf!("\"{name}\" is not known here"))
             }
             Some(c) => Err(tf!("did not expect \"{c}\" here")),
             None => Err(t!("something is missing at the end").into()),
@@ -289,15 +289,15 @@ mod tests {
             ("1 +", "missing at the end"),
             ("(1", "\")\" is missing"),
             ("1 2", "did not expect \"2\""),
-            ("speed * 2", "nobody knows \"speed\""),
+            ("speed * 2", "\"speed\" is not known here"),
             ("sin(1, 2)", "is used like sin(time * 2)"),
             ("loop(1)", "there is no loop( )"),
             ("1 / 0", "not a number"),
             ("(0-1)^.5", "not a number"),
-            ("\"logo", "quote is not closed"),
+            ("\"logo", "quotation mark is not closed"),
             ("\"logo\".x", "no x on a clip \"logo\""),
             ("1.2.3", "is not a number"),
-            ("värde * 2", "nobody knows \"värde\""),
+            ("värde * 2", "\"värde\" is not known here"),
             ("min()", "is used like"),
         ] {
             let e = formula(text, &names, 1).unwrap_err();

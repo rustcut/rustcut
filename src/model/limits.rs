@@ -15,24 +15,24 @@ macro_rules! limits {
     };
 }
 limits! {
-    EFFECTS_MOST 64 "A clip can have 64 effects";
-    EFFECT_FILES_MOST 100 "A project can have 100 different effects from files";
-    MASKS_MOST 32 "A clip or an effect can have 32 masks";
-    CORNERS_MOST 2000 "The outline of a mask can have 2000 points";
-    MOTIONS_MOST 16 "A clip can have 16 animations of a kind at once";
-    DRIVES_MOST 64 "In a clip 64 values can be moved by something else";
-    SOUND_EFFECTS_MOST 32 "A clip or a track can have 32 sound effects";
-    SENDS_MOST 16 "A track can go into 16 shared effects";
-    BUSES_MOST 64 "A timeline can have 64 groups and shared effects";
-    REPAIRS_MOST 1000 "The sound of a clip can be repaired in 1000 places";
-    TAKES_MOST 500 "A clip can have 500 takes";
-    STROKES_MOST 20000 "A drawing can have 20000 strokes";
+    EFFECTS_MOST 64 "A clip can have up to 64 effects";
+    EFFECT_FILES_MOST 100 "A project can have up to 100 different effects from files";
+    MASKS_MOST 32 "A clip or an effect can have up to 32 masks";
+    CORNERS_MOST 2000 "The outline of a mask can have up to 2000 points";
+    MOTIONS_MOST 16 "A clip can have up to 16 animations of a kind at once";
+    DRIVES_MOST 64 "Up to 64 values of a clip can be moved by something else";
+    SOUND_EFFECTS_MOST 32 "A clip or a track can have up to 32 sound effects";
+    SENDS_MOST 16 "A track can go into up to 16 shared effects";
+    BUSES_MOST 64 "A timeline can have up to 64 groups and shared effects";
+    REPAIRS_MOST 1000 "The sound of a clip can be repaired in up to 1000 places";
+    TAKES_MOST 500 "A clip can have up to 500 takes";
+    STROKES_MOST 20000 "A drawing can have up to 20000 strokes";
     STROKE_POINTS_MOST 100000 "This stroke is too long, draw it in pieces";
-    MARKS_MOST 200000 "A clip can have 200000 markers";
-    TRACES_MOST 200 "In a file 200 things can be followed";
-    SPEEDS_MOST 1000 "A speed curve can have 1000 points";
-    BEATS_MOST 200000 "A file can have 200000 beats";
-    LETTERS_MOST 200000 "The script can have 200000 letters";
+    MARKS_MOST 200000 "A clip can have up to 200000 markers";
+    TRACES_MOST 200 "Up to 200 things can be followed in a file";
+    SPEEDS_MOST 1000 "A speed curve can have up to 1000 points";
+    BEATS_MOST 200000 "A file can have up to 200000 beats";
+    LETTERS_MOST 200000 "The script can have up to 200000 characters";
 }
 
 impl Project {
@@ -89,7 +89,7 @@ impl Project {
     pub fn as_saved(&mut self) -> Result<(), String> {
         match self.too_many() {
             Some(why) => Err(t!(why).into()),
-            None => self.check().map_err(|_| t!("This can not be saved, so it was taken back").into()),
+            None => self.check().map_err(|_| t!("This can't be saved, so it was undone").into()),
         }
     }
 
@@ -105,7 +105,7 @@ impl Project {
         let after = count(self);
         let lost = before.iter().any(|(k, n)| after.get(k).is_none_or(|m| m < n));
         Ok(match over {
-            Some(why) => vec![tf!("{}. This project had more, the rest is left out", t!(why))],
+            Some(why) => vec![tf!("{}. This project had more, the rest was left out", t!(why))],
             None if lost => vec![t!("A part of this project is damaged and was left out").into()],
             None => vec![],
         })

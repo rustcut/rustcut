@@ -48,7 +48,7 @@ fn what_an_editor_saves_is_seen() {
     round(&mut w);
     assert!(find(&path).is_none() && EffectKind::find(&first.key).is_some());
     assert!(find(&d.join("large.wgsl")).unwrap().wrong.unwrap().contains("64 KB"));
-    assert!(find(&d.join("odd.wgsl")).unwrap().wrong.unwrap().contains("no text"));
+    assert!(find(&d.join("odd.wgsl")).unwrap().wrong.unwrap().contains("text file"));
     clear(&d);
 }
 
@@ -106,7 +106,7 @@ fn a_file_that_can_not_be_read_is_read_later() {
     std::os::unix::fs::symlink(&real, &path).unwrap();
     let round = |w: &mut Watch, end: Option<Result<(), String>>| w.round(|_, _, _| end.clone());
     round(&mut w, Some(Ok(())));
-    assert_eq!(find(&path).unwrap().wrong.as_deref(), Some("The file can not be read. Maybe another program has it open"));
+    assert_eq!(find(&path).unwrap().wrong.as_deref(), Some("The file can't be read. Another program may have it open"));
     let changes = |w: &mut Watch| w.seen[&path].is_none();
     assert!(changes(&mut w), "it is looked at again though its time and size stay");
     std::fs::remove_dir(&real).unwrap();

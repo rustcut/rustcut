@@ -108,14 +108,14 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     if let Some(c) = sel.clips().find(|c| around(c).0 + around(c).1 < c.trans.as_ref().map_or(0, |t| t.len)) {
         let (a, b) = around(c);
-        ui.weak(tf!("The clips are too short for that, so it takes {:.2} s.", fps.secs(a + b)));
+        ui.weak(tf!("The clips are too short for that, so it lasts {:.2} s.", fps.secs(a + b)));
     }
     if let Some((comes, goes)) = sel.clips().map(missing).find(|m| m.0 + m.1 > 0).filter(|_| !sound) {
         let secs = fps.secs(goes.max(comes));
         ui.weak(if goes >= comes {
-            tf!("The file of the clip before ends here, so its last picture stands still for {secs:.2} s. Trim the clip, or choose another place.")
+            tf!("The file of the clip before ends here, so its last frame is held for {secs:.2} s. Trim the clip, or choose another place.")
         } else {
-            tf!("The file of this clip begins here, so its first picture stands still for {secs:.2} s. Trim the clip, or choose another place.")
+            tf!("The file of this clip starts here, so its first frame is held for {secs:.2} s. Trim the clip, or choose another place.")
         });
     }
 }
@@ -138,7 +138,7 @@ fn guide(ed: &mut Editor, ui: &mut Ui, sel: &Sel, now: Option<Id>) {
                 }
             }
         });
-        r.response.on_hover_text(t!("A picture or video of the project: where it is dark the new clip comes first. A video plays once"));
+        r.response.on_hover_text(t!("A picture or video from the project: the new clip shows first where it is dark. A video plays once"));
     });
     if let Some(id) = pick {
         change(ed, sel, |t| t.picture = id);

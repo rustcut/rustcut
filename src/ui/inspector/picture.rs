@@ -48,7 +48,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         };
         pair(ed, ui, &sel, "Crop", [(l, Param::CropL), (r, Param::CropR)], false);
         pair(ed, ui, &sel, "", [(t, Param::CropT), (b, Param::CropB)], false);
-        pair(ed, ui, &sel, "Turns around", [("X ", Param::AnchorX), ("Y ", Param::AnchorY)], true);
+        pair(ed, ui, &sel, "Pivot", [("X ", Param::AnchorX), ("Y ", Param::AnchorY)], true);
     });
 }
 

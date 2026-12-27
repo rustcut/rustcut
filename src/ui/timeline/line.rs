@@ -136,7 +136,7 @@ fn one(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &mut Ui, strip: usize, rect
         paint.line(live.points.iter().map(|(t, v)| pos2(l.x(*t), y(*v))).collect(), Stroke::new(2.0, theme::BAD));
     }
     if held.is_none() && under.is_some() {
-        r.on_hover_text_at_pointer(tf!("Drag it. A double click or {}+click adds a key or takes it away", keys::ALT));
+        r.on_hover_text_at_pointer(tf!("Drag it. A double click or {}+click adds or removes a key", keys::ALT));
     }
 }
 

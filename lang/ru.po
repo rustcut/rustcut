@@ -39,18 +39,18 @@ msgstr "в этих клипах тишина или они слишком ко�
 msgid "this timeline is longer than a day"
 msgstr "этот таймлайн длиннее суток"
 
-msgid "the disk has too little room left, this sound takes {} MB"
+msgid "the disk does not have enough room, this sound needs {} MB"
 msgstr "на диске мало места, для этого звука нужно {} МБ"
 
-msgid "ffmpeg stood still, the file may be on a drive that is gone"
+msgid "ffmpeg stopped responding, the file may be on a drive that is gone"
 msgstr "ffmpeg перестал отвечать. Возможно, диск с этим файлом отключён"
 
 # ---------- audio/record.rs ----------
 
-msgid "For the sound of the computer rustcut needs the program parec. It is in the package pulseaudio-utils, or libpulse."
+msgid "To record the computer's sound, rustcut needs the program parec. It is in the package pulseaudio-utils, or libpulse."
 msgstr "Для звука компьютера нужна программа parec. Она в пакете pulseaudio-utils или libpulse."
 
-msgid "The sound of the computer has stopped"
+msgid "The computer's sound has stopped"
 msgstr "Звук компьютера больше не приходит"
 
 msgid "No speakers or headphones were found."
@@ -62,10 +62,10 @@ msgstr "Этот микрофон не подключён. Выберите др
 msgid "No microphone was found. Plug one in and look again."
 msgstr "Микрофон не найден. Подключите его и поищите снова."
 
-msgid "The sound of the computer can not be recorded: {e}"
+msgid "The computer's sound can't be recorded: {e}"
 msgstr "Звук компьютера не удалось записать: {e}"
 
-msgid "This microphone sends {other} sound, rustcut can not read that."
+msgid "This microphone sends {other} sound, which rustcut can't read."
 msgstr "Этот микрофон передаёт звук в формате {other}, rustcut не умеет его читать."
 
 msgid "Open the Windows settings, Privacy & security, Microphone, and switch on \"Let desktop apps access your microphone\"."
@@ -80,13 +80,13 @@ msgstr "macOS не даёт rustcut доступ к микрофону. Откр
 msgid "The system does not let rustcut use the microphone."
 msgstr "Система не даёт rustcut доступ к микрофону."
 
-msgid "The microphone can not be reached. Is it plugged in and switched on?"
+msgid "The microphone can't be reached. Is it plugged in and switched on?"
 msgstr "Микрофон недоступен. Он подключён и включён?"
 
-msgid "Another program uses this microphone alone. Close it and try again."
+msgid "Another program has this microphone all to itself. Close it and try again."
 msgstr "Микрофон занят другой программой. Закройте её и попробуйте снова."
 
-msgid "The sound system of this computer does not answer."
+msgid "The sound system of this computer is not responding."
 msgstr "Звуковая система компьютера не отвечает."
 
 msgid "The microphone could not be opened ({e}). If rustcut may not use it: {settings}"
@@ -95,10 +95,10 @@ msgstr "Не удалось открыть микрофон ({e}). Если у r
 msgid "The microphone could not be opened: {e}"
 msgstr "Не удалось открыть микрофон: {e}"
 
-msgid "No sound comes from the microphone any more. Is it still plugged in?"
+msgid "The microphone has stopped sending sound. Is it still plugged in?"
 msgstr "С микрофона больше не идёт звук. Он ещё подключён?"
 
-msgid "Could not record into {}: {}"
+msgid "Could not record to {}: {}"
 msgstr "Не удалось записать в {}: {}"
 
 msgid "The recording stopped: {}"
@@ -113,7 +113,7 @@ msgstr "в rustcut произошла ошибка во время записи,
 msgid "The disk is too slow to keep up with the sound."
 msgstr "Диск не успевает записывать звук."
 
-msgid "This folder is full of recordings."
+msgid "This folder has too many recordings in it."
 msgstr "В этой папке слишком много записей."
 
 msgid "The whistle could not be played."
@@ -122,7 +122,7 @@ msgstr "Не удалось проиграть свист."
 msgid "Nothing came from the microphone."
 msgstr "С микрофона ничего не пришло."
 
-msgid "The microphone did not hear the whistle. Turn the speakers up, or hold the headphones to it."
+msgid "The microphone did not hear the whistle. Turn the speakers up, or hold the headphones up to it."
 msgstr "Микрофон не услышал свиста. Сделайте колонки громче или поднесите к микрофону наушники."
 
 msgid "The delay could not be measured, try again."
@@ -133,16 +133,16 @@ msgstr "Не удалось измерить задержку, попробуй�
 msgid "The clip is gone."
 msgstr "Клипа уже нет."
 
-msgid "Its sound can not be read."
+msgid "Its sound can't be read."
 msgstr "Не удалось прочитать его звук."
 
-msgid "There is no moment in this recording in which only the room is heard."
+msgid "There is no moment in this recording where only the room can be heard."
 msgstr "В этой записи нет места, где слышна только комната."
 
-msgid "Could not write into {}: {}"
+msgid "Could not write to {}: {}"
 msgstr "Не удалось записать в {}: {}"
 
-msgid "This folder is full."
+msgid "This folder has too many files in it."
 msgstr "Эта папка заполнена."
 
 # ---------- capture/film.rs ----------
@@ -150,7 +150,7 @@ msgstr "Эта папка заполнена."
 msgid "Windows Graphics Capture"
 msgstr "Windows Graphics Capture"
 
-msgid "The screen could not be recorded: no picture came"
+msgid "The screen could not be recorded: no picture arrived"
 msgstr "Экран не удалось записать: картинка не пришла"
 
 msgid "The screen could not be recorded: {said}"
@@ -158,19 +158,19 @@ msgstr "Экран не удалось записать: {said}"
 
 # ---------- capture/mod.rs ----------
 
-msgid "The picture of the webcam has stopped."
+msgid "The picture from the webcam has stopped."
 msgstr "Картинка веб-камеры больше не приходит."
 
-msgid "The picture of the webcam has stopped: {why}"
+msgid "The picture from the webcam has stopped: {why}"
 msgstr "Картинка веб-камеры больше не приходит: {why}"
 
-msgid "The picture of the screen has stopped."
+msgid "The picture from the screen has stopped."
 msgstr "Картинка экрана больше не приходит."
 
-msgid "The picture of the screen has stopped: {why}"
+msgid "The picture from the screen has stopped: {why}"
 msgstr "Картинка экрана больше не приходит: {why}"
 
-msgid "The disk is nearly full, so the recording has ended."
+msgid "The disk is nearly full, so the recording was stopped."
 msgstr "Диск почти заполнен, поэтому запись остановлена."
 
 msgid "Does not work"
@@ -179,10 +179,10 @@ msgstr "Не работает"
 msgid "The screen"
 msgstr "Экран"
 
-msgid "{count} pictures in {:.1} s"
+msgid "{count} frames in {:.1} s"
 msgstr "{count} {count|картинка|картинки|картинок} за {:.1} с"
 
-msgid "Works, the first picture after {first:.1} s"
+msgid "Works, the first frame after {first:.1} s"
 msgstr "Работает, первая картинка через {first:.1} с"
 
 msgid "The screen, {}"
@@ -191,7 +191,7 @@ msgstr "Экран, {}"
 msgid "Works"
 msgstr "Работает"
 
-msgid "The sound of the computer"
+msgid "The computer's sound"
 msgstr "Звук компьютера"
 
 # ---------- capture/screens.rs ----------
@@ -199,13 +199,13 @@ msgstr "Звук компьютера"
 msgid "No screen was found."
 msgstr "Экран не найден."
 
-msgid "This desktop runs on Wayland, where rustcut can not record the screen yet. Log in with an X11 (Xorg) session for that."
+msgid "This desktop runs on Wayland, where rustcut can't record the screen yet. Log in with an X11 (Xorg) session to do that."
 msgstr "Этот рабочий стол работает на Wayland, там rustcut пока не умеет записывать экран. Для этого войдите в сеанс X11 (Xorg)."
 
 msgid "The screens could not be found: {e}"
 msgstr "Не удалось найти экраны: {e}"
 
-msgid "rustcut can not record the screen of a Mac yet. Record it with Cmd+Shift+5 and drop the video here."
+msgid "rustcut can't record the screen on a Mac yet. Record it with Cmd+Shift+5 and drop the video here."
 msgstr "На Mac rustcut пока не умеет записывать экран. Запишите его через Cmd+Shift+5 и перетащите видео сюда."
 
 # ---------- capture/webcams.rs ----------
@@ -213,15 +213,15 @@ msgstr "На Mac rustcut пока не умеет записывать экра�
 msgid "Another program uses this webcam. Close it and look again."
 msgstr "Эту веб-камеру использует другая программа. Закройте её и нажмите на стрелку рядом со списком."
 
-msgid "The webcam shows no picture. Is it plugged in? Windows settings, Privacy & security, Camera may block it too."
+msgid "There is no picture from the webcam. Is it plugged in? It may also be blocked in the Windows settings, Privacy & security, Camera."
 msgstr "От веб-камеры нет картинки. Она подключена? Доступ может запрещать и Windows: Параметры, Конфиденциальность и защита, Камера."
 
-msgid "The webcam shows no picture. Is it plugged in?"
+msgid "There is no picture from the webcam. Is it plugged in?"
 msgstr "От веб-камеры нет картинки. Она подключена?"
 
 # ---------- checkup.rs ----------
 
-msgid "Looking at this computer"
+msgid "Checking this computer"
 msgstr "Осмотр компьютера"
 
 msgid "rustcut {} on {}"
@@ -242,7 +242,7 @@ msgstr "Последний сбой rustcut:\n{c}"
 msgid "Reading videos"
 msgstr "Чтение видео"
 
-msgid "AV1 with 10 bit"
+msgid "10-bit AV1"
 msgstr "AV1, 10 бит"
 
 msgid "Reading {name}"
@@ -257,13 +257,13 @@ msgstr "{name}, процессор"
 msgid "Reading {name} with {}"
 msgstr "Чтение {name}: {}"
 
-msgid "{:.1} away from what the processor makes of it"
+msgid "{:.1} off from what the processor gets"
 msgstr "отличается на {:.1} от того, что получается у процессора"
 
-msgid "Shows wrong colours or pictures"
+msgid "Gets the colours or the picture wrong"
 msgstr "Показывает неверные цвета или картинку"
 
-msgid "Wrong colours or pictures from the graphics card, so the processor reads them"
+msgid "The graphics card gets the colours or the picture wrong, so the processor reads them"
 msgstr "Видеокарта искажает цвета или кадры, поэтому читает процессор"
 
 msgid "{name}, in rustcut"
@@ -278,7 +278,7 @@ msgstr "Запись {name} {1:чем}"
 msgid "Not in this ffmpeg"
 msgstr "Нет в этой сборке ffmpeg"
 
-msgid "Gets colours or pictures wrong, rustcut does not use it"
+msgid "Gets the colours or the picture wrong, so rustcut does not use it"
 msgstr "Искажает цвета или кадры, rustcut его не использует"
 
 msgid "{}, starts in {first:.1} s"
@@ -290,7 +290,7 @@ msgstr "Работа с видео"
 msgid "This driver loses them, rustcut sends them to the graphics card in another way"
 msgstr "Драйвер их теряет, rustcut передаёт их видеокарте другим способом"
 
-msgid "Colours of videos"
+msgid "Video colours"
 msgstr "Цвета видео"
 
 msgid "Playing a video"
@@ -299,7 +299,7 @@ msgstr "Воспроизведение видео"
 msgid "Drawing titles and effects"
 msgstr "Рисуются титры и эффекты"
 
-msgid "{many:.0} pictures a second at 720 lines, as in the player"
+msgid "{many:.0} frames per second at 720p, as in the player"
 msgstr "{many:.0} кадров в секунду при 720 строках, как в плеере"
 
 msgid "Title and three effects"
@@ -311,7 +311,7 @@ msgstr "Экспорт видео"
 msgid "Recording the screen"
 msgstr "Запись экрана"
 
-msgid "Recording a second of the screen, it is thrown away again"
+msgid "Recording a second of the screen, it is deleted again afterwards"
 msgstr "Запись секунды экрана, она сразу удаляется"
 
 msgid "Your graphics card reads and writes videos."
@@ -329,25 +329,25 @@ msgstr "Всё делает процессор, видеокарта с виде
 msgid "Nothing is broken."
 msgstr "Всё исправно."
 
-msgid "One thing does not work as it should, rustcut goes around it."
+msgid "One thing does not work as it should, but rustcut works around it."
 msgstr "Одна проверка не прошла, rustcut обойдётся без этого."
 
-msgid "{n} things do not work as they should, rustcut goes around them."
+msgid "{n} things do not work as they should, but rustcut works around them."
 msgstr "Не {n|прошла|прошли|прошло} {n} {n|проверка|проверки|проверок}, rustcut обойдётся без этого."
 
-msgid "Your graphics card gets the colours or pictures of some videos wrong: {wrong}. rustcut lets the processor read them, so what you see and export is right. A newer driver may help."
+msgid "Your graphics card gets the colours or the picture of some videos wrong: {wrong}. rustcut lets the processor read them, so what you see and export is right. A newer driver may help."
 msgstr "Видеокарта искажает цвета или кадры некоторых видео: {wrong}. rustcut читает их процессором, поэтому на экране и в экспорте всё правильно. Может помочь новый драйвер."
 
-msgid "1080p with titles and effects plays smoothly here, 60 pictures a second."
+msgid "1080p with titles and effects plays smoothly here, at 60 frames per second."
 msgstr "1080p с титрами и эффектами воспроизводится здесь плавно, 60 кадров в секунду."
 
-msgid "1080p plays smoothly here. With effects at 30 pictures a second, at 60 the player gets less sharp while it plays."
+msgid "1080p plays smoothly here. So do effects at 30 frames per second, at 60 the player gets less sharp during playback."
 msgstr "1080p воспроизводится здесь плавно. С эффектами плавно при 30 кадрах в секунду, при 60 картинка на время воспроизведения менее чёткая."
 
-msgid "1080p plays smoothly here, with effects the player gets less sharp while it plays. Exports take longer, and are just as good."
+msgid "1080p plays smoothly here, but with effects the player gets less sharp during playback. Exports take longer, but are just as good."
 msgstr "1080p воспроизводится здесь плавно, с эффектами картинка на время воспроизведения менее чёткая. Экспорт идёт дольше, качество то же."
 
-msgid "1080p at 60 pictures a second is a lot for this computer. rustcut plays small copies and gets less sharp while it plays. Exports take longer, and are just as good."
+msgid "1080p at 60 frames per second is a lot for this computer. rustcut plays small copies and gets less sharp during playback. Exports take longer, but are just as good."
 msgstr "1080p при 60 кадрах в секунду для этого компьютера много. rustcut воспроизводит уменьшенные копии, и картинка на это время менее чёткая. Экспорт идёт дольше, качество то же."
 
 msgid "processor"
@@ -359,7 +359,7 @@ msgstr "Слишком долго"
 msgid "Not in this computer"
 msgstr "На этом компьютере нет"
 
-msgid "Works, {:.1} times as fast as needed for 1080p60"
+msgid "Works, {:.1} times the speed needed for 1080p60"
 msgstr "Работает, в {:.1} раза быстрее, чем нужно для 1080p60"
 
 msgid "The processor"
@@ -371,7 +371,7 @@ msgstr "Видеокарта: {}"
 msgid "What rustcut uses"
 msgstr "Что использует rustcut"
 
-msgid "{:.0}% of the pictures in time, the first one after {:.2} s"
+msgid "{:.0}% of the frames on time, the first one after {:.2} s"
 msgstr "{:.0}% кадров вовремя, первый через {:.2} с"
 
 msgid "Playing 1080p60"
@@ -380,7 +380,7 @@ msgstr "Воспроизведение 1080p60"
 msgid "Exporting 1080p60"
 msgstr "Экспорт 1080p60"
 
-msgid "it did not end"
+msgid "it never finished"
 msgstr "не закончилось"
 
 msgid "Works, {} s in {took:.1} s with the {enc}"
@@ -403,7 +403,7 @@ msgstr "Не удалось открыть {name}: {e}"
 msgid "Could not read {name}: {e}"
 msgstr "Не удалось прочитать {name}: {e}"
 
-msgid "{name} is too large for a file with captions"
+msgid "{name} is too large for a caption file"
 msgstr "{name}: слишком большой файл для субтитров"
 
 msgid "No captions could be read from {name}. Line {line}: {why}"
@@ -421,7 +421,7 @@ msgstr "нет текста"
 msgid "there are too many"
 msgstr "их слишком много"
 
-msgid "the time can not be read"
+msgid "the time can't be read"
 msgstr "время не читается"
 
 msgid "it is a drawing"
@@ -452,13 +452,13 @@ msgstr "Процессор"
 msgid "The disk is full. Make some room or choose another folder."
 msgstr "Диск заполнен. Освободите место или выберите другую папку."
 
-msgid "This folder can not be written to. Choose another one."
+msgid "This folder can't be written to. Choose another one."
 msgstr "В эту папку нельзя записывать. Выберите другую."
 
-msgid "The disk does not take files this big. FAT32 sticks stop at 4 GB."
+msgid "The disk can't store files this big. FAT32 sticks stop at 4 GB."
 msgstr "Диск не принимает такие большие файлы. На флешках с FAT32 предел 4 ГБ."
 
-msgid "This encoder does not work with these settings. Choose the processor as encoder, or a smaller picture."
+msgid "This encoder does not work with these settings. Choose the processor as the encoder, or a smaller size."
 msgstr "Кодировщик не работает с такими настройками. Выберите кодирование процессором или меньший размер кадра."
 
 msgid "One of the files in the project is damaged."
@@ -478,10 +478,10 @@ msgstr "HEVC, файлы меньше"
 msgid "AV1, smallest files"
 msgstr "AV1, самые маленькие файлы"
 
-msgid "ProRes, to go on in another program"
+msgid "ProRes, for another editing program"
 msgstr "ProRes, для другой программы монтажа"
 
-msgid "DNxHR, to go on in another program"
+msgid "DNxHR, for another editing program"
 msgstr "DNxHR, для другой программы монтажа"
 
 msgid "MP3, sound only"
@@ -511,21 +511,21 @@ msgstr "Хороший, две трети от 422"
 msgid "Looks like the original, the usual choice"
 msgstr "Не отличить от оригинала, обычный выбор"
 
-msgid "For grading and more rounds of work"
+msgid "For grading and further editing"
 msgstr "Для цветокоррекции и повторных пересохранений"
 
-msgid "All colours, and what is empty stays transparent"
+msgid "All colours, and empty areas stay transparent"
 msgstr "Все цвета, а пустое остаётся прозрачным"
 
 msgid "Good, two thirds of HQ"
 msgstr "Хороший, две трети от HQ"
 
-msgid "As large as HQ. The file has 10 bit, the pictures in it are made with 8"
+msgid "As large as HQ. The file is 10-bit, the picture in it is made with 8"
 msgstr "Размер как у HQ. В файле 10 бит, но сами кадры считаются в 8 битах"
 
 # ---------- export/frames.rs ----------
 
-msgid "only {good} of {count} pictures could be written. Is the disk full?"
+msgid "only {good} of {count} frames could be written. Is the disk full?"
 msgstr "удалось записать только {good} из {count} {count|картинки|картинок|картинок}. Диск заполнен?"
 
 # ---------- export/run.rs ----------
@@ -536,31 +536,31 @@ msgstr "не удалось записать в {folder}: {}"
 msgid "rustcut hit a bug while exporting"
 msgstr "в rustcut произошла ошибка во время экспорта"
 
-msgid "The encoder of the {name} gave up, so the processor made this video. It is slower and looks the same."
+msgid "The {name} encoder gave up, so the processor made this video. That is slower, but looks the same."
 msgstr "Кодировщик не справился ({name}), поэтому видео сделал процессор. Это дольше, но выглядит так же."
 
-msgid "These effects came with the project and nobody has allowed them on this computer, so they are missing in it: {strange}"
+msgid "These effects came with the project and aren't allowed on this computer, so the export is missing them: {strange}"
 msgstr "Эти эффекты пришли вместе с проектом, и на этом компьютере их никто не разрешил, поэтому в файле их нет: {strange}"
 
-msgid "These effects do not work here, so they are missing in it: {lost}"
+msgid "These effects don't work here, so the export is missing them: {lost}"
 msgstr "Эти эффекты здесь не работают, поэтому в файле их нет: {lost}"
 
-msgid "\"No background\" has to fetch what finds people first. Its button is in the details of the clip, under Effects"
+msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "Для эффекта «Без фона» нужно сначала загрузить модель, которая находит людей. Кнопка в свойствах клипа, на вкладке «Эффекты»"
 
 msgid "Looking for people"
 msgstr "Поиск людей"
 
-msgid "it could not be read to its end"
+msgid "it could not be read to the end"
 msgstr "файл не удалось прочитать до конца"
 
-msgid "{}: looking for people did not work: {e}"
+msgid "{}: looking for people failed: {e}"
 msgstr "{}: не удалось найти людей: {e}"
 
-msgid "{}: it could not be read to its end. Take \"Shake reduction\" and \"Flicker removal\" off its clips to export without them"
+msgid "{}: it could not be read to the end. Remove \"Shake reduction\" and \"Flicker removal\" from its clips to export without them"
 msgstr "{}: файл не удалось прочитать до конца. Чтобы экспортировать без эффектов «Стабилизация» и «Без мерцания», уберите их с его клипов"
 
-msgid "Looking at how the camera moves"
+msgid "Analysing the camera movement"
 msgstr "Изучаем движение камеры"
 
 msgid "there are too many files with this name"
@@ -569,7 +569,7 @@ msgstr "слишком много файлов с таким именем"
 msgid "could not write to {}: {}"
 msgstr "не удалось записать в {}: {}"
 
-msgid "everything is written, but it could not get its name: {why}. It is {}"
+msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "всё записано, но переименовать не удалось: {why}. Результат лежит здесь: {}"
 
 msgid "there is nothing to export"
@@ -578,22 +578,22 @@ msgstr "экспортировать нечего"
 msgid "This part of the video has no captions, or not in every language."
 msgstr "В этой части видео нет субтитров или они есть не на всех языках."
 
-msgid "{} is on the computer {computer}. Open the project in the window of rustcut and allow it to connect there"
+msgid "{} is on the computer {computer}. Open the project in rustcut and allow it to connect there"
 msgstr "{} находится на компьютере {computer}. Откройте проект в окне rustcut и разрешите подключиться к нему"
 
-msgid "{} is missing. File > Find missing files helps to find it again"
+msgid "{} is missing. File > Find missing files helps you find it again"
 msgstr "{}: файла нет. Его поможет найти Файл > Найти пропавшие файлы"
 
-msgid "this would replace {}, a file the project uses. Choose another name"
+msgid "this would overwrite {}, a file the project uses. Choose another name"
 msgstr "это заменило бы {}, файл из проекта. Выберите другое имя"
 
 msgid "{} x {} is not possible, each side has to be between 16 and {most}"
 msgstr "{} x {} не получится, каждая сторона должна быть от 16 до {most}"
 
-msgid "DNxHR has to be at least 256 x 120. ProRes takes smaller pictures"
+msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller"
 msgstr "для DNxHR нужно хотя бы 256 x 120. ProRes подходит и для меньших размеров"
 
-msgid "ProRes and DNxHR go into a file that ends with .mov"
+msgid "ProRes and DNxHR need a file name that ends in .mov"
 msgstr "ProRes и DNxHR записываются в файл .mov"
 
 msgid "Preparing the sound"
@@ -605,10 +605,10 @@ msgstr "нет звука для экспорта"
 msgid "no encoder for this format works on this computer, choose another format"
 msgstr "на этом компьютере нет кодировщика для этого формата, выберите другой"
 
-msgid "The encoder of the {name} gets colours or pictures wrong, so the processor made this video. It is slower."
+msgid "The {name} encoder gets the colours or the picture wrong, so the processor made this video. That is slower."
 msgstr "Кодировщик искажает цвета или кадры ({name}), поэтому видео сделал процессор. Это дольше."
 
-msgid "a picture at frame {f} could not be decoded in time"
+msgid "frame {f} could not be decoded in time"
 msgstr "кадр {f} не успел декодироваться"
 
 msgid "Finishing the file"
@@ -617,10 +617,10 @@ msgstr "Завершение файла"
 msgid "no message"
 msgstr "без сообщения"
 
-msgid "Pictures know no speed: open them with {fps} per second. They have no sound."
+msgid "Pictures don't store a speed: open them at {fps} frames per second. They have no sound."
 msgstr "У картинок нет скорости: открывайте их по {fps} в секунду. Звука в них нет."
 
-msgid "The video is finished, but players will not know that it is a 360° video. Export it as mp4 for that"
+msgid "The video is finished, but players won't recognise it as a 360° video. Export it as mp4 for that"
 msgstr "Видео готово, но плееры не узнают, что это видео 360°. Для этого экспортируйте в mp4"
 
 # ---------- export/stems.rs ----------
@@ -628,10 +628,10 @@ msgstr "Видео готово, но плееры не узнают, что э�
 msgid "there is no sound in this part"
 msgstr "в этой части нет звука"
 
-msgid "Each file is one track with its effects, fader, ducking and the volume of the master."
+msgid "Each file is one track with its effects, fader and ducking, and the volume of the master."
 msgstr "Каждый файл это одна дорожка с её эффектами, фейдером, приглушением и громкостью мастера."
 
-msgid "Each file is what a group, a shared effect or a track without a group gives to the mix, with the volume of the master."
+msgid "Each file is what a group, a shared effect or a track without a group adds to the mix, with the volume of the master."
 msgstr "Каждый файл это то, что шина, общий эффект или дорожка без шины даёт в микс, с громкостью мастера."
 
 msgid " Together they are the mix before its limiter."
@@ -640,13 +640,13 @@ msgstr " Вместе они дают микс до лимитера."
 msgid " Together they are the mix."
 msgstr " Вместе они дают микс."
 
-msgid " Only nearly for {names}: an effect there listens to all of its tracks. One file for each group is exact."
+msgid " Not quite for {names}: an effect there listens to all of its tracks. One file for each group is exact."
 msgstr " Не совсем точно для {names}: эффект там слушает сразу все свои дорожки. По файлу на шину будет точно."
 
-msgid " Nothing is heard of {} here, so there is no file."
+msgid " Nothing from {} can be heard here, so there is no file."
 msgstr " Здесь не слышно: {}, поэтому файла нет."
 
-msgid " Too loud for FLAC and cut off: {}. WAV has room for it."
+msgid " Too loud for FLAC, so the peaks are cut off: {}. WAV has room for them."
 msgstr " Слишком громко для FLAC и обрезано: {}. В WAV места хватит."
 
 # ---------- fetch.rs ----------
@@ -654,7 +654,7 @@ msgstr " Слишком громко для FLAC и обрезано: {}. В WAV
 msgid "Parakeet, by NVIDIA"
 msgstr "Parakeet, от NVIDIA"
 
-msgid "Writes down what is said in 25 languages of Europe"
+msgid "Writes down what is said in 25 European languages"
 msgstr "Записывает речь на 25 языках Европы"
 
 msgid "Whisper, by OpenAI"
@@ -666,19 +666,19 @@ msgstr "Записывает речь на 99 языках"
 msgid "Robust Video Matting, by Lin, Yang, Saleemi and Sengupta"
 msgstr "Robust Video Matting, авторы Lin, Yang, Saleemi и Sengupta"
 
-msgid "Finds people in a video, to take the background away"
+msgid "Finds people in a video, to remove the background"
 msgstr "Находит людей в видео, чтобы убрать фон"
 
-msgid "Another window of rustcut is fetching it"
+msgid "Another rustcut window is already downloading it"
 msgstr "Это уже загружает другое окно rustcut"
 
-msgid "What came is not the right file, it was thrown away"
+msgid "The download was not the right file, so it was deleted"
 msgstr "Загрузился не тот файл, он удалён"
 
-msgid "{} is on its way, stop it first"
+msgid "{} is still downloading, stop it first"
 msgstr "{} ещё загружается, сначала остановите"
 
-msgid "{} can not be deleted: {}"
+msgid "{} can't be deleted: {}"
 msgstr "Не удалось удалить {}: {}"
 
 # ---------- freesound.rs ----------
@@ -716,40 +716,40 @@ msgstr "Инструменты"
 msgid "Speech"
 msgstr "Речь"
 
-msgid "Freesound said something that rustcut does not understand. There may be a newer version of rustcut"
+msgid "Freesound sent something rustcut does not understand. There may be a newer version of rustcut"
 msgstr "Freesound ответил так, что rustcut не понимает. Возможно, есть более новая версия rustcut"
 
-msgid "This sound has no address at Freesound any more"
+msgid "This sound no longer has an address on Freesound"
 msgstr "У этого звука больше нет адреса на Freesound"
 
 msgid "Freesound does not hand out this sound"
 msgstr "Freesound не отдаёт этот звук"
 
-msgid "What came from Freesound is not a sound"
+msgid "What Freesound sent is not a sound"
 msgstr "С Freesound пришёл не звук"
 
-msgid "This sound can not be read"
+msgid "This sound can't be read"
 msgstr "Не удалось прочитать этот звук"
 
-msgid "Freesound does not know this key. Is all of it there?"
+msgid "Freesound does not recognise this key. Did you copy all of it?"
 msgstr "Freesound не знает этот ключ. Он вставлен целиком?"
 
-msgid "Freesound does not let you in. That can be your network, a proxy in the settings may help"
+msgid "Freesound won't let you in. It may be your network, a proxy in the settings can help"
 msgstr "Freesound не пускает. Дело может быть в вашей сети, тогда поможет прокси в настройках"
 
 msgid "Freesound does not have this any more"
 msgstr "На Freesound этого больше нет"
 
-msgid "That was a lot for one key: Freesound allows 60 questions a minute and 2000 a day. Try again in a minute"
+msgid "That was a lot for one key: Freesound allows 60 requests a minute and 2000 a day. Try again in a minute"
 msgstr "Для одного ключа это много: Freesound разрешает 60 запросов в минуту и 2000 в день. Попробуйте через минуту"
 
-msgid "Freesound has trouble of its own right now. Try again later"
+msgid "Freesound is having trouble right now. Try again later"
 msgstr "Сейчас у Freesound свои неполадки. Попробуйте позже"
 
-msgid "The proxy can not be reached. It is in the settings, or in those of your system"
+msgid "The proxy can't be reached. Check it in the settings, or in those of your system"
 msgstr "Прокси недоступен. Он задан в настройках rustcut или системы"
 
-msgid "Freesound can not be reached. Are you online? If it is blocked where you are, a proxy in the settings helps"
+msgid "Freesound can't be reached. Are you online? If it is blocked where you are, a proxy in the settings helps"
 msgstr "Freesound недоступен. Интернет работает? Если сайт у вас заблокирован, поможет прокси в настройках"
 
 msgid "The connection to Freesound was cut off. If it is blocked where you are, a proxy in the settings helps"
@@ -761,10 +761,10 @@ msgstr "Не удалось записать звук на диск. Может,
 msgid "This sound is too large"
 msgstr "Этот звук слишком большой"
 
-msgid "Freesound could not be asked (curl {n})"
+msgid "Freesound could not be reached (curl {n})"
 msgstr "Не удалось обратиться к Freesound (curl {n})"
 
-msgid "Freesound could not be asked: the program curl did not start"
+msgid "Freesound could not be reached: the program curl did not start"
 msgstr "Не удалось обратиться к Freesound: программа curl не запустилась"
 
 # ---------- lang.rs ----------
@@ -862,13 +862,13 @@ msgstr "Место"
 
 # ---------- media/hardware.rs ----------
 
-msgid "Your graphics card gets the colours or pictures of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells more"
+msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
 msgstr "Видеокарта искажает цвета или кадры видео {name}, поэтому теперь их читает процессор. Подробнее в Настройки > Проверка компьютера"
 
-msgid "Your graphics card could not read a video, the processor does it now. Settings > Check this computer tells more"
+msgid "Your graphics card could not read a video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Видеокарта не смогла прочитать видео, теперь это делает процессор. Подробнее в Настройки > Проверка компьютера"
 
-msgid "Your graphics card could not read a {name} video, the processor does it now. Settings > Check this computer tells more"
+msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Видеокарта не смогла прочитать видео {name}, теперь это делает процессор. Подробнее в Настройки > Проверка компьютера"
 
 # ---------- media/lacks.rs ----------
@@ -882,7 +882,7 @@ msgstr "Не запускается {name}, программа, с помощь�
 msgid "Open a terminal, type this line and press Enter:"
 msgstr "Откройте терминал, введите эту строку и нажмите Enter:"
 
-msgid "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it is gone again after that, a virus scanner took it away."
+msgid "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
 msgstr "Она должна лежать рядом с rustcut.exe. Распакуйте весь архив в отдельную папку и запустите rustcut оттуда. Если программа снова пропадёт, её удалил антивирус."
 
 msgid "It belongs inside rustcut. Download rustcut again and drag it into the Applications folder."
@@ -896,7 +896,7 @@ msgstr "Установите пакет ffmpeg так же, как другие 
 msgid "The part of rustcut that finds people does not work here"
 msgstr "поиск людей не работает на этом компьютере"
 
-msgid "there are no pictures in it that can be read"
+msgid "it has no frames that can be read"
 msgstr "в файле нет кадров, которые можно прочитать"
 
 # ---------- media/probe.rs ----------
@@ -907,7 +907,7 @@ msgstr "{name}: файл не найден"
 msgid "{}: the picture is damaged"
 msgstr "{}: картинка повреждена"
 
-msgid "{}: the picture is too large, {w} x {h} pixels. More than {most} on a side do not work, so make it smaller first"
+msgid "{}: the picture is too large, {w} x {h} pixels. The limit is {most} on each side, so make it smaller first"
 msgstr "{}: картинка слишком большая, {w} x {h} пикселей. Больше {most} по одной стороне нельзя, сначала уменьшите её"
 
 msgid "{}: could not read its length"
@@ -916,7 +916,7 @@ msgstr "{}: не удалось узнать длину"
 msgid "this file is empty"
 msgstr "этот файл пуст"
 
-msgid "SVG drawings can not be opened. Save it as PNG first, as large as you need it"
+msgid "SVG drawings can't be opened. Save it as a PNG first, as large as you need it"
 msgstr "рисунки SVG не открываются. Сначала сохраните его в PNG нужного размера"
 
 msgid "this is a text file, not a video, sound or picture"
@@ -925,16 +925,16 @@ msgstr "это текстовый файл, а не видео, звук или 
 msgid "this kind of HEIC or AVIF picture needs a newer ffmpeg"
 msgstr "для такой картинки HEIC или AVIF нужен более новый ffmpeg"
 
-msgid "this recording was cut off before it was finished, so it can not be read"
+msgid "this recording was cut off before it was finished, so it can't be read"
 msgstr "эта запись оборвалась до конца, поэтому не читается"
 
-msgid "it was made with {}, which can not be read"
+msgid "it was made with {}, which can't be read"
 msgstr "он сделан в формате {}, который не читается"
 
 msgid "something unknown"
 msgstr "что-то неизвестное"
 
-msgid "moving WebP pictures need a newer ffmpeg"
+msgid "animated WebP pictures need a newer ffmpeg"
 msgstr "для движущихся картинок WebP нужен более новый ffmpeg"
 
 msgid "this is not a video, sound or picture, or it is damaged"
@@ -1130,7 +1130,7 @@ msgstr "{name} на {}"
 msgid "Read"
 msgstr "Чтение"
 
-msgid "Play the lines. A control that has one only follows it while playing"
+msgid "Play the lines. A control that has one only follows it during playback"
 msgstr "Воспроизводить линии. Регулятор, у которого есть линия, во время воспроизведения следует за ней"
 
 msgid "Touch"
@@ -1152,7 +1152,7 @@ msgstr "Правка"
 msgid "Write"
 msgstr "Запись"
 
-msgid "Record everything from the start of playing until you stop, over what was there"
+msgid "Record everything from the start of playback until you stop, over what was there"
 msgstr "Запись всего с начала воспроизведения до остановки, поверх того, что было"
 
 # ---------- model/blend.rs ----------
@@ -1253,13 +1253,13 @@ msgstr "Это не субтитр"
 msgid "There is nothing to split off"
 msgstr "Отделять нечего"
 
-msgid "One word can not be split. Put the cursor between two letters and press Enter"
+msgid "One word can't be split. Put the cursor between two letters and press Enter"
 msgstr "Одно слово так не делится. Поставьте курсор между двумя буквами и нажмите Enter"
 
 msgid "It is too short to split"
 msgstr "Он слишком короткий, чтобы делить"
 
-msgid "It can not be split"
+msgid "It can't be split"
 msgstr "Его нельзя разделить"
 
 msgid "Only captions that follow each other can become one"
@@ -1279,16 +1279,16 @@ msgstr "Некоммерческий"
 msgid "Sampling+"
 msgstr "Sampling+"
 
-msgid "Use it for anything, nobody has to be named"
+msgid "Use it for anything, no credit needed"
 msgstr "Можно использовать для чего угодно, автора указывать не нужно"
 
-msgid "Use it in any video, also one that earns money, and name the author in its description"
+msgid "Use it in any video, even one that earns money, and credit the author in its description"
 msgstr "Можно использовать в любом видео, даже если оно приносит деньги. Укажите автора в описании"
 
-msgid "Only for videos that earn no money, also not with ads. Name the author in the description"
+msgid "Only for videos that earn no money, so no ads either. Credit the author in the description"
 msgstr "Только для видео, которые не приносят денег, в том числе от рекламы. Укажите автора в описании"
 
-msgid "An old licence: not in advertising, and better not where money is earned. Name the author in the description"
+msgid "An old licence: not in advertising, and better not where money is earned. Credit the author in the description"
 msgstr "Старая лицензия: не для рекламы, и лучше не там, где зарабатывают. Укажите автора в описании"
 
 # ---------- model/drives.rs ----------
@@ -1296,7 +1296,7 @@ msgstr "Старая лицензия: не для рекламы, и лучше
 msgid "its value is gone"
 msgstr "его значения уже нет"
 
-msgid "a sound can not follow how loud another one is, use ducking in the mixer"
+msgid "a sound can't follow how loud another one is, use ducking in the mixer"
 msgstr "звук не может следовать громкости другого, для этого есть приглушение в микшере"
 
 msgid "the clip it follows is gone"
@@ -1396,7 +1396,7 @@ msgstr "Свои"
 msgid "Line {line}: {}"
 msgstr "Строка {line}: {}"
 
-msgid "It has the same id as {}. Give one of them another"
+msgid "It has the same id as {}. Give one of them a different id"
 msgstr "У него тот же id, что у «{}». Задайте одному из них другой"
 
 msgid "The first line has to be //! rustcut effect 1, or //! rustcut transition 1"
@@ -1405,7 +1405,7 @@ msgstr "Первая строка должна быть //! rustcut effect 1 и�
 msgid "This was made for a newer rustcut"
 msgstr "Это сделано для более новой версии rustcut"
 
-msgid "The file is too large, 64 KB are the limit"
+msgid "The file is too large, the limit is 64 KB"
 msgstr "Файл слишком большой, допустимо не больше 64 КБ"
 
 msgid "The id has 3 to 64 small letters from a to z, figures, - or _"
@@ -1423,7 +1423,7 @@ msgstr "Проходов может быть не больше {PASSES_MOST}"
 msgid "The easing is linear or smooth"
 msgstr "Плавность задаётся словом linear или smooth"
 
-msgid "rustcut does not understand “{word}” here"
+msgid "rustcut doesn't understand “{word}” here"
 msgstr "Непонятное слово «{word}»"
 
 msgid "A line “//! {what}:” is missing below this one"
@@ -1435,7 +1435,7 @@ msgstr "Нет значения «{l}» вида length"
 msgid "{text} is not between {min} and {max}"
 msgstr "{text} не входит в пределы от {min} до {max}"
 
-msgid "“{text}” is no number"
+msgid "“{text}” isn't a number"
 msgstr "«{text}» не число"
 
 msgid "A value begins with its word in the shader: small letters from a to z, figures and _"
@@ -1456,7 +1456,7 @@ msgstr "После «{word}» чего-то не хватает"
 msgid "A colour is written like #ff8800"
 msgstr "Цвет записывается так: #ff8800"
 
-msgid "“{name}” is none of the names"
+msgid "“{name}” isn't one of the names"
 msgstr "«{name}» нет среди названий"
 
 msgid "A name has 1 to 60 letters, a unit up to 12"
@@ -1465,16 +1465,16 @@ msgstr "В названии должно быть от 1 до 60 знаков, �
 msgid "The smallest number has to be less than the largest"
 msgstr "Наименьшее число должно быть меньше наибольшего"
 
-msgid "A pass is the name of a function, and then “half” or “by” and a length if it needs less"
+msgid "A pass is the name of a function, then “half”, or “by” and a length, if it needs less"
 msgstr "Проход записывается именем функции, за ним может стоять half или by и длина"
 
-msgid "“{run}” can not be the name of a function"
+msgid "“{run}” can't be the name of a function"
 msgstr "Функция не может называться «{run}»"
 
-msgid "After each length comes how many times it is needed"
+msgid "After each length, say how many times it's needed"
 msgstr "После каждой длины нужно число: во сколько раз больше места требуется"
 
-msgid "Room is “soft” or “open”, then a length and how many times it is needed"
+msgid "Room is “soft” or “open”, then a length and how many times it's needed"
 msgstr "После room идёт soft или open, затем длина и во сколько раз больше места требуется"
 
 # ---------- model/effects/blur.rs ----------
@@ -1672,7 +1672,7 @@ msgstr "Баланс белого"
 msgid "color picker eyedropper auto automatic neutral grey gray cast warm cold temperature tint kelvin correct"
 msgstr "пипетка авто нейтральный серый оттенок тёплый холодный температура"
 
-msgid "Is grey"
+msgid "Grey point"
 msgstr "Это серое"
 
 msgid "One colour"
@@ -1908,7 +1908,7 @@ msgstr "Количество"
 msgid "Colour dots"
 msgstr "Цветные точки"
 
-msgid "Bent glass"
+msgid "Curved glass"
 msgstr "Выпуклое стекло"
 
 msgid "Digital noise"
@@ -2375,7 +2375,7 @@ msgstr "шлейф призрак послеобраз движение свет
 msgid "Copies"
 msgstr "Копии"
 
-msgid "Time apart"
+msgid "Spacing"
 msgstr "Разрыв времени"
 
 msgid "Stays"
@@ -2609,7 +2609,7 @@ msgstr "радиальный обход стрелка таймер угол"
 msgid "Clockwise"
 msgstr "По часовой"
 
-msgid "The other way"
+msgid "Anticlockwise"
 msgstr "В другую сторону"
 
 msgid "Hands"
@@ -2644,7 +2644,7 @@ msgstr "цифровые помехи сбой данные тв"
 
 # ---------- model/file.rs ----------
 
-msgid "this folder can not be written to"
+msgid "this folder can't be written to"
 msgstr "в эту папку нельзя записывать"
 
 msgid "the disk is full"
@@ -2653,7 +2653,7 @@ msgstr "диск заполнен"
 msgid "the folder does not exist"
 msgstr "такой папки нет"
 
-msgid "this project was made with a newer rustcut"
+msgid "this project was made with a newer version of rustcut"
 msgstr "этот проект сделан в более новом rustcut"
 
 msgid "could not save {}: {}"
@@ -2670,13 +2670,13 @@ msgstr "повреждён"
 
 # ---------- model/formula.rs ----------
 
-msgid "restless, 3 times a second and up to 20 to each side"
+msgid "restless, 3 times a second and up to 20 either way"
 msgstr "беспокойно, 3 раза в секунду и до 20 в каждую сторону"
 
 msgid "soft and random, -1 to 1"
 msgstr "мягко и случайно, от -1 до 1"
 
-msgid "another number from 0 to 1 for every whole number"
+msgid "a different number from 0 to 1 for each whole number"
 msgstr "для каждого целого числа другое число от 0 до 1"
 
 msgid "swings from -1 to 1"
@@ -2703,10 +2703,10 @@ msgstr "большее"
 msgid "without its sign"
 msgstr "без знака"
 
-msgid "down to a whole number"
+msgid "rounded down to a whole number"
 msgstr "вниз до целого числа"
 
-msgid "too long, {LONGEST} letters are the most"
+msgid "too long, the limit is {LONGEST} characters"
 msgstr "слишком длинно, не больше {LONGEST} {LONGEST|буквы|букв|букв}"
 
 msgid "write something like value + 10"
@@ -2724,10 +2724,10 @@ msgstr "не хватает «{what}»"
 msgid "too many brackets inside each other"
 msgstr "слишком много скобок одна в другой"
 
-msgid "too many powers of each other"
+msgid "too many powers of powers"
 msgstr "слишком много степеней друг в друге"
 
-msgid "a quote is not closed"
+msgid "a quotation mark is not closed"
 msgstr "кавычка не закрыта"
 
 msgid "there is no {name} on a clip \"{clip}\""
@@ -2736,7 +2736,7 @@ msgstr "у клипа «{clip}» нет {name}"
 msgid "{} is not a number"
 msgstr "{} не число"
 
-msgid "nobody knows \"{name}\""
+msgid "\"{name}\" is not known here"
 msgstr "«{name}» неизвестно"
 
 msgid "something is missing at the end"
@@ -2773,16 +2773,16 @@ msgstr "Объектив"
 
 # ---------- model/inner.rs ----------
 
-msgid "All of its sound goes through the volume and the effects of this track now, also what lay on others"
+msgid "All of its sound now goes through the volume and the effects of this track, including what was on others"
 msgstr "Весь его звук теперь идёт через громкость и эффекты этой дорожки, и тот, что лежал на других"
 
-msgid "Something in it moves with a sound that stayed outside. It does not hear that any more, put both in together"
+msgid "Something in it moves with a sound that was left outside. It can't hear that any more, put both in together"
 msgstr "Внутри что-то движется под звук, который остался снаружи. Теперь оно его не слышит, соберите их вместе"
 
-msgid "Its sound was lowered under a voice that stayed outside. That is over, lower it by hand or put the voice in too"
+msgid "Its sound was lowered under a voice that was left outside. That has stopped, lower it by hand or put the voice in too"
 msgstr "Его звук приглушался под голос, который остался снаружи. Теперь нет: приглушите вручную или добавьте и голос"
 
-msgid "All of its sound is lowered under the voice now, before it was only a part"
+msgid "All of its sound is now lowered under the voice, before it was only a part"
 msgstr "Теперь под голос приглушается весь его звук, раньше только часть"
 
 # ---------- model/keyframe.rs ----------
@@ -2808,64 +2808,64 @@ msgstr "Продолжить"
 
 # ---------- model/limits.rs ----------
 
-msgid "A clip can have 64 effects"
+msgid "A clip can have up to 64 effects"
 msgstr "У клипа может быть до 64 эффектов"
 
-msgid "A project can have 100 different effects from files"
+msgid "A project can have up to 100 different effects from files"
 msgstr "В проекте может быть не больше 100 разных эффектов из файлов"
 
-msgid "A clip or an effect can have 32 masks"
+msgid "A clip or an effect can have up to 32 masks"
 msgstr "У клипа или эффекта может быть до 32 масок"
 
-msgid "The outline of a mask can have 2000 points"
+msgid "The outline of a mask can have up to 2000 points"
 msgstr "В контуре маски может быть до 2000 точек"
 
-msgid "A clip can have 16 animations of a kind at once"
+msgid "A clip can have up to 16 animations of a kind at once"
 msgstr "У клипа может быть до 16 анимаций одного вида сразу"
 
-msgid "In a clip 64 values can be moved by something else"
+msgid "Up to 64 values of a clip can be moved by something else"
 msgstr "В одном клипе можно связать до 64 параметров"
 
-msgid "A clip or a track can have 32 sound effects"
+msgid "A clip or a track can have up to 32 sound effects"
 msgstr "У клипа или дорожки может быть до 32 звуковых эффектов"
 
-msgid "A track can go into 16 shared effects"
+msgid "A track can go into up to 16 shared effects"
 msgstr "Дорожку можно направить в 16 общих эффектов, не больше"
 
-msgid "A timeline can have 64 groups and shared effects"
+msgid "A timeline can have up to 64 groups and shared effects"
 msgstr "На таймлайне может быть до 64 шин и общих эффектов"
 
-msgid "The sound of a clip can be repaired in 1000 places"
+msgid "The sound of a clip can be repaired in up to 1000 places"
 msgstr "Звук клипа можно исправить в 1000 местах, не больше"
 
-msgid "A clip can have 500 takes"
+msgid "A clip can have up to 500 takes"
 msgstr "У клипа может быть до 500 дублей"
 
-msgid "A drawing can have 20000 strokes"
+msgid "A drawing can have up to 20000 strokes"
 msgstr "В рисунке может быть до 20000 штрихов"
 
 msgid "This stroke is too long, draw it in pieces"
 msgstr "Штрих слишком длинный, нарисуйте его по частям"
 
-msgid "A clip can have 200000 markers"
+msgid "A clip can have up to 200000 markers"
 msgstr "У клипа может быть до 200000 маркеров"
 
-msgid "In a file 200 things can be followed"
+msgid "Up to 200 things can be followed in a file"
 msgstr "В одном файле можно отслеживать до 200 объектов"
 
-msgid "A speed curve can have 1000 points"
+msgid "A speed curve can have up to 1000 points"
 msgstr "На кривой скорости может быть до 1000 точек"
 
-msgid "A file can have 200000 beats"
+msgid "A file can have up to 200000 beats"
 msgstr "У файла может быть до 200000 ударов"
 
-msgid "The script can have 200000 letters"
+msgid "The script can have up to 200000 characters"
 msgstr "В тексте суфлёра может быть до 200000 знаков"
 
-msgid "This can not be saved, so it was taken back"
+msgid "This can't be saved, so it was undone"
 msgstr "Такое изменение нельзя сохранить, поэтому оно отменено"
 
-msgid "{}. This project had more, the rest is left out"
+msgid "{}. This project had more, the rest was left out"
 msgstr "{}. В этом проекте было больше, остальное пропущено"
 
 msgid "A part of this project is damaged and was left out"
@@ -3046,7 +3046,7 @@ msgstr "8 бит пиксели ретро аркада приставка ви�
 msgid "this colour table is damaged"
 msgstr "эта таблица цветов повреждена"
 
-msgid "there are colours in this LUT that are no numbers"
+msgid "some colours in this LUT are not numbers"
 msgstr "в этом LUT есть цвета, которые не числа"
 
 msgid "the file is too large for a LUT"
@@ -3061,7 +3061,7 @@ msgstr "в LUT может быть от 2 до {MOST} цветов по кажд
 msgid "this LUT only has curves (1D), rustcut needs one with a 3D table"
 msgstr "в этом LUT только кривые (1D), rustcut нужен LUT с таблицей 3D"
 
-msgid "this is no LUT, it does not say how large its table is (LUT_3D_SIZE)"
+msgid "this is not a LUT, it does not say how large its table is (LUT_3D_SIZE)"
 msgstr "это не LUT, в нём не указан размер таблицы (LUT_3D_SIZE)"
 
 msgid "this LUT is cut off: {} of {} colours are there"
@@ -3072,27 +3072,27 @@ msgstr "этот LUT кончается раньше, чем начинаетс�
 
 # ---------- model/marker.rs ----------
 
-msgid "YouTube shows chapters from three on"
+msgid "YouTube only shows chapters when there are at least three"
 msgstr "YouTube показывает главы, если их хотя бы три"
 
-msgid "YouTube wants every chapter to be 10 seconds or longer"
+msgid "YouTube wants every chapter to be at least 10 seconds long"
 msgstr "YouTube требует, чтобы каждая глава была не короче 10 секунд"
 
 # ---------- model/mask.rs ----------
 
-msgid "What is inside is seen too"
+msgid "What is inside is shown too"
 msgstr "То, что внутри, тоже видно"
 
 msgid "Take away"
 msgstr "Вычесть"
 
-msgid "What is inside is not seen"
+msgid "What is inside is hidden"
 msgstr "То, что внутри, не видно"
 
 msgid "Overlap"
 msgstr "Пересечь"
 
-msgid "Only what is also inside this one is seen"
+msgid "Only what is also inside this one is shown"
 msgstr "Видно только то, что есть и внутри этой маски"
 
 msgid "Position"
@@ -3457,7 +3457,7 @@ msgstr "часы секундомер секунды минуты счёт вр�
 msgid "This camera has no picture here"
 msgstr "У этой камеры здесь нет картинки"
 
-msgid "Put the cameras on tracks above each other first, so that the same moment is at the same place"
+msgid "Stack the cameras on tracks first, so that the same moment is at the same place"
 msgstr "Сначала разложите камеры по дорожкам друг над другом, чтобы один и тот же момент был в одном месте"
 
 msgid "There is no camera with this number"
@@ -3558,7 +3558,7 @@ msgstr "этот клип заблокирован"
 msgid "a text has no file to replace"
 msgstr "у текста нет файла, который можно заменить"
 
-msgid "a sound can not take the place of a picture"
+msgid "a sound can't take the place of a picture"
 msgstr "звук не может встать на место картинки"
 
 msgid "the new file has no sound"
@@ -3815,7 +3815,7 @@ msgstr "Цвет лица"
 msgid "Sides"
 msgstr "Бока"
 
-msgid "As the front"
+msgid "Same as front"
 msgstr "Как лицо"
 
 msgid "Side colour"
@@ -3981,7 +3981,7 @@ msgstr "Выше"
 msgid "Hits"
 msgstr "Удары"
 
-msgid "What rings on"
+msgid "Sustain"
 msgstr "Послезвучие"
 
 msgid "Soft"
@@ -4008,7 +4008,7 @@ msgstr "Биты"
 msgid "Sample rate"
 msgstr "Частота дискретизации"
 
-msgid "How old"
+msgid "Age"
 msgstr "Возраст"
 
 msgid "Slow wobble"
@@ -4029,7 +4029,7 @@ msgstr "Треск"
 msgid "Dropouts"
 msgstr "Провалы"
 
-msgid "Bass stays in the middle below"
+msgid "Keep bass centred below"
 msgstr "Бас остаётся в центре ниже"
 
 msgid "Hall"
@@ -4071,7 +4071,7 @@ msgstr "Высота тона"
 msgid "Throat"
 msgstr "Горло"
 
-msgid "Take off"
+msgid "Reduce by"
 msgstr "Убрать"
 
 msgid "Sensitivity"
@@ -4177,10 +4177,10 @@ msgstr "Ветер и рокот"
 msgid "Repair distortion"
 msgstr "Исправить перегруз"
 
-msgid "Makes low, middle or high tones louder or quieter"
+msgid "Makes lows, mids or highs louder or quieter"
 msgstr "Делает низкие, средние или высокие частоты громче или тише"
 
-msgid "Evens out loud and quiet"
+msgid "Evens out loud and quiet parts"
 msgstr "Выравнивает громкое и тихое"
 
 msgid "Silences the noise between words"
@@ -4213,7 +4213,7 @@ msgstr "Звучит, будто голосов несколько"
 msgid "A sweeping, metallic whoosh"
 msgstr "Плывущий металлический свист"
 
-msgid "A soft sweep through the tones"
+msgid "A soft sweep through the frequencies"
 msgstr "Мягко плывёт по частотам"
 
 msgid "Louder and quieter in a steady beat, or from side to side"
@@ -4228,31 +4228,31 @@ msgstr "Как старая кассета или пластинка: плава
 msgid "Deeper, higher, robot, whisper"
 msgstr "Ниже, выше, робот, шёпот"
 
-msgid "Takes away hiss and steady noise, after listening to it. Music stays too"
+msgid "Removes hiss and steady noise, after listening to it. Leaves music alone too"
 msgstr "Убирает шипение и ровный шум, сначала послушав его. Музыка тоже остаётся"
 
-msgid "Leaves only the voice: keys, traffic and fans get far quieter. Not for music, that suffers"
+msgid "Leaves only the voice: keys, traffic and fans get far quieter. Not for music, which suffers"
 msgstr "Оставляет только голос: клавиши, машины и вентиляторы становятся намного тише. Не для музыки, она портится"
 
-msgid "Takes away the hum of mains power and its overtones"
+msgid "Removes mains hum and its overtones"
 msgstr "Убирает гул электросети и его обертоны"
 
 msgid "Repairs clicks, pops and crackle"
 msgstr "Исправляет щелчки и треск"
 
-msgid "Takes away small smacks and clicks of the mouth"
+msgid "Removes small smacks and clicks of the mouth"
 msgstr "Убирает причмокивания и щелчки рта"
 
 msgid "Makes a voice in an empty room sound closer"
 msgstr "Голос в пустой комнате звучит ближе"
 
-msgid "Takes away wind in the microphone, steps and rumble"
+msgid "Removes wind in the microphone, footsteps and rumble"
 msgstr "Убирает ветер в микрофоне, шаги и рокот"
 
 msgid "One click: less noise, clearer, even and loud enough"
 msgstr "Один щелчок: меньше шума, чище, ровнее и достаточно громко"
 
-msgid "For recordings that were too loud: draws the tops of the wave again that were cut off"
+msgid "For recordings that were too loud: redraws the tops of the wave that were cut off"
 msgstr "Для слишком громких записей: дорисовывает срезанные верхушки волны"
 
 msgid "Clear voice"
@@ -4519,7 +4519,7 @@ msgstr "картинки слайд-шоу галерея полёт глуби�
 msgid "Turning"
 msgstr "Вращается"
 
-msgid "It turns around itself, for a phone, a logo or a cover"
+msgid "It spins on the spot, for a phone, a logo or a cover"
 msgstr "Поворачивается вокруг себя: для телефона, логотипа или обложки"
 
 msgid "rotate spin phone product logo"
@@ -4576,7 +4576,7 @@ msgstr "Фон растёт, а середина остаётся, как в «�
 msgid "camera lens film effect"
 msgstr "камера объектив кино эффект"
 
-msgid "As if somebody held the camera"
+msgid "As if the camera were held by hand"
 msgstr "Как будто камеру держат в руках"
 
 msgid "camera shake hand"
@@ -4600,7 +4600,7 @@ msgstr "Большой свет с мягкими тенями"
 msgid "Floor"
 msgstr "Пол"
 
-msgid "To stand on, with light so that shadows fall on it"
+msgid "Something to stand on, with light so that shadows fall on it"
 msgstr "Чтобы на нём стоять, вместе со светом, который даёт тени"
 
 msgid "ground plane shadow stage"
@@ -4631,25 +4631,25 @@ msgstr "Текст"
 msgid "This timeline is still empty"
 msgstr "Этот таймлайн ещё пуст"
 
-msgid "A timeline can not lie in itself"
+msgid "A timeline can't contain itself"
 msgstr "Таймлайн не может лежать сам в себе"
 
-msgid "Timelines can lie ten deep in each other, not more"
+msgid "Timelines can be nested ten deep, no more"
 msgstr "Таймлайны можно вложить друг в друга не больше десяти раз"
 
 msgid "Select the clips first"
 msgstr "Сначала выберите клипы"
 
-msgid "Select clips of the main track that follow each other"
+msgid "Select clips on the main track that follow each other"
 msgstr "Выберите клипы основной дорожки, которые идут друг за другом"
 
-msgid "no clip shows this file"
+msgid "no clip uses this file"
 msgstr "этот файл не стоит ни в одном клипе"
 
-msgid "is damaged: a timeline lies in itself"
+msgid "is damaged: a timeline contains itself"
 msgstr "повреждён: таймлайн лежит сам в себе"
 
-msgid "is damaged: its timelines lie too deep in each other"
+msgid "is damaged: its timelines are nested too deep"
 msgstr "повреждён: слишком много таймлайнов друг в друге"
 
 # ---------- model/trace.rs ----------
@@ -4733,19 +4733,19 @@ msgstr "Отслежено: {}"
 msgid "Stopped following {}"
 msgstr "Больше не отслеживается: {}"
 
-msgid "Put {} right"
+msgid "Corrected {}"
 msgstr "Исправлено: {}"
 
-msgid "Changed how smooth {} goes"
+msgid "Changed how smoothly {} moves"
 msgstr "Изменена плавность: {}"
 
 msgid "Moved a track"
 msgstr "Дорожка перемещена"
 
-msgid "Took out a range of {len} s"
+msgid "Removed a range of {len} s"
 msgstr "Вырезан отрезок {len} с"
 
-msgid "Took out a range of {len} s, left a gap"
+msgid "Removed a range of {len} s, left a gap"
 msgstr "Вырезан отрезок {len} с, промежуток остался"
 
 msgid "Closed the gaps in all tracks"
@@ -4757,10 +4757,10 @@ msgstr "Закрыты промежутки: {}"
 msgid "Deleted {}"
 msgstr "Удалено: {}"
 
-msgid "Filled a hole with the quiet of the room"
+msgid "Filled a gap with room tone"
 msgstr "Пробел заполнен тишиной комнаты"
 
-msgid "Filled {n} holes with the quiet of the room"
+msgid "Filled {n} gaps with room tone"
 msgstr "Тишиной комнаты {n|заполнен|заполнены|заполнено} {n} {n|пробел|пробела|пробелов}"
 
 msgid "Split {}"
@@ -4805,7 +4805,7 @@ msgstr "Перемещено: {of}"
 msgid "Drew on {}"
 msgstr "Рисунок дополнен: {}"
 
-msgid "Took a line off {}"
+msgid "Removed a line from {}"
 msgstr "Убрана линия: {}"
 
 msgid "shape"
@@ -4835,7 +4835,7 @@ msgstr "Новый материал: {}"
 msgid "Changed the speed of {}"
 msgstr "Изменена скорость: {}"
 
-msgid "Turned {} around"
+msgid "Reversed {}"
 msgstr "Обратный ход: {}"
 
 msgid "Slipped {}"
@@ -4889,49 +4889,49 @@ msgstr "Изменён переход: {}"
 msgid "Repaired the sound of {}"
 msgstr "Исправлен звук: {}"
 
-msgid "Let {} follow nothing any more"
+msgid "Stopped {} following a clip"
 msgstr "Больше ни за чем не следует: {}"
 
-msgid "Let {} follow another clip"
+msgid "Made {} follow another clip"
 msgstr "Следует за другим клипом: {}"
 
 msgid "Changed what {} follows"
 msgstr "Изменено следование: {}"
 
-msgid "Kept a thing in the middle of {}"
+msgid "Kept something centred in {}"
 msgstr "Объект теперь в центре кадра: {}"
 
-msgid "Let {} stand still again"
+msgid "Made {} stand still again"
 msgstr "Снова неподвижно: {}"
 
-msgid "Changed how calmly {} follows a thing"
+msgid "Changed how smoothly {} follows something"
 msgstr "Изменена плавность кадра: {}"
 
-msgid "Let something move a value of {}"
+msgid "Made something move a value of {}"
 msgstr "Значением теперь управляет другое: {}"
 
-msgid "Let nothing else move a value of {}"
+msgid "Removed what moves a value of {}"
 msgstr "Управление значением убрано: {}"
 
 msgid "Changed what moves a value of {}"
 msgstr "Изменено управление значением: {}"
 
-msgid "Let {} stand in 3D"
+msgid "Made {} 3D"
 msgstr "Стоит в 3D: {}"
 
-msgid "Laid {} flat"
+msgid "Made {} flat"
 msgstr "Снова плоский: {}"
 
-msgid "Let {} turn along its path"
+msgid "Made {} turn along its path"
 msgstr "Поворачивается по пути: {}"
 
-msgid "Let {} keep its angle"
+msgid "Made {} keep its angle"
 msgstr "Держит свой угол: {}"
 
 msgid "an effect"
 msgstr "эффект"
 
-msgid "Took the voice changer off {}"
+msgid "Removed the voice changer from {}"
 msgstr "Изменение голоса убрано: {}"
 
 msgid "Changed the voice of {{}}: {}"
@@ -5051,10 +5051,10 @@ msgstr "Без звука: {n}"
 msgid "Unmuted {n}"
 msgstr "Снова со звуком: {n}"
 
-msgid "Solo of {n} on"
+msgid "Solo on for {n}"
 msgstr "Соло включено: {n}"
 
-msgid "Solo of {n} off"
+msgid "Solo off for {n}"
 msgstr "Соло выключено: {n}"
 
 msgid "Changed the height of {n}"
@@ -5063,7 +5063,7 @@ msgstr "Изменена высота: {n}"
 msgid "Changed the volume of {n}"
 msgstr "Изменена громкость: {n}"
 
-msgid "Changed pan of {n}"
+msgid "Changed the pan of {n}"
 msgstr "Изменена панорама: {n}"
 
 msgid "Changed {n}"
@@ -5096,7 +5096,7 @@ msgstr "Теперь это видео 360°"
 msgid "Made it an ordinary video"
 msgstr "Теперь это обычное видео"
 
-msgid "Size of the video {} x {}"
+msgid "Video size {} x {}"
 msgstr "Размер видео {} x {}"
 
 msgid "Frame rate {}"
@@ -5134,16 +5134,16 @@ msgstr "Имена с rustcut_ заняты, выберите другие"
 msgid "“{}” is taken, choose another word"
 msgstr "Слово «{}» занято, выберите другое"
 
-msgid "An effect can only read the pictures it is given, so it can not have a variable of that kind"
+msgid "An effect can only read the pictures it's given, so it can't have a variable of that kind"
 msgstr "Эффекту доступны только кадры, которые он получает, поэтому такие переменные запрещены"
 
 msgid "Write const instead of override"
 msgstr "Вместо override напишите const"
 
-msgid "A variable is too large, 16 KB are the limit"
+msgid "A variable is too large, the limit is 16 KB"
 msgstr "Переменная слишком большая, допустимо не больше 16 КБ"
 
-msgid "Its variables are too large together, 16 KB are the limit"
+msgid "Its variables are too large together, the limit is 16 KB"
 msgstr "Переменные вместе занимают слишком много, допустимо не больше 16 КБ"
 
 msgid "This is too much work for one pixel"
@@ -5182,16 +5182,16 @@ msgstr "То же для красного, зелёного и синего. С�
 msgid "Vectorscope"
 msgstr "Вектороскоп"
 
-msgid "Which colours there are: the direction is the colour, further out is stronger. Skin lies along the line"
+msgid "Which colours are in the picture: the direction is the colour, further out is stronger. Skin lies along the line"
 msgstr "Какие цвета есть: направление это цвет, дальше от центра он сильнее. Кожа лежит вдоль линии"
 
 msgid "Histogram"
 msgstr "Гистограмма"
 
-msgid "How much of the picture has which tone, dark is left and bright is right"
+msgid "How much of the picture is how bright, dark on the left and bright on the right"
 msgstr "Сколько в картинке каких тонов: тёмные слева, светлые справа"
 
-msgid "This graphics card can not count"
+msgid "This graphics card can't measure pictures"
 msgstr "Эта видеокарта не поддерживает такие вычисления"
 
 # ---------- speech/engine.rs ----------
@@ -5199,10 +5199,10 @@ msgstr "Эта видеокарта не поддерживает такие в�
 msgid "rustcut was closed"
 msgstr "rustcut был закрыт"
 
-msgid "The part of rustcut that listens has stopped: {e}"
+msgid "Speech recognition has stopped: {e}"
 msgstr "Часть rustcut, которая слушает, остановилась: {e}"
 
-msgid "the graphics card does not answer"
+msgid "the graphics card is not responding"
 msgstr "видеокарта не отвечает"
 
 # ---------- speech/mod.rs ----------
@@ -5417,7 +5417,7 @@ msgstr "Узбекский"
 msgid "Vietnamese"
 msgstr "Вьетнамский"
 
-msgid "For 25 languages of Europe, and the most exact for them"
+msgid "For 25 European languages, and the most accurate for them"
 msgstr "Для 25 языков Европы, и для них самая точная"
 
 msgid "All languages"
@@ -5426,7 +5426,7 @@ msgstr "Все языки"
 msgid "99 languages, but about eight times slower"
 msgstr "99 языков, но примерно в восемь раз медленнее"
 
-msgid "This rustcut came without the part that listens"
+msgid "This copy of rustcut came without speech recognition"
 msgstr "В этой сборке rustcut нет части, которая слушает"
 
 msgid "There is nothing to hear on these tracks"
@@ -5443,13 +5443,13 @@ msgstr "не удалось открыть {}: {}"
 msgid "{} is larger than 8 GB, that is too much for a template"
 msgstr "{} больше 8 ГБ, для шаблона это слишком много"
 
-msgid "{} has changed meanwhile, try it again"
+msgid "{} has changed in the meantime, try again"
 msgstr "{} за это время изменился, попробуйте ещё раз"
 
-msgid "{} can not go into a template, rustcut does not know this kind of file"
+msgid "{} can't go into a template, rustcut does not know this kind of file"
 msgstr "{} нельзя положить в шаблон: такие файлы rustcut не знает"
 
-msgid "a template can have {} files, not more"
+msgid "a template can have up to {} files"
 msgstr "в шаблоне может быть не больше {} файлов"
 
 # ---------- template/ready.rs ----------
@@ -5578,7 +5578,7 @@ msgstr "Копировать"
 msgid "Paste"
 msgstr "Вставить"
 
-msgid "Paste only settings"
+msgid "Paste settings only"
 msgstr "Вставить только настройки"
 
 msgid "Duplicate"
@@ -5608,7 +5608,7 @@ msgstr "Выделить клипы того же цвета"
 msgid "Select clips with the same effect"
 msgstr "Выделить клипы с тем же эффектом"
 
-msgid "Select nothing"
+msgid "Deselect all"
 msgstr "Снять выделение"
 
 msgid "Delete"
@@ -5623,10 +5623,10 @@ msgstr "Закрыть промежутки на этой дорожке"
 msgid "Close the gaps in all tracks"
 msgstr "Закрыть промежутки на всех дорожках"
 
-msgid "Take out the range, leave a gap"
+msgid "Remove the range, leave a gap"
 msgstr "Вырезать отрезок, оставить промежуток"
 
-msgid "Take out the range and close the gap"
+msgid "Remove the range and close the gap"
 msgstr "Вырезать отрезок со сдвигом"
 
 msgid "Quote"
@@ -5674,7 +5674,7 @@ msgstr "Разобрать составной клип"
 msgid "Open the compound clip"
 msgstr "Открыть составной клип"
 
-msgid "Back to the timeline around this one"
+msgid "Back to the outer timeline"
 msgstr "Назад во внешний таймлайн"
 
 msgid "Give the compound clip a timeline of its own"
@@ -5686,7 +5686,7 @@ msgstr "Новый таймлайн"
 msgid "Rename the clip"
 msgstr "Переименовать клип"
 
-msgid "Switch the clip off or on"
+msgid "Switch the clip on or off"
 msgstr "Выключить или включить клип"
 
 msgid "Crop in the player"
@@ -5707,7 +5707,7 @@ msgstr "Убрать фон"
 msgid "Put behind the people in the video"
 msgstr "Поставить за людьми в видео"
 
-msgid "Swap the places of two clips"
+msgid "Swap two clips"
 msgstr "Поменять два клипа местами"
 
 msgid "Add text"
@@ -5830,7 +5830,7 @@ msgstr "Записать экран"
 msgid "Line up by sound"
 msgstr "Синхронизировать по звуку"
 
-msgid "Multicam: put several cameras in step"
+msgid "Multicam: sync several cameras"
 msgstr "Мультикам: синхронизировать несколько камер"
 
 msgid "Switch cameras to whoever is speaking"
@@ -5887,7 +5887,7 @@ msgstr "Вдвое меньше битов"
 msgid "Twice as many beats"
 msgstr "Вдвое больше битов"
 
-msgid "Beats half a beat later"
+msgid "Shift the beats by half a beat"
 msgstr "Сдвинуть биты на полбита"
 
 msgid "Remove the beats"
@@ -5932,7 +5932,7 @@ msgstr "Слышать звук при перемещении плейхеда"
 msgid "Copy the credits of the sounds"
 msgstr "Скопировать авторов звуков"
 
-msgid "Fill with the quiet of the room"
+msgid "Fill with room tone"
 msgstr "Заполнить тишиной комнаты"
 
 msgid "Teleprompter"
@@ -5944,10 +5944,10 @@ msgstr "Субтитры из речи"
 msgid "Teleprompter: run or stop"
 msgstr "Телесуфлёр: пуск или стоп"
 
-msgid "Teleprompter: a sentence back"
+msgid "Teleprompter: previous sentence"
 msgstr "Телесуфлёр: на предложение назад"
 
-msgid "Teleprompter: the next sentence"
+msgid "Teleprompter: next sentence"
 msgstr "Телесуфлёр: следующее предложение"
 
 msgid "add load bring files media footage"
@@ -6154,7 +6154,7 @@ msgstr "Магнит закрыл промежуток. Чтобы его ост
 msgid "Select the clip to crop, or move the playhead over it"
 msgstr "Выберите клип для кадрирования или наведите на него плейхед"
 
-msgid "Select a video or a photo first, or move the playhead over one. In a compound clip it goes on the videos inside"
+msgid "Select a video or a photo first, or move the playhead over one. In a compound clip, put it on the videos inside"
 msgstr "Сначала выберите видео или фото или поставьте на него плейхед. В составном клипе эффект нужно добавить к видео внутри"
 
 msgid "Select a title or a picture that lies above a video"
@@ -6177,13 +6177,13 @@ msgstr "Не вставлено: {}"
 msgid "Select the music first, or move the playhead over it"
 msgstr "Сначала выберите музыку или наведите на неё плейхед"
 
-msgid "The sound of {} can not be read"
+msgid "The sound of {} can't be read"
 msgstr "Звук {} не читается"
 
 msgid "Move the playhead over the music first"
 msgstr "Сначала наведите плейхед на музыку"
 
-msgid "Nothing begins there"
+msgid "No sound starts there"
 msgstr "Там ничего не начинается"
 
 msgid "1 marker {name}"
@@ -6249,7 +6249,7 @@ msgstr "Или нажмите {key}, можно и во время воспро�
 msgid "Fewer"
 msgstr "Меньше"
 
-msgid "How alike they have to be. Double click: as it was found"
+msgid "How alike they have to be. Double click to go back to what was found"
 msgstr "Насколько похожими они должны быть. Двойной щелчок: как было найдено"
 
 msgctxt "how alike"
@@ -6262,7 +6262,7 @@ msgstr "Ещё"
 msgid "{count} found"
 msgstr "{count|Найден|Найдено|Найдено} {count}"
 
-msgid "are markers {} now"
+msgid "are now markers {}"
 msgstr "теперь маркеры {}"
 
 msgid "Cut the video at them"
@@ -6274,7 +6274,7 @@ msgstr "Выбранные клипы или основная дорожка"
 msgid "One clip on each"
 msgstr "По клипу на каждый"
 
-msgid "Clips and pictures get as long as it is to the next marker"
+msgid "Each clip or picture lasts until the next marker"
 msgstr "Клипы и картинки станут длиной до следующего маркера"
 
 msgid "Another sound"
@@ -6292,13 +6292,13 @@ msgstr "Заменить маркеры"
 msgid "Put markers"
 msgstr "Поставить маркеры"
 
-msgid "There are {n} markers {name} from an earlier search"
+msgid "There are {n} markers called {name} from an earlier search"
 msgstr "От прошлого поиска {n|остался|осталось|осталось} {n} {n|маркер|маркера|маркеров} {name}"
 
-msgid "On the clip, so they go where it goes"
+msgid "On the clip, so they move with it"
 msgstr "На клип, поэтому они двигаются вместе с ним"
 
-msgid "Hear this example"
+msgid "Play this example"
 msgstr "Послушать этот пример"
 
 msgid "Not an example"
@@ -6307,7 +6307,7 @@ msgstr "Не пример"
 msgid "and {hidden} more"
 msgstr "и ещё {hidden}"
 
-msgid "Click a line to take it away, or a sound that is missing"
+msgid "Click a line to remove it, or a sound that was missed"
 msgstr "Щёлкните по линии, чтобы убрать её, или по пропущенному звуку"
 
 msgid "Cut at {shown}"
@@ -6372,7 +6372,7 @@ msgstr "Инструменты"
 msgid "View"
 msgstr "Вид"
 
-msgid "rustcut {} is downloaded and goes in by itself when you close rustcut. Click to do it now"
+msgid "rustcut {} is downloaded and will be installed when you close rustcut. Click to do it now"
 msgstr "rustcut {} загружен и установится сам, когда вы закроете rustcut. Щёлкните, чтобы сделать это сейчас"
 
 msgid "Restart to update"
@@ -6392,7 +6392,7 @@ msgstr "Вышел rustcut {}"
 
 # ---------- ui/captions.rs ----------
 
-msgid "These captions would begin after the longest video there can be"
+msgid "These captions would start after the latest point a video can reach"
 msgstr "Эти субтитры начались бы позже, чем кончается самое длинное возможное видео"
 
 msgid "1 caption added"
@@ -6419,13 +6419,13 @@ msgstr "Пропущен 1 субтитр: слишком много однов�
 msgid "Left out {n} captions, too many at the same time"
 msgstr "{n|Пропущен|Пропущены|Пропущено} {n} {n|субтитр|субтитра|субтитров}: слишком много одновременно"
 
-msgid "1 caption after the end of the video. They are seen once it is longer"
+msgid "1 caption is after the end of the video. It shows once the video is longer"
 msgstr "1 субтитр после конца видео. Он появится, когда видео станет длиннее"
 
-msgid "{n} captions after the end of the video. They are seen once it is longer"
+msgid "{n} captions are after the end of the video. They show once the video is longer"
 msgstr "{n} {n|субтитр|субтитра|субтитров} после конца видео. Они появятся, когда видео станет длиннее"
 
-msgid "The file does not say which alphabet it has, {guess} was a guess. Wrong letters? Save it as UTF-8 and open it again"
+msgid "The file does not say how its letters are encoded, {guess} was a guess. Wrong letters? Save it as UTF-8 and open it again"
 msgstr "В файле не указана кодировка, {guess} это догадка. Не те буквы? Сохраните файл в UTF-8 и откройте снова"
 
 msgid "1 caption"
@@ -6485,7 +6485,7 @@ msgstr "Новые"
 msgid "From a file"
 msgstr "Из файла"
 
-msgid "Another SRT, VTT or ASS file, it gets a list of its own"
+msgid "Another SRT, VTT or ASS file, it gets its own list"
 msgstr "Ещё один файл SRT, VTT или ASS, он получит свой список"
 
 msgid "For YouTube and nearly every other program"
@@ -6500,7 +6500,7 @@ msgstr "С цветами и размером, для плееров вроде 
 msgid "Move"
 msgstr "Сдвинуть"
 
-msgid "When they come too early or too late"
+msgid "If they come too early or too late"
 msgstr "Когда они слишком рано или слишком поздно"
 
 msgid " s"
@@ -6512,7 +6512,7 @@ msgstr "Весь список"
 msgid "From the playhead on"
 msgstr "После плейхеда"
 
-msgid "Those before it stay"
+msgid "The ones before it stay"
 msgstr "Те, что раньше, останутся"
 
 msgid "Earlier"
@@ -6521,16 +6521,16 @@ msgstr "Раньше"
 msgid "Later"
 msgstr "Позже"
 
-msgid "Selects all of them, so the details change every one: letters, place, animation"
+msgid "Selects all of them, so the details change every one: font, position, animation"
 msgstr "Выделяет все, тогда свойства меняют каждый: буквы, положение, анимацию"
 
 msgid "There was only room for {:.2} s"
 msgstr "Места хватило только на {:.2} с"
 
-msgid "1 caption would begin before the video and went. Undo brings them back"
+msgid "1 caption would start before the video, so it was removed. Undo brings it back"
 msgstr "1 субтитр оказался бы раньше начала видео и удалён. Его вернёт отмена"
 
-msgid "{n} captions would begin before the video and went. Undo brings them back"
+msgid "{n} captions would start before the video, so they were removed. Undo brings them back"
 msgstr "{n} {n|субтитр|субтитра|субтитров} раньше начала видео {n|удалён|удалены|удалены}. Их вернёт отмена"
 
 msgid "Search captions"
@@ -6551,7 +6551,7 @@ msgstr "Проверить: 1"
 msgid "{} to check"
 msgstr "Проверить: {}"
 
-msgid "Captions with underlined words. Those were not understood well, listen to them again"
+msgid "Captions with underlined words. Those were hard to make out, listen to them again"
 msgstr "Субтитры с подчёркнутыми словами. Эти слова расслышаны плохо, послушайте их снова"
 
 msgid "Next"
@@ -6560,16 +6560,16 @@ msgstr "Следующий"
 msgid "Go to the next one"
 msgstr "Перейти к следующему"
 
-msgid "It is right"
+msgid "Looks right"
 msgstr "Верно"
 
-msgid "Takes the lines away and goes to the next one"
+msgid "Removes the underlines and goes to the next one"
 msgstr "Убирает подчёркивание и переходит к следующему"
 
-msgid "No caption has these letters"
+msgid "No caption contains this"
 msgstr "Такого текста нет ни в одном субтитре"
 
-msgid "Begins here. Drag it or type"
+msgid "Starts here. Drag it or type"
 msgstr "Начинается здесь. Можно перетащить или ввести"
 
 msgid "Ends here. Drag it or type"
@@ -6591,10 +6591,10 @@ msgstr "Под плейхедом, или нажмите Enter между дву
 msgid "Join"
 msgstr "Объединить"
 
-msgid "Makes one of the selected ones"
+msgid "Joins the selected ones into one"
 msgstr "Делает из выбранных один"
 
-msgid "With the next one. Or press Backspace at the start of a caption"
+msgid "Joins it with the next one. Or press Backspace at the start of a caption"
 msgstr "Со следующим. Или нажмите Backspace в начале субтитра"
 
 msgid "Hear it"
@@ -6617,13 +6617,13 @@ msgstr "Более старые шаги не хранятся"
 msgid "As it was opened"
 msgstr "Как было при открытии"
 
-msgid "The files that were still coming in belong to the other project, so they are left out"
+msgid "The files that were still being imported belong to the other project, so they were left out"
 msgstr "Файлы, которые ещё загружались, относятся к другому проекту и не добавлены"
 
 msgid "rustcut was updated to {now}"
 msgstr "rustcut обновлён до {now}"
 
-msgid "The downloaded update is gone, somebody has deleted it. Look for updates again in the settings"
+msgid "The downloaded update is gone, it was deleted. Look for updates again in the settings"
 msgstr "Загруженное обновление пропало, кто-то его удалил. Проверьте обновления ещё раз в настройках"
 
 msgid "It still does not work"
@@ -6652,34 +6652,34 @@ msgstr "Сейчас открыт другой проект, поэтому вы
 
 # ---------- ui/effect_files.rs ----------
 
-msgid "The file can not be read. Maybe another program has it open"
+msgid "The file can't be read. Another program may have it open"
 msgstr "Файл не читается. Возможно, он открыт в другой программе"
 
-msgid "It could not be tried just now, rustcut keeps trying"
+msgid "It couldn't be tested just now, rustcut keeps trying"
 msgstr "Сейчас проверить не получилось, rustcut попробует ещё раз"
 
-msgid "The graphics driver hangs or crashes with it, so it is not used"
+msgid "The graphics driver hangs or crashes with it, so it isn't used"
 msgstr "Драйвер видеокарты с ним зависает или падает, поэтому эффект отключён"
 
-msgid "This is no text"
+msgid "This isn't a text file"
 msgstr "Это не текстовый файл"
 
-msgid "These effects do not work here: {names}. Their clips are shown without them, and they stay in the project"
+msgid "These effects don't work here: {names}. Their clips are shown without them, and they stay in the project"
 msgstr "Эти эффекты здесь не работают: {names}. Клипы показаны без них, в проекте всё сохранится"
 
 msgid "This project brings its own effects"
 msgstr "В проекте есть свои эффекты"
 
-msgid "They're small programs for your graphics card, made by somebody else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust whoever sent you the project."
+msgid "They're small programs for your graphics card, made by someone else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust the person who sent you the project."
 msgstr "Это небольшие программы для видеокарты, и написал их кто-то другой. Прочитать ваши файлы или выйти в интернет они не могут, но плохой эффект может затормозить компьютер. Включайте их, если доверяете тому, кто прислал проект."
 
 msgid "Clips are shown without them, and they stay in the project"
 msgstr "Клипы будут показаны без них, а в проекте эффекты останутся"
 
-msgid "It is being tried on this computer"
+msgid "It's being tested on this computer"
 msgstr "Проверяется на этом компьютере"
 
-msgid "It came with the project and waits for your yes"
+msgid "It came with the project and is off until you allow it"
 msgstr "Пришёл вместе с проектом и пока не включён"
 
 msgid "Switch it on"
@@ -6691,7 +6691,7 @@ msgstr "Мой переход"
 msgid "My effect"
 msgstr "Мой эффект"
 
-msgid "Here it is. Open the file with a text editor, whenever you save it the card and your clips change"
+msgid "Here it is. Open the file in a text editor. Every time you save it, the card and your clips are updated"
 msgstr "Готово. Откройте файл в текстовом редакторе: после каждого сохранения карточка и клипы обновятся"
 
 msgid "{name} is in the library now, under Yours"
@@ -6736,7 +6736,7 @@ msgstr "Показать в папке"
 msgid "Delete {name} for good"
 msgstr "Удалить {name} навсегда"
 
-msgid "Projects that use it keep it"
+msgid "Projects that use it keep their copy"
 msgstr "В проектах, где он используется, он останется"
 
 msgid "Could not delete {name}: {}"
@@ -6821,13 +6821,13 @@ msgstr "Таймлайн пуст, экспортировать пока неч�
 msgid "Give the video a name."
 msgstr "Дайте видео имя."
 
-msgid "There is no folder with this name. Change shows the ones there are."
+msgid "There is no folder with this name. Click Change to choose one."
 msgstr "Такой папки нет. «Изменить» покажет те, что есть."
 
-msgid "DNxHR has to be at least 256 x 120. ProRes takes smaller pictures."
+msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
 msgstr "Для DNxHR нужно хотя бы 256 x 120. ProRes подходит и для меньших размеров."
 
-msgid "This computer can not write this format. Choose another one under More."
+msgid "This computer can't write this format. Choose another one under More."
 msgstr "Этот компьютер не может записать этот формат. Выберите другой в разделе «Ещё»."
 
 msgid "The marked range is empty."
@@ -6848,13 +6848,13 @@ msgstr "Это имя занято, поэтому получится {}."
 msgid "{} is already there. You will be asked what to do with it."
 msgstr "{} уже есть. Перед экспортом rustcut спросит, что с ним делать."
 
-msgid "Long GIFs get huge and need a lot of memory. Better mark a short range."
+msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
 msgstr "Длинные GIF получаются огромными и требуют много памяти. Лучше выделить короткий отрезок."
 
 msgid "The folder will be called {}."
 msgstr "Папка будет называться {}."
 
-msgid "The real size depends on what is in the video."
+msgid "The actual size depends on what is in the video."
 msgstr "Настоящий размер зависит от того, что в видео."
 
 msgid "Ends with"
@@ -6869,7 +6869,7 @@ msgstr "Более длинная музыка затихает в послед�
 msgid "The last sound"
 msgstr "Последний звук"
 
-msgid "All of the music, the picture is black until it is over"
+msgid "All of the music, the picture stays black until it ends"
 msgstr "Вся музыка, картинка остаётся чёрной, пока она не кончится"
 
 msgid "The sound is {long} longer than the video and fades out with the last picture."
@@ -6878,7 +6878,7 @@ msgstr "Звук на {long} длиннее видео и затихает вм�
 msgid "The sound goes on for {} after the last picture."
 msgstr "Звук продолжается ещё {} после последней картинки."
 
-msgid "The last {} are black, until the sound is over."
+msgid "The last {} are black, until the sound ends."
 msgstr "Последние {} чёрные, пока звук не кончится."
 
 msgid "End the music with the video"
@@ -6887,10 +6887,10 @@ msgstr "Закончить музыку вместе с видео"
 msgid "It fades out in the last second"
 msgstr "Она затихнет в последнюю секунду"
 
-msgid "1 slot of the template is still empty, its number would be in the video."
+msgid "1 slot of the template is still empty, its number would show in the video."
 msgstr "Одно место в шаблоне ещё пустое, в видео попадёт его номер."
 
-msgid "{n} slots of the template are still empty, their numbers would be in the video."
+msgid "{n} slots of the template are still empty, their numbers would show in the video."
 msgstr "Пустых мест в шаблоне: {n}. В видео попадут их номера."
 
 msgid "1 sound needs credit"
@@ -6899,10 +6899,10 @@ msgstr "У 1 звука нужно указать автора"
 msgid "{n} sounds need credit"
 msgstr "У {n} {n|звука|звуков|звуков} нужно указать автора"
 
-msgid ", 1 may not be where money is earned"
+msgid ", 1 not for videos that earn money"
 msgstr ", 1 нельзя там, где зарабатывают"
 
-msgid ", {} may not be where money is earned"
+msgid ", {} not for videos that earn money"
 msgstr ", {} нельзя там, где зарабатывают"
 
 msgid "Copy credits"
@@ -6943,7 +6943,7 @@ msgstr "Частота кадров"
 msgid "Same as project, {}"
 msgstr "Как в проекте, {}"
 
-msgid "{} pictures per second"
+msgid "{} frames per second"
 msgstr "{1} {1|кадр|кадра|кадров} в секунду"
 
 msgid "Quality"
@@ -6976,7 +6976,7 @@ msgstr "Звук, каким вы его слышите"
 msgid "Each track"
 msgstr "Каждая дорожка"
 
-msgid "A file for every track that is heard, also through its group"
+msgid "A file for every track that can be heard, also through its group"
 msgstr "Файл для каждой дорожки, которую слышно, и через её шину тоже"
 
 msgid "Each group"
@@ -6988,10 +6988,10 @@ msgstr "Файл для каждой шины и общего эффекта и 
 msgid "Files"
 msgstr "Файлы"
 
-msgid "All start together. Effects, faders, ducking and the volume of the master are in them, its limiter is not."
+msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
 msgstr "Все начинаются вместе. Эффекты, фейдеры, приглушение и громкость мастера в них есть, его лимитера нет."
 
-msgid "Not in it"
+msgid "Not included"
 msgstr "Не включать"
 
 msgid "Their track is hidden"
@@ -7000,13 +7000,13 @@ msgstr "Их дорожка скрыта"
 msgid "In the picture"
 msgstr "В картинке"
 
-msgid "Always seen, on every phone and site"
+msgid "Always visible, on every phone and site"
 msgstr "Видны всегда, на любом телефоне и сайте"
 
-msgid "To switch on and off"
+msgid "Can be turned off"
 msgstr "Можно включать"
 
-msgid "A track of their own in the file. Players like VLC show it, many sites and phones do not"
+msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
 msgstr "Отдельная дорожка в файле. Плееры вроде VLC её показывают, многие сайты и телефоны нет"
 
 msgid "My presets"
@@ -7039,13 +7039,13 @@ msgstr "Выделенный отрезок"
 msgid "Marked range, {} to {}"
 msgstr "Выделенный отрезок, от {} до {}"
 
-msgid "Mark a start and an end in the timeline first"
+msgid "Mark a start and an end on the timeline first"
 msgstr "Сначала отметьте начало и конец на таймлайне"
 
 msgid "Exact size"
 msgstr "Точный размер"
 
-msgid "another shape than the project"
+msgid "different shape from the project"
 msgstr "другая форма, чем у проекта"
 
 msgid "Exact frame rate"
@@ -7099,7 +7099,7 @@ msgstr "Все каналы проекта ({wide})"
 msgid "Two"
 msgstr "Два"
 
-msgid "Everything folded down to left and right, plays everywhere"
+msgid "Everything mixed down to left and right, plays everywhere"
 msgstr "Всё сводится в левый и правый канал, играет везде"
 
 msgid "Sound quality"
@@ -7114,7 +7114,7 @@ msgstr "{k} кбит/с"
 msgid "Stopping"
 msgstr "Остановка"
 
-msgid "{} left, {speed:.0} pictures per second"
+msgid "{} left, {speed:.0} frames per second"
 msgstr "Осталось {}, {speed:.0} кадров в секунду"
 
 msgid "Starting"
@@ -7123,7 +7123,7 @@ msgstr "Запуск"
 msgid "Encoder: {}. "
 msgstr "Кодировщик: {}. "
 
-msgid "{by}You can close this window and go on editing."
+msgid "{by}You can close this window and keep editing."
 msgstr "{by}Можно закрыть это окно и монтировать дальше."
 
 msgid "Cancel"
@@ -7185,7 +7185,7 @@ msgstr "Экспорт {} не удался. Причина в окне «Экс
 msgid "Exported {}"
 msgstr "Экспортировано: {}"
 
-msgid "{} is being written. This one begins after it."
+msgid "{} is being exported. This one starts after it."
 msgstr "{} сейчас записывается. Этот начнётся после него."
 
 msgid "The others are done."
@@ -7209,7 +7209,7 @@ msgstr "Все готовы: {all}"
 msgid "{bad} of {all} exports did not work"
 msgstr "Не удалось: {bad} из {all}"
 
-msgid "Take it out of the list"
+msgid "Remove it from the list"
 msgstr "Убрать из списка"
 
 msgid "Try again"
@@ -7229,7 +7229,7 @@ msgstr "Заменить {}?"
 msgid "{size}, from {}"
 msgstr "{size}, изменён {}"
 
-msgid "There is already a file with this name in this folder: {old}. Replacing it can not be undone."
+msgid "There is already a file with this name in this folder: {old}. Replacing it can't be undone."
 msgstr "Файл с таким именем уже есть в этой папке: {old}. Замену нельзя отменить."
 
 msgid "Keep both"
@@ -7284,19 +7284,19 @@ msgstr "{here} из {whole}, осталось {}"
 msgid "{here} of {whole}"
 msgstr "{here} из {whole}"
 
-msgid "What is here stays, you can go on later"
+msgid "What is downloaded stays, you can continue later"
 msgstr "Загруженное останется, продолжить можно потом"
 
 msgid "Checking it"
 msgstr "Проверка"
 
-msgid "Fetch {all}"
+msgid "Download {all}"
 msgstr "Загрузить {all}"
 
-msgid "Fetch the other {}"
+msgid "Download the other {}"
 msgstr "Загрузить ещё {}"
 
-msgid "From {}, once. After that it works without the internet"
+msgid "From {}, only once. After that it works without the internet"
 msgstr "Загрузка с {}, один раз. Потом работает без интернета"
 
 msgid "{} of {}"
@@ -7355,7 +7355,7 @@ msgstr "Проект с таким именем открыт в другом о�
 msgid "Could not rename the project: {e}"
 msgstr "Не удалось переименовать проект: {e}"
 
-msgid "The recording has ended and goes on the timeline. Do that again to leave the project"
+msgid "The recording has ended and was put on the timeline. Do that again to leave the project"
 msgstr "Запись закончена и ложится на таймлайн. Повторите, чтобы выйти из проекта"
 
 msgid "My project"
@@ -7364,19 +7364,19 @@ msgstr "Мой проект"
 msgid "{} is already open in another rustcut window"
 msgstr "{} уже открыт в другом окне rustcut"
 
-msgid "{e}. It is open without a name, so its file stays as it was"
+msgid "{e}. It was opened without a name, so its file stays as it was"
 msgstr "{e}. Проект открыт без имени, так что его файл не изменится"
 
 msgid "An export is still running"
 msgstr "Экспорт ещё идёт"
 
-msgid "Closing rustcut stops it, and the unfinished video is thrown away."
+msgid "Closing rustcut stops it and deletes the unfinished video."
 msgstr "Если закрыть rustcut, он остановится, а незаконченное видео будет удалено."
 
 msgid "{} exports are not done yet"
 msgstr "{1|Не закончен|Не закончены|Не закончено} {1} {1|экспорт|экспорта|экспортов}"
 
-msgid "Closing rustcut stops the one that runs and forgets those that wait. What is finished stays."
+msgid "Closing rustcut stops the one that is running and forgets the ones that are waiting. What is finished stays."
 msgstr "Если закрыть rustcut, текущий остановится, а ожидающие забудутся. Готовое останется."
 
 msgid "Keep exporting"
@@ -7385,22 +7385,22 @@ msgstr "Продолжить экспорт"
 msgid "Close when done"
 msgstr "Закрыть, когда закончит"
 
-msgid "Go on, and close rustcut after the last one"
+msgid "Keep going, and close rustcut after the last one"
 msgstr "Продолжить и закрыть rustcut после последнего"
 
 msgid "Stop and close"
 msgstr "Остановить и закрыть"
 
-msgid "Another computer or program has saved {} since you opened it. Yours is not in that file yet."
+msgid "Another computer or program has saved {} since you opened it. Your changes are not in that file yet."
 msgstr "Пока проект {} был открыт у вас, его сохранил другой компьютер или программа. Ваших изменений в этом файле ещё нет."
 
-msgid "Saves yours under a new name"
+msgid "Saves your version under a new name"
 msgstr "Сохранить ваш вариант под новым именем"
 
 msgid "Replace it with mine"
 msgstr "Заменить моим"
 
-msgid "The other one goes to the older versions of this project"
+msgid "The other version moves to the older versions of this project"
 msgstr "Чужой вариант останется среди прежних версий этого проекта"
 
 msgid "Save this project first?"
@@ -7418,13 +7418,13 @@ msgstr "Создать"
 msgid "Discard"
 msgstr "Не сохранять"
 
-msgid "Throw this project away"
+msgid "Delete this project"
 msgstr "Удалить этот проект"
 
 msgid "There is already a project with this name in this folder."
 msgstr "В этой папке уже есть проект с таким именем."
 
-msgid "This folder can not be used: {e}"
+msgid "This folder can't be used: {e}"
 msgstr "Эта папка не подходит: {e}"
 
 msgid "Saved. From now on this project saves itself"
@@ -7445,13 +7445,13 @@ msgstr "Продолжить с того же места?"
 msgid "rustcut did not close properly last time. This was kept:"
 msgstr "В прошлый раз rustcut закрылся неправильно. Вот что сохранилось:"
 
-msgid "Project without a name"
+msgid "Untitled project"
 msgstr "Проект без имени"
 
 msgid "{} long, {}"
 msgstr "длина {}, {}"
 
-msgid "Can not be opened: {e}"
+msgid "Can't be opened: {e}"
 msgstr "Не открывается: {e}"
 
 msgid "Decide later"
@@ -7475,7 +7475,7 @@ msgstr "Один файл находится на компьютере {name}"
 msgid "{n} files are on the computer {name}"
 msgstr "{n} {n|файл находится|файла находятся|файлов находятся} на компьютере {name}"
 
-msgid "Do you know it? rustcut only connects to it when you say so, and remembers that."
+msgid "Do you recognise it? rustcut only connects to it if you say so, and remembers that."
 msgstr "Вы его знаете? rustcut подключится к нему только с вашего согласия и запомнит его."
 
 msgid "Connect"
@@ -7511,7 +7511,7 @@ msgstr "{n|Найден|Найдено|Найдено} {n} {n|файл|файл�
 
 # ---------- ui/files/saver.rs ----------
 
-msgid "This project was changed by somebody else"
+msgid "This project was changed by someone else"
 msgstr "Этот проект изменил кто-то другой"
 
 msgid "rustcut hit a bug while saving"
@@ -7528,25 +7528,25 @@ msgstr "Открыть проект из папки"
 msgid "Templates"
 msgstr "Шаблоны"
 
-msgid "Ready videos that only need your clips"
+msgid "Ready-made videos that only need your clips"
 msgstr "Готовое видео, нужны только ваши клипы"
 
 msgid "Or drop files anywhere"
 msgstr "Или перетащите файлы куда угодно"
 
-msgid "Not there any more, or not readable"
+msgid "No longer there, or not readable"
 msgstr "Его больше нет или он не читается"
 
-msgid "Take it off this list, the file stays"
+msgid "Remove it from this list, the file stays"
 msgstr "Убрать из этого списка, файл останется"
 
-msgid "Take off this list"
+msgid "Remove from this list"
 msgstr "Убрать из списка"
 
 msgid "{}, {}. Not saved when rustcut closed"
 msgstr "{}, {}. Не сохранён при закрытии rustcut"
 
-msgid "Throw this draft away"
+msgid "Delete this draft"
 msgstr "Удалить этот черновик"
 
 # ---------- ui/files/thumbnail.rs ----------
@@ -7572,7 +7572,7 @@ msgstr "Обложка"
 msgid "the picture was not saved"
 msgstr "картинка не сохранена"
 
-msgid "The project changed. Please make the thumbnail again."
+msgid "The project has changed. Make the thumbnail again."
 msgstr "Проект изменился. Создайте обложку ещё раз."
 
 msgid "Add text or shapes, then choose Save this frame as a picture under View in the player."
@@ -7589,16 +7589,16 @@ msgstr "Не сохранено"
 msgid "{e}. rustcut keeps trying, and a copy is in its own folder"
 msgstr "{e}. rustcut продолжает попытки, копия лежит в его папке"
 
-msgid "Kept beside the project"
+msgid "Kept next to the project"
 msgstr "Хранится отдельно"
 
-msgid "After a bug nothing goes into the project file by itself. The next start offers both, or save now to put it in"
+msgid "After a bug, nothing is saved to the project file by itself. The next start offers both versions, or save now to use this one"
 msgstr "После ошибки файл проекта сам не меняется. При следующем запуске можно выбрать любой из двух вариантов, а если сохранить сейчас, изменения попадут в проект"
 
 msgid "Saving"
 msgstr "Сохранение"
 
-msgid "Every change is saved by itself"
+msgid "Every change is saved automatically"
 msgstr "Каждое изменение сохраняется само"
 
 msgid "Draft"
@@ -7621,18 +7621,18 @@ msgstr "Щёлкните, чтобы дать проекту имя"
 msgid "{} has no sound: {e}"
 msgstr "{}: нет звука, {e}"
 
-msgid "{name} is shorter now, and a clip goes on after its end"
+msgid "{name} is shorter now, and a clip runs past its end"
 msgstr "Файл {name} стал короче, и клип длится дольше него"
 
-msgid "{name} is shorter now, and {n} clips go on after its end"
+msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
 
 # ---------- ui/history.rs ----------
 
-msgid "Nothing was changed yet"
+msgid "Nothing has been changed yet"
 msgstr "Пока ничего не изменено"
 
-msgid "Every step shows up here, and a click goes back to it"
+msgid "Every step shows up here, click one to go back to it"
 msgstr "Здесь появится каждый шаг, щелчок возвращает к нему"
 
 # ---------- ui/inspector/attributes.rs ----------
@@ -7640,7 +7640,7 @@ msgstr "Здесь появится каждый шаг, щелчок возвр
 msgid "Speed, changes the length"
 msgstr "Скорость, меняет длину"
 
-msgid "Position, size and turn"
+msgid "Position, size and rotation"
 msgstr "Положение, размер и поворот"
 
 msgid "Crop"
@@ -7682,7 +7682,7 @@ msgstr "Скопировано. Выберите другие клипы и вс
 msgid "Copy a clip first, then select those that should be like it"
 msgstr "Сначала скопируйте клип, потом выберите те, что должны стать такими же"
 
-msgid "Select the clips that should get the settings"
+msgid "Select the clips that should get these settings"
 msgstr "Выберите клипы, которые получат настройки"
 
 msgid "These clips have no settings in common"
@@ -7700,7 +7700,7 @@ msgstr "Из {name}: {to}"
 msgid "not changed"
 msgstr "не изменено"
 
-msgid "The copied clip has nothing special there. With a tick these are reset too"
+msgid "The copied clip has nothing special here. Tick these to reset them too"
 msgstr "У скопированного клипа здесь обычные значения. С галочкой они сбросятся и у выбранных"
 
 # ---------- ui/inspector/drive.rs ----------
@@ -7708,13 +7708,13 @@ msgstr "У скопированного клипа здесь обычные з�
 msgid "Follow the music"
 msgstr "Следовать музыке"
 
-msgid "More when it is loud, first of all the bass"
+msgid "More when it is loud, above all the bass"
 msgstr "Больше, когда громко, прежде всего от баса"
 
 msgid "Follow the beat"
 msgstr "Следовать биту"
 
-msgid "A push on every beat"
+msgid "A pulse on every beat"
 msgstr "Толчок на каждый бит"
 
 msgid "Follow another value"
@@ -7792,7 +7792,7 @@ msgstr "Плюс"
 msgid "value + wiggle(3, 20)"
 msgstr "value + wiggle(3, 20)"
 
-msgid "{e}. Until then its own value counts"
+msgid "{e}. Until then its own value is used"
 msgstr "{e}. Пока действует собственное значение"
 
 msgid "What it can use"
@@ -7804,10 +7804,10 @@ msgstr "Вкл."
 msgid "Listens to"
 msgstr "Слушает"
 
-msgid "To the value and its keyframes"
+msgid "Added to the value and its keyframes"
 msgstr "К значению и его ключевым кадрам"
 
-msgid "The value and its keyframes do not count"
+msgid "The value and its keyframes are ignored"
 msgstr "Значение и его ключевые кадры не учитываются"
 
 msgid "gone"
@@ -7816,7 +7816,7 @@ msgstr "нет"
 msgid "This clip"
 msgstr "Этот клип"
 
-msgid "what it is by itself, with its keyframes"
+msgid "the value itself, with its keyframes"
 msgstr "какое оно само по себе, с ключевыми кадрами"
 
 msgid "seconds since the start of the video"
@@ -7834,7 +7834,7 @@ msgstr "когда клип начинается, в секундах"
 msgid "how long it is, in seconds"
 msgstr "сколько он длится, в секундах"
 
-msgid "number of the frame"
+msgid "the number of the frame"
 msgstr "номер кадра"
 
 msgid "1 on every beat, then down to 0"
@@ -7872,7 +7872,7 @@ msgstr "Добавьте здесь или перетащите на клип"
 msgid "No effects yet"
 msgstr "Эффектов пока нет"
 
-msgid "The picture is so large here that its effects make it a little softer."
+msgid "The picture is scaled up so far here that its effects make it a little softer."
 msgstr "При таком увеличении эффекты делают картинку немного мягче."
 
 msgid "Switch off"
@@ -7893,34 +7893,34 @@ msgstr "Синий "
 msgid "Red "
 msgstr "Красный "
 
-msgid "It needs a video that plays, a still picture neither shakes nor flickers. In a compound clip it goes on the videos inside."
+msgid "It needs a moving video, a still picture neither shakes nor flickers. In a compound clip, put it on the videos inside."
 msgstr "Нужно видео, которое играет: неподвижная картинка не трясётся и не мерцает. В составном клипе ставьте его на видео внутри."
 
-msgid "This file could not be read to its end, so nothing is changed."
+msgid "This file could not be read to the end, so nothing is changed."
 msgstr "Этот файл не удалось прочитать до конца, поэтому ничего не изменено."
 
-msgid "Looking at the whole video, {:.0} %"
+msgid "Analysing the whole video, {:.0} %"
 msgstr "Просмотр всего видео, {:.0} %"
 
-msgid "It needs a video or a photo. In a compound clip it goes on the videos inside."
+msgid "It needs a video or a photo. In a compound clip, put it on the videos inside."
 msgstr "Работает на видео и фото. В составном клипе эффект нужно добавить к видео внутри."
 
 msgid "Finds people by itself, without a green screen. Your video stays on this computer."
 msgstr "Сам находит людей, зелёный экран не нужен. Видео остаётся на этом компьютере."
 
-msgid "Looking for people did not work: {e}"
+msgid "Looking for people failed: {e}"
 msgstr "Не удалось найти людей: {e}"
 
-msgid "Nobody was found in this clip, so nothing is taken away."
+msgid "Nobody was found in this clip, so nothing is removed."
 msgstr "В этом клипе никого не нашлось, поэтому фон остался на месте."
 
-msgid "Go on looking"
+msgid "Keep looking"
 msgstr "Продолжить"
 
 msgid "The rest of the clip keeps its background."
 msgstr "На остальной части клипа фон остаётся."
 
-msgid "Looking for people, from the playhead on. What is ready can be seen already, you can go on editing."
+msgid "Looking for people, starting at the playhead. What is ready already shows, and you can keep editing."
 msgstr "Идёт поиск людей, начиная от плейхеда. Готовое уже видно, можно монтировать дальше."
 
 msgid "Add effect"
@@ -7952,16 +7952,16 @@ msgstr "{} в {clip}"
 msgid "Nothing"
 msgstr "Ничего"
 
-msgid "Goes with"
+msgid "Follows"
 msgstr "Следует за"
 
-msgid "An invisible point on a track of its own. Move, turn or scale it, and everything that follows goes along"
+msgid "An invisible point on a track of its own. Move, rotate or scale it, and everything that follows it goes along"
 msgstr "Невидимая точка на своей дорожке. Сдвиньте, поверните или увеличьте её, и всё, что за ней следует, сделает то же"
 
 msgid "New controller"
 msgstr "Новый контроллер"
 
-msgid "Goes where it goes"
+msgid "Moves where it moves"
 msgstr "Двигается вместе с ним"
 
 msgid "Grows and shrinks with it"
@@ -7970,7 +7970,7 @@ msgstr "Растёт и уменьшается вместе с ним"
 msgid "Turns with it"
 msgstr "Поворачивается вместе с ним"
 
-msgid "Laid onto its four corners, like a picture on a screen. Size and position count from there"
+msgid "Pinned to its four corners, like a picture on a screen. Size and position are measured from there"
 msgstr "Ложится на его четыре угла, как картинка на экран. Размер и положение отсчитываются оттуда"
 
 msgid "Covers it"
@@ -7978,13 +7978,13 @@ msgstr "Накрыть"
 
 # ---------- ui/inspector/globe.rs ----------
 
-msgid "The file has everything around the camera, and you choose what is seen of it"
+msgid "The file has everything around the camera, and you choose which part is seen"
 msgstr "В файле есть всё вокруг камеры, а здесь выбирается, что из этого видно"
 
 msgid "Look around"
 msgstr "Осмотреться"
 
-msgid "Twice as wide as high: this may be a 360° video."
+msgid "Twice as wide as it is high: this may be a 360° video."
 msgstr "Вдвое шире, чем выше: возможно, это видео 360°."
 
 # ---------- ui/inspector/grading.rs ----------
@@ -8001,7 +8001,7 @@ msgstr "Выбрать"
 msgid "No LUTs yet. Add some with the folder."
 msgstr "LUT пока нет. Добавьте их кнопкой с папкой."
 
-msgid "The project file does not have the table of this LUT any more. Choose it again."
+msgid "The project file no longer has the table of this LUT. Choose it again."
 msgstr "В файле проекта больше нет таблицы этого LUT. Выберите его снова."
 
 msgid "The colour effects of this clip at the playhead as a .cube file, for other clips and other programs"
@@ -8013,16 +8013,16 @@ msgstr "Сохранить цвета как LUT"
 msgid "Nothing changes the colours of this clip yet, so there is nothing to save"
 msgstr "Цвета этого клипа пока ничто не меняет, сохранять нечего"
 
-msgid "A LUT is the same everywhere in the picture. Take the masks off the colour effects first"
+msgid "A LUT is the same everywhere in the picture. Remove the masks from the colour effects first"
 msgstr "LUT одинаков по всей картинке. Сначала снимите маски с цветовых эффектов"
 
-msgid "not saved: there already is a file {}"
+msgid "not saved: there is already a file {}"
 msgstr "не сохранено: файл {} уже есть"
 
 msgid "Saved {name}"
 msgstr "Сохранено: {name}"
 
-msgid "Saved {name}, without {left}, a LUT only knows colours"
+msgid "Saved {name} without {left}, a LUT can only hold colours"
 msgstr "Сохранено: {name}. Без эффектов: {left}. LUT хранит только цвета"
 
 msgid "not saved: {e}"
@@ -8031,7 +8031,7 @@ msgstr "не сохранено: {e}"
 msgid "The dark tones"
 msgstr "Тёмные тона"
 
-msgid "The tones in the middle"
+msgid "The mid tones"
 msgstr "Средние тона"
 
 msgid "The bright tones"
@@ -8052,7 +8052,7 @@ msgstr "Тяните к нужному цвету, с Shift точнее. Дво
 msgid "Curve, {}"
 msgstr "Кривая, {}"
 
-msgid "A curve has at most {BENDS} points. A double click on one takes it away"
+msgid "A curve can have up to {BENDS} points. Double click one to remove it"
 msgstr "В кривой не больше {BENDS} {BENDS|точки|точек|точек}. Двойной щелчок убирает точку"
 
 msgid "Remove this point"
@@ -8064,10 +8064,10 @@ msgstr "Сбросить эту кривую"
 msgid "{:.0} % becomes {:.0} %"
 msgstr "{:.0} % станет {:.0} %"
 
-msgid "Click for a new point and drag it, Shift is finer. Double click takes a point away. Dark is left, bright is right"
+msgid "Click to add a point and drag it, Shift is finer. Double click a point to remove it. Dark is on the left, bright on the right"
 msgstr "Щёлкните, чтобы поставить точку, и тяните её, с Shift точнее. Двойной щелчок убирает точку. Слева тёмное, справа светлое"
 
-msgid "Take the pipette and click on something that should be grey or white."
+msgid "Take the pipette and click something that should be grey or white."
 msgstr "Возьмите пипетку и щёлкните по тому, что должно быть серым или белым."
 
 msgid "Finds the colour of the light in the picture at the playhead"
@@ -8107,7 +8107,7 @@ msgstr "Кожа"
 msgid "Off"
 msgstr "Выкл."
 
-msgid "Everything that is not chosen turns grey, only here in the player"
+msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "Всё невыбранное становится серым, только здесь, в плеере"
 
 # ---------- ui/inspector/mask.rs ----------
@@ -8118,16 +8118,16 @@ msgstr "Маска"
 msgid "Cut by"
 msgstr "Вырезает"
 
-msgid "This clip is only seen where another track shows something, like a video inside of letters"
+msgid "This clip only shows where another track shows something, like a video inside letters"
 msgstr "Этот клип видно только там, где на другой дорожке что-то есть, например видео внутри букв"
 
-msgid "Seen where the other one is not transparent"
+msgid "Shown where the other one is not transparent"
 msgstr "Видно там, где другая дорожка непрозрачна"
 
-msgid "Seen where the other one is bright"
+msgid "Shown where the other one is bright"
 msgstr "Видно там, где другая дорожка светлая"
 
-msgid "Turn inside out"
+msgid "Invert"
 msgstr "Вывернуть наизнанку"
 
 msgid "Mask: {name}"
@@ -8148,7 +8148,7 @@ msgstr "Ещё одна маска, вместе с той, что уже ест
 msgid "{name}, added"
 msgstr "{name}, добавлена"
 
-msgid "{name}, taken away"
+msgid "{name}, removed"
 msgstr "{name}, вычтена"
 
 msgid "{name}, overlap"
@@ -8163,22 +8163,22 @@ msgstr "Выше"
 msgid "To next key"
 msgstr "До следующего ключа"
 
-msgid "The next key gets the shape that is seen now"
+msgid "The next key gets the shape you see now"
 msgstr "Следующий ключ получит форму, которая видна сейчас"
 
 msgid "To all later"
 msgstr "Во все следующие"
 
-msgid "All keys after this one get the shape that is seen now"
+msgid "All keys after this one get the shape you see now"
 msgstr "Все ключи после этого получат форму, которая видна сейчас"
 
 msgid "All keys"
 msgstr "Все ключи"
 
-msgid "Points that are pulled move by as much in every key"
+msgid "Points you drag move by the same amount in every key"
 msgstr "Перетащенные точки сдвигаются настолько же в каждом ключе"
 
-msgid "Draw the shape in the player. Click for corners, press and pull for curves."
+msgid "Draw the shape in the player. Click for corners, press and drag for curves."
 msgstr "Нарисуйте форму в плеере. Щелчок ставит угол, нажать и потянуть даёт кривую."
 
 msgid "{} points"
@@ -8195,7 +8195,7 @@ msgstr "В "
 msgid "This version does not know this material. It stays in the project for one that does."
 msgstr "Эта версия не знает такого материала. Он останется в проекте для той, которая знает."
 
-msgid "It ends with the last number then"
+msgid "It then ends on the last number"
 msgstr "Тогда он закончится на последней цифре"
 
 msgid "Make the clip {} long"
@@ -8233,7 +8233,7 @@ msgstr "Включить или выключить"
 msgid "Off. "
 msgstr "Выключен. "
 
-msgid "Changes go to all of them"
+msgid "Changes apply to all of them"
 msgstr "Меняются все сразу"
 
 msgid "Colour on the timeline"
@@ -8259,7 +8259,7 @@ msgstr "Сверху "
 msgid "Bottom "
 msgstr "Снизу "
 
-msgid "Turns around"
+msgid "Pivot"
 msgstr "Вокруг точки"
 
 msgid "Blend"
@@ -8270,16 +8270,16 @@ msgstr "Наложение"
 msgid "Fit"
 msgstr "Вписать"
 
-msgid "All of the picture, as large as it goes"
+msgid "The whole picture, as large as it fits"
 msgstr "Вся картинка, насколько поместится"
 
 msgid "No empty borders, the edges may be cut off"
 msgstr "Без пустых краёв, картинка может обрезаться"
 
-msgid "Left half, for two videos next to each other"
+msgid "Left half, for two videos side by side"
 msgstr "Левая половина, для двух видео рядом"
 
-msgid "Right half, for two videos next to each other"
+msgid "Right half, for two videos side by side"
 msgstr "Правая половина, для двух видео рядом"
 
 msgid "Corner"
@@ -8297,7 +8297,7 @@ msgstr "Размер "
 msgid "Width and height change together again"
 msgstr "Ширина и высота снова меняются вместе"
 
-msgid "Stretch it in width or height alone"
+msgid "Stretch only the width or the height"
 msgstr "Растянуть только по ширине или по высоте"
 
 msgid "Width and height"
@@ -8321,7 +8321,7 @@ msgstr "Повернуть вправо"
 msgid "Upside down"
 msgstr "Вверх ногами"
 
-msgid "It looks where it is going, like a car or an arrow. The angle above counts on top"
+msgid "It faces the way it is moving, like a car or an arrow. The angle above is added to that"
 msgstr "Смотрит туда, куда движется, как машина или стрелка. Угол выше добавляется к этому"
 
 msgid "Turn along its path"
@@ -8345,13 +8345,13 @@ msgstr "Вертикальный, для телефонов"
 msgid "Square"
 msgstr "Квадрат"
 
-msgid "A little higher than wide, for posts"
+msgid "A little taller than wide, for posts"
 msgstr "Чуть выше, чем шире, для постов"
 
-msgid "Pull the edges in the player"
+msgid "Drag the edges in the player"
 msgstr "Тяните края в плеере"
 
-msgid "Pulling the edges works with one clip, the shapes with all"
+msgid "Dragging the edges works with one clip, the shapes with several"
 msgstr "Тянуть края можно у одного клипа, формы работают для всех"
 
 # ---------- ui/inspector/project.rs ----------
@@ -8362,19 +8362,19 @@ msgstr "Проект"
 msgid "For everything that moves by keyframes or animations. A clip can have its own."
 msgstr "Для всего, что движется по ключевым кадрам или анимациям. У клипа может быть своё."
 
-msgid "{w} x {h}, players let people look around. YouTube knows it as such"
+msgid "{w} x {h}, players let people look around. YouTube recognises it"
 msgstr "{w} x {h}, в плеере можно осматриваться. YouTube понимает такое видео"
 
 msgid "One speaker"
 msgstr "Один динамик"
 
-msgid "Left and right, right for nearly everything"
+msgid "Left and right, the right choice for nearly everything"
 msgstr "Левый и правый, подходит почти для всего"
 
-msgid "Five speakers around and a subwoofer. With two speakers you hear it folded down"
+msgid "Five speakers around you and a subwoofer. With two speakers you hear it mixed down"
 msgstr "Пять динамиков вокруг и сабвуфер. На двух динамиках слышно сведённый звук"
 
-msgid "Seven speakers around and a subwoofer. With two speakers you hear it folded down"
+msgid "Seven speakers around you and a subwoofer. With two speakers you hear it mixed down"
 msgstr "Семь динамиков вокруг и сабвуфер. На двух динамиках слышно сведённый звук"
 
 msgid "Press M to add a marker at the playhead, or Shift+M for one that moves with its clip."
@@ -8389,7 +8389,7 @@ msgstr "Удалить маркер"
 msgid "Note"
 msgstr "Заметка"
 
-msgid "The times and names as a list. Under a video on YouTube it becomes chapters"
+msgid "The times and names as a list. Under a video on YouTube they become chapters"
 msgstr "Время и имена списком. Под видео на YouTube это станет главами"
 
 msgid "Copy for YouTube"
@@ -8421,7 +8421,7 @@ msgstr "Убрать эту точку, то же делает двойной щ
 msgid "at {secs:.2} s"
 msgstr "на {secs:.2} с"
 
-msgid "The clip stays as long as it is and shows more or less of the footage. Off: it shows the same footage and gets longer or shorter"
+msgid "The clip keeps its length and shows more or less of the footage. Off: it shows the same footage and gets longer or shorter"
 msgstr "Клип остаётся той же длины и показывает больше или меньше съёмки. Выкл.: показывает ту же съёмку и становится длиннее или короче"
 
 msgid "Keep length"
@@ -8457,7 +8457,7 @@ msgstr "Два кадра друг на друге. Мягче и быстро"
 msgid "Make new frames"
 msgstr "Создавать кадры"
 
-msgid "Finds out how everything moves and draws what was in between (optical flow). Smoothest. While it plays you see blended frames, stop to see the real ones, an export has them all"
+msgid "Works out how everything moves and draws what was in between (optical flow). The smoothest. During playback you see blended frames, stop to see the real ones. An export has them all"
 msgstr "Выясняет, как всё движется, и дорисовывает промежуточное (оптический поток). Плавнее всего. При воспроизведении видны смешанные кадры, на паузе настоящие, в экспорте все настоящие"
 
 msgid "Blurs the clip along its way when keyframes or an animation move it, like a camera does"
@@ -8474,7 +8474,7 @@ msgstr "Сбросить: {}"
 msgid "Double click to reset"
 msgstr "Двойной щелчок сбрасывает"
 
-msgid "Take the colour from the picture"
+msgid "Pick the colour from the picture"
 msgstr "Взять цвет из картинки"
 
 msgid "Move the playhead onto the clip to add a key"
@@ -8503,7 +8503,7 @@ msgstr "Удалить все ключи"
 msgid "This version does not know this shape. It stays in the project for one that does."
 msgstr "Эта версия не знает такой фигуры. Она останется в проекте для той, которая знает."
 
-msgid "Draw it in the player. Click for corners, press and pull for curves."
+msgid "Draw it in the player. Click for corners, press and drag for curves."
 msgstr "Нарисуйте её в плеере. Щелчок ставит угол, нажать и потянуть даёт кривую."
 
 msgid "Form"
@@ -8527,7 +8527,7 @@ msgstr "Появление"
 msgid "Draws itself"
 msgstr "Рисуется сама"
 
-msgid "It is not there at the start of the clip and gets drawn"
+msgid "It is not there at the start of the clip, then it gets drawn"
 msgstr "В начале клипа её нет, она рисуется постепенно"
 
 # ---------- ui/inspector/sound.rs ----------
@@ -8538,7 +8538,7 @@ msgstr "Громкость и затухание"
 msgid "These clips have different effects, this is the list of the first one."
 msgstr "У этих клипов разные эффекты, это список первого."
 
-msgid "Give all of them these"
+msgid "Give all of them this list"
 msgstr "Дать всем такие"
 
 msgid "Takes"
@@ -8562,7 +8562,7 @@ msgstr "Включить звук"
 msgid "Mute"
 msgstr "Выключить звук"
 
-msgid "{:.0}%. Can also be typed that way"
+msgid "{:.0}%. You can also type it as a percentage"
 msgstr "{:.0}%. Можно и вводить в процентах"
 
 msgid "One click: less noise and hum, clearer, even and loud enough"
@@ -8580,22 +8580,22 @@ msgstr "Одна громкость"
 msgid "By loudness"
 msgstr "На слух"
 
-msgid "All of them sound equally loud, as the ear hears it"
+msgid "All of them sound equally loud to the ear"
 msgstr "Все звучат одинаково громко, как это слышит ухо"
 
 msgid "By peak"
 msgstr "По пику"
 
-msgid "The loudest moment of each gets the same height"
+msgid "The loudest moment of each gets the same level"
 msgstr "Самое громкое место в каждом станет одной высоты"
 
 msgid "As it was recorded"
 msgstr "Как записано"
 
-msgid "Only the left channel, out of both speakers"
+msgid "Only the left channel, from both speakers"
 msgstr "Только левый канал, из обоих динамиков"
 
-msgid "Only the right channel, out of both speakers"
+msgid "Only the right channel, from both speakers"
 msgstr "Только правый канал, из обоих динамиков"
 
 msgid "Listen to"
@@ -8609,7 +8609,7 @@ msgstr "Как в файле"
 
 # ---------- ui/inspector/space.rs ----------
 
-msgid "It stands in space: with depth, turned to any side, seen by a camera and lit by lights"
+msgid "It stands in space: with depth, turned any way, seen by a camera and lit by lights"
 msgstr "Стоит в пространстве: с глубиной, под любым углом, его видит камера и освещает свет"
 
 msgid "Lean"
@@ -8627,16 +8627,16 @@ msgstr "Без света"
 msgid "It looks the same in any light"
 msgstr "При любом свете выглядит одинаково"
 
-msgid "Only the shadows on it are seen, so something can stand on filmed ground"
+msgid "Only the shadows on it can be seen, so something can stand on filmed ground"
 msgstr "Видны только тени на нём, чтобы ставить предметы на снятую землю"
 
 msgid "Shine"
 msgstr "Блеск"
 
-msgid "Throws a shadow"
+msgid "Casts a shadow"
 msgstr "Отбрасывает тень"
 
-msgid "A thing and not a sheet: letters, shapes, logos and photos get sides, an edge and a material"
+msgid "A solid object instead of a flat sheet: letters, shapes, logos and photos get sides, an edge and a material"
 msgstr "Предмет, а не лист: у букв, фигур, логотипов и фото появляются бока, кромка и материал"
 
 msgid "Thick"
@@ -8651,10 +8651,10 @@ msgstr "Где стоит камера"
 msgid "Which way it is turned"
 msgstr "Куда она повёрнута"
 
-msgid "Drag to turn, with Shift in steps. A double click turns it back"
+msgid "Drag to turn, with Shift in steps. Double click to turn it back"
 msgstr "Тяните, чтобы повернуть, с Shift шагами. Двойной щелчок возвращает назад"
 
-msgid "Very wide: near things are huge, far ones tiny"
+msgid "Very wide: near things are huge, far things tiny"
 msgstr "Очень широко: близкое огромно, далёкое крошечно"
 
 msgid "Wide, like a phone"
@@ -8672,7 +8672,7 @@ msgstr "Для портретов, глубина спокойнее"
 msgid "From far away, depth looks flat"
 msgstr "Издалека, глубина кажется плоской"
 
-msgid "Nothing stands in 3D yet, so the camera changes nothing. Select a clip and switch 3D on."
+msgid "Nothing is in 3D yet, so the camera has no effect. Select a clip and switch 3D on."
 msgstr "В 3D пока ничего не стоит, поэтому камера ничего не меняет. Выберите клип и включите 3D."
 
 msgid "Where it stands"
@@ -8693,7 +8693,7 @@ msgstr "Выбрать"
 msgid "Sharp is"
 msgstr "Резко"
 
-msgid "Nothing stands in 3D yet, so there is nothing to shine on. Select a clip and switch 3D on."
+msgid "Nothing is in 3D yet, so there is nothing to shine on. Select a clip and switch 3D on."
 msgstr "В 3D пока ничего не стоит, светить не на что. Выберите клип и включите 3D."
 
 msgid "Where it is"
@@ -8707,10 +8707,10 @@ msgstr "Поперёк"
 
 # ---------- ui/inspector/speed.rs ----------
 
-msgid "Slower and deeper, 0.8x with the pitch along"
+msgid "Slower and deeper, 0.8x, pitch included"
 msgstr "Медленнее и ниже, 0.8x вместе с тоном"
 
-msgid "Faster and higher, 1.2x with the pitch along"
+msgid "Faster and higher, 1.2x, pitch included"
 msgstr "Быстрее и выше, 1.2x вместе с тоном"
 
 msgid "Reverse"
@@ -8719,22 +8719,22 @@ msgstr "Назад"
 msgid "Play it backwards"
 msgstr "Играть задом наперёд"
 
-msgid "Hold the first picture for the whole clip. Shift+F holds the one at the playhead for two seconds instead"
+msgid "Hold the first frame for the whole clip. Shift+F holds the one at the playhead for two seconds instead"
 msgstr "Держать первый кадр весь клип. Shift+F вместо этого держит кадр под плейхедом две секунды"
 
 msgid "Freeze"
 msgstr "Заморозка"
 
-msgid "The same speed all the way"
+msgid "The same speed all the way through"
 msgstr "Всё время одна скорость"
 
-msgid "The speed changes on the way, with a curve you can bend here or on the clip"
+msgid "The speed changes along the way, with a curve you can bend here or on the clip"
 msgstr "Скорость меняется по пути, кривую можно изгибать здесь или на клипе"
 
 msgid "Keyframes"
 msgstr "Ключевые кадры"
 
-msgid "Keyframes say which moment of the footage is shown when"
+msgid "Keyframes set which moment of the footage is shown when"
 msgstr "Ключевые кадры говорят, какой момент съёмки когда показать"
 
 msgid "These clips are not played the same way. Choose one for all of them."
@@ -8776,13 +8776,13 @@ msgstr "Появление"
 msgid "Fade out"
 msgstr "Затухание"
 
-msgid "{name}: drag the corner. Double click takes it away"
+msgid "{name}: drag the corner. Double click removes it"
 msgstr "{name}: тяните угол. Двойной щелчок убирает"
 
 msgid "Volume line"
 msgstr "Линия громкости"
 
-msgid "Drag it to change the volume. {}+click adds a key or takes it away"
+msgid "Drag it to change the volume. {}+click adds or removes a key"
 msgstr "Тяните, чтобы изменить громкость. {}+щелчок ставит или убирает ключ"
 
 # ---------- ui/inspector/text.rs ----------
@@ -8811,16 +8811,16 @@ msgstr "Длина строки"
 msgid "White edge"
 msgstr "Белый край"
 
-msgid "As if it was cut out of paper"
+msgid "As if it were cut out of paper"
 msgstr "Как будто вырезано из бумаги"
 
 msgid "Their words are in the list of captions."
 msgstr "Их слова в списке субтитров."
 
-msgid "This text is so long that it gets softer. Put it into several clips to keep it sharp."
+msgid "This text is so long that it gets softer. Split it into several clips to keep it sharp."
 msgstr "Текст слишком длинный и теряет резкость. Разделите его на несколько клипов, чтобы он остался чётким."
 
-msgid "Different texts, typing replaces all"
+msgid "Different texts, typing replaces them all"
 msgstr "Разные тексты, ввод заменит все"
 
 msgid "Flat"
@@ -8829,7 +8829,7 @@ msgstr "Плоский"
 msgid "On the canvas, with outline, shadow and box"
 msgstr "На холсте, с обводкой, тенью и плашкой"
 
-msgid "Thick letters of gold, glass or neon, turned to any side"
+msgid "Thick letters of gold, glass or neon, turned any way"
 msgstr "Объёмные буквы из золота, стекла или неона, под любым углом"
 
 msgid "Abc"
@@ -8870,7 +8870,7 @@ msgstr "Отследить объект"
 msgid "Follow a surface"
 msgstr "Отследить плоскость"
 
-msgid "A face, a car, a hand: mark it in the player, and texts, blur and pictures can go with it"
+msgid "A face, a car, a hand: mark it in the player, and texts, blur and pictures can move with it"
 msgstr "Лицо, машина, рука: отметьте в плеере, и за ним смогут следовать тексты, размытие и картинки"
 
 msgid "A screen, a sign or a wall with its four corners, to put a picture on it"
@@ -8879,31 +8879,31 @@ msgstr "Экран, вывеска или стена с четырьмя угл�
 msgid "Nothing is followed yet"
 msgstr "Пока ничего не отслеживается"
 
-msgid "Texts, blur and pictures can go with it"
+msgid "Texts, blur and pictures can move with it"
 msgstr "За объектом могут следовать тексты, размытие и картинки"
 
-msgid "Remove. What goes with it stays where it is now"
+msgid "Remove. What moves with it stays where it is now"
 msgstr "Удалить. То, что следовало за ним, останется там, где стоит сейчас"
 
 msgid "{n} on it"
 msgstr "следуют: {n}"
 
-msgid "What was found until now stays"
+msgid "What was found so far stays"
 msgstr "То, что уже найдено, останется"
 
-msgid "Looking for it in every picture"
+msgid "Looking for it in every frame"
 msgstr "Поиск в каждом кадре"
 
-msgid "Not sure here. Put the box right in the player, and it goes on from there"
+msgid "Not sure here. Correct the box in the player, and it goes on from there"
 msgstr "Здесь есть сомнения. Поправьте рамку в плеере, и поиск продолжится отсюда"
 
-msgid "It was not followed through all of the clip"
+msgid "It was not followed through the whole clip"
 msgstr "Отслежено не по всему клипу"
 
-msgid "Pull the box in the player where it is wrong, and it goes on from there"
+msgid "Drag the box in the player where it is wrong, and it goes on from there"
 msgstr "Где рамка стоит неверно, поправьте её в плеере, и поиск продолжится оттуда"
 
-msgid "Go on"
+msgid "Keep going"
 msgstr "Дальше"
 
 msgid "Look for it in the rest of the clip"
@@ -8921,7 +8921,7 @@ msgstr "Лицо или номер машины, на этом клипе"
 msgid "Hidden with the effect \"Hide an area\", it is under Effects"
 msgstr "Скрыто эффектом «Скрыть область», он на вкладке «Эффекты»"
 
-msgid "A text above it that goes along"
+msgid "A text above it that moves along"
 msgstr "Текст над ним, который следует за ним"
 
 msgid "Keep in view"
@@ -8930,19 +8930,19 @@ msgstr "Держать в кадре"
 msgid "Make it upright"
 msgstr "Сделать вертикальным"
 
-msgid "The clip moves calmly so that this stays in the picture. Where on the canvas is up to its position"
+msgid "The clip moves smoothly so that this stays in the picture. Its position sets where on the canvas"
 msgstr "Клип плавно сдвигается, чтобы объект оставался в кадре. Место на холсте задаёт положение клипа"
 
 msgid "Makes the whole video 9:16 for phones, and this stays in the picture"
 msgstr "Делает всё видео 9:16 для телефонов, и объект остаётся в кадре"
 
-msgid "Calm"
+msgid "Smoothing"
 msgstr "Плавность кадра"
 
 msgid "Carries"
 msgstr "Ведёт за собой"
 
-msgid "Nothing lies over it"
+msgid "Nothing is on top of it"
 msgstr "Над ним ничего нет"
 
 msgid "Choose a clip"
@@ -8951,13 +8951,13 @@ msgstr "Выбрать клип"
 msgid "{n} clips"
 msgstr "{n} {n|клип|клипа|клипов}"
 
-msgid "To the place before, where it was not sure"
+msgid "To the previous place where it was not sure"
 msgstr "К предыдущему месту с сомнениями"
 
 msgid "To the next place where it was not sure"
 msgstr "К следующему месту с сомнениями"
 
-msgid "How sure it was: green is good, yellow is worth a look, red was not seen"
+msgid "How sure it was: green is good, yellow is worth a look, red was not found"
 msgstr "Точность: зелёный значит хорошо, жёлтый стоит проверить, на красном объекта не видно"
 
 msgid "Follow what it covers right now through the video"
@@ -8986,13 +8986,13 @@ msgstr "Эта версия не знает такого перехода и п�
 msgid "No clip ends where this one starts, so it comes in over the tracks below."
 msgstr "Там, где начинается этот клип, ни один не кончается, поэтому он появляется поверх дорожек ниже."
 
-msgid "The clips are too short for that, so it takes {:.2} s."
+msgid "The clips are too short for that, so it lasts {:.2} s."
 msgstr "Для этого клипы слишком короткие, получится {:.2} с."
 
-msgid "The file of the clip before ends here, so its last picture stands still for {secs:.2} s. Trim the clip, or choose another place."
+msgid "The file of the clip before ends here, so its last frame is held for {secs:.2} s. Trim the clip, or choose another place."
 msgstr "Файл предыдущего клипа здесь заканчивается, поэтому его последний кадр стоит {secs} с. Подрежьте клип или выберите другое место."
 
-msgid "The file of this clip begins here, so its first picture stands still for {secs:.2} s. Trim the clip, or choose another place."
+msgid "The file of this clip starts here, so its first frame is held for {secs:.2} s. Trim the clip, or choose another place."
 msgstr "Файл этого клипа здесь только начинается, поэтому его первый кадр стоит {secs} с. Подрежьте клип или выберите другое место."
 
 msgid "The pattern"
@@ -9001,12 +9001,12 @@ msgstr "Узор"
 msgid "Goes by"
 msgstr "Идёт по"
 
-msgid "A picture or video of the project: where it is dark the new clip comes first. A video plays once"
+msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "Картинка или видео из проекта: где темно, новый клип появляется раньше. Видео проигрывается один раз"
 
 # ---------- ui/inspector/visual.rs ----------
 
-msgid "The deep tones in the middle, the same to both sides"
+msgid "The low tones in the middle, the same on both sides"
 msgstr "Низкие частоты посередине, одинаково в обе стороны"
 
 msgid "Mirrored"
@@ -9030,13 +9030,13 @@ msgstr "До"
 msgid "Columns"
 msgstr "Столбцов"
 
-msgid "A track that is gone"
+msgid "A track that no longer exists"
 msgstr "Дорожка, которой нет"
 
-msgid "A clip that is gone"
+msgid "A clip that no longer exists"
 msgstr "Клип, которого нет"
 
-msgid "Also when the track is muted"
+msgid "Even when the track is muted"
 msgstr "Даже если звук дорожки выключен"
 
 # ---------- ui/inspector_animation.rs ----------
@@ -9044,13 +9044,13 @@ msgstr "Даже если звук дорожки выключен"
 msgid "Unlock the track, or select a clip with a picture, to animate it."
 msgstr "Чтобы анимировать, разблокируйте дорожку или выберите клип с картинкой."
 
-msgid "Your own animations, to use them on other clips"
+msgid "Your own animations, to use on other clips"
 msgstr "Ваши анимации, чтобы ставить их на другие клипы"
 
 msgid "Remove {}"
 msgstr "Убрать: {}"
 
-msgid "One round"
+msgid "One cycle"
 msgstr "Один круг"
 
 msgid "Same for in and out"
@@ -9059,7 +9059,7 @@ msgstr "Одинаково в начале и в конце"
 msgid "The clip leaves the way it came, played backwards"
 msgstr "Клип уходит так же, как появился, в обратном порядке"
 
-msgid "Writes it as keyframes on position, size, rotation and opacity, to change it in the Keyframes panel"
+msgid "Turns it into keyframes for position, size, rotation and opacity, which you can change in the Keyframes panel"
 msgstr "Записывает её ключевыми кадрами положения, размера, поворота и непрозрачности, чтобы менять в панели «Ключевые кадры»"
 
 msgid "Turn into keyframes"
@@ -9089,19 +9089,19 @@ msgstr "Интервал"
 msgid "How long each clip waits for the one before it"
 msgstr "Сколько каждый клип ждёт предыдущий"
 
-msgid "The one on the left begins"
+msgid "The one on the left starts"
 msgstr "Начинает левый"
 
-msgid "The one on the right begins"
+msgid "The one on the right starts"
 msgstr "Начинает правый"
 
-msgid "From the middle to both sides"
+msgid "From the middle outwards"
 msgstr "От середины в обе стороны"
 
-msgid "In no order"
+msgid "In random order"
 msgstr "Без порядка"
 
-msgid "Animate a clip, with keyframes or ready-made ones, and save it here to use it on others."
+msgid "Animate a clip, with keyframes or ready-made animations, and save it here to use it on others."
 msgstr "Анимируйте клип ключевыми кадрами или готовой анимацией и сохраните здесь, чтобы ставить на другие."
 
 msgid "Save the animation of this clip"
@@ -9157,7 +9157,7 @@ msgstr "Превратить анимацию в ключевые кадры"
 msgid "Stop animating, removes all keys"
 msgstr "Прекратить анимацию, удалит все ключи"
 
-msgid "Animate this value, starts with a key at the playhead"
+msgid "Animate this value, starting with a key at the playhead"
 msgstr "Анимировать это значение, первый ключ встанет под плейхедом"
 
 msgid "Remove the key at the playhead"
@@ -9228,7 +9228,7 @@ msgstr "Держатся за тот момент, на который пост�
 msgid "Keys stretch"
 msgstr "Ключи тянутся"
 
-msgid "Stretch along"
+msgid "Stretch with it"
 msgstr "Растянуться вместе"
 
 msgid "Closer together or further apart, like the clip"
@@ -9240,7 +9240,7 @@ msgstr "Ключи по краям"
 msgid "Keep start and end"
 msgstr "Держать начало и конец"
 
-msgid "Way in and way out stay, however you trim"
+msgid "The way in and the way out stay, however you trim"
 msgstr "Появление и уход сохраняются при любой подрезке"
 
 msgid "What the keys do when the clip gets longer or shorter"
@@ -9249,10 +9249,10 @@ msgstr "Что делают ключи, когда клип становится
 msgid "When the clip gets longer or shorter, its keys"
 msgstr "Когда клип становится длиннее или короче, его ключи"
 
-msgid "Keys up to here keep their distance to the start"
+msgid "Keys up to here keep their distance from the start"
 msgstr "Ключи до этого места держат расстояние до начала"
 
-msgid "Keys from here on keep their distance to the end"
+msgid "Keys from here on keep their distance from the end"
 msgstr "Ключи после этого места держат расстояние до конца"
 
 # ---------- ui/keyframes/tools.rs ----------
@@ -9296,7 +9296,7 @@ msgstr "Показать, как быстро меняются значения"
 msgid "Higher swings faster"
 msgstr "Больше: качается быстрее"
 
-msgid "Higher calms down sooner"
+msgid "Higher settles sooner"
 msgstr "Больше: успокаивается раньше"
 
 msgid "Higher swings slower"
@@ -9317,10 +9317,10 @@ msgstr "Клип за клипом"
 msgid " frames apart"
 msgstr " кадров между ними"
 
-msgid "Who begins"
+msgid "Starts with"
 msgstr "Кто начинает"
 
-msgid "Numbers of the ease"
+msgid "Easing values"
 msgstr "Числа плавности"
 
 msgid "Select all keys of {name}"
@@ -9329,7 +9329,7 @@ msgstr "Выделить все ключи: {name}"
 msgid "Select all keys"
 msgstr "Выделить все ключи"
 
-msgid "Let something move it"
+msgid "Let something else move it"
 msgstr "Управлять этим"
 
 msgid "Show only the curve of {}"
@@ -9349,13 +9349,13 @@ msgstr " раз"
 msgid "Side by side"
 msgstr "Рядом"
 
-msgid "Two next to each other"
+msgid "Two of them, left and right"
 msgstr "Два рядом друг с другом"
 
 msgid "Top and bottom"
 msgstr "Верх и низ"
 
-msgid "Two on top of each other"
+msgid "Two of them, one above the other"
 msgstr "Два друг над другом"
 
 msgid "Small picture"
@@ -9403,13 +9403,13 @@ msgstr "Игра крупно, веб-камера полосой сбоку"
 msgid "Three in a row"
 msgstr "Три в ряд"
 
-msgid "Three next to each other"
+msgid "Three of them, left to right"
 msgstr "Три рядом друг с другом"
 
 msgid "Three stacked"
 msgstr "Три столбиком"
 
-msgid "Three on top of each other"
+msgid "Three of them, one above the other"
 msgstr "Три друг над другом"
 
 msgid "One and two"
@@ -9442,7 +9442,7 @@ msgstr "Поменять"
 msgid "Select two videos or pictures to swap their places"
 msgstr "Выберите два видео или две картинки, чтобы поменять их местами"
 
-msgid "They lie on each other and can not change tracks. Give both the same start and length first."
+msgid "They overlap and can't swap tracks. Give both the same start and length first."
 msgstr "Они лежат друг над другом и не могут поменяться дорожками. Сначала сделайте у них одинаковые начало и длину."
 
 # ---------- ui/library/effects.rs ----------
@@ -9453,7 +9453,7 @@ msgstr "Поиск эффектов"
 msgid "No effects of your own yet"
 msgstr "Своих эффектов пока нет"
 
-msgid "The + above begins one, a text file you can change. Or drop .wgsl files here"
+msgid "The + above starts one, a text file you can edit. Or drop .wgsl files here"
 msgstr "Кнопка + создаст первый: это текстовый файл, который можно менять. Или перетащите сюда файлы .wgsl"
 
 msgid "No effect with that name"
@@ -9462,13 +9462,13 @@ msgstr "Нет эффекта с таким именем"
 msgid "Try another word, or choose All"
 msgstr "Попробуйте другое слово или выберите «Все»"
 
-msgid "Add to the clip that is selected or at the playhead"
+msgid "Add to the selected clip, or the one at the playhead"
 msgstr "Добавить на клип, который выбран или стоит под плейхедом"
 
 msgid "Add a video or a photo first, an effect needs something below it"
 msgstr "Сначала добавьте видео или фото, эффекту нужно что-то под ним"
 
-msgid "It is a clip of its own and works on everything below it. Drag its ends to where it should begin and stop."
+msgid "It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop."
 msgstr "Это отдельный клип, он действует на всё, что ниже. Потяните за края, чтобы задать начало и конец."
 
 msgid "At the playhead, as a clip of its own that works on everything below. Or drag the card there"
@@ -9482,7 +9482,7 @@ msgstr "Поставить на таймлайн"
 msgid "Shapes"
 msgstr "Фигуры"
 
-msgid "Arrows, boxes, circles, and a pen for any other form"
+msgid "Arrows, boxes, circles, and a pen for any other shape"
 msgstr "Стрелки, прямоугольники, круги и перо для любой другой формы"
 
 msgid "Draw"
@@ -9561,7 +9561,7 @@ msgstr "Длина, вид и лицензия"
 msgid "sounds like {name}"
 msgstr "похожие на «{name}»"
 
-msgid "Try another word, in English most is found"
+msgid "Try another word, English finds the most"
 msgstr "Попробуйте другое слово, по-английски находится больше всего"
 
 msgid "Try another word, or any length and kind"
@@ -9573,25 +9573,25 @@ msgstr "Ничего не найдено"
 msgid "{} for {}"
 msgstr "{}: {}"
 
-msgid "Whoosh, click, rain, applause: more than half a million sounds that people share. Your words go to freesound.org when you press Enter, nothing before"
+msgid "Whoosh, click, rain, applause: more than half a million sounds that people share. What you type goes to freesound.org when you press Enter, not before"
 msgstr "Свист, щелчок, дождь, аплодисменты: больше полумиллиона звуков, которыми делятся люди. Ваш запрос уходит на freesound.org по нажатию Enter, до этого ничего"
 
 msgid "Type a word and press Enter"
 msgstr "Введите слово и нажмите Enter"
 
-msgid "Used last"
+msgid "Recently used"
 msgstr "Недавние"
 
 msgid "Sounds from freesound.org"
 msgstr "Звуки с freesound.org"
 
-msgid "People share more than half a million sounds there. It needs a key of your own, which is free: make an account, ask for a key, and paste it here."
+msgid "People share more than half a million sounds there. It needs a key of your own, which is free: create an account, ask for a key, and paste it here."
 msgstr "Там люди делятся звуками, их больше полумиллиона. Нужен свой ключ, он бесплатный: создайте аккаунт, запросите ключ и вставьте его сюда."
 
 msgid "Get a free key"
 msgstr "Получить бесплатный ключ"
 
-msgid "On that page it stands in the column \"Client secret/Api key\"."
+msgid "On that page it is in the column \"Client secret/Api key\"."
 msgstr "На той странице он в столбце «Client secret/Api key»."
 
 msgid "Paste the key"
@@ -9600,7 +9600,7 @@ msgstr "Вставьте ключ"
 msgid "Use it"
 msgstr "Применить"
 
-msgid "It stays in the settings on this computer and goes to freesound.org only. Freesound gives keys for use that is not commercial."
+msgid "It stays in the settings on this computer and is only sent to freesound.org. Freesound keys are for non-commercial use."
 msgstr "Он хранится в настройках на этом компьютере и отправляется только на freesound.org. Freesound выдаёт ключи для некоммерческого использования."
 
 msgid "For any video"
@@ -9609,7 +9609,7 @@ msgstr "Для любых видео"
 msgid "All licences"
 msgstr "Все лицензии"
 
-msgid "Those in yellow may not be in videos that earn money, also not with ads."
+msgid "Those in yellow can't be used in videos that earn money, and that includes ads."
 msgstr "Жёлтые нельзя использовать в видео, которые приносят деньги, в том числе от рекламы."
 
 msgid "For the description of your video: who made the sounds on the timeline, and where they are"
@@ -9618,7 +9618,7 @@ msgstr "Для описания видео: кто сделал звуки на 
 msgid "Show more"
 msgstr "Показать ещё"
 
-msgid "Its credit is copied"
+msgid "Its credit was copied"
 msgstr "Автор скопирован"
 
 msgid "Listen"
@@ -9642,7 +9642,7 @@ msgstr "Скопировать автора"
 msgid "This sound is empty"
 msgstr "Этот звук пустой"
 
-msgid "{} belongs to the other project, so it is left out"
+msgid "{} belongs to the other project, so it was left out"
 msgstr "«{}» относится к другому проекту, поэтому не добавлен"
 
 msgid "Nothing on the timeline needs credit"
@@ -9676,10 +9676,10 @@ msgstr "Сохраните эффекты клипа закладкой на е�
 msgid "No look with that name"
 msgstr "Нет фильтра с таким именем"
 
-msgid "Put it on the clip that is selected or at the playhead"
+msgid "Put it on the selected clip, or the one at the playhead"
 msgstr "Поставить на клип, который выбран или стоит под плейхедом"
 
-msgid "Select a clip to take its look off"
+msgid "Select a clip to remove its look"
 msgstr "Выберите клип, чтобы снять с него фильтр"
 
 # ---------- ui/library/luts.rs ----------
@@ -9727,10 +9727,10 @@ msgstr "Он лежит за видео. Уменьшите видео, чтоб
 
 # ---------- ui/library/media.rs ----------
 
-msgid "This timeline is open. Go to another one to remove it"
+msgid "This timeline is open. Switch to another one to remove it"
 msgstr "Этот таймлайн открыт. Чтобы удалить его, перейдите в другой"
 
-msgid "{name} is removed. Undo brings it back"
+msgid "{name} was removed. Undo brings it back"
 msgstr "{name} убран. Отмена вернёт его"
 
 msgid "A transition has lost its picture. Undo brings it back"
@@ -9884,7 +9884,7 @@ msgstr "Идёт рисование, Escape заканчивает"
 msgid "Draw on the video"
 msgstr "Рисовать на видео"
 
-msgid "All lines go onto one clip as long as it is at the playhead. In the details it can draw itself."
+msgid "All lines go onto one clip, as long as it is at the playhead. In its details you can make it draw itself."
 msgstr "Все линии ложатся в один клип, пока он под плейхедом. В свойствах можно включить, чтобы он рисовался сам."
 
 msgid "Marker"
@@ -9925,7 +9925,7 @@ msgstr "Выберите клип с голосом, чтобы изменить
 msgid "Fit the length"
 msgstr "Подогнать длину"
 
-msgid "Shorter or longer, its beginning and end stay"
+msgid "Shorter or longer, its start and end stay the same"
 msgstr "Короче или длиннее, начало и конец остаются"
 
 msgid "Find the beat"
@@ -9949,7 +9949,7 @@ msgstr "Выбранное видео разрежется на каждом б�
 msgid "Quieter under a voice"
 msgstr "Тише под голосом"
 
-msgid "The music goes down while somebody speaks"
+msgid "The music gets quieter while someone speaks"
 msgstr "Музыка становится тише, пока кто-то говорит"
 
 msgid "Make it sound old"
@@ -9984,7 +9984,7 @@ msgstr "Попробуйте другое слово, например каме�
 msgid "For the selected text, shape, emoji or logo, or a new title"
 msgstr "Для выбранного текста, фигуры, эмодзи или логотипа, или новый титр"
 
-msgid "Put two or more pictures or videos into the timeline and select them, then they fly past the camera"
+msgid "Put two or more pictures or videos on the timeline and select them, then they fly past the camera"
 msgstr "Поставьте на таймлайн две или больше картинок или видео и выберите их, тогда они пролетят мимо камеры"
 
 # ---------- ui/library/text.rs ----------
@@ -10066,7 +10066,7 @@ msgstr "Титры из золота, стекла или неона и один
 msgid "Search transitions"
 msgstr "Поиск переходов"
 
-msgid "Of every new transition, however it is added"
+msgid "For every new transition, however it is added"
 msgstr "Для каждого нового перехода, как бы его ни добавили"
 
 msgid "{name} on all cuts"
@@ -10103,19 +10103,19 @@ msgstr "Летящие точки"
 
 # ---------- ui/lines.rs ----------
 
-msgid "This is the main timeline already"
+msgid "This is already the main timeline"
 msgstr "Это уже основной таймлайн"
 
 msgid "Select a compound clip first"
 msgstr "Сначала выберите составной клип"
 
-msgid "What reaches past the clips of the main track stayed outside"
+msgid "What reached past the clips on the main track was left outside"
 msgstr "То, что выходит за клипы основной дорожки, осталось снаружи"
 
 msgid "Effects, speed and other settings of the compound clip itself are gone. Undo brings them back"
 msgstr "Эффекты, скорость и другие настройки самого составного клипа пропали. Отмена вернёт их"
 
-msgid "No other clip shows this timeline, so it is independent already"
+msgid "No other clip shows this timeline, so it is already independent"
 msgstr "Этот таймлайн не стоит ни в одном другом клипе, он уже независим"
 
 msgid "Double click to rename"
@@ -10147,16 +10147,16 @@ msgstr "Хэты"
 msgid "Above 7 kHz"
 msgstr "Выше 7 кГц"
 
-msgid "However deep or high"
+msgid "At any pitch"
 msgstr "Любой высоты"
 
 msgid "No beat stands out here, choose a part of the sound yourself"
 msgstr "Здесь ни один бит не выделяется, выберите часть звука сами"
 
-msgid "Finds the part in which the beat of this song stands out most"
+msgid "Finds the part where the beat of this song stands out most"
 msgstr "Находит часть, в которой бит этой песни слышен лучше всего"
 
-msgid "The {count} markers {name}, the most exact way"
+msgid "The {count} markers called {name}, the most exact way"
 msgstr "{count} {count|маркер|маркера|маркеров} {name}, самый точный способ"
 
 msgid "Markers {name}"
@@ -10171,13 +10171,13 @@ msgstr "Рисуется в картинке ниже"
 msgid "Each hit"
 msgstr "Каждый удар"
 
-msgid "Every hit starts the movement anew, a louder one is stronger"
+msgid "Every hit starts the movement again, a louder one is stronger"
 msgstr "Каждый удар запускает движение заново, более громкий сильнее"
 
-msgid "As loud as it is"
+msgid "Follow the volume"
 msgstr "По громкости"
 
-msgid "The movement is as strong as the sound is loud right now"
+msgid "The movement is as strong as the sound is loud at that moment"
 msgstr "Движение настолько сильное, насколько громок звук прямо сейчас"
 
 msgid "Part of the sound"
@@ -10200,7 +10200,7 @@ msgstr "{:.1} кГц"
 
 # ---------- ui/loudness.rs ----------
 
-msgid "Here you see how loud the video is over time."
+msgid "This shows how loud the video is over time."
 msgstr "Здесь видно, насколько громко видео по ходу времени."
 
 msgid "Put something with sound on the timeline."
@@ -10262,7 +10262,7 @@ msgstr "Приглушается"
 msgid "+ Effect"
 msgstr "+ Эффект"
 
-msgid "Turns this down while others sound, for music under a voice"
+msgid "Turns this down while others play, for music under a voice"
 msgstr "Делает тише, пока звучат другие, для музыки под голос"
 
 msgid "Ready-made, replaces the list"
@@ -10301,7 +10301,7 @@ msgstr "измеряется"
 msgid "Every track with sound gets a fader here."
 msgstr "Здесь у каждой дорожки со звуком появится фейдер."
 
-msgid "Solo: hear only this one. {}+click: and none of the others"
+msgid "Solo: hear only this one. {}+click: switch off all other solos"
 msgstr "Соло: слышно только её. {}+щелчок: и никого из остальных"
 
 msgid "Master"
@@ -10316,10 +10316,10 @@ msgstr "Лимитер -{cut:.1}"
 msgid "Limiter"
 msgstr "Лимитер"
 
-msgid "Turns peaks down before they get over {} dB, so nothing is ever cut off"
+msgid "Turns peaks down before they go over {} dB, so nothing is ever clipped"
 msgstr "Приглушает пики до того, как они превысят {} дБ, поэтому ничего не обрезается"
 
-msgid "Nothing gets over"
+msgid "Nothing goes over"
 msgstr "Не громче"
 
 msgid " dB"
@@ -10360,10 +10360,10 @@ msgstr "Щёлкните, чтобы ввести, тяните, чтобы из
 msgid "Volume of {name}"
 msgstr "Громкость: {name}"
 
-msgid "Drag, with Shift finer. Double click: 0 dB"
+msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "Тяните, с Shift точнее. Двойной щелчок: 0 дБ"
 
-msgid "It got over 0 dB. Click to reset"
+msgid "It went over 0 dB. Click to reset"
 msgstr "Было выше 0 дБ. Щёлкните, чтобы сбросить"
 
 msgid "Lights up over 0 dB"
@@ -10389,7 +10389,7 @@ msgstr "шум"
 msgid "{}. Wheel: sharpness. Double click: on or off"
 msgstr "{}. Колесо: добротность. Двойной щелчок: вкл/выкл"
 
-msgid "Takes off {cut:.1} dB"
+msgid "Reduces by {cut:.1} dB"
 msgstr "Снимает {cut:.1} дБ"
 
 # ---------- ui/mixer/settings.rs ----------
@@ -10406,7 +10406,7 @@ msgstr "Использовать эту полосу"
 msgid "Take it apart"
 msgstr "Разобрать"
 
-msgid "Puts the effects it is made of in its place, to change each of them"
+msgid "Replaces it with the effects it is made of, so you can change each of them"
 msgstr "Ставит на его место эффекты, из которых он состоит, чтобы менять каждый"
 
 msgid "A steady noise"
@@ -10448,10 +10448,10 @@ msgstr "Верхушки срезаны на {:.1} дБ"
 msgid "The voice is at {:.1} LUFS"
 msgstr "Голос на {:.1} LUFS"
 
-msgid "Knows the noise"
+msgid "Noise learned"
 msgstr "Знает этот шум"
 
-msgid "Goes through the loudest places of the sound"
+msgid "Checks the loudest parts of the sound"
 msgstr "Проходит по самым громким местам звука"
 
 msgid "Finds the quietest moments of the whole sound"
@@ -10463,10 +10463,10 @@ msgstr "Послушать снова"
 msgid "Learn from the marked part"
 msgstr "Изучить выделенную часть"
 
-msgid "Takes the noise from the part between the marks, where nobody speaks"
+msgid "Learns the noise from the part between the marks, where nobody speaks"
 msgstr "Берёт шум из части между отметками, где никто не говорит"
 
-msgid "Mark a part where only the noise is heard first, with I and O"
+msgid "First mark a part where only the noise can be heard, with I and O"
 msgstr "Сначала отметьте клавишами I и O часть, где слышен только шум"
 
 msgid "Too loud"
@@ -10516,7 +10516,7 @@ msgstr "Куда идёт: в шину или ещё и в эффекты, об�
 msgid "Goes into"
 msgstr "Идёт в"
 
-msgid "Also to, as much as you want"
+msgid "Also sent to, as much as you want"
 msgstr "И сколько угодно ещё сюда"
 
 msgid "On: it keeps going there when the fader is down. Off: the fader turns it down too"
@@ -10540,7 +10540,7 @@ msgstr "Одна реверберация для скольких угодно �
 msgid "Remove this strip"
 msgstr "Удалить этот канал"
 
-msgid "What went into it goes to the main mix again"
+msgid "What went into it goes back to the main mix"
 msgstr "Всё, что в него шло, снова пойдёт в основной микс"
 
 msgid "New group or shared effect"
@@ -10579,10 +10579,10 @@ msgstr "Место в комнате: слева, справа, спереди �
 msgid "{}, {:.0}% behind"
 msgstr "{}, {:.0}% сзади"
 
-msgid "Middle speaker"
+msgid "Centre speaker"
 msgstr "Центральный динамик"
 
-msgid "What both sides share comes out of the middle speaker, good for voices"
+msgid "What both sides share comes out of the centre speaker, good for voices"
 msgstr "Общее для обеих сторон идёт из центрального динамика, хорошо для голосов"
 
 msgid "Send the bass below 120 Hz to the subwoofer too"
@@ -10596,16 +10596,16 @@ msgstr "Здесь только одна камера"
 msgid "There are only {n} cameras here"
 msgstr "Здесь только {n} {n|камера|камеры|камер}"
 
-msgid "Import the videos of all cameras first, and the sound if it was recorded apart"
+msgid "Import the videos of all cameras first, and the sound if it was recorded separately"
 msgstr "Сначала импортируйте видео со всех камер и звук, если он записан отдельно"
 
 msgid "It has no sound"
 msgstr "В нём нет звука"
 
-msgid "Its sound fits in several places, so nobody can say where it belongs"
+msgid "Its sound fits in several places, so there is no telling where it belongs"
 msgstr "Звук подходит к нескольким местам, поэтому точное место неизвестно"
 
-msgid "Its sound is not surely in another one"
+msgid "Its sound can't be matched to another one for certain"
 msgstr "Такого же звука в других файлах не нашлось"
 
 msgid "It has no timecode"
@@ -10614,19 +10614,19 @@ msgstr "В нём нет таймкода"
 msgid "No clip of it has a marker"
 msgstr "На его клипах нет маркера"
 
-msgid "Its time is far away from that of the others"
+msgid "Its time is far away from the others"
 msgstr "Его время далеко от остальных"
 
-msgid "Takes it back and lets you choose anew"
+msgid "Undoes it and lets you choose again"
 msgstr "Отменить и выбрать заново"
 
-msgid "Choose all files that filmed or recorded the same moment. They are put in step, and then you choose what is seen."
+msgid "Choose all files that filmed or recorded the same moment. They are synced, and then you choose what is shown."
 msgstr "Отметьте все файлы, снятые или записанные в одно и то же время. После синхронизации можно выбирать, какую камеру видно."
 
-msgid "Put them in step by"
+msgid "Sync them by"
 msgstr "Синхронизировать по"
 
-msgid "Compares what the microphones of all of them heard, to a fraction of a picture"
+msgid "Compares what all of their microphones heard, accurate to a fraction of a frame"
 msgstr "Сравнивает звук всех микрофонов, точность выше одного кадра"
 
 msgid "Timecode"
@@ -10641,7 +10641,7 @@ msgstr "Маркеры"
 msgid "The first marker of each clip on the timeline is the same moment, a clap for example"
 msgstr "Первый маркер каждого клипа на таймлайне отмечает один и тот же момент, например хлопок"
 
-msgid "They lie above each other in the right place already, every video track is a camera"
+msgid "They are already stacked in the right place, every video track is a camera"
 msgstr "Клипы уже лежат друг над другом как надо, каждая видеодорожка — камера"
 
 msgid "Listening to {n} of {all}"
@@ -10650,28 +10650,28 @@ msgstr "Слушаю {n} из {all}"
 msgid "Looking at the files"
 msgstr "Просматриваю файлы"
 
-msgid "Put in step"
+msgid "Sync"
 msgstr "Синхронизировать"
 
-msgid "That was not enough to put them in step. Try another way, nothing was changed."
+msgid "That was not enough to sync them. Try another way, nothing was changed."
 msgstr "Синхронизировать не удалось, ничего не изменилось. Попробуйте другой способ."
 
-msgid "1 camera is in step"
+msgid "1 camera is synced"
 msgstr "Синхронизирована одна камера"
 
-msgid "{n} cameras are in step"
+msgid "{n} cameras are synced"
 msgstr "{n|Синхронизирована|Синхронизированы|Синхронизировано} {n} {n|камера|камеры|камер}"
 
-msgid "Press play and choose with a click on a picture or with the keys 1 to 9. When it stands still, that changes the piece at the playhead."
+msgid "Press play and choose by clicking a picture or with the keys 1 to 9. When it is stopped, that changes the piece at the playhead."
 msgstr "Включите воспроизведение и выбирайте камеру щелчком по картинке или клавишами от 1 до 9. На паузе меняется кусок под плейхедом."
 
 msgid "{name}: its clock was off by {off:.0} ms per hour, that is corrected"
 msgstr "{name}: часы расходились на {off:.0} мс в час, это исправлено"
 
-msgid "Left out, because nobody can be sure where they belong:"
+msgid "Left out, because it is not certain where they belong:"
 msgstr "Не вошли, потому что их место точно не определить:"
 
-msgid "Open the multicam clip with a double click and put them on a video track of their own by hand, each is a camera then."
+msgid "Double click the multicam clip to open it and put them on a video track of their own by hand, each one is a camera then."
 msgstr "Откройте мультикам двойным щелчком и положите их вручную на отдельные видеодорожки: каждая станет камерой."
 
 msgid "Sound from"
@@ -10692,10 +10692,10 @@ msgstr "Камера на говорящего"
 msgid "Listening to the cameras"
 msgstr "Слушаю звук камер"
 
-msgid "The microphones of these cameras all hear the same, so nobody can tell from them who is speaking."
+msgid "The microphones of these cameras all hear the same, so there is no telling who is speaking."
 msgstr "Микрофоны этих камер слышат одно и то же, по ним не понять, кто говорит."
 
-msgid "It works when every camera stands close to somebody else. Here choose with the keys 1 to 9 while it plays."
+msgid "It works when every camera stands close to a different person. Here, choose with the keys 1 to 9 while it plays."
 msgstr "Это работает, когда каждая камера стоит рядом со своим человеком. Здесь выбирайте камеры клавишами от 1 до 9 во время воспроизведения."
 
 msgid "Each camera is shown while the voice in front of it is the loudest. Say what the cameras show if the guess is wrong."
@@ -10710,7 +10710,7 @@ msgstr "Видна, пока голос перед ней самый громк�
 msgid "Everyone"
 msgstr "Все"
 
-msgid "Shown when several speak at once"
+msgid "Shown when several people speak at once"
 msgstr "Видна, когда говорят несколько человек сразу"
 
 msgid "Never"
@@ -10737,16 +10737,16 @@ msgstr "Отменить"
 msgid "No picture here"
 msgstr "Здесь нет картинки"
 
-msgid "The keys 1 to 9 choose a camera too. While it plays each press is a cut."
+msgid "The keys 1 to 9 choose a camera too. During playback each press makes a cut."
 msgstr "Камеру можно выбрать и клавишами от 1 до 9. Во время воспроизведения каждое нажатие — склейка."
 
-msgid "It is the same for all pieces and goes on over every cut."
+msgid "It is the same for all pieces and carries on across every cut."
 msgstr "Он один для всех кусков и не прерывается на склейках."
 
 msgid "Switch to whoever is speaking"
 msgstr "Переключать на говорящего"
 
-msgid "Every camera has a track there. Move one that is not in step, colour one, or add another one on a new video track"
+msgid "Every camera has a track there. Move one that is out of sync, colour one, or add another one on a new video track"
 msgstr "Там у каждой камеры своя дорожка. Можно сдвинуть камеру, если она разошлась, поправить её цвет или добавить ещё одну на новую видеодорожку"
 
 msgid "Open to correct the cameras"
@@ -10769,10 +10769,10 @@ msgstr "{}: {:.0} ударов в минуту"
 msgid "{}: no steady beat found. Play it and press {tap} on every beat to set them by hand"
 msgstr "{}: ровного бита не найдено. Включите музыку и нажимайте {tap} на каждый бит, чтобы расставить их вручную"
 
-msgid "The cuts are on the beats of the new song now"
+msgid "The cuts are now on the beats of the new song"
 msgstr "Склейки теперь на битах новой песни"
 
-msgid "The song is another one, the cuts are where they were"
+msgid "The song has changed, the cuts are where they were"
 msgstr "Песня теперь другая, склейки остались на своих местах"
 
 msgid "Play the music, then press this key on every beat"
@@ -10796,19 +10796,19 @@ msgstr "Сравнение звуков"
 msgid "Put the music on a sound track first"
 msgstr "Сначала поставьте музыку на звуковую дорожку"
 
-msgid "Music that plays backwards can not be fitted"
+msgid "Music that plays backwards can't be fitted"
 msgstr "Музыку, которая играет назад, подогнать нельзя"
 
-msgid "Music with a speed curve can not be fitted, set its speed to Normal first"
+msgid "Music with a speed curve can't be fitted, set its speed to Normal first"
 msgstr "Музыку с кривой скорости подогнать нельзя, сначала верните обычную скорость"
 
 msgid "Without beats there is nothing to jump between."
 msgstr "Без битов прыгать не между чем."
 
-msgid "The project has changed meanwhile, try it again"
+msgid "The project has changed in the meantime, try again"
 msgstr "Проект тем временем изменился, попробуйте снова"
 
-msgid "This piece is too short to be changed, it needs at least 18 beats."
+msgid "This piece is too short to change, it needs at least 18 beats."
 msgstr "Эта музыка слишком короткая, нужно хотя бы 18 битов."
 
 msgid "{:.0} beats per minute, stop tapping when it is right"
@@ -10838,13 +10838,13 @@ msgstr "Не сдвинут, его звук не удалось уверенн�
 msgid "Not moved, its sound fits in several places"
 msgstr "Не сдвинуто: звук подходит к нескольким местам"
 
-msgid "Only hear the separate recording, not the camera"
+msgid "Hear only the separate recording, not the camera"
 msgstr "Слышать только отдельную запись, без камеры"
 
 msgid "Keep them together"
 msgstr "Держать их вместе"
 
-msgid "Plays it faster or slower by less than anybody can hear, so it does not run away"
+msgid "Plays it faster or slower by less than anyone can hear, so it does not drift away"
 msgstr "Играет быстрее или медленнее, но незаметно на слух, чтобы звук не убегал"
 
 msgid "Correct the clock"
@@ -10853,7 +10853,7 @@ msgstr "Исправить часы"
 msgid "Fit the music"
 msgstr "Подогнать музыку"
 
-msgid "It is {} long. The beginning and the end stay, in between it jumps where it sounds alike."
+msgid "It is {} long. The start and the end stay, in between it jumps between places that sound alike."
 msgstr "Длина {}. Начало и конец остаются, между ними музыка перескакивает там, где звучит похоже."
 
 msgid "New length"
@@ -10862,7 +10862,7 @@ msgstr "Новая длина"
 msgid "Exactly this long"
 msgstr "Ровно столько"
 
-msgid "Jumps are whole beats. The rest is made up by up to 2% more or less speed"
+msgid "Jumps are whole beats. Up to 2% more or less speed makes up the rest"
 msgstr "Музыка перескакивает на целое число битов. Остаток добирается скоростью, не больше 2%"
 
 msgid "The cuts are normal cuts, you can move them."
@@ -10871,22 +10871,22 @@ msgstr "Это обычные склейки, их можно двигать."
 msgid "Nothing had to change"
 msgstr "Ничего менять не пришлось"
 
-msgid "One joint, nobody will notice it"
+msgid "One splice, nobody will notice it"
 msgstr "Один стык, никто его не заметит"
 
-msgid "One joint, listen to it once"
+msgid "One splice, listen to it once"
 msgstr "Один стык, прослушайте его"
 
-msgid "One joint, it can be heard, try another length"
+msgid "One splice, it can be heard, try another length"
 msgstr "Один стык, его слышно, попробуйте другую длину"
 
-msgid "{n} joints, nobody will notice them"
+msgid "{n} splices, nobody will notice them"
 msgstr "{n} {n|стык|стыка|стыков}, никто их не заметит"
 
-msgid "{n} joints, listen to them once"
+msgid "{n} splices, listen to them once"
 msgstr "{n} {n|стык|стыка|стыков}, прослушайте их"
 
-msgid "{n} joints, one of them can be heard, try another length"
+msgid "{n} splices, one of them can be heard, try another length"
 msgstr "{n} {n|стык|стыка|стыков}, один из них слышно, попробуйте другую длину"
 
 msgid "Now {}. {cuts}."
@@ -10930,19 +10930,19 @@ msgstr "каждом 4-м"
 
 # ---------- ui/preview/draw.rs ----------
 
-msgid "There is no drawing here to rub out"
+msgid "There is no drawing here to erase"
 msgstr "Здесь нет рисунка, который можно стереть"
 
-msgid "Drag from where it begins to where it points, Shift for a straight one"
+msgid "Drag from where it starts to where it points, Shift for a straight one"
 msgstr "Тяните от начала туда, куда указывает стрелка, с Shift будет прямая"
 
 msgid "Drag to draw it, Shift keeps its shape. Escape to stop"
 msgstr "Тяните, чтобы нарисовать, Shift сохраняет форму. Escape заканчивает"
 
-msgid "Click for a corner, press and pull for a curve"
+msgid "Click for a corner, press and drag for a curve"
 msgstr "Щелчок ставит угол, нажать и потянуть даёт кривую"
 
-msgid "Rub out what was drawn. Escape to stop"
+msgid "Erase what was drawn. Escape to stop"
 msgstr "Стирайте нарисованное. Escape заканчивает"
 
 msgid "Draw on the picture. Escape to stop"
@@ -10956,7 +10956,7 @@ msgstr "Тяните, чтобы осмотреться, колесо меняе
 msgid "Drag to look around, wheel to go closer"
 msgstr "Тяните, чтобы осмотреться, колесо приближает"
 
-msgid "See this 360° video as somebody does who watches it"
+msgid "See this 360° video the way viewers will"
 msgstr "Смотреть это видео 360° так, как его увидит зритель"
 
 # ---------- ui/preview/mask.rs ----------
@@ -10986,7 +10986,7 @@ msgstr "слишком громко"
 
 # ---------- ui/preview/mod.rs ----------
 
-msgid "This is a lot for your computer, so the player is less sharp until you stop. The export stays as it is"
+msgid "This is a lot for your computer, so the player is less sharp until you stop. The export is not affected"
 msgstr "Для компьютера это много, поэтому до остановки картинка менее чёткая. На экспорт это не влияет"
 
 msgid "Fit the picture again"
@@ -11022,10 +11022,10 @@ msgstr "Тяните, чтобы обойти вокруг, правая кно�
 
 # ---------- ui/preview/trace.rs ----------
 
-msgid "That is too small to be followed. Draw the box around all of it"
+msgid "That is too small to follow. Draw the box around all of it"
 msgstr "Это слишком маленькое. Обведите рамкой весь объект"
 
-msgid "Draw a box around what should be followed, or click it"
+msgid "Draw a box around what you want to follow, or click it"
 msgstr "Обведите рамкой то, что нужно отследить, или щёлкните по нему"
 
 msgid "Click the four corners of a screen, a sign or a wall, or draw a box around it"
@@ -11048,7 +11048,7 @@ msgstr "{name}: есть сомнения"
 
 # ---------- ui/prompter.rs ----------
 
-msgid "Write or paste into the teleprompter what you want to say"
+msgid "Write or paste what you want to say into the teleprompter"
 msgstr "Напишите или вставьте в телесуфлёр то, что хотите сказать"
 
 msgid "The teleprompter is in its own window."
@@ -11060,10 +11060,10 @@ msgstr "Вернуть его"
 msgid "Change the text"
 msgstr "Изменить текст"
 
-msgid "Large letters that run"
+msgid "Large text that scrolls"
 msgstr "Крупные буквы, которые бегут"
 
-msgid "How long what is left takes at this speed"
+msgid "How long the rest takes at this speed"
 msgstr "Сколько займёт остаток на этой скорости"
 
 msgid "Back into the panel"
@@ -11093,13 +11093,13 @@ msgstr "Люди говорят 120-160 слов в минуту"
 msgid " pt"
 msgstr " пт"
 
-msgid "Size of the letters"
+msgid "Text size"
 msgstr "Размер букв"
 
-msgid "Write or paste here what you want to say. Then press Read, and it runs in large letters while you record."
+msgid "Write or paste here what you want to say. Then press Read, and it scrolls in large letters while you record."
 msgstr "Напишите или вставьте сюда то, что хотите сказать. Потом нажмите «Чтение», и текст побежит крупными буквами, пока идёт запись."
 
-msgid "The end. Play begins again"
+msgid "The end. Press Play to start again"
 msgstr "Конец. Воспроизведение начнёт сначала"
 
 # ---------- ui/record.rs ----------
@@ -11110,7 +11110,7 @@ msgstr "Идёт запись экрана, сначала остановите 
 msgid "{e} What was recorded until then is on the timeline."
 msgstr "{e} Записанное до этого лежит на таймлайне."
 
-msgid "The recording is in {}, but it can not be read: {e}"
+msgid "The recording is in {}, but it can't be read: {e}"
 msgstr "Запись лежит в {}, но не читается: {e}"
 
 msgid "The recording is in {name}, which is open now"
@@ -11119,7 +11119,7 @@ msgstr "Запись лежит в таймлайне «{name}», он тепе�
 msgid "That was too short. The file is {}"
 msgstr "Это было слишком коротко. Файл: {}"
 
-msgid "The delay is {:.0} ms, recordings are moved by that"
+msgid "The delay is {:.0} ms, recordings are moved by that much"
 msgstr "Задержка {:.0} мс, записи сдвигаются на столько"
 
 msgid "The microphone, while the video plays"
@@ -11128,7 +11128,7 @@ msgstr "Микрофон, пока играет видео"
 msgid "Screen and webcam"
 msgstr "Экран и веб-камера"
 
-msgid "What you do on the computer, and you, with or without sound"
+msgid "What you do on the computer, and yourself, with or without sound"
 msgstr "Всё, что происходит на компьютере, и вы сами, со звуком или без"
 
 msgid "A recording was cut off by a crash. All of it is still there."
@@ -11155,13 +11155,13 @@ msgstr "Искать микрофоны снова"
 msgid "Opening the microphone"
 msgstr "Микрофон открывается"
 
-msgid "Only silence comes in. Is it muted? Windows settings, Privacy, Microphone may block it too."
+msgid "Only silence is coming in. Is it muted? It may also be blocked in the Windows settings, Privacy, Microphone."
 msgstr "Слышна только тишина. Микрофон выключен? Его может блокировать и Windows: Параметры, Конфиденциальность, Микрофон."
 
-msgid "Only silence comes in. Is it muted? System Settings, Privacy & Security, Microphone may block it too."
+msgid "Only silence is coming in. Is it muted? It may also be blocked in System Settings, Privacy & Security, Microphone."
 msgstr "Слышна только тишина. Микрофон выключен? Его может блокировать и система: Системные настройки, Конфиденциальность и безопасность, Микрофон."
 
-msgid "Only silence comes in. Is there a switch on it that is off?"
+msgid "Only silence is coming in. Does it have a switch that is off?"
 msgstr "Слышна только тишина. Может, выключен переключатель на самом микрофоне?"
 
 msgid "Too loud, turn the microphone down"
@@ -11191,13 +11191,13 @@ msgstr "Слышать себя, пока говорите"
 msgid "Yourself"
 msgstr "Себя"
 
-msgid "Only with headphones. Speakers would go back into the microphone and howl."
+msgid "Only with headphones. Speakers would feed back into the microphone and howl."
 msgstr "Только в наушниках. Иначе звук колонок попадёт в микрофон и начнётся свист."
 
-msgid "With headphones the video does not get into the recording."
+msgid "With headphones the sound of the video stays out of the recording."
 msgstr "В наушниках звук видео не попадёт в запись."
 
-msgid "Large letters that run while you speak"
+msgid "Large text that scrolls while you speak"
 msgstr "Крупные буквы, которые бегут, пока вы говорите"
 
 msgid "Plays the seconds before it, records from its start to its end and stops. With Loop on it starts again, for the next take"
@@ -11209,7 +11209,7 @@ msgstr "Только выделенный отрезок"
 msgid "Mark a range on the timeline first, with I and O"
 msgstr "Сначала выделите отрезок на таймлайне клавишами I и O"
 
-msgid "Goes on"
+msgid "Record to"
 msgstr "Ложится на"
 
 msgid "A new track"
@@ -11224,7 +11224,7 @@ msgstr "автоматически"
 msgid "How much later than the video your voice arrives in the recording"
 msgstr "Насколько позже видео ваш голос приходит в запись"
 
-msgid "Whistles through the speakers and listens when that arrives. Needs speakers, or headphones held to the microphone"
+msgid "Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone"
 msgstr "Свистит через динамики и слушает, когда свист придёт. Нужны динамики или наушники, поднесённые к микрофону"
 
 msgid "Listening"
@@ -11233,7 +11233,7 @@ msgstr "Прослушивание"
 msgid "Measure"
 msgstr "Измерить"
 
-msgid "Trust what the system says about its delay"
+msgid "Trust the delay the system reports"
 msgstr "Доверять тому, что система сообщает о своей задержке"
 
 msgid "Files go to {}"
@@ -11253,7 +11253,7 @@ msgstr "Забыть этот дубль"
 msgid "Your voice is being recorded, stop that first"
 msgstr "Идёт запись голоса, сначала остановите её"
 
-msgid "The screens are not found yet, try again in a moment."
+msgid "The screens have not been found yet, try again in a moment."
 msgstr "Экраны ещё не найдены, повторите через секунду."
 
 msgid "No webcam was found. Plug one in and look again."
@@ -11268,7 +11268,7 @@ msgstr "Микрофон ещё не готов."
 msgid "{why} Switch it off to record without it."
 msgstr "{why} Чтобы записать без него, выключите микрофон."
 
-msgid "Windows did not leave the small window with the time out of the picture, so it is in the video"
+msgid "Windows did not keep the small window with the time out of the picture, so it is in the video"
 msgstr "Windows не убрала окошко со временем из кадра, поэтому его видно на видео"
 
 msgid "The recording is in {}"
@@ -11286,7 +11286,7 @@ msgstr "Экран {n}, {w} x {h}"
 msgid "Looking for screens"
 msgstr "Поиск экранов"
 
-msgid "Look at the screens and windows again"
+msgid "Look for screens and windows again"
 msgstr "Посмотреть на экраны и окна ещё раз"
 
 msgid "Only {w} x {h} of it"
@@ -11298,7 +11298,7 @@ msgstr "Весь экран"
 msgid "Looking for webcams"
 msgstr "Поиск веб-камер"
 
-msgid "rustcut can not record the webcam of a Mac yet."
+msgid "rustcut can't record the webcam of a Mac yet."
 msgstr "На Mac rustcut пока не умеет записывать веб-камеру."
 
 msgid "Look for webcams again, and through this one"
@@ -11310,7 +11310,7 @@ msgstr "Ничего не найдено"
 msgid "Only sound"
 msgstr "Только звук"
 
-msgid "Drag over the picture to record only a part of the screen, a double click takes all of it"
+msgid "Drag over the picture to record only part of the screen, double click to take all of it"
 msgstr "Выделите мышью часть картинки, чтобы записать только её. Двойной щелчок вернёт весь экран"
 
 msgid "Record a screen, a window or a part of the screen"
@@ -11334,7 +11334,7 @@ msgstr "Сохранение"
 msgid "Record the screen ({key})"
 msgstr "Записать экран ({key})"
 
-msgid "{e}\nThe rest goes on."
+msgid "{e}\nThe rest keeps recording."
 msgstr "{e}\nОстальное записывается дальше."
 
 msgid "Set a key for \"Record the screen\" in the settings, it stops the recording from every program."
@@ -11358,7 +11358,7 @@ msgstr "Игра занимает около {size} в минуту"
 msgid "{size} a minute"
 msgstr "{size} в минуту"
 
-msgid "A calm screen takes a tenth of that"
+msgid "A still screen takes a tenth of that"
 msgstr "Спокойный экран занимает в десять раз меньше"
 
 msgid "{} free, enough for {}"
@@ -11382,10 +11382,10 @@ msgstr "Для игр"
 msgid "Show the mouse"
 msgstr "Показывать мышь"
 
-msgid "Put rustcut away while it records"
+msgid "Hide rustcut while it records"
 msgstr "Убирать rustcut на время записи"
 
-msgid "It comes back when the recording has ended"
+msgid "It comes back when the recording ends"
 msgstr "Вернётся, когда запись закончится"
 
 msgid "A small window that is always in front, with the time and a button to stop"
@@ -11394,7 +11394,7 @@ msgstr "Маленькое окно поверх всех, со временем
 msgid "Show the time on the screen"
 msgstr "Показывать время на экране"
 
-msgid "On Linux it can be seen in the video, drag it to where it does not matter."
+msgid "On Linux it is visible in the video, drag it to where it does not matter."
 msgstr "На Linux это окно видно в записи, перетащите его туда, где оно не мешает."
 
 msgid "Screen stopped"
@@ -11411,13 +11411,13 @@ msgstr "Звук не пишется"
 
 # ---------- ui/room.rs ----------
 
-msgid "Several tracks sound in the marked range. Select the clip of the voice first"
+msgid "Several tracks have sound in the marked range. Select the clip with the voice first"
 msgstr "В выделенном отрезке звучит несколько дорожек. Сначала выберите клип с голосом"
 
-msgid "There is no hole here. Right click a gap between two clips, or mark the part that should be quiet"
+msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "Здесь нет пробела. Щёлкните правой кнопкой по промежутку между двумя клипами или выделите часть, где должно быть тихо"
 
-msgid "The clips have changed meanwhile, try it again"
+msgid "The clips have changed in the meantime, try again"
 msgstr "Клипы тем временем изменились, попробуйте снова"
 
 # ---------- ui/saved.rs ----------
@@ -11437,10 +11437,10 @@ msgstr "в ней ничего не движется"
 msgid "the file is too large"
 msgstr "файл слишком большой"
 
-msgid "{name} is saved but can not be used: {why}"
+msgid "{name} is saved but can't be used: {why}"
 msgstr "Сохранённый файл «{name}» не удаётся прочитать: {why}"
 
-msgid "{n} saved ones can not be used"
+msgid "{n} saved ones can't be used"
 msgstr "Не удаётся прочитать {n} {n|сохранённый файл|сохранённых файла|сохранённых файлов}"
 
 msgid "Nothing was deleted, the files are in {}"
@@ -11449,7 +11449,7 @@ msgstr "Ничего не удалено, файлы лежат в {}"
 msgid "could not save: {e}"
 msgstr "не удалось сохранить: {e}"
 
-msgid "Add one from a file somebody gave you"
+msgid "Add one from a file someone gave you"
 msgstr "Добавить из файла, который вам дали"
 
 msgid "Share or delete {}"
@@ -11469,7 +11469,7 @@ msgstr "Удалить {} навсегда"
 msgid "All four at once"
 msgstr "Все четыре сразу"
 
-msgid "Here you see how bright and colourful the picture is"
+msgid "This shows how bright and colourful the picture is"
 msgstr "Здесь видно, насколько картинка яркая и цветная"
 
 msgid "Put a video on the timeline"
@@ -11630,7 +11630,7 @@ msgstr "Поиск звуков на freesound.org"
 msgid "Search commands, effects, clips, emoji, settings"
 msgstr "Поиск команд, эффектов, клипов, эмодзи, настроек"
 
-msgid "Up and Down to choose, Enter does it, Tab goes to the next group"
+msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "Стрелки вверх и вниз выбирают, Enter выполняет, Tab переходит к следующей группе"
 
 msgid "{n} more"
@@ -11742,19 +11742,19 @@ msgstr "Своё значение"
 msgid "Language"
 msgstr "Язык"
 
-msgid "Of the program. Your projects and files stay as they are"
+msgid "The language of rustcut. Your projects and files stay as they are"
 msgstr "Язык самой программы. Проекты и файлы остаются как есть"
 
-msgid "As the system"
+msgid "Same as system"
 msgstr "Как в системе"
 
-msgid "Begin with the last projects"
+msgid "Start with the last projects"
 msgstr "Начинать с последних проектов"
 
-msgid "When you open rustcut, choose what to go on with. Off: it opens an empty project"
+msgid "When you open rustcut, choose which one to continue. Off: it opens an empty project"
 msgstr "При запуске rustcut выбрать, что продолжить. Выкл.: откроется пустой проект"
 
-msgid "Your profile there says what you do, how long the video is, and since when. Never a name or a picture of it"
+msgid "Your profile there says what you are doing, how long the video is, and since when. Never its name or a picture of it"
 msgstr "В вашем профиле видно, что вы делаете, какой длины видео и как давно. Названия и кадры не показываются никогда"
 
 msgid "Export or import settings"
@@ -11817,7 +11817,7 @@ msgstr "Поиск новой версии"
 msgid "Version {} is the newest"
 msgstr "Версия {} самая новая"
 
-msgid "Version {} is ready and goes in when you close rustcut"
+msgid "Version {} is ready and will be installed when you close rustcut"
 msgstr "Версия {} готова и установится, когда вы закроете rustcut"
 
 msgid "Version {} is out"
@@ -11853,7 +11853,7 @@ msgstr " мин"
 msgid "Internet"
 msgstr "Интернет"
 
-msgid "For updates, models and Freesound, when their address is slow or blocked for you. Empty: as your system is set up"
+msgid "For updates, models and Freesound, when their address is slow or blocked for you. Empty: uses the settings of your system"
 msgstr "Для обновлений, моделей и Freesound, если их адрес у вас медленный или заблокирован. Пусто: как настроена система"
 
 msgid "Proxy for downloads"
@@ -11868,7 +11868,7 @@ msgstr "Для поиска звуков в библиотеке, на вкла�
 msgid "Larger is easier to read, smaller leaves more room for the timeline"
 msgstr "Крупный легче читать, мелкий оставляет больше места таймлайну"
 
-msgid "Playhead, selection and the export button. Dark colours are made lighter so they show"
+msgid "Playhead, selection and the export button. Dark colours are made lighter so they stay visible"
 msgstr "Плейхед, выделение и кнопка экспорта. Тёмные цвета осветляются, чтобы их было видно"
 
 msgid "Pages and panels"
@@ -11889,16 +11889,16 @@ msgstr "360p, быстрее всего"
 msgid "2160p, sharpest"
 msgstr "2160p, чётче всего"
 
-msgid "Playing gets less sharp when your computer can not keep up, until you stop"
+msgid "The player gets less sharp when your computer can't keep up, until you stop"
 msgstr "Если компьютер не успевает, картинка до остановки менее чёткая"
 
-msgid "A short piece wherever it gets to, silence as soon as it rests"
+msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "Короткий кусочек звука там, куда попал плейхед, и тишина, как только он остановился"
 
 msgid "Proxies"
 msgstr "Прокси"
 
-msgid "Small copies of your videos, so moving through them is instant. Exports never use them"
+msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "Маленькие копии видео, чтобы перемещаться по ним мгновенно. В экспорт они не попадают"
 
 msgid "Always play them"
@@ -11925,7 +11925,7 @@ msgstr "Очистить"
 msgid "counting"
 msgstr "считается"
 
-msgid "What was not used for longest is deleted first"
+msgid "Whatever has gone unused the longest is deleted first"
 msgstr "Сначала удаляется то, что дольше всего не использовалось"
 
 msgid " GB"
@@ -11940,13 +11940,13 @@ msgstr "Папка кэша"
 msgid "Restart to use the new folder. Old files stay where they are."
 msgstr "Перезапустите rustcut, чтобы использовать новую папку. Старые файлы останутся на месте."
 
-msgid "Some tools need a large file. They fetch it when you say so, none is here yet"
+msgid "Some tools need a large file. They only download it when you say so, none is here yet"
 msgstr "Некоторым инструментам нужен большой файл. Они загружают его только по вашей команде. Пока ни один не загружен"
 
-msgid "Large files that tools have fetched. Deleting one only means that it has to be fetched again"
+msgid "Large files that tools have downloaded. If you delete one, it only has to be downloaded again"
 msgstr "Большие файлы, загруженные инструментами. Если удалить, их просто придётся загрузить снова"
 
-msgid "Fetched files"
+msgid "Downloaded files"
 msgstr "Загруженные файлы"
 
 msgid "Models"
@@ -12041,7 +12041,7 @@ msgstr "Снова взять весь файл"
 msgid "Length of the marked part"
 msgstr "Длина отмеченной части"
 
-msgid "What of the file goes on the timeline"
+msgid "Which part of the file goes on the timeline"
 msgstr "Что из файла попадёт на таймлайн"
 
 msgid "Keep part"
@@ -12090,7 +12090,7 @@ msgstr "Место {n} из {}"
 msgid "Select a clip with sound to see its tones."
 msgstr "Выберите клип со звуком, чтобы увидеть его спектр."
 
-msgid "Then paint over a cough or a phone to take it out."
+msgid "Then paint over a cough or a phone to remove it."
 msgstr "Потом закрасьте кашель или звонок, чтобы убрать его."
 
 msgid "Brush: paint over what should go"
@@ -12102,10 +12102,10 @@ msgstr "Прямоугольник: отсюда досюда, между эти
 msgid "Lasso: draw around it"
 msgstr "Лассо: обвести"
 
-msgid "Put what is heard around it in its place"
+msgid "Fill it with what is heard around it"
 msgstr "Поставить на его место то, что слышно вокруг"
 
-msgid "Take it out completely"
+msgid "Remove it completely"
 msgstr "Убрать полностью"
 
 msgid "Lower"
@@ -12114,10 +12114,10 @@ msgstr "Тише"
 msgid "Only make it quieter"
 msgstr "Только сделать тише"
 
-msgid "Take all back"
+msgid "Undo all of them"
 msgstr "Отменить все"
 
-msgid "Right click a single one to take only that back"
+msgid "Right click a single one to undo only that"
 msgstr "Щёлкните правой кнопкой по одному, чтобы отменить только его"
 
 msgid "1 repair"
@@ -12126,10 +12126,10 @@ msgstr "1 исправление"
 msgid "{count} repairs"
 msgstr "{count} {count|исправление|исправления|исправлений}"
 
-msgid "Take this repair back"
+msgid "Undo this repair"
 msgstr "Отменить это исправление"
 
-msgid "Wheel: closer. {} and wheel: closer to a tone. Middle button: move"
+msgid "Wheel: zoom. {} and wheel: zoom in on the tones. Middle button: move"
 msgstr "Колесо: приблизить. {} и колесо: приблизить по частоте. Средняя кнопка: двигать"
 
 # ---------- ui/speech.rs ----------
@@ -12143,10 +12143,10 @@ msgstr "Пишет субтитры из речи. Щёлкните, чтобы 
 msgid "Another project is open, the captions were not finished"
 msgstr "Открыт другой проект, субтитры не закончены"
 
-msgid "This rustcut was built without the part that listens. The ones from the download page have it."
+msgid "This copy of rustcut was built without speech recognition. The ones from the download page have it."
 msgstr "Этот rustcut собран без части, которая слушает. В сборках со страницы загрузки она есть."
 
-msgid "Find out by itself"
+msgid "Detect automatically"
 msgstr "Определить автоматически"
 
 msgid "There is nothing to hear on the timeline yet. Put a video or a recording there first."
@@ -12185,7 +12185,7 @@ msgstr "Одно слово"
 msgid "Each word alone"
 msgstr "Каждое слово отдельно"
 
-msgid "Replace the captions that were heard before ({})"
+msgid "Replace the earlier captions from speech ({})"
 msgstr "Заменить субтитры, распознанные раньше ({})"
 
 msgid "Write captions"
@@ -12194,16 +12194,16 @@ msgstr "Написать субтитры"
 msgid "Everything stays on this computer."
 msgstr "Всё остаётся на этом компьютере."
 
-msgid "Then it begins to listen by itself. You can close this window and go on."
+msgid "Then it starts listening by itself. You can close this window and keep editing."
 msgstr "Потом прослушивание начнётся само. Окно можно закрыть и работать дальше."
 
 msgid "Nothing of your video leaves this computer."
 msgstr "Ваше видео не покидает этот компьютер."
 
-msgid "Like all"
+msgid "Like the rest"
 msgstr "Как все"
 
-msgid "Nothing changes while somebody speaks"
+msgid "Nothing changes while someone speaks"
 msgstr "Пока говорят, ничего не меняется"
 
 msgid "In another colour"
@@ -12221,16 +12221,16 @@ msgstr "Осталось {}"
 msgid "{text}. It hears {n}"
 msgstr "{text}. Слышен язык: {n}"
 
-msgid "You can close this window and go on. The captions come when it is done."
+msgid "You can close this window and keep editing. The captions appear when it is done."
 msgstr "Окно можно закрыть и работать дальше. Субтитры появятся, когда всё будет готово."
 
-msgid "The file that listens was damaged and is deleted. Fetch it again"
+msgid "The speech recognition file was damaged and has been deleted. Download it again"
 msgstr "Файл для распознавания речи повреждён и удалён. Загрузите его ещё раз"
 
 msgid "Nobody was heard speaking there"
 msgstr "Там не слышно, чтобы кто-то говорил"
 
-msgid "You changed the video while it listened. Captions after that place may be too early or too late"
+msgid "You changed the video while it was listening. Captions after that point may be too early or too late"
 msgstr "Пока шло прослушивание, видео изменилось. После этого места субтитры могут спешить или отставать"
 
 # ---------- ui/templates.rs ----------
@@ -12256,13 +12256,13 @@ msgstr "Выберите шаблон, перетащите в него свои
 msgid "Add from a file"
 msgstr "Добавить из файла"
 
-msgid "A template somebody gave you"
+msgid "A template someone gave you"
 msgstr "Шаблон, который вам прислали"
 
 msgid "Any project becomes a template: File, Save as a template"
 msgstr "Шаблоном станет любой проект: Файл, Сохранить как шаблон"
 
-msgid "Its card shows the picture that is in the player now, and all of the video in small while the mouse is on it."
+msgid "Its card shows the picture that is in the player now, and a small preview of the whole video while the mouse is on it."
 msgstr "На обложке будет кадр, который сейчас в плеере, а под мышкой в ней идёт всё видео в маленьком размере."
 
 msgid "Which clips do others replace with their own?"
@@ -12274,22 +12274,22 @@ msgstr "Какие тексты они смогут изменить?"
 msgid "Tick at least one clip or text, or there is nothing to change in it."
 msgstr "Отметьте хотя бы один клип или текст, иначе в шаблоне нечего менять."
 
-msgid "{name} is one of your templates now. Its three dots save it as a file to send to somebody"
+msgid "{name} is one of your templates now. Its three dots save it as a file to send to someone"
 msgstr "{name} теперь среди ваших шаблонов. Чтобы отправить его кому-то, сохраните его в файл: три точки под обложкой"
 
 msgid "There are no videos or photos in it. Those in compound clips stay as they are."
 msgstr "Видео и фото здесь нет. Те, что в составных клипах, останутся как есть."
 
-msgid "Your own clips with a number do not go along. A picture with that number takes their place."
+msgid "Your own clips with a number are not included. A picture with that number takes their place."
 msgstr "Ваши клипы с номером в шаблон не попадут. Вместо них будет картинка с этим номером."
 
 msgid " and {} more"
 msgstr " и ещё {}"
 
-msgid "These files go along, {}: {}"
+msgid "These files are included, {}: {}"
 msgstr "В шаблон попадут файлы, {}: {}"
 
-msgid "There is music or sound among them. Pass it on only if it is yours, or if its licence allows that."
+msgid "There is music or sound among them. Only pass it on if it is yours, or if its licence allows it."
 msgstr "Среди них есть музыка или звук. Отправляйте их другим, только если они ваши или это разрешает лицензия."
 
 # ---------- ui/templates/panel.rs ----------
@@ -12297,7 +12297,7 @@ msgstr "Среди них есть музыка или звук. Отправл�
 msgid "Choose a template"
 msgstr "Выберите шаблон"
 
-msgid "Your clips go into its slots, cuts and effects are there already"
+msgid "Your clips go into its slots, cuts and effects are already there"
 msgstr "Ваши клипы встанут на его места, склейки и эффекты уже готовы"
 
 msgid "Add clips"
@@ -12315,7 +12315,7 @@ msgstr "Пустых мест: {n}"
 msgid "Texts"
 msgstr "Тексты"
 
-msgid "The font {font} is not on this computer, another one takes its place."
+msgid "The font {font} is not on this computer, so another one takes its place."
 msgstr "Шрифта {font} на этом компьютере нет, вместо него взят другой."
 
 msgid "One video or photo, {longest} of it are shown"
@@ -12339,13 +12339,13 @@ msgstr "Клип короче своего места, поэтому он ид�
 msgid "Short, repeats"
 msgstr "Короткий, повтор"
 
-msgid "It is far shorter than its slot, so it begins again"
+msgid "It is far shorter than its slot, so it starts again"
 msgstr "Клип намного короче своего места, поэтому он начинается заново"
 
 msgid "Another clip"
 msgstr "Другой клип"
 
-msgid "Take it out"
+msgid "Remove it"
 msgstr "Убрать"
 
 msgid "Show it on the timeline"
@@ -12360,10 +12360,10 @@ msgstr "Склейки встанут на её биты"
 msgid "Heard from {} to {}, of {}"
 msgstr "Звучит с {} по {}, всего {}"
 
-msgid "Seen from {} to {}, of {}"
+msgid "Shown from {} to {}, of {}"
 msgstr "В кадре с {} по {}, всего {}"
 
-msgid "Pull the frame to choose what is seen"
+msgid "Drag the frame to choose what is shown"
 msgstr "Сдвиньте рамку, чтобы выбрать, что будет в кадре"
 
 # ---------- ui/theme.rs ----------
@@ -12475,7 +12475,7 @@ msgstr "Удалить дорожку"
 
 # ---------- ui/timeline/line.rs ----------
 
-msgid "Drag it. A double click or {}+click adds a key or takes it away"
+msgid "Drag it. A double click or {}+click adds or removes a key"
 msgstr "Тяните её. Двойной щелчок или {}+щелчок ставит или убирает ключ"
 
 msgid "{name}. Click to show another line"
@@ -12486,7 +12486,7 @@ msgstr "{name}. Щёлкните, чтобы показать другую ли�
 msgid "Close this gap"
 msgstr "Закрыть этот промежуток"
 
-msgid "Takes the noise from a moment of the same recording in which nobody speaks"
+msgid "Uses the noise from a moment of the same recording where nobody speaks"
 msgstr "Берёт шум из места той же записи, где никто не говорит"
 
 msgid "Delete keyframe"
@@ -12543,13 +12543,13 @@ msgstr "Длится"
 
 # ---------- ui/tracing.rs ----------
 
-msgid "Select a video first, or move the playhead over one. In a compound clip it goes on the videos inside"
+msgid "Select a video first, or move the playhead over one. In a compound clip, put it on the videos inside"
 msgstr "Сначала выберите видео или наведите на него плейхед. В составном клипе это делается на видео внутри"
 
-msgid "{name} was lost on the way. Go there, put it right in the player, and it goes on from there"
+msgid "{name} was lost on the way. Go there, correct it in the player, and it goes on from there"
 msgstr "Объект «{name}» потерялся по пути. Перейдите туда, поправьте рамку в плеере, и поиск продолжится оттуда"
 
-msgid "All of the video is upright now. Choose Fill for the other clips, or follow something in them too"
+msgid "The whole video is upright now. Choose Fill for the other clips, or follow something in them too"
 msgstr "Теперь всё видео вертикальное. Для других клипов выберите «Заполнить» или отследите что-нибудь и в них"
 
 # ---------- ui/transport.rs ----------
@@ -12557,10 +12557,10 @@ msgstr "Теперь всё видео вертикальное. Для друг
 msgid "Shape of the video"
 msgstr "Форма видео"
 
-msgid "Less sharp while it plays, to keep up"
+msgid "Less sharp during playback, to keep up"
 msgstr "При воспроизведении менее чётко, чтобы успевать"
 
-msgid "Preview quality and proxies, lower plays smoother"
+msgid "Preview quality and proxies, lower plays more smoothly"
 msgstr "Качество просмотра и прокси. Чем ниже, тем плавнее"
 
 msgid "Guides, sound level, loop, snapshot"
@@ -12611,7 +12611,7 @@ msgstr "1080p, чётче всего"
 msgid "360p, smoothest"
 msgstr "360p, плавнее всего"
 
-msgid "Less sharp while playing when your computer can not keep up, and sharp again when you stop"
+msgid "Less sharp during playback when your computer can't keep up, and sharp again when you stop"
 msgstr "Если компьютер не успевает, при воспроизведении картинка менее чёткая, а на паузе снова чёткая"
 
 msgid "Proxies, small copies for quick scrubbing"
@@ -12640,19 +12640,19 @@ msgstr "Длина проекта"
 
 # ---------- ui/trouble.rs ----------
 
-msgid "rustcut crashed the last time"
+msgid "rustcut crashed last time"
 msgstr "В прошлый раз rustcut аварийно завершился"
 
-msgid "Your projects save themselves, so at most the last few seconds are gone."
+msgid "Your projects save themselves, so at most the last few seconds are lost."
 msgstr "Проекты сохраняются сами, так что пропасть могли только последние секунды."
 
-msgid "This is what is known about the crash. It has no names, files or folders in it, and helps to find the reason."
+msgid "This is what is known about the crash. It has no names, files or folders in it, and helps to find the cause."
 msgstr "Вот что известно о сбое. Здесь нет имён, файлов и папок, а найти причину это поможет."
 
-msgid "Ooops, we have just encountered a problem!"
+msgid "Oops, something went wrong"
 msgstr "В rustcut произошла ошибка"
 
-msgid "rustcut will try its best to continue working as intended, but some things may not work right."
+msgid "rustcut will do its best to keep working, but some things may not work right."
 msgstr "rustcut постарается работать дальше, но что-то может пойти не так."
 
 msgid "It is best to undo your last change and restart rustcut."
@@ -12670,10 +12670,10 @@ msgstr "Откроет страницу в браузере. Пока вы та�
 msgid "OK"
 msgstr "ОК"
 
-msgid "rustcut can not open videos yet"
+msgid "rustcut can't open videos yet"
 msgstr "rustcut пока не может открывать видео"
 
-msgid "Closes this window when it works now"
+msgid "Closes this window if it works now"
 msgstr "Если всё заработало, это окно закроется"
 
 msgid "Copy the line"
@@ -12971,13 +12971,13 @@ msgstr "Ускорение, замедление и стоп-кадр"
 msgid "Cut to the beat of the music"
 msgstr "Склейки под бит музыки"
 
-msgid "Take away the background of a person"
+msgid "Remove the background behind a person"
 msgstr "Убрать фон за человеком"
 
 msgid "Record the screen, the webcam and your voice"
 msgstr "Записать экран, веб-камеру и голос"
 
-msgid "Let something move from here to there"
+msgid "Make something move from here to there"
 msgstr "Движение из одного места в другое"
 
 msgid "Double-click the text in the player and type something else."
@@ -13090,7 +13090,7 @@ msgstr "Вышла новая версия"
 msgid "rustcut {}, you have {}"
 msgstr "rustcut {}, сейчас {}"
 
-msgid "This one closes a security hole: {why}. Please do not skip it."
+msgid "This one closes a security hole: {why}. Don't skip it."
 msgstr "Эта версия закрывает дыру в безопасности: {why}. Пожалуйста, не пропускайте её."
 
 msgid "Update and restart"
@@ -13222,7 +13222,7 @@ msgstr "Сбросить эту страницу"
 msgid "Reset all pages"
 msgstr "Сбросить все страницы"
 
-msgid "Brings back the pages rustcut comes with, your own ones go"
+msgid "Brings back the pages rustcut comes with and removes your own"
 msgstr "Возвращает страницы, с которыми поставляется rustcut, ваши исчезнут"
 
 # ---------- update.rs ----------
@@ -13239,7 +13239,7 @@ msgstr "Альфа"
 msgid "Finished and tested versions"
 msgstr "Законченные и проверенные версии"
 
-msgid "Nearly finished ones, in their last checks"
+msgid "Nearly finished, in their last checks"
 msgstr "Почти готовые, на последних проверках"
 
 msgid "New things early. They mostly work"
@@ -13251,7 +13251,7 @@ msgstr "Самое новое. Что-то будет ломаться, хран
 msgid "it was stopped"
 msgstr "остановлено"
 
-msgid "This has to begin with http:// or socks5://"
+msgid "This has to start with http:// or socks5://"
 msgstr "Должно начинаться с http:// или socks5://"
 
 msgid "This has to look like socks5://127.0.0.1:1080"
@@ -13263,22 +13263,22 @@ msgstr "Не удалось проверить обновления: {e}"
 msgid "no version"
 msgstr "нет версии"
 
-msgid "Version {version} can not be installed yet. Move rustcut into the Applications folder first, then start it there"
+msgid "Version {version} can't be installed yet. Move rustcut into the Applications folder first, then start it there"
 msgstr "Версию {version} пока нельзя установить. Сначала переместите rustcut в папку «Программы» и запустите его оттуда"
 
-msgid "Version {version} can not be installed, {} can not be written to: {e}"
+msgid "Version {version} can't be installed, {} can't be written to: {e}"
 msgstr "Версию {version} нельзя установить, в {} нельзя записывать: {e}"
 
-msgid "Another window of rustcut has the update already. Close that one, then it goes in"
+msgid "Another rustcut window already has the update. Close that one, then it gets installed"
 msgstr "Обновление уже загружено в другом окне rustcut. Закройте его, и оно установится"
 
 msgid "its signature is wrong, it was not installed ({e})"
 msgstr "его подпись неверна, он не установлен ({e})"
 
-msgid "it is another version than it says"
+msgid "it is a different version than it says"
 msgstr "это другая версия, чем указано"
 
-msgid "Version {version} could not be fetched: {e}"
+msgid "Version {version} could not be downloaded: {e}"
 msgstr "Не удалось загрузить версию {version}: {e}"
 
 msgid "the program's folder is unknown"

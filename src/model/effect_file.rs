@@ -191,7 +191,7 @@ pub fn effect_file_tried(text: &str, path: Option<&Path>, end: Result<(), String
     change(|all| {
         let twin = all.iter().find(|f| !key.is_empty() && f.key == key && f.path.as_deref().is_some_and(|p| p != path));
         let (key, end) = match twin {
-            Some(t) => (String::new(), Err(tf!("It has the same id as {}. Give one of them another", t.name))),
+            Some(t) => (String::new(), Err(tf!("It has the same id as {}. Give one of them a different id", t.name))),
             None => (key, end),
         };
         // with another id it is another effect, clips may still use the one before
@@ -327,7 +327,7 @@ pub fn read_effect(text: &str) -> Result<Made, Wrong> {
         return Err(at(first)(t!("This was made for a newer rustcut").into()));
     }
     if text.len() > FILE_LETTERS {
-        return Err(Wrong { line: None, says: t!("The file is too large, 64 KB are the limit").into() });
+        return Err(Wrong { line: None, says: t!("The file is too large, the limit is 64 KB").into() });
     }
     let (mut id, mut name, mut search) = (None, None, String::new());
     let (mut values, mut passes, mut room): (Vec<Value>, Vec<(usize, Pass)>, _) = (vec![], vec![], (0, Room::No));
@@ -364,7 +364,7 @@ pub fn read_effect(text: &str) -> Result<Made, Wrong> {
                 }
             }
             "shown" if turn => shown = number(rest, 0.0, 100.0).map_err(&wrong)? / 100.0,
-            _ => return Err(wrong(tf!("rustcut does not understand “{word}” here"))),
+            _ => return Err(wrong(tf!("rustcut doesn't understand “{word}” here"))),
         }
     }
     let missing = |what: &str| Wrong { line: Some(first), says: tf!("A line “//! {what}:” is missing below this one", what = what) };
@@ -402,7 +402,7 @@ fn number(text: &str, min: f32, max: f32) -> Result<f32, String> {
     match text.trim_end_matches('%').parse::<f32>() {
         Ok(n) if (min..=max).contains(&n) => Ok(n),
         Ok(_) => Err(tf!("{text} is not between {min} and {max}")),
-        Err(_) => Err(tf!("“{text}” is no number")),
+        Err(_) => Err(tf!("“{text}” isn't a number")),
     }
 }
 
@@ -465,12 +465,12 @@ fn value(words: &[String]) -> Result<Value, String> {
                 ValueKind::Switch => v.default = [(next()? == "on") as u8 as f32; 4],
                 ValueKind::Choice(of) => {
                     let name = next()?.trim_start_matches('"');
-                    let i = of.iter().position(|o| *o == name).ok_or_else(|| tf!("“{name}” is none of the names"))?;
+                    let i = of.iter().position(|o| *o == name).ok_or_else(|| tf!("“{name}” isn't one of the names"))?;
                     v.default = [i as f32; 4];
                 }
                 _ => default = Some(next()?),
             },
-            _ => return Err(tf!("rustcut does not understand “{word}” here", word = word.trim_start_matches('"'))),
+            _ => return Err(tf!("rustcut doesn't understand “{word}” here", word = word.trim_start_matches('"'))),
         }
     }
     if v.name.is_empty() || v.name.chars().count() > 60 || v.unit.chars().count() > 12 {
@@ -493,11 +493,11 @@ fn pass(words: &[String]) -> Result<Pass, String> {
         [run] => (run, PassSize::Full),
         [run, "half"] => (run, PassSize::Half),
         [run, "by", length] => (run, PassSize::By(length.to_string().leak())),
-        _ => return Err(t!("A pass is the name of a function, and then “half” or “by” and a length if it needs less").into()),
+        _ => return Err(t!("A pass is the name of a function, then “half”, or “by” and a length, if it needs less").into()),
     };
     let fine = |c: char| c.is_ascii_alphanumeric() || c == '_';
     if !run.starts_with(|c: char| c.is_ascii_alphabetic()) || !run.chars().all(fine) || run.len() > 40 {
-        return Err(tf!("“{run}” can not be the name of a function"));
+        return Err(tf!("“{run}” can't be the name of a function"));
     }
     Ok(Pass { run: run.to_string().leak(), size })
 }
@@ -506,13 +506,13 @@ fn pass(words: &[String]) -> Result<Pass, String> {
 fn room_of(words: &[String]) -> Result<Room, String> {
     let mut of = vec![];
     for pair in words.get(1..).unwrap_or(&[]).chunks(2) {
-        let [length, times] = pair else { return Err(t!("After each length comes how many times it is needed").into()) };
+        let [length, times] = pair else { return Err(t!("After each length, say how many times it's needed").into()) };
         of.push((&*length.clone().leak(), number(times, 0.0, 10.0)?));
     }
     match words.first().map(String::as_str) {
         Some("soft") if !of.is_empty() => Ok(Room::Soft(of.leak())),
         Some("open") if !of.is_empty() => Ok(Room::Open(of.leak())),
-        _ => Err(t!("Room is “soft” or “open”, then a length and how many times it is needed").into()),
+        _ => Err(t!("Room is “soft” or “open”, then a length and how many times it's needed").into()),
     }
 }
 

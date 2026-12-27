@@ -253,7 +253,7 @@ impl Project {
         let of = |c: &Clip, s: Slot, way: &mut Vec<(Id, Slot)>| show(s, self.asked(c, s, now - c.start as f64, q, way));
         let ears = |hear, tones, smooth| {
             if s.heard() {
-                return Err(String::from(t!("a sound can not follow how loud another one is, use ducking in the mixer")));
+                return Err(String::from(t!("a sound can't follow how loud another one is, use ducking in the mixer")));
             }
             Ok(q.sound(Ask::Level(hear, tones, smooth), now).map_or(0.0, |h| h.level))
         };

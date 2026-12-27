@@ -75,7 +75,7 @@ fn measured(kind: &EffectKind) -> Result<(Module, Cost), Wrong> {
     for (_, v) in module.global_variables.iter() {
         let ours = ["e", "v", "src", "orig", "smp", "mask"].contains(&v.name.as_deref().unwrap_or(""));
         if !ours && (v.binding.is_some() || v.space != AddressSpace::Private) {
-            return Err(wrong(t!("An effect can only read the pictures it is given, so it can not have a variable of that kind")));
+            return Err(wrong(t!("An effect can only read the pictures it's given, so it can't have a variable of that kind")));
         }
     }
     if module.overrides.iter().next().is_some() {
@@ -83,13 +83,13 @@ fn measured(kind: &EffectKind) -> Result<(Module, Cost), Wrong> {
     }
     let bytes = |ty: Handle<naga::Type>| module.types[ty].inner.try_size(module.to_ctx()).unwrap_or(u32::MAX);
     if module.types.iter().any(|(ty, _)| bytes(ty) > LARGEST) {
-        return Err(wrong(t!("A variable is too large, 16 KB are the limit")));
+        return Err(wrong(t!("A variable is too large, the limit is 16 KB")));
     }
     // no function can call itself, so this is the most that is there at a time
     let locals = module.functions.iter().flat_map(|(_, f)| f.local_variables.iter()).map(|(_, v)| v.ty);
     let all = module.global_variables.iter().map(|(_, v)| v.ty).chain(locals);
     if all.map(|ty| bytes(ty) as u64).sum::<u64>() > 2 * LARGEST as u64 {
-        return Err(wrong(t!("Its variables are too large together, 16 KB are the limit")));
+        return Err(wrong(t!("Its variables are too large together, the limit is 16 KB")));
     }
     let checks = naga::valid::ValidationFlags::all();
     let info = naga::valid::Validator::new(checks, naga::valid::Capabilities::empty()).validate(&module).map_err(|e| {

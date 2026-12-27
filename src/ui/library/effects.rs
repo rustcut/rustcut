@@ -84,7 +84,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
                 area,
                 icons::SPARKLE,
                 "No effects of your own yet",
-                "The + above begins one, a text file you can change. Or drop .wgsl files here",
+                "The + above starts one, a text file you can edit. Or drop .wgsl files here",
             );
         } else {
             empty(ui, area, "", "No effect with that name", "Try another word, or choose All");
@@ -118,7 +118,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             }
         };
         draw(ui.painter(), card.pic);
-        if card.plus(ui, ed.settings.one_click, "Add to the clip that is selected or at the playhead") {
+        if card.plus(ui, ed.settings.one_click, "Add to the selected clip, or the one at the playhead") {
             add = Some(kind);
         }
         card.r.context_menu(|ui| {
@@ -175,7 +175,7 @@ pub fn alone(ed: &mut Editor, what: &[VisualEffect]) {
         return ed.say("Add a video or a photo first, an effect needs something below it");
     }
     ed.add_layer(what, None);
-    ed.say("It is a clip of its own and works on everything below it. Drag its ends to where it should begin and stop.");
+    ed.say("It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop.");
 }
 
 pub fn offer(ui: &mut Ui) -> bool {

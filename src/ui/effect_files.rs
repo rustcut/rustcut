@@ -84,19 +84,19 @@ impl Watch {
             }
             let again = matches!(self.seen.insert(path.clone(), Some(now)), Some(Some(_)));
             if now.1 > 2 * FILE_LETTERS as u64 {
-                effect_file_unread(&path, t!("The file is too large, 64 KB are the limit").into());
+                effect_file_unread(&path, t!("The file is too large, the limit is 64 KB").into());
                 continue;
             }
             let Ok(bytes) = std::fs::read(&path) else {
                 self.seen.insert(path.clone(), None);
-                effect_file_unread(&path, t!("The file can not be read. Maybe another program has it open").into());
+                effect_file_unread(&path, t!("The file can't be read. Another program may have it open").into());
                 continue;
             };
             match text_of(bytes).map(|text| (test(self, &text, again), text)) {
                 Ok((Some(end), text)) => effect_file_tried(&text, Some(&path), end),
                 Ok((None, _)) => {
                     self.seen.insert(path.clone(), None);
-                    effect_file_unread(&path, t!("It could not be tried just now, rustcut keeps trying").into());
+                    effect_file_unread(&path, t!("It couldn't be tested just now, rustcut keeps trying").into());
                 }
                 Err(e) => effect_file_unread(&path, e),
             }
@@ -140,7 +140,7 @@ impl Watch {
         }
         let said = String::from_utf8_lossy(&out.stderr);
         let said = said.lines().rev().find_map(|l| l.strip_prefix("error: ")).filter(|_| out.status.code() == Some(1));
-        Ok(Err(said.map_or_else(|| t!("The graphics driver hangs or crashes with it, so it is not used").into(), Into::into)))
+        Ok(Err(said.map_or_else(|| t!("The graphics driver hangs or crashes with it, so it isn't used").into(), Into::into)))
     }
 }
 
@@ -149,10 +149,10 @@ fn known_file() -> PathBuf {
 }
 
 fn read(path: &Path) -> Result<String, String> {
-    text_of(std::fs::read(path).map_err(|_| t!("The file can not be read. Maybe another program has it open"))?)
+    text_of(std::fs::read(path).map_err(|_| t!("The file can't be read. Another program may have it open"))?)
 }
 fn text_of(bytes: Vec<u8>) -> Result<String, String> {
-    String::from_utf8(bytes).map_err(|_| t!("This is no text").into())
+    String::from_utf8(bytes).map_err(|_| t!("This isn't a text file").into())
 }
 
 /// Look into the folder for as long as the program runs.
@@ -195,7 +195,7 @@ pub fn tick(ed: &mut Editor) {
     if ed.effect_files.told != Some(now.1) && !names.is_empty() {
         ed.effect_files.told = Some(now.1);
         let names = names.join(", ");
-        ed.complain(tf!("These effects do not work here: {names}. Their clips are shown without them, and they stay in the project"));
+        ed.complain(tf!("These effects don't work here: {names}. Their clips are shown without them, and they stay in the project"));
     }
 }
 
@@ -225,7 +225,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     let names: Vec<_> = all.iter().map(|f| (f.name.as_str(), "")).collect();
     let title = t!("This project brings its own effects");
     let why = t!(
-        "They're small programs for your graphics card, made by somebody else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust whoever sent you the project."
+        "They're small programs for your graphics card, made by someone else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust the person who sent you the project."
     );
     let without = t!("Clips are shown without them, and they stay in the project");
     match trust(ctx, title, "strange effects", &names, why, without) {
@@ -239,11 +239,11 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
 pub fn trouble(ed: &mut Editor, ui: &mut Ui, key: &str) {
     let Some(f) = effect_file(key) else { return };
     if f.waits() {
-        ui.weak(t!("It is being tried on this computer"));
+        ui.weak(t!("It's being tested on this computer"));
     } else if let Some(e) = &f.wrong {
         ui.label(RichText::new(e).color(theme::KEY));
     } else if f.asks {
-        ui.label(RichText::new(t!("It came with the project and waits for your yes")).color(theme::KEY));
+        ui.label(RichText::new(t!("It came with the project and is off until you allow it")).color(theme::KEY));
         if ui.add(big("Switch it on")).clicked() {
             allow(ed, [f.text].into_iter());
         }
@@ -285,7 +285,7 @@ fn make(ed: &mut Editor, turn: bool) {
             } else {
                 effects::look_for(&ed.ctx, &name)
             }
-            ed.say("Here it is. Open the file with a text editor, whenever you save it the card and your clips change");
+            ed.say("Here it is. Open the file in a text editor. Every time you save it, the card and your clips are updated");
         }
         Err(e) => ed.complain(plain(&e)),
     }
@@ -296,7 +296,7 @@ fn keep(from: &Path, dir: &Path) -> Result<String, String> {
     let name = from.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let wrong = |e: String| format!("{name}: {e}");
     if from.metadata().is_ok_and(|m| m.len() > FILE_LETTERS as u64) {
-        return Err(wrong(t!("The file is too large, 64 KB are the limit").into()));
+        return Err(wrong(t!("The file is too large, the limit is 64 KB").into()));
     }
     let text = read(from).map_err(wrong)?;
     read_effect(&text).map_err(|e| wrong(e.to_string()))?;
@@ -389,7 +389,7 @@ pub fn menu(ed: &mut Editor, ui: &mut Ui, key: &str) {
     }
     let name = f.name;
     ui.menu_button(t!("Delete"), |ui| {
-        if ui.button(tf!("Delete {name} for good")).on_hover_text(t!("Projects that use it keep it")).clicked() {
+        if ui.button(tf!("Delete {name} for good")).on_hover_text(t!("Projects that use it keep their copy")).clicked() {
             if let Err(e) = std::fs::remove_file(&path) {
                 ed.complain(tf!("Could not delete {name}: {}", plain(&e)));
             }

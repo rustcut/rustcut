@@ -225,7 +225,7 @@ impl Project {
                 let gaps =
                     text.trim_end().char_indices().enumerate().filter(|(_, (b, c))| c.is_whitespace() && !text[..*b].trim().is_empty());
                 let near = gaps.min_by(|a, b| (a.0 as f64 - want).abs().total_cmp(&(b.0 as f64 - want).abs()));
-                (f, near.ok_or("One word can not be split. Put the cursor between two letters and press Enter")?.1.0)
+                (f, near.ok_or("One word can't be split. Put the cursor between two letters and press Enter")?.1.0)
             }
         };
         let (a, b) = (text[..byte].trim().to_string(), text[byte..].trim().to_string());
@@ -235,7 +235,7 @@ impl Project {
         if old.len < 2 {
             return Err("It is too short to split");
         }
-        let new = self.cut(id, at.clamp(old.start + 1, old.end() - 1)).ok_or("It can not be split")?;
+        let new = self.cut(id, at.clamp(old.start + 1, old.end() - 1)).ok_or("It can't be split")?;
         let clips = &mut self.tracks[t].clips;
         if !heard.is_empty() {
             let mine = |c: &Clip, first: bool| {

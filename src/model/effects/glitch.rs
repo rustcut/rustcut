@@ -42,7 +42,7 @@ pub static ALL: &[EffectKind] = &[
             Value::share("amount", "Lines", 0.5),
             Value::number("count", "Number", 60.0, 1080.0, 240.0),
             Value::share("mask", "Colour dots", 0.3),
-            Value::share("bend", "Bent glass", 0.4),
+            Value::share("bend", "Curved glass", 0.4),
             Value::share("flicker", "Flicker", 0.4),
         ],
         passes: &[full("scan")],

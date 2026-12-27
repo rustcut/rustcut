@@ -56,7 +56,7 @@ fn matte(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip) {
             }
         }
     });
-    row.name.on_hover_text(t!("This clip is only seen where another track shows something, like a video inside of letters"));
+    row.name.on_hover_text(t!("This clip only shows where another track shows something, like a video inside letters"));
     match new {
         Some(None) => sel.change(ed, |c| c.matte = None),
         Some(Some(t)) => {
@@ -77,14 +77,14 @@ fn matte(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip) {
     take(&mut rest, label);
     let button = rest.with_min_x((rest.left() + 206.0).min(rest.right() - 26.0));
     let items = [
-        (t!("Shape"), t!("Seen where the other one is not transparent"), !m.luma),
-        (t!("Brightness"), t!("Seen where the other one is bright"), m.luma),
+        (t!("Shape"), t!("Shown where the other one is not transparent"), !m.luma),
+        (t!("Brightness"), t!("Shown where the other one is bright"), m.luma),
     ];
     if let Some(i) = choice(ui, rest.with_max_x(button.left() - GAP), &items) {
         sel.change(ed, |c| c.matte.iter_mut().for_each(|m| m.luma = i == 1));
     }
     let button = button.with_max_x(button.left() + 26.0);
-    let hint = t!("Turn inside out");
+    let hint = t!("Invert");
     if icon_at(ui, button, ui.scope_id().with("matte inverted"), icons::CIRCLE_HALF, Some(m.invert), hint).on_hover_text(hint).clicked() {
         sel.change(ed, |c| c.matte.iter_mut().for_each(|x| x.invert = !m.invert));
     }
@@ -228,7 +228,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id, m: &Mask,
     if button(if m.off { icons::EYE_SLASH } else { icons::EYE }, None, if m.off { t!("Switch on") } else { t!("Switch off") }) {
         each(ed, sel, first, at, |all, i| all[i].off = !m.off);
     }
-    if button(icons::CIRCLE_HALF, Some(m.invert), t!("Turn inside out")) {
+    if button(icons::CIRCLE_HALF, Some(m.invert), t!("Invert")) {
         each(ed, sel, first, at, |all, i| all[i].invert = !m.invert);
     }
     let color = if m.off { theme::DIM } else { theme::TEXT };
@@ -238,7 +238,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id, m: &Mask,
     let words = match m.join {
         _ if i == 0 && m.join == Join::Add => name.to_string(),
         Join::Add => tf!("{name}, added"),
-        Join::TakeAway => tf!("{name}, taken away"),
+        Join::TakeAway => tf!("{name}, removed"),
         Join::Overlap => tf!("{name}, overlap"),
     };
     elide(ui.painter(), pos2(all.left() + 48.0, all.center().y), rest.right() - all.left() - 50.0, &words, theme::BODY, color);
@@ -283,8 +283,8 @@ fn follow(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, at: MaskAt, m: 
     let w = (rest.width().min(330.0) - 2.0 * GAP) / 3.0;
     let mut hit = None;
     for (name, hint, all) in [
-        (t!("To next key"), t!("The next key gets the shape that is seen now"), false),
-        (t!("To all later"), t!("All keys after this one get the shape that is seen now"), true),
+        (t!("To next key"), t!("The next key gets the shape you see now"), false),
+        (t!("To all later"), t!("All keys after this one get the shape you see now"), true),
     ] {
         let button = egui::Button::new(name).truncate();
         if ui.add_enabled_ui(later, |ui| ui.put(take(&mut rest, w), button)).inner.on_hover_text(hint).clicked() {
@@ -295,7 +295,7 @@ fn follow(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, at: MaskAt, m: 
         each(ed, sel, first, at, |masks, i| masks[i].carry_on(t, all));
     }
     let button = egui::Button::new(t!("All keys")).selected(ed.masking.every).truncate();
-    if ui.put(take(&mut rest, w), button).on_hover_text(t!("Points that are pulled move by as much in every key")).clicked() {
+    if ui.put(take(&mut rest, w), button).on_hover_text(t!("Points you drag move by the same amount in every key")).clicked() {
         ed.masking.every = !ed.masking.every;
     }
 }
@@ -310,7 +310,7 @@ fn values(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id, m: &Mas
     }
     if m.open {
         ui.add_space(4.0);
-        ui.weak(t!("Draw the shape in the player. Click for corners, press and pull for curves."));
+        ui.weak(t!("Draw the shape in the player. Click for corners, press and drag for curves."));
         return;
     }
     let slot = |key: &str, part: u8| m.slot(of, key, part);

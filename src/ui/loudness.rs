@@ -13,7 +13,7 @@ const LOW: f32 = -48.0;
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
     let all = ui.available_rect_before_wrap();
     if ed.p.duration() == 0 {
-        empty(ui, all, icons::WAVEFORM, "Here you see how loud the video is over time.", "Put something with sound on the timeline.");
+        empty(ui, all, icons::WAVEFORM, "This shows how loud the video is over time.", "Put something with sound on the timeline.");
         return;
     }
     loud::follow(ed);

@@ -114,7 +114,7 @@ impl Editor {
         }
         let files = || p.media.iter().filter(fits);
         if files().count() < 2 {
-            return self.say("Import the videos of all cameras first, and the sound if it was recorded apart");
+            return self.say("Import the videos of all cameras first, and the sound if it was recorded separately");
         }
         let some = files().filter(|m| on.contains(&m.id)).count() > 1;
         let ticked = |m: &Media| if some { on.contains(&m.id) } else { m.credit.is_none() };
@@ -164,8 +164,8 @@ impl Editor {
                     let found = step.into_iter().zip(&all).zip(&files).map(|((r, s), m)| match r {
                         _ if !m.audio => Err(t!("It has no sound")),
                         Ok(r) => Ok((r.offset, r.drift, clearness(s) * if m.video { 1.0 } else { 1.5 })),
-                        Err(Lost::Twice) => Err(t!("Its sound fits in several places, so nobody can say where it belongs")),
-                        Err(Lost::Nowhere) => Err(t!("Its sound is not surely in another one")),
+                        Err(Lost::Twice) => Err(t!("Its sound fits in several places, so there is no telling where it belongs")),
+                        Err(Lost::Nowhere) => Err(t!("Its sound can't be matched to another one for certain")),
                     });
                     found.collect()
                 }
@@ -278,7 +278,7 @@ fn together(files: &[Media], at: &[Option<f64>], none: Why) -> Vec<Found> {
     let one = |i: usize| match at[i] {
         None => Err(none),
         Some(t) if most.contains(&i) => Ok((t, 0.0, sound(&files[i]))),
-        Some(_) => Err(t!("Its time is far away from that of the others")),
+        Some(_) => Err(t!("Its time is far away from the others")),
     };
     (0..files.len()).map(one).collect()
 }
@@ -295,11 +295,11 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 over = ui.add(main("Close")).clicked();
-                back = ui.add_enabled(mine, big("Try again")).on_hover_text(t!("Takes it back and lets you choose anew")).clicked();
+                back = ui.add_enabled(mine, big("Try again")).on_hover_text(t!("Undoes it and lets you choose again")).clicked();
             });
             return;
         }
-        ui.weak(t!("Choose all files that filmed or recorded the same moment. They are put in step, and then you choose what is seen."));
+        ui.weak(t!("Choose all files that filmed or recorded the same moment. They are synced, and then you choose what is shown."));
         ui.add_space(6.0);
         let busy = make.busy.is_some();
         widgets::scrolls(ui, "multicam_files", 320.0, |ui| {
@@ -309,10 +309,10 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             }
         });
         ui.add_space(6.0);
-        ui.label(t!("Put them in step by"));
+        ui.label(t!("Sync them by"));
         let rect = row::line(ui, theme::BAR);
         let ways = [
-            (t!("Sound"), t!("Compares what the microphones of all of them heard, to a fraction of a picture"), make.how == How::Sound),
+            (t!("Sound"), t!("Compares what all of their microphones heard, accurate to a fraction of a frame"), make.how == How::Sound),
             (
                 t!("Timecode"),
                 t!("The time of day that professional cameras and recorders write into their files"),
@@ -323,11 +323,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
                 t!("The first marker of each clip on the timeline is the same moment, a clap for example"),
                 make.how == How::Marker,
             ),
-            (
-                t!("Timeline"),
-                t!("They lie above each other in the right place already, every video track is a camera"),
-                make.how == How::Stacked,
-            ),
+            (t!("Timeline"), t!("They are already stacked in the right place, every video track is a camera"), make.how == How::Stacked),
         ];
         let ways = &ways[..if make.clips.is_empty() { 3 } else { 4 }];
         if let Some(i) = choice(ui, rect, ways).filter(|_| !busy) {
@@ -343,9 +339,9 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
                 ui.ctx().request_repaint_after(Duration::from_millis(200));
             }
             None => {
-                run = ui.add_enabled(count > 1, main("Put in step")).clicked();
+                run = ui.add_enabled(count > 1, main("Sync")).clicked();
                 if make.files.iter().any(|f| matches!(f.2, Some(Err(_)))) {
-                    let words = t!("That was not enough to put them in step. Try another way, nothing was changed.");
+                    let words = t!("That was not enough to sync them. Try another way, nothing was changed.");
                     ui.label(RichText::new(words).color(theme::KEY));
                 }
             }
@@ -398,8 +394,10 @@ fn result(ed: &mut Editor, ui: &mut Ui, make: &Make, media: Id) {
     let p = ed.p.clone();
     let Some(m) = p.media(media) else { return };
     let n = p.cameras(m).len();
-    ui.label(if n == 1 { t!("1 camera is in step").into() } else { tf!("{n} cameras are in step") });
-    ui.weak(t!("Press play and choose with a click on a picture or with the keys 1 to 9. When it stands still, that changes the piece at the playhead."));
+    ui.label(if n == 1 { t!("1 camera is synced").into() } else { tf!("{n} cameras are synced") });
+    ui.weak(t!(
+        "Press play and choose by clicking a picture or with the keys 1 to 9. When it is stopped, that changes the piece at the playhead."
+    ));
     ui.add_space(6.0);
     for (i, a) in p.cameras(m).iter().enumerate() {
         let rect = row::line(ui, 20.0);
@@ -417,12 +415,12 @@ fn result(ed: &mut Editor, ui: &mut Ui, make: &Make, media: Id) {
         return;
     }
     ui.add_space(6.0);
-    ui.label(RichText::new(t!("Left out, because nobody can be sure where they belong:")).color(theme::KEY));
+    ui.label(RichText::new(t!("Left out, because it is not certain where they belong:")).color(theme::KEY));
     for (id, why) in lost {
         ui.label(p.media(id).map_or("".into(), |m| m.shown()));
         ui.weak(why);
     }
-    ui.weak(t!("Open the multicam clip with a double click and put them on a video track of their own by hand, each is a camera then."));
+    ui.weak(t!("Double click the multicam clip to open it and put them on a video track of their own by hand, each one is a camera then."));
 }
 
 /// Which microphone is heard, for all pieces of the clip.
@@ -658,8 +656,8 @@ fn auto(ed: &mut Editor, ctx: &egui::Context) {
             return;
         }
         if a.parts.is_empty() {
-            ui.label(t!("The microphones of these cameras all hear the same, so nobody can tell from them who is speaking."));
-            ui.weak(t!("It works when every camera stands close to somebody else. Here choose with the keys 1 to 9 while it plays."));
+            ui.label(t!("The microphones of these cameras all hear the same, so there is no telling who is speaking."));
+            ui.weak(t!("It works when every camera stands close to a different person. Here, choose with the keys 1 to 9 while it plays."));
             ui.add_space(8.0);
             over = ui.add(main("Close")).clicked();
             return;
@@ -671,7 +669,7 @@ fn auto(ed: &mut Editor, ctx: &egui::Context) {
             let mut rect = row::line(ui, theme::BAR);
             let ways = [
                 (t!("One person"), t!("Shown while the voice in front of it is the loudest"), *part == Shows::Person),
-                (t!("Everyone"), t!("Shown when several speak at once"), *part == Shows::Everyone),
+                (t!("Everyone"), t!("Shown when several people speak at once"), *part == Shows::Everyone),
                 (t!("Never"), "", *part == Shows::Nobody),
             ];
             let choose = rect.with_min_x(rect.right() - 220.0);
@@ -867,7 +865,7 @@ pub fn tab(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let Some((c, m)) = sel.clips().next().and_then(|c| Some((c, p.media_of(c)?))) else { return };
     let (on, mixed) = sel.same(|c| p.camera_of(c));
     let all = p.cameras(m);
-    ui.weak(t!("The keys 1 to 9 choose a camera too. While it plays each press is a cut."));
+    ui.weak(t!("The keys 1 to 9 choose a camera too. During playback each press makes a cut."));
     ui.add_space(4.0);
     let head = ed.head();
     let k = if (c.start..c.end()).contains(&head) { head - c.start } else { c.len / 2 };
@@ -906,7 +904,7 @@ pub fn tab(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     ui.add_space(10.0);
     sound_row(ed, ui, m);
-    ui.weak(t!("It is the same for all pieces and goes on over every cut."));
+    ui.weak(t!("It is the same for all pieces and carries on across every cut."));
     ui.add_space(12.0);
     if all.len() > 1 && ui.add(big("Switch to whoever is speaking")).on_hover_text(tip(ed, Action::FollowVoices)).clicked() {
         ed.act(Action::FollowVoices);
@@ -918,7 +916,7 @@ pub fn tab(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         ed.multicam.single = !ed.multicam.single;
     }
     ui.add_space(4.0);
-    let hint = t!("Every camera has a track there. Move one that is not in step, colour one, or add another one on a new video track");
+    let hint = t!("Every camera has a track there. Move one that is out of sync, colour one, or add another one on a new video track");
     if ui.add(big("Open to correct the cameras")).on_hover_text(hint).clicked() {
         ed.enter(c.id);
     }

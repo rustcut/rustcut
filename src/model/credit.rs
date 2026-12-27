@@ -51,11 +51,11 @@ impl Licence {
     }
     pub fn about(self) -> &'static str {
         match self {
-            Licence::Zero => "Use it for anything, nobody has to be named",
-            Licence::By => "Use it in any video, also one that earns money, and name the author in its description",
-            Licence::ByNc => "Only for videos that earn no money, also not with ads. Name the author in the description",
+            Licence::Zero => "Use it for anything, no credit needed",
+            Licence::By => "Use it in any video, even one that earns money, and credit the author in its description",
+            Licence::ByNc => "Only for videos that earn no money, so no ads either. Credit the author in the description",
             Licence::Sampling => {
-                "An old licence: not in advertising, and better not where money is earned. Name the author in the description"
+                "An old licence: not in advertising, and better not where money is earned. Credit the author in the description"
             }
         }
     }
