@@ -105,7 +105,12 @@ impl IComponentTrait for State {
     }
     unsafe fn getState(&self, to: *mut IBStream) -> tresult {
         let mut b = self.gain.get().to_le_bytes();
-        unsafe { ComRef::from_raw(to).unwrap().write(b.as_mut_ptr().cast(), 4, std::ptr::null_mut()) }
+        unsafe {
+            let to = ComRef::from_raw(to).unwrap();
+            // real ones write lists that are empty
+            assert_eq!(to.write(std::ptr::null_mut(), 0, std::ptr::null_mut()), kResultOk);
+            to.write(b.as_mut_ptr().cast(), 4, std::ptr::null_mut())
+        }
     }
 }
 impl IAudioProcessorTrait for State {

@@ -678,7 +678,13 @@ unsafe extern "C" fn write(to: *const clap_ostream, from: *const c_void, n: u64)
     // SAFETY: `save` has put it there, and the plugin has `n` bytes at `from`
     unsafe {
         let all = &mut *(*to).ctx.cast::<Vec<u8>>();
-        if from.is_null() || n as usize > STATE_MOST - all.len() {
+        if n == 0 {
+            return 0;
+        }
+        if from.is_null() {
+            return -1;
+        }
+        if n as usize > STATE_MOST - all.len() {
             all.resize(STATE_MOST, 0); // so that `save` knows why
             return -1;
         }
