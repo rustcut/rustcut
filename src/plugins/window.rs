@@ -86,17 +86,17 @@ pub fn messages() {
     {
         #[link(name = "user32")]
         unsafe extern "system" {
-            fn PeekMessageW(m: *mut usize, window: isize, first: u32, last: u32, how: u32) -> i32;
-            fn TranslateMessage(m: *const usize) -> i32;
-            fn DispatchMessageW(m: *const usize) -> isize;
+            fn PeekMessageW(m: *mut [u64; 6], window: isize, first: u32, last: u32, how: u32) -> i32;
+            fn TranslateMessage(m: *const [u64; 6]) -> i32;
+            fn DispatchMessageW(m: *const [u64; 6]) -> isize;
         }
         // more than one takes in any kind of program
-        let mut m = [0usize; 12];
+        let mut m = [0u64; 6];
         // SAFETY: on the main thread, and there is room for a message
         unsafe {
-            while PeekMessageW(m.as_mut_ptr(), 0, 0, 0, 1) != 0 {
-                TranslateMessage(m.as_ptr());
-                DispatchMessageW(m.as_ptr());
+            while PeekMessageW(&mut m, 0, 0, 0, 1) != 0 {
+                TranslateMessage(&m);
+                DispatchMessageW(&m);
             }
         }
     }
