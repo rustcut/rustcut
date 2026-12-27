@@ -3013,6 +3013,16 @@ fn a_file_with_the_largest_numbers_there_are() {
 }
 
 #[test]
+fn a_ticker_asks_for_a_rustcut_that_knows_it() {
+    let (mut p, id) = setup();
+    let version = |p: &Project| serde_json::from_str::<serde_json::Value>(&p.text().unwrap()).unwrap()["version"].clone();
+    let before = version(&p);
+    let m = Motion::new(MotionKind::Ticker, p.fps);
+    p.clip_mut(id[0]).unwrap().anim_loop.push(m);
+    assert!(before != PLUG_OR_TICKER && version(&p) == PLUG_OR_TICKER);
+}
+
+#[test]
 fn a_range_of_one_frame_survives_fewer_frames_a_second() {
     let mut p = Project { fps: Fps::nearest(240.0), range: Some((0, 1)), ..Default::default() };
     p.set_fps(Fps::nearest(24.0));

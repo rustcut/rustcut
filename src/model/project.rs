@@ -54,9 +54,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = PLUGS;
-/// It has a plugin for sound, an older rustcut can not read that.
-pub const PLUGS: u32 = 11;
+pub const VERSION: u32 = PLUG_OR_TICKER;
+/// It has a plugin for sound, or something that goes through the picture like a ticker. An older rustcut can not read that.
+pub const PLUG_OR_TICKER: u32 = 11;
 /// It has effects from files in it. An older rustcut would forget the files.
 pub const OWN_EFFECTS: u32 = 10;
 /// It was made from a template or has several cameras in one clip. An older rustcut would forget which clips wait for a picture and

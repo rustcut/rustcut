@@ -85,6 +85,7 @@ pub enum MotionKind {
     Beat,
     Walk,
     Quake,
+    Ticker,
 }
 
 pub struct MotionInfo {
@@ -139,11 +140,11 @@ impl MotionKind {
             LettersGather,
         ]
     };
-    pub const LOOP: [MotionKind; 23] = {
+    pub const LOOP: [MotionKind; 24] = {
         use MotionKind::*;
         [
             SlowIn, SlowOut, Pan, Beat, Pulse, Float, Wiggle, Handheld, Walk, Quake, Drift, Sway, Turn, Tilt, Carousel, Hop, Jelly,
-            Heartbeat, Breathe, Neon, Static, Wave, Jitter,
+            Heartbeat, Breathe, Neon, Static, Wave, Jitter, Ticker,
         ]
     };
 
@@ -216,6 +217,7 @@ impl MotionKind {
             MotionKind::Quake => ("Earthquake", 2.0, Ease::Linear, NONE, true),
             MotionKind::Wave => ("Wave", 1.6, Ease::Linear, NONE, true),
             MotionKind::Jitter => ("Jitter", 1.0, Ease::Linear, NONE, true),
+            MotionKind::Ticker => ("Ticker", 8.0, Ease::Linear, ANY, false),
         };
         use MotionKind::*;
         let eased = !matches!(self, Wiggle | Handheld | Beat | Walk | Quake | Hop | Jelly | Heartbeat | Neon | Static | Wave | Jitter);
@@ -293,6 +295,8 @@ pub struct Pose {
     pub shift: [f32; 2],
     /// 1 is just outside the canvas on `side`
     pub travel: f32,
+    /// parts of the way out on `side` and in again from the opposite one
+    pub through: f32,
     pub side: Side,
     pub scale: [f32; 2],
     /// degrees
@@ -320,6 +324,7 @@ impl Pose {
     pub const REST: Pose = Pose {
         shift: [0.0; 2],
         travel: 0.0,
+        through: 0.0,
         side: Side::Left,
         scale: [1.0; 2],
         turn: 0.0,
@@ -589,6 +594,7 @@ impl Motion {
                 };
                 p.scale = [1.0 + 0.16 * s * (beat(0.12) + 0.6 * beat(0.34)); 2];
             }
+            MotionKind::Ticker => p.through = self.ease.at(u),
             MotionKind::Breathe => p.alpha = (1.0 - 0.55 * s * one).max(0.0),
             MotionKind::Neon => {
                 let slots = (secs * 14.0).round().max(4.0);

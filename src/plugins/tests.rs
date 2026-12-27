@@ -152,7 +152,7 @@ fn a_project_names_an_id_and_never_a_file() {
     let mut s = studio("plugin-saved", &[Plugin { delay: 77, ..plugin("saved", "half") }]);
     let text = s.p.text().unwrap();
     assert!(text.contains("clap:half saved") && !text.contains(FILE), "{text}");
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&text).unwrap()["version"], PLUGS);
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&text).unwrap()["version"], PLUG_OR_TICKER);
     assert_eq!(Project::read(&text, "a").unwrap().tracks[0].effects, s.p.tracks[0].effects);
 
     // whatever a stranger writes there is looked up and never opened
