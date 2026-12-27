@@ -151,7 +151,7 @@ impl Project {
                 }
                 let inside = |w: &(f64, f64, WordId)| (0.0..c.len as f64).contains(&((w.0 + w.1) / 2.0));
                 let secs = |t: f64| (c.start as f64 + t.clamp(0.0, c.len as f64)) / fps.f64();
-                let words = self.words_on(c, fps, 0.0, known).into_iter().filter(inside);
+                let words = self.words_on(c, fps, (0.0, 0.0), known).into_iter().filter(inside);
                 all.extend(words.map(|(a, b, word)| Spot { from: secs(a), to: secs(b), word }));
             }
             all.sort_by(|a, b| (a.from + a.to).total_cmp(&(b.from + b.to)));
@@ -166,8 +166,8 @@ impl Project {
         all
     }
 
-    /// The words of a clip in its frames, and those up to `reach` seconds of its file before and after them.
-    fn words_on(&self, c: &Clip, fps: Fps, reach: f64, known: &mut Known) -> Vec<(f64, f64, WordId)> {
+    /// The words of a clip in its frames, and those up to so many seconds of its file before and after them.
+    fn words_on(&self, c: &Clip, fps: Fps, reach: (f64, f64), known: &mut Known) -> Vec<(f64, f64, WordId)> {
         let Some(m) = self.media_of(c).filter(|_| self.sounds(c)) else { return vec![] };
         let all = self.spots(m, c.sound, c.side, known);
         let middle = |s: &Spot| (s.from + s.to) / 2.0;
@@ -177,7 +177,8 @@ impl Project {
             c.when(&at, fps).into_iter().map(|(i, k)| (k - long(i, k), k + long(i, k), all[i].word)).collect()
         } else {
             let (a, b) = c.part(fps);
-            let part = all.partition_point(|s| middle(s) < a - reach)..all.partition_point(|s| middle(s) <= b + reach);
+            let (low, high) = if c.reverse { (reach.1, reach.0) } else { reach };
+            let part = all.partition_point(|s| middle(s) < a - low)..all.partition_point(|s| middle(s) <= b + high);
             let on = |s: &Spot| {
                 let (x, y) = (c.frame_at(s.from, fps)?, c.frame_at(s.to, fps)?);
                 Some((x.min(y), x.max(y), s.word))
@@ -191,11 +192,14 @@ impl Project {
     /// Everything that is said on the open timeline, and what was cut out of it.
     pub fn transcript(&self) -> Transcript {
         let (mut known, mut seen, mut twice) = (Known::new(), HashSet::new(), HashSet::new());
-        let mut all: Vec<(usize, usize, Vec<Told>)> = vec![];
+        let mut all: Vec<(usize, Vec<Told>)> = vec![];
         for (track, t) in self.tracks.iter().enumerate().filter(|(_, t)| !t.mute) {
             for (i, c) in t.clips.iter().enumerate() {
                 let (start, len) = (c.start as f64, c.len as f64);
-                let words = self.words_on(c, self.fps, REACH, &mut known).into_iter().map(|(a, b, word)| {
+                // What nobody hears any more belongs to the clip before it, as far as the next one goes on with the same file.
+                let far = |o: Option<&Clip>, after| o.and_then(|o| self.apart(c, o, after)).map_or(REACH, |x| x.0.min(REACH));
+                let reach = (far(i.checked_sub(1).map(|k| &t.clips[k]), false), far(t.clips.get(i + 1), true));
+                let words = self.words_on(c, self.fps, reach, &mut known).into_iter().map(|(a, b, word)| {
                     let mid = (a + b) / 2.0;
                     let gone = if mid < 0.0 { Some(Gone::Before) } else { (mid >= len).then_some(Gone::After) };
                     let edge = |t: f64| start + if gone.is_none() { t.clamp(0.0, len) } else { t };
@@ -206,36 +210,30 @@ impl Project {
                     words.filter(|w| w.gone.is_some() || twice.insert((w.word, (w.middle() / 2.0).round() as i64))).collect();
                 seen.extend(words.iter().filter(|w| w.gone.is_none()).map(|w| w.word));
                 if !words.is_empty() {
-                    all.push((track, i, words));
+                    all.push((track, words));
                 }
             }
         }
-        // What nobody hears any more belongs to the clip before it, as far as the next one goes on with the same file.
         let mut tracks: Vec<Vec<Told>> = vec![vec![]; self.tracks.len()];
-        for (track, i, words) in all {
-            let clips = &self.tracks[track].clips;
-            let c = &clips[i];
-            let end = |o: Option<&Clip>, after: bool| self.edge(c, o?, after);
-            let first = i.checked_sub(1).and_then(|k| end(clips.get(k), false)).unwrap_or(f64::MIN);
-            let last = end(clips.get(i + 1), true).unwrap_or(f64::MAX);
+        for (track, words) in all {
             let of = |g: Option<Gone>| words.iter().copied().filter(move |w| w.gone == g);
             let before: Vec<Told> = of(Some(Gone::Before)).collect();
-            let mut before: Vec<Told> =
-                before.into_iter().rev().take_while(|w| w.middle() > first && seen.insert(w.word)).collect();
+            let mut before: Vec<Told> = before.into_iter().rev().take_while(|w| seen.insert(w.word)).collect();
             before.reverse();
-            let after: Vec<Told> = of(Some(Gone::After)).take_while(|w| w.middle() < last && seen.insert(w.word)).collect();
+            let after: Vec<Told> = of(Some(Gone::After)).take_while(|w| seen.insert(w.word)).collect();
             tracks[track].extend(before.into_iter().chain(of(None)).chain(after));
         }
         self.paragraphs(tracks)
     }
 
-    /// Where on the timeline `c` would be when `o`, the clip after or before it, begins or ends. None when that is another
-    /// recording, or not further on in this one.
-    fn edge(&self, c: &Clip, o: &Clip, after: bool) -> Option<f64> {
+    /// What is missing of the file between `c` and `o`, the clip after or before it: in seconds of the file, and in frames of `c`.
+    /// None when that is another recording, or not further on in this one.
+    fn apart(&self, c: &Clip, o: &Clip, after: bool) -> Option<(f64, f64)> {
         let same = c.kind == o.kind && (c.sound, c.reverse, c.freeze) == (o.sound, o.reverse, o.freeze) && !c.remapped() && !o.remapped();
-        let at = c.frame_at(o.moment(if after { 0.0 } else { o.len as f64 }, self.fps), self.fps).filter(|_| same)?;
-        let beyond = if after { at >= c.len as f64 - 0.5 } else { at <= 0.5 };
-        beyond.then_some(c.start as f64 + at)
+        let at = o.moment(if after { 0.0 } else { o.len as f64 }, self.fps);
+        let end = if after { c.len as f64 } else { 0.0 };
+        let frames = (c.frame_at(at, self.fps).filter(|_| same)? - end) * if after { 1.0 } else { -1.0 };
+        (frames >= -0.5).then(|| ((at - c.moment(end, self.fps)).abs(), frames.max(0.0)))
     }
 
     fn paragraphs(&self, tracks: Vec<Vec<Told>>) -> Transcript {
@@ -245,11 +243,21 @@ impl Project {
             let said = media.get(&w.word.media).and_then(|m| m.talks.get(w.word.talk)?.words.get(w.word.n));
             said.is_some_and(|s| ends_with(&s.text, STOPS))
         };
+        // some write no full stops
+        let full = |n: usize, last: &Told| n >= LONG && stops(last) || n >= 3 * LONG;
         // one that is gone stands at the edge it was cut off from
-        let place = |w: &Told| match (w.gone, self.clip(w.clip)) {
-            (Some(Gone::Before), Some(c)) => (c.start as f64, c.start as f64),
-            (Some(Gone::After), Some(c)) => (c.end() as f64, c.end() as f64),
+        let edges: HashMap<Id, (i64, i64)> = self.tracks.iter().flat_map(|t| &t.clips).map(|c| (c.id, (c.start, c.end()))).collect();
+        let place = |w: &Told| match (w.gone, edges.get(&w.clip)) {
+            (Some(Gone::Before), Some(c)) => (c.0 as f64, c.0 as f64),
+            (Some(Gone::After), Some(c)) => (c.1 as f64, c.1 as f64),
             _ => (w.from, w.to),
+        };
+        // What was between two words in their file counts too, or the text would flow together once its pauses are cut.
+        let paused = |a: &Told, b: &Told, now: f64| {
+            let near = (a.word.media, a.word.talk) == (b.word.media, b.word.talk) && a.word.n.abs_diff(b.word.n) == 1;
+            let (first, next) = if a.word.n < b.word.n { (a, b) } else { (b, a) };
+            let own = self.word(first.word).zip(self.word(next.word)).filter(|_| near);
+            now.max(own.map_or(0.0, |(x, y)| (y.start - x.end) as f64 / 1000.0 * second))
         };
         struct Phrase {
             from: f64,
@@ -260,9 +268,10 @@ impl Project {
         for words in tracks {
             let mut open = false;
             for w in words {
-                let (from, to) = if w.gone.is_some() { place(&w) } else { (w.from, w.to) };
+                let (from, to) = place(&w);
                 match all.last_mut().filter(|p| {
-                    open && from - p.to < BREATH * second && !(p.words.len() >= LONG && p.words.last().is_some_and(stops))
+                    let last = &p.words[p.words.len() - 1];
+                    open && paused(last, &w, from - p.to) < BREATH * second && !full(p.words.len(), last)
                 }) {
                     Some(p) => {
                         p.to = p.to.max(to);
@@ -279,8 +288,8 @@ impl Project {
         for p in all {
             let goes_on = out.parts.last().is_some_and(|l| {
                 let last = &out.words[l.end - 1];
-                let full = l.len() >= LONG && stops(last);
-                last.track == p.words[0].track && p.from - to < PAUSE * second && !full
+                let full = full(l.len(), last);
+                last.track == p.words[0].track && paused(last, &p.words[0], p.from - to) < PAUSE * second && !full
             });
             let from = out.words.len();
             out.words.extend(p.words);
@@ -345,7 +354,8 @@ impl Transcript {
                 let (before, after) = (low.map_or(x.start as f64, |w| w.to), high.map_or(y.end() as f64, |w| w.from));
 
                 let gap = (a.from - before).max(0.0);
-                let window = ((a.from - gap.min(f(2.0 * NEAR)) - f(LOOSE)).max(low.map_or(x.start as f64, Told::middle)), a.from + f(LOOSE));
+                let window =
+                    ((a.from - gap.min(f(2.0 * NEAR)) - f(LOOSE)).max(low.map_or(x.start as f64, Told::middle)), a.from + f(LOOSE));
                 let window = (window.0, window.1.min(a.middle()));
                 let mut start = quietest(x, window, a.from - (gap / 2.0).min(f(NEAR)), f(NEAR), level);
                 let gap = (after - b.to).max(0.0);
@@ -379,12 +389,13 @@ impl Transcript {
         for i in heard {
             let b = &self.words[i];
             if out(i) {
-                between.push(b);
+                between.push((i, b));
                 continue;
             }
             let was = last.replace(i);
             let gone = std::mem::take(&mut between);
-            let Some(was) = was else { continue };
+            // what comes after the first words when they go was a pause as well
+            let Some(was) = was.or(gone.last().map(|w| w.0)) else { continue };
             let a: &Told = &self.words[was];
             if a.to > b.to {
                 last = Some(was);
@@ -395,7 +406,7 @@ impl Transcript {
             }
             let steps = (secs * 20.0) as usize;
             let part = (3..steps.saturating_sub(2)).map(|s| a.to + (b.from - a.to) * s as f64 / steps as f64);
-            let part = part.filter(|t| !gone.iter().any(|w| w.from - 3.0 <= *t && *t <= w.to + 3.0));
+            let part = part.filter(|t| !gone.iter().any(|(_, w)| w.from - 3.0 <= *t && *t <= w.to + 3.0));
             let heard = |t: f64| loud(p, a, t, level).or_else(|| loud(p, b, t, level));
             let quiet = voice.is_none_or(|v| part.filter_map(heard).all(|l| l < v - 14.0));
             all.push(Pause { after: was, before: i, secs, quiet });
@@ -462,7 +473,8 @@ impl Project {
         let mut all = on.clone();
         all.extend(self.of_kind(TrackKind::Video).first());
         loop {
-            let groups: HashSet<Id> = all.iter().filter_map(|&t| self.tracks.get(t)).flat_map(|t| &t.clips).filter_map(|c| c.group).collect();
+            let groups: HashSet<Id> =
+                all.iter().filter_map(|&t| self.tracks.get(t)).flat_map(|t| &t.clips).filter_map(|c| c.group).collect();
             let joins = |t: &Track| t.clips.iter().any(|c| c.group.is_some_and(|g| groups.contains(&g)));
             let more: BTreeSet<usize> = (0..self.tracks.len()).filter(|t| all.contains(t) || joins(&self.tracks[*t])).collect();
             if more == all {
@@ -489,11 +501,15 @@ impl Project {
         ranges.iter().flat_map(|r| [r.0, r.1]).for_each(|at| self.split_across(&on, at));
         let before = self.clone();
         let mut sum = 0;
-        let sums: Vec<(i64, i64, i64)> = ranges.iter().map(|&(a, b)| (a, b, {
-            sum += b - a;
-            sum - (b - a)
-        }))
-        .collect();
+        let sums: Vec<(i64, i64, i64)> = ranges
+            .iter()
+            .map(|&(a, b)| {
+                (a, b, {
+                    sum += b - a;
+                    sum - (b - a)
+                })
+            })
+            .collect();
         // where a frame is afterwards, and whether it is gone
         let to = |t: i64| match sums.partition_point(|r| r.0 <= t).checked_sub(1).map(|i| sums[i]) {
             Some((a, b, gone)) if t < b => (a - gone, true),
@@ -545,15 +561,15 @@ impl Project {
             let c = &clips[i];
             let (start, end) = (c.start as f64, c.end() as f64);
             let other = if after { clips.get(i + 1) } else { i.checked_sub(1).map(|k| &clips[k]) };
-            let limit = other.and_then(|o| self.edge(c, o, after)).map(|at| if after { at - end } else { start - at });
+            let limit = other.and_then(|o| self.apart(c, o, after));
             let wanted = s.clone().filter(|i| back(*i)).map(|i| &told.words[i]);
             let far = wanted.map(|w| if after { w.to - end } else { start - w.from }).fold(0.0, f64::max);
             // half of the pause behind it comes too
             let rest = s.clone().filter(|i| !back(*i)).map(|i| &told.words[i]);
             let rest = rest.map(|w| if after { w.from - end } else { start - w.to }).filter(|x| *x >= far).fold(f64::MAX, f64::min);
             // more can be gone there than is shown
-            let whole = limit.filter(|n| rest == f64::MAX && n * c.speed <= REACH * second);
-            let n = whole.unwrap_or_else(|| far + ((rest.min(limit.unwrap_or(f64::MAX)) - far) / 2.0).clamp(0.0, NEAR * second));
+            let whole = limit.filter(|x| rest == f64::MAX && x.0 <= REACH).map(|x| x.1);
+            let n = whole.unwrap_or_else(|| far + ((rest.min(limit.map_or(f64::MAX, |x| x.1)) - far) / 2.0).clamp(0.0, NEAR * second));
             self.give_back(id, after, n.round() as i64, &on);
             not.extend(s.filter(|i| !back(*i)).map(|i| told.words[i].word));
         }
@@ -588,7 +604,11 @@ impl Project {
                 c.start += if front && Some(i) == one { n - room } else { n };
             }
             if let Some(c) = one.map(|i| &mut clips[i]) {
-                if front { c.shift_head(-room, fps) } else { c.set_tail(c.len + room, fps) }
+                if front {
+                    c.shift_head(-room, fps)
+                } else {
+                    c.set_tail(c.len + room, fps)
+                }
                 longer.push(c.id);
             }
         }

@@ -2755,6 +2755,12 @@ msgstr "У клипа может быть до 200000 маркеров"
 msgid "Up to 200 things can be followed in a file"
 msgstr "В одном файле можно отслеживать до 200 объектов"
 
+msgid "A file can have the words of up to 64 sounds"
+msgstr "В файле может быть текст не больше чем 64 звуковых дорожек"
+
+msgid "Up to 200000 words can be known of a sound"
+msgstr "В тексте одной звуковой дорожки может быть не больше 200000 слов"
+
 msgid "A speed curve can have up to 1000 points"
 msgstr "На кривой скорости может быть до 1000 точек"
 
@@ -4599,6 +4605,9 @@ msgstr "Магнит выключен"
 msgid "Removed {} from the project"
 msgstr "Убрано из проекта: {}"
 
+msgid "Corrected a word"
+msgstr "Исправлено слово"
+
 msgid "Changed the project"
 msgstr "Проект изменён"
 
@@ -4658,6 +4667,12 @@ msgstr "Закрыты промежутки: {}"
 
 msgid "Deleted {}"
 msgstr "Удалено: {}"
+
+msgid "Brought back “{w}”"
+msgstr "Возвращено «{w}»"
+
+msgid "Cut out “{w}”"
+msgstr "Вырезано «{w}»"
 
 msgid "Filled a gap with room tone"
 msgstr "Пробел заполнен тишиной комнаты"
@@ -5481,15 +5496,6 @@ msgstr "Выделить клипы того же цвета"
 msgid "Select clips with the same effect"
 msgstr "Выделить клипы с тем же эффектом"
 
-msgid "Select a clip from a file first"
-msgstr "Сначала выберите клип из файла"
-
-msgid "Select a clip with a colour on the timeline first"
-msgstr "Сначала выберите клип, которому задан цвет на таймлайне"
-
-msgid "Select a clip with an effect first"
-msgstr "Сначала выберите клип с эффектом"
-
 msgid "Deselect all"
 msgstr "Снять выделение"
 
@@ -5820,6 +5826,9 @@ msgstr "Заполнить тишиной комнаты"
 msgid "Teleprompter"
 msgstr "Телесуфлёр"
 
+msgid "Transcript"
+msgstr "Расшифровка"
+
 msgid "Captions from speech"
 msgstr "Субтитры из речи"
 
@@ -5837,6 +5846,9 @@ msgstr "добавить загрузить открыть файлы видео
 
 msgid "subtitles srt vtt"
 msgstr "сабы srt vtt"
+
+msgid "text words speech edit cut by text transcribe filler um silence pauses clean"
+msgstr "текст слова речь монтаж по тексту расшифровка транскрипция паразиты паузы тишина эээ почистить"
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "авто автоматические субтитры расшифровка распознавание речи транскрипция голос текст сабы"
@@ -6041,6 +6053,15 @@ msgstr "Сначала выберите видео или фото или пос
 
 msgid "Select a title or a picture that lies above a video"
 msgstr "Выберите титр или картинку, которая лежит над видео"
+
+msgid "Select a clip from a file first"
+msgstr "Сначала выберите клип из файла"
+
+msgid "Select a clip with a colour on the timeline first"
+msgstr "Сначала выберите клип, которому задан цвет на таймлайне"
+
+msgid "Select a clip with an effect first"
+msgstr "Сначала выберите клип с эффектом"
 
 msgid "Not pasted: {}"
 msgstr "Не вставлено: {}"
@@ -7353,6 +7374,9 @@ msgstr "Чтобы создать обложку, сначала заверши�
 msgid "Thumbnail"
 msgstr "Обложка"
 
+msgid "the picture was not saved"
+msgstr "картинка не сохранена"
+
 msgid "The project has changed. Make the thumbnail again."
 msgstr "Проект изменился. Создайте обложку ещё раз."
 
@@ -8598,11 +8622,11 @@ msgstr "Как будто вырезано из бумаги"
 msgid "Their words are in the list of captions."
 msgstr "Их слова в списке субтитров."
 
-msgid "Different texts, typing replaces them all"
-msgstr "Разные тексты, ввод заменит все"
-
 msgid "This text is so long that it gets softer. Split it into several clips to keep it sharp."
 msgstr "Текст слишком длинный и теряет резкость. Разделите его на несколько клипов, чтобы он остался чётким."
+
+msgid "Different texts, typing replaces them all"
+msgstr "Разные тексты, ввод заменит все"
 
 msgid "Flat"
 msgstr "Плоский"
@@ -11452,12 +11476,20 @@ msgstr "Скопировано, вставьте туда, где сообщае
 msgid "Not in this computer: {}"
 msgstr "На этом компьютере нет: {}"
 
+# ---------- ui/settings/keymap.rs ----------
+
+msgid "no key"
+msgstr "нет клавиши"
+
 # ---------- ui/settings/mod.rs ----------
 
 msgid "could not save the settings: {e}"
 msgstr "не удалось сохранить настройки: {e}"
 
 # ---------- ui/settings/portable.rs ----------
+
+msgid "No usable settings in this file."
+msgstr "В файле нет подходящих настроек."
 
 msgid "Shortcut conflict with another window. Reopen rustcut and try again."
 msgstr "Сочетание клавиш уже назначено в другом окне. Откройте rustcut заново и повторите попытку."
@@ -11472,33 +11504,6 @@ msgid "That file already exists. Choose a new name."
 msgstr "Такой файл уже есть. Выберите другое имя."
 
 # ---------- ui/settings/window.rs ----------
-
-msgid "Import settings?"
-msgstr "Импортировать настройки?"
-
-msgid "The preferences and shortcuts in this file will replace yours. Missing, invalid and conflicting entries stay as they are."
-msgstr "Настройки и сочетания клавиш из файла заменят ваши. Если значение отсутствует, неверно или вызывает конфликт, сохранится прежнее."
-
-msgid "No usable settings in this file."
-msgstr "В файле нет подходящих настроек."
-
-msgid "Your settings already match."
-msgstr "У вас уже такие настройки."
-
-msgid "Settings imported"
-msgstr "Настройки импортированы"
-
-msgid "Export or import settings"
-msgstr "Экспорт и импорт настроек"
-
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука и сочетания клавиш. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
-
-msgid "Printable key map"
-msgstr "Сочетания клавиш для печати"
-
-msgid "Save all shortcuts in a text file. Print it with a fixed-width font."
-msgstr "Сохраните все сочетания клавиш в текстовом файле. Для печати выберите моноширинный шрифт."
 
 msgid "General"
 msgstr "Общие"
@@ -11527,6 +11532,18 @@ msgstr "Выберите подходящую папку без ссылок и 
 msgid "Search"
 msgstr "Поиск"
 
+msgid "Import settings?"
+msgstr "Импортировать настройки?"
+
+msgid "The preferences and shortcuts in this file will replace yours. Missing, invalid and conflicting entries stay as they are."
+msgstr "Настройки и сочетания клавиш из файла заменят ваши. Если значение отсутствует, неверно или вызывает конфликт, сохранится прежнее."
+
+msgid "Your settings already match."
+msgstr "У вас уже такие настройки."
+
+msgid "Settings imported"
+msgstr "Настройки импортированы"
+
 msgid "Own value"
 msgstr "Своё значение"
 
@@ -11547,6 +11564,18 @@ msgstr "При запуске rustcut выбрать, что продолжит�
 
 msgid "Your profile there says what you are doing, how long the video is, and since when. Never its name or a picture of it"
 msgstr "В вашем профиле видно, что вы делаете, какой длины видео и как давно. Названия и кадры не показываются никогда"
+
+msgid "Export or import settings"
+msgstr "Экспорт и импорт настроек"
+
+msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
+msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука и сочетания клавиш. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
+
+msgid "Printable key map"
+msgstr "Сочетания клавиш для печати"
+
+msgid "Save all shortcuts in a text file. Print it with a fixed-width font."
+msgstr "Сохраните все сочетания клавиш в текстовом файле. Для печати выберите моноширинный шрифт."
 
 msgid "Library and timeline"
 msgstr "Библиотека и таймлайн"
@@ -11764,9 +11793,6 @@ msgstr "Оставить это действие без клавиши"
 msgid "Press a key"
 msgstr "Нажмите клавишу"
 
-msgid "no key"
-msgstr "нет клавиши"
-
 msgid "Click, then press the new key"
 msgstr "Щёлкните и нажмите новую клавишу"
 
@@ -11916,11 +11942,14 @@ msgstr "Колесо: приблизить. {} и колесо: приблизи
 
 # ---------- ui/speech.rs ----------
 
-msgid "Listening {:.0}%"
-msgstr "Прослушивание {:.0}%"
-
 msgid "Writes captions from speech. Click to see more"
 msgstr "Пишет субтитры из речи. Щёлкните, чтобы увидеть подробности"
+
+msgid "Speech recognition for the transcript. Click to see more"
+msgstr "Идёт распознавание речи для расшифровки. Нажмите, чтобы открыть её"
+
+msgid "Listening {:.0}%"
+msgstr "Прослушивание {:.0}%"
 
 msgid "Another project is open, the captions were not finished"
 msgstr "Открыт другой проект, субтитры не закончены"
@@ -11997,14 +12026,14 @@ msgstr "С плашкой сзади"
 msgid "Larger and in another colour"
 msgstr "Крупнее и другим цветом"
 
+msgid "You can close this window and keep editing. The captions appear when it is done."
+msgstr "Окно можно закрыть и работать дальше. Субтитры появятся, когда всё будет готово."
+
 msgid "{} left"
 msgstr "Осталось {}"
 
 msgid "{text}. It hears {n}"
 msgstr "{text}. Слышен язык: {n}"
-
-msgid "You can close this window and keep editing. The captions appear when it is done."
-msgstr "Окно можно закрыть и работать дальше. Субтитры появятся, когда всё будет готово."
 
 msgid "The speech recognition file was damaged and has been deleted. Download it again"
 msgstr "Файл для распознавания речи повреждён и удалён. Загрузите его ещё раз"
@@ -12334,6 +12363,159 @@ msgstr "Объект «{name}» потерялся по пути. Перейди
 msgid "The whole video is upright now. Choose Fill for the other clips, or follow something in them too"
 msgstr "Теперь всё видео вертикальное. Для других клипов выберите «Заполнить» или отследите что-нибудь и в них"
 
+# ---------- ui/transcript.rs ----------
+
+msgid "You can keep editing. The words appear here when it's done."
+msgstr "Можно продолжать монтаж. Когда всё будет готово, текст появится здесь."
+
+msgid "No speech on the timeline yet"
+msgstr "На таймлайне пока нет речи"
+
+msgid "Put a video or a recording there. Then you can cut it by deleting words"
+msgstr "Добавьте туда видео или запись, и его можно будет резать, удаляя слова"
+
+msgid "No words were recognised"
+msgstr "Ни одного слова не распознано"
+
+msgid "Nobody seems to speak in the clips on the timeline"
+msgstr "Похоже, в клипах на таймлайне никто не говорит"
+
+msgid "Turn what is said into text. Delete a word or a sentence there, and it's cut out of the video"
+msgstr "Речь станет текстом. Удалите в нём слово или фразу, и они исчезнут из видео"
+
+msgid "Cut the video by its words"
+msgstr "Монтаж по тексту"
+
+msgid "Recognise speech"
+msgstr "Распознать речь"
+
+msgid "The files on the timeline are missing"
+msgstr "Файлы с таймлайна не найдены"
+
+msgid "No speech was recognised"
+msgstr "Речь не распознана"
+
+msgid "pause {secs:.1} → {keep:.1} s"
+msgstr "пауза {secs:.1} → {keep:.1} с"
+
+msgid "pause {secs:.1} s"
+msgstr "пауза {secs:.1} с"
+
+msgid "Create captions"
+msgstr "Сделать субтитры"
+
+msgid "From these words, without listening again"
+msgstr "Из этого текста, без нового распознавания"
+
+msgid "Copy all of the text"
+msgstr "Скопировать весь текст"
+
+msgid "Show what was cut out"
+msgstr "Показывать вырезанное"
+
+msgid "Show words that were cut out, crossed out. Click one to bring it back"
+msgstr "Показывать вырезанные слова зачёркнутыми. Нажмите на них, чтобы вернуть"
+
+msgid "Finds filler words, long pauses and sentences said twice"
+msgstr "Находит слова-паразиты, длинные паузы и фразы, сказанные дважды"
+
+msgid "1 recording has no text yet"
+msgstr "Текста одной записи ещё нет"
+
+msgid "{n} recordings have no text yet"
+msgstr "Ещё нет текста {n} {n|записи|записей|записей}"
+
+#. the button that looks for filler words and pauses
+msgctxt "transcript"
+msgid "Clean up"
+msgstr "Почистить"
+
+msgid "Select words and press Delete to cut them out"
+msgstr "Выделите слова и нажмите Delete, чтобы вырезать"
+
+msgid "Cut out"
+msgstr "Вырезать"
+
+msgid "Closes the gap. Delete does the same"
+msgstr "Без промежутка на этом месте. То же делает Delete"
+
+msgid "Bring back"
+msgstr "Вернуть"
+
+msgid "1 word"
+msgstr "1 слово"
+
+msgid "{} words"
+msgstr "{1} {1|слово|слова|слов}"
+
+msgid "{words}, {secs:.1} s"
+msgstr "{words}, {secs:.1} с"
+
+msgid "Was cut out. Click to bring it back"
+msgstr "Вырезано. Нажмите, чтобы вернуть"
+
+msgid "Click to keep it or to cut it out"
+msgstr "Нажмите, чтобы оставить или вырезать"
+
+msgid "Not understood well. Double click to correct it"
+msgstr "Распознано неуверенно. Исправить можно двойным щелчком"
+
+msgid "Click to keep it or to shorten it"
+msgstr "Нажмите, чтобы оставить или сократить"
+
+msgid "Correct the word"
+msgstr "Исправить слово"
+
+# ---------- ui/transcript/tidy.rs ----------
+
+msgid "Filler sounds"
+msgstr "Звуки-паразиты"
+
+msgid "Um, uh and the like"
+msgstr "Эээ, эм и подобные"
+
+msgid "Words that may be fillers"
+msgstr "Возможно, паразиты"
+
+msgid "Like, you know. Only you can tell, so none is chosen until you do it"
+msgstr "Ну, вот, как бы. Нужны ли они, решать вам, поэтому сами они не выбираются"
+
+msgid "Said twice"
+msgstr "Сказано дважды"
+
+msgid "A sentence that was started again. The last time stays"
+msgstr "Фраза, начатая заново. Останется последний вариант"
+
+msgid "Pauses"
+msgstr "Паузы"
+
+msgid "They get shorter and never go completely. One in which something can be heard is marked and stays"
+msgstr "Они станут короче, но не исчезнут. Если в паузе что-то слышно, она будет отмечена и останется"
+
+msgid "{} shorter"
+msgstr "короче на {}"
+
+msgid "{on} of {all}"
+msgstr "{on} из {all}"
+
+msgid "Over"
+msgstr "Длиннее"
+
+msgid "become"
+msgstr "сократить до"
+
+msgid "Go to the next mark"
+msgstr "Перейти к следующей отметке"
+
+msgid "Nothing to cut"
+msgstr "Вырезать нечего"
+
+msgid "Cut 1 place"
+msgstr "Вырезать 1 место"
+
+msgid "Cut {n} places"
+msgstr "Вырезать {n} {n|место|места|мест}"
+
 # ---------- ui/transport.rs ----------
 
 msgid "Shape of the video"
@@ -12410,9 +12592,6 @@ msgstr "Не делает их и экономит место, перемотк�
 
 msgid "Saved {} ({})"
 msgstr "Сохранено {} ({})"
-
-msgid "the picture was not saved"
-msgstr "картинка не сохранена"
 
 msgid "Type a time and press Enter to go there. 1512 is 15 seconds and 12 frames."
 msgstr "Введите время и нажмите Enter, чтобы перейти к нему. 1512 это 15 секунд и 12 кадров."
@@ -12947,8 +13126,8 @@ msgstr "Отбор"
 msgid "Assemble"
 msgstr "Отбор"
 
-msgid "Source next to the player, to pick the good parts of long footage"
-msgstr "Исходник рядом с плеером, чтобы выбирать удачные части из длинной съёмки"
+msgid "Transcript and source next to the player, to pick the good parts of long footage"
+msgstr "Расшифровка и исходник рядом с плеером, чтобы выбирать удачные части из длинной съёмки"
 
 msgctxt "page"
 msgid "Animate"

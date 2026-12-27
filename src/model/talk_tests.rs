@@ -20,7 +20,17 @@ fn talk(text: &str) -> Talk {
 /// a film of a minute in which that is said, at 30 frames a second: word n from frame 30 + 12 n to 39 + 12 n
 fn film(text: &str) -> Project {
     let mut p = Project::default();
-    p.media.push(Media { id: 100, dur: 60.0, video: true, audio: true, w: 64, h: 36, fps: 30.0, talks: vec![talk(text)], ..Default::default() });
+    p.media.push(Media {
+        id: 100,
+        dur: 60.0,
+        video: true,
+        audio: true,
+        w: 64,
+        h: 36,
+        fps: 30.0,
+        talks: vec![talk(text)],
+        ..Default::default()
+    });
     p.media.push(Media { id: 101, dur: 300.0, audio: true, name: "song.mp3".into(), ..Default::default() });
     p.next_id = 200;
     p.tracks[0].clips.push(Clip::new(1, Kind::Media(100), 0, 1800));
@@ -301,6 +311,9 @@ fn paragraphs_end_at_pauses_and_with_the_speaker() {
         t.parts.iter().map(one).collect::<Vec<_>>()
     };
     assert_eq!(parts(&p), [(0, "one two".to_string()), (0, "three four".into())]);
+    p.cut_out(&[(66, 100)], &[0].into());
+    assert_eq!(parts(&p).len(), 2, "a pause that was shortened still ends a paragraph");
+    p = film("one two | three four");
     p.media.push(Media { id: 103, dur: 60.0, audio: true, talks: vec![talk("| hello")], ..Default::default() });
     p.tracks[1].clips.push(Clip::new(61, Kind::Media(103), 0, 1800));
     p.media[1].talks = vec![talk("never")];
@@ -366,8 +379,18 @@ fn pauses_are_shortened_and_not_taken_away() {
     // a word that goes too makes one pause of two
     let one = t.pauses(&p, &|i| i == 3, 1.0, &quiet);
     assert_eq!((one.len(), one[1].after, one[1].before, (one[1].secs * 10.0).round()), (2, 2, 4, 25.0));
+    let first = t.pauses(&p, &|i| i < 2, 1.0, &quiet);
+    assert_eq!((first[0].after, first[0].before), (1, 2), "the film does not begin with the pause behind what went");
     // laughter is no silence
-    let level = |_: &Clip, k: f64| Some(if (80.0..90.0).contains(&k) || (180.0..190.0).contains(&k) { -20.0 } else if (70.0..110.0).contains(&k) { -60.0 } else { -18.0 });
+    let level = |_: &Clip, k: f64| {
+        Some(if (80.0..90.0).contains(&k) || (180.0..190.0).contains(&k) {
+            -20.0
+        } else if (70.0..110.0).contains(&k) {
+            -60.0
+        } else {
+            -18.0
+        })
+    };
     assert!(!t.pauses(&p, &none, 1.0, &level)[0].quiet);
     let level = |_: &Clip, k: f64| Some(if (54.0..112.0).contains(&k) { -60.0 } else { -18.0 });
     assert_eq!(t.pauses(&p, &none, 1.0, &level).iter().map(|x| x.quiet).collect::<Vec<_>>(), [true, false]);
@@ -416,11 +439,12 @@ fn words_of_files_are_saved_and_limited() {
     p.transcript();
 }
 
-/// a recording of three hours with 27 000 words
+/// A recording of three hours with 27 000 words
 pub fn long() -> Project {
     let mut p = film("");
     p.media[0].dur = 11_000.0;
-    let word = |i: i64| Said { text: if i % 5 == 4 { "um".into() } else { format!("word{i}") }, start: i * 400, end: i * 400 + 300, sure: 90 };
+    let word =
+        |i: i64| Said { text: if i % 5 == 4 { "um".into() } else { format!("word{i}") }, start: i * 400, end: i * 400 + 300, sure: 90 };
     p.media[0].talks = vec![Talk { words: Arc::new((0..27_000).map(word).collect()), ..Default::default() }];
     p.tracks[0].clips[0].len = 11_000 * 30;
     p

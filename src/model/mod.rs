@@ -69,7 +69,7 @@ mod sync;
 mod take;
 mod talk;
 #[cfg(test)]
-mod talk_tests;
+pub mod talk_tests;
 mod template;
 #[cfg(test)]
 pub mod tests;

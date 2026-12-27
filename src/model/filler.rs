@@ -4,7 +4,7 @@ use super::spoken::bare;
 use crate::model::*;
 use std::collections::HashMap;
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Why {
     /// "um", it means nothing
     Filler,
@@ -125,8 +125,7 @@ impl Transcript {
             let is = |list: &str, w: &str| list.split(' ').any(|x| x == w);
             let filler: Vec<bool> = text.iter().map(|w| is(t.filler, w)).collect();
             // a sentence is the same with another "um" in it
-            let (real, plain): (Vec<usize>, Vec<String>) =
-                (0..text.len()).filter(|i| !filler[*i]).map(|i| (i, text[i].clone())).unzip();
+            let (real, plain): (Vec<usize>, Vec<String>) = (0..text.len()).filter(|i| !filler[*i]).map(|i| (i, text[i].clone())).unzip();
             let mut taken = vec![false; text.len()];
             let mut add = |why, r: std::ops::Range<usize>| {
                 let words: Vec<usize> = r.clone().filter(|i| !taken[*i]).map(|i| lane[i]).collect();

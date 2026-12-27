@@ -214,6 +214,7 @@ impl App {
             Now { doing: part.unwrap_or(self.space.doing()), video: ed.p.fps.secs(ed.p.duration()) }
         }));
         ed.tutorial_keys();
+        super::transcript::keys(ed, &ctx);
         for a in keys::pressed(&ctx, &ed.settings.keys) {
             ed.act(a);
         }
@@ -408,23 +409,36 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                 })
             });
             let tools = ui.menu_button(t!("Tools"), |ui| {
-                ui.set_min_width(240.0);
-                use Action::*;
-                for a in [Listen, ShowCaptions, Record, RecordScreen, ShowPrompter, MakeMulticam, SyncSound, FillRoom, CopyCredits] {
-                    item(ed, ui, a, true);
-                }
-                ui.separator();
-                for a in [FindBeats, TapBeat, CutBeats, CutBeats2, CutBeats4, PlaceBeats, PlaceBeats2, PlaceBeats4] {
-                    item(ed, ui, a, true);
-                }
-                ui.separator();
-                for a in [FindAlike, CutMarkers, PlaceMarkers] {
-                    item(ed, ui, a, true);
-                }
-                ui.separator();
-                for a in [FitMusic, ShowTones, ShowLoudness, ShowScopes] {
-                    item(ed, ui, a, true);
-                }
+                widgets::long_menu(ui, |ui| {
+                    ui.set_min_width(240.0);
+                    use Action::*;
+                    for a in [
+                        ShowTranscript,
+                        Listen,
+                        ShowCaptions,
+                        Record,
+                        RecordScreen,
+                        ShowPrompter,
+                        MakeMulticam,
+                        SyncSound,
+                        FillRoom,
+                        CopyCredits,
+                    ] {
+                        item(ed, ui, a, true);
+                    }
+                    ui.separator();
+                    for a in [FindBeats, TapBeat, CutBeats, CutBeats2, CutBeats4, PlaceBeats, PlaceBeats2, PlaceBeats4] {
+                        item(ed, ui, a, true);
+                    }
+                    ui.separator();
+                    for a in [FindAlike, CutMarkers, PlaceMarkers] {
+                        item(ed, ui, a, true);
+                    }
+                    ui.separator();
+                    for a in [FitMusic, ShowTones, ShowLoudness, ShowScopes] {
+                        item(ed, ui, a, true);
+                    }
+                })
             });
             tutorial::spot(ui, "Tools", tools.response.rect);
             ui.menu_button(t!("View"), |ui| space.menu(ui));

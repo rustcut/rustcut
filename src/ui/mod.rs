@@ -45,6 +45,7 @@ mod theme;
 mod thumbs;
 mod timeline;
 mod tracing;
+mod transcript;
 mod transport;
 mod trouble;
 mod tutorial;

@@ -3,7 +3,9 @@ use super::*;
 /// Three words of a low voice with 100 ms of nearly nothing between them. The times that were written down are off by up to 60 ms.
 fn speech(s: &mut Studio) -> Id {
     // each swells and dies away in 10 ms
-    let on = |t: f32| [(0.52, 0.86), (0.96, 1.40), (1.50, 1.90)].map(|r| ((t - r.0).min(r.1 - t) * 100.0).clamp(0.0, 1.0)).into_iter().sum::<f32>();
+    let on = |t: f32| {
+        [(0.52, 0.86), (0.96, 1.40), (1.50, 1.90)].map(|r| ((t - r.0).min(r.1 - t) * 100.0).clamp(0.0, 1.0)).into_iter().sum::<f32>()
+    };
     let m = s.media(3.0, |i| (0.004 + 0.5 * on(i / SR as f32)) * (TAU * 130.0 * i / SR as f32 + 0.7).sin());
     let said = |text: &str, start, end| Said { text: text.into(), start, end, sure: 90 };
     let words = vec![said("one", 500, 800), said("two", 900, 1420), said("three", 1520, 1900)];

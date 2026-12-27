@@ -153,10 +153,10 @@ fn whole_files_are_heard_once() {
     let all = unheard(&s.p);
     assert_eq!(all, [(one, 0, Channel::Both), (two, 0, Channel::Left)]);
     let q = in_a_row(&s.p, &all);
-    assert_eq!(q.tracks[0].clips.iter().map(|c| (c.start, c.len, c.src_in, c.side)).collect::<Vec<_>>(), [
-        (0, 150, 0.0, Channel::Both),
-        (210, 150, 0.0, Channel::Left)
-    ]);
+    assert_eq!(
+        q.tracks[0].clips.iter().map(|c| (c.start, c.len, c.src_in, c.side)).collect::<Vec<_>>(),
+        [(0, 150, 0.0, Channel::Both), (210, 150, 0.0, Channel::Left)]
+    );
     let said = |text: &str, start, end| Said { text: text.into(), start, end, sure: 90 };
     let talks = by_file(&q, &[said("a", 100, 400), said("b", 4900, 5050), said("c", 7100, 7500)]);
     let words = |t: &Talk| t.words.iter().map(|w| (w.text.clone(), w.start, w.end)).collect::<Vec<_>>();
