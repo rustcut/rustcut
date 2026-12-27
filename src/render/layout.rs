@@ -226,8 +226,11 @@ pub(super) fn place_in(
         let (back, forth) = (-high.max(0.0) * 1.02, (size - low).max(0.0) * 1.02);
         let (out, other) = if p.side.vec()[axis] < 0.0 { (back, forth) } else { (forth, back) };
         by[axis] += p.travel * out;
-        let way = p.through * (out - other);
-        by[axis] += if way.abs() < out.abs() { way } else { way - (out - other) };
+        if p.through != 0.0 {
+            // easing can go below zero first, that is no way out on the other side
+            let round = p.through * (out - other).abs() >= out.abs();
+            by[axis] += (p.through - round as u8 as f32) * (out - other);
+        }
         by = [by[0] + p.shift[0] * canvas.0, by[1] + p.shift[1] * canvas.1];
 
         u.more[0] *= p.alpha.clamp(0.0, 1.0);

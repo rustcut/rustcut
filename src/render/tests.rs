@@ -385,6 +385,22 @@ fn a_ticker_goes_out_and_comes_in_on_the_other_side() {
 }
 
 #[test]
+fn what_lies_outside_stays_there_without_a_ticker() {
+    let (fps, natural, canvas) = (Project::default().fps, (200.0, 100.0), (640.0, 360.0));
+    let right = |c: &Clip, t: i64| place(c, t as f64, &c.poses(t as f64, 0, fps), natural, canvas).at(1.0, 1.0)[0];
+    let mut c = Clip::new(5, Kind::Text(TextStyle::default()), 0, 200);
+    c.anim(Param::X).v = -0.7;
+    c.anim_loop = vec![Motion { len: 100, ..Motion::new(MotionKind::Pulse, fps) }];
+    assert!((0..100).all(|t| right(&c, t) < 0.0));
+    // easing that goes back a little before it starts
+    c.anim(Param::X).v = -0.6;
+    let ease = Ease::Curve(Curve::Back, Dir::In);
+    c.anim_loop = vec![Motion { len: 100, side: Side::Left, ease, ..Motion::new(MotionKind::Ticker, fps) }];
+    let jumps = (0..100).filter(|t| (right(&c, t + 1) - right(&c, *t)).abs() > 300.0).count();
+    assert_eq!(jumps, 1);
+}
+
+#[test]
 fn proxies_look_like_the_source() {
     let d = dir("proxylook");
     let gpu = Gpu::headless().unwrap();
