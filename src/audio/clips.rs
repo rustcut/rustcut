@@ -2,6 +2,7 @@
 use crate::audio::stretch::{Sound, Stretch};
 use crate::audio::*;
 use crate::model::*;
+use crate::plugins::Need;
 use std::collections::HashMap;
 
 /// clip edges with silence next to them fade this many samples, a cut through a wave clicks
@@ -240,6 +241,43 @@ fn joined(a: &Clip, b: &Clip, fps: Fps) -> bool {
     let goes_on = (a.moment(a.len as f64, fps) - b.moment(0.0, fps)).abs() < 0.001;
     let kinds = |a: &[Effect], b: &[Effect]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.fx.same_kind(&b.fx));
     same && sound && goes_on && kinds(&a.sound_effects, &b.sound_effects)
+}
+
+/// The plugins that are heard between sample `at` and `reach` samples later, or earlier when that is below zero: those of the clips
+/// that begin there. With `now` also those that are heard at `at` already.
+pub fn coming(p: &Project, at: i64, reach: i64, now: bool) -> Vec<Need> {
+    let mut all = vec![];
+    let mut add = |effects: &[Effect], frame: f64| {
+        for e in effects.iter().filter(|e| !e.off) {
+            if let Some(of) = e.plugin() {
+                all.push(Need { of: *of, state: e.state.clone(), turned: e.turned_at(frame) });
+            }
+        }
+    };
+    let head = at as f64 / SR as f64 * p.fps.f64();
+    for t in p.strips().filter(|_| now) {
+        if p.hears(t) {
+            add(&t.effects, head);
+        }
+    }
+    for t in p.tracks.iter().filter(|t| p.hears(t)) {
+        let first = t.clips.partition_point(|c| p.fps.sample(c.end()) < at.min(at + reach));
+        for (i, c) in t.clips.iter().enumerate().skip(first) {
+            let (from, to) = (p.fps.sample(c.start - t.lead(i)), p.fps.sample(c.end()));
+            if from > at.max(at + reach) {
+                break;
+            }
+            let here = (from..to).contains(&at);
+            // the one before gives it its effects
+            let goes_on = reach > 0 && !here && i > 0 && joined(&t.clips[i - 1], c, p.fps);
+            // the mixer is ahead of the ears, so one that begins in a moment has its plugins already
+            let begins = (if reach > 0 { from - at } else { at - to }) > SR / 5;
+            if p.sounds(c) && !goes_on && (now || begins) {
+                add(&c.sound_effects, if here { head - c.start as f64 } else { 0.0 });
+            }
+        }
+    }
+    all
 }
 
 impl ClipChains {

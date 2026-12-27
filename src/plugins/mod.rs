@@ -67,6 +67,8 @@ struct All {
     broken: Vec<((String, Option<u64>), String)>,
     /// effects whose plugin is later than the project says: where, which with which state, and samples
     late: Vec<(Seat, (String, Option<u64>), u32)>,
+    /// These are being started, for `expect`.
+    starting: Vec<(String, Option<u64>)>,
     idle: Vec<(Arc<Plug>, Instant)>,
     news: Vec<String>,
 }
@@ -77,6 +79,7 @@ static ALL: Mutex<All> = Mutex::new(All {
     slow: vec![],
     broken: vec![],
     late: vec![],
+    starting: vec![],
     idle: vec![],
     news: vec![],
 });
@@ -855,6 +858,75 @@ fn in_tests(_file: &Path) -> bool {
     return _file.starts_with(test_plugin::FILE) && !_file.ends_with("gone");
     #[cfg(not(test))]
     false
+}
+/// a plugin that will be heard soon, as it is set then
+#[derive(Clone)]
+pub struct Need {
+    pub of: Plugin,
+    pub state: Option<PluginState>,
+    pub turned: Vec<(u32, f32)>,
+}
+/// so many are started ahead of time
+const NEEDS: usize = 24;
+
+/// Starts what the player will need in a moment and what is not there yet, or the first sound would be heard without it. What is
+/// there stays. `held`: those that are in use now count too, as nothing plays and they will be free. Does not wait.
+pub fn expect(needs: Vec<Need>, held: bool) {
+    let key = |n: &Need| (n.of.of.id.clone(), n.state.as_ref().map(PluginState::id));
+    let can = |n: &Need| plugin_allowed(&n.of, n.state.as_ref()) && n.state.as_ref().is_none_or(|s| s.bytes().is_some());
+    let mut new = vec![];
+    let mut all = ALL.lock().unwrap();
+    let mut used = std::collections::BTreeSet::new();
+    let mut starting = all.starting.clone();
+    let busy: Vec<Arc<Plug>> = if held {
+        let idle: Vec<u32> = all.idle.iter().map(|i| i.0.n).collect();
+        let running = all.running.values().filter_map(Weak::upgrade).filter(|p| !p.dead.load(SeqCst));
+        let plugs = running.flat_map(|p| p.plugs.lock().unwrap().values().filter_map(Weak::upgrade).collect::<Vec<_>>());
+        plugs.filter(|p| !idle.contains(&p.n) && p.seat.lock().unwrap().is_some()).collect()
+    } else {
+        vec![]
+    };
+    for need in needs.into_iter().filter(can).take(NEEDS) {
+        let of = key(&need);
+        let works = !all.slow.contains(&of.0) && !all.broken.iter().any(|b| b.0 == of);
+        let file = all.known.get(&of.0).filter(|f| all.deaths.get(*f).is_none_or(|d| *d < LIVES));
+        if !works || file.is_none() {
+            continue;
+        }
+        let suits = |p: &Plug| {
+            let values = p.turned.lock().unwrap().keys().all(|id| need.turned.iter().any(|t| t.0 == *id));
+            !p.offline && p.id == of.0 && *p.told.lock().unwrap() == of.1 && values && !p.died()
+        };
+        if let Some(i) = all.idle.iter_mut().find(|i| !used.contains(&i.0.n) && suits(&i.0)) {
+            i.1 = Instant::now();
+            used.insert(i.0.n);
+        } else if let Some(p) = busy.iter().find(|p| !used.contains(&p.n) && suits(p)) {
+            used.insert(p.n);
+        } else if let Some(i) = starting.iter().position(|s| *s == of) {
+            starting.swap_remove(i);
+        } else {
+            all.starting.push(of.clone());
+            new.push((of, need));
+        }
+    }
+    drop(all);
+    for (of, need) in new {
+        std::thread::spawn(move || {
+            let start = || {
+                let h = hold_as(&need.of, need.state.as_ref(), &[], false, None)?;
+                h.loaded()?;
+                h.prepare(&need.turned)
+            };
+            let done = start();
+            let mut all = ALL.lock().unwrap();
+            let i = all.starting.iter().position(|s| *s == of);
+            i.into_iter().for_each(|i| _ = all.starting.swap_remove(i));
+            drop(all);
+            if let Err(no @ (No::Broken(_) | No::Errs)) = done {
+                does_not_work(&need.of, of.1, no.says(need.of.of.name));
+            }
+        });
+    }
 }
 /// One that only answers questions.
 pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {

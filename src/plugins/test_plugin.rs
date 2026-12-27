@@ -28,8 +28,10 @@ pub const DELAY: usize = 1000;
 /// samples "later" is late once its gain is 1 or more
 pub const LATER: usize = 3000;
 
-const IDS: [&CStr; 14] =
-    [c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays", c"stuck"];
+const IDS: [&CStr; 15] = [
+    c"huge", c"half", c"late", c"crash", c"hang", c"slow", c"mono", c"broken", c"hand", c"errs", c"later", c"offline", c"stays", c"stuck",
+    c"heavy",
+];
 
 pub static ENTRY: clap_plugin_entry =
     clap_plugin_entry { clap_version: CLAP_VERSION, init: Some(init), deinit: Some(deinit), get_factory: Some(factory) };
@@ -93,6 +95,9 @@ unsafe extern "C" fn create(_: *const clap_plugin_factory, host: *const clap_hos
     let id = unsafe { CStr::from_ptr(id) };
     let Some(i) = IDS.iter().position(|x| *x == id) else { return null() };
     let state = Box::new(State { id: IDS[i], line: [[0.0; 2]; DELAY].into(), chunks: 0, gain: 0.5, late: 200, offline: false, host });
+    if id == c"heavy" {
+        std::thread::sleep(Duration::from_millis(400));
+    }
     #[cfg(unix)]
     if id == c"stays" {
         extern "C" fn stay() {

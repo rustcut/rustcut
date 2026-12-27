@@ -375,6 +375,8 @@ pub struct State {
     own: Vec<Own>,
     /// the window of rustcut is in use
     front: bool,
+    /// when somebody looked last which plugins will be needed
+    expected: Option<Instant>,
     desk: Option<Desk>,
 }
 
@@ -539,6 +541,11 @@ pub fn tick(ed: &mut Editor) {
     }
     if ed.plugins.desk.as_ref().is_some_and(|d| d.used.elapsed() > Duration::from_secs(5)) {
         ed.plugins.desk = None;
+    }
+    // so that they are there when somebody presses play
+    if ed.rate == 0.0 && ed.plugins.expected.is_none_or(|t| t.elapsed() > Duration::from_secs(1)) {
+        ed.plugins.expected = Some(Instant::now());
+        plugins::expect(crate::audio::coming(&ed.p, ed.p.fps.sample(ed.head()), 2 * SR, true), true);
     }
     let now = ed.opened();
     if std::mem::replace(&mut ed.plugins.seen, now) != now {

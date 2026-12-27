@@ -189,7 +189,7 @@ fn processes_end_when_nobody_needs_them() {
 #[test]
 fn a_file_says_what_is_in_it() {
     let all = look_into(&Path::new(FILE).join("look")).unwrap();
-    assert_eq!(all.len(), 14);
+    assert_eq!(all.len(), 15);
     assert_eq!(all[2], About { id: "clap:late".into(), name: "Test".into(), maker: "rustcut".into() });
     assert!(look_into(Path::new("/not/there.clap")).is_err());
     let e = ready(plugin("ready", "late")).unwrap();
@@ -602,6 +602,39 @@ fn an_export_can_be_stopped_while_plugins_hang() {
     });
     assert_eq!(prog.end.lock().unwrap().take().unwrap(), Err(CANCELLED.into()));
     assert!(begin.elapsed() < Duration::from_secs(6) && !out.exists(), "{:?}", begin.elapsed());
+}
+
+#[test]
+fn a_clip_has_its_plugin_from_its_first_sample_on() {
+    let mut s = studio("plugin-ahead", &[]);
+    let e = Effect::new(Fx::Plugin(plugin("ahead", "heavy")));
+    let clip = |s: &mut Studio, start: i64, effects: Vec<Effect>| {
+        let id = s.p.id();
+        let c = Clip { start, len: 15, id, sound_effects: effects, ..s.p.tracks[0].clips[0].clone() };
+        s.p.tracks[0].clips.push(c);
+    };
+    clip(&mut s, 90, vec![e.clone()]);
+    clip(&mut s, 105, vec![e.clone()]);
+    clip(&mut s, 120, vec![e]);
+    s.p.tracks[0].clips.remove(0);
+    s.p.tracks[0].clips.iter_mut().for_each(|c| c.start -= 45);
+    let right = mix(&mut Mixer::new(None), &s, 0, 144_000, 1024);
+    // as the player does it, in real time
+    let mut m = Mixer::new(None);
+    let begin = Instant::now();
+    let mut wet = vec![];
+    for i in 0..140 {
+        std::thread::sleep((begin + Duration::from_micros(i as u64 * 21333)).saturating_duration_since(Instant::now()));
+        expect(crate::audio::coming(&s.p, i * 1024, 96_000, false), false);
+        hurry(Duration::from_secs(1));
+        wet.extend(mix(&mut m, &s, i * 1024, 1024, 1024));
+    }
+    HURRY.set(None);
+    let first = wet.iter().zip(&right).position(|(a, b)| (a[0] - b[0]).abs() > 1e-5);
+    assert_eq!(first, None, "of {}", wet.len());
+    let process = ALL.lock().unwrap().running[&Path::new(FILE).join("ahead")].upgrade().unwrap();
+    let started = process.plugs.lock().unwrap().values().filter_map(Weak::upgrade).filter(|p| !p.offline).count();
+    assert_eq!(started, 3, "one for each clip");
 }
 
 #[test]
