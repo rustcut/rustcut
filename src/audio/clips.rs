@@ -4,7 +4,7 @@ use crate::audio::*;
 use crate::model::*;
 use std::collections::HashMap;
 
-/// clip edges with silence next to them fade this many samples, a cut through a wave clicks
+/// clip edges fade this many samples unless the sound goes on in the next clip, a cut through a wave clicks
 const EDGE: i64 = 128;
 const STEP: i64 = CHUNK as i64;
 
@@ -45,6 +45,11 @@ impl<'a> Piece<'a> {
             let ends = [a < 1e-4, b > m.dur - 1e-4];
             if c.reverse { [ends[1], ends[0]] } else { ends }
         });
+        // the wave goes on over the cut as if there was none
+        let smooth = |a: &Clip, b: &Clip| {
+            let same = a.kind == b.kind && (a.sound, a.side) == (b.sound, b.side) && p.sounds(a) && p.sounds(b);
+            same && (a.moment(a.len as f64, p.fps) - b.moment(0.0, p.fps)).abs() < 0.001
+        };
         Piece {
             p,
             c,
@@ -55,8 +60,8 @@ impl<'a> Piece<'a> {
             lead,
             next,
             goes_on: [before.is_some_and(|b| p.goes_on(b, c)), after.is_some_and(|n| p.goes_on(c, n))],
-            open: !whole[0] && (missing.0 > 0 || lead.is_none() && !before.is_some_and(|b| p.sounds(b))),
-            shut: !whole[1] && (next.is_some_and(|t| late < t.1) || next.is_none() && !after.is_some_and(|n| p.sounds(n))),
+            open: !whole[0] && (missing.0 > 0 || lead.is_none() && !before.is_some_and(|b| smooth(b, c))),
+            shut: !whole[1] && (next.is_some_and(|t| late < t.1) || next.is_none() && !after.is_some_and(|n| smooth(c, n))),
             fps: p.fps,
             first: (c.src_in * SR as f64).round() as i64,
         }
