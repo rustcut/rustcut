@@ -773,28 +773,92 @@ fn a_vst2_plugin_does_the_same() {
     HURRY.set(None);
 }
 
+/// One that does something wrong, see test_vst2.rs.
+fn wrong(what: &str) -> Plugin {
+    let test = format!("wrong-{what}");
+    vst2(&test, "half")
+}
+/// what an export makes of it, and the sound before that
+fn with(e: Effect, name: &str) -> (Vec<Frame>, Vec<Frame>) {
+    let mut s = studio(name, &[]);
+    let dry = whole(&s);
+    s.p.tracks[0].effects = vec![e];
+    (whole(&s), dry)
+}
+
+#[test]
+fn a_vst2_plugin_that_wants_more_channels_has_room_for_them() {
+    let e = ready(wrong("grows")).unwrap();
+    let (wet, dry) = with(e, "plugin-grows");
+    assert_eq!(failed(), None);
+    assert!(most(&wet, &dry, 0.5) < 1e-6);
+    assert!(!ALL.lock().unwrap().news.iter().any(|n| n.contains("wrong-grows")));
+}
+
+#[test]
+fn a_vst2_plugin_may_get_its_number_late() {
+    let (wet, dry) = with(ready(wrong("number")).unwrap(), "plugin-number");
+    assert!(most(&wet, &dry, 0.5) < 1e-6 && failed().is_none());
+}
+
+/// Its delay is another one each time it is switched off and on, so it is started again before the first chunk.
+#[test]
+fn nothing_is_lost_when_a_plugin_is_started_again_at_the_beginning() {
+    let e = ready(wrong("switches")).unwrap();
+    assert_eq!(e.plugin().unwrap().delay, DELAY as u32);
+    for _ in 0..3 {
+        let (wet, dry) = with(e.clone(), "plugin-switches");
+        assert!(most(&wet, &dry, 0.5) < 1e-6 && failed().is_none());
+    }
+}
+
+#[test]
+fn nobody_waits_hours_for_a_plugin() {
+    let why = ready(wrong("late")).unwrap_err();
+    assert!(why.contains("10 seconds"), "{why}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_program_that_a_plugin_starts_does_not_hold_the_search() {
+    let begin = Instant::now();
+    let p = wrong("starts");
+    ready(p).unwrap();
+    assert!(begin.elapsed() < Duration::from_secs(10), "{:?}", begin.elapsed());
+}
+
 #[test]
 fn the_64_bit_file_of_a_plugin_goes_before_the_other() {
     let file = |name: &str| Path::new(FILE).join(name);
-    let is = |name: &str| ALL.lock().unwrap().known["vst2:both"].0 == file(name);
+    let is = |name: &str| ALL.lock().unwrap().known["vst2:both"].iter().flatten().next() == Some(&file(name));
     know("vst2:both", &file("32"), true);
     assert!(is("32"));
     know("vst2:both", &file("64"), false);
     assert!(is("64"));
     know("vst2:both", &file("32"), true);
     assert!(is("64"));
+    // and when it is taken away the other one is there still
+    let p = Plugin::new("vst2:both", "Both", "");
+    allow_plugin(&p, None);
+    know("vst2:both", &file("gone"), false);
+    know("vst2:both", &file("alone.vst"), true);
+    assert_ne!(desk(&p, None).err(), Some(No::Missing));
 }
 
-/// The real thing: another program, other sizes of everything, and the memory between the two. tools/try-windows.sh brings both
-/// files along.
+/// a file that tools/try-windows.sh brings along, None where that was not started
+#[cfg(windows)]
+fn real(name: &str) -> Option<PathBuf> {
+    let file = std::env::current_exe().unwrap().with_file_name(name);
+    assert!(file.is_file() || std::env::var_os("RUSTCUT_NEEDS_32").is_none(), "{name} is missing");
+    file.is_file().then_some(file)
+}
+
+/// The real thing: another program, other sizes of everything, and the memory between the two.
 #[cfg(windows)]
 #[test]
 fn a_32_bit_plugin_plays_in_its_own_program() {
-    let file = std::env::current_exe().unwrap().with_file_name("test32.dll");
-    if !file.is_file() && std::env::var_os("RUSTCUT_NEEDS_32").is_none() {
-        return;
-    }
-    assert!(small().is_some() && is_bits32(&file));
+    let Some(file) = real("test32.dll") else { return };
+    assert!(runs_bits32() && is_bits32(&file));
     let all = look_into(&file).unwrap();
     // the same as in the 64 bit one, so a project works with either
     let other = look_into(&Path::new(FILE).join("look.vst")).unwrap();
@@ -811,6 +875,41 @@ fn a_32_bit_plugin_plays_in_its_own_program() {
     s.p.tracks[0].effects[0].turn(plugin_value(1, "Gain", [0.0, 1.0, 0.5], 0.0), 1.0, 0);
     assert!(settle(&mut s.p, (0, 90)).is_empty());
     assert!(most(&whole(&s), &dry, 0.5) < 1e-6 && failed().is_none());
+}
+
+/// It is written in C with an interface of its own, so a mistake in ours shows.
+#[cfg(windows)]
+#[test]
+fn a_plugin_in_c_plays_with_32_and_64_bit() {
+    let mut ids = vec![];
+    for name in ["small32.dll", "small64.dll"] {
+        let Some(file) = real(name) else { return };
+        let all = look_into(&file).unwrap();
+        let [a] = &all[..] else { panic!("{all:?}") };
+        ids.push(a.id.clone());
+        let whole_id = format!("{} {name}", a.id);
+        know(&whole_id, &file, is_bits32(&file));
+        let p = Plugin::new(&whole_id, &a.name, &a.maker);
+        let mut e = ready(p).unwrap();
+        e.turn(plugin_value(0, "Gain", [0.0, 1.0, 0.5], 0.0), 0.25, 0);
+        let (wet, dry) = with(e, name);
+        assert!(most(&wet, &dry, 0.25) < 1e-6 && failed().is_none(), "{name}");
+    }
+    assert_eq!(ids[0], ids[1], "one plugin, whatever its name says about the file");
+}
+
+#[test]
+fn only_vst2_plugins_may_be_for_32_bit() {
+    let d = crate::media::tests::dir("plugin-32-kinds");
+    for (name, says) in
+        [("a.vst3", "when they're VST2"), ("a.clap", "when they're VST2"), ("a.dll", if cfg!(windows) { "missing" } else { "on Windows" })]
+    {
+        std::fs::write(d.join(name), header::tests::dll(false, &["VSTPluginMain"])).unwrap();
+        let why = look_into(&d.join(name)).unwrap_err();
+        // beside the tests at GitHub lies the program for the last one
+        assert!(why.contains(says) || name == "a.dll" && runs_bits32(), "{name}: {why}");
+    }
+    crate::media::tests::clear(&d);
 }
 
 /// `RUSTCUT_CLAP=file.clap cargo test a_real_plugin -- --ignored --nocapture`

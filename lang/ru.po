@@ -893,14 +893,14 @@ msgstr "Не запускается {name}, программа, с помощь�
 msgid "Open a terminal, type this line and press Enter:"
 msgstr "Откройте терминал, введите эту строку и нажмите Enter:"
 
-msgid "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
-msgstr "Она должна лежать рядом с rustcut.exe. Распакуйте весь архив в отдельную папку и запустите rustcut оттуда. Если программа снова пропадёт, её удалил антивирус."
-
 msgid "It belongs inside rustcut. Download rustcut again and drag it into the Applications folder."
 msgstr "Она должна быть внутри rustcut. Скачайте rustcut ещё раз и перетащите его в папку «Программы»."
 
 msgid "Install the package ffmpeg, the way you install other programs on this system."
 msgstr "Установите пакет ffmpeg так же, как другие программы в этой системе."
+
+msgid "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
+msgstr "Она должна лежать рядом с rustcut.exe. Распакуйте весь архив в отдельную папку и запустите rustcut оттуда. Если программа снова пропадёт, её удалил антивирус."
 
 # ---------- media/people.rs ----------
 
@@ -5174,6 +5174,9 @@ msgstr "Плагин {name} ждёт вашего разрешения: этот
 msgid "The plugin reports an error"
 msgstr "Плагин сообщает об ошибке"
 
+msgid "It says that it's more than 10 seconds late"
+msgstr "По его словам, он опаздывает больше чем на 10 секунд"
+
 msgid "The plugin {name} has crashed{how} and was restarted"
 msgstr "В плагине {name} произошёл сбой{how}. Он запущен заново"
 
@@ -5192,11 +5195,17 @@ msgstr "В проекте нет его настроек"
 msgid "{why}. You hear the sound without it"
 msgstr "{why}. Звук идёт без него"
 
+msgid "This is a 32 bit plugin. rustcut can only run those when they're VST2"
+msgstr "Это 32-битный плагин. rustcut умеет запускать такие, только если это VST2"
+
 msgid "The plugin hangs or crashes when it's opened"
 msgstr "Плагин зависает или падает при открытии"
 
-msgid "This is a 32 bit plugin, rustcut can't run it yet"
-msgstr "Это 32-битный плагин, rustcut пока не умеет их запускать"
+msgid "This is a 32 bit plugin, and rustcut-plugin32.exe is missing. It is the program that runs those."
+msgstr "Это 32-битный плагин, а программы rustcut-plugin32.exe, которая запускает такие, нет на месте."
+
+msgid "This is a 32 bit plugin, rustcut can only run those on Windows"
+msgstr "Это 32-битный плагин, rustcut умеет запускать такие только в Windows"
 
 msgid "The plugin {name} is too slow for this computer, so it's off during playback. Your export will have it"
 msgstr "Плагин {name} слишком медленный для этого компьютера и отключён при воспроизведении. В экспорте он будет"

@@ -23,6 +23,12 @@ pub struct Value {
     pub numbers: [f32; 5],
 }
 
+/// The letters of a name without what says that it is for 32 or 64 bit.
+pub fn without_bits(name: &str) -> String {
+    let name: String = name.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect();
+    ["win64", "win32", "64bit", "32bit", "x64", "x86", "64", "32"].iter().fold(name, |n, bits| n.replace(bits, ""))
+}
+
 /// On a Mac it is a folder, and the program lies in it.
 pub fn program(path: &Path) -> PathBuf {
     let inside = path.join("Contents").join("MacOS");

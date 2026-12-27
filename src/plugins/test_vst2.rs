@@ -35,6 +35,58 @@ pub extern "C" fn shell(host: Ask) -> *mut Effect {
 pub extern "C" fn alone(host: Ask) -> *mut Effect {
     effect(host, HALF)
 }
+/// What it does wrong is the end of the name of its file.
+pub extern "C" fn wrong(host: Ask) -> *mut Effect {
+    let e = effect(host, HALF);
+    unsafe {
+        (*e).ask = Some(wrong_answer);
+        (*e).process = Some(wrong_process);
+        match () {
+            _ if is("number") => (*e).id = 0,
+            _ if is("late") => (*e).delay = i32::MAX,
+            _ if is("mono") || is("shrinks") => ((*e).inputs, (*e).outputs) = (1, 1),
+            _ => {}
+        }
+    }
+    e
+}
+fn is(what: &str) -> bool {
+    std::env::var("RUSTCUT_TEST_PLUGIN").is_ok_and(|f| f.ends_with(&format!("-{what}.vst")))
+}
+extern "C" fn wrong_answer(e: *mut Effect, what: i32, i: i32, value: isize, ptr: *mut c_void, opt: f32) -> isize {
+    let s = state(e);
+    match what {
+        ask::OPEN if is("number") => unsafe { (*e).id = HALF },
+        #[cfg(unix)]
+        ask::OPEN if is("starts") => drop(std::process::Command::new("sleep").arg("20").spawn()),
+        // it is only late while it is on, and says so each time
+        ask::ON if is("switches") => {
+            unsafe { (*e).delay = if value == 1 { DELAY as i32 } else { 0 } };
+            s.line = vec![[0.0; 2]; DELAY].into();
+            (s.host)(e, host::IO_CHANGED, 0, 0, null_mut(), 0.0);
+        }
+        _ => {}
+    }
+    answer(e, what, i, value, ptr, opt)
+}
+extern "C" fn wrong_process(e: *mut Effect, from: *const *const f32, to: *mut *mut f32, n: i32) {
+    let s = state(e);
+    s.chunks += 1;
+    let grows = is("grows") && s.chunks == 50;
+    if grows {
+        unsafe { (*e).outputs = 8 };
+        (s.host)(e, host::IO_CHANGED, 0, 0, null_mut(), 0.0);
+    }
+    for i in 0..n as usize {
+        let mut v = [0, 1].map(|c| unsafe { *(*from.add(c)).add(i) });
+        if is("switches") {
+            s.line.push_back(v);
+            v = s.line.pop_front().unwrap();
+        }
+        // it writes into all that it says it has, also in the chunk in which it says so
+        (0..unsafe { (*e).outputs } as usize).for_each(|c| unsafe { *(*to.add(c)).add(i) = v[c % 2] * s.gain });
+    }
+}
 pub extern "C" fn synth(host: Ask) -> *mut Effect {
     effect(host, SYNTH)
 }
@@ -112,7 +164,7 @@ extern "C" fn answer(e: *mut Effect, what: i32, i: i32, value: isize, ptr: *mut 
         ask::VENDOR => unsafe { ptr.cast::<u8>().copy_from_nonoverlapping(b"M\xfcller\0".as_ptr(), 7) },
         ask::NEXT_IN_SHELL => {
             s.asked += 1;
-            let next = [(HALF, "Half"), (LATE, "Late")].get(s.asked - 1).copied();
+            let next = [(HALF, "Half"), (SYNTH, "Synth"), (LATE, "Late")].get(s.asked - 1).copied();
             next.iter().for_each(|n| write(ptr, n.1));
             return next.map_or(0, |n| n.0 as isize);
         }

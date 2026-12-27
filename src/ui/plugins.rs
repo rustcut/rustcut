@@ -42,14 +42,10 @@ struct File {
 
 /// Makers put the 32 and the 64 bit file of a plugin beside each other. This is a 32 bit one whose other file works.
 fn has_a_twin(f: &File, all: &[File]) -> bool {
-    f.bits32 && all.iter().any(|o| !o.plugins.is_empty() && without_bits(&o.path) == without_bits(&f.path))
+    let name = |f: &File| plugins::without_bits(&f.path.file_stem().unwrap_or_default().to_string_lossy());
+    let vst2 = |f: &File| f.plugins.iter().any(|p| p.id.starts_with("vst2:"));
+    f.bits32 && all.iter().any(|o| vst2(o) && name(o) == name(f))
 }
-fn without_bits(path: &Path) -> String {
-    let name = path.file_stem().unwrap_or_default().to_string_lossy().to_lowercase();
-    let name: String = name.chars().filter(|c| c.is_alphanumeric()).collect();
-    ["win64", "win32", "64bit", "32bit", "x64", "x86", "64", "32"].iter().fold(name, |n, bits| n.replace(bits, ""))
-}
-
 static KNOWN: Mutex<Known> = Mutex::new(Known { folders: vec![], files: vec![] });
 
 struct Search {
@@ -97,12 +93,14 @@ fn places() -> Vec<PathBuf> {
     if cfg!(windows) {
         let both = [var("COMMONPROGRAMFILES"), var("LOCALAPPDATA").map(|d| d.join("Programs").join("Common"))];
         all.extend(both.into_iter().flatten().flat_map(|d| kinds.map(|k| d.join(k))));
-        // VST2 never had one place. Those for 32 bit are looked at so that somebody is told why they are not there
+        // VST2 never had one place
         // stays English
         for programs in ["PROGRAMFILES", "PROGRAMFILES(X86)"].into_iter().filter_map(var) {
-            all.extend(["VstPlugins", "Steinberg/VSTPlugins", "Common Files/VST2"].map(|d| programs.join(d)));
+            all.extend(
+                ["VstPlugins", "Steinberg/VSTPlugins", "Common Files/VST2", "Common Files/Steinberg/VST2"].map(|d| programs.join(d)),
+            );
         }
-        all.extend(vst2_folder());
+        all.extend([false, true].into_iter().filter_map(vst2_folder));
     } else if cfg!(target_os = "macos") {
         let library = |d: PathBuf| kinds.map(|k| d.join("Library").join("Audio").join("Plug-Ins").join(k));
         let vst2 = |d: &PathBuf| d.join("Library/Audio/Plug-Ins/VST");
@@ -122,8 +120,9 @@ fn places() -> Vec<PathBuf> {
     all
 }
 
-/// what somebody has chosen for VST2 plugins when one was installed
-fn vst2_folder() -> Option<PathBuf> {
+/// What somebody has chosen for VST2 plugins when one was installed. Those for 32 bit see another part of the registry.
+#[cfg_attr(not(windows), expect(unused_variables))]
+fn vst2_folder(bits32: bool) -> Option<PathBuf> {
     #[cfg(windows)]
     {
         use std::os::windows::ffi::{OsStrExt, OsStringExt};
@@ -138,10 +137,10 @@ fn vst2_folder() -> Option<PathBuf> {
         let mut text = [0u16; 1024];
         let mut len = size_of_val(&text) as u32;
         const LOCAL_MACHINE: isize = 0x8000_0002u32 as i32 as isize;
-        const A_TEXT: u32 = 2;
+        let a_text = 2 | if bits32 { 0x20000 } else { 0x10000 };
         // SAFETY: both names end with a zero, and it is told how much room there is
         let r =
-            unsafe { RegGetValueW(LOCAL_MACHINE, sub.as_ptr(), value.as_ptr(), A_TEXT, std::ptr::null_mut(), text.as_mut_ptr(), &mut len) };
+            unsafe { RegGetValueW(LOCAL_MACHINE, sub.as_ptr(), value.as_ptr(), a_text, std::ptr::null_mut(), text.as_mut_ptr(), &mut len) };
         let n = text.iter().position(|c| *c == 0)?;
         (r == 0 && n > 0).then(|| std::ffi::OsString::from_wide(&text[..n]).into())
     }
@@ -198,7 +197,9 @@ fn look(ed: &Editor) {
         SEARCH.all.store(0, Relaxed);
         let before = KNOWN.lock().unwrap().clone();
         let found = files_in(places().into_iter().chain(before.folders).collect());
-        let new = |p: &&PathBuf| !before.files.iter().any(|f| f.path == **p && f.stamp == stamp(p));
+        // the program for 32 bit plugins may be there again
+        let again = |f: &File| f.bits32 && f.wrong.is_some() && plugins::runs_bits32();
+        let new = |p: &&PathBuf| !before.files.iter().any(|f| f.path == **p && f.stamp == stamp(p) && !again(f));
         let new: Vec<PathBuf> = found.iter().filter(new).cloned().collect();
         change(|k| k.files.retain(|f| found.contains(&f.path)));
         SEARCH.all.store(new.len(), Relaxed);
@@ -234,9 +235,10 @@ fn look_into(path: &Path) {
             k.files.push(f);
         })
     };
-    let now = File { path: path.into(), stamp: stamp(path), bits32: plugins::is_bits32(path), ..Default::default() };
+    let mut now = File { path: path.into(), stamp: stamp(path), ..Default::default() };
     // when the whole computer stops now, this one is not tried again by itself
     put(File { wrong: Some(t!("The plugin hangs or crashes when it's opened").into()), ..now.clone() });
+    now.bits32 = plugins::is_bits32(path);
     let f = match plugins::look_into(path) {
         Ok(plugins) => File { plugins, ..now },
         // some systems begin the reason with the path, which the window shows anyway
@@ -708,14 +710,17 @@ fn plugins_are_found_where_they_lie() {
 
 #[test]
 fn a_32_bit_file_beside_the_other_one_is_not_shown() {
-    let file = |name: &str, bits32: bool| File {
+    let of = |kind: &str, name: &str, bits32: bool| File {
         path: Path::new("a").join(name),
-        plugins: if bits32 { vec![] } else { vec![About { id: name.into(), name: name.into(), maker: String::new() }] },
+        plugins: if bits32 { vec![] } else { vec![About { id: format!("{kind}:{name}"), name: name.into(), maker: String::new() }] },
         bits32,
         ..Default::default()
     };
+    let file = |name: &str, bits32: bool| of("vst2", name, bits32);
     let all = [("Limiter6.dll", true), ("Limiter6-x64.dll", false), ("OTT_x64.dll", false), ("Glitch.dll", true)].map(|(n, b)| file(n, b));
     let twins: Vec<bool> = all.iter().map(|f| has_a_twin(f, &all)).collect();
     assert_eq!(twins, [true, false, false, false]);
     assert!(has_a_twin(&file("OTT.dll", true), &all) && !has_a_twin(&file("OTT2.dll", true), &all));
+    // one of another kind can not take its place in a project
+    assert!(!has_a_twin(&all[0], &[of("vst3", "Limiter6.vst3", false)]));
 }

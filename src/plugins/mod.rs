@@ -26,7 +26,7 @@ mod window;
 use crate::audio::{Chunk, Whose};
 use crate::lock::{Condvar, Mutex};
 use crate::model::{Effect, Fx, Plugin, PluginState, Project, STATE_MOST, Value, allow_plugin, plugin_allowed, plugin_value};
-use shared::{CHANGES, ERRS, FROM, SLEEPS, Shared, WANTED};
+use shared::{CHANGES, FROM, SLEEPS, Shared, WANTED};
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Write};
@@ -37,7 +37,7 @@ use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
 pub use kinds::program;
-pub use parts::About;
+pub use parts::{About, without_bits};
 use parts::{packed, unpacked};
 pub use side::{look, run};
 
@@ -61,8 +61,8 @@ const TRIES: usize = 20;
 /// What there is to know about all of them.
 struct All {
     /// In which file the plugin with this id is. A project only knows the id.
-    /// The bool: it is for 32 bit.
-    known: BTreeMap<String, (PathBuf, bool)>,
+    /// One for 64 bit and one for 32, which only counts when there is no other.
+    known: BTreeMap<String, [Option<PathBuf>; 2]>,
     /// By file. VST2 plugins of that time are often not made to be opened twice in one process, so there each has its own number.
     running: BTreeMap<(PathBuf, u32), Weak<Process>>,
     deaths: BTreeMap<PathBuf, u32>,
@@ -99,13 +99,9 @@ fn ring() {
 }
 
 /// The plugin with this id, "clap:", "vst3:" or "vst2:" and what its maker calls it, is in this file.
-/// `bits32`: it is for 32 bit, and only counts when there is no other file with it.
 pub fn know(id: &str, file: &Path, bits32: bool) {
     let mut all = ALL.lock().unwrap();
-    if bits32 && all.known.get(id).is_some_and(|k| !k.1) {
-        return;
-    }
-    all.known.insert(id.into(), (file.into(), bits32));
+    all.known.entry(id.into()).or_default()[bits32 as usize] = Some(file.into());
     all.broken.retain(|b| b.0.0 != id);
 }
 /// what went wrong since somebody asked last, each a sentence for the window
@@ -256,7 +252,10 @@ impl Process {
         let (what, n, rest) = (words.next(), words.next().and_then(|n| n.parse().ok()), words.next().unwrap_or(""));
         let Some(plug) = n.and_then(|n| self.plug(n)) else { return };
         match what {
-            Some("here") => plug.set(Ok(rest.parse().unwrap_or(0))),
+            Some("here") => plug.set(match rest.parse().unwrap_or(0) {
+                d if d > Plugin::LATEST => Err(No::Broken(t!("It says that it's more than 10 seconds late").into())),
+                d => Ok(d),
+            }),
             // the small program knows only English
             Some("bad") => plug.set(Err(No::Broken(t!(rest).into()))),
             Some("woke") => plug.set_nothing(),
@@ -361,7 +360,7 @@ fn small() -> Option<PathBuf> {
 
 /// This program as the one that runs a plugin, or only looks what is in the file.
 fn command(file: &Path, look: bool) -> std::io::Result<Command> {
-    let small = small().filter(|_| is_bits32(file));
+    let small = small().filter(|_| kinds::is_vst2(file) && is_bits32(file));
     let mut c = Command::new(small.clone().map_or_else(std::env::current_exe, Ok)?);
     if !cfg!(test) || small.is_some() {
         c.arg("plugin").args(look.then_some("look")).arg(file);
@@ -603,7 +602,7 @@ impl Plug {
 
     /// The chunk with this number, and how many samples late the plugin was. `No::Loads` when it is not there in time.
     pub fn take(&self, k: u32) -> Result<(Chunk, u32), No> {
-        self.taken(k).and_then(|c| if c.1 == ERRS { Err(No::Errs) } else { Ok(c) })
+        self.taken(k).and_then(|c| if c.1 > Plugin::LATEST { Err(No::Errs) } else { Ok(c) })
     }
     fn taken(&self, k: u32) -> Result<(Chunk, u32), No> {
         if let Some(c) = self.shared.back(k) {
@@ -712,12 +711,18 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
     if HURRY.get().is_some() && all.slow.iter().any(|s| s == id) {
         return Err(No::Off);
     }
-    let file = all.known.get(id).map(|k| k.0.clone()).ok_or(No::Missing)?;
-    // somebody has removed it since it was found
-    if !file.exists() && !in_tests(&file) {
-        all.known.remove(id);
-        return Err(No::Missing);
-    }
+    let file = loop {
+        let files = all.known.get_mut(id).ok_or(No::Missing)?;
+        let Some(file) = files.iter_mut().find(|f| f.is_some()) else {
+            all.known.remove(id);
+            return Err(No::Missing);
+        };
+        // somebody may have removed it since it was found
+        match file.take_if(|f| !f.exists() && !in_tests(f)) {
+            Some(_) => {}
+            None => break file.clone().expect("it was there a moment ago"),
+        }
+    };
     let own = id.split_once(':').map_or("", |i| i.1);
     if all.deaths.get(&file).is_some_and(|d| *d >= LIVES) {
         return Err(No::Off);
@@ -1001,7 +1006,7 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
         return Some(No::Stranger);
     }
     let all = ALL.lock().unwrap();
-    let Some((file, _)) = all.known.get(&p.of.id) else { return Some(No::Missing) };
+    let Some(file) = all.known.get(&p.of.id).and_then(|f| f.iter().flatten().next()) else { return Some(No::Missing) };
     let of = state.map(PluginState::id);
     if let Some(b) = all.broken.iter().find(|b| (&b.0.0, b.0.1) == (&p.of.id, of)) {
         return Some(No::Broken(b.1.clone()));
@@ -1014,6 +1019,9 @@ pub fn trouble(p: &Plugin, state: Option<&PluginState>) -> Option<No> {
 pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
     match header::look(&program(file), kinds::is_vst2(file)) {
         header::Is::Other => return Ok(vec![]),
+        header::Is::Bits32 if !kinds::is_vst2(file) => {
+            return Err(t!("This is a 32 bit plugin. rustcut can only run those when they're VST2").into());
+        }
         header::Is::Bits32 if small().is_none() => return Err(bits32()),
         _ => {}
     }
@@ -1037,9 +1045,18 @@ pub fn look_into(file: &Path) -> Result<Vec<About>, String> {
 pub fn is_bits32(file: &Path) -> bool {
     header::look(&program(file), kinds::is_vst2(file)) == header::Is::Bits32
 }
-/// what is said about such a plugin
+/// This computer can run VST2 plugins for 32 bit.
+pub fn runs_bits32() -> bool {
+    small().is_some()
+}
+/// what is said about such a plugin otherwise
 fn bits32() -> String {
-    t!("This is a 32 bit plugin, rustcut can't run it yet").into()
+    if cfg!(windows) {
+        let lacks = t!("This is a 32 bit plugin, and rustcut-plugin32.exe is missing. It is the program that runs those.");
+        format!("{lacks} {}", crate::media::belongs_beside())
+    } else {
+        t!("This is a 32 bit plugin, rustcut can only run those on Windows").into()
+    }
 }
 /// This one does not keep up while playing. An export has the time for it.
 pub fn too_slow(id: &str, name: &str) {

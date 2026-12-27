@@ -115,3 +115,14 @@ pub struct Time {
     pub to_clock: i32,
     pub flags: i32,
 }
+
+/// Offsets for 64 and for 32 bit, as a C compiler makes them.
+const fn of(wide: usize, narrow: usize) -> usize {
+    if size_of::<usize>() == 8 { wide } else { narrow }
+}
+const _: () = {
+    use std::mem::offset_of;
+    assert!(size_of::<Effect>() == of(192, 144) && offset_of!(Effect, flags) == of(56, 36) && offset_of!(Effect, delay) == of(80, 48));
+    assert!(offset_of!(Effect, id) == of(112, 72) && offset_of!(Effect, process) == of(120, 80));
+    assert!(size_of::<Time>() == 88 && offset_of!(Time, beats_in_bar) == 64 && offset_of!(Time, flags) == 84);
+};

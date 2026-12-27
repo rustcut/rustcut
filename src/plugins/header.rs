@@ -17,6 +17,9 @@ pub enum Is {
 const NAMES: [&[u8]; 2] = [b"VSTPluginMain", b"main"];
 /// no table of names is longer
 const MOST: u64 = 64 << 20;
+/// Windows opens nothing with more parts or names, and a damaged file must not keep anybody busy.
+const SECTIONS: u64 = 96;
+const EXPORTS: u64 = 65_535;
 
 /// `vst2`: only one that offers these names is a plugin. The others are known by their ending already.
 pub fn look(path: &Path, vst2: bool) -> Is {
@@ -70,6 +73,9 @@ fn windows(f: &Bytes, names: bool) -> Option<(bool, bool)> {
     if !names {
         return Some((old, true));
     }
+    if sections > SECTIONS {
+        return None;
+    }
     let more_at = start + 24;
     let options = f.at(more_at, more)?;
     let wide = number(&options, 0, 2)? == 0x20b;
@@ -86,7 +92,11 @@ fn windows(f: &Bytes, names: bool) -> Option<(bool, bool)> {
         return Some((old, false));
     }
     let table = f.at(place(exports)?, 40)?;
-    let all = f.at(place(number(&table, 32, 4)?)?, number(&table, 24, 4)? * 4)?;
+    let count = number(&table, 24, 4)?;
+    if count > EXPORTS {
+        return None;
+    }
+    let all = f.at(place(number(&table, 32, 4)?)?, count * 4)?;
     let offers = |rva: &[u8; 4]| {
         let mut name = place(u32::from_le_bytes(*rva) as u64).and_then(|p| f.at(p, 14)).unwrap_or_default();
         name.push(0);
@@ -125,11 +135,11 @@ fn linux(f: &Bytes, names: bool) -> Option<(bool, bool)> {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
 
     /// a .dll with these names in it and nothing else
-    fn dll(wide: bool, names: &[&str]) -> Vec<u8> {
+    pub fn dll(wide: bool, names: &[&str]) -> Vec<u8> {
         let mut b = vec![0u8; 0x400];
         let mut put = |at: usize, v: &[u8]| b[at..at + v.len()].copy_from_slice(v);
         put(0, b"MZ");
@@ -168,6 +178,13 @@ mod tests {
         assert_eq!(is(b"just some words", true), Is::Other);
         // the others only have to be for this kind of program
         assert_eq!((is(&dll(true, &[]), false), is(&dll(false, &[]), false)), (Is::Fine, Is::Bits32));
+        // a damaged one takes no time
+        let mut many = dll(true, &["Other"]);
+        many[0x200 + 24..0x200 + 28].copy_from_slice(&0x00ff_ffffu32.to_le_bytes());
+        many.resize(80 << 20, 0);
+        let begin = std::time::Instant::now();
+        assert_eq!(is(&many, true), Is::Other);
+        assert!(begin.elapsed() < std::time::Duration::from_secs(2), "{:?}", begin.elapsed());
         // whatever a file says, nothing is read that is not there
         let good = dll(true, &["VSTPluginMain"]);
         for i in 0..good.len().min(0x240) {

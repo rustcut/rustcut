@@ -85,6 +85,29 @@ enum Job {
 /// any window of a plugin is open
 static SHOWN: AtomicBool = AtomicBool::new(false);
 
+/// What is left of an echo gets smaller for ever, and numbers next to nothing take processors up to a hundred times as long. Plugins
+/// expect that the host has made them 0 on this thread.
+fn tiny_is_nothing() {
+    // SAFETY: it changes how this thread computes and nothing else
+    #[cfg(any(target_arch = "x86_64", all(target_arch = "x86", target_feature = "sse")))]
+    // stays English
+    unsafe {
+        let mut how = 0u32;
+        std::arch::asm!("stmxcsr [{0}]", in(reg) &raw mut how);
+        how |= 0x8040;
+        std::arch::asm!("ldmxcsr [{0}]", in(reg) &raw const how);
+    }
+    #[cfg(target_arch = "aarch64")]
+    // SAFETY: as above
+    // stays English
+    unsafe {
+        let mut how: u64;
+        std::arch::asm!("mrs {0}, fpcr", out(reg) how);
+        how |= 1 << 24;
+        std::arch::asm!("msr fpcr, {0}", in(reg) how);
+    }
+}
+
 /// one plugin on one strip
 pub struct Unit {
     n: u32,
@@ -95,7 +118,6 @@ pub struct Unit {
     next: u32,
     from: u32,
     late: u32,
-    offline: bool,
     /// for the next chunk
     turned: Vec<(u32, f32)>,
     /// then it gets silence, or it never hears of what was turned
@@ -109,8 +131,9 @@ const SILENT: Duration = Duration::from_millis(60);
 impl Unit {
     /// chunks that wait
     fn waiting(&self) -> u32 {
-        // an export has the time to wait until it was started again, and is the same every time
-        if self.shared.at(CHANGES).load(SeqCst) == 1 || self.offline && self.all.iter().any(Running::restarts) {
+        // One that wants to be started again may be made for something else already, other channels for example. And an export is the
+        // same every time only when it waits for that.
+        if self.shared.at(CHANGES).load(SeqCst) == 1 || self.all.iter().any(Running::restarts) {
             return 0;
         }
         let from = self.shared.at(FROM).load(SeqCst);
@@ -130,6 +153,9 @@ impl Unit {
         if from != self.from {
             (self.from, self.next) = (from, from.max(self.next));
             self.all.iter_mut().for_each(Running::reset);
+            if self.all.iter().any(Running::restarts) {
+                return false;
+            }
         }
         // Nobody waits for those any more, and soon they would be written over. An export never gets this far ahead.
         let mut turned = std::mem::take(&mut self.turned);
@@ -160,6 +186,7 @@ impl Unit {
 
 // stays English
 fn sound(jobs: Receiver<Job>, tx: Sender<Msg>, sleeps: Arc<Shared>, say: impl Fn(&str)) {
+    tiny_is_nothing();
     let mut all: Vec<Box<Unit>> = vec![];
     let sleeps = sleeps.at(SLEEPS);
     loop {
@@ -217,14 +244,16 @@ fn private() -> std::io::Result<(File, File)> {
     #[cfg(unix)]
     {
         use std::os::fd::{AsRawFd, FromRawFd};
-        // SAFETY: these three calls only take numbers, and what comes out of `dup` belongs to nobody else
+        // SAFETY: these calls only take numbers, and what comes out of `fcntl` belongs to nobody else
         let own = |fd: i32| unsafe {
-            let own = libc::dup(fd);
+            // programs that the plugin starts do not get it, or rustcut would wait for them too
+            let own = libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 3);
             if own < 0 || libc::dup2(nothing.as_raw_fd(), fd) < 0 {
                 return Err(std::io::Error::last_os_error());
             }
             Ok(File::from_raw_fd(own))
         };
+        _ = own(2);
         Ok((own(0)?, own(1)?))
     }
     #[cfg(windows)]
@@ -234,6 +263,7 @@ fn private() -> std::io::Result<(File, File)> {
         unsafe extern "system" {
             fn GetStdHandle(which: u32) -> usize;
             fn SetStdHandle(which: u32, to: usize) -> i32;
+            fn SetHandleInformation(handle: usize, which: u32, to: u32) -> i32;
             fn SetErrorMode(mode: u32) -> u32;
         }
         // SAFETY: it takes a number. Without it Windows shows a window for every crash and holds the process until somebody looks
@@ -244,6 +274,8 @@ fn private() -> std::io::Result<(File, File)> {
             unsafe {
                 let own = GetStdHandle(which as u32);
                 SetStdHandle(which as u32, nothing);
+                // programs that the plugin starts do not get it, or rustcut would wait for them too
+                SetHandleInformation(own, 1, 0);
                 if own == 0 || own == usize::MAX {
                     Err(std::io::ErrorKind::BrokenPipe.into())
                 } else {
@@ -251,6 +283,7 @@ fn private() -> std::io::Result<(File, File)> {
                 }
             }
         };
+        _ = own(-12);
         Ok((own(-10)?, own(-11)?))
     }
 }
@@ -491,6 +524,10 @@ pub fn run(file: &Path) -> Result<(), String> {
                     }
                     give(Job::Add(u));
                 } else {
+                    // nothing may reach it after it was closed
+                    windows.hide(u.n);
+                    mains.remove(&u.n);
+                    edits.forget(u.n);
                     say(&bad(u.n, t!("The plugin didn't start")));
                 }
             }
@@ -626,8 +663,10 @@ fn unit(
     let shared = Arc::new(Shared::open(memory).map_err(|e| e.to_string())?);
     let mut all = vec![library.make(id, n, tx.clone(), state, offline)?];
     if all[0].channels() == [1, 1] {
-        all.push(library.make(id, n, tx.clone(), state, offline)?);
+        // One that is alone gets both sides added up. A process for the second would keep them apart, but hardly one refuses: every
+        // other host opens a plugin many times in one process.
+        all.extend(library.make(id, n, tx.clone(), state, offline).ok());
     }
     let delay = all[0].main().delay();
-    Ok((Unit { n, shared, all, next: 0, from: 0, late: delay, offline, turned: vec![], flush: None, shows: false }, delay))
+    Ok((Unit { n, shared, all, next: 0, from: 0, late: delay, turned: vec![], flush: None, shows: false }, delay))
 }

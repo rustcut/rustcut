@@ -23,9 +23,7 @@ impl Lacks {
         let what_to_do = if command.is_some() {
             t!("Open a terminal, type this line and press Enter:")
         } else if cfg!(windows) {
-            t!(
-                "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
-            )
+            belongs_beside()
         } else if cfg!(target_os = "macos") {
             t!("It belongs inside rustcut. Download rustcut again and drag it into the Applications folder.")
         } else {
@@ -38,6 +36,13 @@ impl Lacks {
     pub fn text(&self) -> String {
         [&self.why, &self.what_to_do, self.command.unwrap_or("")].join(" ").trim().into()
     }
+}
+
+/// what helps when a program of rustcut is gone on Windows
+pub fn belongs_beside() -> &'static str {
+    t!(
+        "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
+    )
 }
 
 /// the words for an export or a sound that found no ffmpeg

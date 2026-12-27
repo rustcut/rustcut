@@ -11,6 +11,7 @@ export RUSTFLAGS="--remap-path-prefix=$HOME=" # or every program tells the folde
 (cargo build --locked --profile dist --target x86_64-pc-windows-gnullvm --target-dir target/win 2>&1 | grep -E '^error|Finished' -A9) &
 windows=$!
 # the small program in which plugins for 32 bit run
+mkdir -p target
 tools/plugin32.sh > target/plugin32.txt 2>&1 & small=$!
 # Linked for older systems than this one. zig does not look into the folders of this system, so libasound is handed to it, and
 # may ask for the newer glibc it was made for: the one that runs is that of the other system
