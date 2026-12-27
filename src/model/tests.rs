@@ -610,7 +610,9 @@ fn ready_made_animations() {
     for kind in MotionKind::LOOP.into_iter().filter(|k| !k.whole()) {
         let c = moving_text(kind, 40);
         for t in 0..160 {
-            let at = |t: i64| (c.poses(t as f64, 0, fps), c.letter(t as f64, 0, fps, 2, 5));
+            // a ticker counts its rounds, what that does is tested in render/row_tests.rs
+            let poses = |t: i64| c.poses(t as f64, 0, fps).into_iter().map(|p| Pose { row: None, ..p }).collect::<Vec<_>>();
+            let at = |t: i64| (poses(t), c.letter(t as f64, 0, fps, 2, 5));
             assert_eq!(at(t), at(t + 40), "{kind:?} starts over");
         }
         if !matches!(
