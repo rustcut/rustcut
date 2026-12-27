@@ -35,6 +35,11 @@ impl EffectKind {
         .into_iter()
         .flatten()
     }
+    /// ours, and those from files
+    pub fn every() -> impl Iterator<Item = &'static EffectKind> {
+        let own = made_from_files().into_iter().filter_map(|m| if let Made::Effect(k) = m { Some(k) } else { None });
+        EffectKind::all().chain(own)
+    }
 }
 
 const fn full(run: &'static str) -> Pass {

@@ -111,6 +111,7 @@ impl Project {
         let says = self.all_tracks().flat_map(|t| &t.clips).any(says);
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let needs = match () {
+            _ if !p.effect_files.is_empty() => OWN_EFFECTS,
             _ if self.media.iter().any(|m| m.cams) => TEMPLATE,
             _ if self.all_tracks().flat_map(|t| &t.clips).any(|c| c.opening.is_some()) => TEMPLATE,
             _ if sounds => CLEANED,
@@ -179,6 +180,8 @@ impl Project {
         p.media.iter_mut().for_each(|m| m.parts.retain(|x| ok(x.from, 0.0, 1e7) && ok(x.to, x.from, 1e7)));
         p.media.iter_mut().for_each(|m| m.beats.tidy());
         p.media.iter_mut().filter(|m| !m.matrix.is_empty()).for_each(|m| m.matrix = matrix(&m.matrix).into());
+        p.effect_files.retain(|t| t.len() <= FILE_LETTERS);
+        p.effect_files.truncate(EFFECT_FILES_MOST.most);
         p.hold();
         p.tidy_traces();
         p.media.iter_mut().filter_map(|m| m.credit.as_mut()).for_each(|c| c.tidy());

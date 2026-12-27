@@ -1,6 +1,7 @@
 //! Runs a picture through a stack of effects. It knows nothing about clips, any texture can go in.
 use crate::model::*;
 use crate::render::Gpu;
+use crate::render::effect_file::{WORK, for_loops, from_file, guarded};
 use eframe::wgpu;
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
@@ -59,7 +60,8 @@ struct Env {
     solid: u32,
     last: u32,
     mix: f32,
-    _pad: [f32; 3],
+    left: u32,
+    _pad: [f32; 2],
     turn: [f32; 4],
 }
 
@@ -96,6 +98,12 @@ impl Shelf {
     }
 }
 
+/// Which effect, also after a file was changed: then it is another entry with the same key.
+type Which = usize;
+fn which(kind: &'static EffectKind) -> Which {
+    std::ptr::from_ref(kind) as usize
+}
+
 /// Tests take the file as it is now, so a shader can be tried without building anything: run the test program again.
 fn shader_of(kind: &EffectKind) -> std::borrow::Cow<'static, str> {
     if cfg!(test) {
@@ -127,16 +135,61 @@ const HALF: usize = 0;
 const CUT: usize = 1;
 const MATTE: usize = 2;
 
+/// What stands before and after the shader of an effect, with `more` in front of all.
+pub(super) fn around(kind: &EffectKind, more: &str) -> [String; 2] {
+    let mut text = format!("{more}{}", include_str!("effects/header.wgsl"));
+    if kind.key.starts_with("to_") {
+        text += include_str!("transitions/header.wgsl");
+    }
+    text += "struct Values {\n";
+    for v in kind.values {
+        let ty = match v.kind {
+            ValueKind::Number | ValueKind::Angle => "f32",
+            ValueKind::Point | ValueKind::Tint => "vec2f",
+            // a vec4f has the numbers of four places
+            ValueKind::Curve => "array<vec4f, 64>",
+            ValueKind::Colour => "vec4f",
+            ValueKind::Switch | ValueKind::Choice(_) | ValueKind::Path => "u32",
+        };
+        text += &format!("    @align(16) {}: {ty},\n", v.key);
+    }
+    text += "    @align(16) none: f32,\n}\n";
+    for v in kind.values.iter().filter(|v| v.kind == ValueKind::Curve) {
+        let key = v.key;
+        text += &format!(
+            "fn curve_{key}(x: f32) -> f32 {{\n    let at = clamp(x, 0.0, 1.0) * 255.0;\n    let i = min(u32(at), 254u);\n    \
+                return mix(v.{key}[i / 4u][i % 4u], v.{key}[(i + 1u) / 4u][(i + 1u) % 4u], at - f32(i));\n}}\n"
+        );
+    }
+    let before = std::mem::take(&mut text);
+    let (begin, end) = if from_file(kind) { ("rustcut_left = e.left;", "rustcut_end") } else { ("", "finish") };
+    for p in kind.passes {
+        let run = p.run;
+        text += &format!(
+            "\n@fragment fn {run}_f(@builtin(position) p: vec4f) -> @location(0) vec4f {{\n    {begin}\n\
+                let uv = p.xy / e.size;\n    let c = {run}(uv);\n    return {end}(c, uv);\n}}\n"
+        );
+    }
+    [before, text]
+}
+
+#[derive(Clone)]
+pub(super) struct Built {
+    pub passes: Vec<wgpu::RenderPipeline>,
+    /// for one from a file what a pixel costs besides loops, see effect_file.rs
+    once: u64,
+}
 /// None when the shader is broken
-pub(super) type Pipes = Option<Vec<wgpu::RenderPipeline>>;
+pub(super) type Pipes = Option<Built>;
+pub(super) type Made = HashMap<Which, Pipes>;
 
 pub struct Chain {
     pub(super) shelf: Shelf,
     /// made when first used, or before by `warm`
-    pipes: HashMap<&'static str, Pipes>,
+    pipes: Made,
     /// the thread of `warm`, and what it was asked for
-    maker: Option<(Sender<&'static EffectKind>, Receiver<(&'static str, Pipes)>)>,
-    asked: HashSet<&'static str>,
+    maker: Option<(Sender<&'static EffectKind>, Receiver<(Which, Pipes)>)>,
+    asked: HashSet<Which>,
     values: wgpu::BindGroupLayout,
     pictures: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
@@ -145,7 +198,15 @@ pub struct Chain {
     pub(super) white: wgpu::TextureView,
     /// as `Renderer::quick`
     pub(super) quick: bool,
+    /// what loops of the effect from a file that is drawn now may cost for one pixel
+    pub(super) left: u32,
+    /// The same for all such effects of a picture, times its pixels.
+    pub(super) room: f64,
 }
+
+/// How much work effects from files may be for one picture: as much as this many that are as large as the canvas and as heavy as
+/// one may be. A slow card needs a second in 4K for each.
+const TOGETHER: f64 = 16.0;
 
 impl Chain {
     pub(super) fn new(gpu: &Gpu, sampler: wgpu::Sampler) -> Chain {
@@ -185,32 +246,57 @@ impl Chain {
             tables: lut::Tables::new(d),
             white: white.create_view(&Default::default()),
             quick: false,
+            left: 0,
+            room: f64::INFINITY,
+        }
+    }
+
+    /// Before the first and after the last effect of a picture, None: what is drawn now is not one with many.
+    pub(super) fn begin_picture(&mut self, size: Option<(u32, u32)>) {
+        self.room = size.map_or(f64::INFINITY, |(w, h)| TOGETHER * WORK as f64 * w as f64 * h as f64);
+    }
+
+    /// Takes what an effect from a file may cost out of what is left for the picture. Half of it is for the first eight, after
+    /// that each gets less. False when it is not enough for this one.
+    fn afford(&mut self, kind: &'static EffectKind, on: &wgpu::Texture) -> bool {
+        let Some(Some(built)) = self.pipes.get(&which(kind)).filter(|_| from_file(kind)) else { return true };
+        let pixels = on.width() as f64 * on.height() as f64;
+        let work = WORK.min((self.room / pixels / (TOGETHER / 2.0)) as u64);
+        let Some(left) = for_loops(work, kind, built.once) else { return false };
+        self.left = left;
+        self.room -= work as f64 * pixels;
+        true
+    }
+
+    /// What an effect from a file draws goes to the card by itself: a system restarts the driver when one piece of work takes seconds.
+    fn send(&self, gpu: &Gpu, enc: &mut wgpu::CommandEncoder, kind: &EffectKind) {
+        if from_file(kind) {
+            let done = std::mem::replace(enc, gpu.device.create_command_encoder(&Default::default()));
+            gpu.queue.submit([done.finish()]);
         }
     }
 
     /// The pipelines of an effect. A shader with a mistake in it is reported and skipped, it may come from a file.
-    fn pipe(&mut self, gpu: &Gpu, kind: &EffectKind, pass: usize) -> Option<wgpu::RenderPipeline> {
-        if !self.pipes.contains_key(kind.key) {
+    fn pipe(&mut self, gpu: &Gpu, kind: &'static EffectKind, pass: usize) -> Option<wgpu::RenderPipeline> {
+        if !self.pipes.contains_key(&which(kind)) {
             let made = self.load(gpu, kind);
             if let Err(e) = &made {
                 eprintln!("the effect {} does not work: {e}", kind.key);
             }
-            // plugins have keys that live as long as the program too
-            let key = EffectKind::find(kind.key).or(TransKind::find(kind.key).map(|t| &t.look)).map_or(OWN.key, |k| k.key);
-            self.pipes.insert(key, made.ok());
+            self.pipes.insert(which(kind), made.ok());
         }
-        self.pipes.get(kind.key)?.as_ref()?.get(pass).cloned()
+        self.pipes.get(&which(kind))?.as_ref()?.passes.get(pass).cloned()
     }
 
     /// Make the shaders of these effects on a thread of their own. True when all are there.
     pub fn warm(&mut self, gpu: &Gpu, kinds: impl Iterator<Item = &'static EffectKind>) -> bool {
         let (ask, done) = self.maker.get_or_insert_with(|| {
-            let ((ask, asked), (give, done)) = (channel::<&EffectKind>(), channel());
+            let ((ask, asked), (give, done)) = (channel::<&'static EffectKind>(), channel());
             let (gpu, mut own) = (gpu.clone(), Chain::new(gpu, self.sampler.clone()));
             std::thread::spawn(move || {
                 for kind in asked {
                     own.try_out(&gpu, kind);
-                    if give.send((kind.key, own.pipes.get(kind.key).cloned().flatten())).is_err() {
+                    if give.send((which(kind), own.pipes.get(&which(kind)).cloned().flatten())).is_err() {
                         break;
                     }
                 }
@@ -224,9 +310,9 @@ impl Chain {
             }
         };
         let mut all = true;
-        for k in kinds.filter(|k| !self.pipes.contains_key(k.key)) {
+        for k in kinds.filter(|k| !self.pipes.contains_key(&which(k))) {
             all = false;
-            if self.asked.insert(k.key) {
+            if self.asked.insert(which(k)) {
                 _ = ask.send(k);
             }
         }
@@ -240,10 +326,10 @@ impl Chain {
     }
 
     /// What was made in here for somebody else, and take it over there.
-    pub(super) fn pipes(self) -> HashMap<&'static str, Pipes> {
+    pub(super) fn pipes(self) -> Made {
         self.pipes
     }
-    pub(super) fn learn(&mut self, pipes: HashMap<&'static str, Pipes>) {
+    pub(super) fn learn(&mut self, pipes: Made) {
         pipes.into_iter().for_each(|(key, p)| _ = self.pipes.entry(key).or_insert(p));
     }
 
@@ -264,46 +350,20 @@ impl Chain {
 
     #[cfg(test)]
     pub(super) fn made(&self, key: &str) -> bool {
-        matches!(self.pipes.get(key), Some(Some(_)))
+        let kind = EffectKind::find(key).or(TransKind::find(key).map(|t| &t.look));
+        matches!(kind.and_then(|k| self.pipes.get(&which(k))), Some(Some(_)))
     }
 
-    pub(super) fn load(&self, gpu: &Gpu, kind: &EffectKind) -> Result<Vec<wgpu::RenderPipeline>, String> {
-        let mut text = String::from(include_str!("effects/header.wgsl"));
-        if TransKind::find(kind.key).is_some() {
-            text += include_str!("transitions/header.wgsl");
-        }
-        text += "struct Values {\n";
-        for v in kind.values {
-            let ty = match v.kind {
-                ValueKind::Number | ValueKind::Angle => "f32",
-                ValueKind::Point | ValueKind::Tint => "vec2f",
-                // a vec4f has the numbers of four places
-                ValueKind::Curve => "array<vec4f, 64>",
-                ValueKind::Colour => "vec4f",
-                ValueKind::Switch | ValueKind::Choice(_) | ValueKind::Path => "u32",
-            };
-            text += &format!("    @align(16) {}: {ty},\n", v.key);
-        }
-        text += "    @align(16) none: f32,\n}\n";
-        for v in kind.values.iter().filter(|v| v.kind == ValueKind::Curve) {
-            let key = v.key;
-            text += &format!(
-                "fn curve_{key}(x: f32) -> f32 {{\n    let at = clamp(x, 0.0, 1.0) * 255.0;\n    let i = min(u32(at), 254u);\n    \
-                    return mix(v.{key}[i / 4u][i % 4u], v.{key}[(i + 1u) / 4u][(i + 1u) % 4u], at - f32(i));\n}}\n"
-            );
-        }
-        text += &shader_of(kind);
-        for p in kind.passes {
-            let run = p.run;
-            text += &format!(
-                "\n@fragment fn {run}_f(@builtin(position) p: vec4f) -> @location(0) vec4f {{\n\
-                    let uv = p.xy / e.size;\n    return finish({run}(uv), uv);\n}}\n"
-            );
-        }
+    pub(super) fn load(&self, gpu: &Gpu, kind: &EffectKind) -> Result<Built, String> {
+        let (source, once) = if from_file(kind) {
+            let (module, once) = guarded(kind).map_err(|e| e.to_string())?;
+            (wgpu::ShaderSource::Naga(std::borrow::Cow::Owned(module)), once)
+        } else {
+            (wgpu::ShaderSource::Wgsl(around(kind, "").join(&shader_of(kind)).into()), 0)
+        };
         let d = &gpu.device;
         let scope = d.push_error_scope(wgpu::ErrorFilter::Validation);
-        let shader =
-            d.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some(kind.key), source: wgpu::ShaderSource::Wgsl(text.into()) });
+        let shader = d.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some(kind.key), source });
         let groups = [Some(&self.values), Some(&self.pictures), Some(&self.tables.layout)];
         let layout = d.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: None,
@@ -333,10 +393,10 @@ impl Chain {
                 cache: None,
             })
         };
-        let pipes = kind.passes.iter().map(pipe).collect();
+        let passes = kind.passes.iter().map(pipe).collect();
         match pollster::block_on(scope.pop()) {
             Some(e) => Err(e.to_string()),
-            None => Ok(pipes),
+            None => Ok(Built { passes, once }),
         }
     }
 
@@ -355,7 +415,7 @@ impl Chain {
         let mut solid = scene.solid;
         let white = self.white.clone();
         for e in effects {
-            if self.pipe(gpu, e.kind, 0).is_none() {
+            if self.pipe(gpu, e.kind, 0).is_none() || !self.afford(e.kind, done.as_ref().unwrap_or(input)) {
                 continue;
             }
             let orig = done.take().unwrap_or_else(|| input.clone());
@@ -364,6 +424,7 @@ impl Chain {
             let known = e.people.as_ref().map(|l| self.tables.lines(gpu, l));
             let masks = [known.as_ref().unwrap_or(mask), mask];
             done = Some(self.passes(gpu, enc, [&orig, &orig], masks, (e, Scene { solid, turn: e.turn, ..scene })));
+            self.send(gpu, enc, e.kind);
             if orig != *input {
                 self.shelf.give(orig);
             }
@@ -463,8 +524,11 @@ impl Chain {
         now: (&EffectNow, Scene),
     ) -> Option<wgpu::Texture> {
         self.pipe(gpu, now.0.kind, 0)?;
+        self.afford(now.0.kind, old).then_some(())?;
         let new = new.create_view(&Default::default());
-        Some(self.passes(gpu, enc, [picture.unwrap_or(old), old], [&new, &new], now))
+        let out = self.passes(gpu, enc, [picture.unwrap_or(old), old], [&new, &new], now);
+        self.send(gpu, enc, now.0.kind);
+        Some(out)
     }
 
     /// All passes of one effect, the first one gets `first`. The second mask is for the last pass, the first one for all before.
@@ -578,7 +642,7 @@ impl Chain {
 
     /// Draw on `out`, and with `part` only on that much of it: x, y, width and height. What else is there is of no use then.
     #[allow(clippy::too_many_arguments)]
-    fn pass_on(
+    pub(super) fn pass_on(
         &mut self,
         gpu: &Gpu,
         enc: &mut wgpu::CommandEncoder,
@@ -602,7 +666,8 @@ impl Chain {
             solid: scene.solid as u32,
             last: last as u32,
             mix: e.mix,
-            _pad: [0.0; 3],
+            left: self.left,
+            _pad: [0.0; 2],
             turn: scene.turn,
         };
         let mut bytes = vec![0u8; 256];

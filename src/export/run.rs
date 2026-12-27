@@ -18,6 +18,10 @@ use std::time::Duration;
 pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progress) {
     let bank = &bank.until(prog.stop.clone());
     let _awake = Awake::new(false);
+    project.wait_for_effects(&prog.stop);
+    let _held = hold_effect_files();
+    let (strange, lost): (Vec<_>, Vec<_>) = project.missing_effects().into_iter().partition(|m| m.1 == Missing::Asks);
+    let [strange, lost] = [strange, lost].map(|l| l.into_iter().map(|m| m.0).collect::<Vec<_>>().join(", "));
     bank.forget_failures(false);
     crate::media::forget_failures();
     // written next to the target and renamed at the end, so a failed export never eats an older file
@@ -52,6 +56,12 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
             vec![tf!("The {name} encoder gave up, so the processor made this video. That is slower, but looks the same.")];
         prog.done.store(0, Ordering::Relaxed);
         r = job(&Settings { encoder: slow.to_string(), ..set.clone() });
+    }
+    if !strange.is_empty() {
+        prog.note(tf!("These effects came with the project and aren't allowed on this computer, so the export is missing them: {strange}"));
+    }
+    if !lost.is_empty() {
+        prog.note(tf!("These effects don't work here, so the export is missing them: {lost}"));
     }
     let _ = std::fs::remove_file(&sound);
     let _ = std::fs::remove_file(sound.with_extension("chapters"));

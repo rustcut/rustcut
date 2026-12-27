@@ -3,6 +3,7 @@ use crate::media::{Lacks, Proxies, Thumbs, lacks, probe, thumbs};
 use crate::model::*;
 use crate::render::Renderer;
 use crate::ui::captions;
+use crate::ui::effect_files;
 use crate::ui::library::{looks, luts};
 use crate::ui::preview::Overlay;
 use crate::ui::settings::{Settings, UseProxies};
@@ -146,6 +147,7 @@ pub struct Editor {
     pub speech: crate::ui::speech::State,
     pub spectrum: crate::ui::spectrum::State,
     pub luts: crate::ui::library::luts::State,
+    pub effect_files: crate::ui::effect_files::State,
     pub scopes: crate::ui::scopes::State,
     pub freesound: crate::ui::library::freesound::State,
     /// a text that is typed into in the player
@@ -298,6 +300,7 @@ impl Editor {
             speech: Default::default(),
             spectrum: Default::default(),
             luts: Default::default(),
+            effect_files: Default::default(),
             scopes: Default::default(),
             freesound: Default::default(),
             typing: None,
@@ -556,7 +559,7 @@ impl Editor {
             opened: _, importing: _, rate: _, held: _, listen: _, at: _, scroll: _, zoom_fit: _,
             // the window
             ctx: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
-            search: _, luts: _, scopes: _, freesound: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
+            search: _, luts: _, effect_files: _, scopes: _, freesound: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
             show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
@@ -594,6 +597,7 @@ impl Editor {
         self.bank.keep_only(&files);
         self.try_again(false);
         self.renderer.pool.forget();
+        bring_effect_files(&p.effect_files);
         self.p = Arc::new(p);
         self.base = self.p.clone();
         self.saved = self.p.clone();
@@ -1001,6 +1005,10 @@ impl Editor {
         if !files.is_empty() {
             let on = luts::on(looks::clips(self));
             luts::add(self, files, on);
+        }
+        let (files, paths): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| effect_files::is_effect(p));
+        if !files.is_empty() {
+            effect_files::add(self, files);
         }
         let (texts, paths): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| crate::export::captions::is_captions(p));
         let frame = at.map_or(0, |d| d.frame);
