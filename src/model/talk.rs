@@ -553,6 +553,45 @@ pub fn in_order(mut all: Vec<(i64, i64)>) -> Vec<(i64, i64)> {
     out
 }
 
+/// Which frames of a cut belong to each of its words, given with their tracks. All together that is every frame, so nothing is left
+/// when the last one is back.
+fn shares(words: Vec<(Gone, usize)>, whole: i64) -> Vec<Range<i64>> {
+    let mut order: Vec<usize> = (0..words.len()).collect();
+    order.sort_by(|a, b| words[*a].0.middle.total_cmp(&words[*b].0.middle));
+    let mut out = vec![0..whole; words.len()];
+    // how far the words before reach, by track
+    let mut ends: HashMap<usize, f64> = HashMap::new();
+    for &i in &order {
+        let (w, t) = words[i];
+        for (track, end) in &ends {
+            let edge = if *track != t && *end > w.from { w.from.floor() } else { ((end + w.from) / 2.0).round() };
+            out[i].start = out[i].start.max(edge as i64);
+        }
+        out[i].start = out[i].start.min(w.middle.floor() as i64);
+        ends.entry(t).and_modify(|e| *e = e.max(w.to)).or_insert(w.to);
+    }
+    let mut starts: HashMap<usize, f64> = HashMap::new();
+    for &i in order.iter().rev() {
+        let (w, t) = words[i];
+        for (track, start) in &starts {
+            let edge = if *track != t && *start < w.to { w.to.ceil() } else { ((start + w.to) / 2.0).round() };
+            out[i].end = out[i].end.min(edge as i64);
+        }
+        out[i].end = out[i].end.max(w.middle.floor() as i64 + 1);
+        starts.entry(t).and_modify(|e| *e = e.min(w.from)).or_insert(w.from);
+    }
+    order.sort_by_key(|i| out[*i].start);
+    let mut reach = 0;
+    for &i in &order {
+        out[i].start = out[i].start.min(reach);
+        reach = reach.max(out[i].end);
+    }
+    if let Some(i) = order.into_iter().max_by_key(|i| out[*i].end) {
+        out[i].end = whole;
+    }
+    out
+}
+
 impl Project {
     /// From where to where a recording goes on without a jump around the clips `i` to `k` of a track.
     fn goes_through(&self, t: usize, mut i: usize, mut k: usize) -> (i64, i64) {
@@ -566,9 +605,10 @@ impl Project {
         (clips[i].start, clips[k].end())
     }
 
-    /// Words that were cut out come back, all that are missing at a cut or some of them. The pauses around them are shared.
+    /// Words that were cut out come back, all that are missing at a cut or some of them. The pauses around them are shared. What
+    /// others said in the time of a word comes with it, or it would be half a word.
     pub fn bring_back(&mut self, told: &Transcript, back: &dyn Fn(usize) -> bool) {
-        let mut cuts: Vec<((Id, bool), Vec<(Gone, bool)>)> = vec![];
+        let mut cuts: Vec<((Id, bool), Vec<(Gone, usize, bool)>)> = vec![];
         let mut which = HashMap::new();
         for (i, (w, g)) in told.words.iter().enumerate().filter_map(|(i, w)| Some((i, (w, w.gone?)))) {
             let n = *which.entry((w.clip, g.after)).or_insert_with(|| {
@@ -576,31 +616,26 @@ impl Project {
                 cuts.len() - 1
             });
             // one on a locked track can not
-            cuts[n].1.push((g, back(i) && !self.tracks[w.track].lock));
+            cuts[n].1.push((g, w.track, back(i) && !self.tracks[w.track].lock));
         }
         let places = places(self);
         let mut all = vec![];
-        for ((clip, after), mut words) in cuts.into_iter().filter(|c| c.1.iter().any(|w| w.1)) {
+        for ((clip, after), words) in cuts.into_iter().filter(|c| c.1.iter().any(|w| w.2)) {
             let Some(c) = places.get(&clip).map(|&(t, i)| &self.tracks[t].clips[i]) else { continue };
             let whole = super::cut_bin::long(if after { &c.cut_after } else { &c.cut_before });
-            // the frame a word is counted by. Two voices can have a word in the same one, then both come
-            let frame = |g: &Gone| g.middle.floor() as i64;
-            words.sort_by_key(|w| frame(&w.0));
-            words.dedup_by(|b, a| frame(&a.0) == frame(&b.0) && (a.1 |= b.1) == ());
-            let mut edges = vec![0];
-            for w in words.windows(2) {
-                let (a, b) = (&w[0].0, &w[1].0);
-                edges.push((((a.to + b.from) / 2.0).round() as i64).clamp(frame(a) + 1, frame(b)));
-            }
-            edges.push(whole);
-            let parts = (0..words.len()).filter(|i| words[*i].1).map(|i| edges[i]..edges[i + 1]);
-            let mut runs: Vec<Range<i64>> = vec![];
-            for r in parts {
-                match runs.last_mut().filter(|l| l.end == r.start) {
-                    Some(l) => l.end = r.end,
-                    None => runs.push(r),
+            let shares = shares(words.iter().map(|w| (w.0, w.1)).collect(), whole);
+            let mut comes: Vec<bool> = words.iter().map(|w| w.2).collect();
+            // a word whose middle comes brings its own share, or frames without a word would stay behind
+            let runs = loop {
+                let on = shares.iter().zip(&comes).filter(|x| *x.1).map(|(r, _)| (r.start, r.end)).collect();
+                let runs = in_order(on);
+                let inside = |m: i64| runs.get(runs.partition_point(|r| r.1 <= m)).is_some_and(|r| r.0 <= m);
+                let more: Vec<usize> = (0..words.len()).filter(|&i| !comes[i] && inside(words[i].0.middle.floor() as i64)).collect();
+                if more.is_empty() {
+                    break runs.into_iter().map(|r| r.0..r.1).collect();
                 }
-            }
+                more.into_iter().for_each(|i| comes[i] = true);
+            };
             all.push(Return { clip, after, parts: runs });
         }
         self.bring_in(all);

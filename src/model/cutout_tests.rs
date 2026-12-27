@@ -521,6 +521,25 @@ fn words_come_back_whoever_knows_of_them() {
     }
 }
 
+#[test]
+fn a_word_comes_back_whole_with_what_others_said_over_it() {
+    let mut p = show(&[("yes", 3.1), ("no", 8.0)]);
+    let was = all(&p);
+    cut(&mut p, "two");
+    let at = p.tracks[1].clips[0].end();
+    back(&mut p, "yes");
+    let yes = p.transcript().words.iter().find(|w| said(&p, w) == "yes").unwrap().clone();
+    assert!(yes.gone.is_none() && yes.to - yes.from > 8.9, "{yes:?} at {at}");
+    back(&mut p, "two yes");
+    same(&p, &was);
+    assert_eq!(p.bin, None);
+    // one after the other they come back one by one
+    let mut p = show(&[("yes", 3.8), ("no", 8.0)]);
+    cut(&mut p, "two yes");
+    back(&mut p, "yes");
+    assert_eq!(heard(&p, true), "two");
+}
+
 /// pictures without sound, each from where to where, on a new track over the talk
 fn over(p: &mut Project, spans: &[(i64, i64)]) -> usize {
     let t = p.add_track(TrackKind::Video);
@@ -1113,4 +1132,44 @@ fn cuts_go_back_in_any_order() {
         assert_eq!(p.bin, None, "seed {seed}");
         super::fuzz::sound(&p).unwrap();
     }
+}
+
+/// How long it takes with three hours of talk: cargo test three_hours -- --ignored --nocapture
+#[test]
+#[ignore]
+fn three_hours_of_talk() {
+    let n = 27_000;
+    let words: Vec<(&str, f64)> = (0..n).map(|i| (["we", "um", "go", "there"][i % 4], 0.3 + i as f64 * 0.4)).collect();
+    let mut p = Project { fps: FPS, ..Default::default() };
+    let (a, b) = (file(&mut p, 10_810.0, true, talk(&words)), file(&mut p, 10_810.0, false, talk(&words[1..])));
+    let all = 10_810 * 30;
+    clip(&mut p, 0, a, 0, all, 0.0);
+    clip(&mut p, 1, b, 0, all, 0.0);
+    over(&mut p, &(0..5000).map(|i| (i * 64, i * 64 + 50)).collect::<Vec<_>>());
+    let lines: Vec<(i64, i64, String)> =
+        words.chunks(4).map(|w| ((w[0].1 * 30.0) as i64, (w[3].1 * 30.0) as i64 + 9, "we um go there".into())).collect();
+    subtitles(&mut p, &lines.iter().map(|l| (l.0, l.1, &l.2[..])).collect::<Vec<_>>());
+    let was = everything(&p);
+    let time = |what: &str, f: &mut dyn FnMut()| {
+        let t = std::time::Instant::now();
+        f();
+        println!("{what}: {:.0} ms", t.elapsed().as_secs_f64() * 1000.0);
+    };
+    let mut t = p.transcript();
+    time("transcript", &mut || t = p.transcript());
+    let mut cuts = vec![];
+    time("where to cut every um", &mut || cuts = t.without(&p, &|i| said(&p, &t.words[i]) == "um", true, &deaf));
+    println!("{} cuts", cuts.len());
+    time("cut", &mut || p.cut_out(&cuts));
+    let before = p.clone();
+    time("keep_cuts", &mut || p.keep_cuts(&before));
+    time("transcript", &mut || t = p.transcript());
+    let one = t.words.iter().position(|w| w.gone.is_some()).unwrap() + 9000;
+    let mut q = p.clone();
+    time("one word back", &mut || q.bring_back(&t, &|i| i == one));
+    time("all back", &mut || p.bring_back(&t, &|_| true));
+    assert!(everything(&p) == was);
+    let t = p.transcript();
+    time("one sentence out", &mut || p.cut_out(&[(100_000, 100_200)]));
+    drop(t);
 }
