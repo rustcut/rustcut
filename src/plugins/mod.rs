@@ -691,6 +691,11 @@ fn hold_as(p: &Plugin, state: Option<&PluginState>, turned: &[(u32, f32)], offli
         return Err(No::Off);
     }
     let file = all.known.get(id).cloned().ok_or(No::Missing)?;
+    // somebody has removed it since it was found
+    if !file.exists() && !in_tests(&file) {
+        all.known.remove(id);
+        return Err(No::Missing);
+    }
     let own = id.split_once(':').map_or("", |i| i.1);
     if all.deaths.get(&file).is_some_and(|d| *d >= LIVES) {
         return Err(No::Off);
@@ -830,6 +835,13 @@ pub fn is_later(seat: Seat, p: &Plugin, state: Option<u64>, delay: u32) {
 /// What `is_later` was told since somebody asked last.
 pub fn later() -> Vec<(Seat, (String, Option<u64>), u32)> {
     std::mem::take(&mut ALL.lock().unwrap().late)
+}
+/// this file is a part of the test program
+fn in_tests(_file: &Path) -> bool {
+    #[cfg(test)]
+    return _file.starts_with(test_plugin::FILE) && !_file.ends_with("gone");
+    #[cfg(not(test))]
+    false
 }
 /// One that only answers questions.
 pub fn desk(p: &Plugin, state: Option<&PluginState>) -> Result<Hold, No> {

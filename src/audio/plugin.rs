@@ -220,6 +220,9 @@ impl PluginDsp {
             }
             // somebody may say yes, or add it, while it plays
             No::Stranger | No::Missing if plugins::hurries() => {
+                if why == No::Missing {
+                    plugins::does_not_work(p, self.state_id(), why.says(p.of.name));
+                }
                 self.seen.0 += 1;
                 if self.seen.0 >= LOOKS {
                     self.seen = (0, 0, 0);

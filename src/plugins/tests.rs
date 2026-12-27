@@ -553,20 +553,23 @@ fn one_that_reports_errors_stops_an_export_and_is_told_once() {
     assert!(why.contains("reports an error") && why.contains("Switch the effect off"), "{why}");
     assert!(!out.exists());
 
-    for (id, state) in [("errs", None), ("half", PluginState::new(vec![1, 2, 3])), ("broken", None)] {
-        let test = format!("told-{id}");
-        let of = plugin(&test, id);
-        let mut s = studio(&test, &[of]);
+    let bad = PluginState::new(vec![1, 2, 3]);
+    for (test, id, state) in
+        [("told-errs", "errs", None), ("told-half", "half", bad), ("told-broken", "broken", None), ("gone", "late", None)]
+    {
+        let of = plugin(test, id);
+        let mut s = studio(test, &[of]);
         s.p.tracks[0].effects[0].state = state.clone();
         s.p.allow_plugins();
-        let said = || ALL.lock().unwrap().news.iter().filter(|n| n.starts_with(&format!("{id}: "))).count();
+        let about = [format!("{id}: "), format!("The plugin {id} isn't installed")];
+        let said = || ALL.lock().unwrap().news.iter().filter(|n| about.iter().any(|a| n.starts_with(a))).count();
         let before = said();
         let mut m = Mixer::new(None);
         let there = (0..400).any(|i| {
             hurry(Duration::from_millis(5));
             mix(&mut m, &s, i * 1024 % 48000, 1024, 1024);
             std::thread::sleep(Duration::from_millis(10));
-            matches!(trouble(&of, state.as_ref()), Some(No::Broken(_)))
+            matches!(trouble(&of, state.as_ref()), Some(No::Broken(_) | No::Missing)) && said() > before
         });
         (0..300).for_each(|i| {
             hurry(Duration::from_millis(5));
