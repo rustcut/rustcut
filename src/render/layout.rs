@@ -223,8 +223,11 @@ pub(super) fn place_in(
         let ends = rest.map(|c| c[axis]);
         let (low, high) = (ends.iter().copied().fold(f32::MAX, f32::min), ends.iter().copied().fold(f32::MIN, f32::max));
         let size = [canvas.0, canvas.1][axis];
-        let out = if p.side.vec()[axis] < 0.0 { -high.max(0.0) } else { (size - low).max(0.0) };
-        by[axis] += p.travel * out * 1.02;
+        let (back, forth) = (-high.max(0.0) * 1.02, (size - low).max(0.0) * 1.02);
+        let (out, other) = if p.side.vec()[axis] < 0.0 { (back, forth) } else { (forth, back) };
+        by[axis] += p.travel * out;
+        let way = p.through * (out - other);
+        by[axis] += if way.abs() < out.abs() { way } else { way - (out - other) };
         by = [by[0] + p.shift[0] * canvas.0, by[1] + p.shift[1] * canvas.1];
 
         u.more[0] *= p.alpha.clamp(0.0, 1.0);

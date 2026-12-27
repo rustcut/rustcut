@@ -77,7 +77,7 @@ impl MotionKind {
             // it would take a while to its first beat
             MotionKind::Heartbeat => (Some(0.05), Some(0.12)),
             MotionKind::Static => (Some(0.1), None),
-            MotionKind::Turn | MotionKind::Carousel => (Some(0.0), None),
+            MotionKind::Turn | MotionKind::Carousel | MotionKind::Ticker => (Some(0.0), None),
             MotionKind::Pulse | MotionKind::Breathe => (None, Some(0.5)),
             _ => (None, None),
         }
@@ -171,6 +171,7 @@ fn loops_go_by_hits_and_by_loudness() {
             + a.shift[1].abs()
             + a.turn.abs() / 90.0
             + a.slice
+            + a.through
             + a.tilt.iter().map(|t| (t % 360.0).abs() / 90.0).sum::<f32>()
     };
     for kind in MotionKind::LOOP.into_iter().filter(|k| !k.whole() && !k.info().letters) {
@@ -191,7 +192,7 @@ fn loops_go_by_hits_and_by_loudness() {
             assert!(most(10, 40) < 1e-4, "still before the first hit, {what}");
             assert!(most(40, 47) > 0.002, "it moves with the hit, {what}");
             assert!(most(80, 110) < 1e-4, "and rests again, {what}");
-            if !level && kind != MotionKind::Turn && kind != MotionKind::Carousel && !kind.goes_on() {
+            if !level && !matches!(kind, MotionKind::Turn | MotionKind::Carousel | MotionKind::Ticker) && !kind.goes_on() {
                 assert!(most(60, 75) < most(40, 55) * 0.75, "the quiet one is weaker, {what}");
             }
             let right = Clip { start: 50, len: 60, seed: 7, anim_loop: vec![Motion { done: 40, ..c.anim_loop[0].clone() }], ..c.clone() };

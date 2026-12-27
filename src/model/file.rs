@@ -112,6 +112,7 @@ impl Project {
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let needs = match () {
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
+            _ if text.contains("\"kind\":\"Ticker\"") => TICKER,
             _ if !p.effect_files.is_empty() => OWN_EFFECTS,
             _ if self.media.iter().any(|m| m.cams) => TEMPLATE,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.opening.is_some()) => TEMPLATE,
