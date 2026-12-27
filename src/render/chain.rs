@@ -1,7 +1,7 @@
 //! Runs a picture through a stack of effects. It knows nothing about clips, any texture can go in.
 use crate::model::*;
 use crate::render::Gpu;
-use crate::render::effect_file::{WORK, for_loops, from_file, guarded};
+use crate::render::effect_file::{Cost, WORK, for_loops, from_file, guarded};
 use eframe::wgpu;
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
@@ -176,8 +176,19 @@ pub(super) fn around(kind: &EffectKind, more: &str) -> [String; 2] {
 #[derive(Clone)]
 pub(super) struct Built {
     pub passes: Vec<wgpu::RenderPipeline>,
-    /// for one from a file what a pixel costs besides loops, see effect_file.rs
-    once: u64,
+    /// for one from a file, see effect_file.rs
+    cost: Cost,
+}
+
+/// An effect from a file that had to go without some of its work, as others in the same picture needed so much.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub struct Crowded {
+    pub clip: Id,
+    /// `TRANS` for a transition
+    pub effect: Id,
+    pub name: &'static str,
+    /// it is not there at all, otherwise its loops may have ended early
+    pub out: bool,
 }
 /// None when the shader is broken
 pub(super) type Pipes = Option<Built>;
@@ -202,6 +213,7 @@ pub struct Chain {
     pub(super) left: u32,
     /// The same for all such effects of a picture, times its pixels.
     pub(super) room: f64,
+    pub(super) crowded: Vec<Crowded>,
 }
 
 /// How much work effects from files may be for one picture: as much as this many that are as large as the canvas and as heavy as
@@ -248,21 +260,33 @@ impl Chain {
             quick: false,
             left: 0,
             room: f64::INFINITY,
+            crowded: vec![],
         }
     }
 
     /// Before the first and after the last effect of a picture, None: what is drawn now is not one with many.
     pub(super) fn begin_picture(&mut self, size: Option<(u32, u32)>) {
+        if size.is_some() {
+            self.crowded.clear();
+        }
         self.room = size.map_or(f64::INFINITY, |(w, h)| TOGETHER * WORK as f64 * w as f64 * h as f64);
     }
 
-    /// Takes what an effect from a file may cost out of what is left for the picture. Half of it is for the first eight, after
-    /// that each gets less. False when it is not enough for this one.
-    fn afford(&mut self, kind: &'static EffectKind, on: &wgpu::Texture) -> bool {
-        let Some(Some(built)) = self.pipes.get(&which(kind)).filter(|_| from_file(kind)) else { return true };
-        let pixels = on.width() as f64 * on.height() as f64;
-        let work = WORK.min((self.room / pixels / (TOGETHER / 2.0)) as u64);
-        let Some(left) = for_loops(work, kind, built.once) else { return false };
+    /// Takes what an effect from a file can cost out of what is left for the picture. Without loops that is known. With loops half
+    /// of it is for the first eight, after that each gets less. False when it is not enough for this one.
+    fn afford(&mut self, e: &EffectNow, clip: Id, on: &wgpu::Texture) -> bool {
+        let Some(Some(built)) = self.pipes.get(&which(e.kind)).filter(|_| from_file(e.kind)) else { return true };
+        let (cost, pixels) = (built.cost, on.width() as f64 * on.height() as f64);
+        let work = if cost.loops {
+            WORK.min((self.room / pixels / (TOGETHER / 2.0)) as u64)
+        } else {
+            (cost.once + 1) * e.kind.passes.len() as u64
+        };
+        let left = for_loops(work, e.kind, cost).filter(|_| work as f64 * pixels <= self.room);
+        if left.is_none() || cost.loops && work < WORK {
+            self.crowded.push(Crowded { clip, effect: e.id, name: e.kind.name, out: left.is_none() });
+        }
+        let Some(left) = left else { return false };
         self.left = left;
         self.room -= work as f64 * pixels;
         true
@@ -355,11 +379,11 @@ impl Chain {
     }
 
     pub(super) fn load(&self, gpu: &Gpu, kind: &EffectKind) -> Result<Built, String> {
-        let (source, once) = if from_file(kind) {
-            let (module, once) = guarded(kind).map_err(|e| e.to_string())?;
-            (wgpu::ShaderSource::Naga(std::borrow::Cow::Owned(module)), once)
+        let (source, cost) = if from_file(kind) {
+            let (module, cost) = guarded(kind).map_err(|e| e.to_string())?;
+            (wgpu::ShaderSource::Naga(std::borrow::Cow::Owned(module)), cost)
         } else {
-            (wgpu::ShaderSource::Wgsl(around(kind, "").join(&shader_of(kind)).into()), 0)
+            (wgpu::ShaderSource::Wgsl(around(kind, "").join(&shader_of(kind)).into()), Cost::default())
         };
         let d = &gpu.device;
         let scope = d.push_error_scope(wgpu::ErrorFilter::Validation);
@@ -396,7 +420,7 @@ impl Chain {
         let passes = kind.passes.iter().map(pipe).collect();
         match pollster::block_on(scope.pop()) {
             Some(e) => Err(e.to_string()),
-            None => Ok(Built { passes, once }),
+            None => Ok(Built { passes, cost }),
         }
     }
 
@@ -415,7 +439,7 @@ impl Chain {
         let mut solid = scene.solid;
         let white = self.white.clone();
         for e in effects {
-            if self.pipe(gpu, e.kind, 0).is_none() || !self.afford(e.kind, done.as_ref().unwrap_or(input)) {
+            if self.pipe(gpu, e.kind, 0).is_none() || !self.afford(e, scene.clip, done.as_ref().unwrap_or(input)) {
                 continue;
             }
             let orig = done.take().unwrap_or_else(|| input.clone());
@@ -524,7 +548,7 @@ impl Chain {
         now: (&EffectNow, Scene),
     ) -> Option<wgpu::Texture> {
         self.pipe(gpu, now.0.kind, 0)?;
-        self.afford(now.0.kind, old).then_some(())?;
+        self.afford(now.0, now.1.clip, old).then_some(())?;
         let new = new.create_view(&Default::default());
         let out = self.passes(gpu, enc, [picture.unwrap_or(old), old], [&new, &new], now);
         self.send(gpu, enc, now.0.kind);

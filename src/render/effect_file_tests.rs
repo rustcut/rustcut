@@ -37,9 +37,9 @@ fn all_of_ours_would_be_let_in() {
         let key = format!("{}{}", if k.key.starts_with("to_") { "to_file:" } else { "file:" }, k.key).leak();
         let kind =
             EffectKind { key, name: "", group: "", search: "", values: k.values, passes: k.passes, room: Room::No, shader: k.shader };
-        let (_, c) = measured(&kind).unwrap_or_else(|e| panic!("{}: {e}", k.key));
+        let (_, c) = guarded(&kind).unwrap_or_else(|e| panic!("{}: {e}", k.key));
         println!("{} {} {}", k.key, c.once, c.long);
-        most = Cost { once: most.once.max(c.once), long: most.long.max(c.long) };
+        most = Cost { once: most.once.max(c.once), long: most.long.max(c.long), loops: false };
         // some are never given all of their values at the most
         if let Err(e) = chain.load(&gpu, &kind) {
             panic!("{}: {e}", k.key);
@@ -110,9 +110,9 @@ fn no_loop_hides_in_a_comment() {
 fn rounds(gpu: &Gpu, body: &str) -> f32 {
     let text = file("", body);
     let kind = read_effect(&text).unwrap().look();
-    let (_, once) = guarded(kind).unwrap();
+    let (_, cost) = guarded(kind).unwrap();
     let mut chain = Chain::new(gpu, gpu.device.create_sampler(&Default::default()));
-    chain.left = for_loops(WORK, kind, once).unwrap();
+    chain.left = for_loops(WORK, kind, cost).unwrap();
     let pipe = chain.load(gpu, kind).unwrap().passes.remove(0);
     let [input, out] = [(); 2].map(|()| canvas(&gpu.device, 8, 8, DEEP));
     let all = [0.0, 0.0, 1.0, 1.0];
@@ -143,6 +143,16 @@ fn a_condition_and_a_copy_cost_what_they_are() {
     assert_eq!(rounds(&gpu, &looks(5)), 5.0);
     let e = try_effect(&gpu, &file("", &looks(1000))).unwrap_err();
     assert!(e.says.contains("too long"), "{e}");
+
+    // a round costs something also when nothing is in it
+    let empty = |n: u32| format!("fn draw(uv: vec2f) -> vec4f {{ for (var i = 0u; i < {n}u; i++) {{ }} return src_at(uv); }}");
+    assert_eq!(try_effect(&gpu, &file("", &empty(1500))), Ok(()));
+    assert!(try_effect(&gpu, &file("", &empty(3500))).is_err());
+    let hard = |f: &str| {
+        let body = format!("fn draw(uv: vec2f) -> vec4f {{ var x = uv.x; {} return vec4f(x); }}", format!("x = {f};").repeat(100));
+        guarded(read_effect(&file("", &body)).unwrap().look()).unwrap().1.once
+    };
+    assert_eq!(hard("atan2(x, uv.y)") - hard("max(x, uv.y)"), 700);
 
     let body = |n: u32| {
         format!(
@@ -239,7 +249,8 @@ fn a_mistake_is_one_sentence_with_its_line() {
 fn all_effects_of_a_picture_share_what_it_may_cost() {
     let gpu = Gpu::headless().unwrap();
     // it says how much its loops had
-    let text = file("", "fn draw(uv: vec2f) -> vec4f { return vec4f(f32(e.left)); }").replace("id: test", "id: shares");
+    let body = "fn draw(uv: vec2f) -> vec4f { for (var i = 0; i < 1; i++) { } return vec4f(f32(e.left)); }";
+    let text = file("", body).replace("id: test", "id: shares");
     effect_file_tried(&text, Some(std::path::Path::new("/x/shares.wgsl")), Ok(()));
     let kind = EffectKind::find("file:shares").unwrap();
     let mut chain = Chain::new(&gpu, gpu.device.create_sampler(&Default::default()));
@@ -263,10 +274,26 @@ fn all_effects_of_a_picture_share_what_it_may_cost() {
         let bytes = read(&gpu, gpu.device.create_command_encoder(&Default::default()), &out, [0, 0, 1, 1]).unwrap();
         let (drawn, left) = (unhalf(u16::from_le_bytes([bytes[0], bytes[1]])), chain.left as f32);
         // some drivers round to a half float and some cut it off
-        assert!((drawn - left).abs() <= left / 1024.0, "{drawn} {left}");
+        // and with next to nothing left the loop ends at once, then the picture stays as it was
+        assert!((drawn - left).abs() <= left / 1024.0 || left < 100.0, "{drawn} {left}");
         (chain.left, chain.room)
     };
     assert_eq!(had(8).0, alone.1, "the first eight have all they may have");
     let (left, room) = had(56);
     assert!(left < alone.1 / 20 && room >= 0.0, "{left} {room}");
+    let told = |out: bool| chain.crowded.iter().filter(|c| c.out == out).count();
+    assert!(told(false) > 20 && told(true) > 0 && told(false) + told(true) == 55, "{} {}", told(false), told(true));
+
+    // without loops one costs next to nothing, and nobody goes without
+    let text = file("", "fn draw(uv: vec2f) -> vec4f { return src_at(uv) + 1.0; }").replace("id: test", "id: light");
+    effect_file_tried(&text, Some(std::path::Path::new("/x/light.wgsl")), Ok(()));
+    let many = vec![EffectNow::plain(EffectKind::find("file:light").unwrap()); 64];
+    chain.begin_picture(Some((8, 8)));
+    // the picture of the clip is larger than the canvas
+    let large = canvas(&gpu.device, 16, 16, DEEP);
+    let mut enc = gpu.device.create_command_encoder(&Default::default());
+    super::super::begin(&mut enc, &large.create_view(&Default::default()), wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT));
+    let out = chain.run(&gpu, &mut enc, &large, &many, scene, &Default::default()).unwrap();
+    let bytes = read(&gpu, enc, &out, [0, 0, 1, 1]).unwrap();
+    assert_eq!((unhalf(u16::from_le_bytes([bytes[0], bytes[1]])), chain.crowded.len()), (64.0, 0));
 }

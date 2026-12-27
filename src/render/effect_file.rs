@@ -14,6 +14,10 @@ use std::collections::HashMap;
 /// thousand looks. A slow card draws a picture in 4K within a second with it, systems restart a driver after two.
 pub(super) const WORK: u64 = 32 << 10;
 const LOOK: u64 = 32;
+/// what asking `rustcut_spent` costs in each round of a loop
+const ASKING: u64 = 8;
+/// a function that cards work out in many steps
+const HARD: u64 = 8;
 /// bytes of a variable, there can be a copy for every pixel
 const LARGEST: u32 = 16 << 10;
 /// steps of a pass with all functions put in where they are called, as drivers do it: they would build longer ones for minutes
@@ -30,20 +34,16 @@ fn wrong(says: &str) -> Wrong {
     Wrong { line: None, says: says.into() }
 }
 
-/// The whole shader of an effect from a file, with an end for every loop, and what its heaviest pass costs without them.
-/// Err when it can not be let run.
-pub(super) fn guarded(kind: &EffectKind) -> Result<(Module, u64), Wrong> {
-    measured(kind).map(|(module, cost)| (module, cost.once))
-}
-
 /// What the loops of a pass may cost for one pixel, when the whole effect may cost `work`. None: there is not even enough for
 /// what it does without them.
-pub(super) fn for_loops(work: u64, kind: &EffectKind, once: u64) -> Option<u32> {
-    let left = (work / kind.passes.len() as u64).checked_sub(once)?;
+pub(super) fn for_loops(work: u64, kind: &EffectKind, cost: Cost) -> Option<u32> {
+    let left = (work / kind.passes.len() as u64).checked_sub(cost.once)?;
     (left > 0).then_some(left as u32)
 }
 
-fn measured(kind: &EffectKind) -> Result<(Module, Cost), Wrong> {
+/// The whole shader of an effect from a file, with an end for every loop, and what its heaviest pass costs without them.
+/// Err when it can not be let run.
+pub(super) fn guarded(kind: &EffectKind) -> Result<(Module, Cost), Wrong> {
     if kind.shader.contains("rustcut_") {
         return Err(wrong(t!("Words with rustcut_ are taken, choose others")));
     }
@@ -116,30 +116,32 @@ fn measured(kind: &EffectKind) -> Result<(Module, Cost), Wrong> {
     let mut most = Cost::default();
     for (i, f) in passes.iter_mut().enumerate() {
         let c = guard.function(info.get_entry_point(i), &mut f.function)?.and(Cost::both(fresh));
-        most = Cost { once: most.once.max(c.once), long: most.long.max(c.long) };
+        most = Cost { once: most.once.max(c.once), long: most.long.max(c.long), loops: most.loops | c.loops };
     }
     (module.functions, module.entry_points) = (functions, passes);
     Ok((module, most))
 }
 
 #[derive(Clone, Copy, Default)]
-struct Cost {
+pub(super) struct Cost {
     /// for one pixel, without what loops pay by themselves
-    once: u64,
+    pub once: u64,
     /// everything that is written there, each loop once
     long: u64,
+    /// there are some, so it can cost all that it may
+    pub loops: bool,
 }
 
 impl Cost {
     fn both(n: u64) -> Cost {
-        Cost { once: n, long: n }
+        Cost { once: n, long: n, loops: false }
     }
     fn and(self, o: Cost) -> Cost {
-        Cost { once: self.once.saturating_add(o.once), long: self.long.saturating_add(o.long) }
+        Cost { once: self.once.saturating_add(o.once), long: self.long.saturating_add(o.long), loops: self.loops | o.loops }
     }
     /// only one of the two is done
     fn or(self, o: Cost) -> Cost {
-        Cost { once: self.once.max(o.once), long: self.long.saturating_add(o.long) }
+        Cost { once: self.once.max(o.once), long: self.long.saturating_add(o.long), loops: self.loops | o.loops }
     }
 }
 
@@ -157,7 +159,7 @@ impl Guard<'_> {
         let own = f.local_variables.iter().map(|(_, v)| self.steps(&self.module.types[v.ty].inner)).sum();
         // tables of numbers are in none of the statements
         let numbers = f.expressions.iter().filter(|(_, e)| matches!(e, Expression::Literal(_) | Expression::ZeroValue(_))).count();
-        let own = Cost { once: own, long: own + numbers as u64 };
+        let own = Cost { once: own, long: own + numbers as u64, loops: false };
         let all = self.block(info, &mut f.expressions, &mut f.body)?.and(own);
         if all.once >= self.share || all.long > LONGEST { Err(too_much()) } else { Ok(all) }
     }
@@ -179,6 +181,7 @@ impl Guard<'_> {
                             Expression::ImageSample { .. } | Expression::ImageLoad { .. } => LOOK,
                             // for a place in an array that is no variable drivers get a copy of all of it
                             Expression::Access { base, .. } => copy(h).max(1) + copy(base),
+                            Expression::Math { fun, .. } if hard(fun) => HARD,
                             _ => copy(h).max(1),
                         })
                         .sum(),
@@ -195,13 +198,13 @@ impl Guard<'_> {
                     most
                 }
                 Statement::Loop { body, continuing, .. } => {
-                    let round = self.block(info, all, body)?.and(self.block(info, all, continuing)?).and(Cost::both(1));
+                    let round = self.block(info, all, body)?.and(self.block(info, all, continuing)?).and(Cost::both(ASKING));
                     // it could never go around once
                     if round.once >= self.share {
                         return Err(too_much());
                     }
                     body.splice(0..0, self.way_out(all, round.once as u32));
-                    Cost { once: 1, long: round.long }
+                    Cost { once: 1, long: round.long, loops: true }
                 }
                 Statement::Call { function, arguments, result } => {
                     let given = arguments.iter().chain(result.iter()).map(|h| copy(*h)).sum::<u64>();
@@ -226,6 +229,11 @@ impl Guard<'_> {
     }
 }
 
+fn hard(fun: naga::MathFunction) -> bool {
+    use naga::MathFunction::*;
+    matches!(fun, Acos | Asin | Atan | Atan2 | Acosh | Asinh | Atanh | Sinh | Cosh | Tanh | Tan | Pow)
+}
+
 fn too_much() -> Wrong {
     wrong(t!("This is too much work for one pixel"))
 }
@@ -242,9 +250,9 @@ pub fn read_carefully(text: &str) -> Result<(), Wrong> {
 /// begin and at both ends. This can hang or kill the program when the driver is bad, so it runs in one of its own.
 pub fn try_effect(gpu: &Gpu, text: &str) -> Result<(), Wrong> {
     let kind = read_effect(text)?.look();
-    let (_, once) = guarded(kind)?;
+    let (_, cost) = guarded(kind)?;
     let mut chain = Chain::new(gpu, gpu.device.create_sampler(&Default::default()));
-    chain.left = for_loops(WORK, kind, once).ok_or_else(too_much)?;
+    chain.left = for_loops(WORK, kind, cost).ok_or_else(too_much)?;
     let pipes = chain.load(gpu, kind).map_err(|e| Wrong { line: None, says: short(&e) })?.passes;
     let most = gpu.device.limits().max_texture_dimension_2d;
     let size = (3840.min(most), 2160.min(most));
