@@ -1952,6 +1952,18 @@ fn colours_come_through_a_texture_with_four_channels() {
     clear(&d);
 }
 
+/// For the message when two pictures differ: how far apart they are when the second one is moved, across and down, where they fit best.
+fn best_shift(a: &[u8], b: &[u8], w: i64) -> (f32, i64, i64) {
+    let h = a.len() as i64 / 4 / w;
+    let at = |v: &[u8], x: i64, y: i64| if (0..w).contains(&x) && (0..h).contains(&y) { v[((y * w + x) * 4) as usize] } else { 0 };
+    let apart = |dx: i64, dy: i64| {
+        let all = (0..h).flat_map(|y| (0..w).map(move |x| (x, y)));
+        all.map(|(x, y)| at(a, x, y).abs_diff(at(b, x + dx, y + dy)) as f32).sum::<f32>() / (w * h) as f32
+    };
+    let all = (-30..=30).flat_map(|dy| (-6..=6).map(move |dx| (dx, dy))).map(|(dx, dy)| (apart(dx, dy), dx, dy));
+    all.min_by(|a, b| a.0.total_cmp(&b.0)).unwrap()
+}
+
 /// Credits that are higher than a texture may be: every line looks as in a short text, also where a column ends.
 #[test]
 fn long_credits_have_every_line() {
@@ -1961,7 +1973,8 @@ fn long_credits_have_every_line() {
     // the lines around `n`, with others in their place when they are further away
     let project = |lines: std::ops::Range<usize>, n: f32, change: &dyn Fn(&mut Clip)| {
         let text: Vec<String> = lines.clone().map(|i| format!("Mxg person {:03} gxM", i)).collect();
-        let s = TextStyle { text: text.join("\n"), size: 60.0, outline: 3.0, ..Default::default() };
+        // a text stands with its ink in the middle, and the widest line can be another one in the short text. A box of its own does not
+        let s = TextStyle { text: text.join("\n"), size: 60.0, outline: 3.0, wide: Some(0.5), ..Default::default() };
         let mut p = Project { w: 640, h: 360, magnetic: false, ..Default::default() };
         let mut c = Clip::new(1, Kind::Text(s), 0, 30);
         let middle = (lines.start + lines.end) as f32 / 2.0;
@@ -1982,8 +1995,9 @@ fn long_credits_have_every_line() {
     for n in (10..290).step_by(7) {
         // twenty lines more on both sides than the fifteen one sees
         let (long, short) = (project(0..300, n as f32, &plain), project(n.max(20) - 20..n.max(20) + 20, n as f32, &plain));
-        let off = far(&shot(&long), &shot(&short), 640, 1);
-        assert!(off < 0.6, "line {n}: {off}");
+        let (long, short) = (shot(&long), shot(&short));
+        let off = far(&long, &short, 640, 1);
+        assert!(off < 0.6, "line {n}: {off}, {:?}", best_shift(&long, &short, 640));
         seen += 1;
     }
     assert_eq!(seen, 40);
