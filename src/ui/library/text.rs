@@ -79,6 +79,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     grid(ui, styles.len(), 104.0, |w| (w * 9.0 / 16.0).round() + CARD_NAME, &mut |ui, i, rect| {
         let (name, look, x, y) = &styles[i];
         let card = Card::new(ui, rect, crate::lang::text_in("text style", name));
+        crate::ui::tutorial::spot(ui, name, rect);
         let draw = |paint: &Painter, r: Rect| {
             let Some(t) = pictures.get(&i) else { return };
             let size = t.resolution_vec2();

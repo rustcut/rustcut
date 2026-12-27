@@ -90,7 +90,7 @@ src/
     layouts  several pictures on one canvas, clips that change places
     shared   files that all windows write, the settings and the layout: each puts in only what it has changed
     files/   saving, drafts, watch: which files are there and which came back, start: the page with the last projects, their pictures are made in the background
-    tutorial what a new person sees first: the steps, the bubble, the dimming, and the example, which `film_tests` makes
+    tutorial what a new person sees first: the bubble, the dimming, and the example, which `film_tests` makes. `first.rs` is the first course as data, `course.rs` what its words mean, `lessons.rs` the short lessons
   template.rs  the file of a template: a tar, written and read here, with limits. template/ready the ones that come with rustcut,
              template/music the songs for them, computed. The window is ui/templates.rs, the panel ui/templates/panel.rs
   lang.rs    the language of the window: `t!`, `tf!`, plural forms, the language of the system. Every folder may use it. The files are in lang/

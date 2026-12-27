@@ -154,11 +154,15 @@ fn film_below(ed: &Editor, c: &Clip) -> bool {
     below.flat_map(|t| &t.clips).any(|x| x.start < c.end() && x.end() > c.start && ed.p.film_of(x).is_some())
 }
 
-fn select(ed: &mut Editor, ui: &mut egui::Ui) {
+pub fn select(ed: &mut Editor, ui: &mut egui::Ui) {
     ui.set_min_width(290.0);
     use Action::*;
     for a in [SelectAll, SelectAfter, SelectBefore, SelectAfterHere, SelectBeforeHere] {
         item(ed, ui, a, true);
+    }
+    ui.separator();
+    for a in [SelectSameFile, SelectSameColor, SelectSameEffect] {
+        item(ed, ui, a, ed.can(a));
     }
 }
 

@@ -242,7 +242,7 @@ impl Bank {
             let got = Some(Ok(s.got.as_ref()?.as_ref().ok()?.clone()));
             Some((k.clone(), Slot { n: s.n, got, job: None, turn: Turn::Off, wanted: [None; 2], line: s.line, told: false }))
         });
-        Bank(Arc::new((Mutex::new(ready.collect()), Condvar::new(), Mutex::default())), Old::default())
+        Bank(Arc::new((Mutex::new(ready.collect()), Default::default(), Default::default())), Old::default())
     }
 
     /// Sounds that failed since the last time, by the path of their file, and why.

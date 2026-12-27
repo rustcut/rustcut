@@ -117,10 +117,15 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
         ui.data_mut(|d| d.remove::<bool>(id));
         return false;
     }
-    if let Some((from, to)) = t.cursor.take() {
-        let mut state = state.unwrap_or_default();
+    let cursor = t.cursor.take();
+    let select = |ui: &Ui| {
+        let Some((from, to)) = cursor else { return };
+        let mut state = TextEditState::load(ui.ctx(), id).unwrap_or_default();
         state.cursor.set_char_range(Some(CCursorRange::two(CCursor::new(from), CCursor::new(to))));
         state.store(ui.ctx(), id);
+    };
+    select(ui);
+    if cursor.is_some() {
         t.changed = time;
     }
     if keep {
@@ -132,6 +137,8 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
     let out = TextEdit::multiline(&mut text).id(id).desired_width(f32::INFINITY).show(&mut hidden);
     if keep {
         ui.memory_mut(|m| m.request_focus(id));
+        // a press outside of the hidden field has taken the keys from it, and then it forgets what is selected
+        select(ui);
     }
     if out.response.changed() {
         if let Some(Clip { kind: Kind::Text(s), .. }) = ed.edit().clip_mut(t.clip) {

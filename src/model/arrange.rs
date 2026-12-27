@@ -86,7 +86,9 @@ impl Project {
             let (id, was) = (first.id, first.start);
             let track = &mut self.tracks[main.unwrap()];
             let mut all: Vec<(i64, Clip)> = track.clips.drain(..).map(|c| (c.start + c.len / 2, c)).collect();
-            all.extend(slot.into_iter().map(|(_, c)| (c.start + c.len / 2 + dt, c)));
+            // at the very front it goes before all others, also before one that is as long
+            let key = |c: &Clip| if dt < 0 && c.start + dt <= 0 { i64::MIN } else { c.start + c.len / 2 + dt };
+            all.extend(slot.into_iter().map(|(_, c)| (key(&c), c)));
             all.sort_by_key(|(k, _)| *k);
             track.clips = all.into_iter().map(|(_, c)| c).collect();
             self.pack_main();

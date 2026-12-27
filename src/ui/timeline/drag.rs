@@ -45,6 +45,11 @@ pub(super) enum Grip {
         id: Id,
         start: bool,
     },
+    /// an end of the transition into this clip
+    Turn {
+        id: Id,
+        start: bool,
+    },
     Marker(Mark),
     /// the end of a marker that has a length
     MarkerEnd(Mark),
@@ -143,6 +148,9 @@ enum Part {
     Fade {
         start: bool,
     },
+    Turn {
+        start: bool,
+    },
     Level,
     Key(i64),
     /// a marker of the clip
@@ -155,7 +163,8 @@ enum Part {
 fn hit(ed: &Editor, l: &Lanes, pos: Pos2) -> Option<(Id, Part)> {
     let row = l.rows(&ed.p).into_iter().find(|r| (r.top..r.bottom).contains(&pos.y))?;
     let track = &ed.p.tracks[row.t];
-    let c = &track.clips[track.at(l.frame(pos.x).floor() as i64).filter(|_| !track.lock)?];
+    let i = track.at(l.frame(pos.x).floor() as i64).filter(|_| !track.lock)?;
+    let c = &track.clips[i];
     let (a, b) = (l.x(c.start), l.x(c.end()));
     let mark = c.marks.iter().position(|m| (0..c.len).contains(&m.t) && (l.x(c.start + m.t) - pos.x).abs() <= 5.0);
     // so many that nobody can aim at one: then the clip is meant, or it could not be taken anywhere
@@ -168,6 +177,11 @@ fn hit(ed: &Editor, l: &Lanes, pos: Pos2) -> Option<(Id, Part)> {
         && let Some(start) = [(x, true), (y, false)].into_iter().find_map(|(x, s)| ((pos.x - x).abs() <= 5.0).then_some(s))
     {
         return Some((c.id, Part::Fade { start }));
+    }
+    if pos.y >= row.top + BAR
+        && let Some((n, start)) = turn_end(track, i, l, pos.x)
+    {
+        return Some((track.clips[n].id, Part::Turn { start }));
     }
     // the line only takes the mouse on a selected clip, or every second move would change the volume
     let rect = Rect::from_min_max(pos2(a, row.top + 1.0), pos2(b, row.bottom - 2.0));
@@ -198,6 +212,23 @@ fn hit(ed: &Editor, l: &Lanes, pos: Pos2) -> Option<(Id, Part)> {
         _ => Part::Body,
     };
     Some((c.id, part))
+}
+
+/// The transition into clip `i` or the next one that has an end here. Close to the cut the ends of the clips are meant.
+fn turn_end(track: &Track, i: usize, l: &Lanes, x: f32) -> Option<(usize, bool)> {
+    [i, i + 1].into_iter().filter(|n| track.clips.get(*n).is_some_and(|c| c.trans.is_some())).find_map(|n| {
+        let ((before, after), cut) = (track.around(n), track.clips[n].start);
+        let near = |f: i64| (l.x(f) - l.x(cut)).abs() > 10.0 && (l.x(f) - x).abs() <= 5.0;
+        if near(cut - before) { Some((n, true)) } else { near(cut + after).then_some((n, false)) }
+    })
+}
+
+/// How long the transition into clip `i` gets when one of its ends goes `by` frames to the right. Over the cut both ends move.
+fn turn_length(track: &Track, i: usize, start: bool, by: i64) -> i64 {
+    let ((before, after), c) = (track.around(i), &track.clips[i]);
+    let room = if start { track.before(i).map_or(0, |b| b.len) } else { c.len };
+    let side = if start { before - by } else { after + by }.clamp(1, room.max(1));
+    if c.trans.as_ref().is_some_and(|t| t.sits == Sits::Middle) && track.touching(i).is_some() { side * 2 } else { side }
 }
 
 /// x of both fade handles, small clips have none
@@ -256,6 +287,7 @@ pub(super) fn begin(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::Ui, are
             {
                 CursorIcon::ResizeColumn
             }
+            Part::Turn { .. } => CursorIcon::ResizeHorizontal,
             Part::Edge { .. } if m.command && !m.alt => CursorIcon::ResizeEast,
             Part::Edge { .. } if !m.alt => CursorIcon::ResizeHorizontal,
             Part::Key(_) | Part::Speed(Some(_)) => CursorIcon::Move,
@@ -339,6 +371,7 @@ pub(super) fn begin(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::Ui, are
             }
             match part {
                 Part::Fade { start } => Grip::Fade { id, start },
+                Part::Turn { start } => Grip::Turn { id, start },
                 Part::Mark(i) => Grip::Marker(Mark::Clip(id, i)),
                 Part::Edge { start } if !m.alt => {
                     match cut_at(&ed.p, id, start).filter(|_| (m.command || camera_cut(&ed.p, id, start)) && !m.shift) {
@@ -447,6 +480,10 @@ fn edge(ed: &Editor, id: Id, start: bool, stretch: bool) -> Grip {
 
 /// position among the tracks of one kind. Outside of all tracks this is one more than there are.
 fn row_at(p: &Project, rows: &[Row], kind: TrackKind, y: f32) -> usize {
+    // the first video begins the main track, wherever on the empty timeline it is let go
+    if p.end() == 0 {
+        return 0;
+    }
     let below = |r: &&Row| if kind == TrackKind::Video { r.top > y } else { r.bottom <= y };
     rows.iter().filter(|r| p.tracks[r.t].kind == kind && !p.tracks[r.t].under).filter(below).count()
 }
@@ -479,7 +516,7 @@ pub(super) fn update(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::Ui) {
         Grip::Fade { .. } => CursorIcon::PointingHand,
         Grip::Clips(_) | Grip::Marker(_) => CursorIcon::Grabbing,
         Grip::Edge { stretch: true, .. } => CursorIcon::ResizeEast,
-        Grip::Edge { .. } | Grip::Range { .. } | Grip::MarkerEnd(_) => CursorIcon::ResizeHorizontal,
+        Grip::Edge { .. } | Grip::Range { .. } | Grip::MarkerEnd(_) | Grip::Turn { .. } => CursorIcon::ResizeHorizontal,
         Grip::Slip | Grip::Slide(_) => CursorIcon::AllScroll,
         Grip::Level { key: Some(_), .. } | Grip::Speed { .. } => CursorIcon::Move,
         Grip::Window { side: 0, .. } => CursorIcon::Grabbing,
@@ -520,6 +557,19 @@ fn the_playhead_sticks_to_keys_and_cuts() {
     assert_eq!([145, 156, 97, 304, 81].map(|t| stick(&p, &sel, t, 6)), [150, 150, 100, 300, 81]);
     assert_eq!(stick(&p, &sel, 143, 6), 143, "too far away");
     assert_eq!(stick(&p, &BTreeSet::new(), 148, 6), 148, "keys of other clips are not shown");
+}
+
+#[test]
+fn a_transition_is_pulled_at_its_ends() {
+    let clip = |id, start| Clip::new(id, Kind::Text(TextStyle::default()), start, 100);
+    let mut track = Track { clips: vec![clip(1, 0), clip(2, 100)], ..Track::new(TrackKind::Video, String::new()) };
+    let of = |track: &Track, start, by| turn_length(track, 1, start, by);
+    track.clips[1].trans = Some(Trans::new("to_dissolve", 20));
+    let l = Lanes { rect: Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(900.0, 90.0)), scale: 2.0, scroll: 0.0, main: 0.0, tall: None };
+    assert_eq!([180.0, 200.0, 220.0].map(|x| turn_end(&track, (x >= 200.0) as usize, &l, x)), [Some((1, true)), None, Some((1, false))]);
+    assert_eq!([of(&track, false, 15), of(&track, true, 5), of(&track, false, -90), of(&track, false, 900)], [50, 10, 2, 200]);
+    track.clips[1].trans.as_mut().unwrap().sits = Sits::After;
+    assert_eq!([of(&track, false, 15), turn_end(&track, 1, &l, 200.0).map_or(0, |_| 1)], [35, 0]);
 }
 
 fn step(ed: &mut Editor, v: &mut View, l: &Lanes, drag: &Drag, pos: Pos2, m: Modifiers) {
@@ -620,6 +670,12 @@ fn step(ed: &mut Editor, v: &mut View, l: &Lanes, drag: &Drag, pos: Pos2, m: Mod
                 c.fade_out = (c.fade_out - moved).clamp(0, (c.len - c.fade_in).max(0));
             }
         }),
+        Grip::Turn { id, start } => {
+            let Some((t, i)) = base.find(*id) else { return };
+            let len = turn_length(&base.tracks[t], i, *start, moved);
+            ed.redo_drag(|p| p.tracks[t].clips[i].trans.iter_mut().for_each(|t| t.len = len));
+            note = Some(tf!("{:.2} s", base.fps.secs(len)));
+        }
         // a click with a shaky hand is no drag
         Grip::Marker(_) | Grip::MarkerEnd(_) | Grip::Range { .. } if (pos.x - drag.from.x).abs() < 3.0 => ed.p = base,
         Grip::Marker(at) => {

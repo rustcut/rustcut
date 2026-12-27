@@ -54,26 +54,34 @@ fn pops(c: &mut Clip, after: i64) {
 
 /// A crab goes for a walk at the beach, then for a while there is only a snail in the fog, and at night there is a fire.
 fn film() -> Project {
-    let mut s = Scene { p: Project { w: 1280, h: 720, fps: FPS, ..Default::default() }, from: 0, len: super::GREY.0 };
+    let day = super::GREY.0;
+    let mut s = Scene { p: Project { w: 1280, h: 720, fps: FPS, ..Default::default() }, from: 0, len: day };
     s.fill("Mint", &[("one", 0x6cc7f2), ("two", 0xfff0cf)], 0.0, 1.0);
-    s.emoji("☀️", [0.3, -0.3, 0.75], |c| moves(c, Param::Rotation, 0.0, 40.0, 120));
-    s.emoji("☁️", [0.0, -0.32, 0.6], |c| moves(c, Param::X, -0.12, -0.02, 120));
-    s.emoji("☁️", [0.0, -0.22, 0.4], |c| moves(c, Param::X, 0.02, 0.1, 120));
+    s.emoji("☀️", [0.3, -0.3, 0.75], |c| moves(c, Param::Rotation, 0.0, 60.0, day));
+    s.emoji("☁️", [0.0, -0.32, 0.6], |c| moves(c, Param::X, -0.14, 0.04, day));
+    s.emoji("☁️", [0.0, -0.22, 0.4], |c| moves(c, Param::X, 0.0, 0.12, day));
+    // it jumps behind the waves
+    s.emoji("🐬", [0.12, 0.2, 0.5], |c| {
+        let jump = |from: i64| [(from, 0.12, Ease::Out), (from + 14, -0.09, Ease::In), (from + 28, 0.12, Ease::Linear)];
+        c.anim(Param::Y).keys = [70, 190].into_iter().flat_map(jump).map(|(t, v, ease)| Key { t, v, ease }).collect();
+        c.anim(Param::Rotation).keys =
+            [70, 190].into_iter().flat_map(|f| [(f, -35.0), (f + 28, 35.0)]).map(|(t, v)| Key { t, v, ease: Ease::Linear }).collect();
+    });
     s.fill("Ocean", &[("one", 0x4fc3e8), ("two", 0x1f7fc4)], 0.12, 0.3);
-    s.emoji("⛵", [0.0, -0.05, 0.42], |c| moves(c, Param::X, 0.32, 0.08, 120));
+    s.emoji("⛵", [0.0, -0.05, 0.42], |c| moves(c, Param::X, 0.36, -0.06, day));
     s.fill("White", &[("colour", 0xf4d9a0)], 0.38, 0.26);
     s.emoji("🌴", [-0.36, 0.0, 1.75], |c| sways(c, MotionKind::Sway, 90, 0.3));
     s.emoji("⛱️", [0.33, 0.2, 1.0], |_| {});
     s.emoji("🦀", [0.0, 0.31, 0.75], |c| {
-        moves(c, Param::X, -0.6, 0.12, 105);
+        moves(c, Param::X, -0.6, 0.12, 200);
         sways(c, MotionKind::Wiggle, 24, 0.6);
     });
 
-    (s.from, s.len) = (super::GREY.0, super::GREY.1 - super::GREY.0);
+    (s.from, s.len) = (day, super::GREY.1 - day);
     s.fill("Grey", &[("colour", 0x8f8f8f)], 0.0, 1.0);
     s.fill("Grey", &[("colour", 0x7f7f7f)], 0.12, 0.3);
     s.fill("Grey", &[("colour", 0x9b9b9b)], 0.38, 0.26);
-    s.emoji("🐌", [0.0, 0.29, 0.4], |c| moves(c, Param::X, 0.06, 0.01, 120));
+    s.emoji("🐌", [0.0, 0.29, 0.4], |c| moves(c, Param::X, 0.06, 0.0, 180));
 
     (s.from, s.len) = (super::GREY.1, super::LONG - super::GREY.1);
     s.fill("Stars", &[], 0.0, 1.0);
@@ -86,46 +94,71 @@ fn film() -> Project {
     s.emoji("🐌", [0.2, 0.31, 0.5], |c| sways(c, MotionKind::Sway, 20, 1.0));
     for (i, (sign, x, y)) in [("🎵", -0.2, -0.02), ("🎶", 0.16, -0.06), ("✨", 0.05, -0.28)].into_iter().enumerate() {
         s.emoji(sign, [x, y, 0.4], |c| {
-            pops(c, 25 + 22 * i as i64);
+            pops(c, 40 + 50 * i as i64);
             sways(c, MotionKind::Float, 40, 1.0);
         });
     }
     s.p
 }
 
-/// Sixteen beats like from a small marimba: C, G, A minor, F, with a bass and a melody of five tones, so nothing can clash.
+/// Somebody counts in with sticks, then twelve bars like from a small marimba, all on five tones so nothing can clash: the melody
+/// alone, with a drum and a bass, and once more a little higher.
 fn tune() -> Vec<[f32; 2]> {
     const SR: f32 = 48000.0;
-    let (beat, long) = (0.45_f32, 7.9_f32);
-    let mut out = vec![[0.0_f32; 2]; (SR * long) as usize];
-    let mut hit = |at: f32, note: f32, loud: f32, side: f32, ring: f32| {
-        let hz = 440.0 * 2f32.powf((note - 69.0) / 12.0);
+    let beat = 0.5_f32;
+    let begin = super::COUNT as f32;
+    let mut out = vec![[0.0_f32; 2]; (SR * super::TUNE_LONG as f32) as usize];
+    let mut add = |at: f32, side: f32, len: f32, wave: &dyn Fn(f32) -> f32| {
         let first = (at * SR) as usize;
-        for (i, s) in out[first..].iter_mut().enumerate() {
+        for (i, s) in out[first..].iter_mut().take((len * SR) as usize).enumerate() {
             let t = i as f32 / SR;
-            let w = std::f32::consts::TAU * hz * t;
-            let v = w.sin() * (-t * ring).exp() + 0.25 * (4.0 * w).sin() * (-t * 22.0).exp();
-            let v = v * loud * (t * 300.0).min(1.0);
-            s[0] += v * 1.6 * (1.0 - side);
-            s[1] += v * 1.6 * (1.0 + side);
+            let v = wave(t) * (t * 300.0).min(1.0) * 1.1;
+            s[0] += v * (1.0 - side);
+            s[1] += v * (1.0 + side);
         }
     };
+    const TAU: f32 = std::f32::consts::TAU;
+    let mut hit = |at: f32, note: f32, loud: f32, side: f32, ring: f32| {
+        let w = TAU * 440.0 * 2f32.powf((note - 69.0) / 12.0);
+        add(at, side, 4.0 / ring * 2.0, &|t| loud * ((w * t).sin() * (-t * ring).exp() + 0.25 * (4.0 * w * t).sin() * (-t * 22.0).exp()));
+    };
     let chords = [[48.0, 64.0, 67.0, 72.0], [43.0, 62.0, 67.0, 71.0], [45.0, 60.0, 64.0, 69.0], [41.0, 60.0, 65.0, 69.0]];
-    let melody: [[u8; 8]; 4] =
-        [[76, 0, 79, 76, 0, 74, 72, 0], [74, 0, 79, 0, 74, 0, 71, 74], [72, 0, 76, 72, 0, 69, 72, 0], [81, 0, 79, 76, 74, 0, 72, 0]];
-    for (bar, [bass, rest @ ..]) in chords.into_iter().enumerate() {
-        let at = |half: usize| (bar * 8 + half) as f32 * beat / 2.0;
-        [0, 3, 4].into_iter().for_each(|h| hit(at(h), bass, 0.16, 0.0, 3.0));
+    let melody: [[u8; 8]; 8] = [
+        [76, 0, 79, 76, 0, 74, 72, 0],
+        [74, 0, 79, 0, 74, 0, 71, 74],
+        [72, 0, 76, 72, 0, 69, 72, 0],
+        [81, 0, 79, 76, 74, 0, 72, 0],
+        [79, 79, 0, 76, 79, 0, 84, 0],
+        [83, 0, 79, 0, 74, 76, 79, 0],
+        [76, 76, 0, 72, 76, 0, 81, 0],
+        [81, 79, 76, 74, 76, 0, 74, 0],
+    ];
+    for bar in 0..12 {
+        let at = |half: usize| begin + (bar * 8 + half) as f32 * beat / 2.0;
+        let [bass, rest @ ..] = chords[bar % 4];
+        let bases: &[usize] = if bar < 4 { &[0] } else { &[0, 3, 4, 6] };
+        bases.iter().for_each(|h| hit(at(*h), bass, 0.16, 0.0, 3.0));
         for h in 0..8 {
             hit(at(h), rest[[0, 1, 2, 1][h % 4]], 0.05, if h % 2 == 0 { -0.4 } else { 0.4 }, 6.0);
-            if melody[bar][h] > 0 {
-                hit(at(h), melody[bar][h] as f32, 0.13, 0.0, 4.0);
+            let note = melody[if bar < 4 { bar } else { bar - 4 }][h] as f32;
+            if note > 0.0 {
+                hit(at(h), note, 0.13, 0.0, 4.0);
+                if bar >= 8 {
+                    hit(at(h), note - 12.0, 0.05, 0.2, 5.0);
+                }
             }
         }
     }
-    [48.0, 64.0, 72.0, 76.0].into_iter().for_each(|n| hit(16.0 * beat, n, 0.12, 0.0, 2.5));
+    [48.0, 64.0, 72.0, 76.0].into_iter().for_each(|n| hit(begin + 47.0 * beat, n, 0.08, 0.0, 2.5));
+    (0..4).for_each(|i| add(i as f32 * beat, 0.0, 0.1, &|t| 0.32 * (TAU * 1900.0 * t).sin() * (-t * 90.0).exp()));
+    for n in 0..32 {
+        let at = begin + (16 + n) as f32 * beat;
+        add(at, 0.0, 0.3, &|t| 0.2 * (TAU * (46.0 * t + 4.0 * (1.0 - (-t * 30.0).exp()))).sin() * (-t * 14.0).exp());
+        // noise that is the same each time
+        add(at + beat / 2.0, 0.15, 0.05, &|t| 0.05 * ((t * 9871.0).sin() * 43758.55).fract() * (-t * 70.0).exp());
+    }
     let all = out.len();
-    out.iter_mut().rev().enumerate().for_each(|(i, s)| *s = s.map(|v| v * (i as f32 / (all as f32 * 0.05)).min(1.0)));
+    out.iter_mut().rev().enumerate().for_each(|(i, s)| *s = s.map(|v| v * (i as f32 / (all as f32 * 0.02)).min(1.0)));
     out
 }
 
@@ -145,7 +178,7 @@ fn the_example_is_what_ffprobe_finds() {
         assert_eq!(Media { dur: found.dur, ..m.clone() }, found);
         assert!((m.dur - found.dur).abs() < 0.02, "{} and {}", m.dur, found.dur);
     }
-    assert_eq!(p.duration(), super::LONG);
+    assert_eq!(p.media[0].dur * 30.0, super::LONG as f64);
     p.clone().check().unwrap();
 }
 

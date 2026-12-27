@@ -19,9 +19,20 @@ struct View {
     once: Option<(i64, i64)>,
 }
 
+fn section() -> egui::Id {
+    egui::Id::unique("animation section")
+}
+/// which kind of them is open
+pub fn at(ctx: &egui::Context) -> When {
+    ctx.data(|d| d.get_temp::<View>(section())).map_or(When::In, |v| if v.saved { When::Out } else { v.tab })
+}
+pub fn open(ctx: &egui::Context, tab: When) {
+    ctx.data_mut(|d| d.insert_temp(section(), View { tab, ..Default::default() }));
+}
+
 /// Ready-made animations of the clip `id`, and of every other selected clip with a picture.
 pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
-    let key = egui::Id::unique("animation section");
+    let key = section();
     let mut view: View = ui.data(|d| d.get_temp(key)).unwrap_or_default();
     if let Some((stop, rest)) = view.once {
         if ed.head() >= stop {
@@ -61,7 +72,10 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), theme::ROW), Sense::hover());
     let mut tabs = all.each_ref().map(|(tab, name)| (name.as_str(), "", view.tab == *tab && !view.saved)).to_vec();
     tabs.push((crate::lang::text_in("animation", "Saved"), t!("Your own animations, to use them on other clips"), view.saved));
-    if let Some(i) = widgets::choice(ui, rect, &tabs) {
+    let chosen = widgets::choice(ui, rect, &tabs);
+    let end = ui.ctx().read_response(ui.scope_id().with(tabs[2].0));
+    end.into_iter().for_each(|a| crate::ui::tutorial::spot(ui, ("part", "Loop"), a.rect));
+    if let Some(i) = chosen {
         view.saved = i == all.len();
         (view.tab, view.nth) = (all.get(i).map_or(view.tab, |t| t.0), 0);
     }
@@ -469,6 +483,7 @@ fn tile(
     fps: Fps,
 ) -> (egui::Response, bool) {
     let (all, r) = ui.allocate_exact_size(vec2(w, w * 0.62 + 19.0), Sense::click());
+    kind.into_iter().for_each(|k| crate::ui::tutorial::spot(ui, k.info().name, all));
     if !ui.is_rect_visible(all) {
         return (r, false);
     }

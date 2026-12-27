@@ -9,7 +9,7 @@ mod speed;
 
 pub use clips::{thumbs, wave};
 pub use drag::Level;
-pub use menu::colors;
+pub use menu::{colors, select};
 
 use crate::model::*;
 use crate::ui::transport::timecode;
@@ -43,8 +43,8 @@ struct View {
     rate: f64,
     /// zoom one frame ago
     scale: f32,
-    /// how long everything was when no button was down the last time, and whether all of it was in view
-    all: (i64, bool),
+    /// how long everything was when no button was down the last time, whether all of it was in view, and which project that was
+    all: (i64, bool, usize),
     drag: Option<Drag>,
     snap: Option<i64>,
     /// what was selected one frame ago
@@ -369,11 +369,11 @@ fn navigate(ed: &mut Editor, v: &mut View, ui: &egui::Ui, all: Rect, rect: Rect)
     if !ui.input(|i| i.pointer.any_down()) {
         let end = ed.p.end();
         let seen = |ed: &Editor| ed.scroll < 1.0 && end as f64 <= (rect.width() / ed.scale) as f64;
-        if v.all.1 && end > v.all.0 && !seen(ed) {
+        if v.all.1 && end > v.all.0 && v.all.2 == ed.opened() && !seen(ed) {
             ed.zoom_fit = true;
             ed.ctx.request_repaint();
         }
-        v.all = (end, end > 0 && (seen(ed) || ed.zoom_fit));
+        v.all = (end, end > 0 && (seen(ed) || ed.zoom_fit), ed.opened());
     }
     ed.scroll = ed.scroll.clamp(0.0, furthest(len, (rect.width() / ed.scale) as f64));
     v.scale = ed.scale;

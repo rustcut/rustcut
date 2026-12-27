@@ -62,6 +62,7 @@ fn random_commands_can_be_undone() {
     use Action::*;
     let no = [
         New,
+        NewThumbnail,
         Open,
         Projects,
         Save,
@@ -402,6 +403,72 @@ fn duplicate_is_about_the_selection_and_not_about_the_clipboard() {
     ed.act(Action::Duplicate);
     let lens: Vec<_> = ed.p.tracks[0].clips.iter().map(|c| (c.start, c.len)).collect();
     assert_eq!(lens, [(0, 30), (30, 20), (50, 20)]);
+}
+
+#[test]
+fn select_clips_by_file_colour_or_effect() {
+    use Action::{SelectSameColor, SelectSameEffect, SelectSameFile};
+    let mut p = Project { next_id: 20, ..Default::default() };
+    for (id, path) in [(11, "a/shot.mp4"), (12, "a/shot.mp4"), (13, "b/shot.mp4"), (14, "")] {
+        p.media.push(Media { id, path: path.into(), video: true, audio: true, w: 64, h: 36, dur: 10.0, ..Default::default() });
+    }
+    let inner = p.new_line();
+    p.open_line(inner);
+    p.tracks[0].clips.push(Clip::new(9, Kind::Media(11), 0, 30));
+    p.open_line(p.main_line());
+    let mut first = Clip::new(1, Kind::Media(11), 0, 30);
+    first.color = Some([255, 0, 0]);
+    first.add_effect(EffectKind::find("blur").unwrap());
+    first.trans = Some(Trans::dissolve(6));
+    let mut second = Clip::new(2, Kind::Media(12), 30, 30);
+    second.color = Some([0, 0, 255]);
+    second.add_effect(EffectKind::find("glow").unwrap());
+    second.add_effect(EffectKind::find("blur").unwrap());
+    second.effects[1].off = true;
+    let mut third = Clip::new(3, Kind::Media(13), 60, 30);
+    third.add_effect(EffectKind::find("glow").unwrap());
+    third.trans = first.trans.clone();
+    let mut title = Clip::new(4, Kind::Text(Default::default()), 90, 30);
+    title.color = first.color;
+    let locked = p.add_track(TrackKind::Video);
+    p.tracks[locked].lock = true;
+    p.tracks[locked].clips.push(Clip { id: 7, ..first.clone() });
+    p.tracks[0].clips =
+        vec![first, second, third, title, Clip::new(8, Kind::Media(inner), 120, 30), Clip::new(10, Kind::Media(14), 150, 30)];
+    for (id, media, at) in [(5, 11, 0), (6, 13, 30)] {
+        let mut c = Clip::new(id, Kind::Media(media), at, 30);
+        c.sound_effects.push(Effect::new(Fx::Delay(Default::default())));
+        p.tracks[1].clips.push(c);
+    }
+    p.check().unwrap();
+
+    let mut ed = Editor::new(Default::default(), Renderer::new(Gpu::headless().unwrap()));
+    ed.replace_project(p, None);
+    ed.edit().linked = false;
+    ed.settle();
+    ed.undo();
+    let before = ed.p.clone();
+    let mut check = |a, from: &[Id], want: &[Id]| {
+        ed.sel = from.iter().copied().collect();
+        ed.act(a);
+        ed.settle();
+        assert_eq!(ed.sel, want.iter().copied().collect(), "{a:?} from {from:?}");
+    };
+    check(Action::SelectAll, &[], &[1, 2, 3, 4, 5, 6, 8, 10]);
+    check(SelectSameFile, &[1], &[1, 2, 5]);
+    check(SelectSameFile, &[1, 3, 4, 8, 10], &[1, 2, 3, 5, 6]);
+    check(SelectSameColor, &[1], &[1, 4]);
+    check(SelectSameColor, &[1, 2, 3], &[1, 2, 4]);
+    check(SelectSameColor, &[2], &[2]);
+    check(SelectSameEffect, &[1], &[1, 2]);
+    check(SelectSameEffect, &[2, 5], &[1, 2, 3, 5, 6]);
+    check(SelectSameEffect, &[5], &[5, 6]);
+    for a in [SelectSameFile, SelectSameColor, SelectSameEffect] {
+        assert!(Action::ALL.contains(&a) && a.info().1.is_empty());
+        check(a, &[], &[]);
+        check(a, &[7, 8, 10], &[7, 8, 10]);
+    }
+    assert!(Arc::ptr_eq(&ed.p, &before) && !ed.can_undo() && ed.can_redo());
 }
 
 #[test]

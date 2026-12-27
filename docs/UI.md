@@ -18,7 +18,7 @@ So: simple is the start, never the limit. If a rule below seems to ask for less 
 
 What we avoid, from complaints about Kdenlive and Shotcut: rows of tiny icons, an export window full of codec terms, effects that are hard to find, having to create tracks by hand, zoom that jumps away from the playhead, a first-start wizard.
 
-A new person gets a tutorial all the same (`ui/tutorial.rs`), but no windows of text with "Next": it happens in the real program, on the real buttons and on an example. The rest is dimmed, a bubble says in a sentence or two what to do, and the step is over when it was **done**, however. Nothing is locked, every step can be skipped, Escape leaves. It is there once, and in the menu Help. A step more is a reason to take another one out: eight are the limit.
+A new person gets a tutorial all the same (`ui/tutorial.rs`), but no windows of text: it happens in the real program, on the real buttons and on an example. The rest is dimmed, a bubble says in a sentence or two what to do, and the step is over when it was **done**, however. Nothing is locked, every step can be skipped, Escape leaves. Only what there is to see, like the panels at the start, has a "Go on". It is there once, and in the menu Help. The first course tells a story in six named parts and goes on where somebody stopped, so it may be long, a step may not. It names no colour, key or place that people can change, and what it switches or moves for itself is put back at the end.
 
 ## Pages and panels
 

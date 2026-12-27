@@ -134,7 +134,9 @@ fn letters(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         reset(ed, sel, &[Param::TextSize]);
     }
     font(ed, ui, sel);
+    let top = ui.cursor().left_top();
     row::show(ed, ui, sel, "Size", Param::TextSize);
+    crate::ui::tutorial::spot(ui, "text_size", Rect::from_min_size(top, vec2(ui.available_width(), theme::ROW)));
     let (wide, mixed) = look(sel, |s| s.wide);
     let all = row::Num {
         min: LINES_FROM as f64 * 100.0,
@@ -356,6 +358,7 @@ fn swatches(ed: &mut Editor, ui: &mut Ui, sel: &Sel, slot: Slot) {
     let id = egui::Id::unique("recent colours");
     let mut recent: Vec<[u8; 4]> = ui.data(|d| d.get_temp(id)).unwrap_or_default();
     let all = line(ui, theme::ROW);
+    crate::ui::tutorial::spot(ui, "text_colour", all);
     let mut rest = all;
     let size = 22.0;
     let mut hit = None;

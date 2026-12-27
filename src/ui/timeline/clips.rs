@@ -53,6 +53,9 @@ pub(super) fn paint(ed: &Editor, v: &View, l: &Lanes, ui: &egui::Ui) {
             }
             if track.clips[i].trans.is_some() {
                 turn(ed, l, &paint, track, i, lane);
+                let end = l.x(track.clips[i].start + track.around(i).1);
+                let end = Rect::from_x_y_ranges(end - 5.0..=end + 5.0, lane.top() + BAR..=lane.bottom());
+                tutorial::spot(ui, ("turn", track.clips[i].id), end.intersect(l.rect));
             }
         }
     }
@@ -99,8 +102,16 @@ fn clip(ed: &Editor, v: &View, l: &Lanes, paint: &Painter, c: &Clip, kind: Track
             body.min.y = pics.max.y;
             if let Some(m) = media.filter(|m| m.cams) {
                 crate::ui::multicam::thumbs(ed, paint, c, m, pics, l.rect.x_range(), l.scale);
-            } else if let Some(tiles) = ed.tiles(c).filter(|_| !gone) {
-                thumbs(paint, &tiles, pics, l.rect.x_range(), l.scale);
+            } else {
+                for (from, len) in ed.tutorial.scenes(c, ed.p.fps) {
+                    let part = Clip { src_in: c.src_in + ed.p.fps.secs(from), len, ..c.clone() };
+                    let part = if len == c.len { c } else { &part };
+                    if let Some(tiles) = ed.tiles(part).filter(|_| !gone) {
+                        let x = pics.left() + from as f32 * l.scale;
+                        let pics = pics.with_min_x(x).with_max_x((x + len as f32 * l.scale).min(pics.right()));
+                        thumbs(paint, &tiles, pics, l.rect.x_range(), l.scale);
+                    }
+                }
             }
         }
         if let Some(m) = sound.filter(|_| body.height() > 4.0) {

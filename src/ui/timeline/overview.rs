@@ -52,6 +52,7 @@ pub(super) fn paint(ed: &Editor, v: &View, l: &Lanes, ui: &egui::Ui, rect: Rect)
     if needless(ed, l) {
         return;
     }
+    crate::ui::tutorial::spot(ui, "strip", window(ed, l, rect));
     paint.rect_filled(rect, 0.0, theme::BACK);
     let step = step(&ed.p, rect);
     let x = |f: i64| rect.left() + (f as f64 / step) as f32;

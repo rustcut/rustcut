@@ -3,6 +3,7 @@ mod saver;
 mod start;
 #[cfg(test)]
 mod tests;
+mod thumbnail;
 mod title;
 mod watch;
 
@@ -26,6 +27,7 @@ use std::time::{Duration, Instant};
 #[derive(Clone, PartialEq, Debug)]
 pub(in crate::ui) enum Then {
     New,
+    Thumbnail(PathBuf, (u32, u32), Option<i64>),
     Tutorial,
     /// the page with the last projects
     Start,
@@ -37,6 +39,7 @@ pub(in crate::ui) enum Then {
 
 /// the window that gives a project a name and a folder
 struct Naming {
+    thumbnail: Option<thumbnail::Choice>,
     then: Option<Then>,
     name: String,
     folder: String,
@@ -62,6 +65,7 @@ pub struct State {
     pub start: start::Start,
     lost: Vec<Lost>,
     naming: Option<Naming>,
+    picture: Option<Arc<crate::export::Progress>>,
     pick: Pick,
     watch: watch::Watch,
     show_missing: bool,
@@ -75,11 +79,12 @@ pub struct State {
 impl State {
     /// another project is opened
     pub fn forget(&mut self) {
+        self.cancel_picture();
         (self.watch, self.show_missing, self.renaming, self.clash) = Default::default();
     }
     /// a question about a project is open, or about what a crash has left
     pub fn asks(&self) -> bool {
-        self.naming.is_some() || self.clash || !self.lost.is_empty()
+        self.naming.is_some() || self.picture.is_some() || self.clash || !self.lost.is_empty()
     }
 }
 
@@ -380,7 +385,7 @@ impl Editor {
             } else {
                 self.ask_name(Some(then), self.files.trouble.clone().unwrap_or_default())
             }
-        } else if self.unsaved() {
+        } else if self.unsaved() || matches!(then, Then::Thumbnail(..)) && !self.only_example() && *self.p != Project::default() {
             self.ask_name(Some(then), String::new())
         } else {
             self.go(then)
@@ -388,16 +393,25 @@ impl Editor {
     }
 
     fn ask_name(&mut self, then: Option<Then>, trouble: String) {
-        let folder = self.projects();
         let name = self.path.as_ref().and_then(|p| p.file_stem()).map_or(t!("My project").into(), |s| s.to_string_lossy().into_owned());
+        self.files.naming = Some(Naming { then, trouble, ..self.name_for(name) });
+    }
+
+    fn name_for(&self, name: String) -> Naming {
+        let folder = self.projects();
         let mut names = (1..).map(|n| if n == 1 { name.clone() } else { format!("{name} {n}") });
         let name = names.find(|n| !folder.join(format!("{n}.rustcut")).exists()).unwrap();
-        self.files.naming = Some(Naming { then, name, folder: folder.to_string_lossy().into_owned(), trouble });
+        Naming { name, folder: folder.to_string_lossy().into_owned(), then: None, trouble: String::new(), thumbnail: None }
     }
 
     fn go(&mut self, then: Then) {
+        self.go_with_lock(then, None);
+    }
+
+    fn go_with_lock(&mut self, then: Then, held: Option<[std::fs::File; 2]>) {
         let forget = |ed: &Editor| ed.files.saver.iter().for_each(|s| if ed.apart() { s.leave() } else { s.forget() });
         match then {
+            Then::Thumbnail(path, size, frame) => return self.start_thumbnail(path, size, frame),
             Then::Template(from) => {
                 self.go(Then::New);
                 self.start_with(from);
@@ -417,7 +431,7 @@ impl Editor {
             }
             Then::Open(path) => {
                 let same = self.path.as_ref() == Some(&path);
-                let lock = claim(&config_dir().join("autosave"), &path);
+                let lock = held.or_else(|| claim(&config_dir().join("autosave"), &path));
                 if lock.is_none() && !same {
                     return self.complain(tf!("{} is already open in another rustcut window", path.display()));
                 }
@@ -555,6 +569,8 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         naming(ed, ctx);
     } else if ed.files.clash {
         clash(ed, ctx);
+    } else if ed.files.picture.is_some() {
+        thumbnail::saving(ed, ctx);
     } else if !ed.files.lost.is_empty() && !ed.files.start.open {
         drafts(ed, ctx);
     }
@@ -639,7 +655,11 @@ fn naming(ed: &mut Editor, ctx: &egui::Context) {
     }
     let (mut save, mut discard, mut close) = (false, false, false);
     let r = modal(ctx, "name project", 420.0, |ui| {
-        ui.heading(if n.then.is_some() { t!("Save this project first?") } else { t!("Save project") });
+        if let Some(choice) = &mut n.thumbnail {
+            choice.show(ed, ui);
+        } else {
+            ui.heading(if n.then.is_some() { t!("Save this project first?") } else { t!("Save project") });
+        }
         if n.then.is_some() && n.trouble.is_empty() {
             ui.weak(t!("It has no name yet, so it would be lost."));
         }
@@ -668,7 +688,7 @@ fn naming(ed: &mut Editor, ctx: &egui::Context) {
         }
         ui.add_space(8.0);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            save |= ui.add(main("Save")).clicked();
+            save |= ui.add(if n.thumbnail.is_some() { main("Create") } else { main("Save") }).clicked();
             if n.then.is_some() {
                 discard = ui.add(big("Discard")).on_hover_text(t!("Throw this project away")).clicked();
             }
@@ -677,7 +697,8 @@ fn naming(ed: &mut Editor, ctx: &egui::Context) {
     });
     if save {
         let path = named(Path::new(n.folder.trim()), &n.name).and_then(|p| {
-            if p.exists() && ed.path.as_ref() != Some(&p) {
+            let reserved = matches!(&n.then, Some(Then::Thumbnail(target, ..)) if target == &p);
+            if reserved || p.exists() && (n.thumbnail.is_some() || ed.path.as_ref() != Some(&p)) {
                 return Err(t!("There is already a project with this name in this folder.").into());
             }
             std::fs::create_dir_all(n.folder.trim()).map_err(|e| tf!("This folder can not be used: {e}"))?;
@@ -686,6 +707,9 @@ fn naming(ed: &mut Editor, ctx: &egui::Context) {
         match path {
             Err(e) => n.trouble = e,
             Ok(p) => {
+                if let Some(choice) = n.thumbnail {
+                    return ed.leave_for(choice.create(ed, p));
+                }
                 if ed.put_at(&p) {
                     match n.then {
                         Some(t) => ed.go(t),

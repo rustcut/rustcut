@@ -205,6 +205,12 @@ pub struct Workspace {
     trouble: Option<String>,
     #[serde(skip)]
     selected: BTreeSet<Id>,
+    /// The pages of this person while the tutorial shows those that rustcut comes with. Until they are back nothing is saved.
+    #[serde(skip)]
+    own: Option<Box<Workspace>>,
+    /// two panels side by side and their shares, before the tutorial has pulled at the edge between them
+    #[serde(skip)]
+    pulled: Option<[(TileId, f32); 2]>,
 }
 
 impl Default for Workspace {
@@ -217,6 +223,8 @@ impl Default for Workspace {
             was: Default::default(),
             trouble: None,
             selected: BTreeSet::new(),
+            own: None,
+            pulled: None,
         }
     }
 }
@@ -279,6 +287,9 @@ impl Workspace {
         w
     }
     pub fn save(&mut self) {
+        if self.own.is_some() {
+            return;
+        }
         // pages that both windows still have are looked at one by one
         let pages: Lists = |_, w, t, m| {
             let same = w.len() == t.len() && w.len() == m.len();
@@ -321,16 +332,71 @@ impl Workspace {
 
     pub fn show(&mut self, ed: &mut Editor, screen: &mut Screen, ui: &mut Ui) {
         self.trouble.take().into_iter().for_each(|e| ed.complain(e));
+        self.lend(ed.tutorial.tour.is_some());
         if std::mem::take(&mut ed.show_keys) {
             self.show_keys();
         }
         self.follow_selection(ed);
+        self.pull(ed.tutorial.pull);
+        let edge = self.edge().filter(|_| ed.tutorial.tour.is_some());
         let mut panes = Panes { ed, screen, arranging: self.arranging };
         self.tree().ui(&mut panes, ui);
+        if let Some((_, ids)) = edge {
+            let [a, b] = ids.map(|id| self.tree().tiles.rect(id));
+            let between = a.zip(b).map(|(a, b)| egui::Rect::from_x_y_ranges(a.right() - 4.0..=b.left() + 4.0, a.y_range()));
+            between.into_iter().for_each(|r| tutorial::spot(ui, "edge", r));
+        }
         if ui.data_mut(|d| d.remove_temp::<bool>(move_mixer())).is_some() {
             self.move_mixer();
             self.save();
         }
+    }
+
+    fn lend(&mut self, on: bool) {
+        match self.own.take() {
+            None if on => {
+                self.save();
+                let own = std::mem::take(self);
+                self.own = Some(Box::new(own));
+            }
+            Some(own) if !on => *self = *own,
+            own => self.own = own,
+        }
+    }
+
+    /// The player and the panel beside it, and what both are in.
+    fn edge(&mut self) -> Option<(TileId, [TileId; 2])> {
+        let t = &self.tree().tiles;
+        let mut at = t.find_pane(&Panel::Player)?;
+        loop {
+            let up = t.parent_of(at)?;
+            if let Some(Container::Linear(l)) = t.get_container(up)
+                && l.dir == LinearDir::Horizontal
+            {
+                let seen: Vec<TileId> = l.children.iter().copied().filter(|c| t.is_visible(*c)).collect();
+                let i = seen.iter().position(|c| *c == at)?.max(1);
+                return Some((up, [seen[i - 1], *seen.get(i)?]));
+            }
+            at = up;
+        }
+    }
+
+    /// Moves the edge beside the player by so many points, 0 puts it back.
+    fn pull(&mut self, by: f32) {
+        if by == 0.0 && self.pulled.is_none() {
+            return;
+        }
+        let Some((up, ids)) = self.edge() else { return };
+        let pulled = self.pulled;
+        let tiles = &mut self.tree().tiles;
+        let wide = tiles.rect(up).map_or(0.0, |r| r.width());
+        let Some(Tile::Container(Container::Linear(l))) = tiles.get_mut(up) else { return };
+        let was = pulled.unwrap_or_else(|| ids.map(|id| (id, l.shares[id])));
+        let all: f32 = l.children.iter().map(|c| l.shares[*c]).sum();
+        let by = by / wide.max(1.0) * all;
+        l.shares.set_share(was[0].0, was[0].1 + by);
+        l.shares.set_share(was[1].0, was[1].1 - by);
+        self.pulled = (by != 0.0).then_some(was);
     }
 
     #[cfg(test)]
@@ -343,6 +409,21 @@ impl Workspace {
         let id = tree.tiles.find_pane(&panel).unwrap();
         tree.tiles.set_visible(id, false);
     }
+    /// Pages like those of somebody who has made rustcut their own.
+    #[cfg(test)]
+    pub fn mess_up(&mut self) {
+        self.tabs.remove(3);
+        self.tabs[0].name = "Mine".into();
+        self.at = 1;
+        let tree = self.tree();
+        let id = |t: &Tree<Panel>, p| t.tiles.find_pane(&p).unwrap();
+        let (library, timeline) = (id(tree, Panel::Library), id(tree, Panel::Timeline));
+        tree.tiles.set_visible(library, false);
+        tree.remove_recursively(timeline);
+        add(tree, Panel::Timeline, Panel::Player, None);
+        add(tree, Panel::History, Panel::Player, Some(0.3));
+    }
+    /// `below` in one place with `front`, which is seen.
     #[cfg(test)]
     pub fn stacked(below: Panel, front: Panel) -> Workspace {
         let mut w = Workspace::default();
@@ -438,6 +519,7 @@ impl Workspace {
 
     pub fn pages(&mut self, ui: &mut Ui) {
         let mut change = None;
+        let mut all = egui::Rect::NOTHING;
         for i in 0..self.tabs.len() {
             let t = &self.tabs[i];
             let (name, on) = (t.shown(), self.at == i);
@@ -445,6 +527,7 @@ impl Workspace {
             let (rect, r) = ui.allocate_exact_size(vec2(wide, ui.max_rect().height()), Sense::click());
             r.widget_info(|| WidgetInfo::selected(Role::Tab, true, on, &*name));
             tab(ui.painter(), rect, &r, &name, None, on);
+            all = all.union(rect);
             let hint = Page::ALL.iter().find(|p| Some(p.0) == t.base).map_or(t!("Your own page"), |p| t!(p.2));
             let r = r.on_hover_text(tf!("{hint}\nRight click to change this page"));
             if r.clicked() {
@@ -463,6 +546,7 @@ impl Workspace {
                 }
             });
         }
+        tutorial::spot(ui, "pages", all);
         let plus = icon_button(ui, icons::PLUS, None, "Add a page");
         egui::Popup::menu(&plus).show(|ui| {
             if ui.button(t!("New page like this one")).clicked() {
@@ -578,7 +662,7 @@ impl Workspace {
             ui.close();
         }
         if ui.button(t!("Reset all pages")).on_hover_text(t!("Brings back the pages rustcut comes with, your own ones go")).clicked() {
-            *self = Workspace { was: std::mem::take(&mut self.was), ..Default::default() };
+            *self = Workspace { was: std::mem::take(&mut self.was), own: self.own.take(), ..Default::default() };
             self.save();
             ui.close();
         }

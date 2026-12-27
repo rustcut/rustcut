@@ -97,6 +97,8 @@ pub struct Settings {
     pub searched: Vec<String>,
     /// lessons of the tutorial that were done, by their key
     pub learned: Vec<String>,
+    /// the step at which the first course goes on
+    pub reached: String,
     /// show them when rustcut opens without a project
     pub start_page: bool,
     /// say in the Discord profile that rustcut is open
@@ -114,6 +116,9 @@ pub struct Settings {
     /// written by a newer rustcut, kept for it
     #[serde(flatten)]
     other: Map<String, Value>,
+    /// what this person has set and the tutorial needs otherwise: `one_click` and `transition`
+    #[serde(skip)]
+    own: Option<(bool, f64)>,
     #[serde(skip)]
     was: Was,
 }
@@ -150,6 +155,7 @@ impl Default for Settings {
             computers: vec![],
             searched: vec![],
             learned: vec![],
+            reached: String::new(),
             start_page: true,
             discord: false,
             export: Default::default(),
@@ -160,6 +166,7 @@ impl Default for Settings {
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
             other: Map::new(),
+            own: None,
             was: Default::default(),
         }
     }
@@ -171,6 +178,8 @@ pub fn config_dir() -> PathBuf {
     #[cfg(not(test))]
     crate::media::our_dir("APPDATA", "Library/Application Support", ("XDG_CONFIG_HOME", ".config"))
 }
+
+const LENT: (bool, f64) = (true, 0.5);
 
 impl Settings {
     /// is there a file with them? Not before rustcut has run once
@@ -196,12 +205,35 @@ impl Settings {
         crate::media::start_cache(&s.cache_folder);
         s
     }
+    /// As every new person has them. What is saved meanwhile is still what somebody has set.
+    pub fn lend(&mut self) {
+        self.own = Some((self.one_click, self.transition));
+        (self.one_click, self.transition) = LENT;
+    }
+    pub fn take_back(&mut self) {
+        let Some(own) = self.own.take() else { return };
+        // changed on purpose meanwhile, that stays
+        if self.one_click == LENT.0 {
+            self.one_click = own.0;
+        }
+        if self.transition == LENT.1 {
+            self.transition = own.1;
+        }
+    }
     /// what this window has changed, see shared.rs
     pub fn save(&mut self) -> Result<(), String> {
+        let lent = self.own.map(|own| {
+            let now = (self.one_click, self.transition);
+            self.take_back();
+            (own, now)
+        });
         let mut was = std::mem::take(&mut self.was);
         let lists: Lists = |k, w, t, m| ["recent", "sounds", "searched"].contains(&k).then(|| both(w, t, m));
         let r = was.save(&config_dir().join("settings.json"), self, lists);
         self.was = was;
+        if let Some((own, now)) = lent {
+            (self.own, self.one_click, self.transition) = (Some(own), now.0, now.1);
+        }
         r.map_err(|e| tf!("could not save the settings: {e}"))
     }
 }

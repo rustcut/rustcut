@@ -55,7 +55,7 @@ What the others say is from memory and from articles, not from their files. Wher
 
 - Commands and buttons are infinitives: «Разрезать», not «Разрежьте» or «Разрез».
 - «Вы» only where a sentence needs it. What somebody has to do may be an imperative: «Выберите клип».
-- No exclamation marks. Quotes are «these», numbers have a comma: 1,5 с.
+- No exclamation marks, but for two in the first course where somebody would really call out: «Опаньки!» and «Поздравляю!». Quotes are «these», numbers have a comma: 1,5 с.
 - H.264, LUT, LUFS, fps, px and names of programs stay as they are. dB, Hz, s, min, GB are дБ, Гц, с, мин, ГБ.
 - What rustcut names by itself and saves in a project (Video 2, Compound 1) is saved in English and shown translated. What is written into the video, like «Ваш текст», is in the language of the window and stays as it was made.
 - Say what happens, not what the program thinks: «Проверка возможностей компьютера», not «Выясняю, что умеет компьютер».

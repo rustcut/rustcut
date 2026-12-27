@@ -3,8 +3,11 @@ use crate::render::*;
 use eframe::wgpu;
 use std::time::{Duration, Instant};
 
-/// even the slowest card, or a processor in its place, has a picture ready by then
-const HANGS: Duration = Duration::from_secs(90);
+/// Even the slowest card has a picture ready by then. A processor in its place does not hang, it is only slow when others need it too.
+fn hangs(gpu: &Gpu) -> Duration {
+    let slow = gpu.device.adapter_info().device_type == wgpu::DeviceType::Cpu;
+    Duration::from_secs(if slow { 900 } else { 90 })
+}
 
 pub struct Grab {
     pub(super) buffer: wgpu::Buffer,
@@ -21,10 +24,10 @@ impl Grab {
     /// Waits for the graphics card, but not for one that hangs, and only until `stop` says so.
     pub fn read_until(self, gpu: &Gpu, stop: impl Fn() -> bool) -> Result<Vec<u8>, String> {
         let lost = |_| t!("the graphics driver stopped responding").to_string();
-        let begin = Instant::now();
+        let (begin, most) = (Instant::now(), hangs(gpu));
         let step = || wgpu::PollType::Wait { submission_index: Some(self.at.clone()), timeout: Some(Duration::from_millis(100)) };
         while let Err(e) = gpu.device.poll(step()) {
-            if !matches!(e, wgpu::PollError::Timeout) || begin.elapsed() > HANGS || stop() {
+            if !matches!(e, wgpu::PollError::Timeout) || begin.elapsed() > most || stop() {
                 return Err(lost(e.to_string()));
             }
         }

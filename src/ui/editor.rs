@@ -1244,13 +1244,17 @@ impl Editor {
         }
     }
 
+    pub(super) fn choosing_file(&self) -> bool {
+        Arc::strong_count(&self.asking) > 1
+    }
+
     /// open a file dialog without stopping the window
     pub fn ask(&mut self, ask: Ask) {
         let name =
             self.path.as_ref().and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned())).unwrap_or("untitled.rustcut".into());
         let folder = self.projects();
         // one dialog at a time, a second one would hide behind the window
-        if Arc::strong_count(&self.asking) > 1 {
+        if self.choosing_file() {
             return;
         }
         let (open, opened) = (self.asking.clone(), self.opened);

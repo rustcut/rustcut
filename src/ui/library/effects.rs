@@ -65,7 +65,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         });
     });
     ui.add_space(4.0);
-    let all = found(&word, group);
+    let mut all = found(&word, group);
+    all.sort_by_key(|k| ed.tutorial.order(k.name));
     ui.data_mut(|d| d.insert_temp(id, (word, group)));
     if all.is_empty() {
         let area = ui.available_rect_before_wrap();

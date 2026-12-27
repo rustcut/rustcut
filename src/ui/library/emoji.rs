@@ -70,7 +70,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             ui.selectable_value(&mut view.group, g, name(g));
         }
     });
-    let found = find_emoji(&view.word, view.group);
+    let mut found = find_emoji(&view.word, view.group);
+    found.sort_by_key(|e| ed.tutorial.order(e.sign));
     if found.iter().any(|e| e.tone) {
         let row = ui.allocate_exact_size(vec2(ui.available_width(), 20.0), Sense::hover()).0;
         for (i, (colour, name)) in TONES.into_iter().enumerate() {
@@ -109,6 +110,9 @@ fn signs(ed: &mut Editor, ui: &mut Ui, found: &[&'static Emoji], tone: usize) {
                 let rect = Rect::from_min_size(line.min + vec2(i as f32 * size, 0.0), vec2(size, size)).shrink(1.0);
                 let r = ui.interact(rect, ui.scope_id().with(e.sign), Sense::click_and_drag());
                 r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, e.shown()));
+                if ed.tutorial.asks(e.sign) {
+                    crate::ui::tutorial::spot(ui, e.sign, rect);
+                }
                 if r.hovered() || r.has_focus() {
                     ui.painter().rect_filled(rect, theme::ROUND, theme::HOVER);
                 }

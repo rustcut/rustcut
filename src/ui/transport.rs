@@ -5,7 +5,7 @@ use crate::ui::settings::UseProxies;
 use crate::ui::widgets::{self, icons};
 use crate::ui::{Action, Editor, keys, theme, tutorial};
 use eframe::egui::{self, Align, Layout, RichText, Sense, Ui, Vec2, vec2};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 const HEIGHT: f32 = 32.0;
 
@@ -193,22 +193,34 @@ fn qualities(ed: &mut Editor, ui: &mut Ui) {
 
 /// The picture at the playhead as a file next to the project, or with the user's pictures before the first save.
 fn snapshot(ed: &mut Editor) {
-    let frame = ed.head().min(ed.p.duration() - 1);
+    let save = save_picture(ed, ed.head().min(ed.p.duration() - 1), ed.path.as_deref());
+    ed.spawn(move || {
+        Msg::Said(save(&Default::default()).map(|p| match p.metadata() {
+            Ok(m) => tf!("Saved {} ({})", p.display(), crate::ui::export::size_name(m.len())),
+            Err(_) => tf!("Saved {}", p.display()),
+        }))
+    });
+}
+
+/// Save a full-size picture in the background. The file can get a number if its name is taken.
+pub(super) fn save_picture(
+    ed: &Editor,
+    frame: i64,
+    beside: Option<&Path>,
+) -> impl FnOnce(&export::Progress) -> Result<PathBuf, String> + Send + use<> {
     let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from).unwrap_or_default();
     let pictures = Some(home.join("Pictures")).filter(|p| p.is_dir()).unwrap_or(home);
-    let dir = ed.path.as_ref().and_then(|p| p.parent()).map_or(pictures, |p| p.to_path_buf());
-    let name = ed.path.as_ref().and_then(|p| p.file_stem()).map_or("snapshot".into(), |n| n.to_string_lossy().into_owned());
+    let dir = beside.and_then(|p| p.parent()).map_or(pictures, |p| p.to_path_buf());
+    let name = beside.and_then(|p| p.file_stem()).map_or("snapshot".into(), |n| n.to_string_lossy().into_owned());
     let name = format!("{name} {}", timecode(ed.p.fps, frame).replace(':', "-"));
     let free = (1..).map(|n| if n == 1 { format!("{name}.png") } else { format!("{name} ({n}).png") }).map(|n| dir.join(n));
     let path = free.into_iter().find(|p| !p.exists()).unwrap();
     let (p, gpu) = (ed.p.clone(), ed.renderer.gpu.clone());
-    ed.spawn(move || {
+    move |prog| {
         let set = export::Settings { range: Some((frame, frame + 1)), ..export::Settings::new(&p, path, export::Format::Png) };
-        let prog = export::Progress::default();
-        export::run(&p, &set, gpu, &Default::default(), &prog);
-        let end = prog.end.lock().unwrap().take();
-        Msg::Said(end.unwrap_or(Err(t!("the picture was not saved").into())).map(|p| format!("saved {}", p.display())))
-    });
+        export::run(&p, &set, gpu, &Default::default(), prog);
+        prog.end.lock().unwrap().take().unwrap_or_else(|| Err(t!("the picture was not saved").into()))
+    }
 }
 
 const SHAPES: [(u32, u32); 5] = [(16, 9), (9, 16), (1, 1), (4, 5), (21, 9)];

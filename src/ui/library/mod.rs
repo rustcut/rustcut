@@ -56,6 +56,10 @@ fn choose(ui: &mut Ui, id: &str, parts: &[(&str, &str, &str)]) -> (usize, bool) 
     for (n, part) in items.chunks(per).enumerate() {
         let row = ui.allocate_exact_size(vec2(wide, theme::ROW), Sense::hover()).0;
         new = new.or(choice(ui, row, part).map(|i| n * per + i));
+        for (p, (sign, hint, _)) in parts[n * per..].iter().zip(part) {
+            let at = ui.ctx().read_response(ui.scope_id().with(if icons::is(sign) { hint } else { sign }));
+            at.into_iter().for_each(|a| tutorial::spot(ui, ("part", p.0), a.rect));
+        }
     }
     ui.data_mut(|d| d.insert_temp(id, new.unwrap_or(open)));
     ui.add_space(4.0);
@@ -78,9 +82,16 @@ fn tab() -> egui::Id {
 pub fn at(ctx: &egui::Context) -> &'static str {
     TABS[ctx.data(|d| d.get_temp(tab())).unwrap_or(0)].0
 }
+pub fn names() -> impl Iterator<Item = &'static str> {
+    TABS.into_iter().map(|t| t.0)
+}
+/// which part is open in the row of this name
+pub fn part(ctx: &egui::Context, parts: &str) -> usize {
+    ctx.data(|d| d.get_temp(egui::Id::unique(parts))).unwrap_or(0)
+}
 /// this tab, with the parts of all as they are at the start, for the tutorial
 pub fn open_first(ctx: &egui::Context, name: &str) {
-    ["texts", "sound"].into_iter().for_each(|parts| go_to(ctx, name, parts, 0));
+    ["texts", "sound", "elements"].into_iter().for_each(|parts| go_to(ctx, name, parts, 0));
 }
 pub fn open_part(ctx: &egui::Context, name: &str, parts: &str, part: usize) {
     go_to(ctx, name, parts, part);

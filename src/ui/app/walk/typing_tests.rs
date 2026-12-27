@@ -140,3 +140,14 @@ fn what_ends_typing() {
     (0..2).for_each(|_| w.tap(middle));
     assert!(w.app.ed.typing.is_none());
 }
+
+/// The tutorial has selected it already, so the first of the two clicks puts the cursor there.
+#[test]
+fn a_double_click_on_a_selected_text() {
+    let mut w = window(|_| {});
+    let end = w.on(0.97, 0.3);
+    w.tap(end);
+    (0..2).for_each(|_| w.click_at(end, PointerButton::Primary));
+    w.write("you");
+    assert_eq!(w.says(), "Hello you");
+}

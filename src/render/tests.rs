@@ -405,7 +405,9 @@ fn proxies_look_like_the_source() {
         r.pool.use_proxies(&proxies(&p.media), false);
         let [real, small] = [true, false].map(|wait| {
             r.pool.step = if wait { 0 } else { -1 };
-            while !r.draw(&p, 5, (p.w, p.h), wait) {}
+            while !r.draw(&p, 5, (p.w, p.h), wait) {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
             r.grab(false).read(&gpu).unwrap()
         });
         assert!(real != small, "{name}: this is no proxy");
@@ -1439,7 +1441,9 @@ fn play_ramps() {
             if small {
                 r.pool.use_proxies(&proxies(&p.media), false);
             }
-            while !r.draw(&p, 0, (960, 540), false) {}
+            while !r.draw(&p, 0, (960, 540), false) {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
             r.pool.step = 1;
             let (start, mut all, mut late, mut last, mut gap) = (std::time::Instant::now(), 0, 0, 0, 0);
             loop {

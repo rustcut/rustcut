@@ -179,7 +179,9 @@ fn exports_never_use_proxies() {
     r.pool.use_proxies(&small, true);
     let mut middle = |wait: bool| {
         r.pool.step = if wait { 0 } else { -1 };
-        while !r.draw(&p, 10, (320, 180), wait) {}
+        while !r.draw(&p, 10, (320, 180), wait) {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
         let px = r.grab(false).read(&gpu).unwrap();
         [0, 1, 2].map(|i| px[(90 * 320 + 160) * 4 + i])
     };

@@ -36,7 +36,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | ask a web address for something small, with a secret in the header | `update::ask`, small files from it: `update::get`. Both use the proxy of the settings |
 | who has to be named for a video | `p.credits(timeline)`, `credit_text` |
 | a file dialog | `ed.ask(Ask::...)` |
-| point at a button in the tutorial | `tutorial::spot(ui, name, rect)` where it is drawn, those of the toolbar and the player do so already. A step is a branch in `Tour::now`, `a_new_person_goes_through_the_tutorial` does it with the mouse |
+| point at a button in the tutorial | `tutorial::spot(ui, name, rect)` where it is drawn, those of the toolbar and the player do so already. A step of a course is data in `ui/tutorial/first.rs`, one of a short lesson a branch in `lessons.rs`, see [A course](#a-course) |
 | start ffmpeg | `media::ffmpeg()`, a file to read: `media::open(&mut c, path)`, one that may hang: `media::within(c, most)` |
 | move the playhead by hand, with its sound | `ed.scrub(frame)`, by a command that only goes there: `ed.seek` |
 | play a few seconds of a clip to try something | `ed.listen_to(id)`, the playhead comes back |
@@ -131,11 +131,25 @@ and write the translation into `lang/ru.po`. A text without one is shown in Engl
 | `{what\|ж:Изменена\|м:Изменён\|Изменено:}` | what goes with the kind of the word, the last one is for all others. What somebody typed has no kind and is never bent, so quotes or a colon have to do there |
 | `...{=}` at the end | on purpose without one of the values. `{=}` alone: say nothing here |
 
-**Correcting a translation** needs no programming: `lang/ru.po` is a list of `msgid "English"` and `msgstr "Russian"`, any text editor or [Poedit](https://poedit.net) opens it. The top of the file explains `{n}`. A line that starts with `#.` above a text says where it is seen, add one when it was not clear. Which words we use is in [lang/ru.md](lang/ru.md).
+**Correcting a translation** needs no programming: `lang/ru.po` is a list of `msgid "English"` and `msgstr "Russian"`, any text editor or [Poedit](https://poedit.net) opens it. The top of the file explains `{n}`. A line that starts with `#.` above a text says where it is seen, add one when it was not clear. Which words we use is in [lang/ru.md](lang/ru.md), how the English sounds in [lang/en.md](lang/en.md).
 
 **Another language** is one file and one line: copy `lang/ru.po` to `lang/de.po`, empty or translate what is behind `msgstr`, and add a line to `ALL` in src/lang.rs with its code, its name, how it counts (`two` like English, `slavic` like Russian) and what stands before the decimals. The settings and the language of the system know it then. `tools/emoji.sh` makes the names of the emoji.
 
 **Somebody worked on a branch without this and it was merged here:** run `git show next:tools/lang.py > /tmp/lang.py`, put it into the branch as tools/lang.py, `tools/lang.py wrap`, `cargo fmt`, commit, and merge then. Both sides have the same `t!( )` in the same places and git sees no conflict there.
+
+## A course
+
+A course is a list of parts with steps in `ui/tutorial/first.rs`, nothing in it is code. `course.rs` has the words it can use.
+
+- A step has `lines`. The first one whose `until` is not true yet is said, and the step is over when none is left. So a step with two lines is right for everybody, also for those who did the first half already or take it back.
+- `at` is what the bubble points at, `to` where it has to be dragged, `lit` the cards of the library to choose from, `see` the panels that stay bright. `Next` is for something to read, `Watched` for what the window shows by itself.
+- `skip` does what the lines ask for. It is used for whoever skips the step and for whoever comes back later, so everything a later step needs has to be in there. `gives` is done for everybody.
+- `needs` is what must be there. When it is not, the bubble offers undo or redo instead.
+- `view` sets the playhead, the scale, the open tab and the selection when a step begins.
+- `key` is what the settings remember the place by, so do not rename it.
+- Then a line in `LESSONS` and the Russian texts. `app/walk/tutorial_tests.rs` goes through the first course with the mouse, in four sizes of the window and both languages, and messes up every step in fourteen ways, a third of them each time and all with `RUSTCUT_ALL=1`, which takes four minutes. Have it do the same with yours.
+
+How it should sound: [lang/en.md](lang/en.md).
 
 ## A new value on a clip
 

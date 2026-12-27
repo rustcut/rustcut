@@ -59,6 +59,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     grid(ui, kinds.len(), 104.0, |w| (w * 9.0 / 16.0).round() + CARD_NAME, &mut |ui, i, rect| {
         let kind = kinds[i];
         let card = Card::new(ui, rect, t!(kind.look.name));
+        crate::ui::tutorial::spot(ui, kind.look.name, rect);
         over |= card.over;
         let mut tex = still(ed, ui, kind, &mut left);
         if card.over && tex.is_some() {

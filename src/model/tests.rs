@@ -165,6 +165,19 @@ fn split_keeps_the_picture() {
 }
 
 #[test]
+fn a_long_clip_goes_to_the_very_front() {
+    let mut p = Project { magnetic: true, ..Default::default() };
+    let long = |id, start, len| Clip::new(id, Kind::Text(TextStyle::default()), start, len);
+    p.tracks[0].clips = vec![long(1, 0, 100), long(2, 100, 100), long(3, 200, 300)];
+    for id in [2, 3] {
+        // as far as the mouse can pull it
+        let at = p.clip(id).unwrap().start;
+        p.move_clips(&set(&[id]), -at, TrackKind::Video, 0);
+        assert_eq!(p.tracks[0].clips[0].id, id);
+    }
+}
+
+#[test]
 fn moving() {
     let (mut p, id) = setup();
     p.move_clips(&set(&[id[0]]), 100, TrackKind::Video, 0);

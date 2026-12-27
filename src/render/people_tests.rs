@@ -97,7 +97,9 @@ fn until_somebody_has_looked_the_picture_stays_as_it_is() {
     let mut plain = p.clone();
     plain.clip_mut(id).unwrap().effects.clear();
     let shot = |r: &mut Renderer, p: &Project, wait: bool| {
-        while !r.draw(p, 7, SIZE, wait) {}
+        while !r.draw(p, 7, SIZE, wait) {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
         r.grab(false).read(&gpu).unwrap()
     };
     let before = shot(&mut r, &plain, false);
