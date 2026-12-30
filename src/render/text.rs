@@ -400,7 +400,7 @@ impl Text {
         let none = vec![[f32::MAX, f32::MAX, f32::MIN, f32::MIN]; if split { names.len().div_ceil(group as usize) } else { 0 }];
         // the pixels of a band, whose letter each is, and where its letters are
         let one = |from: usize| {
-            let (mut data, mut map, mut boxes) = (Vec::with_capacity(w * band.min(h - from) * 4), vec![], none.clone());
+            let (mut map, mut boxes) = (vec![], none.clone());
             let to = (from + band).min(h);
             let top = from.saturating_sub(around);
             let high = (to + around).min(h) - top;
@@ -484,7 +484,8 @@ impl Text {
             for (color, cover) in rings.iter().rev() {
                 out.iter_mut().zip(cover).for_each(|(p, c)| over(p, premultiply(*color, *c)));
             }
-            for (i, p) in out.iter_mut().enumerate() {
+            // most of a picture is empty, above all inside of a circle
+            for (i, p) in out.iter_mut().enumerate().filter(|(i, _)| body[*i] > 0.0 || ink[*i][3] > 0.0) {
                 if outline > 0.0 {
                     over(p, premultiply(s.outline_color, body[i]));
                 }
@@ -492,10 +493,11 @@ impl Text {
                 over(p, ink[i].map(|v| v * a / 255.0));
             }
             let mine = (from - top) * w..(to - top) * w;
-            data.extend(out[mine.clone()].iter().flat_map(|p| {
+            let mut data = vec![0u8; mine.len() * 4];
+            for (to, p) in data.chunks_exact_mut(4).zip(&out[mine.clone()]).filter(|(_, p)| **p != [0.0; 4]) {
                 let a = p[3].max(1e-6);
-                [p[0] / a, p[1] / a, p[2] / a, p[3]].map(|v| (v * 255.0 + 0.5) as u8)
-            }));
+                to.copy_from_slice(&[p[0] / a, p[1] / a, p[2] / a, p[3]].map(|v| (v * 255.0 + 0.5) as u8));
+            }
             if split {
                 let owner = nearest(owner.into_iter().map(|o| o.0).collect(), w, high);
                 for i in mine {
@@ -757,9 +759,9 @@ fn over(under: &mut [f32; 4], top: [f32; 4]) {
 fn distance(cover: &[f32], w: usize, h: usize) -> Vec<f32> {
     let far = 1e10f32;
     let mut d: Vec<f32> = cover.iter().map(|a| if *a <= 0.0 { far } else { (1.0 - a).powi(2) }).collect();
-    let line = |f: &[f32], out: &mut Vec<f32>| {
+    let (mut v, mut z) = (vec![0usize; w.max(h)], vec![0f32; w.max(h) + 1]);
+    let mut line = |f: &[f32], out: &mut Vec<f32>| {
         let n = f.len();
-        let (mut v, mut z) = (vec![0usize; n], vec![0f32; n + 1]);
         let mut k = 0;
         (z[0], z[1]) = (-far, far);
         for q in 1..n {
@@ -790,11 +792,19 @@ fn distance(cover: &[f32], w: usize, h: usize) -> Vec<f32> {
         line(&d[y * w..][..w], &mut out);
         d[y * w..][..w].copy_from_slice(&out);
     }
-    for x in 0..w {
-        let col: Vec<f32> = (0..h).map(|y| d[y * w + x]).collect();
-        line(&col, &mut out);
+    // a few columns at a time, those beside each other lie in memory together
+    let mut some = vec![0f32; 16 * h];
+    for x in (0..w).step_by(16) {
+        let n = 16.min(w - x);
         for y in 0..h {
-            d[y * w + x] = out[y];
+            (0..n).for_each(|i| some[i * h + y] = d[y * w + x + i]);
+        }
+        for col in some.chunks_exact_mut(h).take(n) {
+            line(col, &mut out);
+            col.copy_from_slice(&out);
+        }
+        for y in 0..h {
+            (0..n).for_each(|i| d[y * w + x + i] = some[i * h + y]);
         }
     }
     d.into_iter().map(f32::sqrt).collect()
@@ -806,20 +816,30 @@ fn blur(src: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
     if r == 0 {
         return a;
     }
-    let mut run = |n: usize, lines: usize, at: &dyn Fn(usize, usize) -> usize| {
-        for l in 0..lines {
-            let line: Vec<f32> = (0..n).map(|i| a[at(l, i)]).collect();
-            let mut sum: f32 = line[..r.min(n)].iter().sum();
-            for i in 0..n {
-                sum += if i + r < n { line[i + r] } else { 0.0 };
+    let part = (2 * r + 1) as f32;
+    let mut b = vec![0.0; a.len()];
+    for _ in 0..3 {
+        for (line, to) in a.chunks_exact(w).zip(b.chunks_exact_mut(w)) {
+            let mut sum: f32 = line[..r.min(w)].iter().sum();
+            for i in 0..w {
+                sum += if i + r < w { line[i + r] } else { 0.0 };
                 sum -= if i > r { line[i - r - 1] } else { 0.0 };
-                a[at(l, i)] = sum / (2 * r + 1) as f32;
+                to[i] = sum / part;
             }
         }
-    };
-    for _ in 0..3 {
-        run(w, h, &|l, i| l * w + i);
-        run(h, w, &|l, i| i * w + l);
+        // all columns at once, row by row
+        let mut sums = vec![0f32; w];
+        let row = |y: usize| &b[y * w..][..w];
+        (0..r.min(h)).for_each(|y| sums.iter_mut().zip(row(y)).for_each(|(s, v)| *s += v));
+        for (y, to) in a.chunks_exact_mut(w).enumerate() {
+            if y + r < h {
+                sums.iter_mut().zip(row(y + r)).for_each(|(s, v)| *s += v);
+            }
+            if y > r {
+                sums.iter_mut().zip(row(y - r - 1)).for_each(|(s, v)| *s -= v);
+            }
+            to.iter_mut().zip(&sums).for_each(|(to, s)| *to = s / part);
+        }
     }
     a
 }
