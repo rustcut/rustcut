@@ -477,12 +477,11 @@ impl Editor {
                 done.fetch_add(1, Relaxed);
             }
             let stopped = stop.load(Relaxed);
+            if stopped {
+                ready.drain(..).for_each(|(_, m)| _ = std::fs::remove_file(m.path));
+            }
             Msg::Do(Box::new(move |ed| {
                 ed.voice.run = None;
-                if stopped {
-                    ready.iter().for_each(|(_, m)| _ = std::fs::remove_file(&m.path));
-                    return;
-                }
                 trouble.into_iter().for_each(|e| ed.complain(e));
                 if ready.is_empty() {
                     return;
