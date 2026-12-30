@@ -13,6 +13,7 @@ pub use secrets::{FREESOUND, PROXY};
 pub use window::{Section, View, all, go, show};
 
 use crate::ui::shared::{Lists, Was, all_of, both};
+use crate::ui::theme::{Density, Look};
 use crate::ui::{Action, export, keys, prompter, record, speech};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
@@ -79,6 +80,10 @@ pub struct Settings {
     pub transition: f64,
     pub ui_scale: f32,
     pub accent: [u8; 3],
+    pub look: Look,
+    /// the buttons over the timeline, see timeline/toolbar.rs. Empty: those that rustcut comes with
+    pub toolbar: Vec<String>,
+    pub density: Density,
     /// security fixes are announced without it too
     pub ask_update: bool,
     /// keep looking while the program is open, every so many minutes
@@ -162,6 +167,9 @@ impl Default for Settings {
             transition: 0.5,
             ui_scale: 1.0,
             accent: crate::ui::theme::ACCENTS[0].0,
+            look: Look::Dark,
+            toolbar: vec![],
+            density: Density::Usual,
             ask_update: true,
             poll_update: true,
             poll_minutes: 10,

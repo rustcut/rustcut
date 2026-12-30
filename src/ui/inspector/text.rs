@@ -266,7 +266,7 @@ fn tiles(ui: &mut Ui, names: &[&str], is: Option<usize>, draw: &mut dyn FnMut(&m
         let rect = take(&mut rest, w);
         let r = ui.interact(rect, ui.scope_id().with(("style", name)), Sense::click());
         r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, is == Some(i), t!(name)));
-        ui.painter().rect_filled(rect, theme::ROUND, theme::LINE);
+        ui.painter().rect_filled(rect, theme::ROUND, theme::STAGE);
         draw(ui, i, rect);
         if is == Some(i) || r.hovered() || r.has_focus() {
             ring(ui.painter(), rect, is == Some(i));
@@ -369,6 +369,7 @@ fn swatches(ed: &mut Editor, ui: &mut Ui, sel: &Sel, slot: Slot) {
         let name = tf!("Colour {}, {}, {}", c[0], c[1], c[2]);
         r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, *c == now, &name));
         let [red, green, blue, a] = *c;
+        theme::keep(theme::rgb([red, green, blue]), rect);
         ui.painter().rect_filled(rect, theme::ROUND, Color32::from_rgba_unmultiplied(red, green, blue, a));
         ring(ui.painter(), if *c == now && !mixed { rect.expand(1.0) } else { rect }, *c == now && !mixed);
         if r.clicked() {
@@ -381,7 +382,7 @@ fn swatches(ed: &mut Editor, ui: &mut Ui, sel: &Sel, slot: Slot) {
         hit = Some(c);
     }
     let dark = now[0] as u32 * 3 + now[1] as u32 * 6 + now[2] as u32 > 1300;
-    icons::paint(ui.painter(), own.center(), icons::PLUS, 14.0, if dark { theme::BACK } else { theme::TEXT }, false);
+    icons::paint(ui.painter(), own.center(), icons::PLUS, 14.0, if dark { Color32::BLACK } else { Color32::WHITE }, false);
     ui.interact(own, ui.scope_id().with("own"), Sense::HOVER).on_hover_text(t!("Any other colour"));
     // once the mouse is up, not every colour on the way
     if !mixed && !COLORS.contains(&now) && recent.first() != Some(&now) && !ui.input(|i| i.pointer.any_down()) && !recent.contains(&now) {

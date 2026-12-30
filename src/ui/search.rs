@@ -661,12 +661,12 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
         }
         What::Turn(k) => show(transitions::small(ed, ui, k, left)),
         What::Text(i) => {
-            paint.rect_filled(rect, theme::ROUND, theme::LINE);
+            paint.rect_filled(rect, theme::ROUND, theme::STAGE);
             let tex = text::pictures(ed, ui).get(i).cloned();
             show(tex);
         }
         What::Shape(s) => {
-            paint.rect_filled(rect, theme::ROUND, theme::LINE);
+            paint.rect_filled(rect, theme::ROUND, theme::STAGE);
             show(Some(shapes::picture(ed, ui, s, false)));
         }
         What::Material(m) => show(materials::still(ed, ui, m, left)),

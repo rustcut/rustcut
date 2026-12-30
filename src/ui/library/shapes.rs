@@ -28,7 +28,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         let card = Card::new(ui, rect, t!(what.name));
         let tex = picture(ed, ui, what, card.over);
         let draw = |paint: &Painter, r: Rect| {
-            paint.rect_filled(r, theme::ROUND, theme::LINE);
+            paint.rect_filled(r, theme::ROUND, theme::STAGE);
             paint.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         };
         draw(ui.painter(), card.pic);
@@ -70,7 +70,7 @@ pub fn put(ed: &mut Editor, mut c: Clip) {
 fn own(ed: &mut Editor, ui: &mut Ui, rect: Rect) {
     let card = Card::new(ui, rect, t!("Pen"));
     let on = matches!(ed.draw.tool, Some(Tool::Pen));
-    ui.painter().rect_filled(card.pic, theme::ROUND, theme::LINE);
+    ui.painter().rect_filled(card.pic, theme::ROUND, theme::STAGE);
     icons::paint(ui.painter(), card.pic.center(), icons::PEN_NIB, 26.0, theme::TEXT, on);
     if on || card.over {
         ring(ui.painter(), card.pic, on);

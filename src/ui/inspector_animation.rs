@@ -638,6 +638,7 @@ fn strip(u: &Uniform, y: f32) -> f32 {
 fn square(painter: &egui::Painter, to: &dyn Fn([f32; 2]) -> Pos2, u: &Uniform, by: [f32; 2], color: Color32) {
     const N: usize = 12;
     let mut mesh = Mesh::default();
+    let color = theme::shown(color);
     for row in 0..N {
         let jump = strip(u, (row as f32 + 0.5) / N as f32);
         for (y, x) in [row, row + 1].into_iter().flat_map(|y| (0..=N).map(move |x| (y, x))) {

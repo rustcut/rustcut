@@ -6,15 +6,17 @@ mod menu;
 mod overview;
 mod ruler;
 mod speed;
+mod toolbar;
 
 pub use clips::{thumbs, wave};
 pub use drag::{Level, magnet};
 pub use menu::{colors, select};
+pub use toolbar::change as change_toolbar;
 
 use crate::model::*;
 use crate::ui::transport::timecode;
-use crate::ui::widgets::{self, icon_button, icons, item, tip};
-use crate::ui::{Action, Editor, theme, tutorial};
+use crate::ui::widgets::{self, icons};
+use crate::ui::{Editor, theme, tutorial};
 use drag::Drag;
 use eframe::egui::{self, Pos2, Rect, Response, Sense, Stroke, pos2, vec2};
 use std::collections::BTreeSet;
@@ -142,7 +144,7 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui) {
 fn inside(ed: &mut Editor, ui: &mut egui::Ui) {
     let id = egui::Id::unique("timeline");
     let mut v = ui.data_mut(|d| d.remove_temp::<View>(id)).unwrap_or_default();
-    toolbar(ed, ui);
+    toolbar::show(ed, ui);
     crate::ui::lines::line(ed, ui);
     crate::ui::alike::bar(ed, ui);
 
@@ -213,105 +215,6 @@ fn out_of_sight(ed: &Editor, v: &mut View, l: &Lanes, ui: &mut egui::Ui, heads: 
             ui.ctx().request_repaint();
         }
     }
-}
-
-/// What does not fit into a narrow panel goes into the menu at the end, the least used first.
-fn toolbar(ed: &mut Editor, ui: &mut egui::Ui) {
-    use Action::*;
-    const WIDE: f32 = 33.0;
-    let (any, some) = (!ed.sel.is_empty(), ed.p.end() > 0);
-    let (undo, redo, blade) = (ed.can_undo(), ed.can_redo(), ed.blade);
-    let (link, snap, magnetic) = (ed.p.linked, ed.snap, ed.p.magnetic);
-    // action, icon, how early it is left out, enabled, lit
-    let left = [
-        (Select, icons::CURSOR, 1, true, Some(!blade)),
-        (Blade, icons::KNIFE, 2, true, Some(blade)),
-        (Undo, icons::ARROW_U_UP_LEFT, 3, undo, None),
-        (Redo, icons::ARROW_U_UP_RIGHT, 8, redo, None),
-        (Split, icons::SCISSORS, 0, some, None),
-        (TrimStart, icons::ALIGN_LEFT_SIMPLE, 9, some, None),
-        (TrimEnd, icons::ALIGN_RIGHT_SIMPLE, 10, some, None),
-        (Delete, icons::TRASH, 4, any, None),
-        (Freeze, icons::SNOWFLAKE, 13, some, None),
-        (Marker, icons::FLAG_PENNANT, 12, true, None),
-    ];
-    let right = [
-        (ZoomFit, icons::ARROWS_HORIZONTAL, 5, some, None),
-        (ZoomIn, icons::MAGNIFYING_GLASS_PLUS, 14, true, None),
-        (ZoomOut, icons::MAGNIFYING_GLASS_MINUS, 15, true, None),
-        (Link, icons::LINK_SIMPLE_HORIZONTAL, 11, true, Some(link)),
-        (Snap, icons::ARROW_LINE_RIGHT, 7, true, Some(snap)),
-        (Magnetic, icons::MAGNET_STRAIGHT, 6, true, Some(magnetic)),
-        (ScrubSound, icons::EAR, 16, true, Some(ed.settings.scrub_sound)),
-    ];
-    // one place is for the menu, or for the space between the groups when everything fits
-    let room = (ui.available_width() / WIDE) as i32 - 1;
-    let count = (left.len() + right.len()) as i32;
-    let room = room.min(count);
-    let gap = |ui: &mut egui::Ui| ui.add_space(if room == count { 14.0 } else { 0.0 });
-    let words = ui.available_width() > (count + 4) as f32 * WIDE;
-    let button = |ed: &mut Editor, ui: &mut egui::Ui, (a, icon, order, on, lit): (Action, &str, i32, bool, Option<bool>)| {
-        if order < room {
-            let draw = |ui: &mut egui::Ui| match a {
-                Split if words => {
-                    let word = crate::lang::text_in("timeline", "Split");
-                    let rect = ui.allocate_space(vec2(widgets::toggle_room(ui, word, 66.0), theme::BAR)).1;
-                    widgets::toggle(ui, rect, icon, word, false)
-                }
-                _ => icon_button(ui, icon, lit, a.name()),
-            };
-            let r = ui.add_enabled_ui(on, draw).inner;
-            tutorial::spot(ui, a.info().0, r.rect);
-            let tip = tip(ed, a);
-            if r.on_hover_text(&tip).on_disabled_hover_text(&tip).clicked() {
-                ed.act(a);
-            }
-        }
-    };
-    ui.add_space(3.0);
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = WIDE - 30.0;
-        for (i, b) in left.into_iter().enumerate() {
-            // tools, undo, cutting, the rest
-            if [2, 4, 7].contains(&i) {
-                gap(ui);
-            }
-            button(ed, ui, b);
-        }
-        if room < count {
-            let more = icon_button(ui, icons::DOTS_THREE, None, "More").on_hover_text(t!("More"));
-            egui::Popup::menu(&more).show(|ui| {
-                ui.set_min_width(230.0);
-                for (a, _, order, on, lit) in left.into_iter().chain(right.into_iter().rev()) {
-                    if order >= room {
-                        ui.scope(|ui| {
-                            if lit == Some(true) {
-                                ui.visuals_mut().widgets.inactive.weak_bg_fill = theme::ON;
-                            }
-                            item(ed, ui, a, on);
-                        });
-                    }
-                }
-            });
-        }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            button(ed, ui, right[0]);
-            button(ed, ui, right[1]);
-            if room == count && ui.available_width() > 5.0 * WIDE + 130.0 {
-                let mut scale = ed.scale;
-                ui.spacing_mut().slider_width = 120.0;
-                let least = smallest(&ed.p, ui.ctx().content_rect().width()).min(scale);
-                let zoom = egui::Slider::new(&mut scale, least..=*ZOOM.end()).logarithmic(true).show_value(false).trailing_fill(false);
-                if widgets::slider(ui, zoom).on_hover_text(t!("Zoom")).changed() {
-                    ed.zoom(scale / ed.scale);
-                }
-            }
-            button(ed, ui, right[2]);
-            gap(ui);
-            right[3..].iter().for_each(|b| button(ed, ui, *b));
-        });
-    });
-    ui.add_space(1.0);
 }
 
 /// The furthest zoom out that still helps: the project takes half the width, an empty one shows 20 seconds.

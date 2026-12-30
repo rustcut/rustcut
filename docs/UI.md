@@ -76,6 +76,8 @@ Show the thing and let people grab it, numbers come second. No long list of slid
 
 All of it is in `src/ui/theme.rs` and `src/ui/widgets/`. Panels put the shared parts together and choose no colour, corner or text size themselves, a test in `theme.rs` looks for that.
 
+- **Three themes,** dark, darker and light. Panels only know the dark colours, `theme/look.rs` recolours what they have painted. What shows colours of the video has to say so: `theme::keep` for a field with a colour somebody chose, `theme::dark` for a place that is light on dark in every theme (scopes, tones), `theme::STAGE` as the ground of cards with white letters, `theme::shown` for the corners of a `Mesh`. Pure black and white stay as they are. Try new things with `LOOK=Light tools/shot.sh`.
+- **Density** (compact, usual, roomy) is the zoom of the window with letters that are scaled the other way, so no panel has to know it. `DENSITY=Compact tools/shot.sh` shows where a text needs more room, `theme::wider()` says how much.
 - **Greys** have R = G = B, because a tint around a picture changes how its colours are seen. From dark to light: `BACK` (around pictures, under clips, in fields), `PANEL`, `RAISED` (can be clicked), `LINE`, `HOVER`, `ON` (pressed or switched on). `TEXT` has at least 7:1 on all of them, `DIM` 4.5:1 up to `HOVER`. A test counts it.
 - **Colour** is for the video, clips, keyframes, meters and warnings.
 - **Accent:** orange, for the playhead, what is selected, and Export, the only filled button. Tabs, pages and switches are neutral. Over pictures it gets a dark edge (`theme::edge`), or it would be lost on skin.

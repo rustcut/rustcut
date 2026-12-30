@@ -6,7 +6,11 @@ use eframe::egui::{
     self, Color32, CornerRadius, FallbackRequest, FontData, FontFamily, FontId, FontInsert, FontPriority, FontProvider, InsertFontFamily,
     Stroke, TextStyle, vec2,
 };
+use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+
+mod look;
+pub use look::{Look, STAGE, dark, edge, keep, set_look, shown};
 
 // Greys without any tint: a tint around a picture changes how its colours are seen.
 pub const BACK: Color32 = Color32::from_gray(16);
@@ -104,6 +108,45 @@ pub const BODY: FontId = FontId::proportional(13.0);
 pub const TITLE: f32 = 15.0;
 pub const BIG: f32 = 24.0;
 
+/// How close everything is. Letters stay as large as they are, what is around them shrinks or grows.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Density {
+    Compact,
+    #[default]
+    Usual,
+    Roomy,
+}
+
+impl Density {
+    pub const ALL: [(Density, &'static str); 3] = [(Density::Compact, "Compact"), (Density::Usual, "Usual"), (Density::Roomy, "Roomy")];
+    fn zoom(self) -> f32 {
+        match self {
+            Density::Compact => 0.88,
+            Density::Usual => 1.0,
+            Density::Roomy => 1.14,
+        }
+    }
+}
+
+/// `f32` as bits: how much larger letters are drawn, against the zoom of the density
+static LETTERS: AtomicU32 = AtomicU32::new(1f32.to_bits());
+
+/// All of the window larger by `scale`, and the space between letters by the density on top.
+pub fn set_size(ctx: &egui::Context, scale: f32, density: Density) {
+    let zoom = density.zoom();
+    ctx.set_zoom_factor(scale.clamp(0.5, 3.0) * zoom);
+    if LETTERS.swap((1.0 / zoom).to_bits(), Relaxed) != (1.0 / zoom).to_bits() {
+        ctx.set_fonts(fonts());
+    }
+}
+/// How much wider a text is than at the usual density, for a place that was measured for one.
+pub fn wider() -> f32 {
+    f32::from_bits(LETTERS.load(Relaxed))
+}
+fn letters(data: FontData) -> FontData {
+    data.tweak(egui::FontTweak { scale: wider(), ..Default::default() })
+}
+
 pub fn strong(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("strong".into()))
 }
@@ -147,11 +190,6 @@ pub fn heat(v: u8) -> Color32 {
     steps[i].lerp_to_gamma(steps[i + 1], x - i as f32)
 }
 
-/// A line that shows on any picture: orange alone is lost on skin, a dark edge brings it back.
-pub fn edge(width: f32) -> Stroke {
-    Stroke::new(width + 2.0, BACK.gamma_multiply(0.55))
-}
-
 pub fn fonts() -> egui::FontDefinitions {
     let mut f = egui::FontDefinitions::default();
     // the fonts of egui stay behind ours, for other scripts
@@ -159,7 +197,7 @@ pub fn fonts() -> egui::FontDefinitions {
     let ours: [(&str, &[u8]); 2] =
         [("text", include_bytes!("../../assets/FiraSans-Regular.ttf")), ("strong", include_bytes!("../../assets/FiraSans-Medium.ttf"))];
     for (name, data) in ours {
-        f.font_data.insert(name.into(), FontData::from_static(data).into());
+        f.font_data.insert(name.into(), letters(FontData::from_static(data)).into());
         f.families.insert(FontFamily::Name(name.into()), std::iter::once(name.to_string()).chain(rest.clone()).collect());
     }
     // all its figures are equally wide, see tools/fonts.sh, so numbers need no other font
@@ -178,13 +216,14 @@ impl FontProvider for Others {
         let mut text = self.0.lock().unwrap();
         let (name, data, index) = text.get_or_insert_default().font_for(r.cluster)?;
         let family = InsertFontFamily { family: r.family.clone(), priority: FontPriority::Lowest };
-        Some(FontInsert::new(&name, FontData::from_blob(data, index), vec![family]))
+        Some(FontInsert::new(&name, letters(FontData::from_blob(data, index)), vec![family]))
     }
 }
 
 pub fn apply(ctx: &egui::Context) {
     ctx.set_fonts(fonts());
     ctx.set_font_providers(vec![std::sync::Arc::new(Others::default())]);
+    ctx.add_plugin(look::Recolour);
     ctx.set_theme(egui::Theme::Dark);
     ctx.options_mut(|o| o.zoom_with_keyboard = false); // those keys zoom the timeline
     ctx.global_style_mut(|s| {
@@ -289,7 +328,7 @@ mod tests {
         }
         let mut all = vec![];
         files("src/ui".into(), &mut all);
-        let mine = ["theme.rs", "mark.rs", "thumbs.rs", "icons.rs"];
+        let mine = ["theme.rs", "look.rs", "mark.rs", "thumbs.rs", "icons.rs"];
         for f in all.iter().filter(|f| !mine.iter().any(|m| f.ends_with(m))) {
             for (i, line) in std::fs::read_to_string(f).unwrap().lines().enumerate() {
                 let own = line.contains("from_rgb(r, g, b)") || line.contains("from_rgba_");

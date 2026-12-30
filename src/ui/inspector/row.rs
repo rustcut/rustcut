@@ -212,6 +212,8 @@ pub fn color(ui: &mut Ui, rect: Rect, c: [u8; 4]) -> Option<[u8; 4]> {
     let area = UiBuilder::new().max_rect(rect).id_salt(("color", rect.left() as i32));
     let mut ui = ui.new_child(area);
     ui.spacing_mut().interact_size = rect.size();
+    let [r, g, b, _] = c;
+    theme::keep(theme::rgb([r, g, b]), rect);
     ui.color_edit_button_srgba_unmultiplied(&mut c).changed().then_some(c)
 }
 

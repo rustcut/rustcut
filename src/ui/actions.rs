@@ -30,6 +30,7 @@ pub enum Action {
     Paste,
     PasteSettings,
     MakeDefault,
+    ChangeToolbar,
     Duplicate,
     SelectAll,
     SelectAfter,
@@ -185,6 +186,7 @@ impl Action {
             Paste,
             PasteSettings,
             MakeDefault,
+            ChangeToolbar,
             Duplicate,
             SelectAll,
             SelectAfter,
@@ -349,6 +351,7 @@ impl Action {
             Action::Paste => ("Paste", "Ctrl+V"),
             Action::PasteSettings => ("Paste settings only", "Ctrl+Alt+V"),
             Action::MakeDefault => ("Default for new clips", ""),
+            Action::ChangeToolbar => ("Change the toolbar", ""),
             Action::Duplicate => ("Duplicate", "Ctrl+D"),
             Action::SelectAll => ("Select all", "Ctrl+A"),
             Action::SelectAfter => ("Select everything after the playhead", "Y"),
@@ -491,6 +494,7 @@ impl Action {
             Action::Plugins => "vst vst2 vst3 clap audio effects manager scan",
             Action::Tutorial => "help learn how to start guide tour introduction lesson example",
             Action::PasteSettings => "attributes effects copy grade",
+            Action::ChangeToolbar => "customise buttons icons order timeline",
             Action::MakeDefault => "make this the default standard usual preset start values",
             Action::Duplicate => "clone",
             Action::SelectSameFile => "source media",
@@ -596,6 +600,7 @@ impl Editor {
             Action::Copy => self.copy(),
             Action::Paste => {} // see above
             Action::PasteSettings => crate::ui::inspector::attributes::ask(self),
+            Action::ChangeToolbar => crate::ui::timeline::change_toolbar(&self.ctx),
             Action::MakeDefault => crate::ui::inspector::attributes::ask_default(self),
             // `copy` would leave the clipboard as it is, and something else be pasted
             Action::Duplicate if self.selected().is_empty() => {}

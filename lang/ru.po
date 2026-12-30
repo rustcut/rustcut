@@ -2709,9 +2709,6 @@ msgstr "Карточки"
 msgid "gallery zoom out over swap photos carousel step back"
 msgstr "галерея отъезд фото карусель лента шаг назад"
 
-msgid "Round corners"
-msgstr "Скруглить углы"
-
 msgid "Accordion"
 msgstr "Гармошка"
 
@@ -3386,6 +3383,9 @@ msgstr "Видно только то, что есть и внутри этой �
 
 msgid "Position"
 msgstr "Положение"
+
+msgid "Round corners"
+msgstr "Скруглить углы"
 
 msgctxt "visualiser"
 msgid "Points"
@@ -6011,6 +6011,9 @@ msgstr "Вставить только настройки"
 msgid "Default for new clips"
 msgstr "Настройки новых клипов"
 
+msgid "Change the toolbar"
+msgstr "Настроить панель инструментов"
+
 msgid "Duplicate"
 msgstr "Дублировать"
 
@@ -6409,6 +6412,9 @@ msgstr "помощь справка научиться обучение как �
 
 msgid "attributes effects copy grade"
 msgstr "атрибуты эффекты копировать цвет"
+
+msgid "customise buttons icons order timeline"
+msgstr "настроить кнопки значки порядок панель таймлайн изменить"
 
 msgid "make this the default standard usual preset start values"
 msgstr "по умолчанию сделать стандартным обычные начальные значения настройки новых"
@@ -12545,11 +12551,29 @@ msgstr "Ключ Freesound"
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "В системе нет связки ключей, поэтому ключ и прокси хранятся в файле настроек, который можете прочитать только вы"
 
+msgid "Theme"
+msgstr "Тема"
+
+msgid "Greys without any tint, so the colours of your video look right beside them"
+msgstr "Все серые без оттенка, поэтому цвета видео рядом с ними не искажаются"
+
+msgid "Density"
+msgstr "Плотность"
+
+msgid "How close rows and buttons are. The letters stay as large as they are"
+msgstr "Как близко стоят строки и кнопки. Размер букв не меняется"
+
 msgid "Larger is easier to read, smaller leaves more room for the timeline"
 msgstr "Крупный легче читать, мелкий оставляет больше места таймлайну"
 
 msgid "Playhead, selection and the export button. Dark colours are made lighter so they stay visible"
 msgstr "Плейхед, выделение и кнопка экспорта. Тёмные цвета осветляются, чтобы их было видно"
+
+msgid "Toolbar over the timeline"
+msgstr "Панель инструментов над таймлайном"
+
+msgid "Which buttons it has, and in which order"
+msgstr "Какие на ней кнопки и в каком порядке"
 
 msgid "Pages and panels"
 msgstr "Страницы и панели"
@@ -13057,6 +13081,26 @@ msgstr "Коралловый"
 msgid "Violet"
 msgstr "Лиловый"
 
+msgid "Compact"
+msgstr "Компактно"
+
+msgid "Usual"
+msgstr "Обычно"
+
+msgid "Roomy"
+msgstr "Просторно"
+
+# ---------- ui/theme/look.rs ----------
+
+msgid "Dark theme"
+msgstr "Тёмная"
+
+msgid "Darker theme"
+msgstr "Ещё темнее"
+
+msgid "Light theme"
+msgstr "Светлая"
+
 # ---------- ui/timeline/clips.rs ----------
 
 msgid "Left  "
@@ -13229,6 +13273,29 @@ msgstr " до {}"
 
 msgid "Lasts"
 msgstr "Длится"
+
+# ---------- ui/timeline/toolbar.rs ----------
+
+msgid "A gap"
+msgstr "Промежуток"
+
+msgid "Space between left and right"
+msgstr "Место между левой и правой частью"
+
+msgid "Choose its buttons and drag them where you want them"
+msgstr "Выберите кнопки и перетащите их, куда удобно"
+
+msgid "{name}\nDrag it to another place, or away from the bar to remove it"
+msgstr "{name}\nПеретащите на другое место или прочь с панели, чтобы убрать"
+
+msgid "Add a button"
+msgstr "Добавить кнопку"
+
+msgid "Back to the usual"
+msgstr "Вернуть как было"
+
+msgid "Search commands"
+msgstr "Поиск команд"
 
 # ---------- ui/tracing.rs ----------
 

@@ -377,7 +377,7 @@ pub fn thumbs(paint: &Painter, tiles: &Tiles, rect: Rect, seen: Rangef, scale: f
 /// Loudness from the bottom up, one column per point.
 pub fn wave(paint: &Painter, c: &Clip, pcm: &Pcm, rect: Rect, seen: Rangef, scale: f32, fps: Fps) {
     let peak = |k: f64| c.moment(k, fps) * (SR / PEAK) as f64;
-    let color = theme::TEXT.gamma_multiply(0.5);
+    let color = theme::shown(theme::TEXT.gamma_multiply(0.5));
     let mut mesh = Mesh::default();
     let (from, to) = (rect.left().max(seen.min), rect.right().min(seen.max));
     let mut x = from;

@@ -170,7 +170,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
                 });
             });
         });
-        ed.show_settings = open;
+        ed.show_settings &= open;
     }
     let mut imported = false;
     if let Some((name, file)) = &v.import {
@@ -213,8 +213,9 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     if changed && (!open || !ctx.input(|i| i.pointer.any_down())) {
         let less = v.saved.as_ref().is_some_and(|s| s.cache_gb != ed.settings.cache_gb);
         HWACCEL.store(ed.settings.hwaccel, Ordering::Relaxed);
-        ctx.set_zoom_factor(ed.settings.ui_scale);
+        theme::set_size(ctx, ed.settings.ui_scale, ed.settings.density);
         theme::set_accent(ed.settings.accent);
+        theme::set_look(ed.settings.look);
         let _ = update::set_proxy(&ed.settings.proxy);
         if v.saved.as_ref().is_some_and(|s| s.language != ed.settings.language) {
             ed.speak();
@@ -476,6 +477,12 @@ fn updates(ed: &mut Editor, find: Find, ui: &mut Ui) {
 
 fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
     let s = &mut ed.settings;
+    row(ui, find, "Theme", "Greys without any tint, so the colours of your video look right beside them", |ui| {
+        pick(ui, "theme", &mut s.look, &theme::Look::ALL);
+    });
+    row(ui, find, "Density", "How close rows and buttons are. The letters stay as large as they are", |ui| {
+        pick(ui, "density", &mut s.density, &theme::Density::ALL);
+    });
     row(ui, find, "Size of texts and buttons", "Larger is easier to read, smaller leaves more room for the timeline", |ui| {
         let all = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
         let names = all.map(|x| format!("{:.0}%", x * 100.0));
@@ -483,10 +490,12 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
         pick(ui, "scale", &mut s.ui_scale, &all);
     });
     row(ui, find, "Accent colour", "Playhead, selection and the export button. Dark colours are made lighter so they stay visible", |ui| {
+        theme::keep(theme::rgb(s.accent), ui.max_rect());
         ui.color_edit_button_srgb(&mut s.accent).on_hover_text(t!("Any other colour"));
         for (c, name) in theme::ACCENTS.iter().rev() {
             let (rect, r) = ui.allocate_exact_size(vec2(18.0, theme::BAR), egui::Sense::click());
             r.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, s.accent == *c, t!(name)));
+            theme::keep(theme::rgb(*c), rect);
             ui.painter().circle_filled(rect.center(), 6.0, theme::rgb(*c));
             if s.accent == *c || r.hovered() || r.has_focus() {
                 ui.painter().circle_stroke(rect.center(), 8.0, egui::Stroke::new(1.5, theme::TEXT));
@@ -496,6 +505,14 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
             }
         }
     });
+    let mut change = false;
+    row(ui, find, "Toolbar over the timeline", "Which buttons it has, and in which order", |ui| {
+        change = ui.button(t!("Change")).clicked();
+    });
+    if change {
+        ed.show_settings = false;
+        crate::ui::timeline::change_toolbar(ui.ctx());
+    }
     row(
         ui,
         find,

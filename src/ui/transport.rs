@@ -250,7 +250,7 @@ fn time(ed: &mut Editor, ui: &mut Ui, total: bool) {
     let typing = ui.memory(|m| m.has_focus(id));
     let back = if typing { theme::BACK } else { theme::PANEL };
     let mut text = if typing { ui.data(|d| d.get_temp(id)).unwrap_or(now) } else { now };
-    let field = egui::TextEdit::singleline(&mut text).id(id).desired_width(84.0).background_color(back);
+    let field = egui::TextEdit::singleline(&mut text).id(id).desired_width(84.0 * theme::wider()).background_color(back);
     let mut out = field.show(ui);
     if out.response.gained_focus() {
         let all = egui::text::CCursorRange::select_all(&out.galley);
