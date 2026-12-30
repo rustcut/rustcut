@@ -9795,9 +9795,6 @@ msgstr "Изменения ниже касаются всего списка, н
 msgid "Around it"
 msgstr "Вокруг"
 
-msgid "A box behind the words"
-msgstr "Плашка за словами"
-
 msgid "More outlines and shadows differ"
 msgstr "Дополнительные обводки и тени отличаются"
 
@@ -9890,6 +9887,29 @@ msgstr "Шрифт"
 
 msgid "Not on this computer"
 msgstr "Нет на этом компьютере"
+
+# ---------- ui/inspector/text/behind.rs ----------
+
+msgid "Rounded box"
+msgstr "Скруглённая плашка"
+
+msgid "Around each line"
+msgstr "Вокруг каждой строки"
+
+msgid "Bubble with its tail on the left"
+msgstr "Реплика, хвостик слева"
+
+msgid "Bubble with its tail on the right"
+msgstr "Реплика, хвостик справа"
+
+msgid "Marker stroke"
+msgstr "Мазок маркера"
+
+msgid "Abcde\nAbc"
+msgstr "Абвгд\nАбв"
+
+msgid "Space around"
+msgstr "Отступ"
 
 # ---------- ui/inspector/trace.rs ----------
 

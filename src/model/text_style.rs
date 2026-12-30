@@ -1,4 +1,4 @@
-use crate::model::{Dress, Lit, Param, Say};
+use crate::model::{Behind, Dress, Lit, Param, Say};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -15,6 +15,8 @@ pub struct TextStyle {
     pub outline_color: [u8; 4],
     pub shadow: f32,
     pub back: Option<[u8; 4]>,
+    #[serde(default, skip_serializing_if = "Behind::is_usual")]
+    pub behind: Behind,
     /// how long lines get at 100 %, as a part of the canvas width. None: as long as they are
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wide: Option<f32>,
@@ -45,6 +47,7 @@ impl Default for TextStyle {
             outline_color: [0, 0, 0, 255],
             shadow: 0.0,
             back: None,
+            behind: Behind::BOX,
             wide: None,
             say: None,
             dress: Dress::default(),

@@ -129,8 +129,8 @@ impl Param {
             Param::TextR | Param::TextG | Param::TextB | Param::TextA => ("Colour", 0.0, 1.0, 1.0, "%", 100.0),
             Param::OutlineA => ("Outline colour", 0.0, 1.0, 1.0, "%", 100.0),
             Param::OutlineR | Param::OutlineG | Param::OutlineB => ("Outline colour", 0.0, 1.0, 0.0, "%", 100.0),
-            Param::BackA => ("Box", 0.0, 1.0, 160.0 / 255.0, "%", 100.0),
-            Param::BackR | Param::BackG | Param::BackB => ("Box", 0.0, 1.0, 0.0, "%", 100.0),
+            Param::BackA => ("Background", 0.0, 1.0, 160.0 / 255.0, "%", 100.0),
+            Param::BackR | Param::BackG | Param::BackB => ("Background", 0.0, 1.0, 0.0, "%", 100.0),
         };
         ParamInfo { name, min, max, default, unit, show }
     }

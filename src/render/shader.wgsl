@@ -7,7 +7,7 @@ struct Layer {
                     // 4 the finished canvas below, with its mask in t1), flip x, flip y
     texel: vec4f,   // picture size in texels, taps per axis
     // the rest is for animations
-    depth: vec4f,   // distance to the viewer: change per u, per v, at uv 0,0. Then the letter to show, 0 for all
+    depth: vec4f,   // distance to the viewer: change per u, per v, at uv 0,0. Then the letter to show, 0 for all, -1 for the form behind them
     mask: vec4f,    // second visible part of the picture in uv, with a soft edge
     iris: vec4f,    // round opening: centre in uv, radius in px. Then the width of the soft edge in px
     fx: vec4f,      // size of mosaic squares in px, how far strips jump in px, which strips, blend mode
@@ -74,6 +74,25 @@ fn picture(uv: vec2f) -> vec4f {
     return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), 1.0);
 }
 
+// what the map of a text says about a pixel, see `Letters`: the number of its letter, and above that how much the form behind
+// the letters covers
+fn on_map(p: vec2f) -> u32 {
+    var at = clamp(p, vec2f(0.0), l.texel.xy - 1.0);
+    if is_folded() {
+        at = floor(folded(at + 0.5));
+    }
+    let n = vec2u(textureLoad(t1, vec2i(at), 0).rg * 255.0 + 0.5);
+    return n.x + n.y * 256u;
+}
+fn behind(uv: vec2f) -> f32 {
+    let at = uv * l.texel.xy - 0.5;
+    let one = floor(at);
+    let k = at - one;
+    let above = mix(f32(on_map(one) >> 10u), f32(on_map(one + vec2f(1.0, 0.0)) >> 10u), k.x);
+    let below = mix(f32(on_map(one + vec2f(0.0, 1.0)) >> 10u), f32(on_map(one + 1.0) >> 10u), k.x);
+    return mix(above, below, k.y) / 63.0;
+}
+
 // one sample of the visible part
 fn tap(at: vec2f) -> vec4f {
     if spreads() && (any(at < l.crop.xy) || any(at > l.crop.zw)) {
@@ -82,14 +101,12 @@ fn tap(at: vec2f) -> vec4f {
     var uv = clamp(at, l.crop.xy, l.crop.zw);
     uv = select(uv, 1.0 - uv, l.more.zw > vec2f(0.5));
     if l.depth.w > 0.5 {
-        var at = clamp(floor(uv * l.texel.xy), vec2f(0.0), l.texel.xy - 1.0);
-        if is_folded() {
-            at = floor(folded(at + 0.5));
-        }
-        let n = textureLoad(t1, vec2i(at), 0).rg * 255.0;
-        if abs(n.r + n.g * 256.0 - l.depth.w) > 0.5 {
+        if (on_map(floor(uv * l.texel.xy)) & 1023u) != u32(l.depth.w + 0.5) {
             return vec4f(0.0);
         }
+    }
+    if l.depth.w < -0.5 {
+        return l.fill * behind(uv);
     }
     return picture(uv);
 }
@@ -160,7 +177,7 @@ fn layer_colour(v: V) -> vec4f {
     let ring = l.iris.z - length((v.uv - l.iris.xy) * px);
     let soft = smoothstep(0.0, 1.0, min(min(open.x, open.y), ring) / l.iris.w + 0.5);
     let a = edge * soft * clamp(min(w.x, w.y) + 0.5, 0.0, 1.0) * l.more.x;
-    if l.fill.a > 0.0 {
+    if l.fill.a > 0.0 && l.depth.w > -0.5 {
         return l.fill * a;
     }
     if l.more.y > 3.5 {

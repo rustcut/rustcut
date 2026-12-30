@@ -1015,16 +1015,14 @@ impl Renderer {
                         self.letters.insert(key, (s.clone(), w, h, Arc::new(l.frame), l.boxes, l.size));
                     }
                     pic = self.letters[&key].3.clone();
-                    letters = Some((s.back, &self.letters[&key]));
-                    if !s.dress.is_plain() {
-                        beside = room_around(s, h as f32).1 as f32;
-                    }
+                    letters = Some((s.back.map(|c| (c, s.behind.is_plain())), &self.letters[&key]));
+                    beside = room_around(s, h as f32).1 as f32;
                 }
                 // one picture, or all the letters of a text
                 let split = |u: Uniform, t: f64| {
                     let Some((back, l)) = letters else { return vec![u] };
                     let mut out = vec![];
-                    if let Some(back) = back {
+                    if let Some((back, plain)) = back {
                         let a = back[3] as f32 / 255.0;
                         let fill = [0, 1, 2].map(|i| back[i] as f32 / 255.0 * a);
                         // it has to be there before the letters are
@@ -1033,6 +1031,7 @@ impl Renderer {
                         let mut b = u;
                         b.more[0] *= x.clamp(0.0, 1.0);
                         b.fill = [fill[0], fill[1], fill[2], a];
+                        b.depth[3] = plain as u8 as f32 - 1.0;
                         let less = [beside / l.3.w as f32, beside / l.3.h as f32];
                         b.crop =
                             [b.crop[0].max(less[0]), b.crop[1].max(less[1]), b.crop[2].min(1.0 - less[0]), b.crop[3].min(1.0 - less[1])];

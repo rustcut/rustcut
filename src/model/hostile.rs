@@ -73,7 +73,12 @@ pub fn full() -> Project {
     p.tracks[main].clips = vec![a, b, n];
     let around = vec![Around::OUTLINE, Around::SHADOW, Around::GLOW];
     let dress = Dress { fill: Fill::Gradient { to: [1, 2, 3, 255], angle: 30.0 }, around };
-    let mut t = Clip::new(p.id(), Kind::Text(TextStyle { outline: 3.0, back: Some([9; 4]), dress, ..Default::default() }), 0, 90);
+    let mut t = Clip::new(
+        p.id(),
+        Kind::Text(TextStyle { outline: 3.0, back: Some([9; 4]), behind: Behind::BUBBLE_RIGHT, dress, ..Default::default() }),
+        0,
+        90,
+    );
     t.follow = Some(Follow::all(lead));
     keys(t.anim(Param::TextSize));
     t.anim(Param::TextSize).keys.iter_mut().for_each(|k| k.v += 50.0);

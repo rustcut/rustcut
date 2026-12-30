@@ -92,6 +92,7 @@ pub mod talk_tests;
 mod template;
 #[cfg(test)]
 pub mod tests;
+mod text_back;
 mod text_look;
 mod text_style;
 mod thing;
@@ -169,6 +170,7 @@ pub use sync::*;
 pub use take::*;
 pub use talk::*;
 pub use template::*;
+pub use text_back::*;
 pub use text_look::*;
 pub use text_style::*;
 pub use thing::*;
