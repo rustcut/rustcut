@@ -259,7 +259,7 @@ pub fn try_effect(gpu: &Gpu, text: &str) -> Result<(), Wrong> {
     let [input, out] = [(); 2].map(|()| canvas(&gpu.device, size.0, size.1, DEEP));
     let mut enc = gpu.device.create_command_encoder(&Default::default());
     super::begin(&mut enc, &input.create_view(&Default::default()), wgpu::LoadOp::Clear(wgpu::Color { r: 0.5, g: 0.3, b: 0.1, a: 1.0 }));
-    gpu.queue.submit([enc.finish()]);
+    gpu.submit(enc);
     let all = [0.0, 0.0, 1.0, 1.0];
     let scene =
         Scene { rect: all, all, unit: size.1 as f32, solid: true, time: 1.0, frame: 30, seed: 1, clip: 0, turn: [0.5, 0.5, 1.0, 0.0] };
@@ -293,7 +293,7 @@ fn read(gpu: &Gpu, mut enc: wgpu::CommandEncoder, from: &wgpu::Texture, [x, y, w
     let from = wgpu::TexelCopyTextureInfo { origin: wgpu::Origin3d { x, y, z: 0 }, ..from.as_image_copy() };
     let size = wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 };
     enc.copy_texture_to_buffer(from, wgpu::TexelCopyBufferInfo { buffer: &buffer, layout }, size);
-    let at = gpu.queue.submit([enc.finish()]);
+    let at = gpu.submit(enc);
     let (tx, rx) = std::sync::mpsc::channel();
     buffer.map_async(wgpu::MapMode::Read, .., move |r| _ = tx.send(r.is_ok()));
     Grab { buffer, parts: vec![(0, w as usize * 8, row as usize, h as usize)], at, rx }.read(gpu)

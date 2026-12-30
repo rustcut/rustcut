@@ -33,6 +33,6 @@ pub(super) fn draw(
     let scene = Scene { rect: all, all, unit: 1.0, solid: false, time, frame, seed: 0, clip: 0, turn: [1.0; 4] };
     let mut enc = gpu.device.create_command_encoder(&Default::default());
     let out = chain.paint(gpu, &mut enc, e, scene, size);
-    gpu.queue.submit([enc.finish()]);
+    gpu.submit(enc);
     out
 }

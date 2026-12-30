@@ -296,7 +296,7 @@ impl Chain {
     fn send(&self, gpu: &Gpu, enc: &mut wgpu::CommandEncoder, kind: &EffectKind) {
         if from_file(kind) {
             let done = std::mem::replace(enc, gpu.device.create_command_encoder(&Default::default()));
-            gpu.queue.submit([done.finish()]);
+            gpu.submit(done);
         }
     }
 
@@ -368,7 +368,7 @@ impl Chain {
             self.shelf.give(t);
         }
         self.shelf.tidy();
-        gpu.queue.submit([enc.finish()]);
+        gpu.submit(enc);
         _ = gpu.device.poll(wgpu::PollType::wait_indefinitely());
     }
 

@@ -97,6 +97,8 @@ pub struct Settings {
     pub channel: Option<Channel>,
     /// the version that ran last, to say when it has changed
     pub last_version: String,
+    /// the program that .rustcut files were given to, see opens.rs. Once for each, so what somebody changes later stays
+    pub opens: PathBuf,
     pub recent: Vec<PathBuf>,
     /// computers in the network whose files may be opened
     pub computers: Vec<String>,
@@ -166,6 +168,7 @@ impl Default for Settings {
             sounds: vec![],
             channel: None,
             last_version: String::new(),
+            opens: PathBuf::new(),
             recent: vec![],
             computers: vec![],
             effects: vec![],

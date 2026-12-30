@@ -16,6 +16,7 @@ mod lock;
 mod media;
 mod memory;
 mod model;
+mod opens;
 mod plugins;
 mod presence;
 mod render;

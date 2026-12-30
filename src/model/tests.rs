@@ -1868,6 +1868,14 @@ fn cuts_on_the_beat() {
     assert_eq!(starts(&p), [(0, 8), (8, 15), (23, 15)]);
     let sound = p.tracks.iter().skip(1).flat_map(|t| &t.clips).find(|c| c.group.is_some()).unwrap();
     assert_eq!((sound.start, sound.len), (0, 8));
+    // and end together where the file of one of them does
+    let mut q = p.clone();
+    let (video, sound) = (q.clip(id[0]).unwrap().clone(), sound.id);
+    let left = q.media_of(&video).unwrap().dur - q.fps.secs(20);
+    q.clip_mut(sound).unwrap().src_in = left;
+    q.place_on_beats(&set(&id), 4);
+    let lens = [id[0], sound].map(|i| q.clip(i).unwrap().len);
+    assert!(lens[0] == lens[1] && lens[0] <= 20, "{lens:?}");
 }
 
 #[test]

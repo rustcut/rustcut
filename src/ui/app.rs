@@ -69,6 +69,12 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         #[cfg(debug_assertions)]
         super::names::Names::wanted().into_iter().for_each(|n| cc.egui_ctx.add_plugin(n));
         let state = cc.wgpu_render_state.clone().ok_or(t!("no graphics"))?;
+        let again = cc.egui_ctx.clone();
+        Gpu::watch_window(&state.device, move || {
+            // the window may be in the middle of something that has its locks
+            let again = again.clone();
+            std::thread::spawn(move || again.request_repaint());
+        });
         let gpu = Gpu { device: state.device.clone(), queue: state.queue.clone(), backend: state.adapter.get_info().backend, name };
         let mut ed = Editor::new(cc.egui_ctx.clone(), Renderer::new(gpu));
         ed.renderer.pool.keep = crate::media::room_for_pictures(crate::media::memory());
@@ -84,6 +90,7 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         std::thread::spawn(move || crate::media::clean_cache(max));
         crate::update::clean();
         ed.updated();
+        ed.open_with_us();
         std::env::var(NOT_UPDATED).into_iter().for_each(|e| ed.complain(e));
         ed.look_for_ffmpeg();
         crate::ui::plugins::load();
@@ -143,6 +150,7 @@ fn mouse(ctx: &egui::Context, raw: &egui::RawInput) -> Option<(egui::Pos2, egui:
 
 impl eframe::App for App {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        Gpu::window_is_done();
         #[cfg(target_os = "macos")]
         mac::right_click(&mut raw.events);
         if raw.hovered_files.is_empty() && raw.dropped_files.is_empty() {
@@ -192,7 +200,7 @@ impl eframe::App for App {
         }
     }
 
-    fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         #[cfg(debug_assertions)]
         let (begin, pictures) = (std::time::Instant::now(), self.screen.pictures);
         // a bug in one panel should not take the window and the work with it
@@ -209,6 +217,15 @@ impl eframe::App for App {
             }
         }
         trouble::show(&mut self.ed, ui.ctx());
+        // last, whatever we send to the card after it would wait for this very thread
+        if Gpu::window_missed()
+            && let Some(mut c) = frame.wgpu_surface_config()
+        {
+            // None is 2 as well, but only a change makes egui set the size again
+            c.desired_maximum_frame_latency = if c.desired_maximum_frame_latency.is_none() { Some(2) } else { None };
+            frame.set_wgpu_surface_config(c);
+            ui.ctx().request_repaint();
+        }
     }
 }
 

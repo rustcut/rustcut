@@ -31,7 +31,9 @@ impl Grab {
                 return Err(lost(e.to_string()));
             }
         }
-        if !self.rx.recv().unwrap_or(false) {
+        // Nobody answers when the window took another size just then (gfx-rs/wgpu#11111). The picture is there all the same, or the
+        // next line says that it is not.
+        if self.rx.recv() == Ok(false) {
             return Err(lost(String::new()));
         }
         let view = self.buffer.get_mapped_range(..).map_err(|e| lost(e.to_string()))?;

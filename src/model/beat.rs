@@ -212,7 +212,10 @@ impl Project {
         let mut shape = vec![];
         for &id in &order {
             let c = before.clip(id).unwrap();
-            let most = at + c.len + before.room(c).1;
+            // those that get the same length may have less left of their files
+            let all = before.with_groups(&[id].into());
+            let all = all.iter().filter_map(|&x| before.clip(x)).filter(|x| x.start == c.start && x.len == c.len);
+            let most = at + c.len + all.map(|x| before.room(x).1).min().unwrap_or(0);
             let next = beats.iter().copied().find(|b| *b >= at + (gap / 2).max(1));
             let end = next.map(|b| if b <= most { b } else { every.range(at + 1..=most).next_back().copied().unwrap_or(most) });
             done += end.is_some() as usize;

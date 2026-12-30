@@ -127,7 +127,7 @@ impl Scopes {
             pass.set_bind_group(0, &group, &[]);
             pass.dispatch_workgroups(w.div_ceil(8), h.div_ceil(8), 1);
         }
-        gpu.queue.submit([enc.finish()]);
+        gpu.submit(enc);
     }
 }
 

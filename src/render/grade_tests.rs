@@ -174,7 +174,7 @@ fn how_long_grades_take() {
                 let mut enc = gpu.device.create_command_encoder(&Default::default());
                 let out = r.chain.run(&gpu, &mut enc, &input, &effects, scene, &Masks::new()).unwrap();
                 r.chain.shelf.give(out);
-                gpu.queue.submit([enc.finish()]);
+                gpu.submit(enc);
                 gpu.device.poll(wgpu::PollType::wait_indefinitely()).unwrap();
             }
             start.elapsed().as_secs_f64() * 1000.0 / n as f64

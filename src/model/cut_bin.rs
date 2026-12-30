@@ -123,6 +123,13 @@ impl Clip {
 }
 
 impl Project {
+    /// `GOES_ON` is a sign and no length, so it stays what it is
+    pub(super) fn set_bin_fps(&mut self, fps: Fps) {
+        let on: BTreeSet<Id> = self.tracks.iter().flat_map(|t| &t.clips).filter(|c| c.cut_after == [GOES_ON]).map(|c| c.id).collect();
+        self.set_fps(fps);
+        let clips = self.tracks.iter_mut().flat_map(|t| &mut t.clips);
+        clips.filter(|c| on.contains(&c.id)).for_each(|c| c.cut_after = vec![GOES_ON]);
+    }
     /// Where every cut is that somebody still knows, by its part of the bin: the frame at which it began.
     pub(super) fn cut_places(&self) -> HashMap<(i64, i64), i64> {
         let mut out: HashMap<(i64, i64), (i64, i64)> = HashMap::new();

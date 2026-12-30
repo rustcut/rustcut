@@ -367,6 +367,14 @@ fn what_is_cut_out_is_saved_and_in_order() {
     q.set_fps(Fps { num: 60, den: 1 });
     back(&mut q, "two");
     assert_eq!((spans(&q, 0), heard(&q, false)), (vec![(0, 1200)], "one two three".into()));
+    // what went on behind its cut still does, and a cut of which no frame is left is none
+    let signs = |p: &Project| -> Vec<bool> {
+        p.bin.iter().flat_map(|b| &b.0.tracks).flat_map(|t| &t.clips).map(|c| c.cut_after == [(0, 1)]).collect()
+    };
+    let mut q = p.clone();
+    q.tracks[0].clips[0].cut_after = vec![(2, 1)];
+    q.set_fps(Fps { num: 10, den: 1 });
+    assert!(signs(&p).contains(&true) && signs(&q) == signs(&p) && q.tracks[0].clips[0].cut_after.is_empty());
     let ids: BTreeSet<Id> = p.tracks[0].clips.iter().map(|c| c.id).collect();
     let mut q = p.clone();
     let (id, _) = q.make_compound(&ids).unwrap();

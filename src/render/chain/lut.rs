@@ -142,7 +142,7 @@ pub(in crate::render) fn through(
     });
     let layout = wgpu::TexelCopyBufferLayout { bytes_per_row: Some(row), ..layout };
     enc.copy_texture_to_buffer(out.as_image_copy(), wgpu::TexelCopyBufferInfo { buffer: &buffer, layout }, out.size());
-    let at = gpu.queue.submit([enc.finish()]);
+    let at = gpu.submit(enc);
     let (tx, rx) = channel();
     buffer.map_async(wgpu::MapMode::Read, .., move |r| _ = tx.send(r.is_ok()));
     let raw = Grab { buffer, parts: vec![(0, w as usize * 8, row as usize, h as usize)], at, rx }.read(gpu)?;

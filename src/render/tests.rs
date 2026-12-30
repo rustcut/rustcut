@@ -766,7 +766,7 @@ fn effect_stacks() {
     let mut enc = gpu.device.create_command_encoder(&Default::default());
     let (target, masks) = (r.target.clone(), Masks::new());
     let out = r.chain.run(&gpu, &mut enc, &target, &c.effects_at(9.0), scene, &masks).unwrap();
-    gpu.queue.submit([enc.finish()]);
+    gpu.submit(enc);
     assert_eq!((out.width(), out.height()), size);
     r.chain.shelf.give(out);
 
@@ -1300,7 +1300,7 @@ fn drawn(w: u32, h: u32, at: impl Fn(f32, f32) -> [f32; 3]) -> std::sync::Arc<cr
 fn halfway(gpu: &Gpu, a: &std::sync::Arc<crate::media::Frame>, b: &std::sync::Arc<crate::media::Frame>, x: f32, how: Between) -> Vec<u8> {
     let passes = between::Passes::new(&gpu.device);
     let mut slot = None;
-    passes.make(&gpu.device, &gpu.queue, &mut slot, [a, b], x, how);
+    passes.make(&gpu, &mut slot, [a, b], x, how);
     let mut r = Renderer::new(gpu.clone());
     r.target = slot.unwrap().out;
     r.grab(false).read(gpu).unwrap()
@@ -1438,7 +1438,7 @@ fn flow_on_footage() {
         for k in [0, 2, 4, 6] {
             for (i, how) in [Between::Blend, Between::Flow].into_iter().enumerate() {
                 let start = std::time::Instant::now();
-                passes.make(&gpu.device, &gpu.queue, &mut slot, [&frames[k], &frames[k + 2]], 0.5, how);
+                passes.make(&gpu, &mut slot, [&frames[k], &frames[k + 2]], 0.5, how);
                 r.target = slot.as_ref().unwrap().out.clone();
                 let px = r.grab(false).read(&gpu).unwrap();
                 if i == 1 {

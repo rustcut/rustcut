@@ -296,7 +296,7 @@ impl Project {
         let r = fps.f64() / self.fps.f64();
         let f = |t: i64| (t as f64 * r).round() as i64;
         self.know_hands();
-        self.bin = self.bin.take().map(|bin| self.with_line(bin.clone(), |p| p.set_fps(fps)).unwrap_or(bin));
+        self.bin = self.bin.take().map(|bin| self.with_line(bin.clone(), |p| p.set_bin_fps(fps)).unwrap_or(bin));
         for t in &mut self.tracks {
             let mut wall = 0;
             for c in &mut t.clips {
@@ -320,6 +320,10 @@ impl Project {
                 c.cut_before.iter_mut().chain(&mut c.cut_after).for_each(|x| *x = (f(x.0), f(x.0 + x.1) - f(x.0)));
                 c.late = f(c.late);
                 c.moved.iter_mut().for_each(|m| m.scale(&f));
+                // so short that no frame is left of them
+                c.cut_before.retain(|x| x.1 > 0);
+                c.cut_after.retain(|x| x.1 > 0);
+                c.moved.retain(|m| m.cut.1 > 0);
                 for a in c.anims_mut() {
                     a.keys.iter_mut().for_each(|k| k.t = f(k.t));
                     a.keys.dedup_by_key(|k| k.t);

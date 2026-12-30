@@ -1426,7 +1426,7 @@ impl Renderer {
                 m => adjusted.extend(m),
             }
         }
-        self.gpu.queue.submit([enc.finish()]);
+        self.gpu.submit(enc);
         let used = made.into_iter().chain(blurred.into_iter().flatten()).chain(adjusted).map(|m| m.0);
         used.chain(below).for_each(|t| self.chain.shelf.give(t));
         self.chain.shelf.tidy();
@@ -1443,7 +1443,7 @@ impl Renderer {
     fn pause(&self, enc: &mut wgpu::CommandEncoder) {
         if self.polite {
             let done = std::mem::replace(enc, self.gpu.device.create_command_encoder(&Default::default()));
-            self.gpu.queue.submit([done.finish()]);
+            self.gpu.submit(done);
             _ = self.gpu.device.poll(wgpu::PollType::wait_indefinitely());
         }
     }
@@ -2046,13 +2046,12 @@ impl Renderer {
 
     /// make the picture of a clip out of two
     fn tween(&mut self, id: Id, [a, b]: [Arc<Frame>; 2], x: f32, how: Between) {
-        let Gpu { device: d, queue: q, .. } = &self.gpu;
         let Some(passes) = &self.passes else { return };
         let old = self.tweens.remove(&id);
         let was = old.as_ref().map(|t| t.0.out.clone());
         let bind = old.as_ref().map(|t| t.1.clone());
         let mut slot = old.map(|t| t.0);
-        passes.make(d, q, &mut slot, [&a, &b], x, how);
+        passes.make(&self.gpu, &mut slot, [&a, &b], x, how);
         let t = slot.unwrap();
         let bind = bind
             .filter(|_| was.as_ref() == Some(&t.out))
@@ -2103,7 +2102,7 @@ impl Renderer {
             parts.push((offset as usize, *bytes as usize, row(*bytes) as usize, t.height() as usize));
             offset += (row(*bytes) * t.height()) as u64;
         }
-        let at = self.gpu.queue.submit([enc.finish()]);
+        let at = self.gpu.submit(enc);
         let (tx, rx) = std::sync::mpsc::channel();
         buffer.map_async(wgpu::MapMode::Read, .., move |r| {
             let _ = tx.send(r.is_ok());

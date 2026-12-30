@@ -84,7 +84,8 @@ impl Passes {
     }
 
     /// Have the picture `x` of the way from `a` to `b` in `slot`.
-    pub fn make(&self, d: &wgpu::Device, q: &wgpu::Queue, slot: &mut Option<Tween>, [a, b]: [&Arc<Frame>; 2], x: f32, how: Between) {
+    pub fn make(&self, gpu: &crate::render::Gpu, slot: &mut Option<Tween>, [a, b]: [&Arc<Frame>; 2], x: f32, how: Between) {
+        let (d, q) = (&gpu.device, &gpu.queue);
         let fits = |t: &Tween| (t.a.w, t.a.h, t.a.rgba) == (a.w, a.h, a.rgba);
         if !slot.as_ref().is_some_and(fits) {
             let tex = [a, b].map(|f| planes(d, f, u32::MAX));
@@ -124,7 +125,7 @@ impl Passes {
         let job = Job { size: [a.w as f32, a.h as f32], x, flow: flow as u8 as f32, rgba: a.rgba as u8 as f32, top: 0.0 };
         let [[a0, a1], [b0, b1]] = &t.tex;
         self.pass(d, &mut enc, &self.mix, job, &[(2, a0), (3, a1), (4, b0), (5, b1), (6, there), (7, back)], &t.out);
-        q.submit([enc.finish()]);
+        gpu.submit(enc);
     }
 
     fn flow(&self, d: &wgpu::Device, enc: &mut wgpu::CommandEncoder, tex: &[[wgpu::Texture; 2]; 2], f: &Frame) -> [wgpu::Texture; 2] {

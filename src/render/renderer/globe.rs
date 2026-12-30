@@ -93,7 +93,7 @@ impl Renderer {
         let from = self.picture(key | RAW).clone();
         let mut enc = self.gpu.device.create_command_encoder(&Default::default());
         self.around(&mut enc, &u, &from, &tex.create_view(&Default::default()), false);
-        self.gpu.queue.submit([enc.finish()]);
+        self.gpu.submit(enc);
         self.drawn(key, tex, false);
     }
 
@@ -121,7 +121,7 @@ impl Renderer {
         let tex = old.unwrap_or_else(|| canvas(&self.gpu.device, size.0, size.1, wgpu::TextureFormat::Rgba8Unorm));
         let mut enc = self.gpu.device.create_command_encoder(&Default::default());
         self.around(&mut enc, &seen(g, 3.0, wide, size), &from, &tex.create_view(&Default::default()), false);
-        self.gpu.queue.submit([enc.finish()]);
+        self.gpu.submit(enc);
         self.seen_around = Some(tex);
         new
     }

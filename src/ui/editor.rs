@@ -859,6 +859,20 @@ impl Editor {
             self.look_for_update(false);
         }
     }
+    /// a double click on a project starts this program, wherever it was unpacked
+    pub fn open_with_us(&mut self) {
+        // a build from the source comes and goes
+        if cfg!(debug_assertions) && std::env::var_os("RUSTCUT_OPENS").is_none() {
+            return;
+        }
+        if let Ok(exe) = std::env::current_exe()
+            && self.settings.opens != exe
+        {
+            self.settings.opens = exe.clone();
+            self.save_settings();
+            std::thread::spawn(move || crate::opens::with(&exe));
+        }
+    }
     pub fn accept_update(&mut self, offer: Offer) {
         self.updating = true;
         let ctx = self.ctx.clone();

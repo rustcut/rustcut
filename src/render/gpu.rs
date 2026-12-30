@@ -1,4 +1,13 @@
+use crate::lock::Mutex;
 use eframe::wgpu;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
+
+/// until then nobody but the window sends work
+static WINDOW_ONLY: Mutex<Option<Instant>> = Mutex::new(None);
+/// the window did not get its new size
+static MISSED: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone)]
 pub struct Gpu {
@@ -46,6 +55,48 @@ impl Gpu {
         }
     }
 
+    /// Everything we draw goes to the card through here. wgpu 30 can not give the window another size while another thread sends
+    /// work (gfx-rs/wgpu#11111, wgpu 31 can), so the others wait while the window tries again.
+    pub fn submit(&self, enc: wgpu::CommandEncoder) -> wgpu::SubmissionIndex {
+        let work = enc.finish();
+        loop {
+            let only = WINDOW_ONLY.lock().unwrap();
+            if only.is_none_or(|until| until < Instant::now()) {
+                return self.queue.submit([work]);
+            }
+            drop(only);
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    }
+
+    /// On the thread of the window: `again` is called when it missed its new size, and has to lead to another frame.
+    /// Whatever else wgpu complains about is a bug and a panic, as it is without this.
+    pub fn watch_window(device: &wgpu::Device, again: impl Fn() + Send + Sync + 'static) {
+        let window = std::thread::current().id();
+        device.on_uncaptured_error(Arc::new(move |e: wgpu::Error| {
+            // after a miss it may be drawn once for a size it does not have
+            let size = MISSED.load(Ordering::Relaxed) || e.to_string().contains("GPU to come idle before reconfiguring");
+            if !size || std::thread::current().id() != window {
+                panic!("wgpu error: {e}");
+            }
+            if !MISSED.swap(true, Ordering::Relaxed) {
+                again();
+            }
+        }));
+    }
+    /// After the last work of a frame: does the window have to take its size again? Then the others wait until `window_is_done`,
+    /// or half a second when no frame follows.
+    pub fn window_missed() -> bool {
+        let missed = MISSED.swap(false, Ordering::Relaxed);
+        if missed {
+            *WINDOW_ONLY.lock().unwrap() = Some(Instant::now() + Duration::from_millis(500));
+        }
+        missed
+    }
+    pub fn window_is_done() {
+        *WINDOW_ONLY.lock().unwrap() = None;
+    }
+
     pub fn wants(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
         let max = adapter.limits().max_texture_dimension_2d;
         wgpu::DeviceDescriptor {
@@ -54,6 +105,42 @@ impl Gpu {
                 ..wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits())
             },
             ..Default::default()
+        }
+    }
+}
+
+#[test]
+fn the_others_wait_for_the_window() {
+    let gpu = Gpu::headless().unwrap();
+    let send = || _ = gpu.submit(gpu.device.create_command_encoder(&Default::default()));
+    assert!(!Gpu::window_missed());
+    MISSED.store(true, Ordering::Relaxed);
+    assert!(Gpu::window_missed() && !Gpu::window_missed());
+    std::thread::scope(|s| {
+        let other = s.spawn(send);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(!other.is_finished());
+        Gpu::window_is_done();
+    });
+    // a hidden window draws no frame, and an export goes on
+    MISSED.store(true, Ordering::Relaxed);
+    let begin = Instant::now();
+    assert!(Gpu::window_missed());
+    send();
+    assert!(begin.elapsed() >= Duration::from_millis(500));
+}
+
+#[test]
+fn everything_goes_through_submit() {
+    let mut dirs = vec![std::path::PathBuf::from("src")];
+    while let Some(d) = dirs.pop() {
+        // the test program may have been started elsewhere
+        for f in std::fs::read_dir(d).into_iter().flatten().map(|f| f.unwrap().path()) {
+            if f.is_dir() {
+                dirs.push(f);
+            } else if f.extension().is_some_and(|e| e == "rs") && !f.ends_with("render/gpu.rs") {
+                assert!(!std::fs::read_to_string(&f).unwrap().contains(".submit(["), "{}: take Gpu::submit", f.display());
+            }
         }
     }
 }
