@@ -61,6 +61,16 @@ fn nearest(places: &[Caret], text: &str, sheet: &Sheet, at: Pos2) -> usize {
     let best = places.iter().map(|p| (far(p), p.byte)).min_by(|(a, _), (b, _)| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
     best.map_or(0, |p| letters(text, p.1))
 }
+/// The cursor on its way from one place to the next, on a circle when they are turned against each other.
+fn between(a: [Pos2; 2], b: [Pos2; 2], x: f32) -> [Pos2; 2] {
+    let ((u, v), cross) = ((a[1] - a[0], b[1] - b[0]), |a: Vec2, b: Vec2| a.x * b.y - a.y * b.x);
+    let turn = cross(u, v).atan2(u.dot(v));
+    if turn.abs() < 0.01 {
+        return [0, 1].map(|i| a[i].lerp(b[i], x));
+    }
+    let middle = a[0] + u * (cross(b[0] - a[0], v) / cross(u, v));
+    a.map(|p| middle + egui::emath::Rot2::from_angle(turn * x) * (p - middle))
+}
 /// In a text that goes down the arrows go where they point to.
 fn turn_arrows(ui: &Ui, places: &[Caret]) {
     let x = |p: Option<&Caret>| p.map_or(0.0, |p| p.head[0]);
@@ -209,9 +219,11 @@ pub fn paint(ed: &mut Editor, v: View, ui: &Ui, painter: &Painter) {
         let mut mine: Vec<&Caret> = line.iter().filter(|p| a < b && (a..=b).contains(&p.byte)).collect();
         mine.sort_by(|a, b| a.along.total_cmp(&b.along));
         let mut mesh = Mesh::default();
-        for (i, p) in mine.into_iter().enumerate() {
+        let ends: Vec<[Pos2; 2]> = mine.into_iter().map(|p| [sheet.at(p.head), sheet.at(p.foot)]).collect();
+        let ways = ends.windows(2).flat_map(|w| (0..8).map(|i| between(w[0], w[1], i as f32 / 8.0)));
+        for (i, ends) in ways.chain(ends.last().copied()).enumerate() {
             let i = i as u32 * 2;
-            [p.head, p.foot].into_iter().for_each(|at| mesh.colored_vertex(sheet.at(at), theme::shown(mark)));
+            ends.into_iter().for_each(|at| mesh.colored_vertex(at, theme::shown(mark)));
             if i > 0 {
                 mesh.add_triangle(i - 2, i - 1, i);
                 mesh.add_triangle(i - 1, i, i + 1);
@@ -252,6 +264,17 @@ mod tests {
         let s = Sheet::new([pos2(100.0, 50.0), pos2(100.0, 250.0), pos2(20.0, 250.0), pos2(20.0, 50.0)]);
         let at = s.at([0.25, 0.75]);
         assert!((s.find(at) - vec2(0.25, 0.75)).length() < 1e-4 && (at - pos2(40.0, 100.0)).length() < 1e-3, "{at:?}");
+    }
+
+    #[test]
+    fn a_selection_goes_around_the_circle() {
+        let on = |angle: f32| [100.0, 60.0].map(|r| pos2(300.0, 300.0) + Vec2::angled(angle) * r);
+        for (angle, x) in [(1.0, 0.25), (0.7, 0.5)] {
+            let at = between(on(0.4), on(0.4 + angle), x);
+            assert!((0..2).all(|i| at[i].distance(on(0.4 + angle * x)[i]) < 0.01), "{at:?}");
+        }
+        let flat = between([pos2(0.0, 0.0), pos2(0.0, 9.0)], [pos2(8.0, 0.0), pos2(8.0, 9.0)], 0.5);
+        assert_eq!(flat, [pos2(4.0, 0.0), pos2(4.0, 9.0)]);
     }
 
     #[test]

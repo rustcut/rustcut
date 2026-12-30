@@ -176,3 +176,45 @@ fn a_wrong_word_is_corrected_with_a_right_click() {
     w.look("a word of mine");
     assert!(w.find(t!("Add to my words")).is_none());
 }
+
+#[test]
+fn the_mouse_finds_the_letters_of_a_round_text() {
+    let mut w = window(|c| {
+        let Kind::Text(s) = &mut c.kind else { return };
+        (s.text, s.bend) = ("abcdefghijklmnopqrst".into(), 1.0);
+    });
+    let p = w.app.ed.p.clone();
+    let places = w.app.ed.renderer.places(&p, p.clip(1).unwrap());
+    let first = w.on(0.5, 0.03);
+    w.tap(first);
+    for n in [3, 9, 16] {
+        let c = places[n];
+        let at = w.on((c.head[0] + c.foot[0]) / 2.0, (c.head[1] + c.foot[1]) / 2.0);
+        w.tap(at);
+        w.write("!");
+        let mut hoped = "abcdefghijklmnopqrst".to_string();
+        hoped.insert(n, '!');
+        assert_eq!(w.says(), hoped);
+        w.with(Key::Backspace, Modifiers::NONE);
+        // it has grown and shrunk again, and the cursor stays out of the next one's way
+        (0..12).for_each(|_| w.frame(vec![]));
+    }
+}
+
+#[test]
+fn arrows_in_a_column_go_where_they_point() {
+    let mut w = window(|c| {
+        let Kind::Text(s) = &mut c.kind else { return };
+        (s.text, s.flow) = ("ab\ncd".into(), Flow::Down);
+    });
+    let first = w.on(0.2, 0.02);
+    w.tap(first);
+    w.tap(first);
+    w.with(Key::ArrowDown, Modifiers::NONE);
+    w.write("1");
+    assert_eq!(w.says(), "a1b\ncd");
+    w.with(Key::ArrowUp, Modifiers::NONE);
+    w.with(Key::ArrowRight, Modifiers::NONE);
+    w.write("2");
+    assert_eq!(w.says(), "a1b\nc2d");
+}
