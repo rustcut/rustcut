@@ -4,6 +4,7 @@ use crate::fetch::State as File;
 use crate::lang::text_in;
 use crate::model::*;
 use crate::speech::{self, LANGUAGES, MODELS, Order, Progress, Who};
+use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, big, choice, clock, dropdown, main, under, window};
 use crate::ui::workspace::Panel;
 use crate::ui::{Editor, Msg, captions, fetching, theme};
@@ -248,15 +249,20 @@ fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
         c.how = HOWS[i].0;
     }
 
+    if was != ed.settings.speech {
+        ed.save_settings();
+    }
+    if !saved::all::<TextLook>(ui.ctx()).is_empty() {
+        let rect = row(ui, "Style", theme::ROW);
+        ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| captions::choose_style(ed, ui, rect.width()));
+    }
+
     let old = heard_before(&ed.p);
     if !old.is_empty() {
         let mut replace = !st.keep;
         let text = tf!("Replace the earlier captions from speech ({})", old.iter().map(|(_, n)| n).sum::<usize>());
         ui.checkbox(&mut replace, text);
         st.keep = !replace;
-    }
-    if was != ed.settings.speech {
-        ed.save_settings();
     }
 
     ui.add_space(2.0);
@@ -379,7 +385,7 @@ fn done(ed: &mut Editor, was: &Project, words: Vec<Said>, c: &Choice, keep: bool
         return ed.complain("Nobody was heard speaking there");
     }
     let cues = captions_of(&words, c.amount, ed.p.w as f32 / ed.p.h as f32);
-    let mut like = captions::look(&ed.p, c.amount != Amount::Lines);
+    let mut like = captions::like(ed, c.amount != Amount::Lines);
     if let Kind::Text(s) = &mut like.kind {
         s.say = c.how.map(|h| s.say.filter(|s| s.how == h).unwrap_or(say(h)));
     }

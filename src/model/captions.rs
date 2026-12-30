@@ -17,8 +17,6 @@ pub struct Cue {
 
 /// more at the same time nobody can read
 const ROWS: usize = 4;
-/// how much higher the second one at the same time stands, in canvas heights
-const HIGHER: f32 = 0.14;
 /// more than a film has, and a nest of compound clips from a stranger can have billions
 const MOST: usize = 50_000;
 
@@ -154,7 +152,7 @@ impl Project {
             };
             c.said = cue.said.into_iter().map(word).collect();
             let y = c.anim(Param::Y);
-            y.v = (y.v - (row + above) as f32 * HIGHER * if y.v < 0.0 { -1.0 } else { 1.0 }).clamp(-0.44, 0.44);
+            y.v = super::text_look::higher(y.v, (row + above) as f32);
             first = first.or(Some(c.id));
             let clips = &mut self.tracks[base + row].clips;
             if let Some(before) = clips.last_mut().filter(|c| c.end() > start) {

@@ -6583,6 +6583,12 @@ msgstr "Вышел rustcut {}"
 
 # ---------- ui/captions.rs ----------
 
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "Like the captions that are there, or else plain and easy to read"
+msgstr "Как у имеющихся субтитров, а если их нет, то простой и хорошо читаемый"
+
 msgid "These captions would start after the latest point a video can reach"
 msgstr "Эти субтитры начались бы позже, чем кончается самое длинное возможное видео"
 
@@ -7269,17 +7275,11 @@ msgstr "Точное качество"
 msgid "Encoder"
 msgstr "Кодировщик"
 
-msgid "Automatic"
-msgstr "Автоматически"
-
 msgid "Automatic: {}"
 msgstr "Автоматически: {}"
 
 msgid "Finding out what this computer can do"
 msgstr "Проверка возможностей компьютера"
-
-msgid "Chapters"
-msgstr "Главы"
 
 msgid "Watermark"
 msgstr "Водяной знак"
@@ -7289,6 +7289,9 @@ msgstr "Маленький логотип rustcut в углу"
 
 msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
 msgstr "Так о rustcut узнают другие. Знак будет на всех ваших видео, пока вы его не выключите."
+
+msgid "Chapters"
+msgstr "Главы"
 
 msgid "Make chapters of the {marks} markers"
 msgstr "Сделать главы из маркеров ({marks})"
@@ -9053,6 +9056,18 @@ msgstr "На холсте, с обводкой, тенью и плашкой"
 msgid "Thick letters of gold, glass or neon, turned any way"
 msgstr "Объёмные буквы из золота, стекла или неона, под любым углом"
 
+msgid "Save this style to use it again"
+msgstr "Сохранить этот стиль, чтобы использовать снова"
+
+msgid "Keeps the font, size, colours, place and ready-made animations for every project. Not the words."
+msgstr "Запомнит для всех проектов шрифт, размер, цвета, положение и готовые анимации. Сами слова не сохранятся."
+
+msgid "Use it at its place"
+msgstr "Применить вместе с положением"
+
+msgid "Replace it with how this text looks"
+msgstr "Заменить видом этого текста"
+
 msgid "Abc"
 msgstr "Абв"
 
@@ -10284,6 +10299,12 @@ msgstr "Титры, субтитры и имена на видео"
 
 msgid "Titles of gold, glass or neon, and one in a room"
 msgstr "Титры из золота, стекла или неона и один в комнате"
+
+msgid "Put it on the selected text"
+msgstr "Применить к выбранному тексту"
+
+msgid "Styles of your own come here: the bookmark in the details of a text saves how it looks."
+msgstr "Здесь появятся ваши стили: сохранить вид текста можно закладкой в его свойствах."
 
 # ---------- ui/library/transitions.rs ----------
 
@@ -11761,6 +11782,12 @@ msgstr "это не сохранённая анимация"
 msgid "nothing moves in it"
 msgstr "в ней ничего не движется"
 
+msgid "this is not a saved text style"
+msgstr "это не сохранённый стиль текста"
+
+msgid "there is no text in it"
+msgstr "внутри нет текста"
+
 msgid "the file is too large"
 msgstr "файл слишком большой"
 
@@ -11781,6 +11808,9 @@ msgstr "Добавить из файла, который вам дали"
 
 msgid "Share or delete {}"
 msgstr "Поделиться или удалить: {}"
+
+msgid "There is one with that name"
+msgstr "Такое название уже есть"
 
 msgid "Save as a file to share"
 msgstr "Сохранить в файл, чтобы поделиться"
@@ -11929,6 +11959,9 @@ msgstr "лут цвет куб грейдинг"
 
 msgid "text title style"
 msgstr "текст титр стиль надпись"
+
+msgid "yours saved text title style"
+msgstr "свой ваш сохранённый стиль текст титр"
 
 msgid "material background"
 msgstr "материал фон"

@@ -3,6 +3,7 @@ use crate::model::*;
 use crate::ui::settings::config_dir;
 use crate::ui::theme;
 use crate::ui::widgets::{self, icon_at, icons};
+use eframe::egui::containers::menu::{MenuConfig, SubMenuButton};
 use eframe::egui::{self, Button, Context, Id as UiId, Rect, Response, TextEdit, Ui, vec2};
 use serde::{Serialize, de::DeserializeOwned};
 use std::path::{Path, PathBuf};
@@ -58,6 +59,23 @@ impl Saved for Project {
     }
     fn text(&self) -> serde_json::Result<Vec<u8>> {
         serde_json::to_vec(&self.packed())
+    }
+}
+
+/// the look of a text, see `Project::look_of`
+#[derive(Clone, PartialEq, Serialize, serde::Deserialize)]
+#[serde(transparent)]
+pub struct TextLook(pub Project);
+
+impl Saved for TextLook {
+    const FOLDER: &'static str = "texts";
+    const NOT: &'static str = "this is not a saved text style";
+    fn check(&mut self) -> Result<(), String> {
+        self.0.check()?;
+        self.0.look().map(|_| ()).ok_or(t!("there is no text in it").into())
+    }
+    fn text(&self) -> serde_json::Result<Vec<u8>> {
+        self.0.text().map(String::into_bytes).map_err(serde::ser::Error::custom)
     }
 }
 
@@ -175,6 +193,11 @@ fn done<T: Saved>(ctx: &Context, r: Result<(), String>) {
     ctx.request_repaint();
 }
 
+/// Write this one over, there is no undo for a file.
+pub fn replace<T: Saved>(ctx: &Context, item: &Item<T>, what: &T) {
+    done::<T>(ctx, write(&item.path, what).map_err(|e| tf!("could not save: {e}")));
+}
+
 /// A name field and a save button for `what`, and a way to bring in a file.
 pub fn field<T: Saved>(ui: &mut Ui, what: Option<&T>) {
     unread::<T>(ui);
@@ -227,6 +250,34 @@ pub fn menu<T: Saved>(ui: &mut Ui, dots: Rect, r: &Response, item: &Item<T>, mor
     egui::Popup::menu(&dots).show(choices);
 }
 
+fn rename<T: Saved>(ui: &mut Ui, item: &Item<T>) {
+    let typed = id::<T>(&item.path.to_string_lossy());
+    let known: Option<String> = ui.data(|d| d.get_temp(typed));
+    let first = known.is_none();
+    let mut name = known.unwrap_or_else(|| item.name.clone());
+    let field = ui.add(TextEdit::singleline(&mut name).desired_width(180.0));
+    if first {
+        field.request_focus();
+    }
+    let to = file(&folder::<T>(), &name);
+    // "a" and "A" are the same file on some systems
+    let low = |path: &Path| path.to_string_lossy().to_lowercase();
+    let all = shelf::<T>(ui.ctx());
+    let taken = all.good.iter().map(|i| i.path.clone()).chain(all.bad.iter().map(|b| file(&folder::<T>(), &b.0)));
+    let taken = taken.filter(|p| *p != item.path).any(|p| low(&p) == low(&to));
+    if taken {
+        ui.colored_label(theme::BAD, t!("There is one with that name"));
+    }
+    let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+    let click = ui.add_enabled(!taken && !name.trim().is_empty(), Button::new(t!("Rename"))).clicked();
+    ui.data_mut(|d| d.insert_temp(typed, name.clone()));
+    if (click || enter) && !taken && !name.trim().is_empty() {
+        done::<T>(ui.ctx(), std::fs::rename(&item.path, &to).map_err(|e| plain(&e)));
+        ui.data_mut(|d| d.remove::<String>(typed));
+        ui.close();
+    }
+}
+
 fn choices<T: Saved>(ui: &mut Ui, item: &Item<T>) {
     if ui.button(t!("Save as a file to share")).clicked() {
         let (from, name) = (item.path.clone(), format!("{}.json", item.name));
@@ -238,6 +289,9 @@ fn choices<T: Saved>(ui: &mut Ui, item: &Item<T>) {
         });
         ui.close();
     }
+    // a click into the name must not close it
+    let stays = MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
+    SubMenuButton::new(t!("Rename")).config(stays).ui(ui, |ui| rename(ui, item));
     // there is no undo for a file, so it takes one more click
     ui.menu_button(t!("Delete"), |ui| {
         if ui.button(tf!("Delete {} for good", item.name)).clicked() {
@@ -287,6 +341,12 @@ mod tests {
         p.tracks[0].clips.push(c);
         write(&path, &p.moves_of(1).unwrap()).unwrap();
         assert_eq!(read::<Project>(&path).unwrap().moving_clip().unwrap().anim_in.len(), 1);
+        let look = TextLook(p.look_of(1).unwrap());
+        write(&path, &look).unwrap();
+        let back = read::<TextLook>(&path).unwrap();
+        assert_eq!(back.0.look().unwrap(), look.0.look().unwrap());
+        write(&path, &TextLook(Project::default())).unwrap();
+        assert_eq!(read::<TextLook>(&path).err().unwrap(), "there is no text in it");
         crate::media::tests::clear(&d);
     }
 }

@@ -8,7 +8,11 @@ use crate::ui::library::{effects, emoji, freesound, looks, luts, materials, medi
 use crate::ui::settings::{self, Section};
 use crate::ui::widgets::{self, icons};
 use crate::ui::workspace::Panel;
-use crate::ui::{Action, Editor, keys, plugins, saved, theme};
+use crate::ui::{
+    Action, Editor, keys, plugins,
+    saved::{self, TextLook},
+    theme,
+};
 use eframe::egui::{
     self, Align2, Color32, Key, Modifiers, Painter, Rect, Role, ScrollArea, Sense, TextEdit, TextureHandle, Ui, pos2, vec2,
 };
@@ -31,6 +35,8 @@ enum What {
     Lut(String, PathBuf),
     Turn(&'static TransKind),
     Text(usize),
+    /// a style somebody saved
+    OwnText(String, Arc<Project>),
     Solid(&'static SolidPreset),
     Shape(&'static ShapePreset),
     Material(&'static MaterialPreset),
@@ -104,7 +110,7 @@ impl What {
             What::Effect(_) => Group::Effects,
             What::Look(..) | What::Lut(..) => Group::Looks,
             What::Turn(_) => Group::Transitions,
-            What::Text(_) => Group::Texts,
+            What::Text(_) | What::OwnText(..) => Group::Texts,
             What::Shape(_) => Group::Shapes,
             What::Material(_) => Group::Materials,
             What::Scene(_) | What::Solid(_) => Group::Space,
@@ -246,6 +252,10 @@ fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<
     }
     out.extend(TransKind::every().map(|k| Entry::new(What::Turn(k), k.look.name, &[k.look.search, "transition"], k.look.group)));
     out.extend(text::styles().iter().enumerate().map(|(i, s)| Entry::new(What::Text(i), s.0, &[&s.1.text, "text title style"], "")));
+    for item in saved::all::<TextLook>(&ed.ctx).iter() {
+        let what = What::OwnText(item.name.clone(), Arc::new(item.what.0.clone()));
+        out.push(Entry::own(what, item.name.clone(), &lang::both("yours saved text title style"), t!("Yours").into()));
+    }
     out.extend(SHAPE_PRESETS.iter().map(|s| Entry::new(What::Shape(s), s.name, &[s.search, "shape"], "")));
     for m in &MATERIAL_PRESETS {
         out.push(Entry::new(What::Material(m), m.name, &[m.kind().name, m.search, "material background"], m.kind().name));
@@ -665,6 +675,10 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
             let tex = text::pictures(ed, ui).get(i).cloned();
             show(tex);
         }
+        What::OwnText(name, look) => {
+            paint.rect_filled(rect, theme::ROUND, theme::LINE);
+            show(text::saved_picture(ed, ui, name, look));
+        }
         What::Shape(s) => {
             paint.rect_filled(rect, theme::ROUND, theme::LINE);
             show(Some(shapes::picture(ed, ui, s, false)));
@@ -727,6 +741,7 @@ fn run(ed: &mut Editor, e: &Entry) {
         }
         What::Turn(k) => transitions::add_one(ed, k),
         What::Text(i) => text::put(ed, &text::styles()[*i]),
+        What::OwnText(_, look) => text::put_saved(ed, look),
         What::Solid(s) => space::thicken(ed, s),
         What::Shape(s) => shapes::put(ed, s.clip(ed.p.fps)),
         What::Material(m) => materials::put(ed, m),

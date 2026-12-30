@@ -2,11 +2,13 @@ use super::row::{self, GAP, Row, changed, color, group, line, reset, take};
 use super::{Sel, space};
 use crate::model::*;
 use crate::ui::library::{self, pictures, styles, text_texture};
+use crate::ui::saved::{self, TextLook};
 use crate::ui::speech::{HOWS, say};
 use crate::ui::widgets::{choice, icon_at, icons, ring, toggle};
 use crate::ui::{Editor, theme};
 use eframe::egui::text::CCursorRange;
-use eframe::egui::{self, Color32, Popup, PopupCloseBehavior, Rect, Sense, TextEdit, Ui, pos2, vec2};
+use eframe::egui::{self, Color32, Popup, PopupCloseBehavior, Rect, Response, Sense, TextEdit, Ui, pos2, vec2};
+use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -239,10 +241,12 @@ fn ready(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         (t!("Flat"), t!("On the canvas, with outline, shadow and box"), !deep && !mixed),
         ("3D", t!("Thick letters of gold, glass or neon, turned any way"), deep && !mixed),
     ];
+    keep(ed, ui, sel, row.with_min_x(row.right() - 26.0));
     if let Some(i) = choice(ui, row.with_max_x(row.left() + row.width().min(160.0)), &parts) {
         space::stand(ed, sel, i == 1);
         return;
     }
+    mine(ed, ui, sel, deep);
     if deep {
         solids(ed, ui, sel)
     } else {
@@ -252,8 +256,73 @@ fn ready(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     crate::ui::tutorial::spot(ui, "styles", egui::Rect::from_min_max(row.left_bottom(), egui::pos2(row.right(), end)));
 }
 
+/// The bookmark that saves how the text looks.
+fn keep(ed: &mut Editor, ui: &mut Ui, sel: &Sel, rect: Rect) {
+    let name = t!("Save this style to use it again");
+    let r = icon_at(ui, rect, ui.scope_id().with("keep style"), icons::BOOKMARK_SIMPLE, None, name).on_hover_text(name);
+    Popup::menu(&r).close_behavior(PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_width(260.0);
+        let text = t!("Keeps the font, size, colours, place and ready-made animations for every project. Not the words.");
+        ui.add(egui::Label::new(egui::RichText::new(text).weak()).wrap());
+        let before = saved::all::<TextLook>(ui.ctx()).len();
+        let look = sel.ids.first().and_then(|id| ed.p.look_of(*id)).map(TextLook);
+        saved::field(ui, look.as_ref());
+        if saved::all::<TextLook>(ui.ctx()).len() > before {
+            ui.close();
+        }
+    });
+}
+
+/// Styles somebody saved, those in 3D when `deep`.
+fn mine(ed: &mut Editor, ui: &mut Ui, sel: &Sel, deep: bool) {
+    let all = saved::all::<TextLook>(ui.ctx());
+    let all: Vec<&saved::Item<TextLook>> = all.iter().filter(|i| i.what.0.look().is_some_and(|c| c.space.is_some() == deep)).collect();
+    if all.is_empty() {
+        return;
+    }
+    let caption = |c: &Clip| sel.p.tracks.iter().any(|t| t.captions && t.clips.iter().any(|x| x.id == c.id));
+    let captions = sel.clips().all(caption);
+    let (now, mixed) = look(sel, |s| TextStyle { text: String::new(), ..s.clone() });
+    let is = all.iter().position(|i| {
+        let Some(Kind::Text(s)) = ed.p.look_from(&i.what.0).map(|c| c.kind) else { return false };
+        !mixed && now == TextStyle { text: String::new(), ..s }
+    });
+    let names: Vec<&str> = all.iter().map(|i| &i.name[..]).collect();
+    let (place, over) = (Cell::new(None), Cell::new(None));
+    let (_, hit) = tiles(ui, &names, is, &mut |ui, i, rect, r| {
+        if let Some(t) = library::text::saved_picture(ed, ui, &all[i].name, &all[i].what.0) {
+            library::text::paint_style(ui.painter(), rect, &t, 250.0);
+        }
+        let dots = Rect::from_min_size(rect.right_top() + vec2(-20.0, 1.0), vec2(19.0, 14.0));
+        saved::menu(ui, dots, r, all[i], |ui| {
+            if !captions && ui.button(t!("Use it at its place")).clicked() {
+                place.set(Some(i));
+                ui.close();
+            }
+            if ui.button(t!("Replace it with how this text looks")).clicked() {
+                over.set(Some(i));
+                ui.close();
+            }
+        });
+    });
+    if let Some((i, there)) = place.get().map(|i| (i, true)).or(hit.map(|i| (i, captions))) {
+        ed.edit().put_look(&sel.ids, &all[i].what.0, there);
+    }
+    if let Some(i) = over.get()
+        && let Some(look) = sel.ids.first().and_then(|id| ed.p.look_of(*id))
+    {
+        saved::replace(ui.ctx(), all[i], &TextLook(look));
+    }
+    ui.add_space(4.0);
+}
+
 /// Small pictures, all of them in sight. `is` says which one it is now, returned are the ones under the mouse and clicked.
-fn tiles(ui: &mut Ui, names: &[&str], is: Option<usize>, draw: &mut dyn FnMut(&mut Ui, usize, Rect)) -> (Option<usize>, Option<usize>) {
+fn tiles(
+    ui: &mut Ui,
+    names: &[&str],
+    is: Option<usize>,
+    draw: &mut dyn FnMut(&mut Ui, usize, Rect, &Response),
+) -> (Option<usize>, Option<usize>) {
     let (mut over, mut hit) = (None, None);
     let wide = ui.available_width();
     let columns = ((wide + GAP) / (60.0 + GAP)).floor().max(1.0);
@@ -265,14 +334,14 @@ fn tiles(ui: &mut Ui, names: &[&str], is: Option<usize>, draw: &mut dyn FnMut(&m
         }
         let rect = take(&mut rest, w);
         let r = ui.interact(rect, ui.scope_id().with(("style", name)), Sense::click());
-        r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, is == Some(i), t!(name)));
+        r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, is == Some(i), name));
         ui.painter().rect_filled(rect, theme::ROUND, theme::LINE);
-        draw(ui, i, rect);
+        draw(ui, i, rect, &r);
         if is == Some(i) || r.hovered() || r.has_focus() {
             ring(ui.painter(), rect, is == Some(i));
         }
         over = over.or(r.hovered().then_some(i));
-        hit = hit.or(r.on_hover_text(t!(name)).clicked().then_some(i));
+        hit = hit.or(r.on_hover_text(*name).clicked().then_some(i));
     }
     (over, hit)
 }
@@ -282,12 +351,10 @@ fn flats(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let bare = |s: &TextStyle| TextStyle { text: String::new(), font: String::new(), say: None, ..s.clone() };
     let (mine, mixed) = look(sel, bare);
     let is = all.iter().position(|s| !mixed && bare(&s.1) == mine);
-    let names: Vec<&str> = all.iter().map(|s| s.0).collect();
-    let (_, hit) = tiles(ui, &names, is, &mut |ui, i, rect| {
+    let names: Vec<&str> = all.iter().map(|s| crate::lang::text_in("text style", s.0)).collect();
+    let (_, hit) = tiles(ui, &names, is, &mut |ui, i, rect, _| {
         let Some(t) = pictures.get(&i) else { return };
-        let size = t.resolution_vec2();
-        let k = (rect.width() / 250.0).min((rect.width() - 8.0) / size.x).min((rect.height() - 8.0) / size.y);
-        ui.painter().image(t.id(), Rect::from_center_size(rect.center(), size * k), WHOLE, Color32::WHITE);
+        library::text::paint_style(ui.painter(), rect, t, 250.0);
     });
     if let Some(i) = hit {
         // its colours count, not the keys of the ones before
@@ -303,8 +370,9 @@ fn solids(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let names: Vec<&str> = [THIN].into_iter().chain(SOLID_PRESETS.iter().map(|s| s.name)).collect();
     let (now, mixed) = sel.same(|c| if c.is_solid() { c.solid_name() } else { Some(THIN) });
     let is = names.iter().position(|n| !mixed && now == Some(n));
+    let names: Vec<&str> = names.into_iter().map(|n| t!(n)).collect();
     let mut left = 1;
-    let (over, hit) = tiles(ui, &names, is, &mut |ui, i, rect| match i.checked_sub(1) {
+    let (over, hit) = tiles(ui, &names, is, &mut |ui, i, rect, _| match i.checked_sub(1) {
         None => _ = ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, t!("Abc"), theme::strong(theme::TITLE), theme::TEXT),
         Some(i) => {
             if let Some(t) = library::space::solid_picture(ed, ui, &SOLID_PRESETS[i], &mut left) {

@@ -5,6 +5,7 @@ mod tests;
 
 use crate::export::captions::{self as files, ENDINGS, Kind as Ending};
 use crate::model::*;
+use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, dropdown, elide, icon_at, icons, under};
 use crate::ui::workspace::Panel;
 use crate::ui::{Editor, Msg, library, theme};
@@ -77,7 +78,7 @@ pub fn read(paths: Vec<PathBuf>, at: i64) -> Msg {
         for (name, found) in all {
             match found {
                 Ok(found) => {
-                    let like = look(&ed.p, false);
+                    let like = like(ed, false);
                     put(ed, if name.trim().is_empty() { NAME } else { &name }, found, at, &like)
                 }
                 Err(e) => ed.complain(e),
@@ -96,11 +97,41 @@ pub fn look(p: &Project, loud: bool) -> Clip {
         library::styles().into_iter().find(|s| s.0 == if loud { "Caption" } else { "Subtitle" }).expect("it is in the list");
     if p.h > p.w {
         // sizes go with the height, and the lower quarter of a phone is full of buttons
-        (look.size, y) = (look.size * 0.7, 0.24);
+        look.grow(TALL);
+        y = TALL_Y;
     }
     let mut c = Clip::new(0, Kind::Text(look), 0, 1);
     c.anim(Param::Y).v = y;
     c
+}
+
+/// The same, but the saved style somebody chose for new ones comes first.
+pub fn like(ed: &Editor, loud: bool) -> Clip {
+    let all = saved::all::<TextLook>(&ed.ctx);
+    let mine = all.iter().find(|i| i.name == ed.settings.caption_style).and_then(|i| ed.p.look_from(&i.what.0));
+    mine.unwrap_or_else(|| look(&ed.p, loud))
+}
+
+/// Which of the saved styles new captions get.
+pub fn choose_style(ed: &mut Editor, ui: &mut Ui, wide: f32) {
+    let all = saved::all::<TextLook>(&ed.ctx);
+    let now = all.iter().find(|i| i.name == ed.settings.caption_style);
+    let mut new = None;
+    dropdown("caption style", wide, now.map_or(t!("Automatic"), |i| &i.name)).show_ui(ui, |ui| {
+        let hint = t!("Like the captions that are there, or else plain and easy to read");
+        if ui.selectable_label(now.is_none(), t!("Automatic")).on_hover_text(hint).clicked() {
+            new = Some(String::new());
+        }
+        for i in all.iter() {
+            if ui.selectable_label(i.name == ed.settings.caption_style, &i.name).clicked() {
+                new = Some(i.name.clone());
+            }
+        }
+    });
+    if let Some(name) = new {
+        ed.settings.caption_style = name;
+        ed.save_settings();
+    }
 }
 
 pub fn put(ed: &mut Editor, name: &str, found: files::Found, at: i64, like: &Clip) {
@@ -311,7 +342,7 @@ fn open(ed: &mut Editor) {
 }
 
 fn add(ed: &mut Editor, st: &mut State) {
-    let (like, at, name) = (look(&ed.p, false), ed.head(), st.name.clone());
+    let (like, at, name) = (like(ed, false), ed.head(), st.name.clone());
     match ed.edit().add_caption(&name, at, &like) {
         Some(id) => {
             st.name = name;
@@ -340,7 +371,8 @@ fn take(ed: &mut Editor, st: &mut State, t: usize) {
 fn nothing(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     let all = ui.available_rect_before_wrap();
     let others = others(&ed.p);
-    let lines = 3.0 + others.len().min(3) as f32;
+    let styles = !saved::all::<TextLook>(&ed.ctx).is_empty();
+    let lines = 3.0 + others.len().min(3) as f32 + f32::from(styles);
     let high = lines * (theme::BAR + 4.0);
     let above = all.with_max_y((all.bottom() - high - 8.0).max(all.top()));
     let r = ui.interact(above, ui.scope_id().with("open"), Sense::click());
@@ -373,6 +405,14 @@ fn nothing(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
             {
                 hit = Some(Some(t));
             }
+        }
+        if styles {
+            ui.allocate_ui(size, |ui| {
+                ui.horizontal_centered(|ui| {
+                    ui.label(t!("Style"));
+                    choose_style(ed, ui, ui.available_width());
+                })
+            });
         }
     });
     match hit {

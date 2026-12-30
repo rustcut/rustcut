@@ -63,6 +63,10 @@ impl TextStyle {
             }
         })
     }
+    /// every length in it so many times as long
+    pub fn grow(&mut self, k: f32) {
+        [&mut self.size, &mut self.outline, &mut self.shadow].into_iter().for_each(|v| *v *= k);
+    }
     /// a background that is switched off stays off
     pub fn set(&mut self, p: Param, v: f32) {
         match p {
