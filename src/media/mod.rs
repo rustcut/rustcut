@@ -18,6 +18,7 @@ mod steady;
 mod stream;
 #[cfg(test)]
 pub mod tests;
+mod things;
 mod thumbs;
 mod timecode;
 mod tools;

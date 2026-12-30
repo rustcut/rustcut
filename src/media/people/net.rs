@@ -11,17 +11,17 @@ use std::sync::{Arc, Barrier};
 const LANE: usize = 16;
 
 #[derive(Default)]
-struct Map {
-    w: usize,
-    h: usize,
-    c: usize,
-    d: Vec<f32>,
+pub(in crate::media) struct Map {
+    pub w: usize,
+    pub h: usize,
+    pub c: usize,
+    pub d: Vec<f32>,
 }
 
 static SPARE: Mutex<Vec<Vec<f32>>> = Mutex::new(vec![]);
 
 impl Map {
-    fn new(w: usize, h: usize, c: usize) -> Map {
+    pub fn new(w: usize, h: usize, c: usize) -> Map {
         let len = w * h * c;
         let mut spare = SPARE.lock().unwrap();
         let fits = (0..spare.len()).filter(|i| spare[*i].capacity() >= len).min_by_key(|i| spare[*i].capacity());
@@ -41,19 +41,19 @@ impl Drop for Map {
 }
 
 /// Threads that stay, starting them for each step would cost more than the sums.
-struct Crew {
+pub(in crate::media) struct Crew {
     /// what to do, a line where all begin, one where all have ended, and what went wrong on the way
     job: Arc<(Mutex<Option<Job>>, Barrier, Barrier, Mutex<Option<Box<dyn Any + Send>>>)>,
     one: Mutex<()>,
     n: usize,
     /// The processor can multiply eight numbers and add them in one go. Those from before 2013 go a slower way.
-    quick: bool,
+    pub quick: bool,
 }
 #[derive(Clone, Copy)]
 struct Job(&'static (dyn Fn() + Sync));
 
 impl Crew {
-    fn new(n: usize) -> Crew {
+    pub fn new(n: usize) -> Crew {
         let job = Arc::new((Mutex::new(None::<Job>), Barrier::new(n), Barrier::new(n), Mutex::new(None)));
         for _ in 1..n {
             let job = job.clone();
@@ -93,7 +93,7 @@ impl Crew {
         }
     }
     /// `work` for every row of `to`, each done by whoever is free.
-    fn rows(&self, to: &mut Map, work: impl Fn(usize, &mut [f32]) + Sync) {
+    pub fn rows(&self, to: &mut Map, work: impl Fn(usize, &mut [f32]) + Sync) {
         let (h, row) = (to.h, to.w * to.c);
         let some = (h / (self.n * 4)).max(1);
         let left = Mutex::new(to.d.chunks_mut(row * some).enumerate());
@@ -114,17 +114,19 @@ impl Drop for Crew {
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Then {
+pub(in crate::media) enum Then {
     Nothing,
     Relu,
     HardSwish,
     Sigmoid,
     HardSigmoid,
     Tanh,
+    Exp,
+    Gelu,
 }
 impl Then {
     #[inline(always)]
-    fn of(self, v: &mut [f32]) {
+    pub fn of(self, v: &mut [f32]) {
         match self {
             Then::Nothing => {}
             Then::Relu => v.iter_mut().for_each(|v| *v = v.max(0.0)),
@@ -132,6 +134,8 @@ impl Then {
             Then::HardSigmoid => v.iter_mut().for_each(|v| *v = (*v / 6.0 + 0.5).clamp(0.0, 1.0)),
             Then::Sigmoid => v.iter_mut().for_each(|v| *v = sigmoid(*v)),
             Then::Tanh => v.iter_mut().for_each(|v| *v = 2.0 * sigmoid(2.0 * *v) - 1.0),
+            Then::Exp => v.iter_mut().for_each(|v| *v = exp(*v)),
+            Then::Gelu => v.iter_mut().for_each(|v| *v *= bell(*v)),
         }
     }
 }
@@ -139,14 +143,26 @@ impl Then {
 #[inline(always)]
 fn sigmoid(v: f32) -> f32 {
     // 2 to the power of a whole number is only its exponent, the rest is between -0.5 and 0.5
-    let x = (-v * std::f32::consts::LOG2_E).clamp(-126.0, 126.0);
+    1.0 / (1.0 + exp(-v))
+}
+#[inline(always)]
+fn exp(v: f32) -> f32 {
+    let x = (v * std::f32::consts::LOG2_E).clamp(-126.0, 126.0);
     let whole = (x + 126.5) as i32 - 126;
     let r = (x - whole as f32) * std::f32::consts::LN_2;
     let e = 1.0 + r * (1.0 + r * (0.5 + r * (1.0 / 6.0 + r * (1.0 / 24.0 + r * (1.0 / 120.0 + r / 720.0)))));
-    1.0 / (1.0 + e * f32::from_bits(((whole + 127) << 23) as u32))
+    e * f32::from_bits(((whole + 127) << 23) as u32)
+}
+/// which part of a bell curve lies below `v`, after Abramowitz and Stegun 7.1.26
+#[inline(always)]
+fn bell(v: f32) -> f32 {
+    let x = v.abs() * std::f32::consts::FRAC_1_SQRT_2;
+    let t = 1.0 / (1.0 + 0.3275911 * x);
+    let rest = t * (0.2548296 + t * (-0.28449674 + t * (1.4214138 + t * (-1.4531521 + t * 1.0614054)))) * exp(-x * x) * 0.5;
+    if v > 0.0 { 1.0 - rest } else { rest }
 }
 
-struct Fold {
+pub(in crate::media) struct Fold {
     out: usize,
     from: usize,
     k: usize,
@@ -158,7 +174,7 @@ struct Fold {
 }
 
 impl Fold {
-    fn new([out, from, k, _]: [usize; 4], w: &[f32], bias: &[f32]) -> Fold {
+    pub fn new([out, from, k, _]: [usize; 4], w: &[f32], bias: &[f32]) -> Fold {
         let alone = from == 1 && out > 1;
         let lanes = out.next_multiple_of(LANE);
         let mut weights = vec![0.0; if alone { k * k * lanes } else { lanes * from * k * k }];
@@ -172,22 +188,24 @@ impl Fold {
         Fold { out, from: if alone { out } else { from }, k, alone, weights, bias }
     }
 
-    fn run(&self, crew: &Crew, x: &Map, step: usize, wide: usize, then: Then) -> Map {
+    pub fn run(&self, crew: &Crew, x: &Map, step: usize, wide: usize, then: Then) -> Map {
         assert_eq!(x.c, self.from);
         let mut to = Map::new(x.w.div_ceil(step), x.h.div_ceil(step), self.out);
-        crew.rows(&mut to, |y, row| {
-            #[cfg(target_arch = "x86_64")]
-            if crew.quick {
-                // SAFETY: the crew has asked for both
-                return unsafe { self.row_avx2(x, y, step, wide, then, row) };
-            }
-            #[cfg(target_arch = "aarch64")]
-            if crew.quick {
-                return self.row::<true>(x, y, step, wide, then, row);
-            }
-            self.row::<false>(x, y, step, wide, then, row)
-        });
+        crew.rows(&mut to, |y, row| self.one(crew, x, y, (step, wide), then, row));
         to
+    }
+    /// One row of the result, by whoever calls.
+    pub fn one(&self, crew: &Crew, x: &Map, y: usize, (step, wide): (usize, usize), then: Then, row: &mut [f32]) {
+        #[cfg(target_arch = "x86_64")]
+        if crew.quick {
+            // SAFETY: the crew has asked for both
+            return unsafe { self.row_avx2(x, y, step, wide, then, row) };
+        }
+        #[cfg(target_arch = "aarch64")]
+        if crew.quick {
+            return self.row::<true>(x, y, step, wide, then, row);
+        }
+        self.row::<false>(x, y, step, wide, then, row)
     }
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,fma")]

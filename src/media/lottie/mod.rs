@@ -98,16 +98,25 @@ fn gzip(bytes: &[u8]) -> Option<Vec<u8>> {
     decompress_to_vec_with_limit(bytes.get(at..)?, MOST).ok()
 }
 
-struct Zip<'a>(&'a [u8]);
+pub(super) struct Zip<'a>(pub &'a [u8]);
 
-impl Zip<'_> {
+impl<'a> Zip<'a> {
     fn number(&self, at: usize, bytes: usize) -> Option<usize> {
         let all = self.0.get(at..at.checked_add(bytes)?)?;
         Some(all.iter().rev().fold(0, |n, b| n << 8 | *b as usize))
     }
 
-    /// The first file with such a name.
+    /// The first file with such a name, unpacked.
     fn file(&self, name: impl Fn(&str) -> bool) -> Option<Vec<u8>> {
+        match self.find(name)? {
+            (0, data) => Some(data.to_vec()),
+            (8, data) => decompress_to_vec_with_limit(data, MOST).ok(),
+            _ => None,
+        }
+    }
+
+    /// How it is packed, 0 for not at all, and its bytes.
+    pub fn find(&self, name: impl Fn(&str) -> bool) -> Option<(usize, &'a [u8])> {
         // the list stands at the end, a remark may come behind it
         let low = self.0.len().saturating_sub(65557);
         let end = low + self.0[low..].windows(4).rposition(|w| w == b"PK\x05\x06")?;
@@ -117,12 +126,7 @@ impl Zip<'_> {
             if std::str::from_utf8(self.0.get(at + 46..at + 46 + own)?).is_ok_and(&name) {
                 let (how, size, head) = (self.number(at + 10, 2)?, self.number(at + 20, 4)?, self.number(at + 42, 4)?);
                 let from = head + 30 + self.number(head + 26, 2)? + self.number(head + 28, 2)?;
-                let data = self.0.get(from..from + size)?;
-                return match how {
-                    0 => Some(data.to_vec()),
-                    8 => decompress_to_vec_with_limit(data, MOST).ok(),
-                    _ => None,
-                };
+                return Some((how, self.0.get(from..from + size)?));
             }
             at += 46 + own + more + remark;
         }
