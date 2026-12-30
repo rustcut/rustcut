@@ -45,7 +45,9 @@ fn settle(p: &mut Project, before: &Project) {
     p.follow_main(before);
     p.keep_cuts(before);
     p.settle_lines();
-    p.as_saved().unwrap();
+    // `as_saved`, but with the reason
+    assert_eq!(p.too_many(), None);
+    p.check().unwrap();
 }
 pub(super) fn change<T>(p: &mut Project, f: impl FnOnce(&mut Project) -> T) -> T {
     let before = p.clone();
@@ -595,6 +597,35 @@ fn words_that_come_back_make_no_picture_longer_than_its_file() {
         back(&mut p, "two four");
         let now = p.tracks[t].clips[0].len;
         assert!(p.end() == 600 && (len..=len + 1).contains(&now), "{captions}: {len} to {now}");
+    }
+}
+
+#[test]
+fn nothing_goes_back_to_before_the_first_frame() {
+    use super::{cut_bin::NOBODY, cutout::Belongs, make_way::*};
+    let step = Back { cut: (0, 60), shut: vec![], at: (0, 0), from: (0, 0), long: (60, 60) };
+    // the words it lay over have moved to the front since: to a track that was taken, on its own, and beside another one
+    for (away, kind, want) in [
+        (true, Sort::Picture, vec![(0, 40)]),
+        (false, Sort::Picture, vec![(50, 40), (0, 40)]),
+        (false, Sort::Picture, vec![(16, 40), (0, 40)]),
+        (false, Sort::Caption, vec![(0, 19), (19, 40)]),
+    ] {
+        let mut p = show(&[]);
+        let t = over(&mut p, &[if away { (50, 90) } else { want.iter().map(|w| (w.0, w.0 + w.1)).max().unwrap() }]);
+        let own = Belongs { whole: [0].into(), groups: Default::default() };
+        let mut lanes = p.lanes_beside(&own);
+        let row = lanes.iter_mut().find(|l| l.t == t).unwrap();
+        if away {
+            (row.seats[0].start, row.seats[0].away) = (-21, Some(NOBODY));
+        } else {
+            row.come(Clip { start: -21, ..Clip::new(900, Kind::Text(TextStyle::default()), 0, 40) }, kind, &step, FPS);
+        }
+        p.sit_down(lanes, &own);
+        let all: Vec<_> = p.tracks.iter().skip(2).flat_map(|t| &t.clips).map(|c| (c.start, c.len)).collect();
+        let sorted = |mut v: Vec<(i64, i64)>| (v.sort(), v).1;
+        assert_eq!(sorted(all), sorted(want));
+        p.check().unwrap();
     }
 }
 

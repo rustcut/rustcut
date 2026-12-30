@@ -583,7 +583,7 @@ impl Project {
                     for (mut c, kind) in new {
                         self.fresh_id(&mut c, &mut used);
                         fresh.insert(c.id);
-                        l.come(c, kind, &step);
+                        l.come(c, kind, &step, self.fps);
                     }
                 }
                 moved = (moved.0 + long.0, moved.1 + long.1);

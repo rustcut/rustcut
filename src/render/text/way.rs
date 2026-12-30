@@ -51,7 +51,8 @@ impl Way {
     /// `rows` is where the ink of each line is that has some, `long` how long a line may get. None for a text in straight lines.
     pub fn new(s: &TextStyle, runs: &[LayoutRun], rows: &[Span], columns: Option<&Columns>, size: f32, long: f32) -> Option<Way> {
         let how = match s.flow {
-            Flow::Across if s.bend == 0.0 || rows.is_empty() => return None,
+            _ if rows.is_empty() => return None,
+            Flow::Across if s.bend == 0.0 => return None,
             Flow::Across => round(s, runs, rows, size, long),
             Flow::Turned => How::Turned,
             Flow::Down => {

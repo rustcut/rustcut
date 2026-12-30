@@ -309,9 +309,16 @@ impl Row {
     }
 
     /// One comes back that lay in the cut completely.
-    pub(super) fn come(&mut self, mut c: Clip, kind: Sort, step: &Back) {
+    pub(super) fn come(&mut self, mut c: Clip, kind: Sort, step: &Back, fps: Fps) {
         let mut moved = std::mem::take(&mut c.moved);
         moved.retain(|m| m.cut != step.cut || !step.shut.is_empty());
+        // the words it lay over can be the first ones now, and it began before them
+        let early = (-c.start).max(0);
+        c.start += early;
+        if early > 0 && kind == Sort::Caption {
+            c.retime(|w| w.t = (w.t - early).max(0));
+            c.set_tail((c.len - early).max(1), fps);
+        }
         let (start, len) = (c.start, c.len);
         // those that had to make way are kept shorter than they were, but not what somebody has put there since
         let made_way = |s: &Seat| kind != Sort::Grouped && s.start < start && s.wants().is_some();
@@ -577,7 +584,7 @@ impl Project {
                     s.away.get_or_insert(l.id);
                 }
                 let late = if s.kind == Sort::Sound && s.away.is_none() { late } else { 0 };
-                let mut c = Clip { start: s.start + late, late, moved: s.moved, ..s.c };
+                let mut c = Clip { start: (s.start + late).max(0), late, moved: s.moved, ..s.c };
                 if s.away.is_none() {
                     free = c.start + s.len;
                 }

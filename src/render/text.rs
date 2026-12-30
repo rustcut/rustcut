@@ -212,7 +212,7 @@ impl Text {
                 Ok(l) => return (l, k),
                 Err(size) => size,
             };
-            let less = (1..).map(|n| 0.9f32.powi(n)).find(|x| self.fits(wide * x, high * x));
+            let less = (1..200).map(|n| 0.9f32.powi(n)).find(|x| self.fits(wide * x, high * x));
             k *= less.unwrap_or(0.5);
         }
     }
@@ -369,9 +369,11 @@ impl Text {
         }
 
         if way.is_some() {
-            // the middle stays where it is
-            let (x, y) = (x1.max(-x0), y1.max(-y0));
-            (x0, y0, x1, y1) = (-x, -y, x, y);
+            // The middle stays where it is. A straight text goes by letters that are higher than their line, and from there it bends.
+            let straight = if s.flow == Flow::Across { 1.0 - s.bend.abs().min(1.0) } else { 0.0 };
+            let mid = ((y0 + y1) as f32 / 2.0 * straight).round() as i32;
+            let (x, y) = (x1.max(-x0), (y1 - mid).max(mid - y0));
+            (x0, y0, x1, y1) = (-x, mid - y, x, mid + y);
         } else if let Some(wide) = s.wide {
             // every line has the room of a letter behind its last one, which must not push it out of the middle
             let behind = (s.letter_gap * size * (s.align.clamp(-1, 1) + 1) as f32 / 2.0).round() as i32;

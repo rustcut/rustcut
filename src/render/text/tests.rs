@@ -144,6 +144,7 @@ fn bending_begins_without_a_jump() {
     let mut t = Text::default();
     for (s, name) in [
         (text("Begin gently", 120.0), "one line"),
+        (text("\u{1ea8}\u{1ea8} gently", 120.0), "higher than its line"),
         (TextStyle { align: -1, wide: Some(0.8), ..text("Begin\ngently", 120.0) }, "with a length of its own"),
     ] {
         let mut at = |bend: f32| {
@@ -208,6 +209,17 @@ fn columns_go_the_way_of_their_language() {
     assert_eq!(l.last().map(|c| (c.byte, c.line)), Some((13, 1)), "one word longer than a column");
     assert!(l[0].head[1] == l[0].foot[1] && l[0].head[0] != l[0].foot[0], "the cursor lies");
     assert!(t.places(&down("a\n\nb"), 1920, 1080).iter().any(|c| (c.byte, c.line) == (2, 1)));
+}
+
+#[test]
+fn an_emptied_text_is_nothing_in_any_direction() {
+    let mut t = Text::default();
+    for (flow, bend) in [(Flow::Across, 0.0), (Flow::Across, 0.5), (Flow::Down, 0.0), (Flow::Turned, -0.1)] {
+        for text in ["", " ", "\n\n"] {
+            let f = t.draw(&TextStyle { text: text.into(), flow, bend, ..Default::default() }, 160, 90);
+            assert!(f.data.iter().all(|v| *v == 0), "{flow:?} {text:?}");
+        }
+    }
 }
 
 #[test]
