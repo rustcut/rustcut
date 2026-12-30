@@ -11,21 +11,26 @@ pub struct Title {
     pub name: &'static str,
     pub search: &'static str,
     secs: f64,
+    /// what the card shows of the video: the middle, from -0.5 to 0.5, and how much larger
+    seen: [f32; 3],
     make: fn(&mut Make),
 }
+const LEFT: [f32; 3] = [-0.27, 0.31, 2.5];
+const LOW: [f32; 3] = [0.0, 0.31, 2.5];
+const MIDDLE: [f32; 3] = [0.0, 0.0, 1.35];
 
 /// Ready texts by their kinds, in the order they are shown
 pub const TITLES: [Title; 10] = [
-    Title { name: "Name with a line", search: "lower third who person interview", secs: 5.0, make: with_a_line },
-    Title { name: "Name on a bar", search: "lower third who person news", secs: 5.0, make: on_a_bar },
-    Title { name: "Typed name", search: "lower third typewriter person", secs: 5.0, make: typed },
-    Title { name: "Big title", search: "intro opening film", secs: 5.0, make: big },
-    Title { name: "Falling letters", search: "bounce drop fun intro", secs: 4.0, make: falling },
-    Title { name: "Decoded", search: "scramble hacker matrix random tech code", secs: 5.0, make: decoded },
-    Title { name: "Counting up", search: "counter count up statistics subscribers views money", secs: 5.0, make: number },
-    Title { name: "Chapter", search: "section part episode heading", secs: 4.0, make: chapter },
-    Title { name: "Word by word", search: "quote saying lines", secs: 5.0, make: quote },
-    Title { name: "Credits", search: "credit roll end names cast crew scroll", secs: 0.0, make: credits },
+    Title { name: "Name with a line", search: "lower third who person interview", secs: 5.0, seen: LEFT, make: with_a_line },
+    Title { name: "Name on a bar", search: "lower third who person news", secs: 5.0, seen: LOW, make: on_a_bar },
+    Title { name: "Typed name", search: "lower third typewriter person", secs: 5.0, seen: LEFT, make: typed },
+    Title { name: "Big title", search: "intro opening film", secs: 5.0, seen: MIDDLE, make: big },
+    Title { name: "Falling letters", search: "bounce drop fun intro", secs: 4.0, seen: MIDDLE, make: falling },
+    Title { name: "Decoded", search: "scramble hacker matrix random tech code", secs: 5.0, seen: MIDDLE, make: decoded },
+    Title { name: "Counting up", search: "counter count up statistics subscribers views money", secs: 5.0, seen: MIDDLE, make: number },
+    Title { name: "Chapter", search: "section part episode heading", secs: 4.0, seen: [0.0, 0.0, 1.8], make: chapter },
+    Title { name: "Word by word", search: "quote saying lines", secs: 5.0, seen: MIDDLE, make: quote },
+    Title { name: "Credits", search: "credit roll end names cast crew scroll", secs: 0.0, seen: [0.0, 0.0, 1.6], make: credits },
 ];
 
 const ACCENT: [u8; 4] = [255, 196, 60, 255];
@@ -286,7 +291,12 @@ const CARD: (u32, u32) = (320, 180);
 /// a timeline with only this in it, and how long that is
 fn film(ed: &mut Editor, title: &Title) -> (Project, i64) {
     let own = std::mem::replace(&mut ed.p, Project { magnetic: false, ..Default::default() }.into());
-    let new = clips(ed, title);
+    let mut new = clips(ed, title);
+    let [x, y, k] = title.seen;
+    for c in &mut new.0 {
+        (c.anim(Param::X).v, c.anim(Param::Y).v) = ((c.get(Param::X, 0.0) - x) * k, (c.get(Param::Y, 0.0) - y) * k);
+        c.anim(Param::Scale).v *= k;
+    }
     let mut p = (*std::mem::replace(&mut ed.p, own)).clone();
     let id = p.id();
     let len = new.0[0].len;
