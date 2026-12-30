@@ -8,10 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
-/// how large such a file may be, fonts with all signs of Chinese have 20 MB
+/// How large such a file may be, fonts with all signs of Chinese have 20 MB. All that a project takes along has no more either,
+/// as it is written every few seconds.
 pub const FONT_BYTES: usize = 32 << 20;
-/// how much a project takes along, it is written every few seconds
-const ALONG: usize = 48 << 20;
 /// Pictures instead of outlines. They can say they are any size, and are made whole before anybody can look.
 const PICTURES: [&[u8]; 5] = [b"CBDT", b"EBDT", b"sbix", b"SVG ", b"COLR"];
 
@@ -117,7 +116,7 @@ pub fn remove_font(path: &Path) {
 
 /// What came with a project stays until the program ends. The first one with a name counts.
 fn bring(texts: &[Arc<str>]) {
-    let mut room = ALONG;
+    let mut room = FONT_BYTES;
     for text in texts {
         if text.len() > room / 3 * 4 || ALL.lock().unwrap().iter().any(|f| f.text.get().is_some_and(|t| t == text)) {
             continue;
@@ -152,7 +151,7 @@ impl Project {
         if names.is_empty() {
             return vec![];
         }
-        let mut room = ALONG;
+        let mut room = FONT_BYTES;
         let mine = |f: &&FontFile| f.travels && f.names.iter().any(|n| names.contains(&n[..]));
         let fits = |f: &&FontFile| {
             let fits = f.bytes.len() <= room;

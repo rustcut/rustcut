@@ -185,7 +185,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Right-to-left and complex scripts, colour emoji, fallback for missing letters. *So far: built in, not tried yet.*
 - [ ] Animation per letter, word or line: typewriter, wave, scramble, bounce, counter. *So far: typewriter, rise, pop, fly, wave and jitter.*
 - [ ] Title, lower third, credit roll and chat bubble templates. *So far: 12 ready text styles.*
-- [ ] Favourite fonts, fonts straight from a file, and projects that carry their fonts along
+- [x] Favourite fonts, fonts straight from a file, and projects that carry their fonts along
 
 **Speech to text**
 - [ ] Transcribe on your PC with no upload and no limit, using the graphics card when possible †. *So far: works on the processor in Russian and English. The graphics card was only tried with a software driver, Windows only as far as starting it, the Mac not at all.*

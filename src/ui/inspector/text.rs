@@ -486,7 +486,7 @@ fn font(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         fonts::sample(ed, &row.ui, inside.with_max_x(area.right() - 22.0), &font)
     }
     if lost {
-        let place = Row::new(ui, " ").wide();
+        let place = line(ui, 18.0).with_min_x(inside.left());
         elide(ui.painter(), place.left_center(), place.width(), t!("Not on this computer"), theme::SMALL, theme::KEY);
     }
     Popup::menu(&button).close_behavior(PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
