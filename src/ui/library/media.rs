@@ -1,3 +1,4 @@
+use super::folders::{self, Do as Folders, Filter};
 use crate::model::*;
 use crate::ui::widgets::{self, big, chip, choice, drop_frame, dropdown, elide, ghost, grid, icons, main, modal, ring, seen};
 use crate::ui::workspace::Panel;
@@ -19,10 +20,17 @@ enum Sort {
 struct View {
     list: bool,
     sort: Sort,
-    filter: String,
+    words: String,
+    filter: Filter,
     details: Option<Id>,
     /// and the project it is in, see `Editor::opened`
     remove: Option<(usize, Id)>,
+}
+
+impl View {
+    fn searches(&self) -> bool {
+        !self.words.trim().is_empty() || self.filter != Filter::default()
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -34,6 +42,12 @@ enum Do {
     Remove(Id),
     Light(Id),
     Pick(Id),
+    /// all from the last one that was clicked to this one
+    UpTo(Id),
+    Stars(Id, u8),
+    Color(Id, Option<[u8; 3]>),
+    Folder(Folders),
+    ShowAll,
     Cameras,
     Next(Id),
     Swap(Id),
@@ -52,9 +66,10 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
 pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
     let id = egui::Id::unique(("media bin", sound));
     let mut view: View = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-    let none = !ed.p.media.iter().any(|m| (!sound || is_sound(m)) && !ed.p.stands_in(m.id));
+    let none = !ed.p.media.iter().any(|m| (!sound || is_sound(m)) && !ed.p.stands_in(m.id)) && (sound || ed.p.folders.is_empty());
+    let mut made = None;
     if !none || sound {
-        tools(ed, ui, &mut view, sound, none);
+        made = tools(ed, ui, &mut view, sound, none);
         ui.add_space(4.0);
     }
     let run = if none {
@@ -63,7 +78,20 @@ pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
     } else {
         items(ed, ui, &view, sound)
     };
+    let run = run.or(made);
     match run {
+        Some(Do::Folder(f)) => folders::run(ed, f),
+        Some(Do::ShowAll) => (view.words, view.filter) = Default::default(),
+        Some(Do::Stars(m, n)) => mark(ed, m, |f| f.stars = n),
+        Some(Do::Color(m, c)) => mark(ed, m, |f| f.color = c),
+        Some(Do::UpTo(m)) => {
+            let shown: Vec<Id> = shown(ed, &view, sound).iter().map(|m| m.id).collect();
+            let place = |id: Id| shown.iter().position(|x| *x == id);
+            if let Some(b) = place(m) {
+                let a = ed.lit.or(ed.multicam.picked.first().copied()).and_then(place).unwrap_or(b);
+                ed.multicam.picked.extend(&shown[a.min(b)..=a.max(b)]);
+            }
+        }
         Some(Do::Add(m)) => add(ed, m),
         Some(Do::Swap(m)) => ed.ask(Ask::Replace(Swap::File(m))),
         Some(Do::Find(m)) => ed.ask(Ask::Relink(m)),
@@ -90,7 +118,8 @@ pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
             ed.multicam.picked = ed.lit.into_iter().collect();
         }
         Some(Do::Pick(m)) => {
-            ed.lit = None;
+            // the one that was clicked before belongs to it
+            ed.multicam.picked.extend(ed.lit.take());
             if !ed.multicam.picked.remove(&m) {
                 ed.multicam.picked.insert(m);
             }
@@ -117,7 +146,14 @@ fn is_sound(m: &Media) -> bool {
     !m.video && !m.is_line()
 }
 
-fn tools(ed: &mut Editor, ui: &mut Ui, view: &mut View, sound: bool, none: bool) {
+/// for this file, or for all that are chosen with it
+fn mark(ed: &mut Editor, m: Id, change: impl Fn(&mut Filed)) {
+    let mine = ed.those(m);
+    ed.edit().media.iter_mut().filter(|m| mine.contains(&m.id)).for_each(|m| change(&mut m.filed));
+}
+
+fn tools(ed: &mut Editor, ui: &mut Ui, view: &mut View, sound: bool, none: bool) -> Option<Do> {
+    let mut made = None;
     ui.horizontal(|ui| {
         if ui.button(t!("Import")).on_hover_text(t!("Add files to the project")).clicked() {
             ed.act(Action::Import);
@@ -133,6 +169,9 @@ fn tools(ed: &mut Editor, ui: &mut Ui, view: &mut View, sound: bool, none: bool)
         if none {
             return;
         }
+        if !sound && widgets::icon_button(ui, icons::FOLDER_PLUS, None, "New folder").on_hover_text(t!("New folder")).clicked() {
+            made = Some(Do::Folder(Folders::New));
+        }
         let end = ui.available_rect_before_wrap();
         let rect = Rect::from_min_size(pos2(end.right() - 64.0, end.top()), vec2(60.0, theme::ROW));
         ui.allocate_rect(rect, Sense::hover());
@@ -141,7 +180,7 @@ fn tools(ed: &mut Editor, ui: &mut Ui, view: &mut View, sound: bool, none: bool)
         }
     });
     if none {
-        return;
+        return None;
     }
     let line = vec2(ui.available_width() - 4.0, theme::ROW);
     ui.allocate_ui_with_layout(line, egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -156,8 +195,10 @@ fn tools(ed: &mut Editor, ui: &mut Ui, view: &mut View, sound: bool, none: bool)
                 ui.selectable_value(&mut view.sort, s, name(s));
             }
         });
-        ui.add(TextEdit::singleline(&mut view.filter).hint_text(t!("Search files")).desired_width(f32::INFINITY));
+        view.filter.button(ui);
+        ui.add(TextEdit::singleline(&mut view.words).hint_text(t!("Search files")).desired_width(f32::INFINITY));
     });
+    made
 }
 
 /// the whole empty area is the button
@@ -180,29 +221,50 @@ fn empty(ed: &mut Editor, ui: &mut Ui, sound: bool) {
     }
 }
 
-fn items(ed: &Editor, ui: &mut Ui, view: &View, sound: bool) -> Option<Do> {
-    let word = view.filter.trim().to_lowercase();
-    let mut files: Vec<&Media> =
-        ed.p.media.iter().filter(|m| (!sound || is_sound(m)) && !ed.p.stands_in(m.id) && m.name.to_lowercase().contains(&word)).collect();
+/// The files that are shown, in their order. A search and the filter look into all folders.
+fn shown<'a>(ed: &'a Editor, view: &View, sound: bool) -> Vec<&'a Media> {
+    let folder = (!sound && !view.searches()).then(|| ed.open_folder());
+    let files = ed.p.media.iter().filter(|m| (!sound || is_sound(m)) && !ed.p.stands_in(m.id));
+    let files = files.filter(|m| folder.is_none_or(|f| m.filed.folder == f));
+    let mut files: Vec<&Media> = files.filter(|m| ed.p.file_fits(m, &view.words) && view.filter.fits(ed, m)).collect();
     match view.sort {
         Sort::Added => {}
         Sort::Name => files.sort_by_cached_key(|m| m.name.to_lowercase()),
         Sort::Kind => files.sort_by_cached_key(|m| (kind(m), m.name.to_lowercase())),
         Sort::Length => files.sort_by(|a, b| length(a).total_cmp(&length(b))),
     }
-    if files.is_empty() {
-        ui.label(RichText::new(t!("No file with that name")).weak());
-    }
+    files
+}
+
+fn items(ed: &Editor, ui: &mut Ui, view: &View, sound: bool) -> Option<Do> {
+    let searches = view.searches();
+    let files = shown(ed, view, sound);
+    let mut inside: Vec<&Folder> = vec![];
     let mut run = None;
+    if !sound && !searches {
+        run = folders::way(ed, ui).map(Do::Folder);
+        inside.extend(ed.p.folders.iter().filter(|f| f.inside == ed.open_folder()));
+        inside.sort_by_cached_key(|f| f.name.to_lowercase());
+    }
+    if files.is_empty() && inside.is_empty() && folders::nothing(ui, searches) {
+        run = Some(Do::ShowAll);
+    }
     let mut add = |ui: &mut Ui, i: usize, rect: Rect| {
-        let m: &Media = files[i];
-        run = item(ed, ui, m, ed.is_gone(m), view.list, rect).or(run);
+        let hit = match inside.get(i) {
+            Some(f) => folders::card(ed, ui, f, view.list, rect).map(Do::Folder),
+            None => {
+                let m = files[i - inside.len()];
+                item(ed, ui, m, ed.is_gone(m), view.list, rect)
+            }
+        };
+        run = hit.or(run);
     };
+    let count = inside.len() + files.len();
     if view.list {
         ui.spacing_mut().item_spacing.y = 1.0;
-        grid(ui, files.len(), f32::INFINITY, |_| theme::BAR, &mut add);
+        grid(ui, count, f32::INFINITY, |_| theme::BAR, &mut add);
     } else {
-        grid(ui, files.len(), 104.0, |w| (w * 9.0 / 16.0).round() + 34.0, &mut add);
+        grid(ui, count, 104.0, |w| (w * 9.0 / 16.0).round() + 34.0, &mut add);
     }
     run
 }
@@ -265,9 +327,11 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             right =
                 paint.text(pos2(right.min(rect.right() - 44.0), rect.center().y), Align2::RIGHT_CENTER, about, small, color).left() - 8.0;
         }
+        right -= folders::marks(&paint, &m.filed, pos2(right, rect.center().y), false) + 4.0;
         let left = pic.right() + 7.0;
         elide(&paint, pos2(left, rect.center().y), right - left, &m.shown(), theme::BODY, if missing { theme::BAD } else { theme::TEXT });
     } else {
+        folders::marks(&paint, &m.filed, pic.left_top() + vec2(2.0, 11.0), true);
         elide(&paint, pos2(pic.left(), pic.bottom() + 10.0), rect.width(), &m.shown(), theme::BODY, theme::TEXT);
         let y = pic.bottom() + 25.0;
         paint.text(pos2(pic.left(), y), Align2::LEFT_CENTER, about, small.clone(), color);
@@ -295,7 +359,12 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
         ghost(ui.ctx(), p, &m.shown(), |paint, r| picture(ed, paint, r, m, None));
     }
     if r.clicked() && !r.double_clicked() {
-        run = Some(if ui.input(|i| i.modifiers.command || i.modifiers.shift) { Do::Pick(m.id) } else { Do::Light(m.id) });
+        let held = ui.input(|i| i.modifiers);
+        run = Some(match () {
+            _ if held.command => Do::Pick(m.id),
+            _ if held.shift => Do::UpTo(m.id),
+            _ => Do::Light(m.id),
+        });
     }
     if r.double_clicked() {
         run = Some(match () {
@@ -304,11 +373,28 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             _ => Do::Add(m.id),
         });
     }
+    let r = if m.filed.note.is_empty() { r } else { r.on_hover_text(seen(&m.filed.note)) };
     r.context_menu(|ui| {
         if ed.multicam.picked.len() > 1 && picked && ui.button(Action::MakeMulticam.name()).clicked() {
             run = Some(Do::Cameras);
             ui.close();
         }
+        if let Some(n) = folders::stars(ui, m.filed.stars) {
+            run = Some(Do::Stars(m.id, n));
+            ui.close();
+        }
+        if let Some(c) = crate::ui::timeline::colors(ui, Some(m.filed.color)) {
+            run = Some(Do::Color(m.id, c));
+            ui.close();
+        }
+        if let Some(into) = folders::choose(ed, ui, m.filed.folder, |_| true) {
+            run = Some(Do::Folder(Folders::File(m.id, into)));
+        }
+        if ui.button(t!("New folder with this")).clicked() {
+            run = Some(Do::Folder(Folders::NewFor(m.id)));
+            ui.close();
+        }
+        ui.separator();
         let line = [(t!("Open"), Do::Open(m.id)), (t!("Rename"), Do::Name(m.id)), (t!("Duplicate"), Do::Copy(m.id))];
         let own = if m.is_line() { &line[..] } else { &[] };
         for (name, what) in own.iter().copied().chain([
@@ -317,7 +403,7 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             (t!("Next use on the timeline"), Do::Next(m.id)),
             (t!("Replace everywhere"), Do::Swap(m.id)),
             (t!("Find file"), Do::Find(m.id)),
-            (t!("Show details"), Do::Details(m.id)),
+            (t!("Note and details"), Do::Details(m.id)),
             (t!("Remove from project"), Do::Remove(m.id)),
         ]) {
             if m.is_line() && matches!(what, Do::Find(_)) {
@@ -446,13 +532,13 @@ fn confirm(ed: &mut Editor, view: &mut View) {
     }
 }
 
-fn details(ed: &Editor, view: &mut View) {
-    let Some(m) = view.details.and_then(|id| ed.p.media(id)) else {
+fn details(ed: &mut Editor, view: &mut View) {
+    let Some(m) = view.details.and_then(|id| ed.p.media(id)).cloned() else {
         view.details = None;
         return;
     };
     let yes = |b: bool| if b { t!("Yes") } else { t!("No") }.to_string();
-    let mut lines = vec![(t!("Type"), t!(kind(m)).to_string())];
+    let mut lines = vec![(t!("Type"), t!(kind(&m)).to_string())];
     if !m.still {
         lines.push((t!("Length"), widgets::length(m.dur)));
     }
@@ -479,9 +565,20 @@ fn details(ed: &Editor, view: &mut View) {
     if !m.is_line() {
         lines.push((t!("File"), crate::model::away::shown(&m.path).display().to_string()));
     }
-    let r = modal(&ed.ctx, "media details", 360.0, |ui| {
+    if m.filed.folder != 0 {
+        lines.push((t!("Folder"), folders::path(&ed.p, m.filed.folder)));
+    }
+    let mut filed = m.filed.clone();
+    let r = modal(&ed.ctx.clone(), "media details", 360.0, |ui| {
         ui.add(egui::Label::new(RichText::new(seen(&m.shown())).heading()).truncate());
         ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            filed.stars = folders::stars(ui, filed.stars).unwrap_or(filed.stars);
+        });
+        filed.color = crate::ui::timeline::colors(ui, Some(filed.color)).unwrap_or(filed.color);
+        let note = TextEdit::multiline(&mut filed.note).hint_text(t!("A note, to find it by later")).desired_rows(3);
+        ui.add(note.char_limit(NOTE_MOST.most).desired_width(f32::INFINITY));
+        ui.add_space(6.0);
         egui::Grid::new("details").num_columns(2).spacing([16.0, 4.0]).show(ui, |ui| {
             for (name, value) in lines {
                 ui.weak(name);
@@ -496,6 +593,9 @@ fn details(ed: &Editor, view: &mut View) {
     });
     if r.should_close() {
         view.details = None;
+    }
+    if filed != m.filed {
+        ed.edit().media.iter_mut().filter(|x| x.id == m.id).for_each(|x| x.filed = filed.clone());
     }
 }
 

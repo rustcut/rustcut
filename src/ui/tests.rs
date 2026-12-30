@@ -526,7 +526,7 @@ fn nothing_that_can_be_made_is_lost_in_a_file() {
     fn clip(p: &mut Project) -> &mut Clip {
         &mut p.tracks[0].clips[0]
     }
-    let adds: [(&Limit, Add); 17] = [
+    let adds: [(&Limit, Add); 19] = [
         (&EFFECTS_MOST, |p, _| _ = clip(p).add_effect(EffectKind::find("glow").unwrap())),
         (&MASKS_MOST, |p, _| _ = clip(p).add_mask(0, Form::Ellipse, [1.6, 1.0])),
         (&CORNERS_MOST, |p, _| {
@@ -587,6 +587,8 @@ fn nothing_that_can_be_made_is_lost_in_a_file() {
         }),
         (&BEATS_MOST, |p, i| p.media[0].beats.at.push(i as f64 * 0.1)),
         (&LETTERS_MOST, |p, _| p.script.push('ж')),
+        (&FOLDERS_MOST, |p, _| _ = p.add_folder("Shots", 0)),
+        (&NOTE_MOST, |p, _| p.media[0].filed.note.push('ж')),
     ];
     let mut ed = Editor::new(Default::default(), Renderer::new(Gpu::headless().unwrap()));
     for (limit, add) in adds {

@@ -2889,6 +2889,12 @@ msgstr "На кривой скорости может быть до 1000 точ�
 msgid "A file can have up to 200000 beats"
 msgstr "У файла может быть до 200000 ударов"
 
+msgid "A project can have up to 1000 folders"
+msgstr "В проекте может быть до 1000 папок"
+
+msgid "A note can have up to 5000 characters"
+msgstr "Заметка может быть длиной до 5000 знаков"
+
 msgid "The script can have up to 200000 characters"
 msgstr "В тексте суфлёра может быть до 200000 знаков"
 
@@ -4755,6 +4761,30 @@ msgstr "Свой таймлайн: {c}"
 
 msgid "Renamed {} to {}"
 msgstr "Переименовано: {} в {}"
+
+msgid "Added the folder {}"
+msgstr "Добавлена папка: {}"
+
+msgid "Removed the folder {}"
+msgstr "Убрана папка: {}"
+
+msgid "Moved the folder {}"
+msgstr "Перемещена папка: {}"
+
+msgid "Moved {of} into {}"
+msgstr "Перемещено в папку «{1}»: {of}"
+
+msgid "Moved {of} out of the folder"
+msgstr "Вынуто из папки: {of}"
+
+msgid "Rated {of}"
+msgstr "Новая оценка: {of}"
+
+msgid "Coloured {of}"
+msgstr "Новый цвет: {of}"
+
+msgid "Changed the note of {of}"
+msgstr "Изменена заметка: {of}"
 
 msgid "a text"
 msgstr "текст"
@@ -7278,9 +7308,6 @@ msgstr "Автоматически: {}"
 msgid "Finding out what this computer can do"
 msgstr "Проверка возможностей компьютера"
 
-msgid "Chapters"
-msgstr "Главы"
-
 msgid "Watermark"
 msgstr "Водяной знак"
 
@@ -7289,6 +7316,9 @@ msgstr "Маленький логотип rustcut в углу"
 
 msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
 msgstr "Так о rustcut узнают другие. Знак будет на всех ваших видео, пока вы его не выключите."
+
+msgid "Chapters"
+msgstr "Главы"
 
 msgid "Make chapters of the {marks} markers"
 msgstr "Сделать главы из маркеров ({marks})"
@@ -9774,6 +9804,68 @@ msgstr "Щёлкните, чтобы добавить, или перетащит
 msgid "Double click to add it, or drag it onto the video"
 msgstr "Щёлкните дважды, чтобы добавить, или перетащите на видео"
 
+# ---------- ui/library/folders.rs ----------
+
+msgid "Filter"
+msgstr "Показать только нужные файлы"
+
+msgid "At least"
+msgstr "Оценка не ниже"
+
+msgid "Not used on a timeline"
+msgstr "Нет на таймлайне"
+
+msgid "Missing files"
+msgstr "Потерянные файлы"
+
+msgid "Show all files"
+msgstr "Показать все файлы"
+
+msgid "1 star"
+msgstr "1 звезда"
+
+msgid "{n} stars"
+msgstr "{n} {n|звезда|звезды|звёзд}"
+
+msgid "No rating"
+msgstr "Без оценки"
+
+msgid "Back to the folder {}"
+msgstr "Назад в папку «{}»"
+
+msgid "Back to all files"
+msgstr "Назад ко всем файлам"
+
+msgid "Empty"
+msgstr "Пусто"
+
+msgid "1 file"
+msgstr "1 файл"
+
+msgid "{n} files"
+msgstr "{n} {n|файл|файла|файлов}"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Remove folder"
+msgstr "Убрать папку"
+
+msgid "What is in it stays in the project"
+msgstr "Всё, что в ней лежит, останется в проекте"
+
+msgid "Move to folder"
+msgstr "Переместить в папку"
+
+msgid "No folder"
+msgstr "Без папки"
+
+msgid "No file fits this search"
+msgstr "Ничего не найдено"
+
+msgid "This folder is empty. Drop files here, or drag some in from the list"
+msgstr "В папке пусто. Перетащите сюда файлы с компьютера или из списка"
+
 # ---------- ui/library/freesound.rs ----------
 
 msgid "Search freesound.org"
@@ -9969,6 +10061,9 @@ msgstr "Добавить файлы в проект"
 msgid "Record the microphone while the video plays"
 msgstr "Записать микрофон, пока играет видео"
 
+msgid "New folder"
+msgstr "Новая папка"
+
 msgid "List"
 msgstr "Список"
 
@@ -9990,14 +10085,11 @@ msgstr "Перетащите сюда файлы или щёлкните"
 msgid "Video, sound and pictures"
 msgstr "Видео, звук и картинки"
 
-msgid "No file with that name"
-msgstr "Нет файла с таким именем"
-
 msgid "Open now"
 msgstr "Открыт сейчас"
 
-msgid "Rename"
-msgstr "Переименовать"
+msgid "New folder with this"
+msgstr "Новая папка с этим файлом"
 
 msgid "Add to timeline"
 msgstr "Добавить на таймлайн"
@@ -10011,8 +10103,8 @@ msgstr "Следующее место на таймлайне"
 msgid "Replace everywhere"
 msgstr "Заменить везде"
 
-msgid "Show details"
-msgstr "Показать сведения"
+msgid "Note and details"
+msgstr "Заметка и сведения"
 
 msgid "Remove from project"
 msgstr "Убрать из проекта"
@@ -10064,6 +10156,9 @@ msgstr "один раз"
 
 msgid "{n} times"
 msgstr "{n} {n|раз|раза|раз}"
+
+msgid "A note, to find it by later"
+msgstr "Заметка, по ней файл легко найти"
 
 # ---------- ui/library/mod.rs ----------
 
@@ -10344,6 +10439,9 @@ msgstr "Этот таймлайн не стоит ни в одном друго�
 
 msgid "Double click to rename"
 msgstr "Щёлкните дважды, чтобы переименовать"
+
+msgid "Name of the folder"
+msgstr "Название папки"
 
 msgid "Name of the timeline"
 msgstr "Имя таймлайна"
@@ -12667,9 +12765,6 @@ msgstr "Все сразу, {n} видео или фото. Каждое в ка�
 
 msgid "Drop your clips here or click"
 msgstr "Перетащите сюда свои клипы или нажмите"
-
-msgid "Empty"
-msgstr "Пусто"
 
 msgid "Short, at {:.0} %"
 msgstr "Короткий, {:.0} %"

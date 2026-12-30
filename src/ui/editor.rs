@@ -205,6 +205,8 @@ pub struct Editor {
     pub source: Option<Id>,
     /// the file clicked in the library, its clips are outlined on the timeline
     pub lit: Option<Id>,
+    /// the folder that is open in the library, new files go into it, see `open_folder`
+    pub folder: Id,
     /// files from another program that were let go over the window, until somebody takes them
     pub dropped: Vec<PathBuf>,
     /// such files are over the timeline
@@ -343,6 +345,7 @@ impl Editor {
             capture: false,
             source: None,
             lit: None,
+            folder: 0,
             dropped: vec![],
             over_tracks: false,
             source_focus: false,
@@ -578,10 +581,11 @@ impl Editor {
             busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
             trial, tried, typing, pasting, keys, files, export, music, record, lines, prompter, captions, speech, transcript, spectrum, loud, skim,
-            focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, pipette, capture, source, lit, viewer, mixer,
+            focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, pipette, capture, source, lit, folder, viewer, mixer,
             multicam,
         } = self;
         *typing = None;
+        *folder = 0;
         (*trial, *pasting, *skim, *pipette, *source, *lit, viewer.expect) = (None, None, None, None, None, None, None);
         [tried, focus_text, focus_name, cropping, start_crop, capture].into_iter().for_each(|on| *on = false);
         (*music, *lines, *captions, *loud, *tracing) = Default::default();
@@ -1051,10 +1055,13 @@ impl Editor {
         }
         self.importing += 1;
         let known = self.p.media.clone();
+        let filed = Filed { folder: self.open_folder(), ..Default::default() };
         let (tx, ctx, now) = (self.tx.clone(), self.ctx.clone(), self.opened);
         std::thread::spawn(move || {
             let send = |m| _ = tx.send(Msg::Here(now, Box::new(m)));
-            let look = |p: &PathBuf| known.iter().find(|m| m.path == *p).cloned().map_or_else(|| probe(p), Ok);
+            let look = |p: &PathBuf| {
+                known.iter().find(|m| m.path == *p).cloned().map_or_else(|| probe(p).map(|m| Media { filed: filed.clone(), ..m }), Ok)
+            };
             let mut all = vec![];
             let (files, paths): (Vec<_>, Vec<_>) = unfold(paths).into_iter().partition(|p| luts::is_lut(p));
             if !files.is_empty() {

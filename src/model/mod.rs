@@ -25,6 +25,7 @@ mod effects;
 mod emoji;
 mod file;
 mod filler;
+mod folder;
 mod follow;
 mod formula;
 #[cfg(test)]
@@ -113,6 +114,7 @@ pub use effect_file::*;
 pub use emoji::*;
 pub use file::*;
 pub use filler::*;
+pub use folder::{Filed, Folder};
 pub use follow::*;
 pub use formula::*;
 pub use gesture::*;

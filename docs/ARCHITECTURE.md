@@ -43,6 +43,7 @@ src/
     emoji    the list of all emoji, from assets/emoji.txt
     space    what a clip has in 3D, cameras and lights as tables of values, and the ready scenes and camera moves
     put      a marked part of a file onto the timeline, three-point editing
+    folder   folders of the library, and stars, colour and note of a file
     file     save, load, relink     limits  how many of everything there can be, for the window and for files alike
     template  slots that others fill: a file of any shape and length in the place of another     song  another song, the cuts go to its beats
     away     files on other computers, out of reach until somebody says yes

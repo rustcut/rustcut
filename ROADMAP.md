@@ -282,9 +282,9 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Automatic switching to whoever is speaking. *So far: works with made up voices, one camera close to each. Not tried with real people.*
 
 **Media**
-- [ ] Bins, smart bins, tags, ratings, notes and search. *So far: a filter by name.*
+- [ ] Bins, smart bins, tags, ratings, notes and search. *So far: all but bins that fill themselves, there is a filter by stars, colour, use and missing files.*
 - [ ] Collect, trim and archive a project with its media
-- [ ] Find unused, missing and duplicate media. *So far: missing files.*
+- [ ] Find unused, missing and duplicate media. *So far: unused and missing files.*
 
 **Precision**
 - [x] Source and program monitors with three-point editing

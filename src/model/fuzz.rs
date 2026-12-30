@@ -112,7 +112,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
     let ripple = d.yes();
     let near = p.clip(id).map_or(0, |c| if d.yes() { c.start } else { c.end() }) + d.small();
     let edge = if d.yes() { near } else { at };
-    let what = d.below(68);
+    let what = d.below(69);
     let few = d.small();
     let other = d.pick(&clips).and_then(|id| p.clip(id)).map_or(0, |c| c.family());
     let speed = [0.01, 0.1, 0.37, 1.0, 1.5, 8.0, 100.0, 1000.0][d.below(8)];
@@ -315,6 +315,16 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             some.iter().filter(|_| d.yes()).for_each(|id| p.clip_mut(*id).into_iter().for_each(|c| c.look_around(true)));
             let look = &SOLID_PRESETS[d.below(SOLID_PRESETS.len())];
             ids.iter().filter(|_| d.yes()).for_each(|id| p.clip_mut(*id).into_iter().for_each(|c| look.put(c)));
+        }
+        68 => {
+            let folders: Vec<Id> = p.folders.iter().map(|f| f.id).chain([0]).collect();
+            let (f, into) = (d.pick(&folders).unwrap(), d.pick(&folders).unwrap());
+            match d.below(4) {
+                0 => _ = p.add_folder("Shots", f),
+                1 => p.remove_folder(f),
+                2 if p.folder_fits(f, into) => p.folders.iter_mut().filter(|x| x.id == f).for_each(|x| x.inside = into),
+                _ => p.media.iter_mut().filter(|x| x.id == m).for_each(|m| (m.filed.folder, m.filed.stars) = (f, 3)),
+            }
         }
         36 => p.choose_take(id, d.below(4)),
         37 => p.drop_take(id, d.below(4)),

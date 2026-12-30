@@ -348,7 +348,8 @@ impl Project {
         let needed: BTreeSet<Id> = p.needs().iter().map(|m| m.id).collect();
         p.media.retain(|m| m.is_line() || needed.contains(&m.id));
         // also what was cut out of the video
-        p.media.iter_mut().for_each(|m| m.talks.clear());
+        p.media.iter_mut().for_each(|m| (m.talks, m.filed) = Default::default());
+        p.folders.clear();
         p.in_all_lines(|p| {
             p.bin = None;
             p.tracks.iter_mut().flat_map(|t| &mut t.clips).for_each(|c| c.forget_cuts());

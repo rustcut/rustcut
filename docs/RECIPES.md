@@ -37,6 +37,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a text on the screen, in every language | plain English and `tools/lang.py wrap`, see "A text on the screen" |
 | a large file a tool needs, a model for example | an entry in `fetch::ALL`, `fetching::show(ed, ui, &item)` draws its button, bar and errors, `item.path()` is where it is once it is whole and right. Never fetch anything without that button |
 | ask a web address for something small, with a secret in the header | `update::ask`, small files from it: `update::get`. Both use the proxy of the settings |
+| the folder of a file, the way to it, a search over name, note and folders | `m.filed.folder`, `p.way_to(folder)`, `p.file_fits(m, words)`, the one that is open: `ed.open_folder()`, a file and what is chosen with it: `ed.those(m)` |
 | who has to be named for a video | `p.credits(timeline)`, `credit_text` |
 | a file dialog | `ed.ask(Ask::...)` |
 | point at a button in the tutorial | `tutorial::spot(ui, name, rect)` where it is drawn, those of the toolbar and the player do so already. A step of a course is data in `ui/tutorial/first.rs`, one of a short lesson a branch in `lessons.rs`, see [A course](#a-course) |

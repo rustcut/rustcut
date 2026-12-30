@@ -4,7 +4,7 @@ use crate::lang;
 use crate::model::*;
 use crate::ui::inspector::{Sel, sound};
 use crate::ui::layouts::{self, LAYOUTS, Layout};
-use crate::ui::library::{effects, emoji, freesound, looks, luts, materials, media, shapes, space, text, transitions, visuals};
+use crate::ui::library::{effects, emoji, folders, freesound, looks, luts, materials, media, shapes, space, text, transitions, visuals};
 use crate::ui::settings::{self, Section};
 use crate::ui::widgets::{self, icons};
 use crate::ui::workspace::Panel;
@@ -231,7 +231,8 @@ fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<
     out.extend(timeline(&ed.p));
     for m in &ed.p.media {
         let (kind, long) = (t!(media::kind(m)), if m.still { String::new() } else { format!(", {}", widgets::length(m.dur)) });
-        out.push(Entry::own(What::File(m.id), m.shown().into(), &lang::both(media::kind(m)), format!("{kind}{long}")));
+        let more = format!("{} {} {}", lang::both(media::kind(m)), m.filed.note, folders::path(&ed.p, m.filed.folder));
+        out.push(Entry::own(What::File(m.id), m.shown().into(), &more, format!("{kind}{long}")));
     }
     out.extend(EffectKind::every().map(|k| Entry::new(What::Effect(k), k.name, &[k.group, k.search, "effect"], k.group)));
     for l in Look::ALL {
