@@ -42,7 +42,7 @@ pub(super) fn across(run: &LayoutRun, now: (i32, i32)) -> (i32, i32) {
 
 /// What is drawn in the place of a letter that is mixed up, in the middle of its room. The line stays as it is.
 pub(super) fn stand_in(fonts: &mut FontSystem, s: &TextStyle, byte: usize, g: &LayoutGlyph, y: f32) -> Option<PhysicalGlyph> {
-    let pick = s.mixed.as_ref()?.at(byte)? as usize;
+    let pick = s.scrambled.as_ref()?.at(byte)? as usize;
     let font = fonts.get_font(g.font_id, g.font_weight)?;
     let font = font.as_swash();
     let (map, wide) = (font.charmap(), font.glyph_metrics(&[]).scale(g.font_size));

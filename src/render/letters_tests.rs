@@ -25,7 +25,7 @@ fn mixed_up_signs_keep_every_letter_in_its_place() {
         let light = |l: &Letters| l.frame.data[..(l.frame.w * l.frame.h * 4) as usize].chunks(4).map(|p| p[3] as u64).sum::<u64>() as f32;
         let (mut last, mut most, mut others) = (light(&rest), 0f32, 0);
         for f in 0..45 {
-            let now = t.letters(&c.mixed(&s, f as f64, 0, FPS), 1920, 1080);
+            let now = t.letters(&c.scrambled(&s, f as f64, 0, FPS), 1920, 1080);
             assert_eq!((now.frame.w, now.frame.h, &now.names), (rest.frame.w, rest.frame.h, &rest.names), "{words} at {f}");
             let wide = |b: &[f32; 4]| (b[2] - b[0]) * rest.frame.w as f32;
             for (a, b) in now.boxes.iter().zip(&rest.boxes).filter(|b| b.1[0] < b.1[2]) {
@@ -135,12 +135,13 @@ fn credits_do_not_shake() {
     r.text.most = 2048;
     let lines: Vec<String> = (0..100).map(|i| format!("Role {i}: Somebody {i}")).collect();
     let mut p = Project { w: 640, h: 360, magnetic: false, ..Default::default() };
-    let mut c = text(&set_credits(&lines.join("\n")), Motion::new(MotionKind::Credits, FPS), 2000);
+    let mut c = text(&lines.join("\n"), Motion::new(MotionKind::Credits, FPS), 2000);
     c.anim_loop[0].len = c.len;
-    assert_eq!(c.words().unwrap().lines().count(), 299);
     if let Kind::Text(s) = &mut c.kind {
-        s.size = 60.0;
+        s.size = 66.0;
+        s.set_as_credits();
     }
+    assert_eq!(c.words().unwrap().lines().count(), 299);
     let natural = r.natural(&p, &c);
     let (far, step) = roll_of(&p, &c, &c.anim_loop[0], 0.0, natural);
     p.place_above(c);

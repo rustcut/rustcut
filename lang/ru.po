@@ -3270,6 +3270,9 @@ msgstr "Заметка может быть длиной до 5000 знаков"
 msgid "A text can have up to 12 more outlines, shadows and glows"
 msgstr "У текста может быть не больше 12 дополнительных обводок, теней и свечений"
 
+msgid "A text can have up to 2000 parts that look different"
+msgstr "В одном тексте может быть до 2000 частей со своим оформлением"
+
 msgid "The script can have up to 200000 characters"
 msgstr "В тексте суфлёра может быть до 200000 знаков"
 
@@ -3943,6 +3946,12 @@ msgstr "Обрезка снизу"
 
 msgid "Source time"
 msgstr "Время исходника"
+
+msgid "Letter gap"
+msgstr "Между буквами"
+
+msgid "Line gap"
+msgstr "Между строками"
 
 msgid "Outline colour"
 msgstr "Цвет обводки"
@@ -9845,6 +9854,18 @@ msgstr "Другая картинка..."
 
 msgid "The picture is missing, choose one"
 msgstr "Картинки нет, выберите другую"
+
+msgid "Select a word to change only that one"
+msgstr "Выделите слово, чтобы изменить только его"
+
+msgid "Only for “{text}”"
+msgstr "Только для «{text}»"
+
+msgid "Back to the whole text"
+msgstr "Снова для всего текста"
+
+msgid "In this style all letters have the same colour"
+msgstr "В этом стиле все буквы одного цвета"
 
 msgid "Line length"
 msgstr "Длина строки"

@@ -1,4 +1,5 @@
 //! Lists of who did what, as people have them, set the way credits are.
+use crate::model::*;
 
 /// what somebody did, and who
 fn pair(line: &str) -> Option<(&str, &str)> {
@@ -12,7 +13,7 @@ fn pair(line: &str) -> Option<(&str, &str)> {
 
 /// "Role: Name" becomes two lines with an empty one after them, also with a tab out of a table or a dash. Everything else stays as
 /// it is, so a list that is already set does not change.
-pub fn set_credits(text: &str) -> String {
+pub(super) fn set_credits(text: &str) -> String {
     let mut out: Vec<&str> = vec![];
     let mut names = false;
     for line in text.lines().map(str::trim) {
@@ -30,9 +31,39 @@ pub fn set_credits(text: &str) -> String {
     out.join("\n").trim_matches('\n').into()
 }
 
+impl TextStyle {
+    /// Its text is a list of who did what: names stand below what they did, which is smaller and paler.
+    pub fn set_as_credits(&mut self) {
+        self.write(set_credits(&self.text));
+        let [r, g, b, a] = self.color;
+        let own = Own { size: Some(0.72), bold: Some(false), color: Some([r, g, b, (a as f32 * 0.7) as u8]), ..Default::default() };
+        // one block alone is a list of names
+        let begins = std::iter::once(0).filter(|_| self.text.contains("\n\n")).chain(self.text.match_indices("\n\n").map(|(i, _)| i + 2));
+        let heads = begins.filter_map(|at| {
+            let long = self.text[at..].find('\n')?;
+            // a line alone is no head
+            (!self.text[at + long + 1..].starts_with('\n')).then_some(at..at + long)
+        });
+        let parts = heads.take(PARTS_MOST.most).map(|at| TextPart { at, own: own.clone() }).collect();
+        self.parts = parts;
+        self.tidy_parts();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_somebody_did_is_smaller() {
+        let mut s = TextStyle { text: "Ein Film\n\nRegie: Änne\nTon: Bo\n\n\nDanke".into(), ..Default::default() };
+        s.set_as_credits();
+        assert_eq!(s.text, "Ein Film\n\nRegie\nÄnne\n\nTon\nBo\n\n\nDanke");
+        assert_eq!(s.parts.iter().map(|p| &s.text[p.at.clone()]).collect::<Vec<_>>(), ["Regie", "Ton"]);
+        let mut s = TextStyle { text: "Ann\nBo\nCy".into(), ..Default::default() };
+        s.set_as_credits();
+        assert!(s.parts.is_empty());
+    }
 
     #[test]
     fn lists_become_credits() {

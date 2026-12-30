@@ -652,8 +652,8 @@ fn signs(c: &Clip, t: f64, fps: Fps) -> [&'static [[f32; 4]]; 4] {
         text.chars().rev().zip(out.iter_mut().rev()).for_each(|(c, o)| *o = figure(c));
         return out;
     }
-    let now = c.mixed(&TextStyle { text: "TEXT".into(), ..Default::default() }, t, 0, fps).into_owned();
-    let mixed = |i: usize| now.mixed.as_ref().and_then(|m| m.at(i));
+    let now = c.scrambled(&TextStyle { text: "TEXT".into(), ..Default::default() }, t, 0, fps).into_owned();
+    let mixed = |i: usize| now.scrambled.as_ref().and_then(|m| m.at(i));
     let mut i = 0;
     [T, E, X, T].map(|own| {
         i += 1;

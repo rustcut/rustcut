@@ -167,6 +167,7 @@ pub struct Editor {
     pub writing: Option<(egui::Id, BTreeSet<Id>)>,
     /// see `preview::typing::written`
     pub at_rest: Option<(Arc<Project>, BTreeSet<Id>, Arc<Project>)>,
+    pub picked: crate::ui::picked::Picked,
     /// a clip was clicked in the player or on the timeline
     pub clicked: bool,
     /// a command wants this panel on screen
@@ -338,6 +339,7 @@ impl Editor {
             typing: None,
             writing: None,
             at_rest: None,
+            picked: Default::default(),
             clicked: false,
             show_panel: None,
             float_panel: None,
@@ -603,11 +605,11 @@ impl Editor {
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, writing, at_rest, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
+            trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
             multicam,
         } = self;
-        *typing = None;
+        (*typing, *picked) = Default::default();
         (*writing, *at_rest) = (None, None);
         *folder = 0;
         (*trial, *pasting, *skim, *pipette, *source, *lit, *scenes, viewer.expect) = (None, None, None, None, None, None, None, None);

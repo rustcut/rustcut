@@ -1014,7 +1014,7 @@ impl Renderer {
                 // the box behind the words does not go as far as what glows around them
                 let mut beside = 0.0;
                 if let Some(s) = style.as_deref().filter(|_| c.moves_letters(t, tail)) {
-                    let s = &*c.mixed(s, t, tail, p.fps);
+                    let s = &*c.scrambled(s, t, tail, p.fps);
                     let sharp = detail(p, c).clamp(0.5, 4.0);
                     let (w, h) = ((size.0 as f32 * sharp) as u32, (size.1 as f32 * sharp) as u32);
                     if self.letters.get(&key).is_none_or(|l| (&l.0, l.1, l.2) != (s, w, h)) {

@@ -234,7 +234,10 @@ fn credits(m: &mut Make) {
     let words = sample("Director\nAnn Lee\n\nCamera\nBen Ford\n\nMusic\nCleo Park\n\nThank you for watching");
     let still = m.motion(MotionKind::Fade, 0.1, 0.0);
     let roll = m.motion(MotionKind::Credits, 1.0, 0.0);
-    let c = m.text(&words, [0.5; 2], look(56.0, true), still);
+    let c = m.text(&words, [0.5; 2], look(60.0, true), still);
+    if let Kind::Text(s) = &mut c.kind {
+        s.set_as_credits();
+    }
     (c.anim_in, c.anim_out, c.anim_loop) = (vec![], vec![], vec![roll]);
 }
 

@@ -153,6 +153,7 @@ impl Clip {
         let Some((m, x, _)) = self.coming(MotionKind::Counter, t, tail) else { return };
         let (text, told) = count(&s.text, m.from, m.ease.at(x) as f64);
         s.text = text;
+        s.parts.iter_mut().for_each(|p| p.at = counted(p.at.start, &told)..counted(p.at.end, &told));
         if let Some(l) = &mut s.lit {
             l.at = counted(l.at.start, &told)..counted(l.at.end, &told);
         }
@@ -235,6 +236,11 @@ mod tests {
         // a transition out of it takes 15 frames, and it goes on that long
         assert_eq!(c.style_under(104.0, 15).unwrap().text, "Over 115 now");
         assert_eq!(c.words(), Some("Over 1,000 now"));
+        // and words with a colour of their own keep it
+        let Kind::Text(s) = &mut c.kind else { unreachable!() };
+        s.parts = [0..4, 5..10, 11..14].map(|at| TextPart { at, own: Own { bold: Some(false), ..Default::default() } }).into();
+        let now = c.style(0.0).unwrap();
+        assert_eq!(now.parts.iter().map(|p| &now.text[p.at.clone()]).collect::<Vec<_>>(), ["Over", "115", "now"]);
     }
 
     #[test]

@@ -34,9 +34,15 @@ pub struct Wrote {
     was: String,
     left: String,
     pub said: Vec<Word>,
+    /// those of `was`
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    parts: Vec<TextPart>,
 }
 
 impl Moved {
+    pub(super) fn had_parts(&self) -> bool {
+        self.text.as_ref().is_some_and(|t| !t.parts.is_empty())
+    }
     /// to other frames
     pub(super) fn scale(&mut self, f: &dyn Fn(i64) -> i64) {
         self.cut = (f(self.cut.0), f(self.cut.0 + self.cut.1) - f(self.cut.0));
@@ -347,7 +353,8 @@ pub(super) fn lose_words(c: &mut Clip, cut: (i64, i64), parts: &[(i64, i64)], fp
     let (was, left) = (text(&old), text(c));
     let gone = old.spoken().into_iter().filter(|w| was != left && shut(parts, old.start + w.t + w.len / 2).1);
     let words = gone.map(|w| Word { text: was[w.at].into(), t: old.start + w.t, len: w.len, sure: w.sure }).collect();
-    let text = Some(Wrote { was, left, said: old.said.to_vec() });
+    let parts = if let Kind::Text(s) = &old.kind { s.parts.clone() } else { vec![] };
+    let text = Some(Wrote { was, left, said: old.said.to_vec(), parts });
     Some(Moved { cut, start: (old.start, c.start), len: (old.len, c.len), home: NOBODY, words, text })
 }
 
@@ -465,7 +472,9 @@ impl Seat {
         match wrote.filter(same) {
             Some(t) => {
                 c.said = t.said.into();
-                c.write(t.was);
+                if let Kind::Text(s) = &mut c.kind {
+                    s.write_back(&t.left, TextStyle { text: t.was, parts: t.parts, ..Default::default() });
+                }
             }
             None => c.say_again(&words),
         }

@@ -8,9 +8,9 @@ const PACE: f32 = 9.0;
 
 /// Which letters of a text are another sign right now: by the byte they stand at, with a number the sign is picked by.
 #[derive(Clone, PartialEq, Debug)]
-pub struct Mixed(Vec<(usize, u32)>);
+pub struct Scrambled(Vec<(usize, u32)>);
 
-impl Mixed {
+impl Scrambled {
     pub fn at(&self, byte: usize) -> Option<u32> {
         self.0.binary_search_by_key(&byte, |m| m.0).ok().map(|i| self.0[i].1)
     }
@@ -55,7 +55,7 @@ pub fn signs_like(c: char) -> Vec<char> {
 
 impl Clip {
     /// The style of a text at frame `t`, with the letters that are mixed up then.
-    pub fn mixed<'a>(&self, s: &'a TextStyle, t: f64, tail: i64, fps: Fps) -> Cow<'a, TextStyle> {
+    pub fn scrambled<'a>(&self, s: &'a TextStyle, t: f64, tail: i64, fps: Fps) -> Cow<'a, TextStyle> {
         let Some((m, x, seed)) = self.coming(MotionKind::Scramble, t, tail) else { return Cow::Borrowed(s) };
         let time = fps.secs(m.len) as f32 * x * PACE;
         let x = m.ease.at(x);
@@ -67,8 +67,8 @@ impl Clip {
             let turn = (time + random(seed, k as i64)) as i64;
             (byte, (random(seed ^ (k as u64 + 1) << 20, turn) * (1 << 24) as f32) as u32)
         };
-        let mixed = Mixed(signs.map(one).collect());
-        if mixed.0.is_empty() { Cow::Borrowed(s) } else { Cow::Owned(TextStyle { mixed: Some(mixed), ..s.clone() }) }
+        let mixed = Scrambled(signs.map(one).collect());
+        if mixed.0.is_empty() { Cow::Borrowed(s) } else { Cow::Owned(TextStyle { scrambled: Some(mixed), ..s.clone() }) }
     }
 }
 
@@ -85,7 +85,7 @@ mod tests {
         c
     }
     fn at(c: &Clip, t: i64) -> Vec<(usize, u32)> {
-        c.mixed(&c.style(0.0).unwrap(), t as f64, 0, FPS).mixed.clone().map_or(vec![], |m| m.0)
+        c.scrambled(&c.style(0.0).unwrap(), t as f64, 0, FPS).scrambled.clone().map_or(vec![], |m| m.0)
     }
 
     #[test]

@@ -73,14 +73,13 @@ pub fn full() -> Project {
     p.tracks[main].clips = vec![a, b, n];
     let around = vec![Around::OUTLINE, Around::SHADOW, Around::GLOW];
     let dress = Dress { fill: Fill::Gradient { to: [1, 2, 3, 255], angle: 30.0 }, around };
-    let mut t = Clip::new(
-        p.id(),
-        Kind::Text(TextStyle { outline: 3.0, back: Some([9; 4]), behind: Behind::BUBBLE_RIGHT, dress, ..Default::default() }),
-        0,
-        90,
-    );
+    let own = Own { font: Some("Some font".into()), size: Some(1.5), bold: Some(false), italic: Some(true), color: Some([9, 8, 7, 100]) };
+    let parts = vec![TextPart { at: 1..3, own: own.clone() }, TextPart { at: 3..4, own: Own { font: None, ..own } }];
+    let mixed = TextStyle { parts, letter_gap: 0.1, line_gap: 1.5, ..Default::default() };
+    let mut t =
+        Clip::new(p.id(), Kind::Text(TextStyle { outline: 3.0, back: Some([9; 4]), behind: Behind::BUBBLE_RIGHT, dress, ..mixed }), 0, 90);
     t.follow = Some(Follow::all(lead));
-    keys(t.anim(Param::TextSize));
+    [Param::TextSize, Param::LetterGap, Param::LineGap].into_iter().for_each(|v| keys(t.anim(v)));
     t.anim(Param::TextSize).keys.iter_mut().for_each(|k| k.v += 50.0);
     t.add_motion(When::In, Motion::new(MotionKind::LettersRise, fps));
     t.add_motion(When::In, Motion { each: Each::Word, ..Motion::new(MotionKind::Scramble, fps) });
@@ -330,7 +329,7 @@ fn all_open(all: impl Iterator<Item = (String, Result<Project, String>)>) {
                     let c = &track.clips[s.clip];
                     let c = q.live(c, (t - c.start) as f64, &|_, _| Some(Sounding { since: 0.1, strength: 0.7, ..Sounding::level(0.5) }));
                     c.poses((t - c.start) as f64, track.tail(s.clip), q.fps);
-                    c.style((t - c.start) as f64).map(|s| c.mixed(&s, (t - c.start) as f64, 0, q.fps).into_owned());
+                    c.style((t - c.start) as f64).map(|s| c.scrambled(&s, (t - c.start) as f64, 0, q.fps).into_owned());
                     c.effects_at((t - c.start) as f64);
                     c.masks_at((t - c.start) as f64);
                     q.cuts(tr, s.clip);
