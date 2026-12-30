@@ -22,7 +22,7 @@ pub const TITLES: [Title; 10] = [
     Title { name: "Big title", search: "intro opening film", secs: 5.0, make: big },
     Title { name: "Falling letters", search: "bounce drop fun intro", secs: 4.0, make: falling },
     Title { name: "Decoded", search: "scramble hacker matrix random tech code", secs: 5.0, make: decoded },
-    Title { name: "Number", search: "counter count up statistics subscribers views money", secs: 5.0, make: number },
+    Title { name: "Counting up", search: "counter count up statistics subscribers views money", secs: 5.0, make: number },
     Title { name: "Chapter", search: "section part episode heading", secs: 4.0, make: chapter },
     Title { name: "Word by word", search: "quote saying lines", secs: 5.0, make: quote },
     Title { name: "Credits", search: "credit roll end names cast crew scroll", secs: 0.0, make: credits },
@@ -65,7 +65,7 @@ impl Make {
     /// `at` is its middle
     fn text(&mut self, words: &str, at: [f32; 2], look: TextStyle, coming: Motion) -> &mut Clip {
         let going = self.motion(MotionKind::Fade, 0.4, 0.0);
-        let look = TextStyle { text: sample(words), size: look.size * self.k(), ..look };
+        let look = TextStyle { text: words.into(), size: look.size * self.k(), ..look };
         self.put(Kind::Text(look), at, coming, going)
     }
     /// a line of words that begins at `at` and gets longer to the right, whatever is typed
@@ -76,6 +76,7 @@ impl Make {
     /// a box without a line around it
     fn bar(&mut self, [l, t, r, b]: [f32; 4], colour: [u8; 4], coming: Motion, going: Motion) {
         let wide = self.wide();
+        // stays English
         let shape = ShapePreset::find("Rectangle").expect("it is in the table");
         let mut c = shape.drawn(self.p.fps, [l * wide, t], [r * wide, b], false, wide);
         if let Some(s) = c.shape_mut() {
@@ -110,9 +111,9 @@ fn with_a_line(m: &mut Make) {
     m.bar([0.07, y - 50.0 * k, 0.07 + wide, y + 66.0 * k], ACCENT, from(Side::Down, coming), from(Side::Down, going));
     let x = 0.07 + 4.0 * wide;
     let name = m.motion(MotionKind::LettersRise, 0.9, 0.2);
-    m.line("Name", [x, y - 16.0 * k], soft(72.0, true), each(Each::Word, name));
+    m.line(&sample("Name"), [x, y - 16.0 * k], soft(72.0, true), each(Each::Word, name));
     let what = m.motion(MotionKind::Rise, 0.6, 0.45);
-    m.line("What they do", [x, y + 46.0 * k], TextStyle { color: PALE, ..soft(40.0, false) }, what);
+    m.line(&sample("What they do"), [x, y + 46.0 * k], TextStyle { color: PALE, ..soft(40.0, false) }, what);
 }
 
 /// two boxes in the middle, so they stay under their words however long these get
@@ -123,40 +124,40 @@ fn on_a_bar(m: &mut Make) {
         let look = TextStyle { color: DARK, back: Some(colour), ..look(size, true) };
         m.text(words, [0.5, y], look, coming).anim_out = vec![from(Side::Right, going)];
     };
-    tag("Name", y - 32.0 * k, 72.0, [255; 4], 0.0);
-    tag("What they do", y + 64.0 * k, 36.0, ACCENT, 0.2);
+    tag(&sample("Name"), y - 32.0 * k, 72.0, [255; 4], 0.0);
+    tag(&sample("What they do"), y + 64.0 * k, 36.0, ACCENT, 0.2);
 }
 
 fn typed(m: &mut Make) {
     let (y, k) = (m.low(), m.high(1.0));
     let name = m.motion(MotionKind::Typewriter, 1.0, 0.0);
-    m.line("Name", [0.07, y - 16.0 * k], soft(72.0, true), name);
+    m.line(&sample("Name"), [0.07, y - 16.0 * k], soft(72.0, true), name);
     let what = m.motion(MotionKind::Typewriter, 1.0, 0.8);
-    m.line("What they do", [0.07, y + 46.0 * k], TextStyle { color: ACCENT, ..soft(40.0, false) }, what);
+    m.line(&sample("What they do"), [0.07, y + 46.0 * k], TextStyle { color: ACCENT, ..soft(40.0, false) }, what);
 }
 
 fn big(m: &mut Make) {
     let k = m.high(1.0);
     let small = m.motion(MotionKind::Rise, 0.7, 0.0);
-    m.text("A film by you", [0.5, 0.5 - 120.0 * k], TextStyle { color: ACCENT, ..soft(48.0, false) }, small);
+    m.text(&sample("A film by you"), [0.5, 0.5 - 120.0 * k], TextStyle { color: ACCENT, ..soft(48.0, false) }, small);
     let title = m.motion(MotionKind::LettersRise, 1.3, 0.2);
-    let c = m.text("BIG TITLE", [0.5, 0.5], soft(200.0, true), title);
+    let c = m.text(&sample("BIG TITLE"), [0.5, 0.5], soft(200.0, true), title);
     let len = c.len;
     c.anim_loop.push(Motion { len, strength: 0.25, ..Motion::new(MotionKind::SlowIn, Fps { num: 30, den: 1 }) });
 }
 
 fn falling(m: &mut Make) {
     let title = m.motion(MotionKind::LettersBounce, 1.8, 0.0);
-    m.text("Here we go", [0.5, 0.5], soft(180.0, true), title);
+    m.text(&sample("Here we go"), [0.5, 0.5], soft(180.0, true), title);
 }
 
 fn decoded(m: &mut Make) {
     let k = m.high(1.0);
     let title = m.motion(MotionKind::Scramble, 1.8, 0.0);
-    let c = m.text("TOP SECRET", [0.5, 0.5 - 20.0 * k], soft(160.0, true), title);
+    let c = m.text(&sample("TOP SECRET"), [0.5, 0.5 - 20.0 * k], soft(160.0, true), title);
     c.anim_out = c.anim_in.clone();
     let line = m.motion(MotionKind::Scramble, 1.5, 0.6);
-    let c = m.text("Nobody should read this", [0.5, 0.5 + 100.0 * k], TextStyle { color: ACCENT, ..soft(52.0, false) }, line);
+    let c = m.text(&sample("Nobody should read this"), [0.5, 0.5 + 100.0 * k], TextStyle { color: ACCENT, ..soft(52.0, false) }, line);
     c.anim_out = vec![Motion { wait: 0, ..c.anim_in[0].clone() }];
 }
 
@@ -164,33 +165,33 @@ fn number(m: &mut Make) {
     let k = m.high(1.0);
     let count = m.motion(MotionKind::Counter, 2.5, 0.0);
     let pop = m.motion(MotionKind::ZoomIn, 0.5, 0.0);
-    m.text("1,250,000", [0.5, 0.5 - 30.0 * k], soft(210.0, true), count).anim_in.push(pop);
+    m.text(&sample("1,250,000"), [0.5, 0.5 - 30.0 * k], soft(210.0, true), count).anim_in.push(pop);
     let what = m.motion(MotionKind::Rise, 0.7, 0.4);
-    m.text("views in a week", [0.5, 0.5 + 105.0 * k], TextStyle { color: ACCENT, ..soft(60.0, false) }, what);
+    m.text(&sample("views in a week"), [0.5, 0.5 + 105.0 * k], TextStyle { color: ACCENT, ..soft(60.0, false) }, what);
 }
 
 fn chapter(m: &mut Make) {
     let (k, wide) = (m.high(1.0), 180.0 * m.high(1.0) / m.wide());
     let part = m.motion(MotionKind::Rise, 0.6, 0.0);
-    m.text("Chapter 1", [0.5, 0.5 - 90.0 * k], TextStyle { color: ACCENT, ..soft(52.0, false) }, part);
+    m.text(&sample("Chapter 1"), [0.5, 0.5 - 90.0 * k], TextStyle { color: ACCENT, ..soft(52.0, false) }, part);
     let (coming, going) = (m.motion(MotionKind::Curtain, 0.7, 0.15), m.motion(MotionKind::Curtain, 0.4, 0.0));
     m.bar([0.5 - wide, 0.5 - 45.0 * k, 0.5 + wide, 0.5 - 41.0 * k], [255; 4], coming, going);
     let name = m.motion(MotionKind::LettersRise, 1.0, 0.3);
-    m.text("How it began", [0.5, 0.5 + 25.0 * k], soft(110.0, true), each(Each::Word, name));
+    m.text(&sample("How it began"), [0.5, 0.5 + 25.0 * k], soft(110.0, true), each(Each::Word, name));
 }
 
 fn quote(m: &mut Make) {
     let words = m.motion(MotionKind::LettersRise, 2.5, 0.0);
     let look = TextStyle { wide: Some(0.8), ..soft(110.0, true) };
-    m.text("Say something here\nthat people will remember", [0.5, 0.5], look, each(Each::Word, words));
+    m.text(&sample("Say something here\nthat people will remember"), [0.5, 0.5], look, each(Each::Word, words));
 }
 
 /// they last as long as they take, see `clips`
 fn credits(m: &mut Make) {
-    let words = "Director\nAnn Lee\n\nCamera\nBen Ford\n\nMusic\nCleo Park\n\nThank you for watching";
+    let words = sample("Director\nAnn Lee\n\nCamera\nBen Ford\n\nMusic\nCleo Park\n\nThank you for watching");
     let still = m.motion(MotionKind::Fade, 0.1, 0.0);
     let roll = m.motion(MotionKind::Credits, 1.0, 0.0);
-    let c = m.text(words, [0.5; 2], look(56.0, true), still);
+    let c = m.text(&words, [0.5; 2], look(56.0, true), still);
     (c.anim_in, c.anim_out, c.anim_loop) = (vec![], vec![], vec![roll]);
 }
 
@@ -334,4 +335,93 @@ pub fn picture(ed: &mut Editor, ui: &Ui, title: &'static Title, over: bool, left
         ui.ctx().request_repaint();
     }
     Some(tex)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::render::{Gpu, Renderer, place};
+
+    fn editor(size: (u32, u32), fps: u32) -> Editor {
+        let r = Renderer::new(Gpu::headless().unwrap());
+        let mut ed = Editor::new(egui::Context::default(), r);
+        ed.p = Project { w: size.0, h: size.1, fps: Fps { num: fps, den: 1 }, magnetic: false, ..Default::default() }.into();
+        ed.base = ed.p.clone();
+        ed
+    }
+
+    #[test]
+    fn titles_fit_every_shape_of_a_video() {
+        for lang in &crate::lang::ALL {
+            crate::lang::speak(lang.code);
+            for size in [(1920, 1080), (1080, 1920), (1080, 1080), (2560, 1080)] {
+                let mut ed = editor(size, 60);
+                for title in &TITLES {
+                    let what = format!("{} at {size:?} in {}", title.name, lang.code);
+                    let before = ed.p.tracks.iter().flat_map(|t| &t.clips).count();
+                    put(&mut ed, title);
+                    let mut p = (*ed.p).clone();
+                    let new: Vec<Clip> = p.tracks.iter().flat_map(|t| &t.clips).cloned().collect();
+                    let main = p.clip(*ed.sel.first().unwrap()).unwrap().clone();
+                    let mine: Vec<&Clip> =
+                        new.iter().filter(|c| c.id == main.id || main.group.is_some() && c.group == main.group).collect();
+                    assert_eq!(new.len(), before + mine.len(), "{what}: all of it is one group");
+                    assert!(main.words().is_some() && ed.focus_text, "{what}: one types over it");
+                    for c in mine.iter().filter(|c| !c.rolls()) {
+                        let canvas = (size.0 as f32, size.1 as f32);
+                        let u = place(c, 90.0, &[], ed.renderer.natural(&p, c), canvas);
+                        let (a, b) = (u.at(0.0, 0.0), u.at(1.0, 1.0));
+                        // a line of its own length may reach further than its words
+                        let wide = matches!(&c.kind, Kind::Text(s) if s.wide.is_some());
+                        assert!(a[0] > 0.0 && a[1] > 0.0 && b[1] < canvas.1 && (wide || b[0] < canvas.0), "{what}: {a:?} {b:?}");
+                    }
+                    let was = p.clone();
+                    p.check().unwrap();
+                    assert!(p.tracks == was.tracks, "{what} keeps to the limits");
+                }
+            }
+        }
+        crate::lang::speak("en");
+    }
+
+    #[test]
+    fn credits_are_gone_with_the_last_frame() {
+        let mut ed = editor((1920, 1080), 30);
+        put(&mut ed, TITLES.last().unwrap());
+        let p = ed.p.clone();
+        let c = p.clip(*ed.sel.first().unwrap()).unwrap();
+        let (far, step) = roll_of(&p, c, &c.anim_loop[0], 0.0, ed.renderer.natural(&p, c));
+        assert_eq!(step, calm(&p));
+        assert!((0.0..step).contains(&(step * c.len as f32 - far)), "{far} in {} frames", c.len);
+    }
+
+    /// Not a test: every title large, at four moments. `cargo test title_sheet -- --ignored`, `ONLY=credits` for some, `SIZE=1080x1920`
+    #[test]
+    #[ignore]
+    fn title_sheet() {
+        let only = std::env::var("ONLY").unwrap_or_default().to_lowercase();
+        let size = std::env::var("SIZE").ok().and_then(|s| s.split_once('x').map(|(w, h)| (w.parse().unwrap(), h.parse().unwrap())));
+        let (w, h) = size.unwrap_or((1920, 1080));
+        crate::lang::speak(if std::env::var("SPEAK").as_deref() == Ok("ru") { "ru" } else { "en" });
+        let d = crate::media::tests::dir("title_sheet");
+        for title in TITLES.iter().filter(|t| t.name.to_lowercase().contains(&only)) {
+            let mut ed = editor((w, h), 30);
+            put(&mut ed, title);
+            let p = ed.p.clone();
+            let len = p.end();
+            let small = (w / 3, h / 3);
+            let mut all = vec![];
+            for f in [len / 20, len / 9, len / 4, len / 2, len - 5] {
+                all.extend(ed.renderer.project_picture(&p, f, small).data);
+            }
+            all.chunks_exact_mut(4).for_each(|p| p[3] = 255);
+            let raw = d.join("raw");
+            std::fs::write(&raw, all).unwrap();
+            let out = format!("shots/title-{}.png", title.name.to_lowercase().replace(' ', "-"));
+            let args = ["-f", "rawvideo", "-pix_fmt", "rgba", "-s", &format!("{}x{}", small.0, small.1 * 5), "-i", raw.to_str().unwrap()];
+            crate::media::tests::make(&args, std::path::Path::new(&out));
+        }
+        crate::media::tests::clear(&d);
+        crate::lang::speak("en");
+    }
 }

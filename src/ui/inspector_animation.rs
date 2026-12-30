@@ -214,7 +214,11 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
         if info.letters && m.kind != MotionKind::Counter {
             let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), theme::ROW), Sense::hover());
             let hints = [t!("One letter after the other"), t!("One word after the other"), t!("One line after the other")];
-            let all: Vec<_> = Each::ALL.iter().zip(hints).map(|((e, name), hint)| (t!(name), hint, *e == m.each)).collect();
+            let all: Vec<_> = Each::ALL
+                .iter()
+                .zip(hints)
+                .map(|((e, name), hint)| (crate::lang::text_in("animation", name), hint, *e == m.each))
+                .collect();
             if let Some(i) = widgets::choice(ui, rect, &all) {
                 (m.each, play) = (Each::ALL[i].0, true);
             }

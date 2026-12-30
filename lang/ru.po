@@ -1183,6 +1183,18 @@ msgstr "Дрожание"
 msgid "Ticker"
 msgstr "Бегущая строка"
 
+msgid "Letters bounce"
+msgstr "Буквы падают"
+
+msgid "Scramble"
+msgstr "Шифр"
+
+msgid "Counter"
+msgstr "Счётчик"
+
+msgid "Credits"
+msgstr "Титры"
+
 # ---------- model/automation.rs ----------
 
 msgid "Volume"
@@ -1414,6 +1426,21 @@ msgstr "значения, за которым он следует, уже нет
 
 msgid "the result is too large"
 msgstr "результат слишком большой"
+
+# ---------- model/each.rs ----------
+
+msgid "Letters"
+msgstr "Буквы"
+
+msgid "Words"
+msgstr "Слова"
+
+msgctxt "animation"
+msgid "Lines"
+msgstr "Строки"
+
+msgid "Lines"
+msgstr "Линии"
 
 # ---------- model/ease.rs ----------
 
@@ -1993,9 +2020,6 @@ msgstr "Старый экран"
 
 msgid "scan lines crt tv monitor tube retro arcade"
 msgstr "строки элт телевизор монитор кинескоп ретро"
-
-msgid "Lines"
-msgstr "Линии"
 
 msgid "Number"
 msgstr "Количество"
@@ -9825,9 +9849,6 @@ msgstr "Другая картинка..."
 msgid "The picture is missing, choose one"
 msgstr "Картинки нет, выберите другую"
 
-msgid "Letters"
-msgstr "Буквы"
-
 msgid "Line length"
 msgstr "Длина строки"
 
@@ -10082,6 +10103,18 @@ msgstr "Убрать: {}"
 msgid "One cycle"
 msgstr "Один круг"
 
+msgid "One letter after the other"
+msgstr "Буква за буквой"
+
+msgid "One word after the other"
+msgstr "Слово за словом"
+
+msgid "One line after the other"
+msgstr "Строка за строкой"
+
+msgid "Write a number into the text, and it counts up to it."
+msgstr "Впишите в текст число, и счётчик дойдёт до него."
+
 msgid "The distance from the end of one copy to the beginning of the next. 100 % is the whole picture, so only one is there"
 msgstr "Расстояние от конца одной копии до начала следующей. 100 % — это весь кадр, поэтому копия только одна"
 
@@ -10102,6 +10135,21 @@ msgstr "Эта анимация умеет больше, чем ключевые
 
 msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "Анимация теперь в ключевых кадрах, меняйте её в панели «Ключевые кадры»"
+
+msgid "1 pixel per frame"
+msgstr "1 пиксель за кадр"
+
+msgid "{step} pixels per frame"
+msgstr "{step} {step|пиксель|пикселя|пикселей} за кадр"
+
+msgid "Always whole pixels, so the text doesn't shake. A longer clip is slower, a shorter one faster"
+msgstr "Всегда целое число пикселей, чтобы текст не дрожал. Чем длиннее клип, тем медленнее титры"
+
+msgid "over {late} s before the clip ends"
+msgstr "закончатся за {late} с до конца клипа"
+
+msgid "End the clip there"
+msgstr "Закончить клип там же"
 
 msgid "At its own pace"
 msgstr "В своём темпе"
@@ -11149,6 +11197,12 @@ msgstr "Из файла SRT, VTT или ASS или написанные здес
 msgid "Titles, captions and names on the video"
 msgstr "Титры, субтитры и имена на видео"
 
+msgid "Animated"
+msgstr "С анимацией"
+
+msgid "Names, titles, numbers and credits that move"
+msgstr "Плашки с именами, заголовки, числа и титры, которые движутся"
+
 msgid "Titles of gold, glass or neon, and one in a room"
 msgstr "Титры из золота, стекла или неона и один в комнате"
 
@@ -11157,6 +11211,102 @@ msgstr "Применить к выбранному тексту"
 
 msgid "Styles of your own come here: the bookmark in the details of a text saves how it looks."
 msgstr "Здесь появятся ваши стили: сохранить вид текста можно закладкой в его свойствах."
+
+# ---------- ui/library/titles.rs ----------
+
+msgid "Name with a line"
+msgstr "Имя с линией"
+
+msgid "lower third who person interview"
+msgstr "плашка кто человек интервью"
+
+msgid "Name on a bar"
+msgstr "Имя на плашке"
+
+msgid "lower third who person news"
+msgstr "плашка кто человек новости"
+
+msgid "Typed name"
+msgstr "Имя с клавиатуры"
+
+msgid "lower third typewriter person"
+msgstr "плашка печатная машинка человек"
+
+msgid "Big title"
+msgstr "Крупный титр"
+
+msgid "intro opening film"
+msgstr "интро начало фильм заставка"
+
+msgid "Falling letters"
+msgstr "Падающие буквы"
+
+msgid "bounce drop fun intro"
+msgstr "прыгают отскок падение весёлый интро"
+
+msgid "Decoded"
+msgstr "Расшифровка"
+
+msgid "scramble hacker matrix random tech code"
+msgstr "шифр хакер матрица случайные код"
+
+msgid "Counting up"
+msgstr "Счётчик"
+
+msgid "counter count up statistics subscribers views money"
+msgstr "счётчик счёт статистика подписчики просмотры деньги"
+
+msgid "Chapter"
+msgstr "Глава"
+
+msgid "section part episode heading"
+msgstr "раздел часть серия заголовок"
+
+msgid "Word by word"
+msgstr "Слово за словом"
+
+msgid "quote saying lines"
+msgstr "цитата фраза строки"
+
+msgid "credit roll end names cast crew scroll"
+msgstr "конец имена актёры команда бегущие прокрутка"
+
+msgid "What they do"
+msgstr "Чем занимается"
+
+msgid "A film by you"
+msgstr "Ваш фильм"
+
+msgid "BIG TITLE"
+msgstr "НАЗВАНИЕ"
+
+msgid "Here we go"
+msgstr "Поехали"
+
+msgid "TOP SECRET"
+msgstr "СЕКРЕТНО"
+
+msgid "Nobody should read this"
+msgstr "Этого никто не должен прочесть"
+
+msgid "views in a week"
+msgstr "просмотров за неделю"
+
+msgctxt "in the video"
+msgid "1,250,000"
+msgstr "1 250 000"
+
+msgid "Chapter 1"
+msgstr "Глава 1"
+
+msgid "How it began"
+msgstr "Как всё началось"
+
+msgid "Say something here\nthat people will remember"
+msgstr "Скажите здесь то,\nчто запомнят"
+
+msgid "Director\nAnn Lee\n\nCamera\nBen Ford\n\nMusic\nCleo Park\n\nThank you for watching"
+msgstr "Режиссёр\nАнна Лис\n\nОператор\nБорис Форд\n\nМузыка\nКлим Парк\n\nСпасибо за просмотр"
 
 # ---------- ui/library/transitions.rs ----------
 
