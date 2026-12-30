@@ -231,7 +231,7 @@ fn wipe(uv: vec2f) -> vec4f {
 }
 ```
 
-- `old_at(uv)` and `new_at(uv)` are the finished pictures of both sides, as large as the canvas and clear where nothing is. `now()` is how far it is with its easing, `clock()` without, `middle()` is 0 at both ends and 1 in the middle. The rest is in `transitions/header.wgsl` and in the header of the effects.
+- `old_at(uv)` and `new_at(uv)` are the finished pictures of both sides, as large as the canvas and clear where nothing is. `now()` is how far it is with its easing, `clock()` without, `middle()` is 0 at both ends and 1 in the middle. For pictures that stand in space `hit` and `sheet`, with `backdrop` behind them. The rest is in `transitions/header.wgsl` and in the header of the effects.
 - It has to begin as the old picture and end as the new one. Mix with `cross`, not `over`: under a text the old one would stay until the last frame and then jump away.
 - `by("name", "radius")` makes the picture smaller for `radius * middle()`, so use that length in the shader too.
 - `picture: true` lets the user choose a file that `src_at` shows in the first pass, `e.solid` is 1 when there is one.

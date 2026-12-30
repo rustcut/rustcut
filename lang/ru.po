@@ -2490,6 +2490,15 @@ msgstr "затухание тёмный уход выход"
 msgid "defocus soft dreamy"
 msgstr "расфокус мягко сон блюр"
 
+msgid "Through a colour"
+msgstr "Через цвет"
+
+msgid "fade dip white red solid"
+msgstr "затемнение белый красный заливка сплошной"
+
+msgid "mosaic squares censor retro blocks 8 bit"
+msgstr "мозаика квадраты цензура ретро блоки 8 бит пиксели"
+
 msgid "Flash"
 msgstr "Вспышка"
 
@@ -2510,6 +2519,36 @@ msgstr "Прогар плёнки"
 
 msgid "fire hole melt paper flame"
 msgstr "огонь дыра плавится бумага пламя"
+
+msgid "additive film dissolve bloom dreamy soft light"
+msgstr "растворение плёнка мечта мягкий свет сияние"
+
+msgid "Light sweep"
+msgstr "Луч света"
+
+msgid "beam ray shine wipe laser scan"
+msgstr "луч блеск шторка лазер сканер полоса"
+
+msgid "Bokeh"
+msgstr "Боке"
+
+msgid "circles lights out of focus party christmas dreamy"
+msgstr "круги огни расфокус праздник новый год вечеринка"
+
+msgid "Strobe"
+msgstr "Стробоскоп"
+
+msgid "flash cut beat music club party fast"
+msgstr "вспышки бит музыка клуб вечеринка быстро"
+
+msgid "Flashes"
+msgstr "Вспышки"
+
+msgid "Fog"
+msgstr "Туман"
+
+msgid "smoke clouds mist steam dream"
+msgstr "дым облака дымка пар сон"
 
 msgid "Push"
 msgstr "Толкание"
@@ -2575,11 +2614,112 @@ msgstr "Конец"
 msgid "Out"
 msgstr "Наружу"
 
+msgid "pull rubber elastic streaks smear fast"
+msgstr "тянуть резина смазывание полосы быстро"
+
+msgid "drop fall ball fun elastic jump"
+msgstr "падение мяч прыжок весело отскок"
+
+msgid "hit impact earthquake camera action beat"
+msgstr "удар землетрясение камера экшен бит"
+
+msgctxt "timeline"
+msgid "Split"
+msgstr "Разрезать"
+
+msgid "Split"
+msgstr "Разделить"
+
+msgid "open halves barn doors curtain part middle"
+msgstr "раскрыть половины занавес шторы середина"
+
+msgctxt "visualiser"
+msgid "Line"
+msgstr "Линия"
+
+msgid "Line"
+msgstr "Линия"
+
+msgid "Line colour"
+msgstr "Цвет линии"
+
+msgid "Strips"
+msgstr "Полосы"
+
+msgid "bars columns rows slide stagger slices"
+msgstr "столбцы ряды сдвиг ломтики"
+
+msgid "Up and down"
+msgstr "Вверх и вниз"
+
+msgid "Sideways"
+msgstr "В стороны"
+
+msgid "One by one"
+msgstr "По очереди"
+
+msgid "rgb slide channels chromatic offset music"
+msgstr "каналы аберрация сдвиг музыка цвета"
+
+msgid "Blink"
+msgstr "Моргание"
+
+msgid "eye eyes close open wake up pov"
+msgstr "глаз глаза веки проснуться от первого лица"
+
+msgid "Blinks"
+msgstr "Сколько раз"
+
+msgid "Off the hook"
+msgstr "Срыв с крючка"
+
+msgid "fall drop hang pendulum photo wall frame swing"
+msgstr "падение висит маятник фото стена рамка качается"
+
+msgid "Hangs on"
+msgstr "Висит"
+
 msgid "Page"
 msgstr "Страница"
 
 msgid "turn curl peel paper book"
 msgstr "перевернуть загнуть бумага книга листать"
+
+msgid "Cube"
+msgstr "Куб"
+
+msgid "box rotate turn sides dice"
+msgstr "коробка вращение грани кубик поворот"
+
+msgid "card turn over back coin"
+msgstr "карта перевернуть оборот монета"
+
+msgid "Doors"
+msgstr "Двери"
+
+msgid "open walk through hall gate enter wings"
+msgstr "открыть войти ворота зал створки пройти"
+
+msgid "Walk"
+msgstr "Проход"
+
+msgid "Cards"
+msgstr "Карточки"
+
+msgid "gallery zoom out over swap photos carousel step back"
+msgstr "галерея отъезд фото карусель лента шаг назад"
+
+msgid "Round corners"
+msgstr "Скруглить углы"
+
+msgid "Accordion"
+msgstr "Гармошка"
+
+msgid "fold paper pleats leporello map blinds"
+msgstr "складки бумага сложить карта жалюзи"
+
+msgid "Folds"
+msgstr "Складки"
 
 msgid "linear edge reveal swipe diagonal"
 msgstr "линейный край открыть смахнуть диагональ"
@@ -2607,16 +2747,6 @@ msgstr "Открывается"
 
 msgid "Closes"
 msgstr "Закрывается"
-
-msgctxt "visualiser"
-msgid "Line"
-msgstr "Линия"
-
-msgid "Line"
-msgstr "Линия"
-
-msgid "Line colour"
-msgstr "Цвет линии"
 
 msgid "love wedding valentine shape mask"
 msgstr "любовь свадьба валентин форма маска"
@@ -2663,8 +2793,140 @@ msgstr "Спираль"
 msgid "Bright first"
 msgstr "Сначала светлое"
 
+msgid "Aperture"
+msgstr "Диафрагма"
+
+msgid "camera shutter iris blades lens photo"
+msgstr "камера затвор лепестки объектив фото ирис"
+
+msgid "Blades"
+msgstr "Лепестки"
+
+msgid "Honeycomb"
+msgstr "Соты"
+
+msgid "hexagon cells bee technology game future"
+msgstr "шестиугольники ячейки пчела технологии игра будущее"
+
+msgid "From the middle"
+msgstr "От центра"
+
+msgid "To the middle"
+msgstr "К центру"
+
+msgid "Colour stripes"
+msgstr "Цветные полосы"
+
+msgid "bars motion graphics logo brand diagonal bands"
+msgstr "моушн графика логотип бренд диагональ ленты"
+
+msgid "Colour 1"
+msgstr "Цвет 1"
+
+msgid "Colour 3"
+msgstr "Цвет 3"
+
+msgid "Torn paper"
+msgstr "Рваная бумага"
+
+msgid "rip sheet collage scrapbook edge"
+msgstr "порвать разрыв лист коллаж край"
+
+msgid "Slant"
+msgstr "Наклон"
+
+msgid "Torn edge"
+msgstr "Край"
+
+msgid "Speed lines"
+msgstr "Линии скорости"
+
+msgid "anime manga comic action rays focus"
+msgstr "аниме манга комикс экшен лучи фокус"
+
+msgid "Pieces"
+msgstr "Из частей"
+
+msgid "squares random chess checkerboard grid pop"
+msgstr "квадраты случайно шахматы сетка клетки"
+
+msgid "Order"
+msgstr "Порядок"
+
+msgid "Random"
+msgstr "Случайно"
+
+msgid "Chess"
+msgstr "Шахматы"
+
+msgid "Diagonal"
+msgstr "По диагонали"
+
+msgid "Flip tiles"
+msgstr "Плитки"
+
+msgid "mosaic turn over wave grid billboard"
+msgstr "мозаика перевернуть волна сетка табло"
+
+msgid "Shatter"
+msgstr "Осколки"
+
+msgid "glass break broken explode shards window"
+msgstr "стекло разбить взрыв разлёт окно"
+
+msgid "water drop ring wave pond"
+msgstr "вода капля круги волна пруд"
+
+msgid "Dream"
+msgstr "Сон"
+
+msgid "memory flashback wavy swim heat old film"
+msgstr "воспоминание флешбэк волны жара старое кино сон"
+
+msgid "Waves"
+msgstr "Волны"
+
+msgid "Liquid"
+msgstr "Жидкость"
+
+msgid "flow paint stir oil morph melt fluid"
+msgstr "краска течёт перемешать масло морфинг"
+
+msgid "Swirl"
+msgstr "Водоворот"
+
+msgid "twist whirlpool vortex spiral turn"
+msgstr "закрутить вихрь воронка спираль"
+
+msgid "Melt"
+msgstr "Стекание"
+
+msgid "run down drip doom game columns wipe"
+msgstr "тает капает дум игра столбцы стечь плавится"
+
+msgid "Columns"
+msgstr "Столбцов"
+
+msgid "Uneven"
+msgstr "Неровность"
+
+msgid "mirror star pattern psychedelic trippy"
+msgstr "зеркало звезда узор психоделика"
+
+msgid "Mirrors"
+msgstr "Зеркала"
+
 msgid "digital error broken data tv"
 msgstr "цифровые помехи сбой данные тв"
+
+msgid "tape video recorder tracking noise retro 80s 90s roll"
+msgstr "кассета видик помехи ретро 80-е 90-е плёнка"
+
+msgid "Television"
+msgstr "Телевизор"
+
+msgid "crt switch off on tube line dot retro"
+msgstr "кинескоп выключить включить линия точка ретро"
 
 # ---------- model/file.rs ----------
 
@@ -3032,9 +3294,6 @@ msgstr "Лунный свет"
 msgid "night blue silver romantic ghost pale mystery"
 msgstr "ночь синий серебро романтика призрак бледный тайна"
 
-msgid "Dream"
-msgstr "Сон"
-
 msgid "dreamy soft glow haze memory flashback romantic fairy heaven blur"
 msgstr "мечта мягкий свечение дымка память флешбэк романтика сказка блюр"
 
@@ -3127,9 +3386,6 @@ msgstr "Видно только то, что есть и внутри этой �
 
 msgid "Position"
 msgstr "Положение"
-
-msgid "Round corners"
-msgstr "Скруглить углы"
 
 msgctxt "visualiser"
 msgid "Points"
@@ -3433,9 +3689,6 @@ msgstr "Лучи-взрыв"
 
 msgid "rays comic retro pattern background fon"
 msgstr "лучи комикс ретро узор фон"
-
-msgid "Bokeh"
-msgstr "Боке"
 
 msgid "lights blurry circles night background fon"
 msgstr "огни размытый круги ночь фон"
@@ -4646,11 +4899,6 @@ msgstr "3d пространство"
 
 msgid "Your title"
 msgstr "Ваш титр"
-
-# ---------- model/stagger.rs ----------
-
-msgid "Random"
-msgstr "Случайно"
 
 # ---------- model/text_style.rs ----------
 
@@ -6774,13 +7022,6 @@ msgstr "Кончается здесь. Можно перетащить или в
 
 msgid "What is said"
 msgstr "Что говорят"
-
-msgctxt "timeline"
-msgid "Split"
-msgstr "Разрезать"
-
-msgid "Split"
-msgstr "Разделить"
 
 msgid "At the playhead, or press Enter between two words"
 msgstr "Под плейхедом, или нажмите Enter между двумя словами"
@@ -9343,9 +9584,6 @@ msgstr "От"
 msgid "To"
 msgstr "До"
 
-msgid "Columns"
-msgstr "Столбцов"
-
 msgid "A track that no longer exists"
 msgstr "Дорожка, которой нет"
 
@@ -10394,11 +10632,11 @@ msgstr "{name} на все склейки"
 msgid "Click a transition below to choose another one"
 msgstr "Щёлкните по переходу ниже, чтобы выбрать другой"
 
+msgid "No transitions of your own yet"
+msgstr "Своих переходов пока нет"
+
 msgid "No transition with that name"
 msgstr "Нет перехода с таким именем"
-
-msgid "Try another word"
-msgstr "Попробуйте другое слово"
 
 msgid "Put it before the selected clip, or on the cut closest to the playhead"
 msgstr "Поставить перед выбранным клипом или на склейку, ближайшую к плейхеду"

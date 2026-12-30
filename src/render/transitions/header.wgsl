@@ -74,3 +74,28 @@ fn square(uv: vec2f) -> vec2f {
 fn unsquare(p: vec2f) -> vec2f {
     return p / vec2f(e.size.x / e.size.y, 1.0) + 0.5;
 }
+
+// Pictures that stand in space. The camera is so far in front of the canvas, in canvas heights.
+const EYE = 1.6;
+// Where the look through a place of the canvas meets a sheet: the place on it seen from its middle `o`, and how many times as far
+// away as the canvas that is, below 0 behind the camera. `right` and `low` are the directions of the sheet, 1 long.
+fn hit(p: vec2f, o: vec3f, right: vec3f, low: vec3f) -> vec3f {
+    let look = vec3f(p, EYE);
+    let up = vec3f(right.y * low.z - right.z * low.y, right.z * low.x - right.x * low.z, right.x * low.y - right.y * low.x);
+    let d = dot(look, up);
+    let t = dot(o + vec3f(0.0, 0.0, EYE), up) / select(d, 1e-5, abs(d) < 1e-5);
+    let q = look * t - vec3f(0.0, 0.0, EYE) - o;
+    return vec3f(dot(q, right), dot(q, low), t);
+}
+// one of the pictures as such a sheet, clear beside it
+fn sheet(new_side: bool, h: vec3f) -> vec4f {
+    if h.z < 0.02 {
+        return vec4f(0.0);
+    }
+    let at = unsquare(h.xy);
+    return select(old_at(at), new_at(at), new_side) * inside(at, 1.0 / h.z);
+}
+// What is seen where no picture is. Clear where both of them are, so a text brings no black with it.
+fn backdrop(uv: vec2f, colour: vec4f) -> vec4f {
+    return vec4f(colour.rgb, 1.0) * colour.a * mix(old_at(uv).a, new_at(uv).a, clamp(now(), 0.0, 1.0));
+}

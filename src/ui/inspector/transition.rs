@@ -34,7 +34,11 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         dropdown("kind", area.width(), if unknown { file.as_ref().map_or(first.look.kind.as_str(), |f| &f.name) } else { shown }).show_ui(
             ui,
             |ui| {
+                let mut group = "";
                 for k in TransKind::every().take(if sound { 1 } else { usize::MAX }) {
+                    if std::mem::replace(&mut group, k.look.group) != k.look.group && !sound {
+                        ui.weak(t!(group));
+                    }
                     if ui.selectable_label(k.look.key == first.look.kind && !mixed, name(k)).clicked() {
                         pick = Some(k.look.key);
                     }
