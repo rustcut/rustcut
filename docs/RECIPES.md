@@ -41,6 +41,9 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | the folder of a file, the way to it, a search over name, note and folders | `m.filed.folder`, `p.way_to(folder)`, `p.file_fits(m, words)`, the one that is open: `ed.open_folder()`, a file and what is chosen with it: `ed.those(m)` |
 | the project as the player draws it, baked clips from their files | `ed.as_played(p)`, how far the file of one is: `ed.bake_stage(media)`. Never for an export |
 | who has to be named for a video | `p.credits(timeline)`, `credit_text` |
+| a small picture out of a file of a stranger | `packs::small_png`, it looks at the size before it makes room |
+| something dragged from the library that is fetched when it is let go | `library::Far` as the payload |
+| hear a sound that is in no project | `freesound::hear(ed, number, \|\| probe(..))`, and `ed.freesound.heard(number, ..)` in every picture that shows it |
 | a file dialog | `ed.ask(Ask::...)` |
 | point at a button in the tutorial | `tutorial::spot(ui, name, rect)` where it is drawn, those of the toolbar and the player do so already. A step of a course is data in `ui/tutorial/first.rs`, one of a short lesson a branch in `lessons.rs`, see [A course](#a-course) |
 | what was copied last, here or in another program | `ui/paste.rs`: `look()`, never in the thread of the window. A kind of its own is a variant of `Copied` |

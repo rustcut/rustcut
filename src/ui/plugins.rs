@@ -691,7 +691,9 @@ fn question(ed: &mut Editor, ctx: &Context) {
             t!("You see and hear the project without them, and they stay in it"),
         )
     };
-    let Some(yes) = trust(ctx, title, "strange plugins", &names, why, without) else { return };
+    let Some(yes) = trust(ctx, title, "strange plugins", &names, why, [t!("Switch them on"), t!("Leave them off"), without]) else {
+        return;
+    };
     ed.plugins.asks = false;
     if !effects.is_empty() {
         effect_files::answer(ed, effects, yes);

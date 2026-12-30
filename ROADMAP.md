@@ -365,15 +365,15 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] VST3, CLAP and VST2 plugins for sound. *So far: CLAP, VST3 and VST2 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*
 
 **Library**
-- [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets
+- [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets. *So far: all but music and stickers of your own. Stickers and sounds that others share stay in it once you took them.*
 - [x] Templates with slots, where you only drop in your own media
-- [ ] Free community packs, with the licence of each item shown
+- [ ] Free community packs, with the licence of each item shown. *So far: built, with five packs of our own in [packs/](packs/README.md). They are shown once the repository rustcut/packs is there.*
 
 **Capture and sharing**
 - [ ] Record the screen, a window, a game, the webcam and each sound source separately. *So far: all of it on Windows and on Linux with X11, seen working on a virtual X11 screen only. Nobody has tried a real webcam, the sound of the computer or Windows. No Wayland and no Mac.*
 - [ ] Show key presses, highlight the cursor and zoom on clicks
 - [x] Safe zones for TikTok, Reels and Shorts
-- [ ] Optional upload to YouTube, TikTok and other sites, using your own account
+- [ ] Optional upload to YouTube, TikTok and other sites, using your own account. *So far: after an export their upload pages open in the browser, with title, chapters and credits to copy. What a real upload needs is in [docs/UPLOAD.md](docs/UPLOAD.md).*
 - [ ] Thumbnail maker
 
 ## 1.0: ready for production

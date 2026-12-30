@@ -1,9 +1,9 @@
 use super::speed::Speed;
 use super::{Lanes, Row, View, ZOOM, overview};
-use crate::freesound::Found;
 use crate::model::*;
 use crate::ui::inspector::effects::TAB;
 use crate::ui::inspector::ramp::times;
+use crate::ui::library::Far;
 use crate::ui::library::effects::Dragged;
 use crate::ui::library::luts;
 use crate::ui::{Action, Editor, Swap, theme};
@@ -970,8 +970,8 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
     let file = area.dnd_hover_payload::<Id>();
     let ready =
         area.dnd_hover_payload::<(TrackKind, Clip)>().or(effects.as_ref().map(|e| Arc::new((TrackKind::Video, Clip::layer(ed.p.fps, e)))));
-    // a sound that is fetched once it is let go
-    let far = area.dnd_hover_payload::<Found>();
+    // what is fetched once it is let go
+    let far = area.dnd_hover_payload::<Far>();
     let Some(pos) = pos.filter(|_| file.is_some() || ready.is_some() || far.is_some()) else {
         if std::mem::take(&mut v.dropping) {
             ed.p = ed.base.clone();
@@ -1015,7 +1015,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
             (_, Some(c)) => Some((c.0, Clip { id: p.id(), start: at.max(0), ..c.1.clone() })),
             _ => far.as_ref().and_then(|f| {
                 let id = p.id();
-                p.media.push(f.soon(id));
+                p.media.push(Media { id, ..f.soon.clone() });
                 p.clip_from(id, at.max(0))
             }),
         };
@@ -1063,13 +1063,14 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
     v.note = refused.map(String::from).or(on_a_line.then(|| t!("New track").into()));
     v.dropping = true;
     if let Some(f) = far {
-        if area.dnd_release_payload::<Found>().is_some() {
+        if area.dnd_release_payload::<Far>().is_some() {
             let place = new.and_then(|id| Some((ed.p.find(id)?.0, ed.p.clip(id)?.start)));
-            let row = place.and_then(|p| ed.p.of_kind(TrackKind::Audio).iter().position(|t| *t == p.0));
+            let kind = if f.soon.video { TrackKind::Video } else { TrackKind::Audio };
+            let row = place.and_then(|p| ed.p.of_kind(kind).iter().position(|t| *t == p.0));
             ed.p = base;
             (v.dropping, v.snap, v.note) = (false, None, None);
             if let Some((_, frame)) = place {
-                ed.add_found((*f).clone(), Some(crate::ui::Drop { row: row.map(|r| (TrackKind::Audio, r)), frame }));
+                (f.add)(ed, crate::ui::Drop { row: row.map(|r| (kind, r)), frame });
             }
         }
         return;

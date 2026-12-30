@@ -13,7 +13,7 @@ use crate::ui::settings::config_dir;
 use crate::ui::thumbs::Strip;
 use crate::ui::widgets::{big, elide, icon_at, icons, length, main, ring, window};
 use crate::ui::workspace::Panel;
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, packs, theme};
 use eframe::egui::text::CCursorRange;
 use eframe::egui::{
     self, Align, Color32, ColorImage, IconData, Layout, Painter, Rect, RichText, Sense, TextEdit, TextureHandle, Ui, pos2, vec2,
@@ -86,7 +86,7 @@ fn free(dir: &Path, name: &str) -> PathBuf {
 }
 
 /// Copies a template of somebody else into the folder, unless it is no good or in there already. Gives its place there.
-fn keep(from: &Path, dir: &Path) -> Result<PathBuf, String> {
+pub fn keep(from: &Path, dir: &Path) -> Result<PathBuf, String> {
     let name = from.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     Template::look(from).map_err(|e| if e.starts_with(&name) { e } else { format!("{name}: {e}") })?;
     let bad = |e: std::io::Error| format!("{name}: {}", plain(&e));
@@ -412,13 +412,21 @@ fn cards(ed: &mut Editor, ctx: &egui::Context) {
     let (mut start, mut add) = (None, false);
     window(ctx, "Templates", "templates", &mut open, 760.0, None, |ui| {
         ui.horizontal(|ui| {
-            ui.weak(t!("Choose one, drop your clips into it, done. Everything in it can be changed."));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(8.0);
-                add = ui.add(big("Add from a file")).on_hover_text(t!("A template someone gave you")).clicked();
+                if !packs::is_open(ed, packs::TEMPLATES) {
+                    add = ui.add(big("Add from a file")).on_hover_text(t!("A template someone gave you")).clicked();
+                }
+                packs::button(ed, ui);
+                let about = t!("Choose one, drop your clips into it, done. Everything in it can be changed.");
+                ui.with_layout(Layout::left_to_right(Align::Center).with_main_wrap(true), |ui| ui.weak(about));
             });
         });
         ui.add_space(8.0);
+        if packs::is_open(ed, packs::TEMPLATES) {
+            let area = ui.allocate_exact_size(vec2(ui.available_width(), 420.0), Sense::hover()).0;
+            return packs::view(ed, &mut ui.new_child(egui::UiBuilder::new().max_rect(area)), packs::TEMPLATES);
+        }
         let all = ed.templates.cards.clone();
         let (ours, own): (Vec<&Card>, Vec<&Card>) = all.iter().partition(|c| matches!(c.from, From::Ready(_)));
         let high = |w: f32| (w * 9.0 / 16.0).round() + WORDS;

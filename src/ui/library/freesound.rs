@@ -1,4 +1,5 @@
 //! Sounds of freesound.org in the library: type a word, Enter, listen, add. Nothing is asked before somebody presses Enter.
+use super::Far;
 use crate::audio::Bank;
 use crate::freesound::{APPLY, Ask, BARS, Found, Freesound, KINDS, LENGTHS, Trouble, has_key};
 use crate::media::cache_dir;
@@ -46,6 +47,16 @@ impl State {
     /// The player is about to play something else.
     pub fn halt(&mut self) {
         (self.wanted, self.playing) = (None, None);
+    }
+    /// How far the sound with this number is, 0 while it is on its way. Whoever shows it asks in every picture, or it falls silent.
+    pub fn heard(&mut self, id: u64, now: i64) -> Option<f32> {
+        let on = self.playing.as_ref().filter(|p| p.0 == id).map(|p| now as f32 / p.1.duration().max(1) as f32);
+        self.shown |= on.is_some();
+        on.or((self.wanted == Some(id)).then_some(0.0))
+    }
+    /// how its wave looks, known once it was heard
+    pub fn wave(&self, id: u64) -> Option<&Vec<u8>> {
+        self.waves.get(&id)
     }
     pub fn plays(&self) -> bool {
         self.playing.is_some()
@@ -230,12 +241,12 @@ fn named(ed: &mut Editor, ui: &mut Ui, n: usize) {
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
         if ui
             .button(t!("Copy credits"))
-            .on_hover_text(t!("For the description of your video: who made the sounds on the timeline, and where they are"))
+            .on_hover_text(t!("For the description of your video: who made the sounds and stickers on the timeline, and where they are"))
             .clicked()
         {
             ed.copy_credits();
         }
-        let text = if n == 1 { t!("1 sound needs credit").to_string() } else { tf!("{n} sounds need credit") };
+        let text = if n == 1 { t!("1 file needs credit").to_string() } else { tf!("{n} files need credit") };
         let rect = ui.available_rect_before_wrap();
         elide(ui.painter(), rect.left_center(), rect.width() - 6.0, &text, theme::BODY, theme::DIM);
     });
@@ -342,7 +353,8 @@ fn row(ed: &Editor, ui: &mut Ui, f: &Found, rect: Rect) -> Option<Do> {
     paint.galley(pos2(end, second - short.size().y / 2.0), short, color);
     elide(&paint, pos2(left, second), end - 8.0 - left, &c.by, theme::SMALL, theme::DIM);
 
-    r.dnd_set_drag_payload(f.clone());
+    let far = f.clone();
+    r.dnd_set_drag_payload(Far { soon: f.soon(0), add: Box::new(move |ed, at| ed.add_found(far.clone(), Some(at))) });
     if r.dragged()
         && let Some(at) = ui.ctx().pointer_latest_pos()
     {
@@ -375,7 +387,7 @@ fn row(ed: &Editor, ui: &mut Ui, f: &Found, rect: Rect) -> Option<Do> {
 }
 
 /// Bars around a middle line, those that were heard are light. A flat line as long as nobody knows them.
-fn wave(paint: &Painter, rect: Rect, bars: Option<&Vec<u8>>, at: Option<f32>) {
+pub fn wave(paint: &Painter, rect: Rect, bars: Option<&Vec<u8>>, at: Option<f32>) {
     let step = rect.width() / BARS as f32;
     for i in 0..BARS {
         let high = bars.and_then(|b| b.get(i)).map_or(0.0, |v| *v as f32 / 255.0);
@@ -459,9 +471,13 @@ fn send(ed: &mut Editor, a: Ask, like: Option<String>) {
     });
 }
 
-/// Play it, or stop it when it plays.
 fn listen(ed: &mut Editor, f: Found) {
-    let id = f.credit.id;
+    let shop = ed.shop();
+    hear(ed, f.credit.id, move || shop.listen(&f, &cache_dir()));
+}
+
+/// Play it, or stop it when it plays. `fetch` brings it, and `id` is no number of a sound at Freesound when it is from elsewhere.
+pub fn hear(ed: &mut Editor, id: u64, fetch: impl FnOnce() -> Result<Media, String> + Send + 'static) {
     let on = ed.freesound.wanted == Some(id) || ed.freesound.playing.as_ref().is_some_and(|p| p.0 == id);
     ed.play(0.0);
     if on {
@@ -469,9 +485,9 @@ fn listen(ed: &mut Editor, f: Found) {
     }
     ed.freesound.wanted = Some(id);
     *ed.freesound.coming.entry(id).or_default() += 1;
-    let (shop, bank, fps) = (ed.shop(), ed.bank.clone(), ed.p.fps);
+    let (bank, fps) = (ed.bank.clone(), ed.p.fps);
     ed.spawn(move || {
-        let r = shop.listen(&f, &cache_dir()).and_then(|m| ready(&bank, Media { id: 1, ..m }, fps));
+        let r = fetch().and_then(|m| ready(&bank, Media { id: 1, ..m }, fps));
         Msg::Do(Box::new(move |ed| {
             ed.freesound.arrived(id);
             let (p, bars) = match r {

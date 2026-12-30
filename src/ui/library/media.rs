@@ -557,7 +557,8 @@ fn details(ed: &mut Editor, view: &mut View) {
         lines.push((t!("Sound"), yes(m.audio)));
     }
     if let Some(c) = &m.credit {
-        lines.push((t!("From"), tf!("{} on Freesound, {}", seen(&c.by), c.licence_name())));
+        let by = if c.pack.is_empty() { tf!("{} on Freesound", seen(&c.by)) } else { seen(&c.by).into_owned() };
+        lines.push((t!("From"), format!("{by}, {}", c.licence_name())));
         lines.push((t!("Its page"), c.link()));
     }
     let n = ed.p.uses(m.id);

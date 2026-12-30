@@ -111,12 +111,14 @@ fn read<T: Saved>(path: &Path) -> Result<T, String> {
     Ok(what)
 }
 
-/// bring a file from somewhere else in here, under a name that is still free
-fn adopt<T: Saved>(from: &Path, dir: &Path) -> Result<(), String> {
+/// Bring a file from somewhere else to the others of its kind below `home`, under a name that is still free. Gives its place there.
+pub fn adopt<T: Saved>(from: &Path, home: &Path) -> Result<PathBuf, String> {
+    let dir = &home.join(T::FOLDER);
     let what: T = read(from)?;
     let name = from.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let free = (1..).map(|i| file(dir, &if i == 1 { name.clone() } else { format!("{name} {i}") })).find(|p| !p.exists());
-    write(&free.unwrap(), &what)
+    let free = free.unwrap();
+    write(&free, &what).map(|_| free)
 }
 
 fn id<T: Saved>(what: &str) -> UiId {
@@ -233,7 +235,7 @@ pub fn field<T: Saved>(ui: &mut Ui, what: Option<&T>) {
             let ctx = ctx.clone();
             std::thread::spawn(move || {
                 if let Some(from) = rfd::FileDialog::new().add_filter("rustcut", &["json"]).pick_file() {
-                    done::<T>(&ctx, adopt::<T>(&from, &folder::<T>()));
+                    done::<T>(&ctx, adopt::<T>(&from, &config_dir().join("presets")).map(|_| ()));
                 }
             });
         }
@@ -342,7 +344,8 @@ mod tests {
         assert_eq!(read::<Ease>(&path).unwrap(), Ease::Bezier(1.0, 0.0, 0.5, 4.0));
         adopt::<Ease>(&path, &d).unwrap();
         adopt::<Ease>(&path, &d).unwrap();
-        assert!(d.join("___My_ look.json").exists() && d.join("___My_ look 2.json").exists());
+        let there = d.join("curves");
+        assert!(there.join("___My_ look.json").exists() && there.join("___My_ look 2.json").exists());
 
         let mut p = Project::default();
         write(&path, &p).unwrap();

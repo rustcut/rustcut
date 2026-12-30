@@ -1,0 +1,15 @@
+{
+  "name": "Crab stickers",
+  "by": "rustcut",
+  "licence": "CC0-1.0",
+  "about": "Ferris the crab with scissors for arms, and a few marks to point at things",
+  "items": [
+    {"kind": "sticker", "name": "Ferris cuts", "file": "ferris-cuts.png", "picture": "ferris-cuts-card.png", "words": "crab scissors rust", "by": "Karen Rustad Tölva and rustcut"},
+    {"kind": "sticker", "name": "Ferris snips", "file": "ferris-snips.png", "picture": "ferris-snips-card.png", "words": "crab scissors moving animated", "by": "Karen Rustad Tölva and rustcut"},
+    {"kind": "sticker", "name": "Ferris in love", "file": "ferris-in-love.png", "picture": "ferris-in-love-card.png", "words": "crab hearts like", "by": "Karen Rustad Tölva and rustcut"},
+    {"kind": "sticker", "name": "Ferris cool", "file": "ferris-cool.png", "picture": "ferris-cool-card.png", "words": "crab sunglasses", "by": "Karen Rustad Tölva and rustcut"},
+    {"kind": "sticker", "name": "Cut", "file": "cut.png", "picture": "cut-card.png", "words": "burst comic word"},
+    {"kind": "sticker", "name": "Red arrow", "file": "arrow.png", "picture": "arrow-card.png", "words": "hand drawn pointer look here"},
+    {"kind": "sticker", "name": "Red circle", "file": "circle.png", "picture": "circle-card.png", "words": "hand drawn mark look here"}
+  ]
+}

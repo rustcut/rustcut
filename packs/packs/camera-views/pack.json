@@ -1,0 +1,11 @@
+{
+  "name": "Camera views",
+  "by": "rustcut",
+  "licence": "CC0-1.0",
+  "about": "What other eyes see: heat, the dark, and a kaleidoscope",
+  "items": [
+    {"kind": "effect", "name": "Thermal camera", "file": "thermal.wgsl", "picture": "thermal.png", "words": "heat infrared warm cold"},
+    {"kind": "effect", "name": "Night vision", "file": "night-vision.wgsl", "picture": "night-vision.png", "words": "green dark goggles"},
+    {"kind": "effect", "name": "Kaleidoscope", "file": "kaleidoscope.wgsl", "picture": "kaleidoscope.png", "words": "mirror star music"}
+  ]
+}

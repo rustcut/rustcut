@@ -254,7 +254,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         "They're small programs for your graphics card, made by someone else. They can't read your files or go online, but a bad one can slow your computer down. Switch them on if you trust the person who sent you the project."
     );
     let without = t!("Clips are shown without them, and they stay in the project");
-    if let Some(yes) = trust(ctx, title, "strange effects", &names, why, without) {
+    if let Some(yes) = trust(ctx, title, "strange effects", &names, why, [t!("Switch them on"), t!("Leave them off"), without]) {
         answer(ed, all, yes);
     }
 }
@@ -332,7 +332,7 @@ fn make(ed: &mut Editor, turn: bool) {
 }
 
 /// A copy in the folder, with the picture beside it. Gives its name there.
-fn keep(from: &Path, dir: &Path) -> Result<String, String> {
+pub fn keep(from: &Path, dir: &Path) -> Result<String, String> {
     let name = from.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let wrong = |e: String| format!("{name}: {e}");
     if from.metadata().is_ok_and(|m| m.len() > FILE_LETTERS as u64) {

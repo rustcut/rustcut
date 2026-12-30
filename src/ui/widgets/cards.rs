@@ -50,6 +50,10 @@ impl Card {
     }
     /// Goes on top of the picture, true when the thing should be added. `one`: with one click, see `Settings::one_click`.
     pub fn plus(&self, ui: &Ui, one: bool, hint: &str) -> bool {
+        self.sign(ui, one, icons::PLUS, hint)
+    }
+    /// the same with another sign, for what is not there yet
+    pub fn sign(&self, ui: &Ui, one: bool, icon: &str, hint: &str) -> bool {
         if self.over {
             ring(ui.painter(), self.pic, false);
         }
@@ -58,7 +62,7 @@ impl Card {
             return add;
         }
         let corner = Rect::from_min_size(self.pic.max - vec2(26.0, 26.0), vec2(22.0, 22.0));
-        add | first(&chip(ui, ui.painter(), corner, self.r.id.with("add"), icons::PLUS).on_hover_text(t!(hint)))
+        add | first(&chip(ui, ui.painter(), corner, self.r.id.with("add"), icon).on_hover_text(t!(hint)))
     }
     /// carry the thing along with the mouse
     pub fn drag<T: Send + Sync + 'static>(&self, ui: &Ui, what: T, name: &str, draw: impl FnOnce(&Painter, Rect)) {

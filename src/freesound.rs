@@ -139,7 +139,7 @@ impl Freesound {
         let address = |v: &Value| v.as_str().filter(|u| self.is_theirs(u)).map(str::to_string);
         let sound = address(&v["previews"]["preview-hq-ogg"]).or_else(|| address(&v["previews"]["preview-hq-mp3"]))?;
         let wave = address(&v["images"]["waveform_m"]).unwrap_or_default();
-        Some(Found { credit: Credit { id, name, by, licence, version }, secs, sound, wave })
+        Some(Found { credit: Credit { id, name, by, licence, version, ..Default::default() }, secs, sound, wave })
     }
 
     /// Only Freesound itself and its file servers, with nothing in it that curl or anybody else could read in another way.

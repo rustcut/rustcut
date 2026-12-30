@@ -18,6 +18,7 @@ mod media;
 mod memory;
 mod model;
 mod opens;
+mod packs;
 mod plugins;
 mod presence;
 mod render;
