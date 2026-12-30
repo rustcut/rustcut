@@ -381,7 +381,11 @@ fn speed_of(ed: &mut Editor, ui: &mut egui::Ui, c: &Clip, m: &Motion) {
     let natural = ed.renderer.natural(&p, c);
     let (far, step) = roll_of(&p, c, m, 0.0, natural);
     let needs = (far / step).ceil() as i64;
-    let speed = if step == 1.0 { t!("1 pixel per frame").into() } else { tf!("{step} pixels per frame") };
+    let speed = match step {
+        1.0 => t!("1 pixel per frame").into(),
+        s if s < 1.0 => tf!("1 pixel every {n} frames", n = (1.0 / s).round()),
+        _ => tf!("{step} pixels per frame"),
+    };
     let tip = t!("Always whole pixels, so the text doesn't shake. A longer clip is slower, a shorter one faster");
     ui.horizontal_wrapped(|ui| {
         ui.weak(speed).on_hover_text(tip);
@@ -602,7 +606,13 @@ fn tile(
         ui.data_mut(|d| d.remove::<f64>(time));
         let half = matches!(
             kind,
-            MotionKind::Wipe | MotionKind::Curtain | MotionKind::Iris | MotionKind::SwitchOn | MotionKind::Pixels | MotionKind::Credits
+            MotionKind::Wipe
+                | MotionKind::Curtain
+                | MotionKind::Iris
+                | MotionKind::SwitchOn
+                | MotionKind::Pixels
+                | MotionKind::Scramble
+                | MotionKind::Credits
         );
         let part = m.len as f64 * if half { 0.55 } else { 0.2 };
         if tab == When::Out { c.len as f64 - part } else { part }

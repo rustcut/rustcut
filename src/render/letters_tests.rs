@@ -111,16 +111,77 @@ fn credits_roll_by_whole_pixels() {
         };
         let all: Vec<[f32; 2]> = (0..len).map(|f| at(&p, f, 1.0)).collect();
         assert_eq!(all[0][0], canvas as f32, "it begins right below the picture");
-        let step = all[0][0] - all[1][0];
-        assert!(step >= 1.0 && step == step.round(), "{step} pixels in every frame");
-        assert!(all.windows(2).all(|w| (w[0][0] - w[1][0] - step).abs() < 0.01), "always the same way");
+        // so slow that it only moves in every so manieth frame
+        let every = all.iter().position(|a| a[0] != all[0][0]).unwrap();
+        let step = all[0][0] - all[every][0];
+        assert!(step == step.round() && (every == 1 || step == 1.0), "{step} pixels in {every} frames");
+        assert!(all.windows(every + 1).all(|w| (w[0][0] - w[every][0] - step).abs() < 0.01), "always the same way");
         let gone = all.iter().position(|a| a[1] <= step).unwrap_or(all.len() - 1) as f32;
-        println!("{h} high in {len} frames: {step} pixels a frame, gone after {gone}");
+        println!("{h} high in {len} frames: {step} pixels in {every}, gone after {gone}");
         assert!(all[all.len() - 1][1] <= step + 0.01, "and is gone at the end, {:?}", all.last());
-        assert!((canvas as f32 + h) / len as f32 > step - 1.0, "no faster than it has to be");
+        assert!(gone > len as f32 * 0.5, "no faster than it has to be");
         assert!((0..len).step_by(7).all(|f| (at(&p, f, 0.37)[0] - all[f as usize][0]).abs() < 0.05), "a small preview shows the same");
         // a cut changes nothing
         let new = p.split(id, len / 3).unwrap();
         assert!((0..len).all(|f| at(&p, f, 1.0) == all[f as usize]) && p.clip(new).unwrap().anim_loop[0].done == len / 3);
     }
+}
+
+/// Three hundred lines, folded on the graphics card: every picture is the one before it, moved by the same whole number of pixels.
+#[test]
+fn credits_do_not_shake() {
+    let gpu = Gpu::headless().unwrap();
+    let mut r = Renderer::new(gpu.clone());
+    r.text.most = 2048;
+    let lines: Vec<String> = (0..100).map(|i| format!("Role {i}: Somebody {i}")).collect();
+    let mut p = Project { w: 640, h: 360, magnetic: false, ..Default::default() };
+    let mut c = text(&set_credits(&lines.join("\n")), Motion::new(MotionKind::Credits, FPS), 2000);
+    c.anim_loop[0].len = c.len;
+    assert_eq!(c.words().unwrap().lines().count(), 299);
+    if let Kind::Text(s) = &mut c.kind {
+        s.size = 60.0;
+    }
+    let natural = r.natural(&p, &c);
+    let (far, step) = roll_of(&p, &c, &c.anim_loop[0], 0.0, natural);
+    p.place_above(c);
+    println!("{far} pixels, {step} a frame");
+    assert!(far > 7000.0 && step == 4.0);
+    let start = std::time::Instant::now();
+    let mut shot = |f: i64| {
+        assert!(r.draw(&p, f, (640, 360), true));
+        r.grab(false).read(&gpu).unwrap()
+    };
+    let row = 640 * 4;
+    let mut ink = 0;
+    for f in [60, 400, 507, 508, 1000, 1700] {
+        let (a, b) = (shot(f), shot(f + 1));
+        ink += a.chunks(4).filter(|p| p[0] > 200).count();
+        let off = a[4 * row..].iter().zip(&b[..b.len() - 4 * row]).map(|(a, b)| a.abs_diff(*b)).max().unwrap();
+        assert!(off <= 2, "from {f} to the next one something else changes, by {off}");
+    }
+    println!("{ink} bright pixels, {:?} for twelve pictures", start.elapsed());
+    assert!(ink > 10_000);
+    let empty = |px: Vec<u8>| px.chunks(4).all(|p| p[0] < 5);
+    assert!(empty(shot(0)) && empty(shot(1999)), "it comes from outside and goes there");
+}
+
+/// What a mixed up text costs is not kept.
+#[test]
+fn a_text_that_changes_in_every_picture_is_kept_once() {
+    let mut r = Renderer::new(Gpu::headless().unwrap());
+    let mut p = Project { w: 640, h: 360, magnetic: false, ..Default::default() };
+    let mut c = text("Winter 1,250", Motion { len: 60, ..Motion::new(MotionKind::Scramble, FPS) }, 90);
+    c.anim_in.push(Motion { len: 60, ..Motion::new(MotionKind::Counter, FPS) });
+    p.place_above(c);
+    let mut first = vec![];
+    for f in 0..60 {
+        r.draw(&p, f, (640, 360), true);
+        assert!(r.kept_texts() <= 2, "{} at {f}", r.kept_texts());
+        if f == 20 {
+            first = r.grab(false).read(&r.gpu.clone()).unwrap();
+        }
+    }
+    let mut again = Renderer::new(Gpu::headless().unwrap());
+    again.draw(&p, 20, (640, 360), true);
+    assert!(again.grab(false).read(&again.gpu.clone()).unwrap() == first, "an export begins anywhere and finds the same signs");
 }

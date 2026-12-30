@@ -217,12 +217,13 @@ pub fn roll_of(p: &Project, c: &Clip, m: &Motion, t: f64, natural: (f32, f32)) -
     let axis = (m.side.vec()[1] != 0.0) as usize;
     let (low, high) = ends(&place(c, t, &[], natural, canvas).corners(), axis);
     let far = [canvas.0, canvas.1][axis] + high - low;
-    (far, rolled(far, 1.0, m.len as f32))
+    (far, rolled(far, m.len as f32))
 }
 
-/// How far credits go with every frame when they have `far` to go in `len` frames: whole pixels of the project, `pixel` long.
-fn rolled(far: f32, pixel: f32, len: f32) -> f32 {
-    (far / pixel / len.max(1.0) - 1e-3).ceil().max(1.0) * pixel
+/// How far credits go with every frame when they have `far` to go in `len` frames: whole pixels, or one in every so many frames.
+fn rolled(far: f32, len: f32) -> f32 {
+    let need = (far / len.max(1.0)).max(1e-6);
+    if need > 1.0 { (need - 1e-3).ceil() } else { 1.0 / (1.0 / need + 1e-3).floor() }
 }
 
 /// the corners of what is seen of a clip in space from the front, wherever the camera is
@@ -361,8 +362,9 @@ pub fn row_in(c: &Clip, t: f64, poses: &[Pose], natural: (f32, f32), canvas: (f3
         if let Some([t, len]) = p.roll {
             // Rolling text shakes unless every picture moves it by the same number of whole pixels. So it is a little faster than it
             // had to be, and gone a little before the end.
-            let step = rolled(size + high - low, pixel, len);
-            by[axis] += if p.side.vec()[axis] < 0.0 { size - low - step * t } else { step * t - high };
+            let step = rolled((size + high - low) / pixel, len);
+            let gone = if step < 1.0 { (step * t + 1e-3).floor() } else { step * t } * pixel;
+            by[axis] += if p.side.vec()[axis] < 0.0 { size - low - gone } else { gone - high };
         }
         if let Some((_, rounds)) = p.row {
             let (out, other) = way((low, high));

@@ -28,7 +28,7 @@ pub const TITLES: [Title; 12] = [
     Title { name: "Falling letters", search: "bounce drop fun intro", secs: 4.0, seen: MIDDLE, make: falling },
     Title { name: "Decoded", search: "scramble hacker matrix random tech code", secs: 5.0, seen: MIDDLE, make: decoded },
     Title { name: "Counting up", search: "counter count up statistics subscribers views money", secs: 5.0, seen: MIDDLE, make: number },
-    Title { name: "Chapter", search: "section part episode heading", secs: 4.0, seen: [0.0, 0.0, 1.8], make: chapter },
+    Title { name: "Chapter", search: "section part episode heading", secs: 4.0, seen: [0.0, 0.0, 1.5], make: chapter },
     Title { name: "Word by word", search: "quote saying lines", secs: 5.0, seen: MIDDLE, make: quote },
     Title { name: "Chat", search: "message bubble messenger sms phone talk", secs: 6.0, seen: [0.0, 0.0, 1.5], make: chat },
     Title { name: "Two messages", search: "chat message bubble faq interview", secs: 5.0, seen: MIDDLE, make: answer },

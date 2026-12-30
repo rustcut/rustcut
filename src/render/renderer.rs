@@ -549,6 +549,11 @@ impl Renderer {
         self.now
     }
 
+    #[cfg(test)]
+    pub(super) fn kept_texts(&self) -> usize {
+        self.texts.len() + self.letters.len()
+    }
+
     /// To be asked for before anything is drawn: fonts from files may have come or gone.
     pub fn renew_fonts(&mut self) {
         if self.text.renew() {
