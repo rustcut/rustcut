@@ -30,7 +30,11 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let names: Vec<&str> = [t!("None")].into_iter().chain(FORMS.iter().map(|f| t!(f.0))).collect();
     let is = (!mixed).then(|| now.map_or(0, |b| which(&b) + 1));
     let (_, hit) = tiles(ui, &names, is, &mut |ui, i, rect, _| match i.checked_sub(1) {
-        None => icons::paint(ui.painter(), rect.center(), icons::PROHIBIT, 16.0, theme::DIM, false),
+        None => {
+            theme::dark(rect);
+            let inside = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
+            icons::paint(&inside, rect.center(), icons::PROHIBIT, 16.0, theme::DIM, false)
+        }
         Some(i) => {
             let (_, behind, colour) = FORMS[i];
             // something dark is not seen on a dark tile
