@@ -290,6 +290,8 @@ impl Editor {
     fn load_packs(&mut self) {
         let shop = self.packs_shop();
         (self.packs.waiting, self.packs.trouble) = (true, None);
+        // those that failed get another chance, the others are in the cache
+        self.packs.pictures.clear();
         self.spawn(move || {
             let list = shop.list();
             Msg::Do(Box::new(move |ed| {
@@ -544,10 +546,6 @@ fn picture(ed: &mut Editor, i: &Item) -> Option<TextureHandle> {
     let key = i.key();
     if let Some(known) = ed.packs.pictures.get(&key) {
         return known.clone();
-    }
-    // some at a time, a click waits for none of them
-    if ed.packs.pictures.values().filter(|p| p.is_none()).count() > 200 {
-        return None;
     }
     ed.packs.pictures.insert(key.clone(), None);
     let (shop, item, ctx) = (ed.packs_shop(), i.clone(), ed.ctx.clone());
