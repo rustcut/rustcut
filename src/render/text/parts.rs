@@ -1,6 +1,7 @@
 //! Words with a font, a weight and a size of their own inside a text. Their colours are looked up while the letters are painted.
 use super::{Text, bare};
 use crate::model::{EMOJI, Flow, Own, TextStyle};
+use crate::render::letters::figures;
 use cosmic_text::{Attrs, AttrsList, Buffer, Family, FeatureTag, FontFeatures, LayoutGlyph, LayoutRun, Metrics, Style};
 use std::collections::BTreeSet;
 use std::ops::Range;
@@ -13,7 +14,7 @@ pub(super) fn metrics(s: &TextStyle, size: f32) -> Metrics {
 
 /// no letters that are drawn as one, and in columns those that a font has for them
 fn single(s: &TextStyle) -> FontFeatures {
-    let mut all = FontFeatures::new();
+    let mut all = figures(s);
     all.disable(FeatureTag::STANDARD_LIGATURES).disable(FeatureTag::CONTEXTUAL_LIGATURES);
     if s.flow == Flow::Down {
         all.enable(FeatureTag::new(b"vert"));
@@ -23,7 +24,7 @@ fn single(s: &TextStyle) -> FontFeatures {
 
 pub(super) fn spaced<'a>(s: &TextStyle, attrs: Attrs<'a>) -> Attrs<'a> {
     if s.letter_gap == 0.0 {
-        return if s.flow == Flow::Down { attrs.font_features(single(s)) } else { attrs };
+        return attrs.font_features(if s.flow == Flow::Down { single(s) } else { figures(s) });
     }
     attrs.letter_spacing(s.letter_gap).font_features(single(s))
 }

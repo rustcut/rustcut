@@ -597,6 +597,7 @@ fn moving_text(kind: MotionKind, len: i64) -> Clip {
 #[test]
 fn ready_made_animations() {
     let fps = Fps { num: 30, den: 1 };
+    let fifth = |nth: usize| [Unit { nth, of: 5, area: [0.0, 0.0, 1.0, 1.0], lies: 0.0 }; 3];
     for kind in MotionKind::IN {
         let c = moving_text(kind, 40);
         for t in 0..200 {
@@ -605,14 +606,15 @@ fn ready_made_animations() {
             let busy = !(40..160).contains(&t);
             assert!(busy || (p == [Pose::REST; 2] && !c.moves_letters(t as f64, 0)), "{kind:?} is over at {t}");
         }
-        assert_ne!((c.poses(0.0, 0, fps)[0], c.letter(0.0, 0, fps, 3, 5)[0]), (Pose::REST, Pose::REST), "{kind:?} does something");
+        let still = (c.poses(0.0, 0, fps)[0], c.letter(0.0, 0, fps, &fifth(3))[0].0) == (Pose::REST, Pose::REST);
+        assert_eq!(still, kind == MotionKind::Counter, "{kind:?} does something, only a counter does it to the words");
     }
     for kind in MotionKind::LOOP.into_iter().filter(|k| !k.whole()) {
         let c = moving_text(kind, 40);
         for t in 0..160 {
             // a ticker counts its rounds, what that does is tested in render/row_tests.rs
             let poses = |t: i64| c.poses(t as f64, 0, fps).into_iter().map(|p| Pose { row: None, ..p }).collect::<Vec<_>>();
-            let at = |t: i64| (poses(t), c.letter(t as f64, 0, fps, 2, 5));
+            let at = |t: i64| (poses(t), c.letter(t as f64, 0, fps, &fifth(2)));
             assert_eq!(at(t), at(t + 40), "{kind:?} starts over");
         }
         if !matches!(
@@ -3069,6 +3071,33 @@ fn a_ticker_asks_for_a_rustcut_that_knows_it() {
     p.clip_mut(id[0]).unwrap().anim_loop[0].gap = -3.0;
     p.check().unwrap();
     assert_eq!(p.clip(id[0]).unwrap().anim_loop[0].gap, 0.0);
+}
+
+#[test]
+fn new_letter_animations_ask_for_a_rustcut_that_knows_them() {
+    let (mut p, id) = setup();
+    let id = id[0];
+    p.clip_mut(id).unwrap().kind = Kind::Text(TextStyle { text: "Over 1,000".into(), ..Default::default() });
+    let version = |p: &Project| serde_json::from_str::<serde_json::Value>(&p.text().unwrap()).unwrap()["version"].clone();
+    let mut with = |m: Motion| {
+        p.clip_mut(id).unwrap().anim_in = vec![m];
+        let back = Project::read(&p.text().unwrap(), "p").unwrap();
+        (version(&p), back.clip(id).unwrap().anim_in[0].clone(), p.text().unwrap())
+    };
+    let new = |kind| Motion::new(kind, Fps { num: 30, den: 1 });
+    let (before, _, text) = with(new(MotionKind::LettersRise));
+    assert!(
+        before != WRITES && !text.contains("\"each\"") && !text.contains("\"from\""),
+        "whoever does not use them shares with everybody"
+    );
+    let words = Motion { each: Each::Word, ..new(MotionKind::LettersRise) };
+    let count = Motion { from: 9e99, ..new(MotionKind::Counter) };
+    for m in [words, count, new(MotionKind::Scramble), new(MotionKind::LettersBounce)] {
+        let (now, back, _) = with(m.clone());
+        assert_eq!((now, back), (WRITES.into(), Motion { from: m.from.min(1e12), ..m }));
+    }
+    p.set_fps(Fps { num: 60, den: 1 });
+    assert_eq!(p.clip(id).unwrap().anim_in[0].len, 96, "another frame rate, the same time");
 }
 
 #[test]

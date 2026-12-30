@@ -196,6 +196,56 @@ pub fn keep_standing(ed: &mut Editor, was: &Arc<Project>, ids: &BTreeSet<Id>) {
     }
 }
 
+/// After somebody typed since `was`: a text that is set to the left has got longer to the right, and the other way round. With another
+/// line it pushes what stands above and below it in its group.
+pub fn keep_edges(ed: &mut Editor, was: &Arc<Project>, ids: &BTreeSet<Id>) {
+    let now = ed.p.clone();
+    let canvas = vec2(now.w as f32, now.h as f32);
+    let head = ed.head();
+    let area = |ed: &mut Editor, p: &Project, c: &Clip| {
+        let t = (head - c.start).clamp(0, c.len - 1) as f64;
+        bounds(c, t, ed.renderer.natural(p, c).into(), canvas)
+    };
+    let push = |ed: &mut Editor, id: Id, what: Param, by: f32| {
+        if by.abs() > 1e-5
+            && let Some(c) = ed.edit().clip_mut(id)
+        {
+            let a = c.anim(what);
+            a.v += by;
+            a.keys.iter_mut().for_each(|k| k.v += by);
+        }
+    };
+    for id in ids {
+        let (Some(a), Some(b)) = (was.clip(*id), now.clip(*id)) else { continue };
+        let (Kind::Text(s), Kind::Text(new)) = (&a.kind, &b.kind) else { continue };
+        if s.text == new.text || b.space.is_some() {
+            continue;
+        }
+        let (old, new_area) = (area(ed, was, a), area(ed, &now, b));
+        let mut lower = 0.0;
+        if s.align != 0 && s.align == new.align && s.wide.is_none() && new.wide.is_none() {
+            if new.flow == Flow::Across {
+                let by = if s.align < 0 { old.left() - new_area.left() } else { old.right() - new_area.right() };
+                push(ed, *id, Param::X, by / canvas.x);
+            } else {
+                lower = if s.align < 0 { old.top() - new_area.top() } else { old.bottom() - new_area.bottom() };
+                push(ed, *id, Param::Y, lower / canvas.y);
+            }
+        }
+        let grown = (new_area.height() - old.height()) / 2.0;
+        for other in now.with_groups(&[*id].into()).into_iter().filter(|x| x != id && !ids.contains(x)) {
+            let Some(c) = now.clip(other).filter(|c| c.space.is_none() && c.start < b.end() && b.start < c.end()) else { continue };
+            let r = area(ed, &now, c);
+            let far = r.center().y - old.center().y;
+            // a line beside a name is not under it
+            let column = matches!(c.kind, Kind::Text(_)) || matches!(c.kind, Kind::Shape(_)) && r.x_range().intersects(old.x_range());
+            if column && far.abs() > 0.3 * (r.height() + old.height()) {
+                push(ed, other, Param::Y, (grown.copysign(grown * far) + lower) / canvas.y);
+            }
+        }
+    }
+}
+
 /// For the selected clips, or those at the playhead. Where there is nothing for it, it brings a title.
 pub fn put(ed: &mut Editor, what: &'static SpacePreset) {
     let head = ed.head();

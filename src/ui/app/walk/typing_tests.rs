@@ -297,3 +297,23 @@ fn a_part_goes_with_its_word_through_the_field() {
     let Kind::Text(s) = &w.app.ed.p.clip(1).unwrap().kind else { panic!() };
     assert_eq!((s.parts.len(), s.color), (0, [208, 48, 44, 255]));
 }
+
+#[test]
+fn a_column_keeps_its_upper_end_while_it_gets_longer() {
+    for (align, y) in [(-1, 0.0), (1, 1.0)] {
+        let mut w = window(|c| {
+            let Kind::Text(s) = &mut c.kind else { return };
+            (s.text, s.flow, s.align) = ("abc".into(), Flow::Down, align);
+        });
+        let middle = w.on(0.5, 0.5);
+        w.tap(middle);
+        w.tap(middle);
+        let before = w.on(0.5, y);
+        w.write("d");
+        w.write("e");
+        assert_eq!(w.says().len(), 5);
+        let after = w.on(0.5, y);
+        assert!((after - before).length() < 1.5, "{align}: {before:?} {after:?}");
+        assert!((w.on(0.5, 1.0 - y) - before).length() > 60.0);
+    }
+}

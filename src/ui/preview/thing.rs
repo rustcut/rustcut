@@ -19,7 +19,7 @@ pub fn whole(ed: &mut Editor) -> Arc<Project> {
     let on = on.filter(|(id, at)| ed.p.clip(*id).and_then(|c| c.mask(*at)).is_some_and(|m| m.shape == Form::Thing));
     let Some((id, at)) = on else {
         ed.masking.whole = None;
-        return ed.p.clone();
+        return super::typing::written(ed);
     };
     if let Some((_, p)) = ed.masking.whole.as_ref().filter(|w| Arc::ptr_eq(&w.0, &ed.p)) {
         return p.clone();

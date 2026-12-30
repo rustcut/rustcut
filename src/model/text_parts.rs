@@ -426,13 +426,13 @@ pub mod tests {
         let id = p.id();
         p.place_above(Clip::new(id, Kind::Text(TextStyle::default()), 0, 30));
         let (file, text) = p.for_a_file().unwrap();
-        assert!(file.version < MIXED && !text.contains("parts\":[{\"at") && !text.contains("line_gap"), "{text}");
+        assert!(file.version < WRITES && !text.contains("parts\":[{\"at") && !text.contains("line_gap"), "{text}");
         let mut other = p.clone();
         other.clip_mut(id).unwrap().anim(Param::LetterGap).v = 0.2;
-        assert_eq!(other.for_a_file().unwrap().0.version, MIXED);
+        assert_eq!(other.for_a_file().unwrap().0.version, WRITES);
         p.clip_mut(id).unwrap().kind = Kind::Text(marked("one [two]"));
         let (file, text) = p.for_a_file().unwrap();
-        assert_eq!(file.version, MIXED);
+        assert_eq!(file.version, WRITES);
         assert_eq!(Project::read(&text, "x").unwrap().clip(id), p.clip(id));
     }
 }

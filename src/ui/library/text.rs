@@ -128,10 +128,13 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     ui.add_space(4.0);
     let parts = [
         (t!("Flat"), icons::TEXT_T, t!("Titles, captions and names on the video")),
+        (t!("Animated"), icons::SPARKLE, t!("Names, titles, numbers and credits that move")),
         ("3D", icons::CUBE, t!("Titles of gold, glass or neon, and one in a room")),
     ];
-    if super::choose(ui, "texts", &parts).0 == 1 {
-        return super::space::titles(ed, ui);
+    match super::choose(ui, "texts", &parts).0 {
+        0 => {}
+        1 => return super::titles::show(ed, ui),
+        _ => return super::space::titles(ed, ui),
     }
     saved::unread::<TextLook>(ui);
     let mine = saved::all::<TextLook>(ui.ctx());
@@ -211,7 +214,7 @@ fn whole() -> Rect {
 }
 
 /// the video at the playhead, to see how a style looks on it
-fn behind(ed: &Editor, paint: &Painter, rect: Rect) {
+pub(super) fn behind(ed: &Editor, paint: &Painter, rect: Rect) {
     let head = ed.head();
     let clips = ed.p.tracks.iter().filter(|t| t.kind == TrackKind::Video).filter_map(|t| Some(&t.clips[t.at(head)?]));
     for c in clips {

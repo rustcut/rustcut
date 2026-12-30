@@ -1,4 +1,4 @@
-use crate::model::{Behind, Dress, Lit, Param, Say, TextPart};
+use crate::model::{Behind, Dress, Lit, Param, Say, Scrambled, TextPart};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -42,6 +42,12 @@ pub struct TextStyle {
     /// which word that is, only filled in by `Clip::style`
     #[serde(skip)]
     pub lit: Option<Lit>,
+    /// its numbers count, so all figures are equally wide and the picture goes by the line and not by the ink. From `Clip::style`
+    #[serde(skip)]
+    pub steady: bool,
+    /// letters that show another sign, from `Clip::scrambled`
+    #[serde(skip)]
+    pub scrambled: Option<Scrambled>,
 }
 
 /// where the letters go
@@ -98,6 +104,8 @@ impl Default for TextStyle {
             line_gap: 1.0,
             parts: vec![],
             lit: None,
+            steady: false,
+            scrambled: None,
         }
     }
 }

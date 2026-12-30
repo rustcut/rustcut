@@ -286,6 +286,10 @@ impl Clip {
     }
     /// the text as it looks at frame `t`
     pub fn style(&self, t: f64) -> Option<std::borrow::Cow<'_, TextStyle>> {
+        self.style_under(t, 0)
+    }
+    /// The same while the next clip already comes in over it, for `tail` frames after its end.
+    pub fn style_under(&self, t: f64, tail: i64) -> Option<std::borrow::Cow<'_, TextStyle>> {
         let Kind::Text(s) = &self.kind else { return None };
         let mut s = std::borrow::Cow::Borrowed(s);
         for p in self.params.keys().filter(|p| Param::TEXT.contains(p)) {
@@ -293,6 +297,9 @@ impl Clip {
         }
         if s.say.is_some() {
             s.to_mut().lit = self.lit(t);
+        }
+        if self.anim_in.iter().chain(&self.anim_out).any(|m| m.kind == MotionKind::Counter) {
+            self.count(s.to_mut(), t, tail);
         }
         // a thick letter has no shadow and drops its outline and box, which come back when it is flat
         if let Some(body) = self.body_at(t)

@@ -86,6 +86,10 @@ pub enum MotionKind {
     Walk,
     Quake,
     Ticker,
+    LettersBounce,
+    Scramble,
+    Counter,
+    Credits,
 }
 
 pub struct MotionInfo {
@@ -98,7 +102,7 @@ pub struct MotionInfo {
     pub strong: bool,
     /// easing changes something
     pub eased: bool,
-    /// moves single letters, only for text
+    /// does something to single letters, only for text
     pub letters: bool,
 }
 
@@ -106,7 +110,7 @@ const OUT: fn(Curve) -> Ease = |c| Ease::Curve(c, Dir::Out);
 const SOFT: Ease = Ease::Curve(Curve::Sine, Dir::InOut);
 
 impl MotionKind {
-    pub const IN: [MotionKind; 29] = {
+    pub const IN: [MotionKind; 32] = {
         use MotionKind::*;
         [
             Fade,
@@ -138,19 +142,22 @@ impl MotionKind {
             LettersRise,
             LettersPop,
             LettersGather,
+            LettersBounce,
+            Scramble,
+            Counter,
         ]
     };
-    pub const LOOP: [MotionKind; 24] = {
+    pub const LOOP: [MotionKind; 25] = {
         use MotionKind::*;
         [
             SlowIn, SlowOut, Pan, Beat, Pulse, Float, Wiggle, Handheld, Walk, Quake, Drift, Sway, Turn, Tilt, Carousel, Hop, Jelly,
-            Heartbeat, Breathe, Neon, Static, Wave, Jitter, Ticker,
+            Heartbeat, Breathe, Neon, Static, Wave, Jitter, Ticker, Credits,
         ]
     };
 
     /// Goes over the clip once, from its start to its end.
     pub fn whole(self) -> bool {
-        matches!(self, MotionKind::SlowIn | MotionKind::SlowOut | MotionKind::Pan)
+        matches!(self, MotionKind::SlowIn | MotionKind::SlowOut | MotionKind::Pan | MotionKind::Credits)
     }
 
     pub fn info(self) -> MotionInfo {
@@ -218,10 +225,16 @@ impl MotionKind {
             MotionKind::Wave => ("Wave", 1.6, Ease::Linear, NONE, true),
             MotionKind::Jitter => ("Jitter", 1.0, Ease::Linear, NONE, true),
             MotionKind::Ticker => ("Ticker", 8.0, Ease::Linear, ANY, false),
+            MotionKind::LettersBounce => ("Letters bounce", 1.6, Ease::Linear, ABOVE, true),
+            MotionKind::Scramble => ("Scramble", 1.6, Ease::Linear, NONE, false),
+            MotionKind::Counter => ("Counter", 2.0, OUT(Cubic), NONE, false),
+            MotionKind::Credits => ("Credits", 10.0, Ease::Linear, ABOVE, false),
         };
         use MotionKind::*;
-        let eased = !matches!(self, Wiggle | Handheld | Beat | Walk | Quake | Hop | Jelly | Heartbeat | Neon | Static | Wave | Jitter);
-        let letters = matches!(self, Typewriter | LettersRise | LettersPop | LettersGather | Wave | Jitter);
+        let eased =
+            !matches!(self, Wiggle | Handheld | Beat | Walk | Quake | Hop | Jelly | Heartbeat | Neon | Static | Wave | Jitter | Credits);
+        let letters =
+            matches!(self, Typewriter | LettersRise | LettersPop | LettersGather | LettersBounce | Scramble | Counter | Wave | Jitter);
         MotionInfo { name, secs, ease, sides, strong, eased, letters }
     }
 }
@@ -254,8 +267,17 @@ pub struct Motion {
     /// Of a ticker: from the end of one copy to the beginning of the next, as a part of the picture. With 1 there is only one.
     #[serde(default = "all_of_it", skip_serializing_if = "is_all")]
     pub gap: f32,
+    /// what moves as one, when it is letters
+    #[serde(default, skip_serializing_if = "Each::is_letter")]
+    pub each: Each,
+    /// where a counter begins
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub from: f64,
 }
 
+fn is_zero(x: &f64) -> bool {
+    *x == 0.0
+}
 fn all_of_it() -> f32 {
     1.0
 }
@@ -279,7 +301,15 @@ impl Motion {
             beat: (kind == MotionKind::Beat) as u8,
             listen: None,
             gap: 1.0,
+            each: Each::Letter,
+            from: 0.0,
         }
+    }
+
+    /// An older rustcut can not read it, or shows something else.
+    pub(super) fn is_new(&self) -> bool {
+        use MotionKind::*;
+        matches!(self.kind, LettersBounce | Scramble | Counter | Credits) || self.each != Each::Letter
     }
 
     /// rounds a loop has done at frame `t` of its clip
@@ -294,6 +324,7 @@ impl Motion {
         self.beat = self.beat.min(64);
         self.strength = self.strength.clamp(0.0, 2.0);
         self.gap = self.gap.clamp(0.0, 1.0);
+        self.from = if self.from.is_finite() { self.from.clamp(-1e12, 1e12) } else { 0.0 };
         self.ease.tidy();
         self.listen.iter_mut().for_each(|l| l.tidy());
     }
@@ -311,6 +342,8 @@ pub struct Pose {
     pub through: f32,
     /// of a ticker: its `gap`, and how many rounds it has done
     pub row: Option<(f32, i64)>,
+    /// from outside to outside: frames it has been on its way, and how many it has
+    pub roll: Option<[f32; 2]>,
     pub side: Side,
     pub scale: [f32; 2],
     /// degrees
@@ -340,6 +373,7 @@ impl Pose {
         travel: 0.0,
         through: 0.0,
         row: None,
+        roll: None,
         side: Side::Left,
         scale: [1.0; 2],
         turn: 0.0,
@@ -453,10 +487,7 @@ impl Motion {
             }
             MotionKind::Drop => {
                 p.travel = 1.0 - bounce(t);
-                let hit = [(1.0, 1.0), (2.0, 0.5), (2.5, 0.25)].map(|(at, k)| k * (-((t - at / 2.75) / 0.035f32).powi(2)).exp());
-                let k = 0.16 * s * hit.iter().sum::<f32>();
-                p.scale = if self.side.flat() { [1.0 - k, 1.0 + k * 0.6] } else { [1.0 + k * 0.6, 1.0 - k] };
-                p.pivot = Some([0.5 - dx * 0.5, 0.5 - dy * 0.5]);
+                self.hit(&mut p, t, 0.16 * s);
             }
             MotionKind::Swing => {
                 p.pivot = Some([0.5, 0.0]);
@@ -533,7 +564,7 @@ impl Motion {
     /// `u` counts periods, every whole number looks the same
     fn cycle(&self, u: f64, secs: f32, seed: u64) -> Pose {
         let mut p = Pose { side: self.side, ..Pose::REST };
-        let rounds = u.floor() as i64;
+        let (rounds, rounded) = (u.floor() as i64, u);
         let u = if self.kind.whole() { u.clamp(0.0, 1.0) } else { u.rem_euclid(1.0) } as f32;
         let s = self.strength;
         let one = self.ease.at(there_and_back(u));
@@ -610,6 +641,7 @@ impl Motion {
                 };
                 p.scale = [1.0 + 0.16 * s * (beat(0.12) + 0.6 * beat(0.34)); 2];
             }
+            MotionKind::Credits => p.roll = Some([(rounded * self.len as f64) as f32, self.len as f32]),
             MotionKind::Ticker => (p.through, p.row) = (self.ease.at(u), Some((self.gap, rounds))),
             MotionKind::Breathe => p.alpha = (1.0 - 0.55 * s * one).max(0.0),
             MotionKind::Neon => {
@@ -630,6 +662,15 @@ impl Motion {
         p
     }
 
+    /// what falls the way `bounce` goes is pressed flat for a moment whenever it hits the ground
+    fn hit(&self, p: &mut Pose, t: f32, much: f32) {
+        let hit = [(1.0, 1.0), (2.0, 0.5), (2.5, 0.25)].map(|(at, k)| k * (-((t - at / 2.75) / 0.035f32).powi(2)).exp());
+        let k = much * hit.iter().sum::<f32>();
+        p.scale = if self.side.flat() { [1.0 - k, 1.0 + k * 0.6] } else { [1.0 + k * 0.6, 1.0 - k] };
+        let [dx, dy] = self.side.vec();
+        p.pivot = Some([0.5 - dx * 0.5, 0.5 - dy * 0.5]);
+    }
+
     /// everything jumps at once, and the jumps get smaller with `k`
     fn glitch(&self, p: Pose, k: f32, slot: i64, seed: u64) -> Pose {
         let s = self.strength * (0.1 + 0.9 * k);
@@ -644,7 +685,7 @@ impl Motion {
         }
     }
 
-    /// letter `i` of `n`, on top of what the whole clip does
+    /// letter, word or line `i` of `n`, on top of what the whole clip does
     fn enter_letter(&self, x: f32, i: usize, n: usize, seed: u64) -> Pose {
         if x >= 1.0 {
             return Pose::REST;
@@ -655,8 +696,17 @@ impl Motion {
             p.alpha = (self.ease.at(x) * (n as f32 + 0.5) > i as f32 + 0.5) as u8 as f32;
             return p;
         }
+        if self.kind == MotionKind::Scramble {
+            p.alpha = super::scramble::here(self.ease.at(x), at) as u8 as f32;
+            return p;
+        }
         const PART: f32 = 0.45;
-        let x = ((x - at * (1.0 - PART)) / PART).clamp(0.0, 1.0);
+        let (at, part) = match self.each {
+            Each::Letter => (at, PART),
+            // two words are so few that they would be done long before the time is over
+            _ => (i as f32 / (n.max(2) - 1) as f32, PART.max(2.0 / (n as f32 + 1.0))),
+        };
+        let x = ((x - at * (1.0 - part)) / part).clamp(0.0, 1.0);
         let s = self.strength;
         let left = 1.0 - self.ease.at(x);
         let [dx, dy] = self.side.vec();
@@ -675,6 +725,13 @@ impl Motion {
                 p.turn = 160.0 * s * left * jump(seed, 2);
                 p.scale = [1.0 + 0.8 * s * left * random(seed, 3); 2];
                 p.alpha = ramp(x, 0.5);
+            }
+            MotionKind::LettersBounce => {
+                let t = (1.0 - left).clamp(0.0, 1.0);
+                let high = 1.6 * s * (1.0 - super::ease::bounce(t));
+                p.shift = [dx * high, dy * high];
+                p.alpha = ramp(x, 0.15);
+                self.hit(&mut p, t, 0.2 * s);
             }
             _ => {}
         }
@@ -740,6 +797,14 @@ impl Clip {
     /// every ready-made animation, for the few places that treat them alike
     pub fn motions(&mut self) -> impl Iterator<Item = &mut Motion> {
         self.anim_in.iter_mut().chain(&mut self.anim_out).chain(&mut self.anim_loop)
+    }
+    pub fn rolls(&self) -> bool {
+        self.anim_loop.iter().any(|m| m.kind == MotionKind::Credits)
+    }
+    /// The clip as its words are written: all of them there, themselves and in their place.
+    pub fn at_rest(&mut self) {
+        (self.anim_in, self.anim_out) = (vec![], vec![]);
+        self.anim_loop.retain(|m| !m.kind.info().letters && m.kind != MotionKind::Credits);
     }
     pub fn moves(&self, w: When) -> &Vec<Motion> {
         match w {
@@ -810,20 +875,29 @@ impl Clip {
 
     /// Letters move on their own at frame `t`. Otherwise the text can be drawn in one piece.
     pub fn moves_letters(&self, t: f64, tail: i64) -> bool {
-        let on = |w: When, m: &Motion| m.kind.info().letters && (w == When::Loop || self.progress(m, w == When::Out, t, tail) < 1.0);
+        let moving = |k: MotionKind| k.info().letters && k != MotionKind::Counter;
+        let on = |w: When, m: &Motion| moving(m.kind) && (w == When::Loop || self.progress(m, w == When::Out, t, tail) < 1.0);
         matches!(self.kind, Kind::Text(_)) && When::ALL.iter().any(|w| self.moves(*w).iter().any(|m| on(*w, m)))
     }
 
-    /// the same as `poses` for letter `k` of `n`
-    pub fn letter(&self, t: f64, tail: i64, fps: Fps, k: usize, n: usize) -> Vec<Pose> {
+    /// The same as `poses` for one letter, each with what moves as one with it.
+    pub fn letter(&self, t: f64, tail: i64, fps: Fps, me: &[Unit; 3]) -> Vec<(Pose, Unit)> {
         let one = |(w, i)| {
             let m: &Motion = &self.moves(w)[i];
-            let seed = self.seed(m, w);
-            match w {
-                When::Loop => m.cycle_letter(m.round(t), k, fps.secs(m.len) as f32, seed),
-                _ => m.enter_letter(self.progress(m, w == When::Out, t, tail), k, n, seed),
-            }
+            let (seed, unit) = (self.seed(m, w), &me[m.each as usize]);
+            let pose = match w {
+                When::Loop => m.cycle_letter(m.round(t), unit.nth, fps.secs(m.len) as f32, seed),
+                _ => m.enter_letter(self.progress(m, w == When::Out, t, tail), unit.nth, unit.of, seed),
+            };
+            (pose, *unit)
         };
         self.numbered().map(one).collect()
+    }
+
+    /// The in or out animation of this kind that is going on at frame `t`, how far it is, and what its chance comes from.
+    pub(super) fn coming(&self, kind: MotionKind, t: f64, tail: i64) -> Option<(&Motion, f32, u64)> {
+        let of = |w: When| self.moves(w).iter().filter(move |m| m.kind == kind).map(move |m| (w, m));
+        let all = of(When::In).chain(of(When::Out)).map(|(w, m)| (m, self.progress(m, w == When::Out, t, tail), self.seed(m, w)));
+        all.filter(|m| m.1 < 1.0).min_by(|a, b| a.1.total_cmp(&b.1))
     }
 }

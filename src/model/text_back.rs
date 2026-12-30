@@ -81,7 +81,7 @@ mod tests {
         let Kind::Text(s) = &mut p.clip_mut(1).unwrap().kind else { panic!() };
         s.behind = Behind::BUBBLE_RIGHT;
         let new = p.text().unwrap();
-        assert!(new.contains(&format!("\"version\":{MIXED}")));
+        assert!(new.contains(&format!("\"version\":{WRITES}")));
         assert_eq!(Project::read(&new, "a").unwrap().tracks, p.tracks);
         let mut b = Behind { room: f32::NAN, round: 9.0, ..Behind::LINES };
         b.tidy();

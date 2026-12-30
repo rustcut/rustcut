@@ -27,7 +27,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | write a project into any file | `p.packed()`, or its LUTs are lost |
 | what the colour effects of a clip do, as a LUT | `render::grade_to_lut` |
 | any value by its address, also one of an effect | `Slot`: `clip.get(slot, t)`, `clip.anim_at(slot)`, `clip.anim_mut(slot)`, all of an effect: `effect.slots()` |
-| the text of a clip at a moment | `clip.style(t)`, never `Kind::Text` alone, its size and colours can have keyframes |
+| the text of a clip at a moment | `clip.style(t)`, never `Kind::Text` alone, its size and colours can have keyframes and its numbers can count. Places in the text of the clip are others then: `counted` in model/count.rs |
+| the project while somebody writes on a text, with the animations of that text at rest | `preview::typing::written(ed)`, `clip.at_rest()` |
 | the settings of a sound effect, of a strip or a clip | `Whose::effects`, a value of a strip that may have a line: `ed.strip_value`, `ed.set_strip` |
 | a new effect, transition or sound effect somebody asked for | `ed.settings.defaults().effect(kind)`, `ed.new_turn(key)`, `defaults().sound(name)`: with what they have made the default. A clip that was just added and is selected: `ed.dress_new()` |
 | background work | `ed.spawn(\|\| Msg::...)`, the answer arrives in `Editor::receive`. With numbers of clips or files in it: `ed.spawn_here`, it is dropped when another project is open by then |
@@ -282,6 +283,10 @@ One entry in `SHAPE_PRESETS` (model/shape.rs): a form, its size, what differs fr
 ## A new template
 
 One entry in `READY` (template/ready.rs): a song as a list of bars, and a function that puts clips on it, in beats. `m.main` for the main track, `m.over` for everything above it, `m.slot` is a place for a picture, `m.text(.., &sample("Words"), ..)` a text to change. `cargo test sheet_of_ready -- --ignored`, `ONLY=trailer` one, `RUSTCUT_FOOTAGE=folder` filled, writes pictures and song into `shots/`. A name in the table needs a translation, so do the words.
+
+## A new ready title
+
+One entry in `TITLES` (ui/library/titles.rs) and a function that puts its clips together: `m.text(..)` around a middle, `m.line(..)` from a place to the right, `m.bar(..)`. Places are parts of the canvas, sizes those of a text in 16:9, they get smaller on a narrow one by themselves. Words go through `sample("...")`, so they are in the language of the window. `cargo test title_sheet -- --ignored` draws five moments of each into `shots/`, `ONLY=chat` one, `SIZE=1080x1920` on another canvas, `SPEAK=ru` in Russian. `titles_fit_every_shape_of_a_video` tries four shapes in every language.
 
 ## A new camera move, light or scene in space
 

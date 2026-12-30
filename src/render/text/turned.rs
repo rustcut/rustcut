@@ -57,6 +57,7 @@ impl Text {
             for g in r.glyphs.iter().filter(|g| !r.text[g.start..g.end].trim().is_empty()) {
                 let (mut from, mut to) = (g.x, g.x + g.w);
                 if s.flow != Flow::Down
+                    && !s.steady
                     && let Some(ink) = self.ink(g)
                 {
                     let at = g.x + g.x_offset * g.font_size;

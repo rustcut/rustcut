@@ -7,6 +7,7 @@ mod way;
 
 use crate::media::Frame;
 use crate::model::{Around, AroundKind, BackForm, EMOJI, Fill, Flow, How, Picture, TextStyle, font_files, font_files_changed, varies};
+use crate::render::letters::{across, stand_in};
 use cosmic_text::fontdb::{Database, FaceInfo, ID, Query, Source};
 use cosmic_text::{
     Align, Attrs, Buffer, CacheKey, Color, Command, Fallback, Family, FontSystem, LayoutGlyph, LayoutRun, Metrics, PlatformFallback,
@@ -45,11 +46,14 @@ pub struct Letters {
     /// font size in pixels of the frame
     pub size: f32,
     pub places: Vec<Caret>,
+    /// the line each letter is in and the byte it begins at, more than one for a box in a very long text
+    pub names: Vec<(usize, usize)>,
 }
 
 impl Letters {
     fn none(size: f32) -> Letters {
-        Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], turns: vec![], size, places: vec![] }
+        let frame = Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] };
+        Letters { frame, boxes: vec![], turns: vec![], size, places: vec![], names: vec![] }
     }
 }
 
@@ -292,6 +296,9 @@ impl Text {
             // keep the full line height, so the text does not jump when letters change
             let (top, bottom) = parts::own_height(run, s);
             (y0, y1) = (y0.min(top as i32), y1.max(bottom as i32));
+            if s.steady {
+                (x0, x1) = across(run, (x0, x1));
+            }
         }
         if let Some([x, y]) = way.map(|w| w.half().map(|v| v.ceil() as i32)) {
             (x0, y0, x1, y1) = (-x, -y, x, y);
@@ -336,21 +343,24 @@ impl Text {
                 let filled = filled.as_ref().filter(|_| say.is_none() && own.is_none() && !self.emoji.contains(&glyph.font_id));
                 let [r, g, bl, _] = say.map(|(say, _)| say.color).or(own).unwrap_or(s.color);
                 let pop = say.filter(|(say, _)| say.how == How::Pop).map(|(_, grown)| 1.0 + most * f32::from(grown) / 4.0);
-                let spot = |(x, y): (f32, f32), k: f32| way.map(|w| w.spot((i, run), glyph, (glyph.x * k + x, y), k));
-                let on = spot((0.0, run.line_y), 1.0);
+                let other = stand_in(&mut self.fonts, s, from + glyph.start, glyph);
+                let spot = |g: &LayoutGlyph, (x, y): (f32, f32), k: f32| way.map(|w| w.spot((i, run), g, (g.x * k + x, y), k));
+                let on = spot(glyph, (0.0, run.line_y), 1.0);
                 turns.get_mut(n as usize).into_iter().zip(on).for_each(|(t, on)| *t = on.turn);
                 self.pixels(glyph, (0.0, run.line_y), 1.0, on, Color::rgba(r, g, bl, 255), |x, y, c| {
                     // a word that pops does not make the picture larger, or the others would move
                     (x0, x1) = (x0.min(x), x1.max(x + 1));
                     (y0, y1) = (y0.min(y), y1.max(y + 1));
-                    if pop.is_none() {
+                    if other.is_none() && pop.is_none() {
                         let c = filled.map_or(c, |f| f.at(x, y, c));
                         dots.push((x, y, c, n));
                     }
                 });
-                if let Some(k) = pop {
-                    let at = ((left + right) / 2.0 * (1.0 - k), run.line_y + size * 0.3 * (k - 1.0));
-                    self.pixels(glyph, at, k, spot(at, k), Color::rgba(r, g, bl, 255), |x, y, c| dots.push((x, y, c, n)));
+                let popped = |k: f32| (glyph, ((left + right) / 2.0 * (1.0 - k), run.line_y + size * 0.3 * (k - 1.0)), k);
+                if let Some((one, at, k)) = other.as_ref().map(|g| (g, (0.0, run.line_y), 1.0)).or(pop.map(popped)) {
+                    self.pixels(one, at, k, spot(one, at, k), Color::rgba(r, g, bl, 255), |x, y, c| {
+                        dots.push((x, y, filled.map_or(c, |f| f.at(x, y, c)), n))
+                    });
                 }
             }
         }
@@ -564,7 +574,9 @@ impl Text {
         }
         data.extend(map);
         boxes.iter_mut().for_each(|b| *b = [b[0] / w as f32, b[1] / h as f32, b[2] / w as f32, b[3] / h as f32]);
-        Ok(Letters { frame: Frame { w: w as u32, h: h as u32, rgba: true, data }, boxes, turns, size, places })
+        let lines: Vec<usize> = runs.iter().map(|r| starts.get(r.line_i).copied().unwrap_or(0)).collect();
+        names.iter_mut().for_each(|n| n.1 += lines[n.0]);
+        Ok(Letters { frame: Frame { w: w as u32, h: h as u32, rgba: true, data }, boxes, turns, size, places, names })
     }
 }
 

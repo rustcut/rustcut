@@ -70,7 +70,7 @@ pub fn typed(ed: &mut Editor, ctx: &Context, field: egui::Id, clip: Id, new: Str
 
 /// Where the cursor can stand in this clip.
 pub fn places(ed: &mut Editor, clip: Id) -> Vec<Caret> {
-    let p = ed.p.clone();
+    let p = crate::ui::preview::typing::written(ed);
     let Some((c, Kind::Text(s))) = p.clip(clip).map(|c| (c, &c.kind)) else { return vec![] };
     if ed.picked.places.as_ref().is_none_or(|k| k.0 != *s) {
         ed.picked.places = Some((s.clone(), ed.renderer.places(&p, c)));

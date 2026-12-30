@@ -17,6 +17,7 @@ pub mod shapes;
 mod sound;
 pub mod space;
 pub mod text;
+pub mod titles;
 pub mod transitions;
 pub mod visuals;
 
@@ -181,7 +182,13 @@ mod tests {
             let visuals = visuals::styles().into_iter().map(|v| v.0);
             let materials = MATERIAL_PRESETS.iter().map(|m| m.name).chain(Look::ALL.iter().map(|l| l.name));
             let space = SPACE_PRESETS.iter().map(|s| s.name).chain(SOLID_PRESETS.iter().map(|s| s.name));
-            let all = layouts.chain(effects).chain(visuals).chain(materials).chain(space).map(|n| (n, 104.0));
+            let all = layouts
+                .chain(effects)
+                .chain(visuals)
+                .chain(materials)
+                .chain(space)
+                .chain(titles::TITLES.iter().map(|t| t.name))
+                .map(|n| (n, 104.0));
             let long: Vec<_> = all.chain(SHAPE_PRESETS.iter().map(|s| (s.name, 88.0))).filter(|(n, w)| wide(n) > *w).collect();
             assert!(long.is_empty(), "{}: {long:?}", lang.code);
             let kinds = EffectKind::all().chain(TransKind::all().map(|k| &k.look)).chain(&SHAPES);

@@ -4,6 +4,7 @@ use crate::media::{Frame, GUIDE, OLDER, Pool, SLOT, Spec};
 use crate::model::*;
 use crate::render::between::{Passes, Tween};
 use crate::render::blur::{Blur, times};
+use crate::render::letters::units;
 use crate::render::mask::MaskPainter;
 use crate::render::steady::Steady;
 use crate::render::*;
@@ -336,7 +337,7 @@ pub struct Renderer {
     /// by clip and canvas size, the preview and `natural` ask for different ones
     texts: HashMap<(Id, u32, u32), (TextStyle, Arc<Frame>, f32)>,
     /// texts that move letter by letter right now, with the boxes of the letters and the font size
-    letters: HashMap<Id, (TextStyle, u32, u32, Arc<Frame>, Vec<([f32; 4], f32)>, f32)>,
+    letters: HashMap<Id, (TextStyle, u32, u32, Arc<Frame>, Vec<[f32; 4]>, f32, Vec<[Unit; 3]>)>,
     /// shapes with the pixels asked for in a canvas height, and how many they got
     shapes: HashMap<Id, (ShapeNow, f32, Arc<Frame>, f32, Option<shape::Finished>)>,
     pictures: HashMap<Id, Picture>,
@@ -546,6 +547,11 @@ impl Renderer {
     /// the frame that is drawn, or was drawn last
     pub(super) fn frame(&self) -> i64 {
         self.now
+    }
+
+    #[cfg(test)]
+    pub(super) fn kept_texts(&self) -> usize {
+        self.texts.len() + self.letters.len()
     }
 
     /// To be asked for before anything is drawn: fonts from files may have come or gone.
@@ -864,7 +870,7 @@ impl Renderer {
                 // ponytail: a text whose size or colour moves is painted anew for every frame, on the processor
                 let leads = self.leads(p, c).waiting(wait);
                 let now = leads.live(p, c, t);
-                let style = now.style(t);
+                let style = now.style_under(t, tail);
                 let mut between = None;
                 let globe = now.globe_at(t);
                 let mut effects = now.effects_at(t);
@@ -977,10 +983,10 @@ impl Renderer {
                         let at = c.start as f64 + t;
                         let by = carry_in_space(p, clip, (natural.0 / k, natural.1 / k), at, &leads);
                         let to = (eye(p, at, canvas_px, &leads), by.map(|m| m.on(k as f64)));
-                        row_in(c, t, &poses, natural, canvas_px, Way { deep: Some(&to), ..Default::default() })
+                        row_in(c, t, &poses, natural, canvas_px, Way { deep: Some(&to), px: k, ..Default::default() })
                     } else {
                         let by = carried(t).map(|m| (m, k));
-                        row_in(c, t, &poses, natural, canvas_px, Way { by, around: posted, ..Default::default() })
+                        row_in(c, t, &poses, natural, canvas_px, Way { by, around: posted, px: k, ..Default::default() })
                     };
                     if all.len() > 1 {
                         all.retain(|s| s.here);
@@ -1008,12 +1014,13 @@ impl Renderer {
                 // the box behind the words does not go as far as what glows around them
                 let mut beside = 0.0;
                 if let Some(s) = style.as_deref().filter(|_| c.moves_letters(t, tail)) {
+                    let s = &*c.scrambled(s, t, tail, p.fps);
                     let sharp = detail(p, c).clamp(0.5, 4.0);
                     let (w, h) = ((size.0 as f32 * sharp) as u32, (size.1 as f32 * sharp) as u32);
                     if self.letters.get(&key).is_none_or(|l| (&l.0, l.1, l.2) != (s, w, h)) {
                         let l = self.text.letters(s, w, h);
-                        let turns = l.turns.into_iter().chain(std::iter::repeat(0.0));
-                        self.letters.insert(key, (s.clone(), w, h, Arc::new(l.frame), l.boxes.into_iter().zip(turns).collect(), l.size));
+                        let units = units(&s.text, &l.names, &l.boxes, &l.turns);
+                        self.letters.insert(key, (s.clone(), w, h, Arc::new(l.frame), l.boxes, l.size, units));
                     }
                     pic = self.letters[&key].3.clone();
                     letters = Some((s.back.map(|c| (c, s.behind.is_plain())), &self.letters[&key]));
@@ -1038,9 +1045,9 @@ impl Renderer {
                             [b.crop[0].max(less[0]), b.crop[1].max(less[1]), b.crop[2].min(1.0 - less[0]), b.crop[3].min(1.0 - less[1])];
                         out.push(b);
                     }
-                    for (i, (part, lies)) in l.4.iter().enumerate().filter(|(_, (b, _))| b[0] < b[2]) {
-                        let poses = c.letter(t, tail, p.fps, i, l.4.len());
-                        out.push(u.letter(i, *part, *lies, &poses, (l.3.w as f32, l.3.h as f32), l.5));
+                    for (i, part) in l.4.iter().enumerate().filter(|(_, b)| b[0] < b[2]) {
+                        let poses = c.letter(t, tail, p.fps, &l.6[i]);
+                        out.push(u.letter(i, *part, &poses, (l.3.w as f32, l.3.h as f32), l.5));
                     }
                     out
                 };

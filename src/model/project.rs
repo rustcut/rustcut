@@ -72,10 +72,11 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = MIXED;
-/// A text in it has parts that look different, other room between its letters and lines, a form behind its letters, or it is bent or
-/// goes down. An older rustcut can not read that.
-pub const MIXED: u32 = 21;
+pub const VERSION: u32 = WRITES;
+/// A text in it has a form behind its letters, parts that look different, or other room between its letters and lines, or it is bent
+/// or goes down. Or its letters bounce, scramble, count, roll or move by the word. An older rustcut would forget some of that and can
+/// not read the rest.
+pub const WRITES: u32 = 21;
 /// A mask in it is a thing in the video that somebody clicked on. An older rustcut can not read that.
 pub const THINGS: u32 = 20;
 /// A voice of the computer reads a text in it. An older rustcut would forget which, and could not say it again.

@@ -36,6 +36,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     ui.add_space(8.0);
     words(ed, ui, &sel);
+    crate::ui::library::space::keep_edges(ed, &was, &sel.ids);
     if ui.button(t!("Read it aloud")).on_hover_text(t!("A voice of this computer reads the text")).clicked() {
         ed.act(crate::ui::Action::ReadAloud);
     }
@@ -485,8 +486,12 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         .hint_text(if mixed { t!("Different texts, typing replaces them all") } else { t!("Text") })
         .show(ui);
     crate::ui::tutorial::spot(ui, "words", out.response.rect);
+    if out.response.has_focus() {
+        ed.writing = Some((id, sel.ids.clone()));
+    }
     if out.response.changed() {
         sel.ids.iter().for_each(|clip| picked::typed(ed, ui.ctx(), id, *clip, new.clone()));
+        crate::ui::preview::typing::pasted(ed, ui, &sel.ids);
     } else if let Some(new) = spelling::menu(ed, ui, &out, &new, &lines) {
         style(ed, sel, |s| s.write(new.clone()));
     }

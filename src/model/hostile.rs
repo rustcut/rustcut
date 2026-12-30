@@ -82,6 +82,9 @@ pub fn full() -> Project {
     [Param::TextSize, Param::Bend, Param::LetterGap, Param::LineGap].into_iter().for_each(|v| keys(t.anim(v)));
     t.anim(Param::TextSize).keys.iter_mut().for_each(|k| k.v += 50.0);
     t.add_motion(When::In, Motion::new(MotionKind::LettersRise, fps));
+    t.add_motion(When::In, Motion { each: Each::Word, ..Motion::new(MotionKind::Scramble, fps) });
+    t.add_motion(When::Out, Motion { from: -7.5, ..Motion::new(MotionKind::Counter, fps) });
+    t.add_motion(When::Loop, t.fitted(Motion::new(MotionKind::Credits, fps)));
     t.follow.as_mut().unwrap().deep = Some(std::array::from_fn(|i| (i % 5 == 0) as u8 as f32));
     t.stand(true);
     [Param::Z, Param::TurnX, Param::TurnY].into_iter().for_each(|v| keys(t.anim(v)));
@@ -326,6 +329,7 @@ fn all_open(all: impl Iterator<Item = (String, Result<Project, String>)>) {
                     let c = &track.clips[s.clip];
                     let c = q.live(c, (t - c.start) as f64, &|_, _| Some(Sounding { since: 0.1, strength: 0.7, ..Sounding::level(0.5) }));
                     c.poses((t - c.start) as f64, track.tail(s.clip), q.fps);
+                    c.style((t - c.start) as f64).map(|s| c.scrambled(&s, (t - c.start) as f64, 0, q.fps).into_owned());
                     c.effects_at((t - c.start) as f64);
                     c.masks_at((t - c.start) as f64);
                     q.cuts(tr, s.clip);
