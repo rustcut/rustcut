@@ -37,7 +37,7 @@ pub(super) fn export(s: &Settings) -> String {
     let mut file = json!({
         "rustcut_settings": 1,
         "keys": keys,
-        "start_page": s.start_page, "ui_scale": s.ui_scale, "accent": s.accent, "look": s.look, "toolbar": s.toolbar, "density": s.density,
+        "start_page": s.start_page, "ui_scale": s.ui_scale, "accent": s.accent, "look": s.look, "toolbar": s.toolbar, "density": s.density, "snow": s.snow,
         "one_click": s.one_click, "drop_empty_tracks": s.drop_empty_tracks, "transition": s.transition,
         "autosave_secs": s.autosave_secs, "undo_steps": s.undo_steps,
         "preview_height": s.preview_height, "smooth": s.smooth, "scrub_sound": s.scrub_sound,
@@ -105,6 +105,7 @@ fn apply(s: &mut Settings, file: &Value) -> bool {
     take!(look);
     take!(toolbar, |t: &Vec<String>| t.len() < 200);
     take!(density);
+    take!(snow);
     take!(one_click);
     take!(drop_empty_tracks);
     take!(transition, |x| (0.04..=10.0).contains(x));

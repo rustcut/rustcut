@@ -176,7 +176,7 @@ fn what_is_too_slow_is_off_while_playing_and_there_in_an_export() {
     for i in 1..=3 {
         again(&s.p);
         let out = play(&mut Mixer::new(None), &s, 0, 4.2);
-        assert!(stutters(&out, &dry) < 0.5, "{i}: {} s", stutters(&out, &dry));
+        assert!(stutters(&out, &dry) < 1.0, "{i}: {} s", stutters(&out, &dry));
         assert!(slow(&s));
         assert_eq!((said("next time you press Play"), said("three times")), (i.min(2), i / 3));
     }

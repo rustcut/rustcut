@@ -46,6 +46,7 @@ mod scopes;
 mod search;
 mod settings;
 mod shared;
+mod snow;
 mod source;
 mod spectrum;
 mod speech;

@@ -84,6 +84,8 @@ const LONG: usize = 60;
 const NEAR: f64 = 0.3;
 /// The times of words are off by so much.
 pub(super) const LOOSE: f64 = 0.09;
+/// so much sums of seconds and frames are off by
+const TIE: f64 = 1e-6;
 /// what would be left of a clip and is shorter goes too
 const SLIVER: f64 = 0.15;
 
@@ -212,13 +214,21 @@ impl Project {
             c.when(&at, fps).into_iter().map(|(i, k)| (k - long(i, k), k + long(i, k), all[i].word)).collect()
         } else {
             let (a, b) = c.part(fps);
-            let part = all.partition_point(|s| middle(s) < a)..all.partition_point(|s| middle(s) <= b);
+            let part = all.partition_point(|s| middle(s) < a - TIE)..all.partition_point(|s| middle(s) <= b);
             let on = |s: &Spot| {
                 let (x, y) = (c.frame_at(s.from, fps)?, c.frame_at(s.to, fps)?);
                 Some((x.min(y), x.max(y), s.word))
             };
             all[part].iter().filter_map(on).collect()
         };
+        for w in &mut out {
+            let k = (w.0 + w.1) / 2.0;
+            // one right at a cut belongs to what comes after it, on both sides of the cut
+            let off = k.round() - k;
+            if off > 0.0 && off < TIE {
+                (w.0, w.1) = (w.0 + 2.0 * off, w.1 + 2.0 * off);
+            }
+        }
         out.retain(|w| (0.0..c.len as f64).contains(&((w.0 + w.1) / 2.0)));
         out.sort_by(|a, b| (a.0 + a.1).total_cmp(&(b.0 + b.1)));
         out

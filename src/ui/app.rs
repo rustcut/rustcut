@@ -266,11 +266,13 @@ impl App {
             if let Some(p) = ed.show_panel.take() {
                 self.space.open(p);
             }
+            self.screen.place = egui::Rect::NOTHING;
             if starting {
                 files::start_page(ed, ui)
             } else {
                 self.space.show(ed, &mut self.screen, ui)
             }
+            super::snow::fall(ed, &self.screen, ui);
             tutorial::dim(ed, ui);
         }
         // the timeline took those that were let go over it

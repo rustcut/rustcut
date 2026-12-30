@@ -131,6 +131,27 @@ fn picture_and_sound_come_back_together_at_the_ends_of_a_file() {
 }
 
 #[test]
+fn a_word_right_at_a_cut_is_only_after_it() {
+    let mut p = Project { fps: Fps { num: 24, den: 1 }, ..Default::default() };
+    let m = file(&mut p, 60.0, false, talk(&[("hm", 14.6)]));
+    clip(&mut p, 1, m, 0, 34, 13.0 + 1.0 / 3.0);
+    assert_eq!(p.transcript().words.len(), 0);
+    let second = clip(&mut p, 1, m, 34, 60, 14.75);
+    assert_eq!(p.transcript().words.iter().map(|w| w.clip).collect::<Vec<_>>(), [second]);
+}
+
+#[test]
+fn what_was_cut_from_a_track_that_is_gone_is_not_mixed_with_others() {
+    let mut p = show(&[]);
+    cut(&mut p, "two");
+    let bin = p.bin.clone().unwrap().0.tracks.clone();
+    p.join_bin(bin.clone(), Default::default());
+    let now = &p.bin.as_ref().unwrap().0.tracks;
+    assert_eq!(now.len(), 2 * bin.len());
+    assert!(now.iter().all(|t| t.clips.windows(2).all(|w| w[0].end() <= w[1].start)));
+}
+
+#[test]
 fn two_cameras_over_one_microphone_stay_in_step() {
     for magnetic in [true, false] {
         let mut p = Project { fps: FPS, magnetic, ..Default::default() };

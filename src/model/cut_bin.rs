@@ -302,11 +302,12 @@ impl Project {
         tracks
     }
 
-    /// `ids`: which number the tracks have here
-    pub(super) fn join_bin(&mut self, tracks: Vec<Track>, ids: &HashMap<Id, Id>) {
+    /// `ids`: which number the tracks have here. One that did not come along gets a new one, its old number can be somebody else's.
+    pub(super) fn join_bin(&mut self, tracks: Vec<Track>, mut ids: HashMap<Id, Id>) {
+        tracks.iter().for_each(|t| _ = ids.entry(t.id).or_insert_with(|| self.id()));
         let Some(bin) = self.bin.as_mut().map(|b| Arc::make_mut(&mut b.0)) else { return };
         for t in tracks {
-            let into = bin_track(bin, &t, ids.get(&t.id).copied().unwrap_or(t.id), Lies::of(&t));
+            let into = bin_track(bin, &t, ids[&t.id], Lies::of(&t));
             bin.tracks[into].clips.extend(t.clips);
             bin.tracks[into].sort();
         }

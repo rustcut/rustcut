@@ -84,6 +84,8 @@ pub struct Settings {
     /// the buttons over the timeline, see timeline/toolbar.rs. Empty: those that rustcut comes with
     pub toolbar: Vec<String>,
     pub density: Density,
+    /// around New Year, see snow.rs
+    pub snow: bool,
     /// security fixes are announced without it too
     pub ask_update: bool,
     /// keep looking while the program is open, every so many minutes
@@ -179,6 +181,7 @@ impl Default for Settings {
             look: Look::Dark,
             toolbar: vec![],
             density: Density::Usual,
+            snow: true,
             ask_update: true,
             poll_update: true,
             poll_minutes: 10,

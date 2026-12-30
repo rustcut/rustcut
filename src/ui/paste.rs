@@ -186,7 +186,7 @@ fn decoded(text: &str) -> Option<String> {
 }
 
 /// "2026-12-27 14.05.33", the time on the clock of the wall
-fn moment() -> String {
+pub(super) fn moment() -> String {
     #[cfg(windows)]
     let [year, month, day, hour, minute, second] = {
         #[link(name = "kernel32")]

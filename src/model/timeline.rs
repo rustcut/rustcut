@@ -1007,6 +1007,7 @@ impl Project {
                 let o = &p.tracks[x];
                 o.kind == t.kind
                     && !o.lock
+                    && !landed.contains(&x)
                     && o.under == t.under
                     && o.captions == t.captions
                     && bare(o).1 == bare(&t).1
@@ -1039,7 +1040,7 @@ impl Project {
         for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|c| out.contains(&c.id)) {
             c.matte.iter_mut().for_each(|m| m.track = ids.get(&m.track).copied().unwrap_or(m.track));
         }
-        self.join_bin(lost, &ids);
+        self.join_bin(lost, ids.clone());
         for at in landed {
             self.tracks[at].duck.by.iter_mut().for_each(|b| *b = ids.get(b).copied().unwrap_or(*b));
         }

@@ -90,11 +90,26 @@ fn a_thing_is_followed_both_ways_and_only_where_it_is_used() {
     let two = [click(0.8), click(1.2)];
     things_finish(&Wanted { clicks: two.to_vec(), ..w((0.0, 1.0)) }, |_| true);
     assert_eq!(known(&m, &two).iter().filter(|k| **k).count(), 30, "the pictures before the second click");
-    forget_things(&m.path);
-    assert!(thing_at(&m, &clicks, 0.0).is_none());
-    things_open(&w((0.0, 9.0)));
-    let g = thing_going(&w((0.0, 9.0)));
-    assert!((g.done, g.all) == (50, 50) && thing_at(&m, &clicks, 0.0).is_some());
+    let again = || {
+        forget_things(&m.path);
+        assert!(thing_at(&m, &clicks, 0.0).is_none());
+        things_open(&w((0.0, 9.0)));
+        thing_going(&w((0.0, 9.0))).done
+    };
+    let file = |harm: &dyn Fn(&mut File)| {
+        let key = ways(&look_at(&m), &clicks)[0].0;
+        harm(shop().ways.as_mut().unwrap().get_mut(&key).unwrap().file.as_mut().unwrap())
+    };
+    assert_eq!((again(), thing_going(&w((0.0, 9.0))).all), (50, 50));
+    // half a picture at its end, twice, and then one that is no such file any more
+    for _ in 0..2 {
+        file(&|f| f.write_all(&[5, 0]).unwrap());
+        assert_eq!(again(), 50);
+    }
+    file(&|f| f.set_len(4).unwrap());
+    assert_eq!(again(), 0);
+    things_finish(&w((0.0, 9.0)), |_| true);
+    assert_eq!(again(), 50);
     clear(&d);
 }
 

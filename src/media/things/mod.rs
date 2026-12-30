@@ -136,7 +136,8 @@ impl Way {
         let meta = std::fs::metadata(&self.spec.path).ok();
         (key, meta.as_ref().map(|m| m.len()), meta.and_then(|m| m.modified().ok())).hash(&mut h);
         let path = cache_dir().join(format!("{:016x}.thing", h.finish()));
-        let Ok(mut file) = File::options().read(true).append(true).create(true).open(path) else { return };
+        // not for appending, Windows lets nobody shorten a file then
+        let Ok(mut file) = File::options().read(true).write(true).create(true).truncate(false).open(path) else { return };
         let mut all = vec![];
         if file.read_to_end(&mut all).is_err() {
             return;
@@ -159,11 +160,13 @@ impl Way {
             return;
         }
         let good = all.len() - rest.len();
-        if good < all.len() || all.is_empty() {
-            let begin = if good < MAGIC.len() { file.set_len(0).and_then(|_| file.write_all(&MAGIC)) } else { file.set_len(good as u64) };
-            if begin.and_then(|_| file.seek(std::io::SeekFrom::End(0))).is_err() {
-                return;
-            }
+        let begin = match () {
+            _ if good < MAGIC.len() => file.set_len(0).and_then(|_| file.rewind()).and_then(|_| file.write_all(&MAGIC)),
+            _ if good < all.len() => file.set_len(good as u64),
+            _ => Ok(()),
+        };
+        if begin.and_then(|_| file.seek(std::io::SeekFrom::End(0))).is_err() {
+            return;
         }
         self.file = Some(file);
     }

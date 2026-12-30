@@ -49,6 +49,8 @@ pub struct Screen {
     smooth: smooth::Smooth,
     /// how many pictures there were, for those who look at them too
     pub pictures: u64,
+    /// where the video is in the main window, nothing may lie over it
+    pub place: Rect,
     /// 1 fits the space there is
     zoom: f32,
     pan: Vec2,
@@ -73,6 +75,7 @@ impl Screen {
             shown: None,
             size: (0, 0),
             pictures: 0,
+            place: Rect::NOTHING,
             smooth: Default::default(),
             zoom: 1.0,
             pan: Vec2::ZERO,
@@ -178,6 +181,8 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     ui.painter().rect_filled(all, 0.0, theme::BACK);
     let area = if ed.overlay.meter && !ed.fullscreen { all.with_max_x(all.max.x - meter::WIDTH) } else { all };
     let painter = ui.painter_at(area);
+    // a panel in a window of its own counts from another corner
+    let main = ui.ctx().viewport_id() == egui::ViewportId::ROOT;
     let size = vec2(ed.p.w as f32, ed.p.h as f32);
     // a little air, so handles at the edge of the picture can be seen and held
     let air = if ed.fullscreen { 0.0 } else { 16.0 };
@@ -189,6 +194,7 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     }
     let now = shown(ed);
     if crate::ui::multicam::wall(ed, &screen.state, ui, area, now) {
+        screen.place = if main { area } else { Rect::NOTHING };
         screen.drag = None;
         meter::show(ed, &mut screen.level, ui, all);
         if ed.fullscreen {
@@ -226,6 +232,7 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     screen.pan = screen.pan.clamp(-most, most);
     let view = View { canvas: Rect::from_center_size(area.center() + screen.pan, size * k), k, head: ed.head(), pick: true };
 
+    screen.place = if main { view.canvas.intersect(area) } else { Rect::NOTHING };
     crate::ui::tutorial::spot(ui, "picture", view.canvas.intersect(area));
 
     let picking = pipette::edit(ed, &r, view, ui) || trace::edit(ed, &r, view, ui);

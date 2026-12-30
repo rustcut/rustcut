@@ -509,6 +509,9 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
     row(ui, find, "Density", "How close rows and buttons are. The letters stay as large as they are", |ui| {
         pick(ui, "density", &mut s.density, &theme::Density::ALL);
     });
+    row(ui, find, "Snow around New Year", "It falls from 20 December to 14 January, never over your video and not while it plays", |ui| {
+        ui.checkbox(&mut s.snow, "");
+    });
     row(ui, find, "Size of texts and buttons", "Larger is easier to read, smaller leaves more room for the timeline", |ui| {
         let all = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
         let names = all.map(|x| format!("{:.0}%", x * 100.0));

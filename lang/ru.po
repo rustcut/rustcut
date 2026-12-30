@@ -7399,6 +7399,12 @@ msgstr "Это небольшие программы для видеокарты
 msgid "Clips are shown without them, and they stay in the project"
 msgstr "Клипы будут показаны без них, а в проекте эффекты останутся"
 
+msgid "Switch them on"
+msgstr "Включить"
+
+msgid "Leave them off"
+msgstr "Не включать"
+
 msgid "It came with the project and is off until you allow it"
 msgstr "Пришёл вместе с проектом и пока не включён"
 
@@ -12896,6 +12902,12 @@ msgstr "Плотность"
 msgid "compact spacing rows small dense"
 msgstr "компактно отступы строки мельче плотнее"
 
+msgid "Snow around New Year"
+msgstr "Снег под Новый год"
+
+msgid "christmas winter holiday snowflakes off"
+msgstr "рождество зима праздник снежинки выключить"
+
 msgid "Your defaults"
 msgstr "Свои настройки по умолчанию"
 
@@ -13163,6 +13175,12 @@ msgstr "Удалять опустевшие дорожки"
 msgid "When their last clip is moved away or deleted. Tracks you add yourself stay"
 msgstr "Когда последний клип перемещён или удалён. Дорожки, добавленные вами, останутся"
 
+msgid "What new clips, effects and transitions begin with. Right click one and choose \"Make this the default\". Here you can take each of them back"
+msgstr "С какими настройками появляются новые клипы, эффекты и переходы. Щёлкните правой кнопкой и выберите «Использовать по умолчанию». Здесь можно вернуть стандартные"
+
+msgid "None yet"
+msgstr "Пока нет"
+
 msgid "Speech and spelling"
 msgstr "Речь и правописание"
 
@@ -13171,12 +13189,6 @@ msgstr "Имена и термины, по одному в строке. Рас�
 
 msgid "Check spelling"
 msgstr "Проверять правописание"
-
-msgid "What new clips, effects and transitions begin with. Right click one and choose \"Make this the default\". Here you can take each of them back"
-msgstr "С какими настройками появляются новые клипы, эффекты и переходы. Щёлкните правой кнопкой и выберите «Использовать по умолчанию». Здесь можно вернуть стандартные"
-
-msgid "None yet"
-msgstr "Пока нет"
 
 msgid "Saving and undo"
 msgstr "Сохранение и отмена"
@@ -13267,6 +13279,9 @@ msgstr "Все серые без оттенка, поэтому цвета ви�
 
 msgid "How close rows and buttons are. The letters stay as large as they are"
 msgstr "Как близко стоят строки и кнопки. Размер букв не меняется"
+
+msgid "It falls from 20 December to 14 January, never over your video and not while it plays"
+msgstr "Идёт с 20 декабря по 14 января, но не поверх видео и не во время воспроизведения"
 
 msgid "Larger is easier to read, smaller leaves more room for the timeline"
 msgstr "Крупный легче читать, мелкий оставляет больше места таймлайну"
@@ -14929,14 +14944,6 @@ msgstr "Другой голос"
 
 msgid "Its speed and pitch too"
 msgstr "А ещё скорость и высота"
-
-# ---------- ui/widgets/controls.rs ----------
-
-msgid "Switch them on"
-msgstr "Включить"
-
-msgid "Leave them off"
-msgstr "Не включать"
 
 # ---------- ui/workspace.rs ----------
 
