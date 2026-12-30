@@ -6014,6 +6014,9 @@ msgstr "Настройки новых клипов"
 msgid "Change the toolbar"
 msgstr "Настроить панель инструментов"
 
+msgid "Player in a window of its own"
+msgstr "Просмотр в отдельном окне"
+
 msgid "Duplicate"
 msgstr "Дублировать"
 
@@ -6412,6 +6415,9 @@ msgstr "помощь справка научиться обучение как �
 
 msgid "attributes effects copy grade"
 msgstr "атрибуты эффекты копировать цвет"
+
+msgid "second screen monitor float undock detach preview external"
+msgstr "второй экран монитор открепить отдельно вынести превью внешний"
 
 msgid "customise buttons icons order timeline"
 msgstr "настроить кнопки значки порядок панель таймлайн изменить"
@@ -14146,6 +14152,9 @@ msgstr "Сбросить все страницы"
 
 msgid "Brings back the pages rustcut comes with and removes your own"
 msgstr "Возвращает страницы, с которыми поставляется rustcut, ваши исчезнут"
+
+msgid "It can stand on another screen and is there on every page. Close the window to put it back"
+msgstr "Его можно поставить на другой экран, и он виден на каждой странице. Закройте окно, чтобы вернуть панель на место"
 
 # ---------- update.rs ----------
 

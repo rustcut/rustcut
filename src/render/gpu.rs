@@ -1,12 +1,15 @@
 use crate::lock::Mutex;
 use eframe::wgpu;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::thread::ThreadId;
 use std::time::{Duration, Instant};
 
 /// until then nobody but the window sends work
 static WINDOW_ONLY: Mutex<Option<Instant>> = Mutex::new(None);
-/// the window did not get its new size
+/// the thread that has the windows
+static WINDOW: OnceLock<ThreadId> = OnceLock::new();
+/// a window did not get its new size
 static MISSED: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone)]
@@ -56,9 +59,13 @@ impl Gpu {
     }
 
     /// Everything we draw goes to the card through here. wgpu 30 can not give the window another size while another thread sends
-    /// work (gfx-rs/wgpu#11111, wgpu 31 can), so the others wait while the window tries again.
+    /// work (gfx-rs/wgpu#11111, wgpu 31 can), so the others wait while the window tries again. Its own
+    /// thread does not: a window beside the main one tries in the middle of a frame, with work before and after it.
     pub fn submit(&self, enc: wgpu::CommandEncoder) -> wgpu::SubmissionIndex {
         let work = enc.finish();
+        if WINDOW.get() == Some(&std::thread::current().id()) {
+            return self.queue.submit([work]);
+        }
         loop {
             let only = WINDOW_ONLY.lock().unwrap();
             if only.is_none_or(|until| until < Instant::now()) {
@@ -72,7 +79,7 @@ impl Gpu {
     /// On the thread of the window: `again` is called when it missed its new size, and has to lead to another frame.
     /// Whatever else wgpu complains about is a bug and a panic, as it is without this.
     pub fn watch_window(device: &wgpu::Device, again: impl Fn() + Send + Sync + 'static) {
-        let window = std::thread::current().id();
+        let window = *WINDOW.get_or_init(|| std::thread::current().id());
         device.on_uncaptured_error(Arc::new(move |e: wgpu::Error| {
             // after a miss it may be drawn once for a size it does not have
             let size = MISSED.load(Ordering::Relaxed) || e.to_string().contains("GPU to come idle before reconfiguring");
@@ -84,17 +91,19 @@ impl Gpu {
             }
         }));
     }
-    /// After the last work of a frame: does the window have to take its size again? Then the others wait until `window_is_done`,
-    /// or half a second when no frame follows.
+    /// At the end of a frame: has one of the windows missed its size, and do all have to take theirs again? Then the others wait until
+    /// the end of the next frame, or half a second when none follows. The main window tries right after this, the ones beside it in
+    /// the middle of that next frame.
     pub fn window_missed() -> bool {
         let missed = MISSED.swap(false, Ordering::Relaxed);
-        if missed {
-            *WINDOW_ONLY.lock().unwrap() = Some(Instant::now() + Duration::from_millis(500));
-        }
+        *WINDOW_ONLY.lock().unwrap() = missed.then(|| Instant::now() + Duration::from_millis(500));
         missed
     }
-    pub fn window_is_done() {
-        *WINDOW_ONLY.lock().unwrap() = None;
+
+    /// Before a window is opened beside the main one: the others wait until the end of this frame. A window that misses its very first
+    /// size has none at all, and that is no error one can go on after.
+    pub fn new_window() {
+        *WINDOW_ONLY.lock().unwrap() = Some(Instant::now() + Duration::from_secs(3));
     }
 
     pub fn wants(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
@@ -113,14 +122,13 @@ impl Gpu {
 fn the_others_wait_for_the_window() {
     let gpu = Gpu::headless().unwrap();
     let send = || _ = gpu.submit(gpu.device.create_command_encoder(&Default::default()));
-    assert!(!Gpu::window_missed());
     MISSED.store(true, Ordering::Relaxed);
-    assert!(Gpu::window_missed() && !Gpu::window_missed());
+    assert!(Gpu::window_missed());
     std::thread::scope(|s| {
         let other = s.spawn(send);
         std::thread::sleep(Duration::from_millis(100));
         assert!(!other.is_finished());
-        Gpu::window_is_done();
+        assert!(!Gpu::window_missed(), "the next frame ends, all went well");
     });
     // a hidden window draws no frame, and an export goes on
     MISSED.store(true, Ordering::Relaxed);

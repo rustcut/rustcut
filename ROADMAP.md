@@ -342,7 +342,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [x] Command palette to search and run any action. It also finds effects, emoji, clips, markers, files and settings
 
 **Interface**
-- [ ] Panels you can dock, float, stack, hide and move to other screens. *So far: all but floating and other screens.*
+- [ ] Panels you can dock, float, stack, hide and move to other screens. *So far: all of it is built, windows of their own were tried on Linux on one screen. Not tried with two screens and on Windows.*
 - [ ] Saved workspaces for cutting, colour, sound, captions and animation. *So far: cutting, long footage, animation and sound, and pages of your own.*
 - [ ] One interface that unfolds as you need more, instead of a simple and a full mode
 - [x] Themes, accent colours, font size, density and custom toolbars

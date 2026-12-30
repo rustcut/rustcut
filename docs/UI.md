@@ -24,7 +24,7 @@ A new person gets a tutorial all the same (`ui/tutorial.rs`), but no windows of 
 
 The top bar has pages, like Resolve: **Cut** (the CapCut-like start), **Assemble** (source viewer, long footage), **Animate** (keyframes and curves), **Sound** (mixer), **Colour** (scopes). Effects follows with its features. A page is only a layout of panels, the project and the playhead stay the same. A page that only adds a panel starts from how Cut looks, so player and library stay where they are. People can rename, copy, move and remove pages (right click) and add their own (+).
 
-Every panel can be shown, hidden, resized, stacked as tabs and dragged elsewhere (View, Arrange panels), on every page, and the layout is remembered. `src/ui/workspace.rs` holds this. A panel must therefore work in any size from about 240 x 160 up, wide or tall, and never assume where it is.
+Every panel can be shown, hidden, resized, stacked as tabs and dragged elsewhere (View, Arrange panels), on every page, and the layout is remembered. Each can have a window of its own (View, In a window of its own, or the sign in its header while arranging), which is there on every page and goes back to its place when it is closed. Fullscreen makes the window of the player large, not the main one. `src/ui/workspace.rs` holds this. A panel must therefore work in any size from about 240 x 160 up, wide or tall, and never assume where it is.
 
 ## The Cut page
 

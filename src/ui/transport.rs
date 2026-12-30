@@ -112,6 +112,7 @@ fn view(ed: &mut Editor, ui: &mut Ui, room: Room) {
         ed.act(Action::Loop);
     }
     ui.separator();
+    widgets::item(ed, ui, Action::PlayerWindow, true);
     let on = ed.p.duration() > 0;
     if ui
         .add_enabled(on, egui::Button::new(t!("Save this frame as a picture")))

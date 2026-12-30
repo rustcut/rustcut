@@ -84,6 +84,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | beats on the timeline | `Project::beats(clip)`, `beat_frames(ids, every)`, both follow trims and speed |
 | Fourier transform, spectrum, picture of it | `audio/spectrum.rs`: `Fft`, `Looker`, `each` for many at once, `spectrogram` |
 | a background job that changes something at the end | `Msg::Do(Box::new(move \|ed\| ...))`, it waits until a drag is over |
+| another window of the system | `ctx.show_viewport_immediate`, and `workspace::ready_for` right before it, or it ends rustcut when something is rendered meanwhile. A panel in one: `ed.float_panel` |
 | open a panel from a command | `ed.show_panel = Some(Panel::...)` |
 | export something | `export::Settings::new(p, path, format)` and what differs, then `export::run`. The end is in `Progress::end` |
 | tell something about a finished export | `prog.note(..)`, all of them are shown |

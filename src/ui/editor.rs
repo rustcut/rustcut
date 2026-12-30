@@ -161,6 +161,8 @@ pub struct Editor {
     pub clicked: bool,
     /// a command wants this panel on screen
     pub show_panel: Option<crate::ui::workspace::Panel>,
+    /// this one shall get a window of its own, or come back from it
+    pub float_panel: Option<crate::ui::workspace::Panel>,
     /// loudness of the whole project, measured again after every change while somebody looks at it
     pub loud: crate::ui::mixer::loud::Loud,
 
@@ -317,6 +319,7 @@ impl Editor {
             typing: None,
             clicked: false,
             show_panel: None,
+            float_panel: None,
             later: vec![],
             loud: Default::default(),
             scale: 4.0,
@@ -572,7 +575,7 @@ impl Editor {
             opened: _, importing: _, rate: _, held: _, listen: _, at: _, scroll: _, zoom_fit: _,
             // the window
             ctx: _, look: _, elsewhere: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
-            search: _, luts: _, plugins: _, effect_files: _, scopes: _, freesound: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
+            search: _, luts: _, plugins: _, effect_files: _, scopes: _, freesound: _, show_panel: _, float_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
             show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,

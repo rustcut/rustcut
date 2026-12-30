@@ -151,7 +151,6 @@ fn mouse(ctx: &egui::Context, raw: &egui::RawInput) -> Option<(egui::Pos2, egui:
 
 impl eframe::App for App {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        Gpu::window_is_done();
         #[cfg(target_os = "macos")]
         mac::right_click(&mut raw.events);
         if raw.hovered_files.is_empty() && raw.dropped_files.is_empty() {
@@ -218,7 +217,7 @@ impl eframe::App for App {
             }
         }
         trouble::show(&mut self.ed, ui.ctx());
-        // last, whatever we send to the card after it would wait for this very thread
+        // last, the other windows have been drawn by now
         if Gpu::window_missed()
             && let Some(mut c) = frame.wgpu_surface_config()
         {
@@ -249,8 +248,9 @@ impl App {
         ed.dropped = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
 
         let starting = ed.starting();
-        if ed.fullscreen {
+        if ed.fullscreen && !self.space.is_out(crate::ui::workspace::Panel::Player) {
             egui::CentralPanel::no_frame().show(ui, |ui| preview::show(ed, &mut self.screen, ui));
+            self.space.windows(ed, &mut self.screen, &ctx);
         } else {
             egui::Panel::top("bar").show_separator_line(false).show(ui, |ui| bar(ed, &mut self.space, ui));
             ui.painter().rect_filled(ui.available_rect_before_wrap(), 0.0, theme::BACK);

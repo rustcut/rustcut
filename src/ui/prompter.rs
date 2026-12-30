@@ -230,6 +230,7 @@ pub fn window(ed: &mut Editor, ctx: &Context) {
     }
     let look =
         ViewportBuilder::default().with_title("rustcut teleprompter").with_inner_size([960.0, 620.0]).with_min_inner_size([320.0, 240.0]);
+    crate::ui::workspace::ready_for(ctx, ViewportId::from_hash_of("prompter"));
     ctx.show_viewport_immediate(ViewportId::from_hash_of("prompter"), look, |ui, _| {
         let own = ui.ctx().clone();
         ui.painter().rect_filled(ui.max_rect(), 0.0, theme::PANEL);

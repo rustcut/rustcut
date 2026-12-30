@@ -1,12 +1,13 @@
 use crate::model::Id;
 use crate::presence::Doing;
+use crate::render::Gpu;
 use crate::ui::preview::{self, Screen};
 use crate::ui::settings::config_dir;
 use crate::ui::shared::{Lists, Was, merge};
 use crate::ui::widgets::{icon_button, icons, tab};
 use crate::ui::{
-    Editor, captions, history, inspector, keyframes, library, loudness, mixer, prompter, record, scopes, source, spectrum, templates,
-    theme, timeline, transcript, transport, tutorial,
+    Action, Editor, captions, history, inspector, keyframes, keys, library, loudness, mixer, prompter, record, scopes, source, spectrum,
+    templates, theme, timeline, transcript, transport, tutorial,
 };
 use eframe::egui::{self, Color32, Frame, Margin, Role, Sense, Stroke, Ui, WidgetInfo, WidgetText, vec2};
 use egui_tiles::{
@@ -180,6 +181,17 @@ struct Tab {
     base: Option<Page>,
     /// None until it is opened for the first time
     tree: Option<Tree<Panel>>,
+    /// panels that are hidden here only because they are in a window of their own
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    gone: Vec<Panel>,
+}
+
+/// A panel in a window of its own, on every page. In points, `at` is None until the system has put it somewhere.
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+struct Out {
+    panel: Panel,
+    size: [f32; 2],
+    at: Option<[f32; 2]>,
 }
 
 impl Tab {
@@ -200,9 +212,14 @@ pub struct Workspace {
     /// how many pages rustcut came with when this was saved, a new one is shown once
     known: usize,
     at: usize,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    out: Vec<Out>,
     /// headers on every panel, to drag them around
     #[serde(skip)]
     pub arranging: bool,
+    /// the window of this panel shall come to the front
+    #[serde(skip)]
+    front: Option<Panel>,
     #[serde(skip)]
     was: Was,
     #[serde(skip)]
@@ -223,7 +240,9 @@ impl Default for Workspace {
             tabs: Page::ALL.map(|p| p.0.tab()).into(),
             known: Page::ALL.len(),
             at: 0,
+            out: vec![],
             arranging: false,
+            front: None,
             was: Default::default(),
             trouble: None,
             selected: BTreeSet::new(),
@@ -236,7 +255,7 @@ impl Default for Workspace {
 impl Page {
     fn tab(self) -> Tab {
         let name = Page::ALL.iter().find(|p| p.0 == self).unwrap().1;
-        Tab { name: name.into(), base: Some(self), tree: None }
+        Tab { name: name.into(), base: Some(self), tree: None, gone: vec![] }
     }
 }
 
@@ -244,6 +263,25 @@ struct Panes<'a> {
     ed: &'a mut Editor,
     screen: &'a mut Screen,
     arranging: bool,
+    /// one that shall get a window of its own
+    take_out: Option<Panel>,
+}
+
+/// Is there still a screen at this place? The second one can have been unplugged, and nobody finds a window there.
+fn on_a_screen([_x, _y]: [f32; 2], _zoom: f32) -> bool {
+    #[cfg(windows)]
+    {
+        #[link(name = "user32")]
+        unsafe extern "system" {
+            fn MonitorFromPoint(at: [i32; 2], flags: u32) -> *mut std::ffi::c_void;
+        }
+        let at = [((_x + 40.0) * _zoom) as i32, ((_y + 10.0) * _zoom) as i32];
+        // SAFETY: a POINT is two i32 and is given by value, 0 asks for null when there is none
+        return !unsafe { MonitorFromPoint(at, 0) }.is_null();
+    }
+    // elsewhere the system moves such a window to where one sees it
+    #[cfg(not(windows))]
+    true
 }
 
 enum Change {
@@ -316,8 +354,12 @@ impl Workspace {
 
     fn tree(&mut self) -> &mut Tree<Panel> {
         if self.tabs[self.at].tree.is_none() {
-            let cut = self.tabs.iter().find(|t| t.base == Some(Page::Cut)).and_then(|t| t.tree.as_ref());
-            self.tabs[self.at].tree = Some(self.tabs[self.at].base.unwrap_or(Page::Cut).layout(cut));
+            let cut = self.tabs.iter().find(|t| t.base == Some(Page::Cut));
+            let mut new = self.tabs[self.at].base.unwrap_or(Page::Cut).layout(cut.and_then(|t| t.tree.as_ref()));
+            for p in cut.into_iter().flat_map(|t| &t.gone) {
+                new.tiles.find_pane(p).into_iter().for_each(|id| new.tiles.set_visible(id, true));
+            }
+            self.tabs[self.at].tree = Some(new);
         }
         self.tabs[self.at].tree.as_mut().unwrap()
     }
@@ -343,8 +385,15 @@ impl Workspace {
         self.follow_selection(ed);
         self.pull(ed.tutorial.pull);
         let edge = self.edge().filter(|_| ed.tutorial.tour.is_some());
-        let mut panes = Panes { ed, screen, arranging: self.arranging };
+        if let Some(p) = ed.float_panel.take() {
+            self.float(p, !self.is_out(p), ui.ctx());
+        }
+        self.hide_what_is_out();
+        let mut panes = Panes { ed, screen, arranging: self.arranging, take_out: None };
         self.tree().ui(&mut panes, ui);
+        let out = panes.take_out;
+        self.windows(ed, screen, ui.ctx());
+        out.into_iter().for_each(|p| self.float(p, true, ui.ctx()));
         if let Some((_, ids)) = edge {
             let [a, b] = ids.map(|id| self.tree().tiles.rect(id));
             let between = a.zip(b).map(|(a, b)| egui::Rect::from_x_y_ranges(a.right() - 4.0..=b.left() + 4.0, a.y_range()));
@@ -353,6 +402,90 @@ impl Workspace {
         if ui.data_mut(|d| d.remove_temp::<bool>(move_mixer())).is_some() {
             self.move_mixer();
             self.save();
+        }
+    }
+
+    pub fn is_out(&self, panel: Panel) -> bool {
+        self.out.iter().any(|o| o.panel == panel)
+    }
+
+    /// Into a window of its own, or back to where it was on every page.
+    fn float(&mut self, panel: Panel, out: bool, ctx: &egui::Context) {
+        if out && !self.is_out(panel) {
+            let size =
+                self.tree().tiles.find_pane(&panel).and_then(|id| self.tree().tiles.rect(id)).map_or(vec2(480.0, 360.0), |r| r.size());
+            self.out.push(Out { panel, size: size.max(vec2(320.0, 240.0)).into(), at: None });
+        } else if !out {
+            self.out.retain(|o| o.panel != panel);
+            for t in self.tabs.iter_mut().filter(|t| t.gone.contains(&panel)) {
+                t.gone.retain(|p| *p != panel);
+                if let Some(tree) = &mut t.tree
+                    && let Some(id) = tree.tiles.find_pane(&panel)
+                {
+                    tree.tiles.set_visible(id, true);
+                }
+            }
+        }
+        self.save();
+        ctx.request_repaint();
+    }
+
+    /// The place of a panel that is in its own window is closed on the open page, as if somebody had hidden it.
+    fn hide_what_is_out(&mut self) {
+        for panel in self.out.iter().map(|o| o.panel).collect::<Vec<_>>() {
+            let tiles = &mut self.tree().tiles;
+            if let Some(id) = tiles.find_pane(&panel).filter(|id| tiles.is_visible(*id)) {
+                tiles.set_visible(id, false);
+                self.tabs[self.at].gone.push(panel);
+            }
+        }
+    }
+
+    /// Draws the panels that have a window of their own. They are part of this picture, so they show the same moment as the rest.
+    pub fn windows(&mut self, ed: &mut Editor, screen: &mut Screen, ctx: &egui::Context) {
+        if let Some(p) = self.front.take() {
+            ctx.send_viewport_cmd_to(window_of(p), egui::ViewportCommand::Focus);
+        }
+        let mut back = None;
+        for o in &mut self.out {
+            let panel = o.panel;
+            let mut look = egui::ViewportBuilder::default()
+                .with_title(tf!("{} - rustcut", t!(panel.name())))
+                .with_inner_size(o.size)
+                .with_min_inner_size([240.0, 160.0]);
+            if let Some(at) = o.at.filter(|at| on_a_screen(*at, ctx.pixels_per_point())) {
+                look = look.with_position(at);
+            }
+            ready_for(ctx, window_of(panel));
+            ctx.show_viewport_immediate(window_of(panel), look, |ui, _| {
+                let own = ui.ctx().clone();
+                for a in keys::pressed(&own, &ed.settings.keys) {
+                    ed.act(a);
+                }
+                let files: Vec<_> = own.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
+                if !files.is_empty() {
+                    ed.import(files, None);
+                }
+                if panel == Panel::Player && ed.fullscreen {
+                    preview::show(ed, screen, ui);
+                } else {
+                    let mut panes = Panes { ed, screen, arranging: false, take_out: None };
+                    _ = panes.pane_ui(ui, TileId::from_u64(0), &mut o.panel);
+                    let seen = own.input(|i| (i.viewport().inner_rect.map(|r| r.size()), i.viewport().outer_rect.map(|r| r.min)));
+                    if let (Some(size), at) = seen {
+                        (o.size, o.at) = (size.into(), at.map(|p| p.into()));
+                    }
+                }
+                if own.input(|i| i.viewport().close_requested()) {
+                    back = Some(panel);
+                }
+            });
+        }
+        if let Some(panel) = back {
+            if panel == Panel::Player && ed.fullscreen {
+                ed.act(Action::Fullscreen);
+            }
+            self.float(panel, false, ctx);
         }
     }
 
@@ -489,6 +622,10 @@ impl Workspace {
 
     /// Shows a panel, placed beside the details, the library or the timeline, whichever it goes with.
     pub fn open(&mut self, panel: Panel) {
+        if self.is_out(panel) {
+            self.front = Some(panel);
+            return;
+        }
         let tree = self.tree();
         if tree.tiles.find_pane(&panel).is_none() {
             let at = match panel {
@@ -614,7 +751,7 @@ impl Workspace {
                 let tree = old.root.map_or_else(|| Tree::empty(id), |root| Tree::new(id, root, old.tiles.clone()));
                 let taken = |n: &String| self.tabs.iter().any(|t| t.name == *n);
                 let name = (1..).map(|n| format!("My page {n}")).find(|n| !taken(n)).unwrap();
-                self.tabs.insert(i + 1, Tab { name, base: None, tree: Some(tree) });
+                self.tabs.insert(i + 1, Tab { name, base: None, tree: Some(tree), gone: self.tabs[i].gone.clone() });
                 self.at = i + 1;
             }
             Change::Move(to) => {
@@ -625,7 +762,7 @@ impl Workspace {
                     self.at = i;
                 }
             }
-            Change::Reset => self.tabs[i].tree = None,
+            Change::Reset => (self.tabs[i].tree, self.tabs[i].gone) = (None, vec![]),
             Change::Remove => {
                 self.tabs.remove(i);
                 self.at -= (self.at > i) as usize;
@@ -640,8 +777,12 @@ impl Workspace {
             let name = t!(name);
             let tree = self.tree();
             let id = tree.tiles.find_pane(&panel);
-            let mut on = id.is_some_and(|id| tree.tiles.is_visible(id));
+            let mut on = id.is_some_and(|id| tree.tiles.is_visible(id)) || self.is_out(panel);
             if ui.checkbox(&mut on, name).changed() {
+                if self.is_out(panel) {
+                    self.float(panel, false, ui.ctx());
+                }
+                let tree = self.tree();
                 match id {
                     Some(id) => tree.tiles.set_visible(id, on),
                     None => match panel {
@@ -655,6 +796,16 @@ impl Workspace {
             }
         }
         ui.separator();
+        ui.menu_button(t!("In a window of its own"), |ui| {
+            // the teleprompter has a button of its own for that
+            for (panel, name) in Panel::ALL.into_iter().filter(|p| p.0 != Panel::Prompter) {
+                let mut out = self.is_out(panel);
+                if ui.checkbox(&mut out, t!(name)).on_hover_text(t!(OWN)).changed() {
+                    self.float(panel, out, ui.ctx());
+                    ui.close();
+                }
+            }
+        });
         if ui.checkbox(&mut self.arranging, t!("Arrange panels")).on_hover_text(t!("Shows a header on every panel to drag it by")).changed()
         {
             self.save();
@@ -671,6 +822,19 @@ impl Workspace {
             ui.close();
         }
     }
+}
+
+const OWN: &str = "It can stand on another screen and is there on every page. Close the window to put it back";
+
+/// Has to be called before the window `id` is shown, see `Gpu::new_window`.
+pub fn ready_for(ctx: &egui::Context, id: egui::ViewportId) {
+    if !ctx.input(|i| i.raw.viewports.contains_key(&id)) {
+        Gpu::new_window();
+    }
+}
+
+fn window_of(panel: Panel) -> egui::ViewportId {
+    egui::ViewportId::from_hash_of(("panel", panel.name()))
 }
 
 /// A panel too narrow for its rows can be moved sideways, nothing is cut off for good.
@@ -733,6 +897,14 @@ impl Behavior<Panel> for Panes<'_> {
     /// Several in one place are called what they are, and not "Vertical".
     fn tab_title_for_tile(&mut self, tiles: &Tiles<Panel>, id: TileId) -> WidgetText {
         title(tiles, id).into()
+    }
+    fn top_bar_right_ui(&mut self, tiles: &Tiles<Panel>, ui: &mut Ui, _: TileId, tabs: &Tabs, _: &mut f32) {
+        let panel = tabs.active.and_then(|id| tiles.get_pane(&id)).filter(|_| self.arranging);
+        if let Some(panel) = panel
+            && icon_button(ui, icons::MONITOR, None, "In a window of its own").on_hover_text(t!(OWN)).clicked()
+        {
+            self.take_out = Some(*panel);
+        }
     }
     fn is_tab_closable(&self, _: &Tiles<Panel>, _: TileId) -> bool {
         self.arranging
@@ -837,4 +1009,35 @@ fn a_page_with_one_more_panel_shows_it_also_behind_captions() {
     w.open(Panel::Source);
     let t = &w.tree().tiles;
     assert_eq!(t.parent_of(t.find_pane(&Panel::Source).unwrap()), Some(host));
+}
+
+#[test]
+fn a_panel_in_its_own_window_comes_back_to_its_place_on_every_page() {
+    let ctx = egui::Context::default();
+    let mut w = Workspace::default();
+    let seen = |w: &mut Workspace, p| {
+        let t = w.tree();
+        t.tiles.find_pane(&p).is_some_and(|id| t.tiles.is_visible(id))
+    };
+    // on this page somebody does not want to see it anyway
+    w.at = 1;
+    let id = w.tree().tiles.find_pane(&Panel::Player).unwrap();
+    w.tree().tiles.set_visible(id, false);
+    w.at = 0;
+    let before = w.tree().tiles.clone();
+    w.float(Panel::Player, true, &ctx);
+    for at in [0, 1, 4] {
+        w.at = at;
+        w.hide_what_is_out();
+        assert!(!seen(&mut w, Panel::Player) && seen(&mut w, Panel::Timeline), "page {at}");
+    }
+    let mut w = Workspace::read(&serde_json::to_vec(&w).unwrap());
+    assert!(w.is_out(Panel::Player));
+    // it is there already, nothing is added to the page
+    w.open(Panel::Player);
+    assert!(!seen(&mut w, Panel::Player));
+    w.float(Panel::Player, false, &ctx);
+    assert_eq!([0, 1, 4].map(|at| (w.at = at, seen(&mut w, Panel::Player)).1), [true, false, true]);
+    w.at = 0;
+    assert!(w.tree().tiles == before && w.tabs.iter().all(|t| t.gone.is_empty()));
 }
