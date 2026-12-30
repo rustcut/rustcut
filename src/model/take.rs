@@ -111,7 +111,8 @@ impl Role {
 
 impl Project {
     pub fn take_after(&mut self, m: &Media) {
-        let first = m.video && !m.still && !self.media.iter().any(|m| m.video && !m.still && !m.is_line()) && self.only_captions();
+        let film = |m: &Media| m.video && !m.still && !m.is_line() && !m.is_lottie();
+        let first = film(m) && !self.media.iter().any(film) && self.only_captions();
         if !first {
             return;
         }

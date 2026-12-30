@@ -9,6 +9,9 @@ pub fn probe(path: &Path) -> Result<Media, String> {
     if !path.is_file() {
         return Err(tf!("{name}: file not found"));
     }
+    if is_lottie(path) {
+        return probe_lottie(path, name);
+    }
     let (j, said) = ask(path, &["-show_format", "-show_streams"])?;
     let num = number;
     let streams = j["streams"].as_array().cloned().unwrap_or_default();

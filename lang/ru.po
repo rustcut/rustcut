@@ -902,6 +902,34 @@ msgstr "Установите пакет ffmpeg так же, как другие 
 msgid "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
 msgstr "Она должна лежать рядом с rustcut.exe. Распакуйте весь архив в отдельную папку и запустите rustcut оттуда. Если программа снова пропадёт, её удалил антивирус."
 
+# ---------- media/lottie/mod.rs ----------
+
+msgid "{name}: this is not a Lottie animation, or it is damaged"
+msgstr "{name}: это не анимация Lottie, или файл повреждён"
+
+# ---------- media/lottie/read.rs ----------
+
+msgid "Texts"
+msgstr "Тексты"
+
+msgid "Expressions"
+msgstr "Выражения"
+
+msgid "Images"
+msgstr "Изображения"
+
+msgid "Grown masks"
+msgstr "Расширенные маски"
+
+msgid "Some blend modes"
+msgstr "Некоторые режимы наложения"
+
+msgid "Shapes cut out of each other"
+msgstr "Вычитание фигур"
+
+msgid "Bent outlines"
+msgstr "Искривлённые контуры"
+
 # ---------- media/people.rs ----------
 
 msgid "The part of rustcut that finds people does not work here"
@@ -6850,6 +6878,9 @@ msgstr "Новый файл короче, поэтому {n} {n|клип ста�
 msgid "Not replaced: {e}"
 msgstr "Не заменено: {e}"
 
+msgid "{}: rustcut can't draw everything in this animation yet. Missing: {what}"
+msgstr "{}: rustcut пока умеет рисовать не всё в этой анимации. Не хватает: {what}"
+
 msgid "This file has {n} sound tracks, you hear the first. Right click the clip to separate them"
 msgstr "В этом файле {n} {n|звуковая дорожка|звуковые дорожки|звуковых дорожек}, слышна первая. Чтобы разделить их, щёлкните по клипу правой кнопкой"
 
@@ -12690,9 +12721,6 @@ msgstr "Ещё одно место пустое"
 
 msgid "{n} slots are still empty"
 msgstr "Пустых мест: {n}"
-
-msgid "Texts"
-msgstr "Тексты"
 
 msgid "The font {font} is not on this computer, so another one takes its place."
 msgstr "Шрифта {font} на этом компьютере нет, вместо него взят другой."

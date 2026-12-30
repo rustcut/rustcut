@@ -28,6 +28,8 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 libloading = "0.8"
 memmap2 = "0.9"
 minisign-verify = "0.3"
+# comes with image anyway: unpacks .lottie and .tgs
+miniz_oxide = "0.8"
 pollster = "1"
 rfd = "0.18"
 serde = { version = "1", features = ["derive", "rc"] }

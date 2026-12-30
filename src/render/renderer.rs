@@ -910,7 +910,7 @@ impl Renderer {
                     Kind::Media(_) => {
                         let Some(m) = p.media_of(c).filter(|m| m.video) else { continue };
                         let l = pick(p, c, m, self.films, frame - c.start, limit);
-                        if m.loops {
+                        if m.loops && !m.is_lottie() {
                             // all of it stays, or a decoder would have to start each time around
                             let all = l.spec.frame_bytes() as f64 * (m.dur * l.spec.fps.f64() + 16.0);
                             self.pool.keep = self.pool.keep.max(all.min(5e8) as usize);
@@ -1169,7 +1169,7 @@ impl Renderer {
                 };
                 let wide = whole(t).ax[0].hypot(whole(t).ax[1]) * p.w as f32 / canvas_px.0;
                 // nothing is lost that the file does not have
-                let has = p.media_of(c).filter(|m| !m.is_line()).map_or(1.0, |m| (m.w as f32 / wide.max(1.0)).min(1.0));
+                let has = p.media_of(c).filter(|m| !m.is_line() && !m.is_lottie()).map_or(1.0, |m| (m.w as f32 / wide.max(1.0)).min(1.0));
                 if stack.sheet.kept < 0.8 * has {
                     self.softened.insert(key);
                 }
