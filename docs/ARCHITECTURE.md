@@ -55,6 +55,7 @@ src/
     timecode  the time of day that a camera or recorder wrote into its file
     steady   how the camera of a file moves and how bright its frames are, found once and kept in the cache
     scenes   where a finished video changes from one shot to the next
+    lottie/  Lottie animations, which ffmpeg does not know: read the JSON, value what moves in it, draw one frame of it
     people   finds people for "No background", from the playhead on, kept in the cache picture by picture     people/net  the network that does it, only sums
     trace    follows a marked thing through a file in the background     tracker  how it is found from picture to picture, only math
     reader   the thread that decodes proxy pictures

@@ -141,7 +141,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] Shape layers: rectangle, ellipse, polygon, star, line, arrow and free path, with stroke, fill, gradients and trim path
 - [x] Freehand drawing on the video. *Pressure of a pen is read where the system tells it, that was not tried with a real one.*
 - [x] Solid colour, gradient, noise and pattern generators. *So far: 38 ready ones under Materials, also paper, film, lights, stars and colour bars.*
-- [ ] Stickers, emoji, GIFs and Lottie animations. *So far: all emoji, and GIF, APNG and WebP that go round. No Lottie, docs/DECISIONS.md says why.*
+- [x] Stickers, emoji, GIFs and Lottie animations. *All emoji, GIF, APNG and WebP that go round, Lottie as .json and .lottie, and the .tgs of Telegram. Texts, expressions and effects in a Lottie are not drawn.*
 - [x] Split screens, picture in picture and gameplay with webcam from ready-made layouts
 - [ ] Progress bar, timer and countdown. *So far: all three are there, with one look each for the timer and the countdown. Their figures are our own, another font is not possible yet.*
 

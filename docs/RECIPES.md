@@ -376,6 +376,10 @@ tools/remote.sh "RUSTCUT_PEOPLE=~/rvm_mobilenetv3_fp16.onnx RUSTCUT_FOOTAGE=~/pe
 
 A build for development looks ten times slower than a release. The window takes the file from another address with `RUSTCUT_MODELS=file:///folder/`.
 
+## Comparing Lottie files
+
+`tools/remote.sh "LOTTIE=/tmp/folder AT=0.1,0.5 cargo test lottie_sheet -- --ignored --nocapture"` draws every file of a folder at these parts of its length into `shots/lottie`, as raw rgba 512 pixels high, and says how long it took and what is missing. The python packages `thorvg-python` and `rlottie-python` draw the same for a comparison, `Tests/Samples` of github.com/airbnb/lottie-ios (Apache-2.0) has many files. `MANY=20000 cargo test random_damage` breaks more files than usual.
+
 ## Measuring speed
 
 - `tools/remote.sh "FOOTAGE=~/rustcut/media cargo test work_per_picture -- --ignored --nocapture"` counts passes, pixels, bytes to the card and processor time for a picture with every effect and transition, `ONLY=Cartoon` for some. The counts are the same on every computer, the times are those of a software renderer.
