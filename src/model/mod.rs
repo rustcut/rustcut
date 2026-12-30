@@ -93,6 +93,7 @@ mod template;
 #[cfg(test)]
 pub mod tests;
 mod text_look;
+mod text_parts;
 mod text_style;
 mod thing;
 mod time;
@@ -170,6 +171,7 @@ pub use take::*;
 pub use talk::*;
 pub use template::*;
 pub use text_look::*;
+pub use text_parts::*;
 pub use text_style::*;
 pub use thing::*;
 pub use time::*;

@@ -176,3 +176,74 @@ fn a_wrong_word_is_corrected_with_a_right_click() {
     w.look("a word of mine");
     assert!(w.find(t!("Add to my words")).is_none());
 }
+
+impl Walk {
+    /// the parts of the text and their colours
+    fn colours(&self) -> Vec<(String, [u8; 4])> {
+        let Kind::Text(s) = &self.app.ed.p.clip(1).unwrap().kind else { panic!() };
+        s.parts.iter().filter_map(|p| Some((s.text[p.at.clone()].to_string(), p.own.color?))).collect()
+    }
+    /// clicks on the nth of the ready colours
+    fn swatch(&mut self, n: usize) {
+        let row = crate::ui::tutorial::find(&self.ctx, "text_colour").unwrap();
+        self.click_at(row.left_center() + vec2(11.0 + 26.0 * n as f32, 0.0), PointerButton::Primary);
+        self.look("a colour");
+    }
+}
+
+const YELLOW: [u8; 4] = [255, 222, 60, 255];
+
+#[test]
+fn a_word_gets_its_own_colour() {
+    let mut w = window(|_| {});
+    let end = w.on(0.97, 0.3);
+    w.tap(end);
+    assert!(w.find(t!("Select a word to change only that one")).is_some());
+    (0..2).for_each(|_| w.click_at(end, PointerButton::Primary));
+    w.look("a word");
+    let only = "Only for “world”";
+    assert!(w.find(only).is_some(), "{:?}", w.now);
+    w.swatch(2);
+    assert_eq!(w.colours(), [("world".into(), YELLOW)]);
+    assert!(w.app.ed.typing.is_none() && w.find(only).is_some(), "the word stays chosen");
+    w.swatch(3);
+    assert_eq!((w.colours().len(), w.app.ed.steps().1), (1, 2));
+    w.app.ed.undo();
+    assert_eq!(w.colours(), [("world".into(), YELLOW)]);
+
+    // a click beside it lets go of the word, and then everything is meant again
+    let begin = w.on(0.1, 0.3);
+    w.look("again");
+    w.tap(begin);
+    w.key(Key::Escape);
+    assert!(w.find(only).is_none() && w.app.ed.sel.len() == 1);
+    w.swatch(4);
+    let Kind::Text(s) = &w.app.ed.p.clip(1).unwrap().kind else { panic!() };
+    assert_eq!((s.parts.len(), s.color), (0, [70, 150, 230, 255]));
+}
+
+#[test]
+fn a_part_goes_with_its_word_through_the_field() {
+    let mut w = window(|_| {});
+    w.app.ed.sel = [1].into();
+    w.look("details");
+    let field = crate::ui::tutorial::find(&w.ctx, "words").unwrap();
+    let (shift, ctrl) = (Modifiers { shift: true, ..Default::default() }, Modifiers { ctrl: true, command: true, ..Default::default() });
+    w.click_at(field.min + vec2(200.0, 12.0), PointerButton::Primary);
+    (0..5).for_each(|_| w.with(Key::ArrowLeft, shift));
+    w.swatch(2);
+    assert_eq!(w.colours(), [("world".into(), YELLOW)]);
+    w.click_at(field.min + vec2(200.0, 12.0), PointerButton::Primary);
+    w.write("s");
+    assert_eq!(w.colours(), [("worlds".into(), YELLOW)]);
+    (0..30).for_each(|_| w.frame(vec![]));
+    w.with(Key::Backspace, ctrl);
+    assert_eq!((w.says(), w.colours()), ("Hello ".into(), vec![]));
+    w.with(Key::Z, ctrl);
+    assert_eq!((w.says(), w.colours()), ("Hello worlds".into(), vec![("worlds".into(), YELLOW)]), "the field gives it back");
+    // everything is the same as nothing
+    w.with(Key::A, ctrl);
+    w.swatch(3);
+    let Kind::Text(s) = &w.app.ed.p.clip(1).unwrap().kind else { panic!() };
+    assert_eq!((s.parts.len(), s.color), (0, [208, 48, 44, 255]));
+}

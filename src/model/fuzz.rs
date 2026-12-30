@@ -274,6 +274,11 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             let one = d.pick(&words).unwrap_or(id);
             _ = p.split_caption(one, if p.clip(one).is_some_and(|c| c.len > 1) { how } else { SplitAt::Frame(0) });
             _ = p.join_captions(&(0..2).filter_map(|_| d.pick(&words)).collect());
+            if let Some(Clip { kind: Kind::Text(s), .. }) = d.pick(&words).and_then(|w| p.clip_mut(w)) {
+                let (from, to) = (d.below(s.text.len() + 1), d.below(s.text.len() + 1));
+                s.change_part(&(from..to), |o| (o.size, o.italic) = (Some(1.5), Some(from % 2 == 0)));
+                s.write(["words to read", "some more words", "жук some 👋🏽", ""][d.below(4)].into());
+            }
             if let Some(look) = d.pick(&words).and_then(|w| p.look_of(w)) {
                 p.put_look(&words.iter().copied().filter(|_| d.yes()).collect(), &look, d.yes());
             }

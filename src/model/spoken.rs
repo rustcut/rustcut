@@ -144,7 +144,7 @@ fn spread(text: &str, at: &[Range<usize>], from: i64, to: i64) -> Vec<Spoken> {
 }
 
 /// Which word of `new` is which of `old`: as many as possible, in order.
-fn found_again(new: &[String], old: &[String]) -> Vec<(usize, usize)> {
+pub(super) fn found_again(new: &[String], old: &[String]) -> Vec<(usize, usize)> {
     let least = new.len().min(old.len());
     let front = (0..least).take_while(|&i| new[i] == old[i]).count();
     let back = (0..least - front).take_while(|&i| new[new.len() - 1 - i] == old[old.len() - 1 - i]).count();

@@ -9,6 +9,8 @@ use std::collections::BTreeSet;
 use std::sync::{Arc, LazyLock};
 use zeno::Vector;
 
+mod parts;
+
 /// how much larger a word gets while it is said
 const POP: f32 = 0.14;
 
@@ -221,20 +223,23 @@ impl Text {
     fn paint(&mut self, s: &TextStyle, w: u32, h: u32, split: bool) -> Result<Letters, (f32, f32)> {
         let k = h as f32 / 1080.0;
         let size = (s.size * k).max(1.0);
-        let mut b = Buffer::new(&mut self.fonts, Metrics::new(size, size * 1.2));
+        let mut b = Buffer::new(&mut self.fonts, parts::metrics(s, size));
         b.set_size(Some(w as f32 * s.wide.unwrap_or(0.9)), None);
         let family = if s.font.is_empty() { Family::SansSerif } else { Family::Name(&s.font) };
         let slant = if s.italic { Style::Italic } else { Style::Normal };
         let weight = |t: &Text, family| t.weight(family, slant, s.bold);
-        let attrs = Attrs::new().family(family).weight(weight(self, family)).style(slant);
+        let attrs = parts::spaced(s, Attrs::new().family(family).weight(weight(self, family)).style(slant));
         let align = [Align::Left, Align::Center, Align::Right][(s.align.clamp(-1, 1) + 1) as usize];
         b.set_text(&s.text, &attrs, Shaping::Advanced, Some(align));
+        if !s.parts.is_empty() {
+            self.put_parts(&mut b, s, size);
+        }
         b.shape_until_scroll(&mut self.fonts, false);
         // the wished font is not on this computer or has no figures: they must not come from the emoji
         let glyphs =
             b.layout_runs().flat_map(|r| r.glyphs.iter().filter(|g| self.emoji.contains(&g.font_id)).map(move |g| &r.text[g.start..]));
         let lost: BTreeSet<char> = glyphs.filter(|t| s.font != EMOJI && bare(t)).filter_map(|t| t.chars().next()).collect();
-        if !lost.is_empty() {
+        if !lost.is_empty() && s.parts.is_empty() {
             let own = Family::Name(&self.figures);
             let own = attrs.clone().family(own).weight(weight(self, own));
             let spans = s.text.char_indices().map(|(i, c)| {
@@ -245,10 +250,11 @@ impl Text {
             b.shape_until_scroll(&mut self.fonts, false);
         }
 
-        let wild = |g: &LayoutGlyph| self.own.contains(&g.font_id) && !(g.w.abs() <= MOST_EMS * size);
+        let wild = |g: &LayoutGlyph| self.own.contains(&g.font_id) && !(g.w.abs() <= MOST_EMS * g.font_size);
         if b.layout_runs().any(|r| r.glyphs.iter().any(wild)) {
-            let plain = TextStyle { font: String::new(), ..s.clone() };
-            return if s.font.is_empty() { Ok(Letters::none(size)) } else { self.paint(&plain, w, h, split) };
+            let mut plain = TextStyle { font: String::new(), ..s.clone() };
+            plain.parts.iter_mut().for_each(|p| p.own.font = None);
+            return if plain == *s { Ok(Letters::none(size)) } else { self.paint(&plain, w, h, split) };
         }
 
         let long_line = w as f32 * s.wide.unwrap_or(0.9);
@@ -256,8 +262,8 @@ impl Text {
         let (mut x0, mut y0, mut x1, mut y1) = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
         for run in b.layout_runs() {
             // keep the full line height, so the text does not jump when letters change
-            y0 = y0.min(run.line_top as i32);
-            y1 = y1.max((run.line_top + run.line_height) as i32);
+            let (top, bottom) = parts::own_height(&run, s);
+            (y0, y1) = (y0.min(top as i32), y1.max(bottom as i32));
         }
         // before anything as large as that is made
         let widest = b.layout_runs().map(|r| r.line_w).fold(0.0, f32::max);
@@ -269,25 +275,34 @@ impl Text {
         let mut names: Vec<_> = b.layout_runs().enumerate().flat_map(|(i, r)| r.glyphs.iter().map(move |g| (i, g.start))).collect();
         names.sort();
         names.dedup();
-        let [r, g, bl, a] = s.color;
+        let a = s.color[3];
         let lit = s.say.zip(s.lit.as_ref());
-        let starts: Vec<usize> = std::iter::once(0).chain(s.text.match_indices('\n').map(|(i, _)| i + 1)).collect();
+        let starts = parts::starts(&b, &s.text);
+        // how opaque letters with a colour of their own are
+        let mut alone: Vec<Option<u8>> = vec![None; if s.parts.is_empty() { 0 } else { names.len() }];
         let mut boxes_behind: Vec<[f32; 4]> = vec![];
         for (i, run) in b.layout_runs().enumerate() {
             let from = starts.get(run.line_i).copied().unwrap_or(0);
             let now = |start: usize| lit.filter(|(_, l)| l.at.contains(&(from + start))).map(|(say, l)| (say, l.grown));
             let mine = run.glyphs.iter().filter(|g| now(g.start).is_some());
-            let (left, right) = mine.fold((f32::MAX, f32::MIN), |r, g| (r.0.min(g.x), r.1.max(g.x + g.w)));
+            let (left, right, size) = mine.fold((f32::MAX, f32::MIN, 0.0), |r, g| (r.0.min(g.x), r.1.max(g.x + g.w), g.font_size.max(r.2)));
             if left < right && lit.is_some_and(|(say, _)| say.how == How::Box) {
-                boxes_behind.push([left - size * 0.12, run.line_top + size * 0.06, right + size * 0.12, run.line_top + size * 1.2]);
+                // a small word stands on the same line as the large ones
+                let top = parts::own_height(&run, s).0;
+                let top = top + (run.line_y - top) * (1.0 - size / parts::largest(&run, size));
+                boxes_behind.push([left - size * 0.12, top + size * 0.06, right + size * 0.12, top + size * 1.2]);
             }
             // a long one grows less, or it would close the gaps beside it
             let most = POP.min(size * 0.3 / (right - left).max(1.0));
             for glyph in run.glyphs {
                 let n = names.binary_search(&(i, glyph.start)).unwrap_or(0) as u32;
                 let say = now(glyph.start).filter(|(say, _)| say.how != How::Box);
-                let filled = filled.as_ref().filter(|_| say.is_none() && !self.emoji.contains(&glyph.font_id));
-                let [r, g, bl] = say.map_or([r, g, bl], |(say, _)| [say.color[0], say.color[1], say.color[2]]);
+                let own = s.own_at(from + glyph.start).color.filter(|_| say.is_none());
+                if let Some([.., a]) = own {
+                    alone[n as usize] = Some(a);
+                }
+                let filled = filled.as_ref().filter(|_| say.is_none() && own.is_none() && !self.emoji.contains(&glyph.font_id));
+                let [r, g, bl, _] = say.map(|(say, _)| say.color).or(own).unwrap_or(s.color);
                 let pop = say.filter(|(say, _)| say.how == How::Pop).map(|(_, grown)| 1.0 + most * f32::from(grown) / 4.0);
                 let at = glyph.physical((0.0, run.line_y), 1.0);
                 if !self.sane(at.cache_key) {
@@ -324,7 +339,9 @@ impl Text {
         }
 
         if let Some(wide) = s.wide {
-            (x0, x1) = (x0.min(0), x1.max((w as f32 * wide).round() as i32));
+            // every line has the room of a letter behind its last one, which must not push it out of the middle
+            let behind = (s.letter_gap * size * (s.align.clamp(-1, 1) + 1) as f32 / 2.0).round() as i32;
+            (x0, x1) = (x0.min(-behind), x1.max((w as f32 * wide).round() as i32 - behind));
         }
         let outline = s.outline * k;
         let shadow = s.shadow * k;
@@ -338,7 +355,7 @@ impl Text {
         let mut places = vec![];
         for (line, run) in b.layout_runs().enumerate() {
             let from = starts.get(run.line_i).copied().unwrap_or(0);
-            let (top, bottom) = (run.line_top, run.line_top + run.line_height);
+            let (top, bottom) = parts::own_height(&run, s);
             let mut put = |byte: usize, x: f32| {
                 let (x, y) = ((x - x0 as f32 + pad as f32) / w as f32, |y: f32| (y - y0 as f32 + pad as f32) / h as f32);
                 places.push(Caret { byte: from + byte, line, x, top: y(top), bottom: y(bottom) });
@@ -373,13 +390,20 @@ impl Text {
             // premultiplied, 0..1
             let mut ink = vec![[0f32; 4]; w * high];
             let mut owner = vec![(u32::MAX, 0u8); if split { w * high } else { 0 }];
-            for &(x, y, c, n) in &dots {
+            let letters = |x: i32, y: i32| filled.as_ref().map_or(a as f32, |f| f.alpha(x, y));
+            // the same as `ink`, of how opaque each letter is
+            let mut opaque = vec![0f32; if alone.iter().any(|a| a.is_some()) { w * high } else { 0 }];
+            for &(at_x, at_y, c, n) in &dots {
+                let (x, y) = (at_x, at_y);
                 // far too large when it is left of all or above
                 let (x, y) = ((x - x0 + pad) as usize, ((y - y0 + pad) as usize).wrapping_sub(top));
                 if x < w && y < high {
                     let a = c.a() as f32 / 255.0;
                     let dot = [c.r() as f32 / 255.0 * a, c.g() as f32 / 255.0 * a, c.b() as f32 / 255.0 * a, a];
                     over(&mut ink[y * w + x], dot);
+                    if let Some(p) = opaque.get_mut(y * w + x) {
+                        *p = alone[n as usize].map_or_else(|| letters(at_x, at_y), f32::from) * a + *p * (1.0 - a);
+                    }
                     if split && c.a() > owner[y * w + x].1 {
                         owner[y * w + x] = (n, c.a());
                     }
@@ -446,7 +470,10 @@ impl Text {
                 if outline > 0.0 {
                     over(p, premultiply(s.outline_color, body[i]));
                 }
-                let a = filled.as_ref().map_or(a as f32, |f| f.alpha((i % w) as i32 + x0 - pad, (top + i / w) as i32 + y0 - pad));
+                let a = match opaque.get(i) {
+                    Some(p) => p / ink[i][3].max(1e-6),
+                    None => letters((i % w) as i32 + x0 - pad, (top + i / w) as i32 + y0 - pad),
+                };
                 over(p, ink[i].map(|v| v * a / 255.0));
             }
             let mine = (from - top) * w..(to - top) * w;
@@ -501,7 +528,8 @@ impl Text {
 pub fn room_around(s: &TextStyle, h: f32) -> (i32, i32) {
     let k = h / 1080.0;
     let size = (s.size * k).max(1.0);
-    let more = if s.say.is_some() { (size * 0.4).ceil() as i32 } else { 0 } + (s.dress.room() * k).ceil() as i32;
+    let largest = s.parts.iter().filter_map(|p| p.own.size).fold(size, |most, k| most.max(size * k));
+    let more = if s.say.is_some() { (largest * 0.4).ceil() as i32 } else { 0 } + (s.dress.room() * k).ceil() as i32;
     let back = if s.back.is_some() { size * 0.3 } else { 0.0 };
     ((s.outline * k + s.shadow * k * 2.0 + back).ceil() as i32 + 2 + more, more)
 }
@@ -551,9 +579,8 @@ impl Filled<'_> {
         };
         let glyphs = b.layout_runs().flat_map(|r| r.glyphs).filter(|g| g.w > 0.0);
         let (left, right) = glyphs.fold((f32::MAX, f32::MIN), |r, g| (r.0.min(g.x), r.1.max(g.x + g.w)));
-        let lines = b.layout_runs().map(|r| r.line_y);
-        let (first, last) = lines.fold((f32::MAX, f32::MIN), |r, y| (r.0.min(y), r.1.max(y)));
-        let (top, bottom) = (first - size * 0.75, last + size * 0.05);
+        let lines = b.layout_runs().map(|r| (r.line_y, parts::largest(&r, size)));
+        let (top, bottom) = lines.fold((f32::MAX, f32::MIN), |r, (y, size)| (r.0.min(y - size * 0.75), r.1.max(y + size * 0.05)));
         Some(Filled { area: [left, top, (right - left).max(1.0), (bottom - top).max(1.0)], from: s.color, how })
     }
 

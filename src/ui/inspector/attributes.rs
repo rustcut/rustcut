@@ -156,7 +156,7 @@ impl Part {
             Part::Effects => c.effects = from.effects.clone(),
             Part::Text => {
                 if let (Kind::Text(new), Kind::Text(old)) = (&from.kind, &mut c.kind) {
-                    *old = TextStyle { text: std::mem::take(&mut old.text), ..new.clone() };
+                    old.look_like(new);
                     params(c, &Param::TEXT);
                 }
             }
