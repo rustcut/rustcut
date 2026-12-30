@@ -2,7 +2,7 @@
 use super::handles::{View, corners};
 use crate::model::{Clip, EMOJI, Id, Kind, TextStyle};
 use crate::render::Caret;
-use crate::ui::{Editor, picked, theme};
+use crate::ui::{Editor, inspector, picked, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{self, CursorIcon, Painter, PointerButton, Pos2, Rect, Response, Shape, Stroke, TextEdit, Ui, UiBuilder, Vec2, vec2};
@@ -171,7 +171,9 @@ fn marked(places: &[Caret], at: Range<usize>, sheet: &Sheet) -> Vec<[Pos2; 4]> {
 
 /// A frame around the words that are chosen while the keys belong to something else. Their colour has to be seen.
 fn chosen(ed: &mut Editor, v: View, painter: &Painter) {
-    let Some((clip, at)) = picked::now(ed) else { return };
+    // an animation may have the letters somewhere else
+    let writing = inspector::at(&ed.ctx) == inspector::text::TAB;
+    let Some((clip, at)) = picked::now(ed).filter(|_| writing) else { return };
     let Some(sheet) = corners(ed, v, clip).map(Sheet::new) else { return };
     for quad in marked(&picked::places(ed, clip), at, &sheet) {
         painter.add(Shape::closed_line(quad.to_vec(), theme::edge(1.5)));
