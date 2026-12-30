@@ -62,10 +62,14 @@ impl Make {
         self.out.push(c);
         self.out.last_mut().expect("it was just put there")
     }
-    /// `at` is its middle
+    /// `at` is its middle. Smaller when a line of it would not fit across the video.
     fn text(&mut self, words: &str, at: [f32; 2], look: TextStyle, coming: Motion) -> &mut Clip {
         let going = self.motion(MotionKind::Fade, 0.4, 0.0);
-        let look = TextStyle { text: words.into(), size: look.size * self.k(), ..look };
+        let letters = words.lines().map(|l| l.chars().count()).max().unwrap_or(1).max(1) as f32;
+        // capitals of a bold font are this wide
+        let most = 0.88 * 1080.0 * self.wide() / letters / if look.bold { 0.78 } else { 0.62 };
+        let size = (look.size * self.k()).min(if look.wide.is_none() { most } else { f32::MAX });
+        let look = TextStyle { text: words.into(), size, ..look };
         self.put(Kind::Text(look), at, coming, going)
     }
     /// a line of words that begins at `at` and gets longer to the right, whatever is typed
@@ -111,7 +115,7 @@ fn with_a_line(m: &mut Make) {
     m.bar([0.07, y - 50.0 * k, 0.07 + wide, y + 66.0 * k], ACCENT, from(Side::Down, coming), from(Side::Down, going));
     let x = 0.07 + 4.0 * wide;
     let name = m.motion(MotionKind::LettersRise, 0.9, 0.2);
-    m.line(&sample("Name"), [x, y - 16.0 * k], soft(72.0, true), each(Each::Word, name));
+    m.line(&sample("Your name"), [x, y - 16.0 * k], soft(72.0, true), each(Each::Word, name));
     let what = m.motion(MotionKind::Rise, 0.6, 0.45);
     m.line(&sample("What they do"), [x, y + 46.0 * k], TextStyle { color: PALE, ..soft(40.0, false) }, what);
 }
@@ -124,14 +128,14 @@ fn on_a_bar(m: &mut Make) {
         let look = TextStyle { color: DARK, back: Some(colour), ..look(size, true) };
         m.text(words, [0.5, y], look, coming).anim_out = vec![from(Side::Right, going)];
     };
-    tag(&sample("Name"), y - 32.0 * k, 72.0, [255; 4], 0.0);
+    tag(&sample("Your name"), y - 32.0 * k, 72.0, [255; 4], 0.0);
     tag(&sample("What they do"), y + 64.0 * k, 36.0, ACCENT, 0.2);
 }
 
 fn typed(m: &mut Make) {
     let (y, k) = (m.low(), m.high(1.0));
     let name = m.motion(MotionKind::Typewriter, 1.0, 0.0);
-    m.line(&sample("Name"), [0.07, y - 16.0 * k], soft(72.0, true), name);
+    m.line(&sample("Your name"), [0.07, y - 16.0 * k], soft(72.0, true), name);
     let what = m.motion(MotionKind::Typewriter, 1.0, 0.8);
     m.line(&sample("What they do"), [0.07, y + 46.0 * k], TextStyle { color: ACCENT, ..soft(40.0, false) }, what);
 }
@@ -139,7 +143,7 @@ fn typed(m: &mut Make) {
 fn big(m: &mut Make) {
     let k = m.high(1.0);
     let small = m.motion(MotionKind::Rise, 0.7, 0.0);
-    m.text(&sample("A film by you"), [0.5, 0.5 - 120.0 * k], TextStyle { color: ACCENT, ..soft(48.0, false) }, small);
+    m.text(&sample("A film by you"), [0.5, 0.5 - 140.0 * k], TextStyle { color: ACCENT, ..soft(48.0, false) }, small);
     let title = m.motion(MotionKind::LettersRise, 1.3, 0.2);
     let c = m.text(&sample("BIG TITLE"), [0.5, 0.5], soft(200.0, true), title);
     let len = c.len;
@@ -157,7 +161,7 @@ fn decoded(m: &mut Make) {
     let c = m.text(&sample("TOP SECRET"), [0.5, 0.5 - 20.0 * k], soft(160.0, true), title);
     c.anim_out = c.anim_in.clone();
     let line = m.motion(MotionKind::Scramble, 1.5, 0.6);
-    let c = m.text(&sample("Nobody should read this"), [0.5, 0.5 + 100.0 * k], TextStyle { color: ACCENT, ..soft(52.0, false) }, line);
+    let c = m.text(&sample("Nobody should read this"), [0.5, 0.5 + 108.0 * k], TextStyle { color: ACCENT, ..soft(52.0, false) }, line);
     c.anim_out = vec![Motion { wait: 0, ..c.anim_in[0].clone() }];
 }
 
@@ -165,9 +169,10 @@ fn number(m: &mut Make) {
     let k = m.high(1.0);
     let count = m.motion(MotionKind::Counter, 2.5, 0.0);
     let pop = m.motion(MotionKind::ZoomIn, 0.5, 0.0);
-    m.text(&sample("1,250,000"), [0.5, 0.5 - 30.0 * k], soft(210.0, true), count).anim_in.push(pop);
+    let words = if crate::lang::now().point == "," { "1\u{a0}250\u{a0}000" } else { "1,250,000" };
+    m.text(words, [0.5, 0.5 - 30.0 * k], soft(210.0, true), count).anim_in.push(pop);
     let what = m.motion(MotionKind::Rise, 0.7, 0.4);
-    m.text(&sample("views in a week"), [0.5, 0.5 + 105.0 * k], TextStyle { color: ACCENT, ..soft(60.0, false) }, what);
+    m.text(&sample("views in a week"), [0.5, 0.5 + 115.0 * k], TextStyle { color: ACCENT, ..soft(60.0, false) }, what);
 }
 
 fn chapter(m: &mut Make) {
@@ -373,6 +378,13 @@ mod tests {
                         let (a, b) = (u.at(0.0, 0.0), u.at(1.0, 1.0));
                         // a line of its own length may reach further than its words
                         let wide = matches!(&c.kind, Kind::Text(s) if s.wide.is_some());
+                        if let Kind::Text(s) = &c.kind
+                            && s.wide.is_none()
+                        {
+                            let lines = s.text.lines().count() as f32;
+                            let high = (b[1] - a[1]) / canvas.1 * 1080.0;
+                            assert!(high < (lines * 1.2 + 1.0) * s.size + 40.0, "{what}: {} got another line", s.text);
+                        }
                         assert!(a[0] > 0.0 && a[1] > 0.0 && b[1] < canvas.1 && (wide || b[0] < canvas.0), "{what}: {a:?} {b:?}");
                     }
                     let was = p.clone();

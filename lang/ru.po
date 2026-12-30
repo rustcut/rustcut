@@ -11271,6 +11271,9 @@ msgstr "цитата фраза строки"
 msgid "credit roll end names cast crew scroll"
 msgstr "конец имена актёры команда бегущие прокрутка"
 
+msgid "Your name"
+msgstr "Ваше имя"
+
 msgid "What they do"
 msgstr "Чем занимается"
 
@@ -11291,10 +11294,6 @@ msgstr "Этого никто не должен прочесть"
 
 msgid "views in a week"
 msgstr "просмотров за неделю"
-
-msgctxt "in the video"
-msgid "1,250,000"
-msgstr "1 250 000"
 
 msgid "Chapter 1"
 msgstr "Глава 1"
