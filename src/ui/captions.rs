@@ -8,7 +8,7 @@ use crate::model::*;
 use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, dropdown, elide, icon_at, icons, under};
 use crate::ui::workspace::Panel;
-use crate::ui::{Editor, Msg, library, spelling, theme};
+use crate::ui::{Editor, Msg, library, picked, spelling, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{
@@ -761,10 +761,10 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
     let r = &shown_text.response.response;
     let corrected = if lock { None } else { spelling::menu(ed, &ui, &shown_text, &text, &lines) };
     if (r.changed() || corrected.is_some()) && out.is_none() {
-        if let Some(c) = ed.edit().clip_mut(c.id) {
-            c.write(corrected.unwrap_or(text));
-        }
+        picked::typed(ed, ui.ctx(), id, c.id, corrected.unwrap_or(text));
     }
+    let written = ed.p.clip(c.id).and_then(|c| c.words()).unwrap_or("").to_string();
+    picked::see(ed, ui.ctx(), id, c.id, &written);
     if r.gained_focus() && st.grab.is_none_or(|g| g.0 != c.id) {
         st.from = Some(c.id);
         select(ed, c.id);

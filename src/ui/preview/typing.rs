@@ -2,10 +2,11 @@
 use super::handles::{View, corners};
 use crate::model::{Clip, EMOJI, Id, Kind, TextStyle};
 use crate::render::Caret;
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, inspector, picked, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{self, CursorIcon, Painter, PointerButton, Pos2, Rect, Response, Shape, Stroke, TextEdit, Ui, UiBuilder, Vec2, vec2};
+use std::ops::Range;
 
 pub struct Typing {
     clip: Id,
@@ -141,11 +142,10 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
         select(ui);
     }
     if out.response.changed() {
-        if let Some(Clip { kind: Kind::Text(s), .. }) = ed.edit().clip_mut(t.clip) {
-            s.text = text.clone();
-        }
+        picked::typed(ed, ui.ctx(), id, t.clip, text.clone());
         t.changed = time;
     }
+    picked::see(ed, ui.ctx(), id, t.clip, &text);
     let p = ed.p.clone();
     if let Some(c) = p.clip(t.clip) {
         let style = if let Kind::Text(s) = &c.kind { Some(s.clone()) } else { None };
@@ -158,9 +158,32 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
     over
 }
 
+/// Where these bytes stand on the screen, a piece for each line.
+fn marked(places: &[Caret], at: Range<usize>, sheet: &Sheet) -> Vec<[Pos2; 4]> {
+    let piece = |line: &[Caret]| {
+        let mine = line.iter().filter(|p| (at.start..=at.end).contains(&p.byte));
+        let (l, r) = mine.fold((f32::MAX, f32::MIN), |x, p| (x.0.min(p.x), x.1.max(p.x)));
+        let (top, bottom) = (line[0].top, line[0].bottom);
+        (!at.is_empty() && l < r).then(|| [(l, top), (r, top), (r, bottom), (l, bottom)].map(|(x, y)| sheet.at(x, y)))
+    };
+    places.chunk_by(|a, b| a.line == b.line).filter_map(piece).collect()
+}
+
+/// A frame around the words that are chosen while the keys belong to something else. Their colour has to be seen.
+fn chosen(ed: &mut Editor, v: View, painter: &Painter) {
+    // an animation may have the letters somewhere else
+    let writing = inspector::at(&ed.ctx) == inspector::text::TAB;
+    let Some((clip, at)) = picked::now(ed).filter(|_| writing) else { return };
+    let Some(sheet) = corners(ed, v, clip).map(Sheet::new) else { return };
+    for quad in marked(&picked::places(ed, clip), at, &sheet) {
+        painter.add(Shape::closed_line(quad.to_vec(), theme::edge(1.5)));
+        painter.add(Shape::closed_line(quad.to_vec(), Stroke::new(1.5, theme::accent())));
+    }
+}
+
 /// The selection and the cursor, on the picture.
 pub fn paint(ed: &mut Editor, v: View, ui: &Ui, painter: &Painter) {
-    let Some(t) = &ed.typing else { return };
+    let Some(t) = &ed.typing else { return chosen(ed, v, painter) };
     let (clip, places, changed) = (t.clip, t.places.clone(), t.changed);
     let Some(sheet) = corners(ed, v, clip).map(Sheet::new) else { return };
     let id = egui::Id::unique(("typing", clip));
@@ -170,14 +193,8 @@ pub fn paint(ed: &mut Editor, v: View, ui: &Ui, painter: &Painter) {
     let (from, to) = (byte(&words, range.secondary.index.0), byte(&words, range.primary.index.0));
     let (a, b) = (from.min(to), from.max(to));
     let mark = theme::accent().gamma_multiply(0.45);
-    for line in places.chunk_by(|a, b| a.line == b.line) {
-        let mine = line.iter().filter(|p| (a..=b).contains(&p.byte));
-        let (l, r) = mine.fold((f32::MAX, f32::MIN), |x, p| (x.0.min(p.x), x.1.max(p.x)));
-        if a < b && l < r {
-            let (top, bottom) = (line[0].top, line[0].bottom);
-            let quad = [(l, top), (r, top), (r, bottom), (l, bottom)].map(|(x, y)| sheet.at(x, y));
-            painter.add(Shape::convex_polygon(quad.to_vec(), mark, Stroke::NONE));
-        }
+    for quad in marked(&places, a..b, &sheet) {
+        painter.add(Shape::convex_polygon(quad.to_vec(), mark, Stroke::NONE));
     }
     let place = places.iter().rfind(|p| p.byte == to).copied();
     let (x, top, bottom) = place.map_or((0.5, 0.0, 1.0), |p| (p.x, p.top, p.bottom));

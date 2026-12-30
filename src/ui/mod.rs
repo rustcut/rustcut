@@ -35,6 +35,7 @@ mod music;
 mod names;
 mod packs;
 mod paste;
+mod picked;
 mod plugins;
 mod preview;
 mod prompter;

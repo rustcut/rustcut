@@ -252,6 +252,8 @@ pub fn num(s: impl Into<Slot>) -> Num {
         Slot::Clip(Param::Z) => (-300.0, 300.0),
         Slot::Effect(STAGE, v, _) if v.key == "focus" => (-300.0, 300.0),
         Slot::Clip(Param::TextSize) => (10.0, 500.0),
+        Slot::Clip(Param::LetterGap) => (-20.0, 100.0),
+        Slot::Clip(Param::LineGap) => (50.0, 250.0),
         Slot::Clip(Param::Outline) => (0.0, 20.0),
         Slot::Clip(Param::Shadow) => (0.0, 40.0),
         Slot::Effect(_, v, _) | Slot::Mask(_, v, _) if v.kind == ValueKind::Angle => (-180.0, 180.0),
