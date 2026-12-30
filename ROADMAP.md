@@ -14,12 +14,12 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.4 | Text, speech to text, captions, editing by transcript | 8 | 10 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
-| 0.7 | Large projects and several cameras | 4 | 10 | 23 |
+| 0.7 | Large projects and several cameras | 5 | 10 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 14 |
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 14 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 146 of 270 done, 77 started.
+**Until production:** 147 of 270 done, 77 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -290,7 +290,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] Source and program monitors with three-point editing
 - [ ] Sound and picture of one clip cut at different places, and still one clip
 - [ ] Find any clip, marker or text on the timeline by its name
-- [ ] Select clips by what they share: the file, the colour, an effect
+- [x] Select clips by what they share: the file, the colour, an effect
 - [ ] Project templates, version history and notes for reviewers. *So far: the last ten versions of every project are kept.*
 
 **Exchange and delivery**
