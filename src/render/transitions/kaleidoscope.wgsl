@@ -8,7 +8,7 @@ fn kaleidoscope(uv: vec2f) -> vec4f {
     let r = length(p);
     let a = atan2(p.y, p.x) + turn;
     let folded = abs(a - part * round(a / part)) - turn * 0.5;
-    let star = vec2f(cos(folded), sin(folded)) * r * (1.0 - 0.3 * m);
+    let star = vec2f(cos(folded), sin(folded)) * r * (1.0 + 0.1 * m);
     let k = smoothstep(0.4, 0.6, now());
     let flat_at = tiled(unsquare(p / (1.0 + 0.6 * m) + c));
     let at = tiled(unsquare(star + c));

@@ -74,8 +74,10 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     });
     ui.add_space(4.0);
 
-    let kinds: Vec<&'static TransKind> =
-        TransKind::every().filter(|k| (group.is_empty() || k.look.group == group) && k.look.found(&word)).collect();
+    // what the tutorial asks for is there, whatever somebody has chosen before
+    let asked = |k: &TransKind| ed.tutorial.order(k.look.name) < ed.tutorial.order("");
+    let fits = |k: &TransKind| (group.is_empty() || k.look.group == group) && k.look.found(&word);
+    let kinds: Vec<&'static TransKind> = TransKind::every().filter(|k| fits(k) || asked(k)).collect();
     if kinds.is_empty() {
         let area = ui.available_rect_before_wrap();
         if group == YOURS && word.trim().is_empty() {
