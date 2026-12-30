@@ -3,8 +3,8 @@ use crate::checkup::tidy;
 use crate::crash::{self, place};
 use crate::lock::Mutex;
 use crate::ui::widgets::{big, main, modal};
-use crate::ui::{Editor, config_dir, export, theme};
-use eframe::egui::{self, RichText, ScrollArea};
+use crate::ui::{Editor, config_dir, export, mark, theme};
+use eframe::egui::{self, Align, Layout, RichText, ScrollArea};
 
 /// what went wrong and was not shown yet, with the place in the code
 static SEEN: Mutex<Vec<(String, String)>> = Mutex::new(vec![]);
@@ -39,28 +39,41 @@ fn note(what: String, place: String) {
 
 // stays English
 /// for a report that everybody can read: no names, no folders
-fn report(errors: &[(String, String)], card: &str) -> String {
+fn report(errors: &[(String, String)]) -> String {
     let (version, os, arch) = (env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
     let errors: Vec<String> = errors.iter().map(|(what, place)| format!("{}\n{place}", tidy(what))).collect();
-    format!("rustcut {version}, {os} {arch}\n{card}\n\n{}", errors.join("\n\n"))
+    format!("rustcut {version}, {os} {arch}\n{}", errors.join("\n\n"))
+}
+
+// stays English
+/// The computer in one line, and what went wrong with the reason first. `note` is a `report` or what `crash` left.
+fn told(note: &str, card: &str) -> (String, String) {
+    let (computer, rest) = note.split_once('\n').unwrap_or((note, ""));
+    let (way, why) = rest.split_once("last panic:").unwrap_or((rest, ""));
+    let why = why.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n");
+    let all = [why.as_str(), way.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("\n\n");
+    // Discord takes 2000 letters, and long addresses do not get through everywhere
+    (format!("{computer}, {card}"), all.replace("```", "'''").chars().take(1200).collect())
+}
+
+// stays English
+/// Ready to paste, Discord and GitHub show it alike. Whoever pastes it goes on typing at its end.
+fn message((computer, what): &(String, String), crashed: bool) -> String {
+    let title = if crashed { "rustcut crashed" } else { "Something went wrong in rustcut" };
+    format!("**{title}**\n{computer}\n```\n{what}\n```\n**What I did just before:** ")
 }
 
 // stays English
 /// a new issue with everything filled in, the user still has to send it
-fn issue(report: &str) -> String {
+fn issue(told: &(String, String), crashed: bool) -> String {
     let code = |s: &str| {
         s.bytes().fold(String::new(), |out, b| match b {
             b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.' => out + &(b as char).to_string(),
             _ => out + &format!("%{b:02X}"),
         })
     };
-    // the first line behind those about the computer
-    let what: String =
-        report.lines().nth(if report.contains("\nthread ") { 1 } else { 3 }).unwrap_or("a problem").chars().take(80).collect();
-    // long addresses do not get through everywhere
-    let report: String = report.chars().take(1200).collect();
-    let body = format!("What I did just before:\n\n\n```\n{report}\n```\n");
-    format!("{ISSUES}?title={}&body={}", code(&what), code(&body))
+    let title: String = told.1.lines().next().unwrap_or("a problem").chars().take(80).collect();
+    format!("{ISSUES}?title={}&body={}", code(&title), code(&message(told, crashed)))
 }
 
 pub fn show(ed: &mut Editor, ctx: &egui::Context) {
@@ -71,30 +84,41 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     if seen.is_empty() && before.is_none() {
         return;
     }
-    let report = before.as_ref().map_or_else(|| report(&seen, &ed.renderer.gpu.name), |b| format!("{b}\n\n{}", ed.renderer.gpu.name));
-    let r = modal(ctx, "trouble", 460.0, |ui| {
-        if before.is_some() {
-            ui.heading(t!("rustcut crashed last time"));
-            ui.add_space(4.0);
-            ui.label(t!("Your projects save themselves, so at most the last few seconds are lost."));
-            ui.label(t!("This is what is known about the crash. It has no names, files or folders in it, and helps to find the cause."));
-        } else {
-            ui.heading(t!("Oops, something went wrong"));
-            ui.add_space(4.0);
-            ui.label(t!("rustcut will do its best to keep working, but some things may not work right."));
-            ui.label(t!("It is best to undo your last change and restart rustcut."));
-        }
-        ui.add_space(6.0);
-        egui::Frame::new().fill(theme::BACK).inner_margin(8.0).show(ui, |ui| {
-            ScrollArea::vertical().max_height(120.0).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.label(RichText::new(&report).color(theme::DIM));
+    let crashed = before.is_some();
+    let told = told(&before.clone().unwrap_or_else(|| report(&seen)), &ed.renderer.gpu.name);
+    let r = modal(ctx, "trouble", 500.0, |ui| {
+        ui.horizontal(|ui| {
+            mark::large(ui, 72.0);
+            ui.add_space(8.0);
+            ui.vertical(|ui| {
+                if crashed {
+                    ui.heading(t!("rustcut crashed last time"));
+                    ui.add_space(4.0);
+                    ui.label(t!("Your projects save themselves, so at most the last few seconds are lost."));
+                } else {
+                    ui.heading(t!("Oops, something went wrong"));
+                    ui.add_space(4.0);
+                    ui.label(t!("rustcut will do its best to keep working, but some things may not work right."));
+                    ui.label(t!("It is best to undo your last change and restart rustcut."));
+                }
             });
         });
         ui.add_space(10.0);
-        ui.horizontal(|ui| {
-            if ui.add(big("Copy error")).clicked() {
-                ui.ctx().copy_text(report.clone());
+        egui::Frame::new().fill(theme::BACK).inner_margin(10.0).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(&told.0);
+            ui.add_space(4.0);
+            ScrollArea::vertical().max_height(140.0).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(RichText::new(&told.1).monospace().color(theme::DIM));
+            });
+        });
+        ui.add_space(4.0);
+        ui.label(RichText::new(t!("No names, files or folders in it. Paste it to us on Discord or GitHub.")).color(theme::DIM));
+        ui.add_space(10.0);
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if ui.add(main("Copy report")).clicked() {
+                ui.ctx().copy_text(message(&told, crashed));
                 ed.say("Copied");
             }
             if ui
@@ -102,9 +126,9 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
                 .on_hover_text(t!("Opens the page in your browser. Nothing is sent before you press the button there"))
                 .clicked()
             {
-                export::open_page(&issue(&report));
+                export::open_page(&issue(&told, crashed));
             }
-            if ui.add(main("OK")).clicked() {
+            if ui.add(big("Close")).clicked() {
                 ui.close();
             }
         });
@@ -162,9 +186,21 @@ fn reports_can_be_public() {
         ("at index.crates.io-1/wgpu-30.0.0/src/a.rs:3", "at src/ui/x.rs:7")
     );
     let e = [("C:\\Users\\Some One\\Videos\\a.mp4: broken & gone".to_string(), "at src/x.rs:7".to_string())];
-    let r = report(&e, "A card");
-    assert!(r.contains("broken") && r.contains("src/x.rs:7") && !r.contains("Some One"), "{r}");
-    let url = issue(&r);
+    let all = told(&report(&e), "A card");
+    let r = message(&all, false);
+    assert!(r.contains("broken") && r.contains("src/x.rs:7") && r.contains(", A card\n") && !r.contains("Some One"), "{r}");
+    let url = issue(&all, false);
     assert!(url.starts_with(&format!("{ISSUES}?title=")) && !url.contains([' ', '\n', '"', '`']));
     assert_eq!(url.matches('&').count(), 1, "{url}");
+}
+
+#[test]
+fn a_report_can_be_pasted() {
+    let note = "rustcut 1.0, linux x86_64\nended by a panic\nthread main\n  rustcut+0x1\nlast panic:\n  a ``` in it\n  at src/x.rs:7";
+    let want = "**rustcut crashed**\nrustcut 1.0, linux x86_64, A card\n```\na ''' in it\nat src/x.rs:7\n\nended by a panic\nthread main\n  rustcut+0x1\n```\n**What I did just before:** ";
+    assert_eq!(message(&told(note, "A card"), true), want);
+    assert!(issue(&told(note, "A card"), true).starts_with(&format!("{ISSUES}?title=a%20%27%27%27%20in%20it&")));
+    let long = message(&told(&format!("rustcut 1.0, x\n{}", "long ".repeat(2000)), "A card"), true);
+    assert!(long.len() < 1500 && long.ends_with("\n```\n**What I did just before:** "), "Discord takes 2000");
+    assert!(message(&told("half a note", "A card"), true).contains("half a note, A card"));
 }

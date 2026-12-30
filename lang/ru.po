@@ -3947,14 +3947,14 @@ msgstr "Обрезка снизу"
 msgid "Source time"
 msgstr "Время исходника"
 
-msgid "Bend"
-msgstr "Изгиб"
-
 msgid "Letter gap"
 msgstr "Между буквами"
 
 msgid "Line gap"
 msgstr "Между строками"
+
+msgid "Bend"
+msgstr "Изгиб"
 
 msgid "Outline colour"
 msgstr "Цвет обводки"
@@ -14608,9 +14608,6 @@ msgstr "В прошлый раз rustcut аварийно завершился"
 msgid "Your projects save themselves, so at most the last few seconds are lost."
 msgstr "Проекты сохраняются сами, так что пропасть могли только последние секунды."
 
-msgid "This is what is known about the crash. It has no names, files or folders in it, and helps to find the cause."
-msgstr "Вот что известно о сбое. Здесь нет имён, файлов и папок, а найти причину это поможет."
-
 msgid "Oops, something went wrong"
 msgstr "В rustcut произошла ошибка"
 
@@ -14620,17 +14617,14 @@ msgstr "rustcut постарается работать дальше, но чт�
 msgid "It is best to undo your last change and restart rustcut."
 msgstr "Лучше отменить последнее изменение и перезапустить rustcut."
 
-msgid "Copy error"
-msgstr "Копировать ошибку"
+msgid "No names, files or folders in it. Paste it to us on Discord or GitHub."
+msgstr "Имён, файлов и папок здесь нет. Вставьте отчёт нам в Discord или на GitHub."
 
 msgid "Open issue"
 msgstr "Сообщить на GitHub"
 
 msgid "Opens the page in your browser. Nothing is sent before you press the button there"
 msgstr "Откроет страницу в браузере. Пока вы там не нажмёте кнопку, ничего не отправится"
-
-msgid "OK"
-msgstr "ОК"
 
 msgid "rustcut can't open videos yet"
 msgstr "rustcut пока не может открывать видео"

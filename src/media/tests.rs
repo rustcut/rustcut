@@ -590,7 +590,10 @@ fn a_graphics_card_that_fails_is_replaced_by_the_processor() {
         for k in [0, 1, 50, 99] {
             assert_eq!(number(&pool.get(1, &s, k, true).0.unwrap()), k, "{kind}");
         }
-        assert!(hardware::lost(kind));
+        let mut there = tool("ffmpeg");
+        there.args(["-v", "quiet", "-init_hw_device", kind, "-i"]).arg(&m.path).args(["-f", "null", "-"]);
+        // on a computer with such a card nothing is lost
+        assert!(hardware::lost(kind) || there.status().unwrap().success(), "{kind}");
     }
     clear(&d);
 }
