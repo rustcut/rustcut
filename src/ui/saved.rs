@@ -3,6 +3,7 @@ use crate::model::*;
 use crate::ui::settings::config_dir;
 use crate::ui::theme;
 use crate::ui::widgets::{self, icon_at, icons};
+use eframe::egui::containers::menu::{MenuConfig, SubMenuButton};
 use eframe::egui::{self, Button, Context, Id as UiId, Rect, Response, TextEdit, Ui, vec2};
 use serde::{Serialize, de::DeserializeOwned};
 use std::path::{Path, PathBuf};
@@ -61,6 +62,23 @@ impl Saved for Project {
     }
 }
 
+/// the look of a text, see `Project::look_of`
+#[derive(Clone, PartialEq, Serialize, serde::Deserialize)]
+#[serde(transparent)]
+pub struct TextLook(pub Project);
+
+impl Saved for TextLook {
+    const FOLDER: &'static str = "texts";
+    const NOT: &'static str = "this is not a saved text style";
+    fn check(&mut self) -> Result<(), String> {
+        self.0.check()?;
+        self.0.look().map(|_| ()).ok_or(t!("there is no text in it").into())
+    }
+    fn text(&self) -> serde_json::Result<Vec<u8>> {
+        self.0.text().map(String::into_bytes).map_err(serde::ser::Error::custom)
+    }
+}
+
 pub struct Item<T> {
     pub name: String,
     pub path: PathBuf,
@@ -93,12 +111,14 @@ fn read<T: Saved>(path: &Path) -> Result<T, String> {
     Ok(what)
 }
 
-/// bring a file from somewhere else in here, under a name that is still free
-fn adopt<T: Saved>(from: &Path, dir: &Path) -> Result<(), String> {
+/// Bring a file from somewhere else to the others of its kind below `home`, under a name that is still free. Gives its place there.
+pub fn adopt<T: Saved>(from: &Path, home: &Path) -> Result<PathBuf, String> {
+    let dir = &home.join(T::FOLDER);
     let what: T = read(from)?;
     let name = from.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let free = (1..).map(|i| file(dir, &if i == 1 { name.clone() } else { format!("{name} {i}") })).find(|p| !p.exists());
-    write(&free.unwrap(), &what)
+    let free = free.unwrap();
+    write(&free, &what).map(|_| free)
 }
 
 fn id<T: Saved>(what: &str) -> UiId {
@@ -175,6 +195,16 @@ fn done<T: Saved>(ctx: &Context, r: Result<(), String>) {
     ctx.request_repaint();
 }
 
+/// Write this one over, there is no undo for a file.
+pub fn replace<T: Saved>(ctx: &Context, item: &Item<T>, what: &T) {
+    done::<T>(ctx, write(&item.path, what).map_err(|e| tf!("could not save: {e}")));
+}
+
+/// The keyboard goes to the name in `field`, for a window that was just opened: letters are shortcuts otherwise.
+pub fn type_name<T: Saved>(ctx: &Context) {
+    ctx.memory_mut(|m| m.request_focus(id::<T>("field")));
+}
+
 /// A name field and a save button for `what`, and a way to bring in a file.
 pub fn field<T: Saved>(ui: &mut Ui, what: Option<&T>) {
     unread::<T>(ui);
@@ -185,8 +215,10 @@ pub fn field<T: Saved>(ui: &mut Ui, what: Option<&T>) {
         ui.spacing_mut().item_spacing.x = 4.0;
         let wide = (ui.available_width() - 64.0 - 34.0).clamp(80.0, 200.0);
         ui.add_enabled_ui(what.is_some(), |ui| {
-            let field = ui
-                .add_sized(vec2(wide, theme::ROW), TextEdit::singleline(&mut name).hint_text(t!("Name")).align(egui::Align2::LEFT_CENTER));
+            let field = ui.add_sized(
+                vec2(wide, theme::ROW),
+                TextEdit::singleline(&mut name).id(id::<T>("field")).hint_text(t!("Name")).align(egui::Align2::LEFT_CENTER),
+            );
             let path = file(&folder::<T>(), &name);
             let word = if path.exists() { t!("Replace") } else { t!("Save") };
             let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
@@ -203,7 +235,7 @@ pub fn field<T: Saved>(ui: &mut Ui, what: Option<&T>) {
             let ctx = ctx.clone();
             std::thread::spawn(move || {
                 if let Some(from) = rfd::FileDialog::new().add_filter("rustcut", &["json"]).pick_file() {
-                    done::<T>(&ctx, adopt::<T>(&from, &folder::<T>()));
+                    done::<T>(&ctx, adopt::<T>(&from, &config_dir().join("presets")).map(|_| ()));
                 }
             });
         }
@@ -227,6 +259,34 @@ pub fn menu<T: Saved>(ui: &mut Ui, dots: Rect, r: &Response, item: &Item<T>, mor
     egui::Popup::menu(&dots).show(choices);
 }
 
+fn rename<T: Saved>(ui: &mut Ui, item: &Item<T>) {
+    let typed = id::<T>(&item.path.to_string_lossy());
+    let known: Option<String> = ui.data(|d| d.get_temp(typed));
+    let first = known.is_none();
+    let mut name = known.unwrap_or_else(|| item.name.clone());
+    let field = ui.add(TextEdit::singleline(&mut name).id(id::<T>("rename")).desired_width(180.0));
+    if first {
+        field.request_focus();
+    }
+    let to = file(&folder::<T>(), &name);
+    // "a" and "A" are the same file on some systems
+    let low = |path: &Path| path.to_string_lossy().to_lowercase();
+    let all = shelf::<T>(ui.ctx());
+    let taken = all.good.iter().map(|i| i.path.clone()).chain(all.bad.iter().map(|b| file(&folder::<T>(), &b.0)));
+    let taken = taken.filter(|p| *p != item.path).any(|p| low(&p) == low(&to));
+    if taken {
+        ui.colored_label(theme::BAD, t!("There is one with that name"));
+    }
+    let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+    let click = ui.add_enabled(!taken && !name.trim().is_empty(), Button::new(t!("Rename"))).clicked();
+    ui.data_mut(|d| d.insert_temp(typed, name.clone()));
+    if (click || enter) && !taken && !name.trim().is_empty() {
+        done::<T>(ui.ctx(), std::fs::rename(&item.path, &to).map_err(|e| plain(&e)));
+        ui.data_mut(|d| d.remove::<String>(typed));
+        ui.close();
+    }
+}
+
 fn choices<T: Saved>(ui: &mut Ui, item: &Item<T>) {
     if ui.button(t!("Save as a file to share")).clicked() {
         let (from, name) = (item.path.clone(), format!("{}.json", item.name));
@@ -237,6 +297,12 @@ fn choices<T: Saved>(ui: &mut Ui, item: &Item<T>) {
             }
         });
         ui.close();
+    }
+    // a click into the name must not close it
+    let stays = MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
+    if SubMenuButton::new(t!("Rename")).config(stays).ui(ui, |ui| rename(ui, item)).0.clicked() {
+        // it has opened under the mouse already, and the click took the keyboard away
+        ui.memory_mut(|m| m.request_focus(id::<T>("rename")));
     }
     // there is no undo for a file, so it takes one more click
     ui.menu_button(t!("Delete"), |ui| {
@@ -278,7 +344,8 @@ mod tests {
         assert_eq!(read::<Ease>(&path).unwrap(), Ease::Bezier(1.0, 0.0, 0.5, 4.0));
         adopt::<Ease>(&path, &d).unwrap();
         adopt::<Ease>(&path, &d).unwrap();
-        assert!(d.join("___My_ look.json").exists() && d.join("___My_ look 2.json").exists());
+        let there = d.join("curves");
+        assert!(there.join("___My_ look.json").exists() && there.join("___My_ look 2.json").exists());
 
         let mut p = Project::default();
         write(&path, &p).unwrap();
@@ -287,6 +354,12 @@ mod tests {
         p.tracks[0].clips.push(c);
         write(&path, &p.moves_of(1).unwrap()).unwrap();
         assert_eq!(read::<Project>(&path).unwrap().moving_clip().unwrap().anim_in.len(), 1);
+        let look = TextLook(p.look_of(1).unwrap());
+        write(&path, &look).unwrap();
+        let back = read::<TextLook>(&path).unwrap();
+        assert_eq!(back.0.look().unwrap(), look.0.look().unwrap());
+        write(&path, &TextLook(Project::default())).unwrap();
+        assert_eq!(read::<TextLook>(&path).err().unwrap(), "there is no text in it");
         crate::media::tests::clear(&d);
     }
 }

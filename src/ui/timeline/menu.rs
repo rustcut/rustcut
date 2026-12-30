@@ -95,6 +95,8 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
         ui.separator();
         item(ed, ui, Action::MakeMulticam, true);
     });
+    let baked = ed.can(Action::Unbake);
+    item(ed, ui, if baked { Action::Unbake } else { Action::Bake }, kind == TrackKind::Video);
     ui.separator();
     item(ed, ui, Action::Freeze, media && kind == TrackKind::Video);
     if kind == TrackKind::Video && !c.freeze && ed.p.media_of(&c).is_some_and(|m| m.video && !m.still && !m.is_line() && !m.is_lottie()) {
@@ -128,7 +130,9 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     });
     ui.menu_button(t!("Sound"), |ui| sounds(ed, ui, &c, kind));
     ui.separator();
-    if ui.add_enabled(ed.p.sounds(&c), egui::Button::new(t!("Captions from speech"))).clicked() {
+    if c.words().is_some() {
+        item(ed, ui, Action::ReadAloud, true);
+    } else if ui.add_enabled(ed.p.sounds(&c), egui::Button::new(t!("Captions from speech"))).clicked() {
         crate::ui::speech::open(ed, true);
         ui.close();
     }

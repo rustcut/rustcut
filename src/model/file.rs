@@ -27,7 +27,7 @@ pub fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
-        rename(&tmp, path)?;
+        rename_file(&tmp, path)?;
         // the new name is only safe from a power cut once the folder is written too
         #[cfg(unix)]
         let _ = std::fs::File::open(dir).and_then(|d| d.sync_all());
@@ -41,7 +41,7 @@ pub fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 /// Virus scanners and programs like OneDrive hold a file for a moment, on Windows nobody can replace it then.
-fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+pub fn rename_file(from: &Path, to: &Path) -> std::io::Result<()> {
     let mut r = std::fs::rename(from, to);
     for _ in 0..20 {
         // no access, somebody has it open, somebody has locked it
@@ -104,7 +104,16 @@ impl Project {
 
     /// The project with the version that an older rustcut has to know to read it, and as text.
     pub fn for_a_file(&self) -> Result<(Project, String), String> {
-        let mut p = self.packed();
+        self.as_file(self.packed())
+    }
+
+    /// Its text for something others get to make their own of. Many licences let a font go along with a document, but not that.
+    pub fn text_without_fonts(&self) -> Result<String, String> {
+        self.as_file(Project { fonts: vec![], ..self.packed() }).map(|(_, text)| text)
+    }
+
+    /// `p` is what `packed` made of it
+    fn as_file(&self, mut p: Project) -> Result<(Project, String), String> {
         let mut text = serde_json::to_string(&p).map_err(|e| e.to_string())?;
         // Older versions can not read these. With the number they say "made with a newer rustcut" and not "no project".
         // A text with one of the words in it costs nothing.
@@ -116,8 +125,13 @@ impl Project {
         let says = self.kept_tracks().flat_map(|t| &t.clips).any(says);
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
+        let shared = |m: &Media| m.credit.as_ref().is_some_and(|c| !c.pack.is_empty() && c.licence != Licence::Zero);
         let needs = match () {
             _ if text.contains("\"shape\":\"Thing\"") => THINGS,
+            _ if self.media.iter().any(|m| m.reading.is_some()) => READS,
+            _ if self.media.iter().any(shared) => FILED,
+            _ if !self.folders.is_empty() || self.media.iter().any(|m| m.filed != Filed::default()) => FILED,
+            _ if !p.fonts.is_empty() || self.dressed() => DRESSED,
             _ if self.media.iter().any(Media::hides) => HIDES,
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
             _ if rows => TICKER_GAP,
@@ -201,11 +215,13 @@ impl Project {
         p.effect_files.truncate(EFFECT_FILES_MOST.most);
         p.hold();
         p.tidy_traces();
+        p.tidy_folders();
         p.media.iter_mut().for_each(|m| m.tidy_talks());
         p.media.iter_mut().filter_map(|m| m.credit.as_mut()).for_each(|c| c.tidy());
+        p.media.iter_mut().filter_map(|m| m.reading.as_mut()).for_each(|r| r.tidy());
         // half of the numbers stay free, or a project from a stranger opens once and is damaged after the first save
         let given = if p.next_id < FAR as Id / 2 { p.next_id } else { 1 };
-        p.next_id = p.media.iter().map(|m| m.id.saturating_add(1)).fold(given, Id::max);
+        p.next_id = p.media.iter().map(|m| m.id).chain(p.folders.iter().map(|f| f.id)).map(|id| id.saturating_add(1)).fold(given, Id::max);
         bad |= p.next_id > FAR as Id / 2;
         let mut ids: BTreeSet<Id> = p.media.iter().filter(|m| m.is_line()).map(|m| m.id).collect();
         // which of two timelines is the open one nobody can tell
@@ -231,6 +247,8 @@ impl Project {
             p.tidy_follow();
         });
         p.unpack();
+        p.unpack_fonts();
+        p.unpack_fills();
         p.plugins.tidy();
         p.unpack_plugins();
         // above are the bits the renderer needs
@@ -284,6 +302,7 @@ impl Project {
                     s.outline = s.outline.clamp(0.0, 40.0);
                     s.wide = s.wide.filter(|w| w.is_finite()).map(|w| w.clamp(LINES_FROM, LINES_TO));
                     s.shadow = s.shadow.clamp(0.0, 100.0);
+                    s.dress.tidy();
                 }
                 if let Kind::Visual(v) = &mut c.kind {
                     v.tidy();

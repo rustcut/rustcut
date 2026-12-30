@@ -33,9 +33,17 @@ pub fn step_words(a: &Project, b: &Project, mine: &BTreeSet<Id>) -> String {
     if let Some(words) = timelines(a, b, &old, &new) {
         return words;
     }
+    let read = |p: &Project, not: &Project| p.media.iter().filter(|m| m.reading.is_some() && not.media(m.id).is_none()).cloned().collect();
+    let (read, before): (Vec<Media>, Vec<Media>) = (read(b, a), read(a, b));
+    if !read.is_empty() && !before.is_empty() {
+        return if let [m] = &read[..] { tf!("Said “{}” again", short(&m.name)) } else { tf!("Said {} texts again", read.len()) };
+    }
     let gone: Vec<&Media> = a.media.iter().filter(|m| b.media(m.id).is_none()).collect();
     if !gone.is_empty() {
         return tf!("Removed {} from the project", files(&gone));
+    }
+    if let Some(words) = filed(a, b) {
+        return words;
     }
     if a.media.iter().any(|m| b.media(m.id).is_some_and(|n| n.talks != m.talks)) {
         let hidden = |p: &Project| p.media.iter().flat_map(|m| &m.talks).map(|t| t.hidden.len()).sum::<usize>();
@@ -84,6 +92,32 @@ fn timelines(a: &Project, b: &Project, old: &BTreeMap<Id, (usize, &Clip)>, new: 
     }
     let named = a.media.iter().filter(|m| m.is_line()).find_map(|m| Some((m, b.media(m.id).filter(|n| n.name != m.name)?)));
     named.map(|(x, y)| tf!("Renamed {} to {}", short(&x.shown()), short(&y.shown())))
+}
+
+/// what somebody did in the library
+fn filed(a: &Project, b: &Project) -> Option<String> {
+    let name = |f: &Folder| short(&f.name);
+    if let Some(f) = b.folders.iter().find(|f| a.folder(f.id).is_none()) {
+        return Some(tf!("Added the folder {}", name(f)));
+    }
+    if let Some(f) = a.folders.iter().find(|f| b.folder(f.id).is_none()) {
+        return Some(tf!("Removed the folder {}", name(f)));
+    }
+    if let Some((x, y)) = a.folders.iter().filter_map(|f| Some((f, b.folder(f.id)?))).find(|(x, y)| x != y) {
+        return Some(if x.name != y.name { tf!("Renamed {} to {}", name(x), name(y)) } else { tf!("Moved the folder {}", name(x)) });
+    }
+    let of: Vec<_> = b.media.iter().filter_map(|y| Some((&a.media(y.id)?.filed, y)).filter(|(x, y)| **x != y.filed)).collect();
+    let (x, y) = (of.first()?.0, &of.first()?.1.filed);
+    let of = files(&of.iter().map(|m| m.1).collect::<Vec<_>>());
+    Some(match () {
+        _ if x.folder != y.folder => match b.folder(y.folder) {
+            Some(f) => tf!("Moved {of} into {}", name(f)),
+            None => tf!("Moved {of} out of the folder"),
+        },
+        _ if x.stars != y.stars => tf!("Rated {of}"),
+        _ if x.color != y.color => tf!("Coloured {of}"),
+        _ => tf!("Changed the note of {of}"),
+    })
 }
 
 fn clips(p: &Project) -> BTreeMap<Id, (usize, &Clip)> {

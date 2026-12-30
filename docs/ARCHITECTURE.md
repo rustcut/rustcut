@@ -40,10 +40,13 @@ src/
     trace    things in a video that were followed, what goes along with them, and how calm     plane  flat things in perspective
     material  colours, patterns, clocks: pictures without a file, entries like those of effects, and the list of ready ones
     room     holes in speech, and laying noise into them
+    reading  texts that a voice reads: what a file was made of, and where each voice goes
     shape    arrows, boxes, drawings: what is seen of a line at a moment, and the list of ready ones. The outline is a mask
     emoji    the list of all emoji, from assets/emoji.txt
     space    what a clip has in 3D, cameras and lights as tables of values, and the ready scenes and camera moves
     put      a marked part of a file onto the timeline, three-point editing
+    bake     compound clips that play from a finished picture: what that depends on, and a project that shows it
+    folder   folders of the library, and stars, colour and note of a file
     file     save, load, relink     limits  how many of everything there can be, for the window and for files alike
     template  slots that others fill: a file of any shape and length in the place of another     song  another song, the cuts go to its beats
     away     files on other computers, out of reach until somebody says yes
@@ -92,11 +95,14 @@ src/
              frames (a folder of pictures), stems (the sound in several files), globe
   speech/    writes down what is said: mixes the timeline for the engine, reads what it answers, goes on without the graphics card
              when that fails. The engine is a program of its own, tools/speech/speech.cpp
+  voices/    the voices of the system, one of them reading a text into a file, and which language a text is in
   ui/        editor (shared state), mac (files from the Finder, Cmd+Q), actions (every command), one file per panel
+    bake      finds or makes the files of baked clips
     captions  the list of captions, all of it works from the keyboard
     speech    the window "Captions from speech"
+    voice     the window "Text to speech", and what a voice says in the details
     transcript  what is said as text, in transcript/tidy what "Clean up" marks in it
-    export/  the export window, queue: the exports that wait, each with the project as it was
+    export/  the export window, queue: the exports that wait, each with the project as it was, share: the way to the upload pages
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
     alike    "Find sounds like this": the bar above the timeline and the lines on the wave
@@ -109,6 +115,7 @@ src/
     tutorial what a new person sees first: the bubble, the dimming, and the example, which `film_tests` makes. `first.rs` is the first course as data, `course.rs` what its words mean, `lessons.rs` the short lessons
   template.rs  the file of a template: a tar, written and read here, with limits. template/ready the ones that come with rustcut,
              template/music the songs for them, computed. The window is ui/templates.rs, the panel ui/templates/panel.rs
+  collect.rs  a project with copies of all its files in one folder. The window is ui/files/collect.rs
   lang.rs    the language of the window: `t!`, `tf!`, plural forms, the language of the system. Every folder may use it. The files are in lang/
   cli.rs     rustcut render ...
   plugins/   CLAP, VST3 and VST2 plugins for sound, each file in a process of its own. mod is the side of rustcut, side the process, clap, vst3 and vst2 what is in it
@@ -121,6 +128,8 @@ src/
   update.rs  finds, checks and installs new releases, made by tools/release.sh
   lock.rs    `Mutex` and `Condvar` for everybody: they go on after a panic. `caught` for work that somebody waits for
   fetch.rs   the large files some tools need: a table with address, size and sum, fetched after a click (ui/fetching), kept until somebody deletes them
+  packs.rs   what people share: the list on rustcut.github.io/packs, checked entry by entry, and files that are used only when their sum is right.
+             What is taken goes through the checks of files from friends (ui/packs.rs). packs/ in the main folder is what the repository begins with
   freesound.rs  sounds of freesound.org: asking with the key of the user, reading the answer, one file for each sound. The window is ui/library/freesound.rs, whose sound it is stays in `Media::credit`
 ```
 
@@ -140,6 +149,7 @@ Lower folders never use higher ones: `model` knows nothing else, `ui` may use ev
 - **Changing the project** in the ui happens through `ed.edit()`. Undo is automatic: `ed.settle()` makes one step of everything that changed once the mouse is up and no text field is active. Never push undo steps by hand.
 - **One timeline is open** and its tracks are `Project::tracks`. All others lie in a `Media` with a `line`, and opening one changes places with it. So code that works on "the project" works on the open timeline. What concerns all of it, like removing a file, goes through `in_all_lines` or `all_tracks`. Going to another timeline is no step for undo, every step knows where it was made.
 - **A compound clip is a clip whose file is a timeline.** The renderer draws that on a clear canvas (`Renderer::nested`), and its sound is a mix in the `Bank`, under a path that changes with everything one can hear in it. While a timeline is open its item holds an empty stand-in, so look at the ones around it through `open_line` on a copy.
+- **A baked clip is a compound clip with `Media::baked`.** `ui/bake.rs` has a file for it in the cache or makes one, and `ed.as_played(p)` gives the player a project in which the timeline inside shows that file on top and hides its other pictures. Only the player asks for it: exports, small pictures and the sound use the project itself.
 - **A multicam clip is a compound clip** (`Media::cams`) in which every video track is a camera. `Clip::camera` names the track that is seen, `Insides` hides the others before anything is drawn. So a cut between cameras is a cut, and nobody else has to know about cameras. The sound is the mix of the timeline inside, in which one track is heard: it is the same for every camera.
 - **Decoders and textures are kept by `Renderer::key`,** not by the id of a clip: a clip inside of a compound clip can be on screen twice, at different moments.
 - **What is said belongs to the file** (`Media::talks`), in its time, like things that were followed. `Project::transcript` asks anew which words are heard where, through speed, cuts and compound clips.

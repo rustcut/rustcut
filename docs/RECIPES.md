@@ -16,7 +16,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a value of a clip at a moment | `clip.get(Param::X, t)`, change it: `clip.anim(p).set(t, v)` which respects keyframes |
 | which moment of its file a clip shows, and back | `clip.source_at(k, fps)`, `clip.moment(t, fps)`, `clip.frame_at(secs, fps)`, the part it uses: `clip.part(fps)` |
 | the picture of its file a frame shows, and every use of one | `p.picture_at(clip, k)`, `p.uses_of(media, n)`, show it: `ed.source_open(media, Some(n))` |
-| what is said, and where on the timeline | `p.transcript()`, the text of a word: `p.word(told.word)`. Cut words out: `without` finds the places, `p.cut_out` does it with all tracks that belong together |
+| what is said, and where on the timeline | `p.transcript()`, the text of a word: `p.word(told.word)`. Cut words out: `without` finds the places, `p.cut_out` does it with all tracks that belong together. Say them elsewhere: `to_move`, `p.change_places` |
 | hide words under a beep, or take that back | `p.hide(&words, on)`, what is hidden of a sound: `media.hidden(sound, side)`. Whoever has to understand the sound calls `hide_nothing` on a copy |
 | how loud a clip is at one of its frames | `audio::level` |
 | what a clip is called | `p.called(clip)`, its own name or that of its file |
@@ -38,7 +38,12 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a text on the screen, in every language | plain English and `tools/lang.py wrap`, see "A text on the screen" |
 | a large file a tool needs, a model for example | an entry in `fetch::ALL`, `fetching::show(ed, ui, &item)` draws its button, bar and errors, `item.path()` is where it is once it is whole and right. Never fetch anything without that button |
 | ask a web address for something small, with a secret in the header | `update::ask`, small files from it: `update::get`. Both use the proxy of the settings |
+| the folder of a file, the way to it, a search over name, note and folders | `m.filed.folder`, `p.way_to(folder)`, `p.file_fits(m, words)`, the one that is open: `ed.open_folder()`, a file and what is chosen with it: `ed.those(m)` |
+| the project as the player draws it, baked clips from their files | `ed.as_played(p)`, how far the file of one is: `ed.bake_stage(media)`. Never for an export |
 | who has to be named for a video | `p.credits(timeline)`, `credit_text` |
+| a small picture out of a file of a stranger | `packs::small_png`, it looks at the size before it makes room |
+| something dragged from the library that is fetched when it is let go | `library::Far` as the payload |
+| hear a sound that is in no project | `freesound::hear(ed, number, \|\| probe(..))`, and `ed.freesound.heard(number, ..)` in every picture that shows it |
 | a file dialog | `ed.ask(Ask::...)` |
 | point at a button in the tutorial | `tutorial::spot(ui, name, rect)` where it is drawn, those of the toolbar and the player do so already. A step of a course is data in `ui/tutorial/first.rs`, one of a short lesson a branch in `lessons.rs`, see [A course](#a-course) |
 | what was copied last, here or in another program | `ui/paste.rs`: `look()`, never in the thread of the window. A kind of its own is a variant of `Copied` |
@@ -57,7 +62,10 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | captions from anywhere: a file, speech | `p.add_captions(name, cues, frame, like)`, all of them as they are seen: `p.captions(name)`, `ui/captions.rs` has the list |
 | what a text clip says | `clip.words()`, `clip.write(text)` |
 | when each of its words is said | `clip.spoken()`, also after somebody corrected the text |
+| which words of a text are wrong, a field with lines under them and a menu | `ui/spelling.rs`: `lines`, `laid` as its layouter, then `menu` |
+| the names and terms somebody has listed | `speech::Known::read(&ed.settings.words)`: `fix` writes them into what was heard, `has` says whether a word is one |
 | what is said on the timeline, with times | `speech::listen(project, bank, order, progress)` |
+| let a voice of the computer read a text | `voices::read`, not in the thread of the window. On the timeline: `p.read_out`, the language of a text: `language_of` |
 | markers, also those of clips | `Project::marks`, `mark_mut`, `remove_mark`, `chapters` |
 | the cameras of a multicam clip, the one it shows, another one | `p.cameras(media)`, `p.camera_of(clip)`, `p.choose_camera(id, track, frame, cut)`, when one was running: `p.filmed(clip, track)` |
 | what a compound clip shows | `p.inside_seen(media, clip.camera)`, `p.inside(media)` is all that lies in it |
@@ -78,6 +86,9 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a value with everything that moves it | `Project::value(clip, slot, t, ears)`, the whole clip: `leads.live(p, clip, t)`, never `clip.get` for what is drawn or heard |
 | the last and the next beat at a moment | `Project::beat_around(hear, every, t)` |
 | the pieces of a clip that was cut, and the one at a frame | `Project::family(clip.family())`, `Project::lead` |
+| how a text looks, to give it to others | `p.look_of(id)`, `p.put_look(ids, look, place)`, saved ones: `saved::all::<TextLook>`, a new text with it: `p.look_from(look)` |
+| more around the letters of a text, a gradient or a picture in them | `TextStyle::dress`, see model/dress.rs |
+| a font from a file, those a project asks for | `font_files()`, `p.font_names()`, whoever keeps pictures of texts asks `font_files_changed()` |
 | something users save under a name and share | `ui/saved.rs`: a `Saved` with a folder and a check, then `all`, `field`, `menu` |
 | every sound like one | `Alike::new(pcm)`, then `near` and `exact` for what somebody points at, `find`, and `border` for where to stop |
 | put many markers at once | `p.put_found(clip, name, colour, seconds of the file)`, those of a search are no chapters. Where they are: `mark_frames(name)` |

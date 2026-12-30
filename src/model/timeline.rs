@@ -207,6 +207,9 @@ impl Project {
             luts: vec![],
             plugins: Default::default(),
             effect_files: vec![],
+            folders: vec![],
+            fonts: vec![],
+            fills: vec![],
             bin: None,
             ..*self
         };
@@ -840,7 +843,11 @@ impl Project {
             });
             return Some(new);
         }
-        let mut m = Media { id: new, traces, ..m.clone() };
+        // folders have other numbers there
+        let filed = Filed { folder: 0, ..m.filed.clone() };
+        let mut m = Media { id: new, traces, filed, ..m.clone() };
+        // its number is that of another clip here
+        m.reading.iter_mut().for_each(|r| r.of = None);
         if let Some(line) = &mut m.line {
             self.name_the_open_one();
             let mut t = (*line.0).clone();

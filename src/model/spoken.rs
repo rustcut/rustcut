@@ -88,7 +88,7 @@ pub fn tight(c: char) -> bool {
     ('\u{3040}'..='\u{9fff}').contains(&c) || ('\u{f900}'..='\u{faff}').contains(&c)
 }
 /// what is compared of a word: nobody corrects its time with a comma
-pub(super) fn bare(word: &str) -> String {
+pub fn bare(word: &str) -> String {
     word.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
 }
 
@@ -279,10 +279,10 @@ fn joined(words: &[Said]) -> String {
     }
     out
 }
-pub(super) fn ends_with(w: &str, signs: &str) -> bool {
+pub fn ends_with(w: &str, signs: &str) -> bool {
     w.trim_end_matches(['"', '»', '”', ')', '\'']).ends_with(|c| signs.contains(c))
 }
-pub(super) const STOPS: &str = ".!?…。！？";
+pub const STOPS: &str = ".!?…。！？";
 const COMMAS: &str = ",;:—–、，";
 
 /// Two lines about equally long, better after a sign than within a phrase.

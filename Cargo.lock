@@ -2328,6 +2328,7 @@ dependencies = [
  "unicode-script",
  "vst3",
  "wgpu",
+ "windows",
  "winit",
  "x11rb",
  "zeno",

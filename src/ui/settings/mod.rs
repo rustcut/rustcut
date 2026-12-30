@@ -10,10 +10,10 @@ mod window;
 #[cfg(test)]
 pub use presets::all as sets;
 pub use secrets::{FREESOUND, PROXY};
-pub use window::{Section, View, all, go, show};
+pub use window::{MY_WORDS, Section, View, all, go, show};
 
 use crate::ui::shared::{Lists, Was, all_of, both};
-use crate::ui::{Action, export, keys, prompter, record, speech};
+use crate::ui::{Action, export, keys, prompter, record, speech, voice};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
@@ -106,6 +106,11 @@ pub struct Settings {
     pub effects: Vec<String>,
     /// what was used last from the search, by `search::What::key`
     pub searched: Vec<String>,
+    /// fonts with a star, and those chosen last
+    pub liked_fonts: Vec<String>,
+    pub used_fonts: Vec<String>,
+    /// the saved text style that new captions get, by its name. Empty: none of them
+    pub caption_style: String,
     /// lessons of the tutorial that were done, by their key
     pub learned: Vec<String>,
     /// the step at which the first course goes on
@@ -125,6 +130,10 @@ pub struct Settings {
     pub prompter: prompter::Choice,
     pub tools: Tools,
     pub speech: speech::Choice,
+    /// names and terms, one on each line, see speech/known.rs
+    pub words: String,
+    pub check_spelling: bool,
+    pub voice: voice::Choice,
     pub export_presets: BTreeMap<String, export::Choice>,
     /// speed curves the user saved
     pub curves: BTreeMap<String, crate::model::Bend>,
@@ -175,6 +184,9 @@ impl Default for Settings {
             computers: vec![],
             effects: vec![],
             searched: vec![],
+            liked_fonts: vec![],
+            used_fonts: vec![],
+            caption_style: String::new(),
             learned: vec![],
             reached: String::new(),
             start_page: true,
@@ -186,6 +198,9 @@ impl Default for Settings {
             prompter: Default::default(),
             tools: Default::default(),
             speech: Default::default(),
+            words: String::new(),
+            check_spelling: true,
+            voice: Default::default(),
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
             other: Map::new(),

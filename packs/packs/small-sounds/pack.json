@@ -1,0 +1,14 @@
+{
+  "name": "Small sounds",
+  "by": "rustcut",
+  "licence": "CC0-1.0",
+  "about": "Six sounds that short videos need all the time, computed and not recorded",
+  "items": [
+    {"kind": "sound", "name": "Pop", "file": "pop.ogg", "words": "bubble text appears"},
+    {"kind": "sound", "name": "Click", "file": "click.ogg", "words": "mouse button tap"},
+    {"kind": "sound", "name": "Whoosh", "file": "whoosh.ogg", "words": "swoosh fast transition air"},
+    {"kind": "sound", "name": "Ding", "file": "ding.ogg", "words": "bell right answer notification"},
+    {"kind": "sound", "name": "Riser", "file": "riser.ogg", "words": "build up tension before a drop"},
+    {"kind": "sound", "name": "Boom", "file": "boom.ogg", "words": "impact hit bass drop"}
+  ]
+}

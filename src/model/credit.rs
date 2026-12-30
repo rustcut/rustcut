@@ -3,9 +3,10 @@ use crate::model::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub enum Licence {
     /// CC0: anything, without a word
+    #[default]
     Zero,
     /// CC BY: anything, when the author is named
     By,
@@ -74,10 +75,17 @@ pub fn one_line(s: &str, most: usize) -> String {
     s.chars().take(most).collect::<String>().trim_end().to_string()
 }
 
-/// a sound of freesound.org
-#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+/// where the things lie that people share for rustcut, see src/packs.rs
+pub const PACKS: &str = "https://github.com/rustcut/packs";
+
+/// a sound of freesound.org, or something out of a pack
+#[derive(Clone, PartialEq, Debug, Default, Serialize, Deserialize)]
 pub struct Credit {
+    /// its number at Freesound, 0 when it is from a pack
     pub id: u64,
+    /// the folder of its pack and its file, empty when it is from Freesound
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pack: String,
     pub name: String,
     pub by: String,
     pub licence: Licence,
@@ -86,8 +94,11 @@ pub struct Credit {
 }
 
 impl Credit {
-    /// Its page. Made of the number, so nobody can put another address into a project.
+    /// Its page. Made of the number or the folder, so nobody can put another address into a project.
     pub fn link(&self) -> String {
+        if let Some((folder, _)) = self.pack.split_once('/') {
+            return format!("{PACKS}/tree/main/packs/{folder}");
+        }
         format!("https://freesound.org/s/{}/", self.id)
     }
     /// "CC BY 4.0"
@@ -111,13 +122,22 @@ impl Credit {
         if !is_version(&self.version) {
             self.version.clear();
         }
+        let plain = |s: &str| (1..80).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+        let parts = self.pack.split_once('/').and_then(|(folder, file)| Some((folder, file.split_once('.')?)));
+        if !parts.is_some_and(|(folder, (name, end))| [folder, name, end].into_iter().all(plain)) {
+            self.pack.clear();
+        }
     }
 }
 
 /// what goes into the description of the video
 // stays English
 pub fn credit_text(all: &[&Credit]) -> String {
-    std::iter::once("Sounds from Freesound:".to_string()).chain(all.iter().map(|c| c.line())).collect::<Vec<_>>().join("\n")
+    let part = |title: &str, pack: bool| {
+        let lines: Vec<String> = all.iter().filter(|c| c.pack.is_empty() != pack).map(|c| c.line()).collect();
+        (!lines.is_empty()).then(|| format!("{title}\n{}", lines.join("\n")))
+    };
+    [part("Sounds from Freesound:", false), part("Shared for rustcut:", true)].into_iter().flatten().collect::<Vec<_>>().join("\n")
 }
 
 impl Project {
@@ -133,7 +153,12 @@ impl Project {
                 if m.is_line() {
                     todo.push(id);
                 }
-                out.extend(m.credit.iter().filter(|c| c.licence != Licence::Zero && !out.iter().any(|o| o.id == c.id)).collect::<Vec<_>>());
+                out.extend(
+                    m.credit
+                        .iter()
+                        .filter(|c| c.licence != Licence::Zero && !out.iter().any(|o| (o.id, &o.pack) == (c.id, &c.pack)))
+                        .collect::<Vec<_>>(),
+                );
             }
         }
         out
@@ -145,7 +170,7 @@ mod tests {
     use super::*;
 
     fn credit(id: u64, licence: Licence) -> Credit {
-        Credit { id, name: format!("Sound {id}"), by: "alice".into(), licence, version: "4.0".into() }
+        Credit { id, name: format!("Sound {id}"), by: "alice".into(), licence, version: "4.0".into(), ..Default::default() }
     }
     fn sound(id: Id, c: Option<Credit>) -> Media {
         Media {
@@ -219,6 +244,32 @@ mod tests {
              \"a b c\" by alice, https://freesound.org/s/5/, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/\n\
              \"Sound 6\" by alice, https://freesound.org/s/6/, CC BY-NC"
         );
+    }
+
+    #[test]
+    fn a_thing_out_of_a_pack_has_its_own_page() {
+        let mut c = Credit { pack: "crabs/party.png".into(), ..credit(0, Licence::By) };
+        c.tidy();
+        assert_eq!(
+            credit_text(&[&credit(5, Licence::By), &c]),
+            "Sounds from Freesound:\n\
+             \"Sound 5\" by alice, https://freesound.org/s/5/, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/\n\
+             Shared for rustcut:\n\
+             \"Sound 0\" by alice, https://github.com/rustcut/packs/tree/main/packs/crabs, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+        );
+        for bad in ["../x/a.png", "a b/c.png", "crabs", "crabs/party", "x?/a.png", "/a.png", "crabs/a.p/g"] {
+            let mut c = Credit { pack: bad.into(), ..credit(0, Licence::By) };
+            c.tidy();
+            assert_eq!(c.pack, "", "{bad}");
+        }
+        // two things out of packs are two, although neither has a number
+        let mut p = Project { magnetic: false, next_id: 10, ..Default::default() };
+        p.media = vec![sound(1, Some(c.clone())), sound(2, Some(Credit { pack: "crabs/cry.png".into(), ..c.clone() }))];
+        for m in [1, 2] {
+            let (kind, c) = p.clip_from(m, m as i64 * 100).unwrap();
+            p.place(kind, c);
+        }
+        assert_eq!(p.credits(0).len(), 2);
     }
 
     #[test]

@@ -1,12 +1,14 @@
 use super::row::{self, GAP, Row, changed, color, group, line, reset, take};
 use super::{Sel, space};
 use crate::model::*;
-use crate::ui::library::{self, pictures, styles, text_texture};
+use crate::ui::library::{self, pictures, styles};
+use crate::ui::saved::{self, TextLook};
 use crate::ui::speech::{HOWS, say};
-use crate::ui::widgets::{choice, icon_at, icons, ring, toggle};
-use crate::ui::{Editor, theme};
+use crate::ui::widgets::{choice, elide, icon_at, icons, ring, toggle};
+use crate::ui::{Editor, Msg, fonts, spelling, theme};
 use eframe::egui::text::CCursorRange;
-use eframe::egui::{self, Color32, Popup, PopupCloseBehavior, Rect, Sense, TextEdit, Ui, pos2, vec2};
+use eframe::egui::{self, Color32, Popup, PopupCloseBehavior, Rect, Response, Sense, TextEdit, Ui, pos2, vec2};
+use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -30,6 +32,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     ui.add_space(8.0);
     words(ed, ui, &sel);
+    if ui.button(t!("Read it aloud")).on_hover_text(t!("A voice of this computer reads the text")).clicked() {
+        ed.act(crate::ui::Action::ReadAloud);
+    }
     let sel = whole_list(ed, ui, sel);
     letters(ed, ui, &sel);
     spoken(ed, ui, &sel);
@@ -94,9 +99,10 @@ fn around(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     const AROUND: [Param; 4] = [Param::Outline, Param::OutlineR, Param::Shadow, Param::BackR];
     let (back, _) = look(sel, |s| s.back);
-    if group(ui, "Around it", back.is_some() || changed(sel, &AROUND[..3])) {
+    let some = look(sel, |s| !s.dress.around.is_empty()).0;
+    if group(ui, "Around it", some || back.is_some() || changed(sel, &AROUND[..3])) {
         reset(ed, sel, &AROUND);
-        style(ed, sel, |s| s.back = None);
+        style(ed, sel, |s| (s.back, s.dress.around) = (None, vec![]));
     }
     row::show(ed, ui, sel, "Outline", Param::Outline);
     if row::now(ed, sel, Param::Outline).0 > 0.0 || changed(sel, &[Param::Outline]) {
@@ -105,6 +111,7 @@ fn around(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     if !solid {
         row::show(ed, ui, sel, "Shadow", Param::Shadow);
     }
+    more_around(ed, ui, sel, solid);
     let mut row = Row::new(ui, "Box");
     let on = back.is_some();
     let switch = row.wide().with_max_x(row.control.left() + 72.0);
@@ -122,6 +129,189 @@ fn around(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         let (rect, all) = (row.keys, row.name.rect.union(row.keys));
         row::keys(ed, ui, rect, all, sel, &[Param::BackR]);
     }
+}
+
+/// Outlines, shadows and glows besides the first ones, and what adds another. Thick letters only have outlines.
+fn more_around(ed: &mut Editor, ui: &mut Ui, sel: &Sel, solid: bool) {
+    let (all, mixed) = look(sel, |s| s.dress.around.clone());
+    if mixed {
+        let rect = line(ui, theme::ROW);
+        elide(ui.painter(), rect.left_center(), rect.width(), t!("More outlines and shadows differ"), theme::BODY, theme::DIM);
+    } else {
+        for (i, a) in all.iter().enumerate().filter(|(_, a)| !solid || a.is_outline()) {
+            ui.push_id(("around", i), |ui| one_around(ed, ui, sel, i, *a, all.len()));
+        }
+    }
+    let mut row = Row::new(ui, "Add another");
+    let mut rest = row.all();
+    let full = all.len() >= AROUND_MOST.most;
+    let parts = [(t!("Outline"), Around::OUTLINE), (t!("Shadow"), Around::SHADOW), (t!("Glow"), Around::GLOW)];
+    let parts: Vec<_> = parts.into_iter().filter(|p| !solid || p.1.is_outline()).collect();
+    let paint = ui.painter().clone();
+    let wide = |name: &str| paint.layout_no_wrap(name.into(), theme::BODY, theme::TEXT).size().x + 14.0;
+    if parts.iter().map(|p| wide(p.0) + GAP).sum::<f32>() > rest.width() + GAP {
+        rest = line(ui, theme::ROW);
+    }
+    for (name, new) in parts {
+        let wide = wide(name);
+        let button = egui::Button::new(name).min_size(vec2(wide, theme::ROW));
+        if row.ui.add_enabled_ui(!full, |ui| ui.put(take(&mut rest, wide), button)).inner.clicked() {
+            // the first one is the one with the slider above
+            let first = match new.what {
+                AroundKind::Outline { .. } => Some((Param::Outline, 6.0)),
+                AroundKind::Shadow { .. } => Some((Param::Shadow, 10.0)),
+                AroundKind::Glow { .. } => None,
+            };
+            match first.filter(|(p, _)| row::now(ed, sel, *p) == (0.0, false)) {
+                Some((p, v)) => row::set(ed, sel, p, v),
+                None => style(ed, sel, |s| s.dress.around.push(new)),
+            }
+        }
+    }
+}
+
+/// One of them: its name and buttons, then a row for each of its values.
+fn one_around(ed: &mut Editor, ui: &mut Ui, sel: &Sel, i: usize, a: Around, count: usize) {
+    let name = match a.what {
+        AroundKind::Outline { .. } => t!("Outline"),
+        AroundKind::Shadow { .. } => t!("Shadow"),
+        AroundKind::Glow { .. } => t!("Glow"),
+    };
+    let change = |ed: &mut Editor, f: &dyn Fn(&mut Around)| style(ed, sel, |s| s.dress.around.get_mut(i).into_iter().for_each(f));
+    let mut row = Row::new(ui, name);
+    let mut rest = row.all();
+    let id = row.ui.scope_id();
+    let wide = ((rest.width() - 24.0) / 4.0 - GAP).min(26.0);
+    if let Some(c) = row.color(take(&mut rest, 24.0), a.color) {
+        change(ed, &|a| a.color = c);
+    }
+    let sign = if a.on { icons::EYE } else { icons::EYE_SLASH };
+    let hint = if a.on { t!("Switch off") } else { t!("Switch on") };
+    if icon_at(&row.ui, take(&mut rest, wide), id.with("on"), sign, None, hint).on_hover_text(hint).clicked() {
+        change(ed, &|a| a.on = !a.on);
+    }
+    let kin = |j: usize| look(sel, |s| s.dress.before(j)).0;
+    let next = (i + 1..count).find(|j| kin(*j) == Some(i));
+    let ways = [(icons::ARROW_UP, t!("Closer to the letters"), kin(i)), (icons::ARROW_DOWN, t!("Further out"), next)];
+    for (sign, hint, with) in ways {
+        let rect = take(&mut rest, wide);
+        let r = row.ui.add_enabled_ui(with.is_some(), |ui| icon_at(ui, rect, id.with(sign), sign, None, hint)).inner;
+        if let Some(j) = with.filter(|_| r.on_hover_text(hint).clicked()) {
+            style(ed, sel, |s| s.dress.around.swap(i, j));
+        }
+    }
+    if icon_at(&row.ui, take(&mut rest, wide), id.with("gone"), icons::TRASH, None, "Remove").on_hover_text(t!("Remove")).clicked() {
+        style(ed, sel, |s| _ = s.dress.around.remove(i));
+        return;
+    }
+    if !a.on {
+        return;
+    }
+    let mut a = a;
+    let names = a.values().len();
+    for n in 0..names {
+        let (name, v, most) = a.values().into_iter().map(|(name, v, most)| (name, *v, most)).nth(n).expect("counted above");
+        let new = ui.push_id(n, |ui| row::plain(ui, name, (v as f64, false), &number(most), standard(a, n))).inner;
+        if let Some(v) = new {
+            change(ed, &|a| *a.values().swap_remove(n).1 = v as f32);
+        }
+    }
+}
+
+/// what a double click on the name of its `n`th value goes back to
+fn standard(a: Around, n: usize) -> f64 {
+    let mut new = match a.what {
+        AroundKind::Outline { .. } => Around::OUTLINE,
+        AroundKind::Shadow { .. } => Around::SHADOW,
+        AroundKind::Glow { .. } => Around::GLOW,
+    };
+    *new.values().swap_remove(n).1 as f64
+}
+
+/// a slider from 0 to `most`, which is 360 for an angle
+fn number(most: f32) -> row::Num {
+    let fine = most < 10.0;
+    row::Num {
+        min: 0.0,
+        max: most as f64,
+        slide: (0.0, most as f64),
+        log: false,
+        step: if fine { 0.02 } else { 0.5 },
+        decimals: if fine { 2 } else { 1 },
+        unit: if most == 360.0 { "°" } else { "" },
+    }
+}
+
+/// Below the colour: one for all, a second one it goes over to, or a picture.
+fn filling(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
+    let (fill, mixed) = look(sel, |s| s.dress.fill.clone());
+    let kind = |f: &Fill| match f {
+        Fill::Plain => 0,
+        Fill::Gradient { .. } => 1,
+        Fill::Picture(_) => 2,
+    };
+    let is = |i: usize| !mixed && kind(&fill) == i;
+    let parts = [
+        (t!("One colour"), "", is(0)),
+        (t!("Gradient"), t!("From this colour to another"), is(1)),
+        (t!("Picture"), t!("A picture or a texture in the letters"), is(2)),
+    ];
+    let rect = line(ui, theme::ROW);
+    match choice(ui, rect, &parts) {
+        Some(0) => style(ed, sel, |s| s.dress.fill = Fill::Plain),
+        Some(1) => style(ed, sel, |s| s.dress.fill = Fill::Gradient { to: [208, 48, 44, 255], angle: 90.0 }),
+        Some(_) => choose_picture(ed, sel),
+        None => {}
+    }
+    match &fill {
+        _ if mixed => {}
+        Fill::Plain => {}
+        Fill::Gradient { to, angle } => {
+            let mut row = Row::new(ui, "Second colour");
+            let dot = Rect::from_min_size(row.wide().min, vec2(24.0, theme::ROW));
+            if let Some(c) = row.color(dot, *to) {
+                style(ed, sel, |s| s.dress.fill = Fill::Gradient { to: c, angle: *angle });
+            }
+            if let Some(v) = row::plain(ui, "Angle", (*angle as f64, false), &number(360.0), 90.0) {
+                style(ed, sel, |s| s.dress.fill = Fill::Gradient { to: *to, angle: v as f32 });
+            }
+        }
+        Fill::Picture(f) => {
+            let mut row = Row::new(ui, "");
+            let area = row.wide();
+            let name = if f.picture.is_some() { t!("Another picture...") } else { t!("The picture is missing, choose one") };
+            let button = egui::Button::new(name).truncate();
+            if row.ui.put(area, button).clicked() {
+                choose_picture(ed, sel);
+            }
+        }
+    }
+}
+
+fn choose_picture(ed: &mut Editor, sel: &Sel) {
+    let ids = sel.ids.clone();
+    ed.spawn_here(move || {
+        let path = rfd::FileDialog::new().pick_file();
+        Msg::Do(Box::new(move |ed| path.into_iter().for_each(|p| fill_with(ed, p, ids.clone()))))
+    });
+}
+
+/// this picture in the letters of these texts
+pub fn fill_with(ed: &mut Editor, path: std::path::PathBuf, ids: BTreeSet<Id>) {
+    ed.spawn_here(move || {
+        let made = crate::media::fill_picture(&path);
+        Msg::Do(Box::new(move |ed| match made {
+            Ok(p) => {
+                let p = Arc::new(p);
+                for c in ed.edit().tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|c| ids.contains(&c.id)) {
+                    if let Kind::Text(s) = &mut c.kind {
+                        s.dress.fill = Fill::Picture(p.clone().into());
+                    }
+                }
+            }
+            Err(e) => ed.complain(e),
+        }))
+    });
 }
 
 fn letters(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
@@ -153,10 +343,15 @@ fn letters(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     shape(ed, ui, sel);
 
     let colour = front(ed, sel).unwrap_or(Slot::Clip(Param::TextR));
-    if group(ui, "Colour", changed(sel, &[colour])) {
+    let filled = look(sel, |s| s.dress.fill != Fill::Plain).0;
+    if group(ui, "Colour", filled || changed(sel, &[colour])) {
         reset(ed, sel, &[colour]);
+        style(ed, sel, |s| s.dress.fill = Fill::Plain);
     }
     swatches(ed, ui, sel, colour);
+    if colour == Slot::Clip(Param::TextR) {
+        filling(ed, ui, sel);
+    }
 }
 
 /// The colour one sees on thick letters when it is not that of the text: gold is a colour of its own.
@@ -212,7 +407,10 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let (text, mixed) = look(sel, |s| s.text.clone());
     let mut new = if mixed { String::new() } else { text };
     let id = ui.scope_id().with("words");
+    let lines = spelling::lines(ed, id, &new, vec![]);
+    let mut layout = |ui: &Ui, text: &dyn egui::TextBuffer, wide: f32| spelling::laid(ui, text.as_str(), &lines, wide);
     let out = TextEdit::multiline(&mut new)
+        .layouter(&mut layout)
         .id(id)
         .desired_width(f32::INFINITY)
         .desired_rows(3)
@@ -220,6 +418,8 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         .show(ui);
     crate::ui::tutorial::spot(ui, "words", out.response.rect);
     if out.response.changed() {
+        style(ed, sel, |s| s.text = new.clone());
+    } else if let Some(new) = spelling::menu(ed, ui, &out, &new, &lines) {
         style(ed, sel, |s| s.text = new.clone());
     }
     if ed.focus_text {
@@ -239,10 +439,12 @@ fn ready(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         (t!("Flat"), t!("On the canvas, with outline, shadow and box"), !deep && !mixed),
         ("3D", t!("Thick letters of gold, glass or neon, turned any way"), deep && !mixed),
     ];
+    keep(ed, ui, sel, row.with_min_x(row.right() - 26.0));
     if let Some(i) = choice(ui, row.with_max_x(row.left() + row.width().min(160.0)), &parts) {
         space::stand(ed, sel, i == 1);
         return;
     }
+    mine(ed, ui, sel, deep);
     if deep {
         solids(ed, ui, sel)
     } else {
@@ -252,8 +454,76 @@ fn ready(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     crate::ui::tutorial::spot(ui, "styles", egui::Rect::from_min_max(row.left_bottom(), egui::pos2(row.right(), end)));
 }
 
+/// The bookmark that saves how the text looks.
+fn keep(ed: &mut Editor, ui: &mut Ui, sel: &Sel, rect: Rect) {
+    let name = t!("Save this style to use it again");
+    let r = icon_at(ui, rect, ui.scope_id().with("keep style"), icons::BOOKMARK_SIMPLE, None, name).on_hover_text(name);
+    Popup::menu(&r).close_behavior(PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_width(260.0);
+        let text = t!("Keeps the font, size, colours, place and ready-made animations for every project. Not the words.");
+        ui.horizontal_wrapped(|ui| ui.weak(text));
+        let before = saved::all::<TextLook>(ui.ctx()).len();
+        let look = sel.ids.first().and_then(|id| ed.p.look_of(*id)).map(TextLook);
+        saved::field(ui, look.as_ref());
+        if r.clicked() {
+            saved::type_name::<TextLook>(ui.ctx());
+        }
+        if saved::all::<TextLook>(ui.ctx()).len() > before {
+            ui.close();
+        }
+    });
+}
+
+/// Styles somebody saved, those in 3D when `deep`.
+fn mine(ed: &mut Editor, ui: &mut Ui, sel: &Sel, deep: bool) {
+    let all = saved::all::<TextLook>(ui.ctx());
+    let all: Vec<&saved::Item<TextLook>> = all.iter().filter(|i| i.what.0.look().is_some_and(|c| c.space.is_some() == deep)).collect();
+    if all.is_empty() {
+        return;
+    }
+    let caption = |c: &Clip| sel.p.tracks.iter().any(|t| t.captions && t.clips.iter().any(|x| x.id == c.id));
+    let captions = sel.clips().all(caption);
+    let (now, mixed) = look(sel, |s| TextStyle { text: String::new(), ..s.clone() });
+    let is = all.iter().position(|i| {
+        let Some(Kind::Text(s)) = ed.p.look_from(&i.what.0).map(|c| c.kind) else { return false };
+        !mixed && now == TextStyle { text: String::new(), ..s }
+    });
+    let names: Vec<&str> = all.iter().map(|i| &i.name[..]).collect();
+    let (place, over) = (Cell::new(None), Cell::new(None));
+    let (_, hit) = tiles(ui, &names, is, &mut |ui, i, rect, r| {
+        if let Some(t) = library::text::saved_picture(ed, ui, &all[i].name, &all[i].what.0) {
+            library::text::paint_style(ui.painter(), rect, &t, 250.0);
+        }
+        let dots = Rect::from_min_size(rect.right_top() + vec2(-20.0, 1.0), vec2(19.0, 14.0));
+        saved::menu(ui, dots, r, all[i], |ui| {
+            if !(captions && all[i].what.0.look_is_of_captions()) && ui.button(t!("Use it at its place")).clicked() {
+                place.set(Some(i));
+                ui.close();
+            }
+            if ui.button(t!("Replace it with how this text looks")).clicked() {
+                over.set(Some(i));
+                ui.close();
+            }
+        });
+    });
+    if let Some((i, there)) = place.get().map(|i| (i, true)).or(hit.map(|i| (i, captions && all[i].what.0.look_is_of_captions()))) {
+        ed.edit().put_look(&sel.ids, &all[i].what.0, there);
+    }
+    if let Some(i) = over.get()
+        && let Some(look) = sel.ids.first().and_then(|id| ed.p.look_of(*id))
+    {
+        saved::replace(ui.ctx(), all[i], &TextLook(look));
+    }
+    ui.add_space(4.0);
+}
+
 /// Small pictures, all of them in sight. `is` says which one it is now, returned are the ones under the mouse and clicked.
-fn tiles(ui: &mut Ui, names: &[&str], is: Option<usize>, draw: &mut dyn FnMut(&mut Ui, usize, Rect)) -> (Option<usize>, Option<usize>) {
+fn tiles(
+    ui: &mut Ui,
+    names: &[&str],
+    is: Option<usize>,
+    draw: &mut dyn FnMut(&mut Ui, usize, Rect, &Response),
+) -> (Option<usize>, Option<usize>) {
     let (mut over, mut hit) = (None, None);
     let wide = ui.available_width();
     let columns = ((wide + GAP) / (60.0 + GAP)).floor().max(1.0);
@@ -265,14 +535,14 @@ fn tiles(ui: &mut Ui, names: &[&str], is: Option<usize>, draw: &mut dyn FnMut(&m
         }
         let rect = take(&mut rest, w);
         let r = ui.interact(rect, ui.scope_id().with(("style", name)), Sense::click());
-        r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, is == Some(i), t!(name)));
+        r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, is == Some(i), name));
         ui.painter().rect_filled(rect, theme::ROUND, theme::LINE);
-        draw(ui, i, rect);
+        draw(ui, i, rect, &r);
         if is == Some(i) || r.hovered() || r.has_focus() {
             ring(ui.painter(), rect, is == Some(i));
         }
         over = over.or(r.hovered().then_some(i));
-        hit = hit.or(r.on_hover_text(t!(name)).clicked().then_some(i));
+        hit = hit.or(r.on_hover_text(*name).clicked().then_some(i));
     }
     (over, hit)
 }
@@ -282,12 +552,10 @@ fn flats(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let bare = |s: &TextStyle| TextStyle { text: String::new(), font: String::new(), say: None, ..s.clone() };
     let (mine, mixed) = look(sel, bare);
     let is = all.iter().position(|s| !mixed && bare(&s.1) == mine);
-    let names: Vec<&str> = all.iter().map(|s| s.0).collect();
-    let (_, hit) = tiles(ui, &names, is, &mut |ui, i, rect| {
+    let names: Vec<&str> = all.iter().map(|s| crate::lang::text_in("text style", s.0)).collect();
+    let (_, hit) = tiles(ui, &names, is, &mut |ui, i, rect, _| {
         let Some(t) = pictures.get(&i) else { return };
-        let size = t.resolution_vec2();
-        let k = (rect.width() / 250.0).min((rect.width() - 8.0) / size.x).min((rect.height() - 8.0) / size.y);
-        ui.painter().image(t.id(), Rect::from_center_size(rect.center(), size * k), WHOLE, Color32::WHITE);
+        library::text::paint_style(ui.painter(), rect, t, 250.0);
     });
     if let Some(i) = hit {
         // its colours count, not the keys of the ones before
@@ -303,8 +571,9 @@ fn solids(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let names: Vec<&str> = [THIN].into_iter().chain(SOLID_PRESETS.iter().map(|s| s.name)).collect();
     let (now, mixed) = sel.same(|c| if c.is_solid() { c.solid_name() } else { Some(THIN) });
     let is = names.iter().position(|n| !mixed && now == Some(n));
+    let names: Vec<&str> = names.into_iter().map(|n| t!(n)).collect();
     let mut left = 1;
-    let (over, hit) = tiles(ui, &names, is, &mut |ui, i, rect| match i.checked_sub(1) {
+    let (over, hit) = tiles(ui, &names, is, &mut |ui, i, rect, _| match i.checked_sub(1) {
         None => _ = ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, t!("Abc"), theme::strong(theme::TITLE), theme::TEXT),
         Some(i) => {
             if let Some(t) = library::space::solid_picture(ed, ui, &SOLID_PRESETS[i], &mut left) {
@@ -396,8 +665,6 @@ fn swatches(ed: &mut Editor, ui: &mut Ui, sel: &Sel, slot: Slot) {
     row::keys(ed, ui, take(&mut rest, room), all, sel, &[slot]);
 }
 
-const DEFAULT: &str = "Default";
-
 fn font(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let (font, mixed) = look(sel, |s| s.font.clone());
     let mut row = Row::new(ui, "Font");
@@ -405,69 +672,28 @@ fn font(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let shown = if mixed {
         t!("mixed")
     } else if font.is_empty() {
-        t!(DEFAULT)
+        t!(fonts::DEFAULT)
     } else {
         &font
     };
     let button = row.opener(area, shown);
     let inside = area.shrink2(vec2(8.0, 0.0));
-    if mixed || font.is_empty() {
+    let lost = !mixed && !font.is_empty() && !fonts::all(ed, &row.ui).contains(&font);
+    if mixed || font.is_empty() || lost {
         row.text(inside, shown)
     } else {
-        sample(ed, &row.ui, inside.with_max_x(area.right() - 22.0), &font)
+        fonts::sample(ed, &row.ui, inside.with_max_x(area.right() - 22.0), &font)
     }
-    let find = egui::Id::unique("font search");
-    if button.clicked() {
-        ui.data_mut(|d| d.insert_temp(find, String::new()));
+    if lost {
+        let place = line(ui, 18.0).with_min_x(inside.left());
+        elide(ui.painter(), place.left_center(), place.width(), t!("Not on this computer"), theme::SMALL, theme::KEY);
     }
     Popup::menu(&button).close_behavior(PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(area.width().max(240.0));
-        ui.spacing_mut().button_padding = vec2(8.0, 4.0);
-        let mut word: String = ui.data(|d| d.get_temp(find)).unwrap_or_default();
-        let r = ui.add(TextEdit::singleline(&mut word).hint_text(t!("Search fonts")).desired_width(f32::INFINITY));
-        if button.clicked() {
-            r.request_focus();
+        let now = Some(&font[..]).filter(|_| !mixed);
+        if let Some(f) = fonts::list(ed, ui, now, &sel.ids, button.clicked()) {
+            style(ed, sel, |s| s.font = f.clone());
+            ui.close();
         }
-        // reading the names walks every font file of the system, once is enough
-        let list = egui::Id::unique("font list");
-        let all: Arc<Vec<String>> = ui.data(|d| d.get_temp(list)).unwrap_or_else(|| {
-            let all = Arc::new([String::new()].into_iter().chain(ed.renderer.fonts()).collect::<Vec<_>>());
-            ui.data_mut(|d| d.insert_temp(list, all.clone()));
-            all
-        });
-        let low = word.to_lowercase();
-        let hits: Vec<&String> = all.iter().filter(|f| f.to_lowercase().contains(&low)).collect();
-        if hits.is_empty() {
-            ui.weak(t!("No font with that name"));
-        }
-        egui::ScrollArea::vertical().max_height(300.0).auto_shrink([false, true]).show_rows(ui, theme::BAR, hits.len(), |ui, rows| {
-            for f in &hits[rows] {
-                let line = egui::Button::selectable(**f == font && !mixed, "").min_size(vec2(ui.available_width(), theme::BAR));
-                let r = ui.add(line);
-                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, f.as_str()));
-                let rect = r.rect.shrink2(vec2(8.0, 0.0));
-                if f.is_empty() {
-                    ui.painter().text(rect.left_center(), egui::Align2::LEFT_CENTER, t!(DEFAULT), theme::BODY, theme::TEXT);
-                } else {
-                    sample(ed, ui, rect, f);
-                }
-                if r.on_hover_text(if f.is_empty() { t!(DEFAULT) } else { f.as_str() }).clicked() && (**f != font || mixed) {
-                    style(ed, sel, |s| s.font = f.to_string());
-                    ui.close();
-                }
-            }
-        });
-        ui.data_mut(|d| d.insert_temp(find, word));
     });
-}
-
-/// the name of a font in its own letters
-fn sample(ed: &mut Editor, ui: &Ui, rect: Rect, font: &str) {
-    let look = TextStyle { text: font.into(), font: font.into(), size: 80.0, bold: false, align: -1, ..Default::default() };
-    let tex = text_texture(ed, ui, egui::Id::unique(("font sample", font)), &look);
-    // a line of 80 on a canvas 1080 high is 40 pixels here
-    let size = tex.resolution_vec2() * (15.0 / 40.0);
-    let size = size * (rect.width() / size.x).min((rect.height() + 6.0) / size.y).min(1.0);
-    let at = Rect::from_min_size(pos2(rect.left(), rect.center().y - size.y / 2.0), size);
-    ui.painter().image(tex.id(), at, WHOLE, Color32::WHITE);
 }

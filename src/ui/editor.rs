@@ -3,12 +3,12 @@ use crate::media::{Lacks, Proxies, Thumbs, lacks, probe, thumbs};
 use crate::model::*;
 use crate::render::Renderer;
 use crate::ui::captions;
-use crate::ui::effect_files;
 use crate::ui::library::{looks, luts};
 use crate::ui::preview::Overlay;
 use crate::ui::settings::{Settings, UseProxies};
 use crate::ui::source::Viewer;
 use crate::ui::thumbs::Strip;
+use crate::ui::{effect_files, fonts};
 use crate::update::{self, Channel, Offer, State, Update};
 use eframe::egui;
 use std::collections::{BTreeSet, HashMap, VecDeque};
@@ -144,17 +144,23 @@ pub struct Editor {
     pub music: crate::ui::music::State,
     pub record: crate::ui::record::State,
     pub lines: crate::ui::lines::State,
+    pub bake: crate::ui::bake::State,
     pub multicam: crate::ui::multicam::State,
     pub prompter: crate::ui::prompter::State,
     pub captions: crate::ui::captions::State,
     pub speech: crate::ui::speech::State,
+    pub voice: crate::ui::voice::State,
     pub transcript: crate::ui::transcript::State,
+    pub spell: crate::spell::Spell,
     pub spectrum: crate::ui::spectrum::State,
     pub luts: crate::ui::library::luts::State,
     pub plugins: crate::ui::plugins::State,
     pub effect_files: crate::ui::effect_files::State,
+    /// the project whose missing fonts were named
+    pub fonts_told: Option<usize>,
     pub scopes: crate::ui::scopes::State,
     pub freesound: crate::ui::library::freesound::State,
+    pub packs: crate::ui::packs::State,
     /// a text that is typed into in the player
     pub typing: Option<crate::ui::preview::typing::Typing>,
     /// a clip was clicked in the player or on the timeline
@@ -207,6 +213,8 @@ pub struct Editor {
     pub source: Option<Id>,
     /// the file clicked in the library, its clips are outlined on the timeline
     pub lit: Option<Id>,
+    /// the folder that is open in the library, new files go into it, see `open_folder`
+    pub folder: Id,
     /// files from another program that were let go over the window, until somebody takes them
     pub dropped: Vec<PathBuf>,
     /// such files are over the timeline
@@ -305,17 +313,22 @@ impl Editor {
             music: Default::default(),
             record: Default::default(),
             lines: Default::default(),
+            bake: Default::default(),
             multicam: Default::default(),
             prompter: Default::default(),
             captions: Default::default(),
             speech: Default::default(),
+            voice: Default::default(),
             transcript: Default::default(),
+            spell: Default::default(),
             spectrum: Default::default(),
             luts: Default::default(),
             plugins: Default::default(),
             effect_files: Default::default(),
+            fonts_told: None,
             scopes: Default::default(),
             freesound: Default::default(),
+            packs: Default::default(),
             typing: None,
             clicked: false,
             show_panel: None,
@@ -346,6 +359,7 @@ impl Editor {
             capture: false,
             source: None,
             lit: None,
+            folder: 0,
             dropped: vec![],
             over_tracks: false,
             source_focus: false,
@@ -575,16 +589,17 @@ impl Editor {
             opened: _, importing: _, rate: _, held: _, listen: _, at: _, scroll: _, zoom_fit: _,
             // the window
             ctx: _, look: _, elsewhere: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
-            search: _, luts: _, plugins: _, effect_files: _, scopes: _, freesound: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
+            search: _, luts: _, plugins: _, effect_files: _, fonts_told: _, scopes: _, freesound: _, packs: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
             show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
-            busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
+            spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, pasting, keys, files, export, music, record, lines, prompter, captions, speech, transcript, spectrum, loud, skim,
-            focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, viewer, mixer,
+            trial, tried, typing, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
+            focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
             multicam,
         } = self;
         *typing = None;
+        *folder = 0;
         (*trial, *pasting, *skim, *pipette, *source, *lit, *scenes, viewer.expect) = (None, None, None, None, None, None, None, None);
         [tried, focus_text, focus_name, cropping, start_crop, capture].into_iter().for_each(|on| *on = false);
         (*music, *lines, *captions, *loud, *tracing) = Default::default();
@@ -595,8 +610,10 @@ impl Editor {
         files.forget();
         export.forget();
         record.forget();
+        bake.forget();
         prompter.forget();
         speech.forget();
+        voice.forget();
         transcript.forget();
         spectrum.forget();
         multicam.forget();
@@ -672,7 +689,7 @@ impl Editor {
         self.listen = None;
         let from = self.head();
         self.seek(frame);
-        if from != self.at && (self.rate == 0.0 || self.held) && self.viewer.rate == 0.0 && !self.freesound.plays() {
+        if from != self.at && (self.rate == 0.0 || self.held) && self.viewer.rate == 0.0 && !self.freesound.plays() && !self.voice.plays() {
             self.hear(self.p.clone(), self.at, (self.at - from).signum());
         }
     }
@@ -1044,6 +1061,10 @@ impl Editor {
         if !files.is_empty() {
             effect_files::add(self, files);
         }
+        let (files, paths): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| fonts::is_font(p));
+        if !files.is_empty() {
+            fonts::add(self, files, Default::default());
+        }
         let (texts, paths): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| crate::export::captions::is_captions(p));
         let frame = at.map_or(0, |d| d.frame);
         if paths.is_empty() {
@@ -1054,10 +1075,13 @@ impl Editor {
         }
         self.importing += 1;
         let known = self.p.media.clone();
+        let filed = Filed { folder: self.open_folder(), ..Default::default() };
         let (tx, ctx, now) = (self.tx.clone(), self.ctx.clone(), self.opened);
         std::thread::spawn(move || {
             let send = |m| _ = tx.send(Msg::Here(now, Box::new(m)));
-            let look = |p: &PathBuf| known.iter().find(|m| m.path == *p).cloned().map_or_else(|| probe(p), Ok);
+            let look = |p: &PathBuf| {
+                known.iter().find(|m| m.path == *p).cloned().map_or_else(|| probe(p).map(|m| Media { filed: filed.clone(), ..m }), Ok)
+            };
             let mut all = vec![];
             let (files, paths): (Vec<_>, Vec<_>) = unfold(paths).into_iter().partition(|p| luts::is_lut(p));
             if !files.is_empty() {
@@ -1181,6 +1205,7 @@ impl Editor {
         }
         self.watch_files();
         self.lines_tick();
+        self.bake_tick();
         self.thumbs_tick();
         self.record_tick();
         self.prompter_tick();
@@ -1188,6 +1213,7 @@ impl Editor {
         self.follow();
         self.source_tick();
         self.freesound_tick();
+        self.voice_tick();
     }
 
     pub(super) fn receive(&mut self, m: Msg) {

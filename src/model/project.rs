@@ -60,12 +60,28 @@ pub struct Project {
     /// Effects from files that it uses, as they were when it was saved. `packed` brings them up to date.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub effect_files: Vec<Arc<str>>,
+    /// those of the library
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub folders: Vec<Folder>,
+    /// Only in files: the fonts of its texts that are not from the system, as base64. See font_file.rs
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fonts: Vec<Arc<str>>,
+    /// Only in files: the pictures in letters, see dress.rs
+    #[serde(default, skip_serializing_if = "Vec::is_empty", deserialize_with = "super::dress::good_fills")]
+    pub fills: Vec<Arc<Picture>>,
 }
 
 /// the newest version a file can have
 pub const VERSION: u32 = THINGS;
 /// A mask in it is a thing in the video that somebody clicked on. An older rustcut can not read that.
 pub const THINGS: u32 = 20;
+/// A voice of the computer reads a text in it. An older rustcut would forget which, and could not say it again.
+pub const READS: u32 = 19;
+/// Its files lie in folders, or have stars, colours or notes, or one is out of a pack and its author has to be named. An older
+/// rustcut would forget that with the first save.
+pub const FILED: u32 = 16;
+/// It brings fonts along, or its texts wear more than one outline and one shadow. An older rustcut would forget both.
+pub const DRESSED: u32 = 15;
 /// Words in it are hidden under a beep. An older rustcut would play them.
 pub const HIDES: u32 = 14;
 /// It knows what is said in its files. An older rustcut would forget that.
@@ -133,6 +149,9 @@ impl Default for Project {
             luts: vec![],
             plugins: Default::default(),
             effect_files: vec![],
+            folders: vec![],
+            fonts: vec![],
+            fills: vec![],
         };
         p.add_track(TrackKind::Video);
         p.add_track(TrackKind::Audio);

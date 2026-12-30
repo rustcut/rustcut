@@ -1,0 +1,13 @@
+{
+  "name": "Looks for an evening",
+  "by": "rustcut",
+  "licence": "CC0-1.0",
+  "about": "Three tables of colours, a title and a movement that go with them",
+  "items": [
+    {"kind": "lut", "name": "Evening sea", "file": "evening-sea.cube", "picture": "evening-sea.png", "words": "teal orange film"},
+    {"kind": "lut", "name": "Old postcard", "file": "old-postcard.cube", "picture": "old-postcard.png", "words": "faded warm vintage"},
+    {"kind": "lut", "name": "Silver", "file": "silver.cube", "picture": "silver.png", "words": "black white contrast"},
+    {"kind": "text", "name": "Evening title", "file": "evening-title.json", "picture": "evening-title.png", "words": "warm letters glow"},
+    {"kind": "animation", "name": "Slow drift", "file": "slow-drift.json", "picture": "slow-drift.png", "words": "calm zoom move"}
+  ]
+}

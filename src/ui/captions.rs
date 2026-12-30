@@ -5,9 +5,10 @@ mod tests;
 
 use crate::export::captions::{self as files, ENDINGS, Kind as Ending};
 use crate::model::*;
+use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, dropdown, elide, icon_at, icons, under};
 use crate::ui::workspace::Panel;
-use crate::ui::{Editor, Msg, library, theme};
+use crate::ui::{Editor, Msg, library, spelling, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{
@@ -77,7 +78,7 @@ pub fn read(paths: Vec<PathBuf>, at: i64) -> Msg {
         for (name, found) in all {
             match found {
                 Ok(found) => {
-                    let like = look(&ed.p, false);
+                    let like = like(ed, false);
                     put(ed, if name.trim().is_empty() { NAME } else { &name }, found, at, &like)
                 }
                 Err(e) => ed.complain(e),
@@ -96,11 +97,46 @@ pub fn look(p: &Project, loud: bool) -> Clip {
         library::styles().into_iter().find(|s| s.0 == if loud { "Caption" } else { "Subtitle" }).expect("it is in the list");
     if p.h > p.w {
         // sizes go with the height, and the lower quarter of a phone is full of buttons
-        (look.size, y) = (look.size * 0.7, 0.24);
+        look.grow(TALL);
+        y = TALL_Y;
     }
     let mut c = Clip::new(0, Kind::Text(look), 0, 1);
     c.anim(Param::Y).v = y;
     c
+}
+
+/// The same, but the saved style somebody chose for new ones comes first.
+pub fn like(ed: &Editor, loud: bool) -> Clip {
+    let all = saved::all::<TextLook>(&ed.ctx);
+    let usual = look(&ed.p, loud);
+    let Some(mine) = all.iter().find(|i| i.name == ed.settings.caption_style) else { return usual };
+    let Some(mut c) = ed.p.look_from(&mine.what.0) else { return usual };
+    if !mine.what.0.look_is_of_captions() {
+        [Param::X, Param::Y].into_iter().for_each(|p| c.anim(p).v = usual.get(p, 0.0));
+    }
+    c
+}
+
+/// Which of the saved styles new captions get.
+pub fn choose_style(ed: &mut Editor, ui: &mut Ui, wide: f32) {
+    let all = saved::all::<TextLook>(&ed.ctx);
+    let now = all.iter().find(|i| i.name == ed.settings.caption_style);
+    let mut new = None;
+    dropdown("caption style", wide, now.map_or(t!("Automatic"), |i| &i.name)).show_ui(ui, |ui| {
+        let hint = t!("Like the captions that are there, or else plain and easy to read");
+        if ui.selectable_label(now.is_none(), t!("Automatic")).on_hover_text(hint).clicked() {
+            new = Some(String::new());
+        }
+        for i in all.iter() {
+            if ui.selectable_label(i.name == ed.settings.caption_style, &i.name).clicked() {
+                new = Some(i.name.clone());
+            }
+        }
+    });
+    if let Some(name) = new {
+        ed.settings.caption_style = name;
+        ed.save_settings();
+    }
 }
 
 pub fn put(ed: &mut Editor, name: &str, found: files::Found, at: i64, like: &Clip) {
@@ -226,7 +262,7 @@ impl Editor {
 }
 
 /// The list that is shown: that of the selected caption, else the last one, else the first there is.
-fn chosen(ed: &Editor) -> String {
+pub fn chosen(ed: &Editor) -> String {
     let lists = || ed.p.tracks.iter().filter(|t| t.captions && !t.clips.is_empty());
     let mine = |t: &&Track| t.clips.iter().any(|c| ed.sel.contains(&c.id));
     let old = lists().find(|t| t.name == ed.captions.name);
@@ -311,7 +347,7 @@ fn open(ed: &mut Editor) {
 }
 
 fn add(ed: &mut Editor, st: &mut State) {
-    let (like, at, name) = (look(&ed.p, false), ed.head(), st.name.clone());
+    let (like, at, name) = (like(ed, false), ed.head(), st.name.clone());
     match ed.edit().add_caption(&name, at, &like) {
         Some(id) => {
             st.name = name;
@@ -340,7 +376,8 @@ fn take(ed: &mut Editor, st: &mut State, t: usize) {
 fn nothing(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     let all = ui.available_rect_before_wrap();
     let others = others(&ed.p);
-    let lines = 3.0 + others.len().min(3) as f32;
+    let styles = !saved::all::<TextLook>(&ed.ctx).is_empty();
+    let lines = 3.0 + others.len().min(3) as f32 + f32::from(styles);
     let high = lines * (theme::BAR + 4.0);
     let above = all.with_max_y((all.bottom() - high - 8.0).max(all.top()));
     let r = ui.interact(above, ui.scope_id().with("open"), Sense::click());
@@ -373,6 +410,14 @@ fn nothing(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
             {
                 hit = Some(Some(t));
             }
+        }
+        if styles {
+            ui.allocate_ui(size, |ui| {
+                ui.horizontal_centered(|ui| {
+                    ui.label(t!("Style"));
+                    choose_style(ed, ui, ui.available_width());
+                })
+            });
         }
     });
     match hit {
@@ -581,22 +626,6 @@ fn check(ed: &mut Editor, ui: &mut Ui, all: &[&Clip]) -> Option<Do> {
     .inner
 }
 
-/// The words as they are written, with a line under those in doubt.
-fn marked(ui: &Ui, text: &str, doubts: &[std::ops::Range<usize>], wide: f32) -> std::sync::Arc<egui::Galley> {
-    let mut job = egui::text::LayoutJob::default();
-    job.wrap.max_width = wide;
-    let plain = egui::TextFormat::simple(theme::BODY, theme::TEXT);
-    let mut at = 0;
-    for d in doubts.iter().filter(|d| text.get((*d).clone()).is_some()) {
-        job.append(&text[at..d.start], 0.0, plain.clone());
-        let line = egui::Stroke::new(1.5, theme::KEY);
-        job.append(&text[d.clone()], 0.0, egui::TextFormat { underline: line, ..plain.clone() });
-        at = d.end;
-    }
-    job.append(&text[at..], 0.0, plain);
-    ui.ctx().fonts_mut(|f| f.layout_job(job))
-}
-
 /// Only what is on screen is drawn, all lines are equally high but the one that is written in.
 fn list(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], focus: Option<Id>) -> Option<Do> {
     if shown.is_empty() {
@@ -713,10 +742,11 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
     }
     let mut text = c.words().unwrap_or("").to_string();
     let doubts: Vec<_> = match doubt(c) {
-        Some(_) => c.spoken().into_iter().filter(|w| w.sure < UNCLEAR).map(|w| w.at).collect(),
+        Some(_) => c.spoken().into_iter().filter(|w| w.sure < UNCLEAR).map(|w| (w.at, theme::KEY)).collect(),
         None => vec![],
     };
-    let mut layout = |ui: &Ui, text: &dyn egui::TextBuffer, wide: f32| marked(ui, text.as_str(), &doubts, wide);
+    let lines = spelling::lines(ed, id, &text, doubts);
+    let mut layout = |ui: &Ui, text: &dyn egui::TextBuffer, wide: f32| spelling::laid(ui, text.as_str(), &lines, wide);
     let edit = TextEdit::multiline(&mut text)
         .layouter(&mut layout)
         .id(id)
@@ -729,9 +759,10 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
         .frame(egui::Frame::new().inner_margin(4).corner_radius(theme::ROUND).fill(if has { theme::BACK } else { Color32::TRANSPARENT }));
     let shown_text = edit.show(&mut ui);
     let r = &shown_text.response.response;
-    if r.changed() && out.is_none() {
+    let corrected = if lock { None } else { spelling::menu(ed, &ui, &shown_text, &text, &lines) };
+    if (r.changed() || corrected.is_some()) && out.is_none() {
         if let Some(c) = ed.edit().clip_mut(c.id) {
-            c.write(text);
+            c.write(corrected.unwrap_or(text));
         }
     }
     if r.gained_focus() && st.grab.is_none_or(|g| g.0 != c.id) {

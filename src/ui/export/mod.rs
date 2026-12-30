@@ -2,6 +2,7 @@
 mod choice;
 mod queue;
 mod replace;
+mod share;
 mod system;
 
 pub use choice::Choice;
@@ -442,14 +443,14 @@ fn open_slots(p: &Project, ui: &mut Ui) {
     ui.label(RichText::new(text).color(theme::KEY));
 }
 
-/// one line when somebody has to be named for a sound, or did not allow to earn money with it
+/// one line when somebody has to be named for a file, or did not allow to earn money with it
 fn credits(ed: &mut Editor, p: &Project, ui: &mut Ui) {
     let all = p.credits(p.open);
     if all.is_empty() {
         return;
     }
     let free = all.iter().filter(|c| !c.licence.sells()).count();
-    let mut text = if all.len() == 1 { t!("1 sound needs credit").into() } else { tf!("{n} sounds need credit", n = all.len()) };
+    let mut text = if all.len() == 1 { t!("1 file needs credit").into() } else { tf!("{n} files need credit", n = all.len()) };
     if free == 1 {
         text += t!(", 1 not for videos that earn money");
     } else if free > 1 {
@@ -884,7 +885,7 @@ fn running(st: &State, ui: &mut Ui) -> bool {
 }
 
 fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
-    let Some(d) = st.jobs.first().and_then(|j| j.done.as_ref()) else { return };
+    let Some((job, d)) = st.jobs.first().and_then(|j| Some((j, j.done.as_ref()?))) else { return };
     let mut back = false;
     ui.add_space(8.0);
     match &d.result {
@@ -908,6 +909,10 @@ fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                     back = ui.add(big("Export again")).clicked();
                 });
             });
+            if job.set.format.video() && !folder {
+                ui.add_space(10.0);
+                share::row(ed, ui, &job.project, &job.set, path);
+            }
         }
         Err(e) => {
             let (plain, details) = e.split_once("\n\n").unwrap_or((e, ""));

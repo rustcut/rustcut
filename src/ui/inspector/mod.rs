@@ -1,4 +1,6 @@
 use crate::model::*;
+use crate::ui::bake::Stage;
+use crate::ui::export::size_name;
 use crate::ui::timeline::colors;
 use crate::ui::widgets::{self, elide, icon_at, icons, length, tip};
 use crate::ui::{Action, Editor, inspector_animation, theme};
@@ -236,6 +238,13 @@ fn title(ed: &mut Editor, ui: &mut egui::Ui, sel: &Sel) {
         (_, Some(m)) if m.still => (theme::VIDEO_CLIP, icons::IMAGE, t!("Picture")),
         _ => (theme::VIDEO_CLIP, icons::FILM_STRIP, t!("Video")),
     };
+    let baked = media.and_then(|m| ed.bake_stage(m)).map(|s| match s {
+        Stage::Ready(size) => tf!("Baked, {}", size_name(size)),
+        Stage::Bakes(part) => tf!("Baking, {} %", (part * 100.0) as u32),
+        Stage::Waits => t!("Is baked in a moment").into(),
+        Stage::Failed => t!("Could not be baked").into(),
+    });
+    let kind = baked.as_deref().unwrap_or(kind);
     paint.rect_filled(pic, theme::ROUND, if strip.is_some() { theme::BACK } else { fill });
     match strip {
         _ if crate::ui::multicam::picture(ed, &paint, pic, first) => {}

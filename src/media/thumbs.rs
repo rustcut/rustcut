@@ -96,3 +96,13 @@ pub fn reel(m: &Media, at: f64, rate: f64) -> Vec<Frame> {
     let Ok(out) = c.args(["-f", "rawvideo", "pipe:1"]).stdout(Stdio::piped()).output() else { return vec![] };
     out.stdout.chunks_exact((w * h * 4) as usize).map(|f| Frame { w, h, rgba: true, data: f.to_vec() }).collect()
 }
+
+/// The picture in a file, or the first one of a video, for the letters of a text. Takes a moment.
+pub fn fill_picture(path: &std::path::Path) -> Result<Picture, String> {
+    let mut c = ffmpeg();
+    open(&mut c, path);
+    let size = format!("scale='min({FILL_SIDE},iw)':'min({FILL_SIDE},ih)':force_original_aspect_ratio=decrease");
+    c.args(["-frames:v", "1", "-vf", &size, "-pix_fmt", "yuvj444p", "-q:v", "3", "-f", "mjpeg", "pipe:1"]);
+    let made = within(c, std::time::Duration::from_secs(20)).ok().and_then(|out| Picture::from_jpeg(out.stdout));
+    made.ok_or_else(|| tf!("There is no picture in {}", path.file_name().unwrap_or_default().to_string_lossy()))
+}

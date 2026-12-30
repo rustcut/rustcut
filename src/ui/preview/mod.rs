@@ -13,7 +13,7 @@ pub mod trace;
 pub mod typing;
 pub mod zones;
 
-use crate::model::{Id, Project, effect_files_changed};
+use crate::model::{Id, Project, effect_files_changed, font_files_changed};
 use crate::ui::widgets::{self, big, drop_frame, icons};
 use crate::ui::{Action, Editor, library, theme, transport};
 use eframe::egui::{self, Color32, CursorIcon, PointerButton, Rect, Sense, Vec2, ViewportCommand, pos2, vec2};
@@ -104,7 +104,7 @@ impl Screen {
         });
         let (h, news) = self.smooth.lines(wanted, every, ed.ctx.input(|i| i.time));
         if news {
-            ed.say("This is a lot for your computer, so the player is less sharp until you stop. The export is not affected");
+            ed.say("This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is");
         }
         let of = |h: u32| ((ed.p.w * h / ed.p.h).max(2) / 2 * 2, h / 2 * 2);
         let size = of(h);
@@ -113,8 +113,9 @@ impl Screen {
         let trial = ed.trial.take();
         ed.tried = trial.is_some();
         let p = trial.unwrap_or_else(|| thing::whole(ed));
+        let p = ed.as_played(p);
         let quick = ed.rate != 0.0 || ed.ctx.input(|i| i.pointer.is_decidedly_dragging());
-        let now = (p, head, size, ed.renderer.pool.step, quick, effect_files_changed());
+        let now = (p, head, size, ed.renderer.pool.step, quick, effect_files_changed() + font_files_changed());
         // The window is drawn whenever the mouse moves over it. The picture stays the same, and it can be a lot of work
         let same = |s: &Shown| Arc::ptr_eq(&s.0, &now.0) && (s.1, s.2, s.3, s.4, s.5) == (now.1, now.2, now.3, now.4, now.5);
         let now_globe = now.0.globe;

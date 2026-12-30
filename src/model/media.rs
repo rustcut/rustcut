@@ -59,6 +59,14 @@ pub struct Media {
     /// whose sound it is, for one that was fetched from a library
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub credit: Option<Credit>,
+    #[serde(default, skip_serializing_if = "super::folder::none")]
+    pub filed: Filed,
+    /// a compound clip that plays from a file, see bake.rs. An older rustcut forgets it and loses nothing
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baked: Option<Baked>,
+    /// what a voice of the computer reads in it, see reading.rs
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reading: Option<Box<Reading>>,
 }
 
 /// `vcodec` of one that we draw ourselves
@@ -72,7 +80,7 @@ impl Media {
     /// The file was found again, maybe as another version. Takes what the file says from `new`, and keeps what somebody did to it.
     pub fn found_as(self, new: Media) -> Media {
         let Media { path, name, dur, w, h, fps, video, audio, still, loops, alpha, hdr, matrix, vcodec, sounds, .. } = new;
-        let Media { id, globe, parts, traces, talks, beats, line, cams, born, credit, .. } = self;
+        let Media { id, globe, parts, traces, talks, beats, line, cams, born, credit, filed, baked, reading, .. } = self;
         // no `..` here, so a new field has to be put on one of the two sides
         Media {
             id,
@@ -100,6 +108,9 @@ impl Media {
             cams,
             born,
             credit,
+            filed,
+            baked,
+            reading,
         }
     }
 }

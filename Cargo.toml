@@ -61,12 +61,16 @@ x11rb = { version = "0.13", default-features = false, features = ["randr"] }
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
+# comes with eframe and cpal anyway: SAPI, the voices of the system
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", default-features = false, features = ["Win32_Media_Audio", "Win32_Media_Speech", "Win32_System_Com"] }
+
 # all of these come with eframe anyway
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSResponder", "NSScreen"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSDictionary", "NSGeometry", "NSNotification", "NSOperation", "NSProcessInfo", "NSString", "NSURL", "NSUserDefaults"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSDictionary", "NSGeometry", "NSNotification", "NSOperation", "NSProcessInfo", "NSRange", "NSString", "NSURL", "NSUserDefaults"] }
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

@@ -35,6 +35,9 @@ limits! {
     WORDS_MOST 200000 "Up to 200000 words can be known of a sound";
     SPEEDS_MOST 1000 "A speed curve can have up to 1000 points";
     BEATS_MOST 200000 "A file can have up to 200000 beats";
+    FOLDERS_MOST 1000 "A project can have up to 1000 folders";
+    NOTE_MOST 5000 "A note can have up to 5000 characters";
+    AROUND_MOST 12 "A text can have up to 12 more outlines, shadows and glows";
     LETTERS_MOST 200000 "The script can have up to 200000 characters";
 }
 
@@ -47,7 +50,9 @@ impl Project {
             all.iter().for_each(|m| see(&CLICKS_MOST, m.clicks.len()));
         };
         see(&EFFECT_FILES_MOST, self.count_from_files());
+        see(&FOLDERS_MOST, self.folders.len());
         for m in &self.media {
+            see(&NOTE_MOST, m.filed.note.chars().count());
             see(&TRACES_MOST, m.traces.len());
             see(&BEATS_MOST, m.beats.at.len());
             see(&TALKS_MOST, m.talks.len());
@@ -76,6 +81,9 @@ impl Project {
                 When::ALL.iter().for_each(|w| see(&MOTIONS_MOST, c.moves(*w).len()));
                 masks(&c.masks, see);
                 c.effects.iter().for_each(|e| masks(&e.masks, see));
+                if let Kind::Text(s) = &c.kind {
+                    see(&AROUND_MOST, s.dress.around.len());
+                }
                 if let Some(s) = c.shape() {
                     see(&STROKES_MOST, s.strokes.len());
                     s.strokes.iter().for_each(|s| see(&STROKE_POINTS_MOST, s.points.len()));

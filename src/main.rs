@@ -8,6 +8,7 @@ mod audio;
 mod capture;
 mod checkup;
 mod cli;
+mod collect;
 mod crash;
 mod export;
 mod fetch;
@@ -17,13 +18,16 @@ mod media;
 mod memory;
 mod model;
 mod opens;
+mod packs;
 mod plugins;
 mod presence;
 mod render;
 mod speech;
+mod spell;
 mod template;
 mod ui;
 mod update;
+mod voices;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

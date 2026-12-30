@@ -631,6 +631,12 @@ fn escape_closes_windows() {
     assert!(there(&w));
     w.key(Key::Escape);
     assert!(!there(&w) && w.app.ed.show_settings);
+    crate::ui::voice::open(&mut w.app.ed);
+    w.look("text to speech");
+    let there = |w: &Walk| w.now.iter().any(|n| n.0 == "Озвучка текста");
+    assert!(there(&w));
+    w.key(Key::Escape);
+    assert!(!there(&w) && w.app.ed.show_settings);
     w.key(Key::Escape);
     assert!(!w.app.ed.show_settings && w.app.ed.sel.len() == 1);
     w.key(Key::Escape);

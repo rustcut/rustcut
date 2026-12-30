@@ -112,7 +112,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
     let ripple = d.yes();
     let near = p.clip(id).map_or(0, |c| if d.yes() { c.start } else { c.end() }) + d.small();
     let edge = if d.yes() { near } else { at };
-    let what = d.below(69);
+    let what = d.below(71);
     let few = d.small();
     let other = d.pick(&clips).and_then(|id| p.clip(id)).map_or(0, |c| c.family());
     let speed = [0.01, 0.1, 0.37, 1.0, 1.5, 8.0, 100.0, 1000.0][d.below(8)];
@@ -245,6 +245,16 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             let words: Vec<WordId> = p.transcript().words.iter().filter(|_| d.below(4) == 0).map(|w| w.word).collect();
             p.hide(&words, d.yes());
         }
+        69 => {
+            let told = p.transcript();
+            if !told.words.is_empty() {
+                let (from, to) = (d.below(told.words.len()), d.below(told.words.len()));
+                let chosen = from..from + 1 + d.below(5);
+                if let Ok(Some(parts)) = told.to_move(p, &|i| chosen.contains(&i), (to, d.yes()), &|_, _| None) {
+                    _ = p.change_places(parts);
+                }
+            }
+        }
         58 | 59 => {
             let like = Clip::new(0, Kind::Text(TextStyle::default()), 0, 1);
             let cue = |d: &mut Dice| {
@@ -264,6 +274,9 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             let one = d.pick(&words).unwrap_or(id);
             _ = p.split_caption(one, if p.clip(one).is_some_and(|c| c.len > 1) { how } else { SplitAt::Frame(0) });
             _ = p.join_captions(&(0..2).filter_map(|_| d.pick(&words)).collect());
+            if let Some(look) = d.pick(&words).and_then(|w| p.look_of(w)) {
+                p.put_look(&words.iter().copied().filter(|_| d.yes()).collect(), &look, d.yes());
+            }
         }
         61 => _ = p.shift_captions(&some, few),
         64 => {
@@ -319,6 +332,16 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             some.iter().filter(|_| d.yes()).for_each(|id| p.clip_mut(*id).into_iter().for_each(|c| c.look_around(true)));
             let look = &SOLID_PRESETS[d.below(SOLID_PRESETS.len())];
             ids.iter().filter(|_| d.yes()).for_each(|id| p.clip_mut(*id).into_iter().for_each(|c| look.put(c)));
+        }
+        70 => {
+            let folders: Vec<Id> = p.folders.iter().map(|f| f.id).chain([0]).collect();
+            let (f, into) = (d.pick(&folders).unwrap(), d.pick(&folders).unwrap());
+            match d.below(4) {
+                0 => _ = p.add_folder("Shots", f),
+                1 => p.remove_folder(f),
+                2 if p.folder_fits(f, into) => p.folders.iter_mut().filter(|x| x.id == f).for_each(|x| x.inside = into),
+                _ => p.media.iter_mut().filter(|x| x.id == m).for_each(|m| (m.filed.folder, m.filed.stars) = (f, 3)),
+            }
         }
         36 => p.choose_take(id, d.below(4)),
         37 => p.drop_take(id, d.below(4)),

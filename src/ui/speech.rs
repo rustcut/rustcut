@@ -4,6 +4,7 @@ use crate::fetch::State as File;
 use crate::lang::text_in;
 use crate::model::*;
 use crate::speech::{self, LANGUAGES, MODELS, Order, Progress, Who};
+use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, big, choice, clock, dropdown, main, under, window};
 use crate::ui::workspace::Panel;
 use crate::ui::{Editor, Msg, captions, fetching, theme};
@@ -140,7 +141,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
 }
 
 /// a name on the left, and the room beside it
-fn row(ui: &mut Ui, name: &str, high: f32) -> Rect {
+pub fn row(ui: &mut Ui, name: &str, high: f32) -> Rect {
     let rect = ui.allocate_exact_size(vec2(ui.available_width(), high), Sense::hover()).0;
     ui.painter().text(pos2(rect.left(), rect.top() + theme::ROW / 2.0), egui::Align2::LEFT_CENTER, t!(name), theme::BODY, theme::TEXT);
     rect.with_min_x(rect.left() + LABEL * crate::lang::now().room)
@@ -248,15 +249,20 @@ fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
         c.how = HOWS[i].0;
     }
 
+    if was != ed.settings.speech {
+        ed.save_settings();
+    }
+    if !saved::all::<TextLook>(ui.ctx()).is_empty() {
+        let rect = row(ui, "Style", theme::ROW);
+        ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| captions::choose_style(ed, ui, rect.width()));
+    }
+
     let old = heard_before(&ed.p);
     if !old.is_empty() {
         let mut replace = !st.keep;
         let text = tf!("Replace the earlier captions from speech ({})", old.iter().map(|(_, n)| n).sum::<usize>());
         ui.checkbox(&mut replace, text);
         st.keep = !replace;
-    }
-    if was != ed.settings.speech {
-        ed.save_settings();
     }
 
     ui.add_space(2.0);
@@ -361,7 +367,10 @@ fn begin(ed: &mut Editor, st: &mut State) {
             let mine = |r: &mut Run| Arc::ptr_eq(&r.prog, &prog);
             let Some(run) = ed.speech.run.take_if(mine) else { return };
             match r {
-                Ok(words) => done(ed, &run.p, words, &c, keep),
+                Ok(mut words) => {
+                    speech::Known::read(&ed.settings.words).fix(&mut words);
+                    done(ed, &run.p, words, &c, keep)
+                }
                 Err(e) => ed.complain(e),
             }
         }))
@@ -379,7 +388,7 @@ fn done(ed: &mut Editor, was: &Project, words: Vec<Said>, c: &Choice, keep: bool
         return ed.complain("Nobody was heard speaking there");
     }
     let cues = captions_of(&words, c.amount, ed.p.w as f32 / ed.p.h as f32);
-    let mut like = captions::look(&ed.p, c.amount != Amount::Lines);
+    let mut like = captions::like(ed, c.amount != Amount::Lines);
     if let Kind::Text(s) = &mut like.kind {
         s.say = c.how.map(|h| s.say.filter(|s| s.how == h).unwrap_or(say(h)));
     }

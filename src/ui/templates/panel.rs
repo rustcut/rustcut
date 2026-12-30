@@ -255,7 +255,7 @@ fn lost_fonts(ed: &Editor, ui: &Ui, texts: &[&Clip]) -> Arc<Vec<String>> {
     if wanted.is_empty() {
         return Arc::default();
     }
-    let id = egui::Id::unique(("lost fonts", &wanted));
+    let id = egui::Id::unique(("lost fonts", &wanted, font_files_changed()));
     ui.data(|d| d.get_temp(id)).unwrap_or_else(|| {
         let have = ed.renderer.fonts();
         let lost = Arc::new(wanted.into_iter().filter(|f| !have.contains(f)).collect::<Vec<_>>());

@@ -14,12 +14,12 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.4 | Text, speech to text, captions, editing by transcript | 8 | 10 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
-| 0.7 | Large projects and several cameras | 4 | 10 | 23 |
+| 0.7 | Large projects and several cameras | 6 | 11 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 3 | 3 | 14 |
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 14 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 148 of 270 done, 75 started.
+**Until production:** 150 of 270 done, 76 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -180,25 +180,25 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Text**
 - [ ] Several styles in one text, with kerning, line spacing, paragraph boxes and alignment. *So far: alignment, one style per text.*
-- [ ] Multiple outlines and shadows, gradients, textures, glow and background shapes. *So far: one outline, one shadow and a background box.*
+- [ ] Multiple outlines and shadows, gradients, textures, glow and background shapes. *So far: all but the background shapes.*
 - [ ] Text on a path, curved text, vertical text and variable fonts
 - [ ] Right-to-left and complex scripts, colour emoji, fallback for missing letters. *So far: built in, not tried yet.*
 - [ ] Animation per letter, word or line: typewriter, wave, scramble, bounce, counter. *So far: typewriter, rise, pop, fly, wave and jitter.*
 - [ ] Title, lower third, credit roll and chat bubble templates. *So far: 12 ready text styles.*
-- [ ] Favourite fonts, fonts straight from a file, and projects that carry their fonts along
+- [x] Favourite fonts, fonts straight from a file, and projects that carry their fonts along
 
 **Speech to text**
 - [ ] Transcribe on your PC with no upload and no limit, using the graphics card when possible †. *So far: works on the processor in Russian and English. The graphics card was only tried with a software driver, Windows only as far as starting it, the Mac not at all.*
 - [ ] Choice of model size, from fast to most accurate. *So far: a fast one for 25 languages of Europe and one for 99.*
 - [ ] Automatic language detection and mixed languages. *So far: built in, mixed languages were not tried.*
 - [x] Timing for every word
-- [ ] Custom word list for names and terms
+- [x] Custom word list for names and terms. *In the settings, and "Always write it like this" beside a word that was corrected in the transcript.*
 - [ ] Label who is speaking
 
 **Captions**
 - [x] Automatic captions in one click †
 - [x] Highlight, pop or colour each word as it is spoken
-- [ ] Caption styles you can save, and one change that restyles them all. *So far: one change for the whole list, with the ready text styles.*
+- [x] Caption styles you can save, and one change that restyles them all
 - [x] Caption list for fast correcting, splitting, merging and shifting
 - [ ] Translate captions, with several languages in one project. *So far: every language has a list of its own and can be a track of its own in the video.*
 - [x] Import and export SRT, VTT and ASS, burned in or as a separate track
@@ -206,12 +206,12 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Edit by text**
 - [x] Delete words in the transcript to cut the video
-- [ ] Rearrange the video by moving sentences
+- [x] Rearrange the video by moving sentences. *Drag them in the transcript, or Ctrl+X and Ctrl+V.*
 - [x] Remove filler words, silence and repeated takes, with a review step
 - [x] Hide words: a beep in the sound, stars in the captions, and a search for swear words
 
 **Text to speech**
-- [ ] Local voices in several languages, with speed and pitch
+- [ ] Local voices in several languages, with speed and pitch. *So far: the voices the system brings, for a typed text, texts and captions. No neural ones yet, and nobody has heard those of a Mac.*
 
 ## 0.5: sound
 
@@ -271,7 +271,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 **Speed**
 - [ ] Proxies made in the background, swapped for the originals on export. *So far: works on Linux, scrubbing shows a picture in about 10 ms. Not tried on real Windows and with camera footage.*
 - [ ] Background rendering of sections too heavy to play live
-- [ ] Bake a clip or a section into a file, and unpack it again
+- [x] Bake a clip or a section into a file, and unpack it again
 - [x] Editing starts while media is still importing
 - [ ] Cache with a size limit, chosen location and one-click cleanup. *So far: limit and cleanup, not the location.*
 
@@ -282,15 +282,15 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Automatic switching to whoever is speaking. *So far: works with made up voices, one camera close to each. Not tried with real people.*
 
 **Media**
-- [ ] Bins, smart bins, tags, ratings, notes and search. *So far: a filter by name.*
-- [ ] Collect, trim and archive a project with its media
-- [ ] Find unused, missing and duplicate media. *So far: missing files.*
+- [ ] Bins, smart bins, tags, ratings, notes and search. *So far: all but bins that fill themselves, there is a filter by stars, colour, use and missing files.*
+- [ ] Collect, trim and archive a project with its media. *So far: collecting, whole files.*
+- [ ] Find unused, missing and duplicate media. *So far: unused and missing files.*
 
 **Precision**
 - [x] Source and program monitors with three-point editing
 - [ ] Sound and picture of one clip cut at different places, and still one clip
 - [ ] Find any clip, marker or text on the timeline by its name
-- [ ] Select clips by what they share: the file, the colour, an effect
+- [x] Select clips by what they share: the file, the colour, an effect
 - [ ] Project templates, version history and notes for reviewers. *So far: the last ten versions of every project are kept.*
 
 **Exchange and delivery**
@@ -365,15 +365,15 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] VST3, CLAP and VST2 plugins for sound. *So far: CLAP, VST3 and VST2 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*
 
 **Library**
-- [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets
+- [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets. *So far: all but music and stickers of your own. Stickers and sounds that others share stay in it once you took them.*
 - [x] Templates with slots, where you only drop in your own media
-- [ ] Free community packs, with the licence of each item shown
+- [ ] Free community packs, with the licence of each item shown. *So far: built, with five packs of our own in [packs/](packs/README.md). They are shown once the repository rustcut/packs is there.*
 
 **Capture and sharing**
 - [ ] Record the screen, a window, a game, the webcam and each sound source separately. *So far: all of it on Windows and on Linux with X11, seen working on a virtual X11 screen only. Nobody has tried a real webcam, the sound of the computer or Windows. No Wayland and no Mac.*
 - [ ] Show key presses, highlight the cursor and zoom on clicks
 - [x] Safe zones for TikTok, Reels and Shorts
-- [ ] Optional upload to YouTube, TikTok and other sites, using your own account
+- [ ] Optional upload to YouTube, TikTok and other sites, using your own account. *So far: after an export their upload pages open in the browser, with title, chapters and credits to copy. What a real upload needs is in [docs/UPLOAD.md](docs/UPLOAD.md).*
 - [ ] Thumbnail maker
 
 ## 1.0: ready for production
@@ -479,7 +479,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Search footage by describing what is in it
 - [ ] First rough cut from raw footage, fully editable afterwards
 - [ ] Suggest matching sound effects and cutaway shots from your own library
-- [ ] Spelling check for texts and captions
+- [x] Spelling check for texts and captions. *With the dictionaries of the system. On Linux hunspell has to be installed.*
 
 ## Who it has to work for
 

@@ -6,9 +6,10 @@ mod ready;
 use crate::lock::Mutex;
 use crate::media::{cache_dir, cache_subdir, ffmpeg};
 use crate::model::*;
+use crate::packs::small_png;
 use crate::render::{Gpu, Renderer};
 use eframe::egui::IconData;
-use eframe::icon_data::{IconDataExt, from_png_bytes};
+use eframe::icon_data::IconDataExt;
 pub use ready::{READY, Ready};
 use std::collections::{BTreeSet, HashMap};
 use std::fs::File;
@@ -58,6 +59,11 @@ struct Entry {
     name: String,
     at: u64,
     size: u64,
+}
+
+/// a video, a sound or a picture, as its ending says
+pub fn knows(path: &Path) -> bool {
+    path.extension().is_some_and(|e| KNOWN.contains(&format!(" {} ", e.to_string_lossy().to_lowercase())))
 }
 
 pub fn is_template(path: &Path) -> bool {
@@ -263,7 +269,7 @@ fn pack(mut p: Project, mut bytes: HashMap<Id, (&str, Vec<u8>)>, pictures: [Vec<
         m.path = name.clone().into();
         files.push((name, what));
     }
-    files[0] = (PROJECT.into(), What::Bytes(p.text()?.into_bytes()));
+    files[0] = (PROJECT.into(), What::Bytes(p.text_without_fonts()?.into_bytes()));
     if files.len() > MOST_FILES {
         return Err(tf!("a template can have up to {} files", MOST_FILES));
     }
@@ -343,12 +349,7 @@ impl Template {
             Some(out)
         };
         let text = take(PROJECT, MOST_TEXT).and_then(|t| String::from_utf8(t).ok()).ok_or_else(damaged)?;
-        let picture = take(PICTURE, MOST_PICTURE).and_then(|p| {
-            // its size stands at the start, look at that before anybody makes room for it
-            let side = |at: usize| Some(u32::from_be_bytes(p.get(at..at + 4)?.try_into().ok()?));
-            let small = p.starts_with(b"\x89PNG") && (1..=2 * SIDE).contains(&side(16)?) && (1..=2 * SIDE).contains(&side(20)?);
-            small.then(|| from_png_bytes(&p).ok())?
-        });
+        let picture = take(PICTURE, MOST_PICTURE).and_then(|p| small_png(&p, 2 * SIDE));
         let name = path.file_stem().unwrap_or_default().to_string_lossy();
         let project = Project::read(&text, &name)?;
         let here = |m: &Media| m.is_line() || m.path.to_str().is_some_and(|p| all.iter().any(|e| e.name == p));

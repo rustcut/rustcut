@@ -81,7 +81,7 @@ pub fn effect(name: &str, table: Arc<Cube>) -> VisualEffect {
 }
 
 /// Copies a file into the folder, unless it is in there already. Gives its name there.
-fn keep(from: &Path, dir: &Path) -> Result<(String, Cube), String> {
+pub fn keep(from: &Path, dir: &Path) -> Result<(String, Cube), String> {
     let name = name_of(from);
     let cube = Cube::load(from).map_err(|e| format!("{name}: {e}"))?;
     let write = || -> std::io::Result<String> {

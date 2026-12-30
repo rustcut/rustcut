@@ -1,5 +1,6 @@
 //! What is said on the timeline as text. Deleting words there cuts the video, see model/talk.rs. The text is laid out when
 //! something changes, and only the paragraphs in sight are drawn.
+mod carry;
 mod tidy;
 
 use crate::audio::level;
@@ -7,7 +8,8 @@ use crate::fetch::State as File;
 use crate::model::*;
 use crate::speech::{self, MODELS, Order, Progress, Voice, Who};
 use crate::ui::widgets::{self, clock, icon_at, icons, main};
-use crate::ui::{Editor, Msg, fetching, theme};
+use crate::ui::{Editor, Msg, fetching, settings, theme};
+use carry::Carry;
 use eframe::egui::text::{CCursor, CCursorRange, LayoutJob, TextFormat};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{
@@ -47,9 +49,12 @@ pub struct State {
     fixing: Option<(usize, String)>,
     /// somebody wants a beep over what is chosen, or none any more
     pub beep: bool,
+    /// what was corrected last: its place, how it was heard, and how it is written
+    fixed: Option<(usize, String, String)>,
     /// keys that were meant for the text
     keys: Vec<(Key, Modifiers)>,
     tidy: Option<Tidy>,
+    carry: Carry,
     /// the mouse has not moved since a cut, so nothing is said about what lies under it
     still: Option<Pos2>,
     /// words of somebody else that go too when the chosen ones are cut, by their place in the transcript, and for which choice
@@ -124,6 +129,7 @@ pub fn keys(ed: &mut Editor, ctx: &Context) {
             let (key, m) = match e {
                 Event::Copy if some => (Key::C, Modifiers::COMMAND),
                 Event::Cut if some => (Key::X, Modifiers::COMMAND),
+                Event::Paste(text) if st.carry.holds(text) => (Key::V, Modifiers::COMMAND),
                 // held down it would eat the whole text
                 Event::Key { key: Key::Delete | Key::Backspace, repeat: true, .. } => return false,
                 Event::Key { key, pressed: true, modifiers, .. } => (*key, *modifiers),
@@ -135,6 +141,7 @@ pub fn keys(ed: &mut Editor, ctx: &Context) {
                 Key::ArrowLeft | Key::ArrowRight | Key::ArrowUp | Key::ArrowDown | Key::Home | Key::End => !m.alt,
                 Key::A => m.command && !m.shift && !m.alt,
                 Key::C | Key::X => matches!(e, Event::Copy | Event::Cut),
+                Key::V => matches!(e, Event::Paste(_)),
                 Key::Enter | Key::Escape => !m.any() && some,
                 _ => false,
             };
@@ -269,7 +276,11 @@ fn begin(ed: &mut Editor, st: &mut State) {
                 return;
             }
             match r {
-                Ok(talks) => heard(ed, &p, &voices, talks),
+                Ok(mut talks) => {
+                    let known = speech::Known::read(&ed.settings.words);
+                    talks.iter_mut().for_each(|t| known.fix(Arc::make_mut(&mut t.words)));
+                    heard(ed, &p, &voices, talks)
+                }
                 Err(e) => ed.complain(e),
             }
         }))
@@ -327,10 +338,11 @@ fn refresh(ed: &mut Editor, ui: &Ui, st: &mut State, p: &Arc<Project>) {
         }
         (new, old) => {
             let new = lay(ui, p, key, new.unwrap_or_default(), speech::unheard(p, false), st, wide, parts);
-            st.sel = st.sel.zip(old).and_then(|(sel, s)| {
+            let kept = st.sel.zip(old).and_then(|(sel, s)| {
                 let at = |i| same_place(&s.t, &s.items, &new, i);
                 at(sel.0).zip(at(sel.1))
             });
+            st.sel = st.carry.landed(&new).or(kept);
             new
         }
     };
@@ -526,6 +538,12 @@ enum Do {
     Beep(Range<usize>, bool),
     Go(usize),
     Copy(Range<usize>),
+    /// what was corrected last is always written like that
+    Always,
+    /// what is selected goes right before this word, or right after it
+    Move(usize, bool),
+    /// what was cut with Ctrl+X comes back there
+    Paste(usize, bool),
 }
 
 fn text(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
@@ -591,6 +609,35 @@ fn act(ed: &mut Editor, ui: &Ui, st: &mut State, sheet: &Sheet, what: Do) {
     match what {
         Do::Go(i) => ed.seek(sheet.frame(i)),
         Do::Copy(r) => ui.ctx().copy_text(sheet.words(r)),
+        Do::Always => {
+            let Some((_, was, new)) = st.fixed.take() else { return };
+            let line = format!("{was} = {new}");
+            let words = &mut ed.settings.words;
+            if !words.lines().any(|l| l.trim() == line) {
+                *words = format!("{}\n{line}", words.trim_end()).trim_start().into();
+                ed.save_settings();
+            }
+            let known = speech::Known::read(&line);
+            let caption = |w: &str| {
+                let mut one = vec![Said { text: w.into(), start: 0, end: 1, sure: 100 }];
+                known.fix(&mut one);
+                one.pop().map(|o| o.text).filter(|new| new != w)
+            };
+            let mut p = (*ed.p).clone();
+            let more = p.in_all_talks(&|w| known.fix(w)) + p.in_captions(&caption);
+            if more > 0 {
+                // what was cut out is known by its place, and there can be fewer words now
+                st.carry = Default::default();
+                *ed.edit() = p;
+            }
+            ed.say(match more {
+                0 => t!("Added to your words").to_string(),
+                1 => t!("Added to your words. 1 more place was corrected").into(),
+                n => tf!("Added to your words. {n} more places were corrected"),
+            });
+        }
+        Do::Move(to, after) => carry::put(ed, st, sheet, to, after),
+        Do::Paste(to, after) => carry::paste(ed, st, sheet, to, after),
         Do::Cut(r) => {
             let some = is(&r, false);
             if some.is_empty() {
@@ -646,6 +693,13 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
                 }
                 if ui.button(t!("Recognise again")).on_hover_text(t!("When the language was the wrong one")).clicked() {
                     st.again = true;
+                }
+                if ui
+                    .button(t!(settings::MY_WORDS))
+                    .on_hover_text(t!("Names and terms that speech recognition should write rightly"))
+                    .clicked()
+                {
+                    settings::go(ed, settings::Section::Editing, settings::MY_WORDS);
                 }
                 if ui.button(t!("Copy all of the text")).clicked() {
                     let all = sheet.t.parts.iter().map(|r| spoken(sheet, r.clone())).filter(|t| !t.is_empty());
@@ -733,8 +787,21 @@ fn foot_line(ui: &mut Ui, st: &State, sheet: &Sheet) -> Option<Do> {
     ui.horizontal(|ui| {
         ui.set_min_height(theme::BAR);
         if r.is_empty() {
-            let text = t!("Select words and press Delete to cut them out");
+            let text = t!("Select words, then press Delete or drag them elsewhere");
             widgets::elide(ui.painter(), ui.max_rect().left_center(), ui.max_rect().width(), text, theme::SMALL, theme::DIM);
+            return;
+        }
+        if let Some((_, was, new)) = st.fixed.as_ref().filter(|f| r == (f.0..f.0 + 1)) {
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let always = ui.add(widgets::big("Always write it like this"));
+                if always.on_hover_text(t!("Corrects it in all of the transcript and the captions, and whenever speech is recognised. Your words are in the settings")).clicked() {
+                    out = Some(Do::Always);
+                }
+                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                    let text = egui::RichText::new(widgets::seen(&format!("{was} → {new}")).as_ref()).color(theme::DIM);
+                    ui.add(egui::Label::new(text).truncate());
+                });
+            });
             return;
         }
         let (gone, left): (Vec<usize>, Vec<usize>) = r.clone().partition(|i| sheet.told(*i).gone.is_some());
@@ -785,8 +852,14 @@ fn typed(ui: &Ui, st: &mut State, sheet: &Sheet) -> Option<Do> {
                 continue;
             }
             Key::X => {
+                let some = r.clone().filter(|i| sheet.told(*i).gone.is_none());
+                st.carry.keep(some.map(|i| sheet.told(i).word).collect(), sheet.words(r.clone()));
                 ui.ctx().copy_text(sheet.words(r.clone()));
                 out = Some(Do::Cut(r));
+                continue;
+            }
+            Key::V if n > 0 => {
+                out = Some(if r.start < n { Do::Paste(r.start, false) } else { Do::Paste(n - 1, true) });
                 continue;
             }
             Key::Escape => {
@@ -951,7 +1024,10 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
         if r.is_pointer_button_down_on() && ui.input(|i| i.pointer.any_pressed()) || r.clicked() || r.secondary_clicked() {
             ui.memory_mut(|m| m.request_focus(focus()));
         }
-        if let Some(Hit::Word(i)) = under {
+        if let Some(what) = carry::drag(ui, st, sheet, &r, &seen, &body, &hit) {
+            out = Some(what);
+        } else if st.carry.busy() {
+        } else if let Some(Hit::Word(i)) = under {
             let gone = sheet.told(i).gone.is_some();
             let marked = st.tidy.as_ref().is_some_and(|t| t.marks(sheet.items[i]));
             let beep = st.tidy.as_ref().is_some_and(|t| t.turns_beep(sheet.items[i]));
@@ -981,7 +1057,12 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
                 st.sel = Some((i, i + 1));
             }
             let doubt = sheet.p.word(sheet.told(i).word).is_some_and(|w| w.sure < UNCLEAR);
-            let icon = if gone || marked { CursorIcon::PointingHand } else { CursorIcon::Text };
+            let held = st.tidy.is_none() && st.chosen().contains(&i);
+            let icon = match () {
+                _ if gone || marked => CursorIcon::PointingHand,
+                _ if held => CursorIcon::Grab,
+                _ => CursorIcon::Text,
+            };
             let hint = match () {
                 _ if gone => t!("Was cut out. Click to bring it back"),
                 _ if beep => t!("Click for a beep, or to leave the word"),
@@ -1035,7 +1116,13 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
                 fix(st, sheet, c.start);
             }
             if ui.add_enabled(!c.is_empty(), Button::new(t!("Copy"))).clicked() {
-                out = Some(Do::Copy(c));
+                out = Some(Do::Copy(c.clone()));
+            }
+            if st.carry.full()
+                && !c.is_empty()
+                && ui.button(t!("Paste before it")).on_hover_text(t!("What you cut out last, with its video")).clicked()
+            {
+                out = Some(Do::Paste(c.start, false));
             }
         });
         if menu.is_some_and(|m| m.response.clicked() || out.is_some()) {
@@ -1127,6 +1214,9 @@ fn fixing(
         let (_, text) = st.fixing.take().unwrap();
         ui.data_mut(|d| d.remove::<usize>(id));
         if !ui.input(|i| i.key_pressed(Key::Escape)) && text.trim() != sheet.said(i) {
+            let bare = |w: &str| w.trim().trim_matches(|c: char| !c.is_alphanumeric()).to_string();
+            let (was, new) = (bare(sheet.said(i)), bare(&text));
+            st.fixed = (!was.is_empty() && !new.is_empty() && was != new).then_some((i, was, new));
             ed.edit().correct(sheet.told(i).word, &text);
         }
         ui.memory_mut(|m| m.request_focus(focus()));

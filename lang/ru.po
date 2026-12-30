@@ -400,6 +400,23 @@ msgstr "У видео неверная длина"
 msgid "no ffmpeg"
 msgstr "нет ffmpeg"
 
+# ---------- collect.rs ----------
+
+msgid "Media"
+msgstr "Медиа"
+
+msgid "could not write to {}: {}"
+msgstr "не удалось записать в {}: {}"
+
+msgid "{n} (unfinished)"
+msgstr "{n} (не закончено)"
+
+msgid "could not open {}: {}"
+msgstr "не удалось открыть {}: {}"
+
+msgid "{} got shorter while it was copied"
+msgstr "Файл {} стал короче, пока его копировали"
+
 # ---------- export/captions.rs ----------
 
 msgid "Could not open {name}: {e}"
@@ -579,9 +596,6 @@ msgstr "Изучаем движение камеры"
 
 msgid "there are too many files with this name"
 msgstr "слишком много файлов с таким именем"
-
-msgid "could not write to {}: {}"
-msgstr "не удалось записать в {}: {}"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "всё записано, но переименовать не удалось: {why}. Результат лежит здесь: {}"
@@ -1217,6 +1231,17 @@ msgstr "Запись"
 msgid "Record everything from the start of playback until you stop, over what was there"
 msgstr "Запись всего с начала воспроизведения до остановки, поверх того, что было"
 
+# ---------- model/bake.rs ----------
+
+msgid "A multicam clip can't be baked. Make a compound clip of it first"
+msgstr "Мультикамерный клип запечь нельзя. Сначала сделайте из него составной"
+
+msgid "360° videos can't be baked"
+msgstr "Видео 360° запечь нельзя"
+
+msgid "There is no picture in it, sound needs no baking"
+msgstr "Здесь только звук, запекать его не нужно"
+
 # ---------- model/blend.rs ----------
 
 msgctxt "speed"
@@ -1352,6 +1377,26 @@ msgstr "Только для видео, которые не приносят д�
 
 msgid "An old licence: not in advertising, and better not where money is earned. Credit the author in the description"
 msgstr "Старая лицензия: не для рекламы, и лучше не там, где зарабатывают. Укажите автора в описании"
+
+# ---------- model/dress.rs ----------
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Softness"
+msgstr "Мягкость"
+
+msgid "Distance"
+msgstr "Расстояние"
+
+msgid "Angle"
+msgstr "Угол"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Strength"
+msgstr "Сила"
 
 # ---------- model/drives.rs ----------
 
@@ -1565,17 +1610,11 @@ msgstr "направленное скорость смаз шлейф блюр"
 msgid "Length"
 msgstr "Длина"
 
-msgid "Angle"
-msgstr "Угол"
-
 msgid "Radial blur"
 msgstr "Круговое размытие"
 
 msgid "spin rotate turn circular whirl"
 msgstr "вращение поворот круговое блюр"
-
-msgid "Strength"
-msgstr "Сила"
 
 msgid "Sharp area"
 msgstr "Резкая область"
@@ -1767,9 +1806,6 @@ msgstr "Яркость"
 msgid "Show it"
 msgstr "Показать"
 
-msgid "Softness"
-msgstr "Мягкость"
-
 msgid "Darkest"
 msgstr "Самое тёмное"
 
@@ -1795,9 +1831,6 @@ msgstr "Эллипс"
 
 msgid "Rectangle"
 msgstr "Прямоугольник"
-
-msgid "Width"
-msgstr "Ширина"
 
 msgid "Height"
 msgstr "Высота"
@@ -1863,9 +1896,6 @@ msgstr "Деформация"
 
 msgid "turbulence wobble liquid heat haze dream"
 msgstr "турбулентность колыхание жидкость марево жара сон"
-
-msgid "Size"
-msgstr "Размер"
 
 msgid "Speed"
 msgstr "Скорость"
@@ -1939,9 +1969,6 @@ msgstr "RGB-сдвиг"
 
 msgid "chromatic aberration colour fringe shift glitch 3d"
 msgstr "хроматическая аберрация цветная кайма сдвиг глитч 3d"
-
-msgid "Distance"
-msgstr "Расстояние"
 
 msgid "At edges"
 msgstr "По краям"
@@ -2740,6 +2767,17 @@ msgstr "{} не проект rustcut: {e}"
 msgid "is damaged"
 msgstr "повреждён"
 
+# ---------- model/font_file.rs ----------
+
+msgid "the file is too large"
+msgstr "файл слишком большой"
+
+msgid "this is not a font rustcut can read, it takes .ttf, .otf and .ttc"
+msgstr "это не шрифт, который rustcut умеет читать: подходят .ttf, .otf и .ttc"
+
+msgid "fonts with coloured letters can't be used from a file"
+msgstr "цветные шрифты из файла пока не поддерживаются"
+
 # ---------- model/formula.rs ----------
 
 msgid "restless, 3 times a second and up to 20 either way"
@@ -2939,6 +2977,15 @@ msgstr "На кривой скорости может быть до 1000 точ�
 
 msgid "A file can have up to 200000 beats"
 msgstr "У файла может быть до 200000 ударов"
+
+msgid "A project can have up to 1000 folders"
+msgstr "В проекте может быть до 1000 папок"
+
+msgid "A note can have up to 5000 characters"
+msgstr "Заметка может быть длиной до 5000 знаков"
+
+msgid "A text can have up to 12 more outlines, shadows and glows"
+msgstr "У текста может быть не больше 12 дополнительных обводок, теней и свечений"
 
 msgid "The script can have up to 200000 characters"
 msgstr "В тексте суфлёра может быть до 200000 знаков"
@@ -3630,6 +3677,14 @@ msgstr "Контроллер"
 
 msgid "Adjustment layer"
 msgstr "Корректирующий слой"
+
+# ---------- model/rearrange.rs ----------
+
+msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
+msgstr "В этом месте говорит кто-то ещё, и его слова пришлось бы разрезать. Ничего не перемещено"
+
+msgid "Part of this is on a locked track. Unlock it to move the words"
+msgstr "Часть этого лежит на заблокированной дорожке. Разблокируйте её, чтобы переместить слова"
 
 # ---------- model/replace.rs ----------
 
@@ -4783,6 +4838,12 @@ msgstr "Магнит включён"
 msgid "Magnet off"
 msgstr "Магнит выключен"
 
+msgid "Said “{}” again"
+msgstr "Озвучено заново: «{}»"
+
+msgid "Said {} texts again"
+msgstr "Озвучено заново: {1|текст|текста|текстов}"
+
 msgid "Removed {} from the project"
 msgstr "Убрано из проекта: {}"
 
@@ -4815,6 +4876,30 @@ msgstr "Свой таймлайн: {c}"
 
 msgid "Renamed {} to {}"
 msgstr "Переименовано: {} в {}"
+
+msgid "Added the folder {}"
+msgstr "Добавлена папка: {}"
+
+msgid "Removed the folder {}"
+msgstr "Убрана папка: {}"
+
+msgid "Moved the folder {}"
+msgstr "Перемещена папка: {}"
+
+msgid "Moved {of} into {}"
+msgstr "Перемещено в папку «{1}»: {of}"
+
+msgid "Moved {of} out of the folder"
+msgstr "Вынуто из папки: {of}"
+
+msgid "Rated {of}"
+msgstr "Новая оценка: {of}"
+
+msgid "Coloured {of}"
+msgstr "Новый цвет: {of}"
+
+msgid "Changed the note of {of}"
+msgstr "Изменена заметка: {of}"
 
 msgid "a text"
 msgstr "текст"
@@ -5232,6 +5317,50 @@ msgstr "Изменён темп"
 
 msgid "Changed the mix"
 msgstr "Изменён микс"
+
+# ---------- packs.rs ----------
+
+msgid "Templates"
+msgstr "Шаблоны"
+
+msgid "Transitions"
+msgstr "Переходы"
+
+msgid "Animations"
+msgstr "Анимации"
+
+msgid "Text styles"
+msgstr "Стили текста"
+
+msgid "Looks"
+msgstr "Фильтры"
+
+msgid "Stickers"
+msgstr "Стикеры"
+
+msgid "Sounds"
+msgstr "Звуки"
+
+msgid "The list can't be read. There may be a newer version of rustcut"
+msgstr "Список не читается. Возможно, вышла новая версия rustcut"
+
+msgid "This has changed since the list was loaded, so it was not used. Load the list again"
+msgstr "С тех пор как загружен список, файл изменился, поэтому rustcut его не взял. Обновите список"
+
+msgid "GitHub doesn't have this any more. Load the list again"
+msgstr "На GitHub этого больше нет. Обновите список"
+
+msgid "GitHub is having trouble right now. Try again later"
+msgstr "У GitHub сейчас неполадки. Попробуйте позже"
+
+msgid "It could not be written to the disk. Is it full?"
+msgstr "Не получилось записать на диск. Может, он заполнен?"
+
+msgid "GitHub can't be reached. Are you online? If it is blocked where you are, a proxy in the settings helps"
+msgstr "GitHub не отвечает. Интернет работает? Если GitHub у вас заблокирован, поможет прокси в настройках"
+
+msgid "GitHub could not be reached: the program curl did not start"
+msgstr "До GitHub не достучаться: не запустилась программа curl"
 
 # ---------- plugins/clap.rs ----------
 
@@ -5673,9 +5802,6 @@ msgstr "На этих дорожках ничего не слышно"
 msgid "this template is damaged"
 msgstr "этот шаблон повреждён"
 
-msgid "could not open {}: {}"
-msgstr "не удалось открыть {}: {}"
-
 msgid "{} is larger than 8 GB, that is too much for a template"
 msgstr "{} больше 8 ГБ, для шаблона это слишком много"
 
@@ -5776,6 +5902,9 @@ msgstr "Сохранить"
 
 msgid "Save as"
 msgstr "Сохранить как"
+
+msgid "Collect files"
+msgstr "Собрать файлы проекта"
 
 msgid "Import media"
 msgstr "Импорт файлов"
@@ -5918,6 +6047,12 @@ msgstr "Открыть составной клип"
 
 msgid "Back to the outer timeline"
 msgstr "Назад во внешний таймлайн"
+
+msgid "Bake for smooth playback"
+msgstr "Запечь для плавного просмотра"
+
+msgid "Unpack the baked clip"
+msgstr "Распаковать запечённый клип"
 
 msgid "Give the compound clip a timeline of its own"
 msgstr "Дать составному клипу свой таймлайн"
@@ -6171,8 +6306,11 @@ msgstr "История всех шагов"
 msgid "Hear the sound while moving the playhead"
 msgstr "Слышать звук при перемещении плейхеда"
 
-msgid "Copy the credits of the sounds"
-msgstr "Скопировать авторов звуков"
+msgid "Copy the credits"
+msgstr "Скопировать авторов"
+
+msgid "What others share"
+msgstr "Чем делятся другие"
 
 msgid "Fill with room tone"
 msgstr "Заполнить тишиной комнаты"
@@ -6188,6 +6326,9 @@ msgstr "Запикать выделенные слова"
 
 msgid "Captions from speech"
 msgstr "Субтитры из речи"
+
+msgid "Text to speech"
+msgstr "Озвучка текста"
 
 msgid "Teleprompter: run or stop"
 msgstr "Телесуфлёр: пуск или стоп"
@@ -6212,6 +6353,15 @@ msgstr "цензура мат ругань запикать заглушить �
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "авто автоматические субтитры расшифровка распознавание речи транскрипция голос текст сабы"
+
+msgid "archive copy gather package consolidate backup media another computer"
+msgstr "архив копия перенести упаковать бэкап резервная другой компьютер"
+
+msgid "render cache in place replace flatten prerender freeze lag slow heavy smooth"
+msgstr "рендер кэш заменить предпросмотр тормозит лагает медленно тяжёлый плавно"
+
+msgid "tts read aloud voice over voiceover narrator say speak robot ai"
+msgstr "озвучить прочитать вслух голос диктор синтез речи робот закадровый ттс"
 
 msgid "render deliver save video share publish"
 msgstr "рендер вывод сохранить видео поделиться опубликовать"
@@ -6396,8 +6546,11 @@ msgstr "шаблон заготовка капкат пресет места"
 msgid "room tone"
 msgstr "фон помещения рум тон"
 
-msgid "freesound attribution licence author description"
-msgstr "freesound авторы лицензия указание описание атрибуция"
+msgid "packs community free download share stickers sounds effects luts templates"
+msgstr "наборы сообщество бесплатно скачать поделиться стикеры звуки эффекты luts шаблоны"
+
+msgid "freesound sounds stickers attribution licence author description"
+msgstr "freesound звуки стикеры авторы лицензия указание описание атрибуция"
 
 msgid "There are no gaps on this track"
 msgstr "На этой дорожке нет промежутков"
@@ -6653,7 +6806,21 @@ msgstr "Обновить"
 msgid "rustcut {} is out"
 msgstr "Вышел rustcut {}"
 
+# ---------- ui/bake.rs ----------
+
+msgid "This clip could not be baked, so it plays as before: {e}"
+msgstr "Клип не запёкся и играет как раньше: {e}"
+
+msgid "it needs up to {}, and there is not enough room for that where the cache is"
+msgstr "нужно до {}, а на диске с кэшем столько места нет"
+
 # ---------- ui/captions.rs ----------
+
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "Like the captions that are there, or else plain and easy to read"
+msgstr "Как у имеющихся субтитров, а если их нет, то простой и хорошо читаемый"
 
 msgid "These captions would start after the latest point a video can reach"
 msgstr "Эти субтитры начались бы позже, чем кончается самое длинное возможное видео"
@@ -7165,11 +7332,11 @@ msgstr "Одно место в шаблоне ещё пустое, в видео
 msgid "{n} slots of the template are still empty, their numbers would show in the video."
 msgstr "Пустых мест в шаблоне: {n}. В видео попадут их номера."
 
-msgid "1 sound needs credit"
-msgstr "У 1 звука нужно указать автора"
+msgid "1 file needs credit"
+msgstr "Для 1 файла нужно указать автора"
 
-msgid "{n} sounds need credit"
-msgstr "У {n} {n|звука|звуков|звуков} нужно указать автора"
+msgid "{n} files need credit"
+msgstr "Для {n} {n|файла|файлов|файлов} нужно указать автора"
 
 msgid ", 1 not for videos that earn money"
 msgstr ", 1 нельзя там, где зарабатывают"
@@ -7343,9 +7510,6 @@ msgstr "Точное качество"
 
 msgid "Encoder"
 msgstr "Кодировщик"
-
-msgid "Automatic"
-msgstr "Автоматически"
 
 msgid "Automatic: {}"
 msgstr "Автоматически: {}"
@@ -7543,6 +7707,29 @@ msgstr "1 день назад"
 msgid "{} days ago"
 msgstr "{1} {1|день|дня|дней} назад"
 
+# ---------- ui/export/share.rs ----------
+
+msgid "Upload it to"
+msgstr "Выложить на"
+
+msgid "Opens the upload page in your browser and shows the file in its folder. rustcut itself sends nothing"
+msgstr "Откроет страницу загрузки в браузере и покажет файл в папке. Сам rustcut ничего не отправляет"
+
+msgid "Press Create in Instagram, then drag {name} from the folder into the page"
+msgstr "Нажмите в Instagram «Создать» и перетащите {name} из папки на страницу"
+
+msgid "Drag {name} from the folder into the page"
+msgstr "Перетащите {name} из папки на страницу"
+
+msgid "Copy title"
+msgstr "Скопировать название"
+
+msgid "Copy description"
+msgstr "Скопировать описание"
+
+msgid "Markers become chapters in it, three or more, and sounds that need credit are named"
+msgstr "Сюда попадают главы из маркеров, если их хотя бы три, и авторы звуков, которых нужно указать"
+
 # ---------- ui/export/system.rs ----------
 
 msgid "{:.1} GB"
@@ -7582,6 +7769,53 @@ msgstr "Загрузка с {}, один раз. Потом работает б�
 
 msgid "{} of {}"
 msgstr "{} из {}"
+
+# ---------- ui/files/collect.rs ----------
+
+msgid "My project"
+msgstr "Мой проект"
+
+msgid "{} of {} copied"
+msgstr "Скопировано {} из {}"
+
+msgid "You can go on working. What you change now is not in the copy."
+msgstr "Можно работать дальше. В копию попадёт проект, каким он был в начале."
+
+msgid "The project and its files are in this folder. You go on in the one you had open."
+msgstr "Проект и его файлы лежат в этой папке. Открытым остался прежний проект."
+
+msgid "Copies this project and its videos, sounds and pictures into one new folder, to keep it or take it to another computer. Your files stay where they are."
+msgstr "Копирует проект вместе с видео, звуками и картинками в одну новую папку: для архива или чтобы перенести на другой компьютер. Сами файлы остаются на месте."
+
+msgid "Also files that are not on a timeline"
+msgstr "Вместе с файлами, которых нет на таймлайне"
+
+msgid "Looking at the files..."
+msgstr "Проверка файлов..."
+
+msgid "1 file, {size}"
+msgstr "1 файл, {size}"
+
+msgid "{n} files, {size}"
+msgstr "{n} {n|файл|файла|файлов}, {size}"
+
+msgid "{} free there"
+msgstr "Там свободно {}"
+
+msgid "Missing, so not in the copy: {}"
+msgstr "Потеряны и не попадут в копию: {}"
+
+msgid "Fonts and plugins are not copied, the other computer needs: {}"
+msgstr "Шрифты и плагины не копируются, на другом компьютере понадобятся: {}"
+
+msgid "Collect"
+msgstr "Собрать"
+
+msgid "{first} and {more} more"
+msgstr "{first} и ещё {more}"
+
+msgid "Stopped, nothing was left behind"
+msgstr "Копирование остановлено, лишних файлов не осталось"
 
 # ---------- ui/files/drafts.rs ----------
 
@@ -7639,14 +7873,14 @@ msgstr "Не удалось переименовать проект: {e}"
 msgid "The recording has ended and was put on the timeline. Do that again to leave the project"
 msgstr "Запись закончена и ложится на таймлайн. Повторите, чтобы выйти из проекта"
 
-msgid "My project"
-msgstr "Мой проект"
-
 msgid "{} is already open in another rustcut window"
 msgstr "{} уже открыт в другом окне rustcut"
 
 msgid "{e}. It was opened without a name, so its file stays as it was"
 msgstr "{e}. Проект открыт без имени, так что его файл не изменится"
+
+msgid "Files are still being copied. Wait for them, or stop that first"
+msgstr "Файлы ещё копируются. Дождитесь конца или сначала остановите копирование"
 
 msgid "An export is still running"
 msgstr "Экспорт ещё идёт"
@@ -7806,9 +8040,6 @@ msgstr "Проекты"
 msgid "Open a project from a folder"
 msgstr "Открыть проект из папки"
 
-msgid "Templates"
-msgstr "Шаблоны"
-
 msgid "Ready-made videos that only need your clips"
 msgstr "Готовое видео, нужны только ваши клипы"
 
@@ -7907,6 +8138,68 @@ msgstr "Файл {name} стал короче, и клип длится доль
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
+
+# ---------- ui/fonts.rs ----------
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "{name} is in the list of fonts now. Projects that use it take it along"
+msgstr "Шрифт {name} теперь есть в списке. Проекты с ним будут хранить его в себе"
+
+msgid "{name} is in the list of fonts now. It may not be passed on, so projects only remember its name"
+msgstr "Шрифт {name} теперь есть в списке. Передавать его другим нельзя, поэтому проекты запомнят только название"
+
+msgid "{n} fonts are in the list now"
+msgstr "В список {n|добавлен|добавлено|добавлено} {n} {n|шрифт|шрифта|шрифтов}"
+
+msgid "The font {name} is not on this computer. Another one stands in for it until you add its file"
+msgstr "На этом компьютере нет шрифта {name}. Пока вы не добавите его файл, вместо него будет другой"
+
+msgid "These fonts are not on this computer: {names}. Others stand in for them until you add their files"
+msgstr "На этом компьютере нет шрифтов: {names}. Пока вы не добавите их файлы, вместо них будут другие"
+
+msgid "Favourites"
+msgstr "Избранное"
+
+msgid "Recently used"
+msgstr "Недавние"
+
+msgid "From files"
+msgstr "Из файлов"
+
+msgid "All fonts"
+msgstr "Все шрифты"
+
+msgid "Search fonts"
+msgstr "Поиск шрифтов"
+
+msgid "No font with that name"
+msgstr "Нет шрифта с таким именем"
+
+msgid "A .ttf, .otf or .ttc file. Dropping it on the window works too"
+msgstr "Файл .ttf, .otf или .ttc. Его можно и просто перетащить в окно"
+
+msgid "Font from a file..."
+msgstr "Шрифт из файла..."
+
+msgid "Fonts"
+msgstr "Шрифты"
+
+msgid "Remove from favourites"
+msgstr "Убрать из избранного"
+
+msgid "Add to favourites"
+msgstr "Добавить в избранное"
+
+msgid "It came with a project"
+msgstr "Пришёл вместе с проектом"
+
+msgid "From a file, projects that use it take it along"
+msgstr "Из файла. Проекты с этим шрифтом хранят его в себе"
+
+msgid "From a file. It may not be passed on, so projects only remember its name"
+msgstr "Из файла. Передавать его другим нельзя, поэтому проекты запоминают только название"
 
 # ---------- ui/history.rs ----------
 
@@ -8535,6 +8828,18 @@ msgstr "Мультикам"
 msgid "Picture"
 msgstr "Картинка"
 
+msgid "Baked, {}"
+msgstr "Запечён, {}"
+
+msgid "Baking, {} %"
+msgstr "Запекается, {} %"
+
+msgid "Is baked in a moment"
+msgstr "Скоро запечётся"
+
+msgid "Could not be baked"
+msgstr "Не удалось запечь"
+
 msgid "On or off"
 msgstr "Включить или выключить"
 
@@ -9110,6 +9415,12 @@ msgstr "Тяните, чтобы изменить громкость. {}+щел�
 
 # ---------- ui/inspector/text.rs ----------
 
+msgid "Read it aloud"
+msgstr "Озвучить"
+
+msgid "A voice of this computer reads the text"
+msgstr "Текст прочитает голос, который есть на этом компьютере"
+
 msgid "Spoken word"
 msgstr "Звучащее слово"
 
@@ -9124,6 +9435,33 @@ msgstr "Вокруг"
 
 msgid "A box behind the words"
 msgstr "Плашка за словами"
+
+msgid "More outlines and shadows differ"
+msgstr "Дополнительные обводки и тени отличаются"
+
+msgid "Add another"
+msgstr "Добавить"
+
+msgid "Closer to the letters"
+msgstr "Ближе к буквам"
+
+msgid "Further out"
+msgstr "Дальше от букв"
+
+msgid "From this colour to another"
+msgstr "От этого цвета к другому"
+
+msgid "A picture or a texture in the letters"
+msgstr "Картинка или текстура внутри букв"
+
+msgid "Second colour"
+msgstr "Второй цвет"
+
+msgid "Another picture..."
+msgstr "Другая картинка..."
+
+msgid "The picture is missing, choose one"
+msgstr "Картинки нет, выберите другую"
 
 msgid "Letters"
 msgstr "Буквы"
@@ -9155,6 +9493,18 @@ msgstr "На холсте, с обводкой, тенью и плашкой"
 msgid "Thick letters of gold, glass or neon, turned any way"
 msgstr "Объёмные буквы из золота, стекла или неона, под любым углом"
 
+msgid "Save this style to use it again"
+msgstr "Сохранить этот стиль, чтобы использовать снова"
+
+msgid "Keeps the font, size, colours, place and ready-made animations for every project. Not the words."
+msgstr "Запомнит для всех проектов шрифт, размер, цвета, положение и готовые анимации. Сами слова не сохранятся."
+
+msgid "Use it at its place"
+msgstr "Применить вместе с положением"
+
+msgid "Replace it with how this text looks"
+msgstr "Заменить видом этого текста"
+
 msgid "Abc"
 msgstr "Абв"
 
@@ -9173,17 +9523,11 @@ msgstr "Цвет {}, {}, {}"
 msgid "Any other colour"
 msgstr "Любой другой цвет"
 
-msgid "Default"
-msgstr "По умолчанию"
-
 msgid "Font"
 msgstr "Шрифт"
 
-msgid "Search fonts"
-msgstr "Поиск шрифтов"
-
-msgid "No font with that name"
-msgstr "Нет шрифта с таким именем"
+msgid "Not on this computer"
+msgstr "Нет на этом компьютере"
 
 # ---------- ui/inspector/trace.rs ----------
 
@@ -9432,6 +9776,9 @@ msgstr "Анимируйте клип ключевыми кадрами или �
 
 msgid "Save the animation of this clip"
 msgstr "Сохранить анимацию этого клипа"
+
+msgid "From others"
+msgstr "От других"
 
 msgid "Add {name} to what is there"
 msgstr "Добавить «{name}» к тому, что есть"
@@ -9876,6 +10223,68 @@ msgstr "Щёлкните, чтобы добавить, или перетащит
 msgid "Double click to add it, or drag it onto the video"
 msgstr "Щёлкните дважды, чтобы добавить, или перетащите на видео"
 
+# ---------- ui/library/folders.rs ----------
+
+msgid "Filter"
+msgstr "Показать только нужные файлы"
+
+msgid "At least"
+msgstr "Оценка не ниже"
+
+msgid "Not used on a timeline"
+msgstr "Нет на таймлайне"
+
+msgid "Missing files"
+msgstr "Потерянные файлы"
+
+msgid "Show all files"
+msgstr "Показать все файлы"
+
+msgid "1 star"
+msgstr "1 звезда"
+
+msgid "{n} stars"
+msgstr "{n} {n|звезда|звезды|звёзд}"
+
+msgid "No rating"
+msgstr "Без оценки"
+
+msgid "Back to the folder {}"
+msgstr "Назад в папку «{}»"
+
+msgid "Back to all files"
+msgstr "Назад ко всем файлам"
+
+msgid "Empty"
+msgstr "Пусто"
+
+msgid "1 file"
+msgstr "1 файл"
+
+msgid "{n} files"
+msgstr "{n} {n|файл|файла|файлов}"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Remove folder"
+msgstr "Убрать папку"
+
+msgid "What is in it stays in the project"
+msgstr "Всё, что в ней лежит, останется в проекте"
+
+msgid "Move to folder"
+msgstr "Переместить в папку"
+
+msgid "No folder"
+msgstr "Без папки"
+
+msgid "No file fits this search"
+msgstr "Ничего не найдено"
+
+msgid "This folder is empty. Drop files here, or drag some in from the list"
+msgstr "В папке пусто. Перетащите сюда файлы с компьютера или из списка"
+
 # ---------- ui/library/freesound.rs ----------
 
 msgid "Search freesound.org"
@@ -9904,9 +10313,6 @@ msgstr "Свист, щелчок, дождь, аплодисменты: боль
 
 msgid "Type a word and press Enter"
 msgstr "Введите слово и нажмите Enter"
-
-msgid "Recently used"
-msgstr "Недавние"
 
 msgid "Sounds from freesound.org"
 msgstr "Звуки с freesound.org"
@@ -9938,8 +10344,8 @@ msgstr "Все лицензии"
 msgid "Those in yellow can't be used in videos that earn money, and that includes ads."
 msgstr "Жёлтые нельзя использовать в видео, которые приносят деньги, в том числе от рекламы."
 
-msgid "For the description of your video: who made the sounds on the timeline, and where they are"
-msgstr "Для описания видео: кто сделал звуки на таймлайне и где их найти"
+msgid "For the description of your video: who made the sounds and stickers on the timeline, and where they are"
+msgstr "Для описания видео: кто сделал звуки и стикеры на таймлайне и где их найти"
 
 msgid "Show more"
 msgstr "Показать ещё"
@@ -10071,6 +10477,9 @@ msgstr "Добавить файлы в проект"
 msgid "Record the microphone while the video plays"
 msgstr "Записать микрофон, пока играет видео"
 
+msgid "New folder"
+msgstr "Новая папка"
+
 msgid "List"
 msgstr "Список"
 
@@ -10092,14 +10501,11 @@ msgstr "Перетащите сюда файлы или щёлкните"
 msgid "Video, sound and pictures"
 msgstr "Видео, звук и картинки"
 
-msgid "No file with that name"
-msgstr "Нет файла с таким именем"
-
 msgid "Open now"
 msgstr "Открыт сейчас"
 
-msgid "Rename"
-msgstr "Переименовать"
+msgid "New folder with this"
+msgstr "Новая папка с этим файлом"
 
 msgid "Add to timeline"
 msgstr "Добавить на таймлайн"
@@ -10113,8 +10519,8 @@ msgstr "Следующее место на таймлайне"
 msgid "Replace everywhere"
 msgstr "Заменить везде"
 
-msgid "Show details"
-msgstr "Показать сведения"
+msgid "Note and details"
+msgstr "Заметка и сведения"
 
 msgid "Remove from project"
 msgstr "Убрать из проекта"
@@ -10152,8 +10558,8 @@ msgstr "Кодек"
 msgid "Transparent"
 msgstr "Прозрачность"
 
-msgid "{} on Freesound, {}"
-msgstr "{} на Freesound, {}"
+msgid "{} on Freesound"
+msgstr "{} на Freesound"
 
 msgid "Its page"
 msgstr "Страница"
@@ -10167,19 +10573,13 @@ msgstr "один раз"
 msgid "{n} times"
 msgstr "{n} {n|раз|раза|раз}"
 
-# ---------- ui/library/mod.rs ----------
+msgid "A note, to find it by later"
+msgstr "Заметка, по ней файл легко найти"
 
-msgid "Media"
-msgstr "Медиа"
+# ---------- ui/library/mod.rs ----------
 
 msgid "Elements"
 msgstr "Элементы"
-
-msgid "Looks"
-msgstr "Фильтры"
-
-msgid "Transitions"
-msgstr "Переходы"
 
 # ---------- ui/library/shapes.rs ----------
 
@@ -10241,6 +10641,9 @@ msgstr "Картинки, которые движутся под звук"
 
 msgid "It goes on the timeline, at the playhead"
 msgstr "Запись ляжет на таймлайн под плейхедом"
+
+msgid "A voice of this computer reads what you write"
+msgstr "Напишите текст, и компьютер прочитает его вслух"
 
 msgid "Your words in large letters while you speak"
 msgstr "Ваши слова крупными буквами, пока вы говорите"
@@ -10387,6 +10790,12 @@ msgstr "Титры, субтитры и имена на видео"
 msgid "Titles of gold, glass or neon, and one in a room"
 msgstr "Титры из золота, стекла или неона и один в комнате"
 
+msgid "Put it on the selected text"
+msgstr "Применить к выбранному тексту"
+
+msgid "Styles of your own come here: the bookmark in the details of a text saves how it looks."
+msgstr "Здесь появятся ваши стили: сохранить вид текста можно закладкой в его свойствах."
+
 # ---------- ui/library/transitions.rs ----------
 
 msgid "Search transitions"
@@ -10446,6 +10855,9 @@ msgstr "Этот таймлайн не стоит ни в одном друго�
 
 msgid "Double click to rename"
 msgstr "Щёлкните дважды, чтобы переименовать"
+
+msgid "Name of the folder"
+msgstr "Название папки"
 
 msgid "Name of the timeline"
 msgstr "Имя таймлайна"
@@ -11263,6 +11675,110 @@ msgstr "каждом 2-м"
 msgid "every 4th"
 msgstr "каждом 4-м"
 
+# ---------- ui/packs.rs ----------
+
+msgid "{name} is not what it says it is, so it was not used"
+msgstr "{name}: внутри не то, что обещано, поэтому rustcut это не взял"
+
+msgid "{n} things are yours now"
+msgstr "Теперь у вас: {n} {n|новинка|новинки|новинок}"
+
+msgid "Could not delete {}: {e}"
+msgstr "Не получилось удалить {}: {e}"
+
+msgid "{name} is with your templates now"
+msgstr "{name} теперь среди ваших шаблонов"
+
+msgid "{name} is with the text styles now"
+msgstr "{name} теперь среди стилей текста"
+
+msgid "{name} is in the details of every clip now, under Animation, Yours"
+msgstr "{name} теперь в свойствах любого клипа: Анимация, Свои"
+
+msgid "{name} is in your library now"
+msgstr "{name} теперь в вашей библиотеке"
+
+msgid "{} by {}"
+msgstr "{}, автор {}"
+
+msgid "An effect that someone else wrote"
+msgstr "Чужой эффект"
+
+msgid "It's a small program for your graphics card. It can't read your files or go online, but a bad one can slow your computer down. rustcut tests it before you use it."
+msgstr "Это маленькая программа для видеокарты. Ваши файлы и интернет ей недоступны, но плохая может затормозить компьютер. Сначала rustcut её проверит."
+
+msgid "Take it"
+msgstr "Взять"
+
+msgid "Effects that someone else wrote"
+msgstr "Чужие эффекты"
+
+msgid "They're small programs for your graphics card. They can't read your files or go online, but a bad one can slow your computer down. rustcut tests each one before you use it."
+msgstr "Это маленькие программы для видеокарты. Ваши файлы и интернет им недоступны, но плохая может затормозить компьютер. Сначала rustcut проверит каждую."
+
+msgid "Take them"
+msgstr "Взять"
+
+msgid "No, thanks"
+msgstr "Не надо"
+
+msgid "Nothing is downloaded"
+msgstr "Ничего не скачается"
+
+msgid "Back to what was here"
+msgstr "Вернуться к тому, что здесь было"
+
+msgid "Free things that people share. The list comes from github.io when you open this"
+msgstr "Бесплатное, чем делятся люди. Список загрузится с github.io, когда вы это откроете"
+
+msgid "Share yours"
+msgstr "Поделиться"
+
+msgid "How to add something of your own, on github.com"
+msgstr "Как добавить своё, на github.com"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Already mine"
+msgstr "Уже моё"
+
+msgid "Load the list again"
+msgstr "Обновить список"
+
+msgid "Nobody has shared one yet"
+msgstr "Пока никто ничем не поделился"
+
+msgid "Yours can be the first: Share yours says how"
+msgstr "Станьте первым: как это сделать, покажет кнопка «Поделиться»"
+
+msgid "You haven't taken any yet"
+msgstr "Вы пока ничего не взяли"
+
+msgid "Choose All to see what there is"
+msgstr "Выберите «Все», чтобы посмотреть, что есть"
+
+msgid "There is a newer version, take it"
+msgstr "Есть новая версия, взять её"
+
+msgid "It's yours already, show where it is"
+msgstr "Уже у вас, показать где"
+
+msgid "Take it, it's free"
+msgstr "Взять, это бесплатно"
+
+msgid "by {}, from the pack {}"
+msgstr "автор {}, набор {}"
+
+msgid "Take all {rest} from {}"
+msgstr "Взять все {rest} из набора {}"
+
+msgid "Show its page"
+msgstr "Открыть страницу набора"
+
+msgid "Remove from the library"
+msgstr "Убрать из библиотеки"
+
 # ---------- ui/paste.rs ----------
 
 msgid "There's nothing to paste"
@@ -11415,8 +11931,8 @@ msgstr "слишком громко"
 
 # ---------- ui/preview/mod.rs ----------
 
-msgid "This is a lot for your computer, so the player is less sharp until you stop. The export is not affected"
-msgstr "Для компьютера это много, поэтому до остановки картинка менее чёткая. На экспорт это не влияет"
+msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
+msgstr "Для компьютера это много, поэтому до остановки картинка менее чёткая. Поможет запечь тяжёлый клип, на экспорт это не влияет"
 
 msgid "Fit the picture again"
 msgstr "Снова вписать картинку"
@@ -11877,8 +12393,11 @@ msgstr "это не сохранённая анимация"
 msgid "nothing moves in it"
 msgstr "в ней ничего не движется"
 
-msgid "the file is too large"
-msgstr "файл слишком большой"
+msgid "this is not a saved text style"
+msgstr "это не сохранённый стиль текста"
+
+msgid "there is no text in it"
+msgstr "внутри нет текста"
 
 msgid "{name} is saved but can't be used: {why}"
 msgstr "Сохранённый файл «{name}» не удаётся прочитать: {why}"
@@ -11897,6 +12416,9 @@ msgstr "Добавить из файла, который вам дали"
 
 msgid "Share or delete {}"
 msgstr "Поделиться или удалить: {}"
+
+msgid "There is one with that name"
+msgstr "Такое название уже есть"
 
 msgid "Save as a file to share"
 msgstr "Сохранить в файл, чтобы поделиться"
@@ -11945,9 +12467,6 @@ msgstr "На этом компьютере видеоскопы не работ�
 
 msgid "Files, onto the timeline"
 msgstr "Файлы, на таймлайн"
-
-msgid "Text styles"
-msgstr "Стили текста"
 
 msgid "Voices, for the selected clip"
 msgstr "Голоса, для выбранного клипа"
@@ -12065,6 +12584,9 @@ msgstr "лут цвет куб грейдинг"
 
 msgid "text title style"
 msgstr "текст титр стиль надпись"
+
+msgid "yours saved text title style"
+msgstr "свой ваш сохранённый стиль текст титр"
 
 msgid "material background"
 msgstr "материал фон"
@@ -12186,14 +12708,14 @@ msgstr "Обновления и интернет"
 msgid "Check this computer"
 msgstr "Проверка компьютера"
 
+msgid "My words"
+msgstr "Мои слова"
+
 msgid "The existing rustcut-cache folder does not belong to rustcut."
 msgstr "Папка rustcut-cache уже существует и не принадлежит rustcut."
 
 msgid "Choose a valid folder with no links or unexpected folders inside rustcut-cache."
 msgstr "Выберите подходящую папку без ссылок и посторонних папок внутри rustcut-cache."
-
-msgid "Search"
-msgstr "Поиск"
 
 msgid "Import settings?"
 msgstr "Импортировать настройки?"
@@ -12240,6 +12762,18 @@ msgstr "Сочетания клавиш для печати"
 msgid "Save all shortcuts in a text file. Print it with a fixed-width font."
 msgstr "Сохраните все сочетания клавиш в текстовом файле. Для печати выберите моноширинный шрифт."
 
+msgid "Looking for dictionaries"
+msgstr "Поиск словарей"
+
+msgid "There is no dictionary. Install hunspell and one for your language, on Ubuntu for example hunspell-en-us"
+msgstr "Словарей нет. Установите hunspell и словарь своего языка, в Ubuntu это, например, hunspell-ru"
+
+msgid "Your system has no dictionary for your languages. You can add one in its language settings"
+msgstr "В системе нет словаря для ваших языков. Его можно добавить в языковых настройках системы"
+
+msgid "Underlines words in titles and captions that no dictionary has. A right click corrects them. In use: {}"
+msgstr "Подчёркивает в титрах и субтитрах слова, которых нет в словарях. Правый щелчок предложит исправления. Словари: {}"
+
 msgid "Library and timeline"
 msgstr "Библиотека и таймлайн"
 
@@ -12254,6 +12788,15 @@ msgstr "Удалять опустевшие дорожки"
 
 msgid "When their last clip is moved away or deleted. Tracks you add yourself stay"
 msgstr "Когда последний клип перемещён или удалён. Дорожки, добавленные вами, останутся"
+
+msgid "Speech and spelling"
+msgstr "Речь и правописание"
+
+msgid "Names and terms, one on each line. Recognised speech is written like this. A line such as Jon = John always writes John"
+msgstr "Имена и термины, по одному в строке. Распознанная речь пишется так же. Строка «Димон = Дмитрий» всегда заменит первое на второе"
+
+msgid "Check spelling"
+msgstr "Проверять правописание"
 
 msgid "Saving and undo"
 msgstr "Сохранение и отмена"
@@ -12710,6 +13253,17 @@ msgstr "Там не слышно, чтобы кто-то говорил"
 msgid "You changed the video while it was listening. Captions after that point may be too early or too late"
 msgstr "Пока шло прослушивание, видео изменилось. После этого места субтитры могут спешить или отставать"
 
+# ---------- ui/spelling.rs ----------
+
+msgid "No suggestions"
+msgstr "Нет вариантов"
+
+msgid "Add to my words"
+msgstr "Добавить в «Мои слова»"
+
+msgid "Names and terms, the list is in the settings"
+msgstr "Имена и термины, список лежит в настройках"
+
 # ---------- ui/templates.rs ----------
 
 msgid "All slots are taken. 1 file is left over, it is in Media"
@@ -12727,14 +13281,14 @@ msgstr "В этом проекте пока ничего нет"
 msgid "My template"
 msgstr "Мой шаблон"
 
-msgid "Choose one, drop your clips into it, done. Everything in it can be changed."
-msgstr "Выберите шаблон, перетащите в него свои клипы, и видео готово. Изменить можно всё."
-
 msgid "Add from a file"
 msgstr "Добавить из файла"
 
 msgid "A template someone gave you"
 msgstr "Шаблон, который вам прислали"
+
+msgid "Choose one, drop your clips into it, done. Everything in it can be changed."
+msgstr "Выберите шаблон, перетащите в него свои клипы, и видео готово. Изменить можно всё."
 
 msgid "Any project becomes a template: File, Save as a template"
 msgstr "Шаблоном станет любой проект: Файл, Сохранить как шаблон"
@@ -12800,9 +13354,6 @@ msgstr "Все сразу, {n} видео или фото. Каждое в ка�
 
 msgid "Drop your clips here or click"
 msgstr "Перетащите сюда свои клипы или нажмите"
-
-msgid "Empty"
-msgstr "Пусто"
 
 msgid "Short, at {:.0} %"
 msgstr "Короткий, {:.0} %"
@@ -13082,6 +13633,15 @@ msgstr "и 1 другого голоса"
 msgid "and {n} of someone else"
 msgstr "и {n} другого голоса"
 
+msgid "Added to your words"
+msgstr "Добавлено в «Мои слова»"
+
+msgid "Added to your words. 1 more place was corrected"
+msgstr "Добавлено в «Мои слова». Исправлено ещё одно место"
+
+msgid "Added to your words. {n} more places were corrected"
+msgstr "Добавлено в «Мои слова». Исправлено ещё {n} {n|место|места|мест}"
+
 msgid "Create captions"
 msgstr "Сделать субтитры"
 
@@ -13096,6 +13656,9 @@ msgstr "Отметит их в тексте, а какие запикать, р�
 
 msgid "When the language was the wrong one"
 msgstr "Если язык был выбран неверно"
+
+msgid "Names and terms that speech recognition should write rightly"
+msgstr "Имена и термины, которые распознавание должно писать правильно"
 
 msgid "Copy all of the text"
 msgstr "Скопировать весь текст"
@@ -13115,8 +13678,14 @@ msgstr "Текста одной записи ещё нет"
 msgid "{n} recordings have no text yet"
 msgstr "Ещё нет текста {n} {n|записи|записей|записей}"
 
-msgid "Select words and press Delete to cut them out"
-msgstr "Выделите слова и нажмите Delete, чтобы вырезать"
+msgid "Select words, then press Delete or drag them elsewhere"
+msgstr "Выделите слова, чтобы вырезать или перетащить"
+
+msgid "Always write it like this"
+msgstr "Всегда писать так"
+
+msgid "Corrects it in all of the transcript and the captions, and whenever speech is recognised. Your words are in the settings"
+msgstr "Исправит во всей расшифровке и в субтитрах и будет исправлять при распознавании. Список «Мои слова» лежит в настройках"
 
 msgid "Cut out"
 msgstr "Вырезать"
@@ -13168,6 +13737,17 @@ msgstr "Нажмите, чтобы оставить или сократить"
 
 msgid "Correct the word"
 msgstr "Исправить слово"
+
+msgid "Paste before it"
+msgstr "Вставить перед словом"
+
+msgid "What you cut out last, with its video"
+msgstr "То, что вырезано последним, вместе с видео"
+
+# ---------- ui/transcript/carry.rs ----------
+
+msgid "These words are back already. Drag them to move them again"
+msgstr "Эти слова уже вернулись. Чтобы переместить их ещё раз, перетащите их"
 
 # ---------- ui/transcript/tidy.rs ----------
 
@@ -13817,6 +14397,104 @@ msgstr "Загрузка версии {version}, {:.1} из {:.1} МБ"
 msgid "Downloading version {version}"
 msgstr "Загрузка версии {version}"
 
+# ---------- ui/voice.rs ----------
+
+msgid "Reading the text"
+msgstr "Озвучиваю текст"
+
+msgid "Reading text {} of {}"
+msgstr "Озвучиваю текст {} из {}"
+
+msgid "The selected text"
+msgstr "Выбранный текст"
+
+msgid "{selected} selected texts"
+msgstr "{selected|выбранный текст|выбранных текста|выбранных текстов}"
+
+msgid "All captions ({all_captions})"
+msgstr "Все субтитры ({all_captions})"
+
+msgid "My own text"
+msgstr "Свой текст"
+
+msgid "What should the voice say?"
+msgstr "Что нужно прочитать?"
+
+msgid "From “{first}”"
+msgstr "Начиная с «{first}»"
+
+msgid "Asking the system for its voices"
+msgstr "Ищу голоса в системе"
+
+msgid "Replace the voice"
+msgstr "Заменить озвучку"
+
+msgid "Add the voices"
+msgstr "Добавить озвучку"
+
+msgid "Add the voice"
+msgstr "Добавить озвучку"
+
+msgid "It goes to the playhead. Nothing leaves this computer."
+msgstr "Встанет на плейхед. Текст никуда не отправляется."
+
+msgid "It stays in its place on the timeline."
+msgstr "Место на таймлайне не изменится."
+
+msgid "Each one starts with its text. When it is too long for that, it plays up to a quarter faster."
+msgstr "Каждая фраза начнётся вместе со своим текстом. Если не помещается, ускорится, но не больше чем на четверть."
+
+msgid "Stop {}"
+msgstr "Остановить: {}"
+
+msgid "Hear {}"
+msgstr "Послушать: {}"
+
+msgid "In the settings of Windows, open Time & language, Speech, and choose Add voices."
+msgstr "Откройте параметры Windows, «Время и язык», «Речь», и нажмите «Добавить голоса»."
+
+msgid "In System Settings, open Accessibility, Spoken Content, and choose Manage Voices behind the system voice."
+msgstr "Откройте системные настройки, «Универсальный доступ», «Устный контент», и в списке системных голосов выберите «Управлять голосами»."
+
+msgid "Install the package espeak-ng, it has voices for more than 100 languages."
+msgstr "Установите пакет espeak-ng, в нём есть голоса для сотни с лишним языков."
+
+msgid "This computer has no voice for this language: {l}. {how} Then open this window again."
+msgstr "На этом компьютере нет голоса для языка: {l}. {how} Потом откройте это окно ещё раз."
+
+msgid "This computer has no voices yet. {how} Then open this window again."
+msgstr "На этом компьютере пока нет голосов. {how} Потом откройте это окно ещё раз."
+
+msgid "The voice is in {name}, which is open now"
+msgstr "Озвучка лежит на таймлайне «{name}», он сейчас открыт"
+
+msgid "The text is not there any more, so nothing was added"
+msgstr "Текста уже нет, поэтому озвучка не добавлена"
+
+msgid "{all} voices were added"
+msgstr "Добавлена озвучка: {all|фраза|фразы|фраз}"
+
+msgid "The voice is longer than its text is shown, even a quarter faster. Shorten the text, show it longer or choose a higher speed"
+msgstr "Озвучка длиннее, чем показан текст, даже с ускорением на четверть. Сократите текст, покажите его дольше или увеличьте скорость речи"
+
+msgid "{n} of {all} voices are longer than their texts are shown, even a quarter faster. Shorten those texts, show them longer or choose a higher speed"
+msgstr "Не помещаются, даже с ускорением на четверть: {n} из {all}. Сократите эти тексты, покажите их дольше или увеличьте скорость речи"
+
+msgid "The voice still says the old text."
+msgstr "Голос пока читает старый текст."
+
+msgid "Say it again"
+msgstr "Озвучить заново"
+
+msgid "With the voice {}"
+msgstr "Голос: {}"
+
+msgid "Another voice"
+msgstr "Другой голос"
+
+msgid "Its speed and pitch too"
+msgstr "А ещё скорость и высота"
+
 # ---------- ui/widgets/controls.rs ----------
 
 msgid "Switch them on"
@@ -13977,6 +14655,22 @@ msgstr "Не удалось подготовить обновление: {e}"
 
 msgid "The update could not be installed: {}"
 msgstr "Не удалось установить обновление: {}"
+
+# ---------- voices/mod.rs ----------
+
+msgid "There is nothing to read in this text"
+msgstr "В этом тексте нечего читать"
+
+msgid "{} did not say anything. It may not know the language of this text"
+msgstr "{}: голос ничего не сказал. Возможно, он не знает языка этого текста"
+
+# ---------- voices/system.rs ----------
+
+msgid "The voice {name} is not on this computer. Choose another one"
+msgstr "Голоса {name} нет на этом компьютере. Выберите другой"
+
+msgid "{} can't read this: {why}"
+msgstr "{}: не получается прочитать, {why}"
 
 # ---------- model/sound_effect.rs ----------
 
