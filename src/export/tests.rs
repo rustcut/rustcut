@@ -1097,3 +1097,29 @@ fn an_export_says_which_effects_nobody_has_allowed() {
     assert!(said.iter().all(|s| s.ends_with(": Heavy")), "{said:?}");
     clear(&d);
 }
+
+#[test]
+fn the_mark_is_in_a_corner_of_every_picture() {
+    let d = dir("mark");
+    let out = d.join("a.mp4");
+    for (w, h, corner) in [(640, 360, (520..636, 326..352)), (360, 640, (240..356, 76..98))] {
+        let mut p = Project { w, h, ..Default::default() };
+        let id = p.id();
+        p.tracks[0].clips.push(Clip::new(id, Kind::Visual(crate::model::Visual::default()), 0, 10));
+        let look = |mark| {
+            go(&p, &out, |s| s.mark = mark).unwrap();
+            decode(&out, &["-f", "rawvideo", "-pix_fmt", "gray"])
+        };
+        let (plain, marked) = (look(false), look(true));
+        let size = (w * h) as usize;
+        assert_eq!((plain.len(), marked.len()), (size * 10, size * 10));
+        for f in [0, 9] {
+            let far = (0..size).filter(|i| plain[f * size + i].abs_diff(marked[f * size + i]) > 40);
+            let (inside, outside): (Vec<_>, Vec<_>) =
+                far.partition(|i| corner.0.contains(&(*i as u32 % w)) && corner.1.contains(&(*i as u32 / w)));
+            assert!(inside.len() > 100 && outside.is_empty(), "{w}x{h}, picture {f}: {} inside, {} outside", inside.len(), outside.len());
+        }
+        assert!(p.media.is_empty());
+    }
+    clear(&d);
+}

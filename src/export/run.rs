@@ -225,6 +225,9 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     let mut p = project.clone();
     // what is marked but not exported says nothing about the end
     p.range = set.range;
+    if set.mark {
+        mark::put(&mut p).map_err(|e| tf!("could not write to {folder}: {}", plain(&e), folder = crate::media::cache_dir().display()))?;
+    }
     if set.fps != p.fps && set.format != Format::Png {
         p.set_fps(set.fps);
     }

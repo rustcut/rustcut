@@ -4,6 +4,7 @@ New ones go on top of their section. If you want to change one, bring a reason t
 
 ## Product
 
+- **The mark of rustcut in a video is off until somebody wants it.** (Owner, December 2026) It is for people who like to tell others. It belongs to the program and not to an export preset, or choosing a preset would switch it off.
 - **A template is a project with slots,** and a project made from one is a project like any other. (Owner, December 2026) A slot is a mark on a clip (`Clip::opening`), so splitting, undo and saving know nothing new. In an empty one stands a picture with its number.
 - **What the maker showed in a slot does not go along,** nor names, recognised words, unused files and timelines. What is seen or heard besides the slots does, and the window lists it and warns about music.
 - **The file of a template is a tar without anything special in it.** Everybody can look inside, it needs no library, and a reader that knows only our own names can refuse everything else: links, folders, paths, sizes that lie.
@@ -22,6 +23,7 @@ New ones go on top of their section. If you want to change one, bring a reason t
 
 ## Technology
 
+- **All work for the graphics card goes through `Gpu::submit`.** wgpu 30 panics when another thread sends work while the window takes a new size (gfx-rs/wgpu#11111). A copy of wgpu-core with one line changed would do it too, but that is 52 000 lines in here. With wgpu 31 all of `WINDOW_ONLY` and `watch_window` can go.
 - **Files on another computer wait for a yes to that computer.** (December 2026) Windows logs in wherever a path leads, so a project from a stranger could make it knock at theirs. The path is out of reach in the program itself (`model/away.rs`) and not checked by everyone who opens files, or one would be forgotten. Drives with a letter count as local, somebody has connected them.
 - **ffmpeg gets a list of kinds of files it may open,** not of those it may not: a playlist or a script opens other files, and a new kind of them would be missing on the second list. A test says when ffmpeg knows a kind that is on neither.
 - **A project that somebody else has saved is never written over.** The content decides and not the date, programs that sync files change that without a reason. There is no merging: keep both, or replace.

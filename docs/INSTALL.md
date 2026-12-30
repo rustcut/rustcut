@@ -13,6 +13,10 @@
 That is needed once, updates start without it. [Apple describes the same steps here.](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)
 The Mac version is new and was only tried on machines at GitHub so far, so please tell us how it goes on yours. There is none for Intel Macs yet.
 
+## Opening projects with a double click
+
+The first time rustcut starts from a folder it tells Windows or Linux that `.rustcut` files belong to it, for your user only. If you choose another program later, that stays. On a Mac the package does it. To take it back on Windows, delete `HKEY_CURRENT_USER\Software\Classes\.rustcut` and `rustcut.project` beside it, on Linux `~/.local/share/applications/rustcut.desktop` and `~/.local/share/mime/packages/rustcut.xml`.
+
 ## What it contacts
 
 rustcut looks for new versions on GitHub and asks before it installs one. Captions from speech need a model of 416 or 574 MB, which comes from huggingface.co once, after a click on a button that says so. Taking away the background of a person needs one of 7.5 MB, which comes the same way from its authors at github.com. If you search for sounds, your words go to freesound.org when you press Enter, and the sounds you listen to or add come from there. It contacts nothing else, and nothing you make ever leaves your computer. If you switch it on in the settings, your Discord profile says that you edit with rustcut and how long the video is, but no name and no picture of it.

@@ -7281,6 +7281,15 @@ msgstr "Проверка возможностей компьютера"
 msgid "Chapters"
 msgstr "Главы"
 
+msgid "Watermark"
+msgstr "Водяной знак"
+
+msgid "Small rustcut logo in the corner"
+msgstr "Маленький логотип rustcut в углу"
+
+msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
+msgstr "Так о rustcut узнают другие. Знак будет на всех ваших видео, пока вы его не выключите."
+
 msgid "Make chapters of the {marks} markers"
 msgstr "Сделать главы из маркеров ({marks})"
 

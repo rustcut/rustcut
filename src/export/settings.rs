@@ -33,6 +33,8 @@ pub struct Settings {
     pub captions: Vec<String>,
     /// Sound alone, in several files: `path` is a new folder for them then.
     pub stems: Option<By>,
+    /// the mark of rustcut in a corner
+    pub mark: bool,
 }
 
 impl Settings {
@@ -55,6 +57,7 @@ impl Settings {
             chapters: false,
             captions: vec![],
             stems: None,
+            mark: false,
         }
     }
     /// Does it make a folder of files? That one is always new, nothing is put into one that is there.

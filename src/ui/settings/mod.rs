@@ -116,6 +116,8 @@ pub struct Settings {
     pub knows_magnet: bool,
     /// say in the Discord profile that rustcut is open
     pub discord: bool,
+    /// every video gets the small mark of rustcut. Not a part of `export`: choosing a preset would switch it off
+    pub mark: bool,
     /// what the last export used
     pub export: export::Choice,
     /// what the last recording used
@@ -178,6 +180,7 @@ impl Default for Settings {
             start_page: true,
             knows_magnet: false,
             discord: false,
+            mark: false,
             export: Default::default(),
             record: Default::default(),
             prompter: Default::default(),

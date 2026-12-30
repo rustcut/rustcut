@@ -499,7 +499,7 @@ If one of the first six cannot finish their job in rustcut 1.0, something is mis
 
 ## Not planned
 
-- Paid tiers, watermarks, export limits or required accounts
+- Paid tiers, watermarks nobody asked for, export limits or required accounts
 - Uploading your footage anywhere unless you ask for it
 - Own video codecs. FFmpeg does this well
 

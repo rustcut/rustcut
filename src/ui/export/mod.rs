@@ -68,8 +68,8 @@ pub struct State {
     shot: Shot,
     /// captions that become a track to switch on and off instead of a part of the picture
     apart: BTreeSet<String>,
-    /// the project without them, for which project and which of them
-    bare: Option<(Arc<Project>, BTreeSet<String>, Arc<Project>)>,
+    /// the project without them and with the mark or not, for which project and which of them
+    bare: Option<(Arc<Project>, BTreeSet<String>, bool, Arc<Project>)>,
     /// only the timeline that is open and not the main one around it
     inner: bool,
     /// the project it was, how that looks from the main timeline, and where the playhead was there
@@ -239,6 +239,12 @@ fn summary(p: &Project, set: &export::Settings) -> String {
     format!("{}{size}{long}", what(p, set))
 }
 
+/// does the file get the mark of rustcut?
+fn marked(ed: &Editor) -> bool {
+    let format = ed.settings.export.format;
+    ed.settings.mark && (format.video() || format == Format::Gif)
+}
+
 fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     let (mut p, mut head) = (ed.p.clone(), ed.head());
     if let Some(main) = ed.way().first().filter(|m| !st.inner && **m != p.open) {
@@ -264,12 +270,16 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     ui.add_space(4.0);
     ui.horizontal_top(|ui| {
         if ui.available_width() > 700.0 {
-            let bare = st.bare.take().filter(|b| Arc::ptr_eq(&b.0, &p) && b.1 == st.apart).unwrap_or_else(|| {
+            let mark = marked(ed);
+            let bare = st.bare.take().filter(|b| Arc::ptr_eq(&b.0, &p) && b.1 == st.apart && b.2 == mark).unwrap_or_else(|| {
                 let mut q = (*p).clone();
                 q.hide_captions(&st.apart.iter().cloned().collect::<Vec<_>>());
-                (p.clone(), st.apart.clone(), Arc::new(q))
+                if mark {
+                    let _ = export::mark::put(&mut q);
+                }
+                (p.clone(), st.apart.clone(), mark, Arc::new(q))
             });
-            picture(ed, &mut st.shot, if st.apart.is_empty() { &p } else { &bare.2 }, head, ui);
+            picture(ed, &mut st.shot, if st.apart.is_empty() && !mark { &p } else { &bare.3 }, head, ui);
             st.bare = Some(bare);
             ui.add_space(10.0);
         }
@@ -291,6 +301,7 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     let c = ed.settings.export.clone();
     let path = target(st, &c, &p);
     let mut set = c.settings(&p, head, path.clone());
+    set.mark = marked(ed);
     set.captions = p.caption_names().into_iter().map(|n| n.0).filter(|n| st.apart.contains(n)).collect();
     let (from, to) = p.part(set.range);
     let secs = p.fps.secs(if c.format == Format::Png { 1 } else { to - from }).max(0.0);
@@ -759,6 +770,12 @@ fn expert(ed: &mut Editor, st: &mut State, p: &Project, known: Option<&[&'static
                 ui.weak(t!("Finding out what this computer can do"));
             }
         });
+        ui.end_row();
+    }
+    if (c.format.video() || c.format == Format::Gif) && !p.globe {
+        ui.weak(t!("Watermark"));
+        ui.checkbox(&mut ed.settings.mark, t!("Small rustcut logo in the corner"))
+            .on_hover_text(t!("Tells others about rustcut. It stays on for all your videos until you switch it off."));
         ui.end_row();
     }
     let marks = p.marks().iter().filter(|m| !m.2.found).count() + p.marks_inside().len();

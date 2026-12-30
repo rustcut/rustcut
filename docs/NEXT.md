@@ -1,6 +1,6 @@
 # Where to go on
 
-Written on 27 December 2026, when work paused after 0.4.0-beta.4. Nothing is half built: every branch is merged. Whoever goes on begins here.
+Written on 27 December 2026, when work paused, and brought up to 0.4.0-beta.5 on 30 December. Nothing is half built: every branch is merged. Whoever goes on begins here.
 
 ## First: what people report
 
@@ -13,6 +13,8 @@ What a person hits goes before anything below. These parts are new and were only
 | "Try again" for slow plugins | The plugin that made us build it, Audio Clean-up Assistant |
 | Tempo "From the music" | Real music |
 | Keys kept by the system | An update on a Mac, it will probably ask again |
+| A new size of the window while something is exported | Windows by hand, the crash it repairs came from there |
+| `.rustcut` files open with a double click | Windows by hand, KDE and GNOME |
 | Several cameras, voice recording, beats | Real cameras, microphones and songs |
 
 ## Then, in this order
