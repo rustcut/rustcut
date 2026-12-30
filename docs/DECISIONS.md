@@ -23,6 +23,18 @@ New ones go on top of their section. If you want to change one, bring a reason t
 
 ## Technology
 
+- **A baked clip is a compound clip with a picture ready for the player.** The timeline inside stays, so unpacking gives back exactly what was there, a change inside is seen at once, and an older rustcut that knows nothing of it plays it live and loses nothing: no new version. Clips that are no compound clip become one first and are taken apart when unpacked.
+- **The file is found by a sum of all its picture depends on,** clips, effects, tables, the files and their dates. Nobody has to remember whether it is still right: another sum is another file, undo finds the old one again. After a change it is baked anew by itself, once nothing happens for a moment and the player stands still. It lies in the cache, which can throw it away at any time.
+- **Exports are always made from what is inside,** never from the baked file, so its quality is nobody's worry. It is ProRes 4444, as empty places have to stay empty, with 1080 lines at most: 2 of 255 away from the live picture, about 2 GB a minute. The sound is the one from before, the bank has mixed it already.
+- **Sections of the open timeline are not baked by themselves.** For that somebody has to know which frames are heavy, and what a range depends on across tracks, transitions, layers that work on those below and clips that follow others. Choosing the clips and baking them says both.
+
+- **"Collect files" fills a folder that says "(unfinished)" and renames it at the end,** with the project file written last. So a crash, a full disk or a stop can not leave something that looks whole. The original project and its files are only read, and the one that was open stays open.
+- **Only what is a video, a sound or a picture is collected.** A project of a stranger can name any file of this computer, and whoever sends the folder back would send a key along. LUTs and effects from files are in the project file already, fonts and plugins are named and not copied, for their licences.
+
+- **Folders, stars, colours and notes make a project version 16.** Nothing of the video depends on them, but projects save themselves: an older rustcut that opens one and moves a clip would have forgotten an evening of sorting without a word. A project where nobody sorted anything stays as it was.
+- **Folders are only in the library,** no file moves on the disk, and removing one never removes a file: what is in it goes one up. A search and the filter look into all folders, or somebody would have to know where the file is that they search.
+- **New files go into the folder that is open,** also when they are let go on the timeline. A folder has a number and no path, so moving or renaming one changes nothing about its files.
+
 - **All work for the graphics card goes through `Gpu::submit`.** wgpu 30 panics when another thread sends work while the window takes a new size (gfx-rs/wgpu#11111). A copy of wgpu-core with one line changed would do it too, but that is 52 000 lines in here. With wgpu 31 all of `WINDOW_ONLY` and `watch_window` can go.
 - **Files on another computer wait for a yes to that computer.** (December 2026) Windows logs in wherever a path leads, so a project from a stranger could make it knock at theirs. The path is out of reach in the program itself (`model/away.rs`) and not checked by everyone who opens files, or one would be forgotten. Drives with a letter count as local, somebody has connected them.
 - **ffmpeg gets a list of kinds of files it may open,** not of those it may not: a playlist or a script opens other files, and a new kind of them would be missing on the second list. A test says when ffmpeg knows a kind that is on neither.

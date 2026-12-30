@@ -351,6 +351,8 @@ impl Project {
         p.media.iter_mut().flat_map(|m| &mut m.talks).for_each(|t| t.words = Default::default());
         // what is hidden stays hidden
         p.media.iter_mut().for_each(|m| m.talks.retain(|t| !t.hidden.is_empty()));
+        p.media.iter_mut().for_each(|m| m.filed = Default::default());
+        p.folders.clear();
         p.in_all_lines(|p| {
             p.bin = None;
             p.tracks.iter_mut().flat_map(|t| &mut t.clips).for_each(|c| c.forget_cuts());

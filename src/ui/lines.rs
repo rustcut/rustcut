@@ -288,9 +288,10 @@ impl Editor {
         }
     }
 
-    /// ask for a new name of a timeline
+    /// ask for a new name of a timeline or a folder
     pub fn name_line(&mut self, id: Id) {
-        self.lines.naming = self.p.media(id).map(|m| (id, m.shown().into(), false));
+        let name = self.p.folder(id).map(|f| f.name.clone()).or(self.p.media(id).map(|m| m.shown().into()));
+        self.lines.naming = name.map(|n| (id, n, false));
     }
 }
 
@@ -362,12 +363,17 @@ pub fn naming(ed: &mut Editor) {
     let ctx = ed.ctx.clone();
     let mut done = false;
     let r = modal(&ctx, "name timeline", 300.0, |ui| {
-        ui.heading(t!("Name of the timeline"));
+        ui.heading(if ed.p.folder(id).is_some() { t!("Name of the folder") } else { t!("Name of the timeline") });
         ui.add_space(6.0);
         let field = egui::Id::unique("timeline name");
         let r = ui.add(TextEdit::singleline(&mut name).id(field).char_limit(200).desired_width(f32::INFINITY));
         if !focused {
             r.request_focus();
+            // typing replaces the name that is there
+            let mut state = egui::text_edit::TextEditState::load(ui.ctx(), field).unwrap_or_default();
+            let all = egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(name.chars().count()));
+            state.cursor.set_char_range(Some(all));
+            state.store(ui.ctx(), field);
         }
         done = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         ui.add_space(8.0);
@@ -381,7 +387,11 @@ pub fn naming(ed: &mut Editor) {
     if done {
         let name = name.trim();
         if !name.is_empty() {
-            ed.edit().media.iter_mut().filter(|m| m.id == id).for_each(|m| m.name = name.into());
+            let p = ed.edit();
+            match p.folders.iter_mut().find(|f| f.id == id) {
+                Some(f) => f.name = name.into(),
+                None => p.media.iter_mut().filter(|m| m.id == id).for_each(|m| m.name = name.into()),
+            }
         }
     } else if !r.should_close() {
         ed.lines.naming = Some((id, name, true));

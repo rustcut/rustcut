@@ -8,6 +8,7 @@ mod audio;
 mod capture;
 mod checkup;
 mod cli;
+mod collect;
 mod crash;
 mod export;
 mod fetch;

@@ -95,6 +95,8 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
         ui.separator();
         item(ed, ui, Action::MakeMulticam, true);
     });
+    let baked = ed.can(Action::Unbake);
+    item(ed, ui, if baked { Action::Unbake } else { Action::Bake }, kind == TrackKind::Video);
     ui.separator();
     item(ed, ui, Action::Freeze, media && kind == TrackKind::Video);
     if kind == TrackKind::Video && !c.freeze && ed.p.media_of(&c).is_some_and(|m| m.video && !m.still && !m.is_line()) {

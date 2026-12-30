@@ -14,12 +14,12 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.4 | Text, speech to text, captions, editing by transcript | 8 | 10 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
-| 0.7 | Large projects and several cameras | 4 | 10 | 23 |
+| 0.7 | Large projects and several cameras | 6 | 11 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 14 |
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 14 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 146 of 270 done, 77 started.
+**Until production:** 148 of 270 done, 78 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -271,7 +271,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 **Speed**
 - [ ] Proxies made in the background, swapped for the originals on export. *So far: works on Linux, scrubbing shows a picture in about 10 ms. Not tried on real Windows and with camera footage.*
 - [ ] Background rendering of sections too heavy to play live
-- [ ] Bake a clip or a section into a file, and unpack it again
+- [x] Bake a clip or a section into a file, and unpack it again
 - [x] Editing starts while media is still importing
 - [ ] Cache with a size limit, chosen location and one-click cleanup. *So far: limit and cleanup, not the location.*
 
@@ -282,15 +282,15 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Automatic switching to whoever is speaking. *So far: works with made up voices, one camera close to each. Not tried with real people.*
 
 **Media**
-- [ ] Bins, smart bins, tags, ratings, notes and search. *So far: a filter by name.*
-- [ ] Collect, trim and archive a project with its media
-- [ ] Find unused, missing and duplicate media. *So far: missing files.*
+- [ ] Bins, smart bins, tags, ratings, notes and search. *So far: all but bins that fill themselves, there is a filter by stars, colour, use and missing files.*
+- [ ] Collect, trim and archive a project with its media. *So far: collecting, whole files.*
+- [ ] Find unused, missing and duplicate media. *So far: unused and missing files.*
 
 **Precision**
 - [x] Source and program monitors with three-point editing
 - [ ] Sound and picture of one clip cut at different places, and still one clip
 - [ ] Find any clip, marker or text on the timeline by its name
-- [ ] Select clips by what they share: the file, the colour, an effect
+- [x] Select clips by what they share: the file, the colour, an effect
 - [ ] Project templates, version history and notes for reviewers. *So far: the last ten versions of every project are kept.*
 
 **Exchange and delivery**

@@ -15,6 +15,7 @@ pub enum Action {
     Projects,
     Save,
     SaveAs,
+    Collect,
     SaveTemplate,
     Import,
     ImportCaptions,
@@ -63,6 +64,8 @@ pub enum Action {
     OpenCompound,
     LeaveTimeline,
     MakeIndependent,
+    Bake,
+    Unbake,
     NewTimeline,
     Rename,
     OnOff,
@@ -171,6 +174,7 @@ impl Action {
             Projects,
             Save,
             SaveAs,
+            Collect,
             SaveTemplate,
             Import,
             ImportCaptions,
@@ -219,6 +223,8 @@ impl Action {
             OpenCompound,
             LeaveTimeline,
             MakeIndependent,
+            Bake,
+            Unbake,
             NewTimeline,
             Rename,
             OnOff,
@@ -337,6 +343,7 @@ impl Action {
             Action::Projects => ("All projects", "Ctrl+Shift+O"),
             Action::Save => ("Save", "Ctrl+S"),
             Action::SaveAs => ("Save as", "Ctrl+Alt+S"),
+            Action::Collect => ("Collect files", ""),
             Action::Import => ("Import media", "Ctrl+I"),
             Action::ImportCaptions => ("Import captions", ""),
             Action::Export => ("Export", "Ctrl+E"),
@@ -383,6 +390,8 @@ impl Action {
             Action::TakeApart => ("Take the compound clip apart", "Ctrl+Shift+Alt+G"),
             Action::OpenCompound => ("Open the compound clip", "Ctrl+Down"),
             Action::LeaveTimeline => ("Back to the outer timeline", "Ctrl+Up"),
+            Action::Bake => ("Bake for smooth playback", ""),
+            Action::Unbake => ("Unpack the baked clip", ""),
             Action::MakeIndependent => ("Give the compound clip a timeline of its own", ""),
             Action::NewTimeline => ("New timeline", ""),
             Action::Rename => ("Rename the clip", "F2"),
@@ -490,6 +499,8 @@ impl Action {
             Action::ShowTranscript => "text words speech edit cut by text transcribe filler um silence pauses clean swear",
             Action::Beep => "censor bleep swear profanity hide mute transcript",
             Action::Listen => "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text",
+            Action::Collect => "archive copy gather package consolidate backup media another computer",
+            Action::Bake | Action::Unbake => "render cache in place replace flatten prerender freeze lag slow heavy smooth",
             Action::Export => "render deliver save video share publish",
             Action::Settings => "preferences options",
             Action::Plugins => "vst vst2 vst3 clap audio effects manager scan",
@@ -582,6 +593,7 @@ impl Editor {
             Action::Projects => self.all_projects(),
             Action::Save => self.save(),
             Action::SaveAs => self.ask(Ask::SaveAs),
+            Action::Collect => self.collect_files(),
             Action::Import => self.ask(Ask::Import),
             Action::ImportCaptions => self.ask(Ask::Captions),
             Action::Export => self.show_export = true,
@@ -716,6 +728,7 @@ impl Editor {
             | Action::LeaveTimeline
             | Action::MakeIndependent
             | Action::NewTimeline => self.line_act(a),
+            Action::Bake | Action::Unbake => self.bake_act(a),
             Action::Rename => {
                 if self.sel.is_empty() {
                     self.sel = self.under_head(head).into_iter().take(1).collect();
@@ -965,6 +978,8 @@ impl Editor {
             Action::Ungroup => sel().iter().any(|id| self.p.clip(*id).is_some_and(|c| c.group.is_some())),
             Action::OpenCompound | Action::TakeApart => sel().iter().any(|id| line(id).is_some()),
             Action::LeaveTimeline => self.way().len() > 1,
+            Action::Bake => sel().iter().any(|id| self.p.clip(*id).is_some_and(|c| self.p.media_of(c).is_none_or(|m| m.baked.is_none()))),
+            Action::Unbake => sel().iter().any(|id| self.p.clip(*id).and_then(|c| self.p.media_of(c)?.baked).is_some()),
             Action::MakeIndependent => sel().iter().filter_map(line).any(|m| self.p.uses(m) > 1),
             Action::Split
             | Action::SplitScenes

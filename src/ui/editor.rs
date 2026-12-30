@@ -144,6 +144,7 @@ pub struct Editor {
     pub music: crate::ui::music::State,
     pub record: crate::ui::record::State,
     pub lines: crate::ui::lines::State,
+    pub bake: crate::ui::bake::State,
     pub multicam: crate::ui::multicam::State,
     pub prompter: crate::ui::prompter::State,
     pub captions: crate::ui::captions::State,
@@ -208,6 +209,8 @@ pub struct Editor {
     pub source: Option<Id>,
     /// the file clicked in the library, its clips are outlined on the timeline
     pub lit: Option<Id>,
+    /// the folder that is open in the library, new files go into it, see `open_folder`
+    pub folder: Id,
     /// files from another program that were let go over the window, until somebody takes them
     pub dropped: Vec<PathBuf>,
     /// such files are over the timeline
@@ -306,6 +309,7 @@ impl Editor {
             music: Default::default(),
             record: Default::default(),
             lines: Default::default(),
+            bake: Default::default(),
             multicam: Default::default(),
             prompter: Default::default(),
             captions: Default::default(),
@@ -348,6 +352,7 @@ impl Editor {
             capture: false,
             source: None,
             lit: None,
+            folder: 0,
             dropped: vec![],
             over_tracks: false,
             source_focus: false,
@@ -582,11 +587,12 @@ impl Editor {
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, pasting, keys, files, export, music, record, lines, prompter, captions, speech, transcript, spectrum, loud, skim,
-            focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, viewer, mixer,
+            trial, tried, typing, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, transcript, spectrum, loud, skim,
+            focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
             multicam,
         } = self;
         *typing = None;
+        *folder = 0;
         (*trial, *pasting, *skim, *pipette, *source, *lit, *scenes, viewer.expect) = (None, None, None, None, None, None, None, None);
         [tried, focus_text, focus_name, cropping, start_crop, capture].into_iter().for_each(|on| *on = false);
         (*music, *lines, *captions, *loud, *tracing) = Default::default();
@@ -597,6 +603,7 @@ impl Editor {
         files.forget();
         export.forget();
         record.forget();
+        bake.forget();
         prompter.forget();
         speech.forget();
         transcript.forget();
@@ -1056,10 +1063,13 @@ impl Editor {
         }
         self.importing += 1;
         let known = self.p.media.clone();
+        let filed = Filed { folder: self.open_folder(), ..Default::default() };
         let (tx, ctx, now) = (self.tx.clone(), self.ctx.clone(), self.opened);
         std::thread::spawn(move || {
             let send = |m| _ = tx.send(Msg::Here(now, Box::new(m)));
-            let look = |p: &PathBuf| known.iter().find(|m| m.path == *p).cloned().map_or_else(|| probe(p), Ok);
+            let look = |p: &PathBuf| {
+                known.iter().find(|m| m.path == *p).cloned().map_or_else(|| probe(p).map(|m| Media { filed: filed.clone(), ..m }), Ok)
+            };
             let mut all = vec![];
             let (files, paths): (Vec<_>, Vec<_>) = unfold(paths).into_iter().partition(|p| luts::is_lut(p));
             if !files.is_empty() {
@@ -1177,6 +1187,7 @@ impl Editor {
         }
         self.watch_files();
         self.lines_tick();
+        self.bake_tick();
         self.thumbs_tick();
         self.record_tick();
         self.prompter_tick();

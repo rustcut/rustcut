@@ -6,6 +6,7 @@ use eframe::egui::{self, Sense, Ui, vec2};
 pub mod effects;
 mod elements;
 pub mod emoji;
+pub mod folders;
 pub mod freesound;
 mod layouts;
 pub mod looks;

@@ -60,10 +60,15 @@ pub struct Project {
     /// Effects from files that it uses, as they were when it was saved. `packed` brings them up to date.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub effect_files: Vec<Arc<str>>,
+    /// those of the library
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub folders: Vec<Folder>,
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = HIDES;
+pub const VERSION: u32 = FILED;
+/// Its files lie in folders, or have stars, colours or notes. An older rustcut would forget them with the first save.
+pub const FILED: u32 = 16;
 /// Words in it are hidden under a beep. An older rustcut would play them.
 pub const HIDES: u32 = 14;
 /// It knows what is said in its files. An older rustcut would forget that.
@@ -131,6 +136,7 @@ impl Default for Project {
             luts: vec![],
             plugins: Default::default(),
             effect_files: vec![],
+            folders: vec![],
         };
         p.add_track(TrackKind::Video);
         p.add_track(TrackKind::Audio);

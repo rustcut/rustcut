@@ -122,7 +122,9 @@ fn cached(dir: &Path) -> Vec<(SystemTime, u64, PathBuf)> {
     let files = std::fs::read_dir(dir).into_iter().flatten().flatten();
     files
         .filter(|e| {
-            e.path().extension().is_some_and(|x| ["sound", "pcm", "proxy", "steady", "people", "heard", "part"].iter().any(|k| x == *k))
+            e.path()
+                .extension()
+                .is_some_and(|x| ["sound", "pcm", "proxy", "steady", "people", "heard", "mov", "part"].iter().any(|k| x == *k))
         })
         .filter_map(|e| {
             let m = e.metadata().ok().filter(|m| m.is_file())?;
@@ -191,7 +193,9 @@ pub(super) fn clean(dir: &Path, max: u64) {
         if total <= max {
             break;
         }
-        let writing = path.extension().is_some_and(|x| x == "part") && when.elapsed().unwrap_or_default() < Duration::from_secs(600);
+        // "x.part", and "x.part.mov" of a baked clip
+        let writing = path.file_name().is_some_and(|n| n.to_string_lossy().contains(".part"))
+            && when.elapsed().unwrap_or_default() < Duration::from_secs(600);
         if !writing && drop_unused(&path) {
             total -= len;
         }

@@ -400,6 +400,23 @@ msgstr "У видео неверная длина"
 msgid "no ffmpeg"
 msgstr "нет ffmpeg"
 
+# ---------- collect.rs ----------
+
+msgid "Media"
+msgstr "Медиа"
+
+msgid "could not write to {}: {}"
+msgstr "не удалось записать в {}: {}"
+
+msgid "{n} (unfinished)"
+msgstr "{n} (не закончено)"
+
+msgid "could not open {}: {}"
+msgstr "не удалось открыть {}: {}"
+
+msgid "{} got shorter while it was copied"
+msgstr "Файл {} стал короче, пока его копировали"
+
 # ---------- export/captions.rs ----------
 
 msgid "Could not open {name}: {e}"
@@ -570,9 +587,6 @@ msgstr "Изучаем движение камеры"
 
 msgid "there are too many files with this name"
 msgstr "слишком много файлов с таким именем"
-
-msgid "could not write to {}: {}"
-msgstr "не удалось записать в {}: {}"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "всё записано, но переименовать не удалось: {why}. Результат лежит здесь: {}"
@@ -1168,6 +1182,17 @@ msgstr "Запись"
 
 msgid "Record everything from the start of playback until you stop, over what was there"
 msgstr "Запись всего с начала воспроизведения до остановки, поверх того, что было"
+
+# ---------- model/bake.rs ----------
+
+msgid "A multicam clip can't be baked. Make a compound clip of it first"
+msgstr "Мультикамерный клип запечь нельзя. Сначала сделайте из него составной"
+
+msgid "360° videos can't be baked"
+msgstr "Видео 360° запечь нельзя"
+
+msgid "There is no picture in it, sound needs no baking"
+msgstr "Здесь только звук, запекать его не нужно"
 
 # ---------- model/blend.rs ----------
 
@@ -2888,6 +2913,12 @@ msgstr "На кривой скорости может быть до 1000 точ�
 
 msgid "A file can have up to 200000 beats"
 msgstr "У файла может быть до 200000 ударов"
+
+msgid "A project can have up to 1000 folders"
+msgstr "В проекте может быть до 1000 папок"
+
+msgid "A note can have up to 5000 characters"
+msgstr "Заметка может быть длиной до 5000 знаков"
 
 msgid "The script can have up to 200000 characters"
 msgstr "В тексте суфлёра может быть до 200000 знаков"
@@ -4770,6 +4801,30 @@ msgstr "Свой таймлайн: {c}"
 msgid "Renamed {} to {}"
 msgstr "Переименовано: {} в {}"
 
+msgid "Added the folder {}"
+msgstr "Добавлена папка: {}"
+
+msgid "Removed the folder {}"
+msgstr "Убрана папка: {}"
+
+msgid "Moved the folder {}"
+msgstr "Перемещена папка: {}"
+
+msgid "Moved {of} into {}"
+msgstr "Перемещено в папку «{1}»: {of}"
+
+msgid "Moved {of} out of the folder"
+msgstr "Вынуто из папки: {of}"
+
+msgid "Rated {of}"
+msgstr "Новая оценка: {of}"
+
+msgid "Coloured {of}"
+msgstr "Новый цвет: {of}"
+
+msgid "Changed the note of {of}"
+msgstr "Изменена заметка: {of}"
+
 msgid "a text"
 msgstr "текст"
 
@@ -5627,9 +5682,6 @@ msgstr "На этих дорожках ничего не слышно"
 msgid "this template is damaged"
 msgstr "этот шаблон повреждён"
 
-msgid "could not open {}: {}"
-msgstr "не удалось открыть {}: {}"
-
 msgid "{} is larger than 8 GB, that is too much for a template"
 msgstr "{} больше 8 ГБ, для шаблона это слишком много"
 
@@ -5730,6 +5782,9 @@ msgstr "Сохранить"
 
 msgid "Save as"
 msgstr "Сохранить как"
+
+msgid "Collect files"
+msgstr "Собрать файлы проекта"
 
 msgid "Import media"
 msgstr "Импорт файлов"
@@ -5872,6 +5927,12 @@ msgstr "Открыть составной клип"
 
 msgid "Back to the outer timeline"
 msgstr "Назад во внешний таймлайн"
+
+msgid "Bake for smooth playback"
+msgstr "Запечь для плавного просмотра"
+
+msgid "Unpack the baked clip"
+msgstr "Распаковать запечённый клип"
 
 msgid "Give the compound clip a timeline of its own"
 msgstr "Дать составному клипу свой таймлайн"
@@ -6166,6 +6227,12 @@ msgstr "цензура мат ругань запикать заглушить �
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "авто автоматические субтитры расшифровка распознавание речи транскрипция голос текст сабы"
+
+msgid "archive copy gather package consolidate backup media another computer"
+msgstr "архив копия перенести упаковать бэкап резервная другой компьютер"
+
+msgid "render cache in place replace flatten prerender freeze lag slow heavy smooth"
+msgstr "рендер кэш заменить предпросмотр тормозит лагает медленно тяжёлый плавно"
 
 msgid "render deliver save video share publish"
 msgstr "рендер вывод сохранить видео поделиться опубликовать"
@@ -6606,6 +6673,14 @@ msgstr "Обновить"
 
 msgid "rustcut {} is out"
 msgstr "Вышел rustcut {}"
+
+# ---------- ui/bake.rs ----------
+
+msgid "This clip could not be baked, so it plays as before: {e}"
+msgstr "Клип не запёкся и играет как раньше: {e}"
+
+msgid "it needs up to {}, and there is not enough room for that where the cache is"
+msgstr "нужно до {}, а на диске с кэшем столько места нет"
 
 # ---------- ui/captions.rs ----------
 
@@ -7534,6 +7609,53 @@ msgstr "Загрузка с {}, один раз. Потом работает б�
 msgid "{} of {}"
 msgstr "{} из {}"
 
+# ---------- ui/files/collect.rs ----------
+
+msgid "My project"
+msgstr "Мой проект"
+
+msgid "{} of {} copied"
+msgstr "Скопировано {} из {}"
+
+msgid "You can go on working. What you change now is not in the copy."
+msgstr "Можно работать дальше. В копию попадёт проект, каким он был в начале."
+
+msgid "The project and its files are in this folder. You go on in the one you had open."
+msgstr "Проект и его файлы лежат в этой папке. Открытым остался прежний проект."
+
+msgid "Copies this project and its videos, sounds and pictures into one new folder, to keep it or take it to another computer. Your files stay where they are."
+msgstr "Копирует проект вместе с видео, звуками и картинками в одну новую папку: для архива или чтобы перенести на другой компьютер. Сами файлы остаются на месте."
+
+msgid "Also files that are not on a timeline"
+msgstr "Вместе с файлами, которых нет на таймлайне"
+
+msgid "Looking at the files..."
+msgstr "Проверка файлов..."
+
+msgid "1 file, {size}"
+msgstr "1 файл, {size}"
+
+msgid "{n} files, {size}"
+msgstr "{n} {n|файл|файла|файлов}, {size}"
+
+msgid "{} free there"
+msgstr "Там свободно {}"
+
+msgid "Missing, so not in the copy: {}"
+msgstr "Потеряны и не попадут в копию: {}"
+
+msgid "Fonts and plugins are not copied, the other computer needs: {}"
+msgstr "Шрифты и плагины не копируются, на другом компьютере понадобятся: {}"
+
+msgid "Collect"
+msgstr "Собрать"
+
+msgid "{first} and {more} more"
+msgstr "{first} и ещё {more}"
+
+msgid "Stopped, nothing was left behind"
+msgstr "Копирование остановлено, лишних файлов не осталось"
+
 # ---------- ui/files/drafts.rs ----------
 
 msgid "could not write to {}: {e}"
@@ -7590,14 +7712,14 @@ msgstr "Не удалось переименовать проект: {e}"
 msgid "The recording has ended and was put on the timeline. Do that again to leave the project"
 msgstr "Запись закончена и ложится на таймлайн. Повторите, чтобы выйти из проекта"
 
-msgid "My project"
-msgstr "Мой проект"
-
 msgid "{} is already open in another rustcut window"
 msgstr "{} уже открыт в другом окне rustcut"
 
 msgid "{e}. It was opened without a name, so its file stays as it was"
 msgstr "{e}. Проект открыт без имени, так что его файл не изменится"
+
+msgid "Files are still being copied. Wait for them, or stop that first"
+msgstr "Файлы ещё копируются. Дождитесь конца или сначала остановите копирование"
 
 msgid "An export is still running"
 msgstr "Экспорт ещё идёт"
@@ -8458,6 +8580,18 @@ msgstr "Мультикам"
 
 msgid "Picture"
 msgstr "Картинка"
+
+msgid "Baked, {}"
+msgstr "Запечён, {}"
+
+msgid "Baking, {} %"
+msgstr "Запекается, {} %"
+
+msgid "Is baked in a moment"
+msgstr "Скоро запечётся"
+
+msgid "Could not be baked"
+msgstr "Не удалось запечь"
 
 msgid "On or off"
 msgstr "Включить или выключить"
@@ -9800,6 +9934,68 @@ msgstr "Щёлкните, чтобы добавить, или перетащит
 msgid "Double click to add it, or drag it onto the video"
 msgstr "Щёлкните дважды, чтобы добавить, или перетащите на видео"
 
+# ---------- ui/library/folders.rs ----------
+
+msgid "Filter"
+msgstr "Показать только нужные файлы"
+
+msgid "At least"
+msgstr "Оценка не ниже"
+
+msgid "Not used on a timeline"
+msgstr "Нет на таймлайне"
+
+msgid "Missing files"
+msgstr "Потерянные файлы"
+
+msgid "Show all files"
+msgstr "Показать все файлы"
+
+msgid "1 star"
+msgstr "1 звезда"
+
+msgid "{n} stars"
+msgstr "{n} {n|звезда|звезды|звёзд}"
+
+msgid "No rating"
+msgstr "Без оценки"
+
+msgid "Back to the folder {}"
+msgstr "Назад в папку «{}»"
+
+msgid "Back to all files"
+msgstr "Назад ко всем файлам"
+
+msgid "Empty"
+msgstr "Пусто"
+
+msgid "1 file"
+msgstr "1 файл"
+
+msgid "{n} files"
+msgstr "{n} {n|файл|файла|файлов}"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Remove folder"
+msgstr "Убрать папку"
+
+msgid "What is in it stays in the project"
+msgstr "Всё, что в ней лежит, останется в проекте"
+
+msgid "Move to folder"
+msgstr "Переместить в папку"
+
+msgid "No folder"
+msgstr "Без папки"
+
+msgid "No file fits this search"
+msgstr "Ничего не найдено"
+
+msgid "This folder is empty. Drop files here, or drag some in from the list"
+msgstr "В папке пусто. Перетащите сюда файлы с компьютера или из списка"
+
 # ---------- ui/library/freesound.rs ----------
 
 msgid "Search freesound.org"
@@ -9995,6 +10191,9 @@ msgstr "Добавить файлы в проект"
 msgid "Record the microphone while the video plays"
 msgstr "Записать микрофон, пока играет видео"
 
+msgid "New folder"
+msgstr "Новая папка"
+
 msgid "List"
 msgstr "Список"
 
@@ -10016,14 +10215,11 @@ msgstr "Перетащите сюда файлы или щёлкните"
 msgid "Video, sound and pictures"
 msgstr "Видео, звук и картинки"
 
-msgid "No file with that name"
-msgstr "Нет файла с таким именем"
-
 msgid "Open now"
 msgstr "Открыт сейчас"
 
-msgid "Rename"
-msgstr "Переименовать"
+msgid "New folder with this"
+msgstr "Новая папка с этим файлом"
 
 msgid "Add to timeline"
 msgstr "Добавить на таймлайн"
@@ -10037,8 +10233,8 @@ msgstr "Следующее место на таймлайне"
 msgid "Replace everywhere"
 msgstr "Заменить везде"
 
-msgid "Show details"
-msgstr "Показать сведения"
+msgid "Note and details"
+msgstr "Заметка и сведения"
 
 msgid "Remove from project"
 msgstr "Убрать из проекта"
@@ -10091,10 +10287,10 @@ msgstr "один раз"
 msgid "{n} times"
 msgstr "{n} {n|раз|раза|раз}"
 
-# ---------- ui/library/mod.rs ----------
+msgid "A note, to find it by later"
+msgstr "Заметка, по ней файл легко найти"
 
-msgid "Media"
-msgstr "Медиа"
+# ---------- ui/library/mod.rs ----------
 
 msgid "Elements"
 msgstr "Элементы"
@@ -10370,6 +10566,9 @@ msgstr "Этот таймлайн не стоит ни в одном друго�
 
 msgid "Double click to rename"
 msgstr "Щёлкните дважды, чтобы переименовать"
+
+msgid "Name of the folder"
+msgstr "Название папки"
 
 msgid "Name of the timeline"
 msgstr "Имя таймлайна"
@@ -11339,8 +11538,8 @@ msgstr "слишком громко"
 
 # ---------- ui/preview/mod.rs ----------
 
-msgid "This is a lot for your computer, so the player is less sharp until you stop. The export is not affected"
-msgstr "Для компьютера это много, поэтому до остановки картинка менее чёткая. На экспорт это не влияет"
+msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
+msgstr "Для компьютера это много, поэтому до остановки картинка менее чёткая. Поможет запечь тяжёлый клип, на экспорт это не влияет"
 
 msgid "Fit the picture again"
 msgstr "Снова вписать картинку"
@@ -12748,9 +12947,6 @@ msgstr "Все сразу, {n} видео или фото. Каждое в ка�
 
 msgid "Drop your clips here or click"
 msgstr "Перетащите сюда свои клипы или нажмите"
-
-msgid "Empty"
-msgstr "Пусто"
 
 msgid "Short, at {:.0} %"
 msgstr "Короткий, {:.0} %"

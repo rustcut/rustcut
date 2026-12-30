@@ -27,7 +27,7 @@ pub fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
-        rename(&tmp, path)?;
+        rename_file(&tmp, path)?;
         // the new name is only safe from a power cut once the folder is written too
         #[cfg(unix)]
         let _ = std::fs::File::open(dir).and_then(|d| d.sync_all());
@@ -41,7 +41,7 @@ pub fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 /// Virus scanners and programs like OneDrive hold a file for a moment, on Windows nobody can replace it then.
-fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+pub fn rename_file(from: &Path, to: &Path) -> std::io::Result<()> {
     let mut r = std::fs::rename(from, to);
     for _ in 0..20 {
         // no access, somebody has it open, somebody has locked it
@@ -117,6 +117,7 @@ impl Project {
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let needs = match () {
+            _ if !self.folders.is_empty() || self.media.iter().any(|m| m.filed != Filed::default()) => FILED,
             _ if self.media.iter().any(Media::hides) => HIDES,
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
             _ if rows => TICKER_GAP,
@@ -200,11 +201,12 @@ impl Project {
         p.effect_files.truncate(EFFECT_FILES_MOST.most);
         p.hold();
         p.tidy_traces();
+        p.tidy_folders();
         p.media.iter_mut().for_each(|m| m.tidy_talks());
         p.media.iter_mut().filter_map(|m| m.credit.as_mut()).for_each(|c| c.tidy());
         // half of the numbers stay free, or a project from a stranger opens once and is damaged after the first save
         let given = if p.next_id < FAR as Id / 2 { p.next_id } else { 1 };
-        p.next_id = p.media.iter().map(|m| m.id.saturating_add(1)).fold(given, Id::max);
+        p.next_id = p.media.iter().map(|m| m.id).chain(p.folders.iter().map(|f| f.id)).map(|id| id.saturating_add(1)).fold(given, Id::max);
         bad |= p.next_id > FAR as Id / 2;
         let mut ids: BTreeSet<Id> = p.media.iter().filter(|m| m.is_line()).map(|m| m.id).collect();
         // which of two timelines is the open one nobody can tell
