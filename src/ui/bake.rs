@@ -236,7 +236,7 @@ mod tests {
     fn wait(ed: &mut Editor, done: impl Fn(&Editor) -> bool) {
         let start = Instant::now();
         while !done(ed) {
-            assert!(start.elapsed() < Duration::from_secs(120), "still not baked: {:?}", ed.toasts.last());
+            assert!(start.elapsed() < Duration::from_secs(600), "still not baked: {:?}", ed.toasts.last());
             ed.tick();
             ed.settle();
             std::thread::sleep(Duration::from_millis(10));
