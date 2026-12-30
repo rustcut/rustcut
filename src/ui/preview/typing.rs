@@ -1,11 +1,13 @@
 //! Typing on the text in the player. A field that nobody sees takes the keys, and the cursor is drawn where the letters are.
 use super::handles::{View, corners};
-use crate::model::{Clip, EMOJI, Id, Kind, TextStyle};
-use crate::render::Caret;
+use crate::model::{Clip, EMOJI, Id, Kind, MotionKind, Project, TextStyle, set_credits};
+use crate::render::{Caret, roll_of};
 use crate::ui::{Editor, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{self, CursorIcon, Painter, PointerButton, Pos2, Rect, Response, Shape, Stroke, TextEdit, Ui, UiBuilder, Vec2, vec2};
+use std::collections::BTreeSet;
+use std::sync::Arc;
 
 pub struct Typing {
     clip: Id,
@@ -14,6 +16,47 @@ pub struct Typing {
     places: Vec<Caret>,
     of: Option<TextStyle>,
     changed: f64,
+}
+
+/// The project to show. While somebody writes on a text it stands there whole, with all that is grouped with it, or one would type
+/// into a picture where the letters are still on their way.
+pub fn written(ed: &mut Editor) -> Arc<Project> {
+    let field = ed.writing.as_ref().filter(|w| ed.ctx.memory(|m| m.has_focus(w.0))).map(|w| w.1.clone());
+    let ids = ed.typing.as_ref().map(|t| [t.clip].into()).or(field).filter(|_| ed.rate == 0.0 && ed.skim.is_none());
+    let Some(ids) = ids else {
+        ed.at_rest = None;
+        return ed.p.clone();
+    };
+    if let Some(r) = ed.at_rest.as_ref().filter(|r| Arc::ptr_eq(&r.0, &ed.p) && r.1 == ids) {
+        return r.2.clone();
+    }
+    let mut p = (*ed.p).clone();
+    p.with_groups(&ids).into_iter().for_each(|id| p.clip_mut(id).into_iter().for_each(Clip::at_rest));
+    let p = Arc::new(p);
+    ed.at_rest = Some((ed.p.clone(), ids, p.clone()));
+    p
+}
+
+/// Text that was pasted for credits is a list of who did what: it is set like credits, and they last long enough to be read.
+pub fn pasted(ed: &mut Editor, ui: &Ui, ids: &BTreeSet<Id>) {
+    if !ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Paste(_)))) {
+        return;
+    }
+    for id in ids {
+        let p = ed.edit();
+        let Some(c) = p.clip_mut(*id).filter(|c| c.rolls()) else { continue };
+        let text = set_credits(c.words().unwrap_or(""));
+        c.write(text);
+        let p = ed.p.clone();
+        let Some(c) = p.clip(*id) else { continue };
+        let Some(m) = c.anim_loop.iter().find(|m| m.kind == MotionKind::Credits) else { continue };
+        let natural = ed.renderer.natural(&p, c);
+        let (far, _) = roll_of(&p, c, m, 0.0, natural);
+        let len = (far / crate::ui::library::titles::calm(&p)).ceil() as i64;
+        if len > c.len {
+            ed.edit().trim_end(*id, c.start + len, false);
+        }
+    }
 }
 
 /// Can one type into this clip? An emoji is a picture.
@@ -74,7 +117,9 @@ impl Editor {
     pub(super) fn type_at(&mut self, clip: Id, quad: [Pos2; 4], at: Pos2, whole_word: bool) {
         let p = self.p.clone();
         let Some(c) = p.clip(clip).filter(|c| can(c)) else { return };
-        let (text, places) = (c.words().unwrap_or(""), self.renderer.places(&p, c));
+        let mut c = c.clone();
+        c.at_rest();
+        let (text, places) = (c.words().unwrap_or(""), self.renderer.places(&p, &c));
         let n = nearest(&places, text, Sheet::new(quad).find(at));
         let cursor = if whole_word { word(text, n) } else { (n, n) };
         self.typing = Some(Typing { clip, cursor: Some(cursor), places, of: None, changed: self.ctx.input(|i| i.time) });
@@ -144,10 +189,13 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
         if let Some(Clip { kind: Kind::Text(s), .. }) = ed.edit().clip_mut(t.clip) {
             s.text = text.clone();
         }
+        pasted(ed, ui, &[t.clip].into());
         t.changed = time;
     }
     let p = ed.p.clone();
-    if let Some(c) = p.clip(t.clip) {
+    if let Some(mut c) = p.clip(t.clip).cloned() {
+        c.at_rest();
+        let c = &c;
         let style = if let Kind::Text(s) = &c.kind { Some(s.clone()) } else { None };
         if t.of != style {
             t.places = ed.renderer.places(&p, c);

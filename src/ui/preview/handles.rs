@@ -106,7 +106,7 @@ fn seen(r: &mut Renderer, p: &Project, v: View) -> Vec<Seen> {
 
 /// Where the picture of a clip is on the screen, clockwise from its top left.
 pub(super) fn corners(ed: &mut Editor, v: View, id: Id) -> Option<[Pos2; 4]> {
-    let p = ed.p.clone();
+    let p = super::typing::written(ed);
     seen(&mut ed.renderer, &p, v).into_iter().find(|s| s.id == id && !s.lock).map(|s| s.quad.map(|q| v.show(q)))
 }
 
@@ -716,7 +716,7 @@ pub(super) fn shaped([l, t, r, b]: [f32; 4], side: usize, ratio: f32) -> [f32; 4
 }
 
 pub fn paint(ed: &mut Editor, drag: &Option<Drag>, v: View, area: Rect, ui: &Ui, painter: &Painter) {
-    let p = ed.p.clone();
+    let p = super::typing::written(ed);
     let seen = seen(&mut ed.renderer, &p, v);
     let sel = ed.selected();
     for s in seen.iter().filter(|s| s.hidden && v.pick && ed.rate == 0.0) {

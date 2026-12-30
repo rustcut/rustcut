@@ -163,6 +163,10 @@ pub struct Editor {
     pub packs: crate::ui::packs::State,
     /// a text that is typed into in the player
     pub typing: Option<crate::ui::preview::typing::Typing>,
+    /// the field for words that has the keys, and whose words they are
+    pub writing: Option<(egui::Id, BTreeSet<Id>)>,
+    /// see `preview::typing::written`
+    pub at_rest: Option<(Arc<Project>, BTreeSet<Id>, Arc<Project>)>,
     /// a clip was clicked in the player or on the timeline
     pub clicked: bool,
     /// a command wants this panel on screen
@@ -332,6 +336,8 @@ impl Editor {
             freesound: Default::default(),
             packs: Default::default(),
             typing: None,
+            writing: None,
+            at_rest: None,
             clicked: false,
             show_panel: None,
             float_panel: None,
@@ -597,11 +603,12 @@ impl Editor {
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
+            trial, tried, typing, writing, at_rest, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
             multicam,
         } = self;
         *typing = None;
+        (*writing, *at_rest) = (None, None);
         *folder = 0;
         (*trial, *pasting, *skim, *pipette, *source, *lit, *scenes, viewer.expect) = (None, None, None, None, None, None, None, None);
         [tried, focus_text, focus_name, cropping, start_crop, capture].into_iter().for_each(|on| *on = false);

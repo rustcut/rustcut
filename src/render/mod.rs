@@ -17,6 +17,9 @@ mod grade_tests;
 #[cfg(test)]
 mod key_tests;
 mod layout;
+mod letters;
+#[cfg(test)]
+mod letters_tests;
 #[cfg(test)]
 mod lottie_tests;
 mod mask;

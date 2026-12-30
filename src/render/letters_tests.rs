@@ -1,0 +1,126 @@
+//! Letters that change while a text comes in: what one sees must not jump, flicker or shake.
+use super::*;
+use crate::model::*;
+
+const FPS: Fps = Fps { num: 30, den: 1 };
+
+fn text(words: &str, m: Motion, len: i64) -> Clip {
+    let style = TextStyle { text: words.into(), size: 120.0, ..Default::default() };
+    let mut c = Clip::new(4, Kind::Text(style), 0, len);
+    if MotionKind::LOOP.contains(&m.kind) {
+        c.anim_loop.push(m)
+    } else {
+        c.anim_in.push(m)
+    }
+    c
+}
+
+#[test]
+fn mixed_up_signs_keep_every_letter_in_its_place() {
+    let mut t = Text::default();
+    for words in ["Winter illusion 2027", "Жёлтый щит, 100 %", "Να είσαι καλά"] {
+        let c = text(words, Motion { len: 45, ..Motion::new(MotionKind::Scramble, FPS) }, 90);
+        let s = c.style(0.0).unwrap();
+        let rest = t.letters(&s, 1920, 1080);
+        let light = |l: &Letters| l.frame.data[..(l.frame.w * l.frame.h * 4) as usize].chunks(4).map(|p| p[3] as u64).sum::<u64>() as f32;
+        let (mut last, mut most, mut others) = (light(&rest), 0f32, 0);
+        for f in 0..45 {
+            let now = t.letters(&c.mixed(&s, f as f64, 0, FPS), 1920, 1080);
+            assert_eq!((now.frame.w, now.frame.h, &now.names), (rest.frame.w, rest.frame.h, &rest.names), "{words} at {f}");
+            let wide = |b: &[f32; 4]| (b[2] - b[0]) * rest.frame.w as f32;
+            for (a, b) in now.boxes.iter().zip(&rest.boxes).filter(|b| b.1[0] < b.1[2]) {
+                let off = ((a[0] + a[2]) - (b[0] + b[2])).abs() / 2.0 * rest.frame.w as f32;
+                assert!(
+                    off < 14.0 && (wide(a) - wide(b)).abs() < 40.0,
+                    "{words} at {f}: a letter is {off} away, {} for {}",
+                    wide(a),
+                    wide(b)
+                );
+            }
+            let now = light(&now);
+            if f > 0 {
+                most = most.max((now - last).abs() / last);
+            }
+            (last, others) = (now, others + (now != light(&rest)) as usize);
+        }
+        println!("{words}: from one picture to the next the light changes by {:.1} %", most * 100.0);
+        assert!(most < 0.1 && others > 30, "{words}: {most}, {others} pictures with other signs");
+    }
+}
+
+#[test]
+fn a_number_that_counts_stands_still() {
+    let mut t = Text::default();
+    let c = text("1,250 people", Motion { len: 60, ease: Ease::Linear, from: 9999.0, ..Motion::new(MotionKind::Counter, FPS) }, 90);
+    let mut last = None;
+    for f in 0..90 {
+        let s = c.style(f as f64).unwrap();
+        let l = t.letters(&s, 1920, 1080);
+        let p = l.names.iter().position(|n| n.1 == 6).unwrap();
+        let at = [l.frame.w as f32, l.frame.h as f32, l.boxes[p][0] * l.frame.w as f32];
+        let was = *last.get_or_insert(at);
+        assert!(at.iter().zip(was).all(|(a, b)| (a - b).abs() < 0.01), "{} is {at:?}, it was {was:?}", s.text);
+    }
+}
+
+#[test]
+fn words_and_lines_move_as_one() {
+    let mut t = Text::default();
+    let words = "Two words\n\nand a line";
+    let l = t.letters(&TextStyle { text: words.into(), ..Default::default() }, 1920, 1080);
+    let all = letters::units(words, &l.names, &l.boxes);
+    let of = |k: usize| all.iter().map(|u| u[k].nth).collect::<Vec<_>>();
+    // a space belongs to the word before it
+    assert_eq!(of(1), [0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4]);
+    assert_eq!((of(2)[8], of(2)[9], all[0].map(|u| u.of)), (0, 1, [19, 5, 2]));
+    let c = |each: Each| text(words, Motion { len: 30, each, ..Motion::new(MotionKind::LettersGather, FPS) }, 90);
+    let u = place(&c(Each::Word), 0.0, &[], (l.frame.w as f32, l.frame.h as f32), (1920.0, 1080.0));
+    for (each, same) in [(Each::Letter, 1), (Each::Word, 4), (Each::Line, 9)] {
+        let c = c(each);
+        // where the first letters have gone to, all of one unit by the same way and turned around the same middle
+        let mats: Vec<[[f32; 2]; 3]> = (0..9)
+            .map(|i| u.letter(i, l.boxes[i], &c.letter(4.0, 0, FPS, &all[i]), (l.frame.w as f32, l.frame.h as f32), l.size))
+            .map(|u| [u.at(0.0, 0.0), u.at(1.0, 0.0), u.at(0.0, 1.0)])
+            .collect();
+        assert_eq!(mats.iter().take_while(|m| **m == mats[0]).count(), same, "{each:?}");
+    }
+    // however few there are, the last one is there when the time is over and not long before
+    for (n, each) in [(1, Each::Line), (2, Each::Word), (7, Each::Word)] {
+        let c = c(each);
+        let me = |nth| [Unit { nth, of: n, area: [0.0, 0.0, 1.0, 1.0] }; 3];
+        assert!(c.letter(28.0, 0, FPS, &me(n - 1))[0].0 != Pose::REST && c.letter(30.0, 0, FPS, &me(n - 1))[0].0 == Pose::REST);
+    }
+}
+
+#[test]
+fn credits_roll_by_whole_pixels() {
+    for (h, len, canvas) in [(2620.0, 600, 1080), (400.0, 45, 1080), (19_500.0, 1800, 1080), (3001.0, 777, 1920), (90.0, 3000, 720)] {
+        let mut p = Project { w: 1920, h: canvas, magnetic: false, ..Default::default() };
+        let id = p.id();
+        let mut c = text("Credits", Motion::new(MotionKind::Credits, FPS), len);
+        (c.id, c.anim_loop[0]) = (id, c.fitted(c.anim_loop[0].clone()));
+        c.anim(Param::Y).v = 0.1;
+        p.place_above(c);
+        // from where to where it is on a canvas that is `k` times as large
+        let at = |p: &Project, f: i64, k: f32| {
+            let c = p.tracks.iter().find_map(|t| Some(&t.clips[t.at(f)?])).unwrap();
+            let t = (f - c.start) as f64;
+            let size = (p.w as f32 * k, p.h as f32 * k);
+            let u = row_in(c, t, &c.poses(t, 0, p.fps), (900.0 * k, h * k), size, Way { px: k, ..Default::default() })[0].u;
+            [u.at(0.0, 0.0)[1] / k, u.at(0.0, 1.0)[1] / k]
+        };
+        let all: Vec<[f32; 2]> = (0..len).map(|f| at(&p, f, 1.0)).collect();
+        assert_eq!(all[0][0], canvas as f32, "it begins right below the picture");
+        let step = all[0][0] - all[1][0];
+        assert!(step >= 1.0 && step == step.round(), "{step} pixels in every frame");
+        assert!(all.windows(2).all(|w| (w[0][0] - w[1][0] - step).abs() < 0.01), "always the same way");
+        let gone = all.iter().position(|a| a[1] <= step).unwrap_or(all.len() - 1) as f32;
+        println!("{h} high in {len} frames: {step} pixels a frame, gone after {gone}");
+        assert!(all[all.len() - 1][1] <= step + 0.01, "and is gone at the end, {:?}", all.last());
+        assert!((canvas as f32 + h) / len as f32 > step - 1.0, "no faster than it has to be");
+        assert!((0..len).step_by(7).all(|f| (at(&p, f, 0.37)[0] - all[f as usize][0]).abs() < 0.05), "a small preview shows the same");
+        // a cut changes nothing
+        let new = p.split(id, len / 3).unwrap();
+        assert!((0..len).all(|f| at(&p, f, 1.0) == all[f as usize]) && p.clip(new).unwrap().anim_loop[0].done == len / 3);
+    }
+}

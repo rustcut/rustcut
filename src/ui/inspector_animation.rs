@@ -1,5 +1,5 @@
 use crate::model::*;
-use crate::render::{Uniform, Way, bake, lap_of, place, row_in};
+use crate::render::{Uniform, Way, bake, lap_of, place, roll_of, row_in};
 use crate::ui::widgets::{self, icons};
 use crate::ui::{Editor, saved, theme};
 use eframe::egui::{self, Align2, Color32, Mesh, Pos2, Rect, Sense, Shape, Stroke, pos2, vec2};
@@ -211,6 +211,27 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
         if !edges && !m.kind.whole() {
             play |= on_the_beat(ed, ui, &mut m, &ids);
         }
+        if info.letters && m.kind != MotionKind::Counter {
+            let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), theme::ROW), Sense::hover());
+            let hints = [t!("One letter after the other"), t!("One word after the other"), t!("One line after the other")];
+            let all: Vec<_> = Each::ALL.iter().zip(hints).map(|((e, name), hint)| (t!(name), hint, *e == m.each)).collect();
+            if let Some(i) = widgets::choice(ui, rect, &all) {
+                (m.each, play) = (Each::ALL[i].0, true);
+            }
+        }
+        if m.kind == MotionKind::Counter {
+            ui.horizontal(|ui| {
+                ui.weak(t!("Counts from"));
+                let r = ui.add(egui::DragValue::new(&mut m.from).range(-1e12..=1e12).max_decimals(4));
+                play |= r.drag_stopped() || r.lost_focus();
+            });
+            if !counts(first.words().unwrap_or("")) {
+                ui.add(egui::Label::new(egui::RichText::new(t!("Write a number into the text, and it counts up to it.")).weak()).wrap());
+            }
+        }
+        if m.kind == MotionKind::Credits {
+            speed_of(ed, ui, first, &m);
+        }
         if ids.len() > 1 {
             let when = if both { vec![When::In, When::Out] } else { vec![tab] };
             play |= one_by_one(ed, ui, &ids, &when, nth, &mut view.order);
@@ -293,6 +314,8 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
                     x.gap = if m.gap != before.gap { m.gap } else { x.gap };
                     x.beat = if m.beat != before.beat { m.beat } else { x.beat };
                     x.listen = if m.listen != before.listen { m.listen.clone() } else { x.listen.take() };
+                    x.each = if m.each != before.each { m.each } else { x.each };
+                    x.from = if m.from != before.from { m.from } else { x.from };
                     x.ease = if m.ease != before.ease { m.ease } else { x.ease };
                     x.side = if m.side != before.side { m.side } else { x.side };
                     x.strength = if m.strength != before.strength { m.strength } else { x.strength };
@@ -346,6 +369,27 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
         view.once = Some((stop.min(ed.p.duration()), rest));
     }
     ui.data_mut(|d| d.insert_temp(key, view));
+}
+
+/// How fast credits roll, and the way to a clip that is over when they are.
+fn speed_of(ed: &mut Editor, ui: &mut egui::Ui, c: &Clip, m: &Motion) {
+    let p = ed.p.clone();
+    let natural = ed.renderer.natural(&p, c);
+    let (far, step) = roll_of(&p, c, m, 0.0, natural);
+    let needs = (far / step).ceil() as i64;
+    let speed = if step == 1.0 { t!("1 pixel per frame").into() } else { tf!("{step} pixels per frame") };
+    let tip = t!("Always whole pixels, so the text doesn't shake. A longer clip is slower, a shorter one faster");
+    ui.horizontal_wrapped(|ui| {
+        ui.weak(speed).on_hover_text(tip);
+        let late = p.fps.secs(c.len - needs);
+        if late < 0.1 || m.done > 0 {
+            return;
+        }
+        ui.weak(tf!("over {late} s before the clip ends", late = format!("{late:.1}")));
+        if ui.button(t!("End the clip there")).clicked() {
+            ed.edit().trim_end(c.id, c.start + needs, false);
+        }
+    });
 }
 
 /// How long a round of the tickers has to be with a new gap, so that they go on as fast as in `from`, where the slider was taken.
@@ -537,7 +581,10 @@ fn tile(
         return (r, false);
     };
 
-    let m = Motion { wait: 0, ..now.unwrap_or_else(|| Motion::new(kind, fps)) };
+    let mut m = Motion { wait: 0, ..now.unwrap_or_else(|| Motion::new(kind, fps)) };
+    if kind == MotionKind::Credits {
+        (m.len, m.done) = ((fps.f64() * 2.7) as i64, 0);
+    }
     let pause = (fps.f64() * 0.6) as i64;
     let mut c = Clip::new(kind as Id + 2, Kind::Text(TextStyle::default()), 0, if tab == When::Loop { m.len } else { m.len + pause });
     c.moves_mut(tab).push(m.clone());
@@ -549,7 +596,10 @@ fn tile(
         (now - since) * fps.f64() % c.len as f64
     } else {
         ui.data_mut(|d| d.remove::<f64>(time));
-        let half = matches!(kind, MotionKind::Wipe | MotionKind::Curtain | MotionKind::Iris | MotionKind::SwitchOn | MotionKind::Pixels);
+        let half = matches!(
+            kind,
+            MotionKind::Wipe | MotionKind::Curtain | MotionKind::Iris | MotionKind::SwitchOn | MotionKind::Pixels | MotionKind::Credits
+        );
         let part = m.len as f64 * if half { 0.55 } else { 0.2 };
         if tab == When::Out { c.len as f64 - part } else { part }
     };
@@ -566,7 +616,36 @@ fn tile(
 const A: &[[f32; 4]] = &[[0.24, 0.82, 0.5, 0.18], [0.5, 0.18, 0.76, 0.82], [0.34, 0.6, 0.66, 0.6]];
 const T: &[[f32; 4]] = &[[0.1, 0.1, 0.9, 0.1], [0.5, 0.1, 0.5, 0.9]];
 const E: &[[f32; 4]] = &[[0.2, 0.1, 0.2, 0.9], [0.2, 0.1, 0.85, 0.1], [0.2, 0.5, 0.75, 0.5], [0.2, 0.9, 0.85, 0.9]];
+const N0: &[[f32; 4]] = &[[0.2, 0.1, 0.8, 0.1], [0.8, 0.1, 0.8, 0.9], [0.8, 0.9, 0.2, 0.9], [0.2, 0.9, 0.2, 0.1]];
+const N1: &[[f32; 4]] = &[[0.3, 0.25, 0.55, 0.1], [0.55, 0.1, 0.55, 0.9]];
+const N2: &[[f32; 4]] = &[[0.2, 0.1, 0.8, 0.1], [0.8, 0.1, 0.8, 0.5], [0.8, 0.5, 0.2, 0.5], [0.2, 0.5, 0.2, 0.9], [0.2, 0.9, 0.8, 0.9]];
+const N3: &[[f32; 4]] = &[[0.2, 0.1, 0.8, 0.1], [0.8, 0.1, 0.8, 0.9], [0.3, 0.5, 0.8, 0.5], [0.2, 0.9, 0.8, 0.9]];
+const N4: &[[f32; 4]] = &[[0.2, 0.1, 0.2, 0.5], [0.2, 0.5, 0.8, 0.5], [0.8, 0.1, 0.8, 0.9]];
+const N5: &[[f32; 4]] = &[[0.8, 0.1, 0.2, 0.1], [0.2, 0.1, 0.2, 0.5], [0.2, 0.5, 0.8, 0.5], [0.8, 0.5, 0.8, 0.9], [0.8, 0.9, 0.2, 0.9]];
+const N6: &[[f32; 4]] = &[[0.8, 0.1, 0.2, 0.1], [0.2, 0.1, 0.2, 0.9], [0.2, 0.5, 0.8, 0.5], [0.8, 0.5, 0.8, 0.9], [0.8, 0.9, 0.2, 0.9]];
+const N7: &[[f32; 4]] = &[[0.2, 0.1, 0.8, 0.1], [0.8, 0.1, 0.4, 0.9]];
+const N8: &[[f32; 4]] = &[[0.2, 0.1, 0.8, 0.1], [0.8, 0.1, 0.8, 0.9], [0.8, 0.9, 0.2, 0.9], [0.2, 0.9, 0.2, 0.1], [0.2, 0.5, 0.8, 0.5]];
+const N9: &[[f32; 4]] = &[[0.8, 0.5, 0.2, 0.5], [0.2, 0.5, 0.2, 0.1], [0.2, 0.1, 0.8, 0.1], [0.8, 0.1, 0.8, 0.9], [0.8, 0.9, 0.2, 0.9]];
 const X: &[[f32; 4]] = &[[0.12, 0.1, 0.88, 0.9], [0.88, 0.1, 0.12, 0.9]];
+
+/// The lines of four letters, or of others while these are mixed up or count.
+fn signs(c: &Clip, t: f64, fps: Fps) -> [&'static [[f32; 4]]; 4] {
+    let figure = |c: char| [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9][c.to_digit(10).unwrap_or(0) as usize];
+    if When::ALL.iter().any(|w| c.moves(*w).iter().any(|m| m.kind == MotionKind::Counter)) {
+        let of = Clip { kind: Kind::Text(TextStyle { text: "2750".into(), ..Default::default() }), ..c.clone() };
+        let text = of.style(t).map_or(String::new(), |s| s.text.clone());
+        let mut out: [&[[f32; 4]]; 4] = [&[]; 4];
+        text.chars().rev().zip(out.iter_mut().rev()).for_each(|(c, o)| *o = figure(c));
+        return out;
+    }
+    let now = c.mixed(&TextStyle { text: "TEXT".into(), ..Default::default() }, t, 0, fps).into_owned();
+    let mixed = |i: usize| now.mixed.as_ref().and_then(|m| m.at(i));
+    let mut i = 0;
+    [T, E, X, T].map(|own| {
+        i += 1;
+        mixed(i - 1).map_or(own, |n| [T, E, X, N1, N4, N7, A, N2][n as usize % 8])
+    })
+}
 
 /// Place and visibility come from the renderer. Blur, colour split, strips and squares are only hinted at.
 fn example(painter: &egui::Painter, rect: Rect, c: &Clip, t: f64, fps: Fps, still: bool) {
@@ -577,9 +656,14 @@ fn example(painter: &egui::Painter, rect: Rect, c: &Clip, t: f64, fps: Fps, stil
         let size = canvas.1 * 0.36;
         let frame = (size * 3.6, size);
         let u = place(c, t, &poses, frame, canvas);
-        for (i, lines) in [T, E, X, T].iter().enumerate() {
+        // two words of two letters
+        let units = |i: usize| {
+            [1, 2, 4].map(|n| Unit { nth: i / n, of: 4 / n, area: [(i / n * n) as f32 / 4.0, 0.0, (i / n * n + n) as f32 / 4.0, 1.0] })
+        };
+        let signs = signs(c, t, fps);
+        for (i, lines) in signs.iter().enumerate() {
             let part = [i as f32 / 4.0, 0.0, (i + 1) as f32 / 4.0, 1.0];
-            let l = u.letter(i, part, &c.letter(t, 0, fps, i, 4), frame, size);
+            let l = u.letter(i, part, &c.letter(t, 0, fps, &units(i)), frame, size);
             let color = theme::TEXT.gamma_multiply(l.more[0]);
             for [x0, y0, x1, y1] in *lines {
                 let at = |x: f32, y: f32| to(l.at((i as f32 + 0.1 + x * 0.8) / 4.0, y));
@@ -590,7 +674,7 @@ fn example(painter: &egui::Painter, rect: Rect, c: &Clip, t: f64, fps: Fps, stil
     }
 
     let size = canvas.1 * 0.58;
-    for s in row_in(c, t, &poses, (size, size), canvas, Way::default()) {
+    for s in row_in(c, t, &poses, (size, size), canvas, Way::sketch()) {
         letter(painter, &to, &s.u, size, still);
     }
 }

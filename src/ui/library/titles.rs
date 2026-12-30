@@ -1,0 +1,337 @@
+//! Ready texts that move: names, titles, credits. Each is a few ordinary clips in one group, and whoever types writes over them.
+use crate::lang::sample;
+use crate::model::*;
+use crate::render::roll_of;
+use crate::ui::widgets::{CARD_NAME, Card, grid};
+use crate::ui::{Editor, theme};
+use eframe::egui::{self, Color32, ColorImage, Painter, Rect, TextureHandle, Ui, pos2};
+use std::collections::HashMap;
+
+pub struct Title {
+    pub name: &'static str,
+    pub search: &'static str,
+    secs: f64,
+    make: fn(&mut Make),
+}
+
+/// Ready texts by their kinds, in the order they are shown
+pub const TITLES: [Title; 10] = [
+    Title { name: "Name with a line", search: "lower third who person interview", secs: 5.0, make: with_a_line },
+    Title { name: "Name on a bar", search: "lower third who person news", secs: 5.0, make: on_a_bar },
+    Title { name: "Typed name", search: "lower third typewriter person", secs: 5.0, make: typed },
+    Title { name: "Big title", search: "intro opening film", secs: 5.0, make: big },
+    Title { name: "Falling letters", search: "bounce drop fun intro", secs: 4.0, make: falling },
+    Title { name: "Decoded", search: "scramble hacker matrix random tech code", secs: 5.0, make: decoded },
+    Title { name: "Number", search: "counter count up statistics subscribers views money", secs: 5.0, make: number },
+    Title { name: "Chapter", search: "section part episode heading", secs: 4.0, make: chapter },
+    Title { name: "Word by word", search: "quote saying lines", secs: 5.0, make: quote },
+    Title { name: "Credits", search: "credit roll end names cast crew scroll", secs: 0.0, make: credits },
+];
+
+const ACCENT: [u8; 4] = [255, 196, 60, 255];
+const DARK: [u8; 4] = [18, 19, 20, 255];
+const PALE: [u8; 4] = [255, 255, 255, 205];
+
+/// Puts a title together. Places are parts of the canvas from its top left corner, sizes are those of a text on a canvas of 16:9
+/// and get smaller on a narrow one.
+struct Make {
+    p: Project,
+    len: i64,
+    out: Vec<Clip>,
+}
+
+impl Make {
+    fn wide(&self) -> f32 {
+        self.p.w as f32 / self.p.h as f32
+    }
+    fn k(&self) -> f32 {
+        (self.wide() / (16.0 / 9.0)).min(1.0).sqrt()
+    }
+    /// how high `size` pixels of a text are, as a part of the canvas
+    fn high(&self, size: f32) -> f32 {
+        size * self.k() / 1080.0
+    }
+    fn motion(&self, kind: MotionKind, secs: f64, wait: f64) -> Motion {
+        let frames = |s: f64| (s * self.p.fps.f64()).round() as i64;
+        Motion { len: frames(secs).max(1), wait: frames(wait), ..Motion::new(kind, self.p.fps) }
+    }
+    fn put(&mut self, kind: Kind, at: [f32; 2], coming: Motion, going: Motion) -> &mut Clip {
+        let mut c = Clip::new(0, kind, 0, self.len);
+        (c.anim(Param::X).v, c.anim(Param::Y).v) = (at[0] - 0.5, at[1] - 0.5);
+        (c.anim_in, c.anim_out) = (vec![coming], vec![going]);
+        self.out.push(c);
+        self.out.last_mut().expect("it was just put there")
+    }
+    /// `at` is its middle
+    fn text(&mut self, words: &str, at: [f32; 2], look: TextStyle, coming: Motion) -> &mut Clip {
+        let going = self.motion(MotionKind::Fade, 0.4, 0.0);
+        let look = TextStyle { text: sample(words), size: look.size * self.k(), ..look };
+        self.put(Kind::Text(look), at, coming, going)
+    }
+    /// a line of words that begins at `at` and gets longer to the right, whatever is typed
+    fn line(&mut self, words: &str, at: [f32; 2], look: TextStyle, coming: Motion) -> &mut Clip {
+        const WIDE: f32 = 0.8;
+        self.text(words, [at[0] + WIDE / 2.0, at[1]], TextStyle { align: -1, wide: Some(WIDE), ..look }, coming)
+    }
+    /// a box without a line around it
+    fn bar(&mut self, [l, t, r, b]: [f32; 4], colour: [u8; 4], coming: Motion, going: Motion) {
+        let wide = self.wide();
+        let shape = ShapePreset::find("Rectangle").expect("it is in the table");
+        let mut c = shape.drawn(self.p.fps, [l * wide, t], [r * wide, b], false, wide);
+        if let Some(s) = c.shape_mut() {
+            s.set("colour", colour.map(|v| v as f32 / 255.0));
+        }
+        (c.len, c.anim_in, c.anim_out) = (self.len, vec![coming], vec![going]);
+        self.out.push(c);
+    }
+    /// how far down a name stands: over what the apps for short videos write there
+    fn low(&self) -> f32 {
+        if self.wide() < 0.8 { 0.68 } else { 0.8 }
+    }
+}
+
+fn look(size: f32, bold: bool) -> TextStyle {
+    TextStyle { size, bold, ..Default::default() }
+}
+fn soft(size: f32, bold: bool) -> TextStyle {
+    TextStyle { shadow: 8.0, ..look(size, bold) }
+}
+fn from(side: Side, m: Motion) -> Motion {
+    Motion { side, ..m }
+}
+fn each(each: Each, m: Motion) -> Motion {
+    Motion { each, ..m }
+}
+
+fn with_a_line(m: &mut Make) {
+    let (y, k) = (m.low(), m.high(1.0));
+    let (coming, going) = (m.motion(MotionKind::Wipe, 0.5, 0.0), m.motion(MotionKind::Wipe, 0.4, 0.0));
+    let wide = 8.0 * k / m.wide();
+    m.bar([0.07, y - 50.0 * k, 0.07 + wide, y + 66.0 * k], ACCENT, from(Side::Down, coming), from(Side::Down, going));
+    let x = 0.07 + 4.0 * wide;
+    let name = m.motion(MotionKind::LettersRise, 0.9, 0.2);
+    m.line("Name", [x, y - 16.0 * k], soft(72.0, true), each(Each::Word, name));
+    let what = m.motion(MotionKind::Rise, 0.6, 0.45);
+    m.line("What they do", [x, y + 46.0 * k], TextStyle { color: PALE, ..soft(40.0, false) }, what);
+}
+
+/// two boxes in the middle, so they stay under their words however long these get
+fn on_a_bar(m: &mut Make) {
+    let (y, k) = (m.low(), m.high(1.0));
+    let mut tag = |words: &str, y: f32, size: f32, colour: [u8; 4], wait: f64| {
+        let (coming, going) = (m.motion(MotionKind::Wipe, 0.5, wait), m.motion(MotionKind::Wipe, 0.4, 0.2 - wait));
+        let look = TextStyle { color: DARK, back: Some(colour), ..look(size, true) };
+        m.text(words, [0.5, y], look, coming).anim_out = vec![from(Side::Right, going)];
+    };
+    tag("Name", y - 32.0 * k, 72.0, [255; 4], 0.0);
+    tag("What they do", y + 64.0 * k, 36.0, ACCENT, 0.2);
+}
+
+fn typed(m: &mut Make) {
+    let (y, k) = (m.low(), m.high(1.0));
+    let name = m.motion(MotionKind::Typewriter, 1.0, 0.0);
+    m.line("Name", [0.07, y - 16.0 * k], soft(72.0, true), name);
+    let what = m.motion(MotionKind::Typewriter, 1.0, 0.8);
+    m.line("What they do", [0.07, y + 46.0 * k], TextStyle { color: ACCENT, ..soft(40.0, false) }, what);
+}
+
+fn big(m: &mut Make) {
+    let k = m.high(1.0);
+    let small = m.motion(MotionKind::Rise, 0.7, 0.0);
+    m.text("A film by you", [0.5, 0.5 - 120.0 * k], TextStyle { color: ACCENT, ..soft(48.0, false) }, small);
+    let title = m.motion(MotionKind::LettersRise, 1.3, 0.2);
+    let c = m.text("BIG TITLE", [0.5, 0.5], soft(200.0, true), title);
+    let len = c.len;
+    c.anim_loop.push(Motion { len, strength: 0.25, ..Motion::new(MotionKind::SlowIn, Fps { num: 30, den: 1 }) });
+}
+
+fn falling(m: &mut Make) {
+    let title = m.motion(MotionKind::LettersBounce, 1.8, 0.0);
+    m.text("Here we go", [0.5, 0.5], soft(180.0, true), title);
+}
+
+fn decoded(m: &mut Make) {
+    let k = m.high(1.0);
+    let title = m.motion(MotionKind::Scramble, 1.8, 0.0);
+    let c = m.text("TOP SECRET", [0.5, 0.5 - 20.0 * k], soft(160.0, true), title);
+    c.anim_out = c.anim_in.clone();
+    let line = m.motion(MotionKind::Scramble, 1.5, 0.6);
+    let c = m.text("Nobody should read this", [0.5, 0.5 + 100.0 * k], TextStyle { color: ACCENT, ..soft(52.0, false) }, line);
+    c.anim_out = vec![Motion { wait: 0, ..c.anim_in[0].clone() }];
+}
+
+fn number(m: &mut Make) {
+    let k = m.high(1.0);
+    let count = m.motion(MotionKind::Counter, 2.5, 0.0);
+    let pop = m.motion(MotionKind::ZoomIn, 0.5, 0.0);
+    m.text("1,250,000", [0.5, 0.5 - 30.0 * k], soft(210.0, true), count).anim_in.push(pop);
+    let what = m.motion(MotionKind::Rise, 0.7, 0.4);
+    m.text("views in a week", [0.5, 0.5 + 105.0 * k], TextStyle { color: ACCENT, ..soft(60.0, false) }, what);
+}
+
+fn chapter(m: &mut Make) {
+    let (k, wide) = (m.high(1.0), 180.0 * m.high(1.0) / m.wide());
+    let part = m.motion(MotionKind::Rise, 0.6, 0.0);
+    m.text("Chapter 1", [0.5, 0.5 - 90.0 * k], TextStyle { color: ACCENT, ..soft(52.0, false) }, part);
+    let (coming, going) = (m.motion(MotionKind::Curtain, 0.7, 0.15), m.motion(MotionKind::Curtain, 0.4, 0.0));
+    m.bar([0.5 - wide, 0.5 - 45.0 * k, 0.5 + wide, 0.5 - 41.0 * k], [255; 4], coming, going);
+    let name = m.motion(MotionKind::LettersRise, 1.0, 0.3);
+    m.text("How it began", [0.5, 0.5 + 25.0 * k], soft(110.0, true), each(Each::Word, name));
+}
+
+fn quote(m: &mut Make) {
+    let words = m.motion(MotionKind::LettersRise, 2.5, 0.0);
+    let look = TextStyle { wide: Some(0.8), ..soft(110.0, true) };
+    m.text("Say something here\nthat people will remember", [0.5, 0.5], look, each(Each::Word, words));
+}
+
+/// they last as long as they take, see `clips`
+fn credits(m: &mut Make) {
+    let words = "Director\nAnn Lee\n\nCamera\nBen Ford\n\nMusic\nCleo Park\n\nThank you for watching";
+    let still = m.motion(MotionKind::Fade, 0.1, 0.0);
+    let roll = m.motion(MotionKind::Credits, 1.0, 0.0);
+    let c = m.text(words, [0.5; 2], look(56.0, true), still);
+    (c.anim_in, c.anim_out, c.anim_loop) = (vec![], vec![], vec![roll]);
+}
+
+/// Clips that belong together, dragged from the library or added with a click. The lowest one comes first.
+pub struct Together(pub Vec<Clip>);
+
+impl Together {
+    /// Put the others over the first one, which lies on the timeline already. Returns the one to type into.
+    pub fn join(&self, p: &mut Project, first: Id) -> Id {
+        let Some(start) = p.clip(first).map(|c| c.start) else { return first };
+        let mut ids = vec![first];
+        for c in &self.0[1..] {
+            let id = p.id();
+            p.place_on_top(Clip { id, start, ..c.clone() });
+            ids.push(id);
+        }
+        if ids.len() > 1 {
+            let group = Some(p.id());
+            ids.iter().for_each(|id| p.clip_mut(*id).into_iter().for_each(|c| c.group = group));
+        }
+        let size = |c: &Clip| if let Kind::Text(s) = &c.kind { s.size } else { 0.0 };
+        let largest = (0..ids.len()).max_by(|a, b| size(&self.0[*a]).total_cmp(&size(&self.0[*b])));
+        largest.map_or(first, |i| ids[i])
+    }
+}
+
+/// how fast credits go when nobody has said it, in pixels of the project per frame: eight seconds from one edge to the other
+pub fn calm(p: &Project) -> f32 {
+    (p.h as f64 / 8.0 / p.fps.f64()).round().max(1.0) as f32
+}
+
+/// The clips of a title for the open timeline, without ids.
+pub fn clips(ed: &mut Editor, title: &Title) -> Together {
+    let p = Project { w: ed.p.w, h: ed.p.h, fps: ed.p.fps, ..Default::default() };
+    let len = (title.secs * p.fps.f64()).round().max(1.0) as i64;
+    let mut m = Make { p, len, out: vec![] };
+    (title.make)(&mut m);
+    for c in m.out.iter_mut().filter(|c| c.rolls()) {
+        let (far, _) = roll_of(&m.p, c, &c.anim_loop[0], 0.0, ed.renderer.natural(&m.p, c));
+        c.len = (far / calm(&m.p)).ceil() as i64;
+        c.anim_loop[0].len = c.len;
+    }
+    Together(m.out)
+}
+
+/// at the playhead, ready to type
+pub fn put(ed: &mut Editor, title: &Title) {
+    let (new, start) = (clips(ed, title), ed.head());
+    let p = ed.edit();
+    let id = p.id();
+    p.place_on_top(Clip { id, start, ..new.0[0].clone() });
+    let id = new.join(p, id);
+    (ed.sel, ed.focus_text) = ([id].into(), true);
+}
+
+pub fn show(ed: &mut Editor, ui: &mut Ui) {
+    let mut add = None;
+    let mut left = 1;
+    grid(ui, TITLES.len(), 104.0, |w| (w * 9.0 / 16.0).round() + CARD_NAME, &mut |ui, i, rect| {
+        let title = &TITLES[i];
+        let card = Card::new(ui, rect, t!(title.name));
+        let tex = picture(ed, ui, title, card.over, &mut left);
+        let draw = |paint: &Painter, r: Rect| {
+            let all = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+            tex.iter().for_each(|t| _ = paint.image(t.id(), r, all, Color32::WHITE));
+        };
+        ui.painter().rect_filled(card.pic, theme::ROUND, theme::STAGE);
+        if card.over {
+            super::text::behind(ed, ui.painter(), card.pic);
+        }
+        draw(ui.painter(), card.pic);
+        if card.plus(ui, ed.settings.one_click, "Add at the playhead") {
+            add = Some(title);
+        }
+        card.drag(ui, clips(ed, title), t!(title.name), |paint, r| {
+            paint.rect_filled(r, theme::ROUND, theme::STAGE);
+            draw(paint, r)
+        });
+    });
+    if let Some(title) = add {
+        put(ed, title);
+    }
+}
+
+const CARD: (u32, u32) = (320, 180);
+
+/// a timeline with only this in it, and how long that is
+fn film(ed: &mut Editor, title: &Title) -> (Project, i64) {
+    let own = std::mem::replace(&mut ed.p, Project { magnetic: false, ..Default::default() }.into());
+    let new = clips(ed, title);
+    let mut p = (*std::mem::replace(&mut ed.p, own)).clone();
+    let id = p.id();
+    let len = new.0[0].len;
+    p.place_on_top(Clip { id, ..new.0[0].clone() });
+    new.join(&mut p, id);
+    (p, len)
+}
+
+/// The picture of a card. Under the mouse it plays, None while others are drawn.
+pub fn picture(ed: &mut Editor, ui: &Ui, title: &'static Title, over: bool, left: &mut u32) -> Option<TextureHandle> {
+    let id = egui::Id::unique(("titles", crate::lang::now().code));
+    let mut all: HashMap<&'static str, TextureHandle> = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+    let since = id.with(title.name);
+    let start = if over {
+        let now = ui.input(|i| i.time);
+        Some(ui.data_mut(|d| *d.get_temp_mut_or(since, now)))
+    } else {
+        ui.data_mut(|d| d.remove_temp::<f64>(since));
+        None
+    };
+    let done = all.get(title.name).cloned();
+    if done.is_some() && !over {
+        return done;
+    }
+    if done.is_none() {
+        if *left == 0 {
+            ui.ctx().request_repaint();
+            return None;
+        }
+        *left -= 1;
+    }
+    let (p, len) = film(ed, title);
+    let frame = match start.filter(|_| done.is_some()) {
+        Some(from) => ((ui.input(|i| i.time) - from) * p.fps.f64()) as i64 % (len + 10),
+        None => len / 2,
+    };
+    let f = ed.renderer.project_picture(&p, frame, CARD);
+    let image = ColorImage::from_rgba_premultiplied([f.w as usize, f.h as usize], &f.data);
+    // one more that all cards under the mouse share
+    let name = if done.is_some() { "" } else { title.name };
+    let tex = match all.get(name).cloned() {
+        Some(mut t) => {
+            t.set(image, Default::default());
+            t
+        }
+        None => ui.ctx().load_texture("title", image, Default::default()),
+    };
+    all.insert(name, tex.clone());
+    ui.data_mut(|d| d.insert_temp(id, all));
+    if done.is_some() {
+        ui.ctx().request_repaint();
+    }
+    Some(tex)
+}

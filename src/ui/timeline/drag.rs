@@ -7,6 +7,7 @@ use crate::ui::inspector::ramp::times;
 use crate::ui::library::Far;
 use crate::ui::library::effects::Dragged;
 use crate::ui::library::luts;
+use crate::ui::library::titles::Together;
 use crate::ui::{Action, Editor, Swap, theme};
 use eframe::egui::{self, CursorIcon, Modifiers, PointerButton, Pos2, Rect, Response, Stroke, pos2};
 use std::collections::BTreeSet;
@@ -971,6 +972,8 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
     let file = area.dnd_hover_payload::<Id>();
     let ready =
         area.dnd_hover_payload::<(TrackKind, Clip)>().or(effects.as_ref().map(|e| Arc::new((TrackKind::Video, Clip::layer(ed.p.fps, e)))));
+    let together = area.dnd_hover_payload::<Together>();
+    let ready = ready.or(together.as_ref().map(|t| Arc::new((TrackKind::Video, t.0[0].clone()))));
     // what is fetched once it is let go
     let far = area.dnd_hover_payload::<Far>();
     let Some(pos) = pos.filter(|_| file.is_some() || ready.is_some() || far.is_some()) else {
@@ -1063,7 +1066,10 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
         if gap || start.is_none() {
             v.snap = start;
         }
-        new.into_iter().for_each(|id| dress(&own, p, id));
+        match (&together, new) {
+            (Some(t), Some(id)) => new = Some(t.join(p, id)),
+            _ => new.into_iter().for_each(|id| dress(&own, p, id)),
+        }
     });
     v.note = refused.map(String::from).or(on_a_line.then(|| t!("New track").into()));
     v.dropping = true;
@@ -1084,6 +1090,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
     let released = match () {
         _ if file.is_some() => area.dnd_release_payload::<Id>().is_some(),
         _ if effects.is_some() => area.dnd_release_payload::<Dragged>().is_some(),
+        _ if together.is_some() => area.dnd_release_payload::<Together>().is_some(),
         _ => area.dnd_release_payload::<(TrackKind, Clip)>().is_some(),
     };
     if released {

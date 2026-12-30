@@ -1,5 +1,6 @@
 use crate::media::Frame;
 use crate::model::{Around, AroundKind, EMOJI, Fill, How, Picture, TextStyle, font_files, font_files_changed, varies};
+use crate::render::letters::{across, figures, stand_in};
 use cosmic_text::fontdb::{Database, FaceInfo, ID, Query, Source};
 use cosmic_text::{
     Align, Attrs, Buffer, CacheKey, Color, Command, Fallback, Family, FontSystem, LayoutGlyph, Metrics, PlatformFallback, Shaping, Style,
@@ -31,11 +32,13 @@ pub struct Letters {
     /// font size in pixels of the frame
     pub size: f32,
     pub places: Vec<Caret>,
+    /// the line each letter is in and the byte it begins at, more than one for a box in a very long text
+    pub names: Vec<(usize, usize)>,
 }
 
 impl Letters {
     fn none(size: f32) -> Letters {
-        Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], size, places: vec![] }
+        Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], size, places: vec![], names: vec![] }
     }
 }
 
@@ -226,7 +229,7 @@ impl Text {
         let family = if s.font.is_empty() { Family::SansSerif } else { Family::Name(&s.font) };
         let slant = if s.italic { Style::Italic } else { Style::Normal };
         let weight = |t: &Text, family| t.weight(family, slant, s.bold);
-        let attrs = Attrs::new().family(family).weight(weight(self, family)).style(slant);
+        let attrs = Attrs::new().family(family).weight(weight(self, family)).style(slant).font_features(figures(s));
         let align = [Align::Left, Align::Center, Align::Right][(s.align.clamp(-1, 1) + 1) as usize];
         b.set_text(&s.text, &attrs, Shaping::Advanced, Some(align));
         b.shape_until_scroll(&mut self.fonts, false);
@@ -258,6 +261,9 @@ impl Text {
             // keep the full line height, so the text does not jump when letters change
             y0 = y0.min(run.line_top as i32);
             y1 = y1.max((run.line_top + run.line_height) as i32);
+            if s.steady {
+                (x0, x1) = across(&run, (x0, x1));
+            }
         }
         // before anything as large as that is made
         let widest = b.layout_runs().map(|r| r.line_w).fold(0.0, f32::max);
@@ -289,6 +295,8 @@ impl Text {
                 let filled = filled.as_ref().filter(|_| say.is_none() && !self.emoji.contains(&glyph.font_id));
                 let [r, g, bl] = say.map_or([r, g, bl], |(say, _)| [say.color[0], say.color[1], say.color[2]]);
                 let pop = say.filter(|(say, _)| say.how == How::Pop).map(|(_, grown)| 1.0 + most * f32::from(grown) / 4.0);
+                let popped = |k: f32| glyph.physical(((left + right) / 2.0 * (1.0 - k), run.line_y + size * 0.3 * (k - 1.0)), k);
+                let other = stand_in(&mut self.fonts, s, from + glyph.start, glyph, run.line_y).or(pop.map(popped));
                 let at = glyph.physical((0.0, run.line_y), 1.0);
                 if !self.sane(at.cache_key) {
                     continue;
@@ -301,19 +309,19 @@ impl Text {
                     // a word that pops does not make the picture larger, or the others would move
                     (x0, x1) = (x0.min(x), x1.max(x + 1));
                     (y0, y1) = (y0.min(y), y1.max(y + 1));
-                    if pop.is_none() {
+                    if other.is_none() {
                         let c = filled.map_or(c, |f| f.at(x, y, c));
                         dots.push((x, y, c, n));
                     }
                 });
-                if let Some(k) = pop {
-                    let at = glyph.physical(((left + right) / 2.0 * (1.0 - k), run.line_y + size * 0.3 * (k - 1.0)), k);
+                if let Some(at) = other {
                     if !self.sane(at.cache_key) {
                         continue;
                     }
                     self.cache.with_pixels(&mut self.fonts, at.cache_key, Color::rgba(r, g, bl, 255), |x, y, c| {
                         if c.a() > 0 {
-                            dots.push((x + at.x, y + at.y, c, n));
+                            let (x, y) = (x + at.x, y + at.y);
+                            dots.push((x, y, filled.map_or(c, |f| f.at(x, y, c)), n));
                         }
                     });
                 }
@@ -493,7 +501,9 @@ impl Text {
         }
         data.extend(map);
         boxes.iter_mut().for_each(|b| *b = [b[0] / w as f32, b[1] / h as f32, b[2] / w as f32, b[3] / h as f32]);
-        Ok(Letters { frame: Frame { w: w as u32, h: h as u32, rgba: true, data }, boxes, size, places })
+        let lines: Vec<usize> = b.layout_runs().map(|r| starts.get(r.line_i).copied().unwrap_or(0)).collect();
+        names.iter_mut().for_each(|n| n.1 += lines[n.0]);
+        Ok(Letters { frame: Frame { w: w as u32, h: h as u32, rgba: true, data }, boxes, size, places, names })
     }
 }
 

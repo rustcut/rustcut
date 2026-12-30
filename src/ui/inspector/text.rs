@@ -417,8 +417,12 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         .hint_text(if mixed { t!("Different texts, typing replaces them all") } else { t!("Text") })
         .show(ui);
     crate::ui::tutorial::spot(ui, "words", out.response.rect);
+    if out.response.has_focus() {
+        ed.writing = Some((id, sel.ids.clone()));
+    }
     if out.response.changed() {
         style(ed, sel, |s| s.text = new.clone());
+        crate::ui::preview::typing::pasted(ed, ui, &sel.ids);
     } else if let Some(new) = spelling::menu(ed, ui, &out, &new, &lines) {
         style(ed, sel, |s| s.text = new.clone());
     }

@@ -153,6 +153,15 @@ pub struct Way<'a> {
     pub(super) by: Option<(Carry, f32)>,
     /// the left edge of the picture and its right one are the same place, see `posted`
     pub(super) around: bool,
+    /// how long a pixel of the project is on the canvas, 0 stands for 1
+    pub(super) px: f32,
+}
+
+impl Way<'_> {
+    /// for a sketch, where nothing has to move by whole pixels
+    pub fn sketch() -> Self {
+        Way { px: 0.01, ..Default::default() }
+    }
 }
 
 /// A place where a clip is drawn. A ticker makes a row of them, everything else has one.
@@ -200,6 +209,20 @@ pub fn lap_of(p: &Project, c: &Clip, m: &Motion, t: f64, natural: (f32, f32)) ->
     let front = c.space.and_then(|_| place_in(c, t, &[], natural, canvas, Some(&(Eye::plain(canvas), None))).1);
     let (low, high) = ends(&front.map_or(u.corners(), |w| in_the_world(&w, u.crop)), axis);
     lap(high - low, [canvas.0, canvas.1][axis], m.gap, axis == 0 && m.gap < 1.0 && posted(p, c, t))
+}
+
+/// How far the credits `m` of a clip have to go until they are gone, and how far they go in a frame, in pixels of the project.
+pub fn roll_of(p: &Project, c: &Clip, m: &Motion, t: f64, natural: (f32, f32)) -> (f32, f32) {
+    let canvas = (p.w as f32, p.h as f32);
+    let axis = (m.side.vec()[1] != 0.0) as usize;
+    let (low, high) = ends(&place(c, t, &[], natural, canvas).corners(), axis);
+    let far = [canvas.0, canvas.1][axis] + high - low;
+    (far, rolled(far, 1.0, m.len as f32))
+}
+
+/// How far credits go with every frame when they have `far` to go in `len` frames: whole pixels of the project, `pixel` long.
+fn rolled(far: f32, pixel: f32, len: f32) -> f32 {
+    (far / pixel / len.max(1.0) - 1e-3).ceil().max(1.0) * pixel
 }
 
 /// the corners of what is seen of a clip in space from the front, wherever the camera is
@@ -261,7 +284,8 @@ pub(super) fn place_in(
 /// `place_in` for every copy that a ticker makes. The first one is the one others follow: it goes out completely before it comes in
 /// again on the other side, so it can be outside.
 pub fn row_in(c: &Clip, t: f64, poses: &[Pose], natural: (f32, f32), canvas: (f32, f32), way: Way) -> Vec<Placed> {
-    let Way { deep: to, by: carried, around } = way;
+    let Way { deep: to, by: carried, around, px: pixel } = way;
+    let pixel = if pixel > 0.0 { pixel } else { 1.0 };
     let at_frame = t;
     let g = |p| c.get(p, t);
     let scale = g(Param::Scale).max(0.0001);
@@ -334,6 +358,12 @@ pub fn row_in(c: &Clip, t: f64, poses: &[Pose], natural: (f32, f32), canvas: (f3
         let all_of_it =
             if row.close { (low + row.by + row.from as f32 * row.round, high + row.by + row.to as f32 * row.round) } else { (low, high) };
         by[axis] += p.travel * way(all_of_it).0;
+        if let Some([t, len]) = p.roll {
+            // Rolling text shakes unless every picture moves it by the same number of whole pixels. So it is a little faster than it
+            // had to be, and gone a little before the end.
+            let step = rolled(size + high - low, pixel, len);
+            by[axis] += if p.side.vec()[axis] < 0.0 { size - low - step * t } else { step * t - high };
+        }
         if let Some((_, rounds)) = p.row {
             let (out, other) = way((low, high));
             let gap = gap(axis);
@@ -468,24 +498,28 @@ impl Uniform {
         (self.depth[0], self.depth[1], self.depth[2]) = (m[2][0], m[2][1], m[2][2]);
     }
 
-    /// The layer showing only letter `n`, moved by its poses. `frame` is the text picture's size, `font` its letters'.
-    pub fn letter(&self, n: usize, [l, t, r, b]: [f32; 4], poses: &[Pose], frame: (f32, f32), font: f32) -> Uniform {
-        let mut u = *self;
+    /// The layer showing only letter `n`, moved by its poses, each around the box of what moves together. `frame` is the text
+    /// picture's size, `font` its letters'.
+    pub fn letter(&self, n: usize, part: [f32; 4], poses: &[(Pose, [f32; 4])], frame: (f32, f32), font: f32) -> Uniform {
+        let (me, mut u) = (*self, *self);
         // in a flipped text the letter is on the other side
         let turn = |a: f32, b: f32, on: f32| if on > 0.5 { (1.0 - b, 1.0 - a) } else { (a, b) };
-        let ((l, r), (t, b)) = (turn(l, r, u.more[2]), turn(t, b, u.more[3]));
-        let part = [l, t, r, b];
+        let seen = |[l, t, r, b]: [f32; 4]| {
+            let ((l, r), (t, b)) = (turn(l, r, me.more[2]), turn(t, b, me.more[3]));
+            [l, t, r, b]
+        };
+        let part = seen(part);
         let mut all = ONE;
-        let at = [(part[0] + part[2]) / 2.0 * frame.0, (part[1] + part[3]) / 2.0 * frame.1];
-        for p in poses.iter().filter(|p| **p != Pose::REST) {
+        for (p, area) in poses.iter().filter(|p| p.0 != Pose::REST) {
+            let ([l, t, r, b], [x, y]) = (seen(*area), p.pivot.unwrap_or([0.5; 2]));
+            let at = [(l + (r - l) * x) * frame.0, (t + (b - t) * y) * frame.1];
             all = mul(moved(p.shift[0] * font, p.shift[1] * font), mul(bend(p, at, font), all));
             u.more[0] *= p.alpha.clamp(0.0, 1.0);
         }
         let px = [[frame.0, 0.0, 0.0], [0.0, frame.1, 0.0], [0.0, 0.0, 1.0]];
         let uv = [[1.0 / frame.0, 0.0, 0.0], [0.0, 1.0 / frame.1, 0.0], [0.0, 0.0, 1.0]];
         if all != ONE {
-            let me = [[u.ax[0], u.ax[2], u.origin[0]], [u.ax[1], u.ax[3], u.origin[1]], [u.depth[0], u.depth[1], u.depth[2]]];
-            u.put(mul(me, mul(uv, mul(all, px))));
+            u.put(mul(me.mat(), mul(uv, mul(all, px))));
         }
         // two more pixels, the edge of the box must not show
         let pad = [2.0 / frame.0, 2.0 / frame.1];

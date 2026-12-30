@@ -1,4 +1,4 @@
-use crate::model::{Dress, Lit, Param, Say};
+use crate::model::{Dress, Lit, Mixed, Param, Say};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -26,6 +26,12 @@ pub struct TextStyle {
     /// which word that is, only filled in by `Clip::style`
     #[serde(skip)]
     pub lit: Option<Lit>,
+    /// its numbers count, so all figures are equally wide and the picture goes by the line and not by the ink. From `Clip::style`
+    #[serde(skip)]
+    pub steady: bool,
+    /// letters that show another sign, from `Clip::mixed`
+    #[serde(skip)]
+    pub mixed: Option<Mixed>,
 }
 
 pub const LINES_FROM: f32 = 0.02;
@@ -49,6 +55,8 @@ impl Default for TextStyle {
             say: None,
             dress: Dress::default(),
             lit: None,
+            steady: false,
+            mixed: None,
         }
     }
 }

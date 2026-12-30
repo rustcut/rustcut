@@ -127,6 +127,9 @@ impl Project {
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let shared = |m: &Media| m.credit.as_ref().is_some_and(|c| !c.pack.is_empty() && c.licence != Licence::Zero);
         let needs = match () {
+            _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| When::ALL.iter().any(|w| c.moves(*w).iter().any(Motion::is_new))) => {
+                TEXTS
+            }
             _ if text.contains("\"shape\":\"Thing\"") => THINGS,
             _ if self.media.iter().any(|m| m.reading.is_some()) => READS,
             _ if self.media.iter().any(shared) => FILED,
