@@ -251,3 +251,60 @@ fn three_hours_of_text_are_laid_out_once() {
     println!("{:?} after a change", start.elapsed());
     assert!(layout(&w.app.ed) != 0);
 }
+
+#[test]
+fn a_sentence_is_dragged_to_another_place() {
+    const ALL: &str = "Um, now we saw the plank. Now we saw the plank and, um, paint it. I like it.";
+    const NEW: &str = "I like it. Um, now we saw the plank. Now we saw the plank and, um, paint it.";
+    let button = |pos, pressed| vec![Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE }];
+    let mut w = Walk::new(film(), vec2(1600.0, 900.0));
+    w.hit(Key::T, Modifiers::ALT);
+    let choose = |w: &mut Walk| {
+        w.click_word("I");
+        w.hit(Key::ArrowRight, Modifiers::SHIFT);
+        w.hit(Key::ArrowRight, Modifiers::SHIFT);
+        w.word("like")
+    };
+    let drag = |w: &mut Walk, from: Pos2, to: Pos2| {
+        w.time += 1.0;
+        w.go(from);
+        w.frame(button(from, true));
+        w.go(from.lerp(to, 0.5));
+        w.go(to);
+    };
+    let from = choose(&mut w);
+    let to = w.word("Um,") - vec2(4.0, 0.0);
+    drag(&mut w, from, to);
+    w.hit(Key::Escape, Modifiers::NONE);
+    w.frame(button(to, false));
+    w.look("given up");
+    assert_eq!((said(&w), w.app.ed.can_undo()), (ALL.into(), false));
+
+    drag(&mut w, from, to);
+    w.frame(button(to, false));
+    w.look("moved");
+    assert_eq!((said(&w), w.app.ed.steps().1, w.app.ed.p.end()), (NEW.into(), 1, 300));
+    // it is still selected, so this takes it and not what is there now
+    w.hit(Key::Delete, Modifiers::NONE);
+    assert_eq!(said(&w), NEW.replace("I like it. ", ""));
+    w.app.ed.undo();
+    w.app.ed.undo();
+    assert_eq!((said(&w), w.app.ed.p.tracks[0].clips.len()), (ALL.into(), 1));
+
+    choose(&mut w);
+    w.frame(vec![Event::Cut]);
+    w.look("cut");
+    assert_eq!(said(&w), ALL.replace(" I like it.", ""));
+    w.click_word("Um,");
+    w.frame(vec![Event::Paste("I like it.".into())]);
+    w.look("pasted");
+    assert_eq!((said(&w), w.app.ed.p.end()), (NEW.into(), 300));
+    w.app.ed.undo();
+    assert_eq!(said(&w), ALL.replace(" I like it.", ""));
+    // and once more somewhere else
+    w.click_word("Now");
+    w.frame(vec![Event::Paste("I like it.".into())]);
+    w.look("pasted again");
+    assert_eq!(said(&w), "Um, now we saw the plank. I like it. Now we saw the plank and, um, paint it.");
+    assert_eq!(w.app.ed.p.tracks.iter().filter(|t| !t.clips.is_empty()).count(), 1, "it is no title");
+}

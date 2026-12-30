@@ -5,17 +5,17 @@ use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-const FPS: Fps = Fps { num: 30, den: 1 };
-fn deaf(_: &Clip, _: f64) -> Option<f32> {
+pub(super) const FPS: Fps = Fps { num: 30, den: 1 };
+pub(super) fn deaf(_: &Clip, _: f64) -> Option<f32> {
     None
 }
 /// `word` of 0.3 s from each of these seconds on
-fn talk(at: &[(&str, f64)]) -> Vec<Talk> {
+pub(super) fn talk(at: &[(&str, f64)]) -> Vec<Talk> {
     let ms = |s: f64| (s * 1000.0).round() as i64;
     let words = at.iter().map(|(w, s)| Said { text: w.to_string(), start: ms(*s), end: ms(*s) + 300, sure: 90 }).collect();
     vec![Talk { words: Arc::new(words), ..Default::default() }]
 }
-fn file(p: &mut Project, dur: f64, video: bool, talks: Vec<Talk>) -> Id {
+pub(super) fn file(p: &mut Project, dur: f64, video: bool, talks: Vec<Talk>) -> Id {
     let id = p.id();
     p.media.push(Media {
         id,
@@ -32,7 +32,7 @@ fn file(p: &mut Project, dur: f64, video: bool, talks: Vec<Talk>) -> Id {
     });
     id
 }
-fn clip(p: &mut Project, t: usize, media: Id, start: i64, len: i64, from: f64) -> Id {
+pub(super) fn clip(p: &mut Project, t: usize, media: Id, start: i64, len: i64, from: f64) -> Id {
     let id = p.id();
     p.tracks[t].clips.push(Clip { src_in: from, ..Clip::new(id, Kind::Media(media), start, len) });
     p.tracks[t].sort();
@@ -47,38 +47,38 @@ fn settle(p: &mut Project, before: &Project) {
     p.settle_lines();
     p.as_saved().unwrap();
 }
-fn change<T>(p: &mut Project, f: impl FnOnce(&mut Project) -> T) -> T {
+pub(super) fn change<T>(p: &mut Project, f: impl FnOnce(&mut Project) -> T) -> T {
     let before = p.clone();
     let r = f(p);
     settle(p, &before);
     r
 }
-fn said(p: &Project, w: &Told) -> String {
+pub(super) fn said(p: &Project, w: &Told) -> String {
     p.word(w.word).unwrap().text.clone()
 }
-fn cut(p: &mut Project, words: &str) {
+pub(super) fn cut(p: &mut Project, words: &str) {
     let t = p.transcript();
     let is = |i: usize| t.words[i].gone.is_none() && words.split(' ').any(|w| said(p, &t.words[i]) == w);
     let cuts = t.without(p, &is, true, &deaf);
     assert!(!cuts.is_empty(), "nobody says {words}");
     change(p, |p| p.cut_out(&cuts));
 }
-fn back(p: &mut Project, words: &str) {
+pub(super) fn back(p: &mut Project, words: &str) {
     let t = p.transcript();
     let is: Vec<bool> = t.words.iter().map(|w| w.gone.is_some() && words.split(' ').any(|x| said(p, w) == x)).collect();
     change(p, |p| p.bring_back(&t, &|i| is[i]));
 }
-fn heard(p: &Project, gone: bool) -> String {
+pub(super) fn heard(p: &Project, gone: bool) -> String {
     let t = p.transcript();
     t.words.iter().filter(|w| w.gone.is_some() == gone).map(|w| said(p, w)).collect::<Vec<_>>().join(" ")
 }
-fn spans(p: &Project, t: usize) -> Vec<(i64, i64)> {
+pub(super) fn spans(p: &Project, t: usize) -> Vec<(i64, i64)> {
     p.tracks[t].clips.iter().map(|c| (c.start, c.end())).collect()
 }
 
 /// a picture of a track: which file, which of its cameras, and which of its moments in thousandths, None for nothing
-type Seen = Option<(Id, Id, i64)>;
-fn film(p: &Project, t: usize) -> Vec<Seen> {
+pub(super) type Seen = Option<(Id, Id, i64)>;
+pub(super) fn film(p: &Project, t: usize) -> Vec<Seen> {
     let track = &p.tracks[t];
     let mut out = vec![None; track.clips.last().map_or(0, |c| c.end()) as usize];
     for c in track.clips.iter().filter(|c| c.id != 0) {
@@ -90,7 +90,7 @@ fn film(p: &Project, t: usize) -> Vec<Seen> {
     out
 }
 /// The same moment but for rounding.
-fn alike(a: &[Seen], b: &[Seen]) -> Result<(), String> {
+pub(super) fn alike(a: &[Seen], b: &[Seen]) -> Result<(), String> {
     for i in 0..a.len().max(b.len()) {
         let (x, y) = (a.get(i).copied().flatten(), b.get(i).copied().flatten());
         let same = match (x, y) {
@@ -103,7 +103,7 @@ fn alike(a: &[Seen], b: &[Seen]) -> Result<(), String> {
     }
     Ok(())
 }
-fn all(p: &Project) -> Vec<Vec<Seen>> {
+pub(super) fn all(p: &Project) -> Vec<Vec<Seen>> {
     (0..p.tracks.len()).map(|t| film(p, t)).collect()
 }
 #[track_caller]
@@ -399,7 +399,7 @@ fn what_is_cut_out_is_saved_and_in_order() {
 }
 
 /// "one" to "six" every two seconds, on the main track and with a second microphone if there are words for it
-fn show(second: &[(&str, f64)]) -> Project {
+pub(super) fn show(second: &[(&str, f64)]) -> Project {
     let mut p = Project { fps: FPS, ..Default::default() };
     let words = [("one", 1.0), ("two", 3.0), ("three", 5.0), ("four", 7.0), ("five", 9.0), ("six", 11.0)];
     let m = file(&mut p, 20.0, true, talk(&words));
@@ -549,7 +549,7 @@ fn a_word_comes_back_whole_with_what_others_said_over_it() {
 }
 
 /// pictures without sound, each from where to where, on a new track over the talk
-fn over(p: &mut Project, spans: &[(i64, i64)]) -> usize {
+pub(super) fn over(p: &mut Project, spans: &[(i64, i64)]) -> usize {
     let t = p.add_track(TrackKind::Video);
     let m = file(p, 100.0, true, vec![]);
     p.media.iter_mut().find(|x| x.id == m).unwrap().audio = false;
@@ -675,7 +675,7 @@ fn a_picture_somebody_has_changed_since_stays() {
 }
 
 /// a track of captions: from where to where, and the text, whose words are said one after the other in that time
-fn subtitles(p: &mut Project, all: &[(i64, i64, &str)]) -> usize {
+pub(super) fn subtitles(p: &mut Project, all: &[(i64, i64, &str)]) -> usize {
     let like = Clip::new(0, Kind::Text(TextStyle::default()), 0, 1);
     let fps = p.fps.f64();
     let ms = |f: i64| (f as f64 * 1000.0 / fps).round() as i64;
@@ -690,7 +690,7 @@ fn subtitles(p: &mut Project, all: &[(i64, i64, &str)]) -> usize {
     p.add_captions("Captions", all.iter().map(cue).collect(), 0, &like);
     p.tracks.iter().position(|t| t.captions).unwrap()
 }
-fn lines(p: &Project, t: usize) -> Vec<(i64, i64, String)> {
+pub(super) fn lines(p: &Project, t: usize) -> Vec<(i64, i64, String)> {
     p.tracks[t].clips.iter().map(|c| (c.start, c.end(), c.words().unwrap().to_string())).collect()
 }
 
@@ -752,7 +752,7 @@ fn words_come_back_into_one_half_of_a_caption() {
 }
 
 /// two cameras in one clip and two files on the main track, a microphone, a second voice, and music with one clip that is grouped
-fn studio(d: &mut Dice) -> Project {
+pub(super) fn studio(d: &mut Dice) -> Project {
     let mut at = 0.3;
     let mut words = vec![];
     while at < 38.0 {

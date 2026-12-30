@@ -206,7 +206,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Edit by text**
 - [x] Delete words in the transcript to cut the video
-- [ ] Rearrange the video by moving sentences
+- [x] Rearrange the video by moving sentences. *Drag them in the transcript, or Ctrl+X and Ctrl+V.*
 - [x] Remove filler words, silence and repeated takes, with a review step
 - [ ] Hide words: a beep in the sound, stars in the captions
 

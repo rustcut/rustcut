@@ -3577,6 +3577,14 @@ msgstr "Контроллер"
 msgid "Adjustment layer"
 msgstr "Корректирующий слой"
 
+# ---------- model/rearrange.rs ----------
+
+msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
+msgstr "В этом месте говорит кто-то ещё, и его слова пришлось бы разрезать. Ничего не перемещено"
+
+msgid "Part of this is on a locked track. Unlock it to move the words"
+msgstr "Часть этого лежит на заблокированной дорожке. Разблокируйте её, чтобы переместить слова"
+
 # ---------- model/replace.rs ----------
 
 msgid "this file is not in the project"
@@ -7278,9 +7286,6 @@ msgstr "Автоматически: {}"
 msgid "Finding out what this computer can do"
 msgstr "Проверка возможностей компьютера"
 
-msgid "Chapters"
-msgstr "Главы"
-
 msgid "Watermark"
 msgstr "Водяной знак"
 
@@ -7289,6 +7294,9 @@ msgstr "Маленький логотип rustcut в углу"
 
 msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
 msgstr "Так о rustcut узнают другие. Знак будет на всех ваших видео, пока вы его не выключите."
+
+msgid "Chapters"
+msgstr "Главы"
 
 msgid "Make chapters of the {marks} markers"
 msgstr "Сделать главы из маркеров ({marks})"
@@ -12976,8 +12984,8 @@ msgstr "Текста одной записи ещё нет"
 msgid "{n} recordings have no text yet"
 msgstr "Ещё нет текста {n} {n|записи|записей|записей}"
 
-msgid "Select words and press Delete to cut them out"
-msgstr "Выделите слова и нажмите Delete, чтобы вырезать"
+msgid "Select words, then press Delete or drag them elsewhere"
+msgstr "Выделите слова, чтобы вырезать или перетащить"
 
 msgid "Cut out"
 msgstr "Вырезать"
@@ -13014,6 +13022,17 @@ msgstr "Нажмите, чтобы оставить или сократить"
 
 msgid "Correct the word"
 msgstr "Исправить слово"
+
+msgid "Paste before it"
+msgstr "Вставить перед словом"
+
+msgid "What you cut out last, with its video"
+msgstr "То, что вырезано последним, вместе с видео"
+
+# ---------- ui/transcript/carry.rs ----------
+
+msgid "These words are back already. Drag them to move them again"
+msgstr "Эти слова уже вернулись. Чтобы переместить их ещё раз, перетащите их"
 
 # ---------- ui/transcript/tidy.rs ----------
 

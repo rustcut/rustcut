@@ -80,7 +80,7 @@ const LONG: usize = 60;
 /// A cut stays so close to the word, in seconds.
 const NEAR: f64 = 0.3;
 /// The times of words are off by so much.
-const LOOSE: f64 = 0.09;
+pub(super) const LOOSE: f64 = 0.09;
 /// what would be left of a clip and is shorter goes too
 const SLIVER: f64 = 0.15;
 
@@ -117,7 +117,7 @@ impl Media {
 }
 
 impl Told {
-    fn middle(&self) -> f64 {
+    pub(super) fn middle(&self) -> f64 {
         (self.from + self.to) / 2.0
     }
 }
@@ -631,7 +631,7 @@ fn shares(words: Vec<(Gone, usize)>, whole: i64) -> Vec<Range<i64>> {
 
 impl Project {
     /// From where to where a recording goes on without a jump around the clips `i` to `k` of a track.
-    fn goes_through(&self, t: usize, mut i: usize, mut k: usize) -> (i64, i64) {
+    pub(super) fn goes_through(&self, t: usize, mut i: usize, mut k: usize) -> (i64, i64) {
         let clips = &self.tracks[t].clips;
         while i > 0 && self.goes_on(&clips[i - 1], &clips[i]) {
             i -= 1;
