@@ -83,7 +83,8 @@ impl Project {
 
     /// The voice that reads this text.
     pub fn reads(&self, text: Id) -> Option<&Clip> {
-        self.tracks.iter().flat_map(|t| &t.clips).find(|c| self.reading(c).is_some_and(|r| r.of == Some(text)))
+        let files: Vec<Id> = self.media.iter().filter(|m| m.reading.as_ref().is_some_and(|r| r.of == Some(text))).map(|m| m.id).collect();
+        self.tracks.iter().flat_map(|t| &t.clips).find(|c| c.media().is_some_and(|m| files.contains(&m)))
     }
 
     /// Puts voices on the timeline, all on one track and none over another: each waits for the one before it.

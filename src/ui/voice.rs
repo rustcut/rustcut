@@ -11,7 +11,7 @@ use crate::ui::{Editor, Msg, captions, fetching, theme};
 use crate::voices::{self, Voice, language_of, speakable};
 use eframe::egui::{self, Align2, Rect, RichText, ScrollArea, Sense, TextEdit, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 use std::time::Duration;
@@ -122,9 +122,11 @@ fn texts(ed: &Editor, what: What) -> Vec<(Id, String)> {
     let chosen = p.tracks.iter().flat_map(|t| &t.clips).filter(|c| what == What::Texts && sel.contains(&c.id));
     let mut all: Vec<&Clip> = listed.chain(chosen).filter(|c| !is_emoji(c) && c.words().is_some_and(speakable)).collect();
     all.sort_by_key(|c| c.start);
+    // the newest of a text comes last
+    let read: HashMap<Id, &Reading> = p.media.iter().filter_map(|m| m.reading.as_deref()).filter_map(|r| Some((r.of?, r))).collect();
     let says = |c: &Clip| {
         let words = c.words().unwrap_or_default();
-        p.reads(c.id).and_then(|v| p.reading(v)).map_or(words, |r| r.for_words(words)).to_string()
+        read.get(&c.id).map_or(words, |r| r.for_words(words)).to_string()
     };
     all.into_iter().map(|c| (c.id, says(c))).collect()
 }
@@ -632,6 +634,33 @@ mod tests {
             ed.tick();
         }
         assert!(ed.p.media.is_empty());
+        drop(ed);
+        clear(&d);
+    }
+
+    #[test]
+    fn a_film_full_of_captions_does_not_stop_the_window() {
+        let (mut ed, d) = editor("readmany");
+        let all: Vec<_> = (0..2000).map(|n| (n * 2000, n * 2000 + 1500, "some words")).collect();
+        let ids = captions(&mut ed, &all);
+        let sound = |id: Id| Media {
+            path: format!("/none/{id}.wav").into(),
+            dur: 1.0,
+            audio: true,
+            reading: Some(Box::new(reading("some words", Some(id)))),
+            ..Default::default()
+        };
+        let begin = Instant::now();
+        for _ in 0..2 {
+            let all = ids.iter().map(|&id| (ReadAt::Text(id), sound(id))).collect();
+            assert_eq!(ed.edit().read_out(all).clips.len(), 2000);
+        }
+        println!("put 2000 voices twice in {:?}", begin.elapsed());
+        assert!(begin.elapsed().as_secs() < 20 && ed.p.media.len() == 2000);
+        let begin = Instant::now();
+        assert_eq!(texts(&ed, What::Captions).len(), 2000);
+        println!("looked at them in {:?}", begin.elapsed());
+        assert!(begin.elapsed().as_secs_f64() < 1.0);
         drop(ed);
         clear(&d);
     }
