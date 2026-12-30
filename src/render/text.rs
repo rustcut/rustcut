@@ -1,9 +1,11 @@
 mod back;
 #[cfg(test)]
 mod tests;
+mod turned;
+mod way;
 
 use crate::media::Frame;
-use crate::model::{Around, AroundKind, BackForm, EMOJI, Fill, How, Picture, TextStyle, font_files, font_files_changed, varies};
+use crate::model::{Around, AroundKind, BackForm, EMOJI, Fill, Flow, How, Picture, TextStyle, font_files, font_files_changed, varies};
 use cosmic_text::fontdb::{Database, FaceInfo, ID, Query, Source};
 use cosmic_text::{
     Align, Attrs, Buffer, CacheKey, Color, Command, Fallback, Family, FontSystem, LayoutGlyph, LayoutRun, Metrics, PlatformFallback,
@@ -11,6 +13,7 @@ use cosmic_text::{
 };
 use std::collections::BTreeSet;
 use std::sync::{Arc, LazyLock};
+use way::{Columns, Span, Way};
 use zeno::Vector;
 
 /// how many bits the number of a letter has, `on_map` in shader.wgsl counts on it
@@ -18,14 +21,15 @@ const LETTER_BITS: u32 = 10;
 /// how much larger a word gets while it is said
 const POP: f32 = 0.14;
 
-/// A place for the cursor in a text: before which byte, in which line as it is drawn, and where in the picture, from 0 to 1.
+/// A place for the cursor in a text: before which byte, in which line as it is drawn, how far along it, and where in the picture,
+/// from 0 to 1.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Caret {
     pub byte: usize,
     pub line: usize,
-    pub x: f32,
-    pub top: f32,
-    pub bottom: f32,
+    pub along: f32,
+    pub head: [f32; 2],
+    pub foot: [f32; 2],
 }
 
 /// a text ready to be moved letter by letter
@@ -35,6 +39,8 @@ pub struct Letters {
     pub frame: Frame,
     /// where each letter is in the frame, l t r b from 0 to 1. Turned around for a space.
     pub boxes: Vec<[f32; 4]>,
+    /// how far each is turned, clockwise. Empty when none is
+    pub turns: Vec<f32>,
     /// font size in pixels of the frame
     pub size: f32,
     pub places: Vec<Caret>,
@@ -42,7 +48,7 @@ pub struct Letters {
 
 impl Letters {
     fn none(size: f32) -> Letters {
-        Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], size, places: vec![] }
+        Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], turns: vec![], size, places: vec![] }
     }
 }
 
@@ -229,13 +235,14 @@ impl Text {
         let k = h as f32 / 1080.0;
         let size = (s.size * k).max(1.0);
         let mut b = Buffer::new(&mut self.fonts, Metrics::new(size, size * 1.2));
-        b.set_size(Some(w as f32 * s.wide.unwrap_or(0.9)), None);
+        let long_line = if s.flow == Flow::Across { w } else { h } as f32 * s.wide.unwrap_or(0.9);
+        b.set_size(Some(long_line).filter(|_| s.flow != Flow::Down), None);
         let family = if s.font.is_empty() { Family::SansSerif } else { Family::Name(&s.font) };
         let slant = if s.italic { Style::Italic } else { Style::Normal };
         let weight = |t: &Text, family| t.weight(family, slant, s.bold);
-        let attrs = Attrs::new().family(family).weight(weight(self, family)).style(slant);
-        let align = [Align::Left, Align::Center, Align::Right][(s.align.clamp(-1, 1) + 1) as usize];
-        b.set_text(&s.text, &attrs, Shaping::Advanced, Some(align));
+        let attrs = Attrs::new().family(family).weight(weight(self, family)).style(slant).font_features(way::features(s.flow));
+        let align = Some([Align::Left, Align::Center, Align::Right][(s.align.clamp(-1, 1) + 1) as usize]).filter(|_| s.flow != Flow::Down);
+        b.set_text(&s.text, &attrs, Shaping::Advanced, align);
         b.shape_until_scroll(&mut self.fonts, false);
         // the wished font is not on this computer or has no figures: they must not come from the emoji
         let glyphs =
@@ -248,7 +255,7 @@ impl Text {
                 let letter = lost.contains(&c) && bare(&s.text[i..]);
                 (&s.text[i..i + c.len_utf8()], if letter { own.clone() } else { attrs.clone() })
             });
-            b.set_rich_text(spans, &attrs, Shaping::Advanced, Some(align));
+            b.set_rich_text(spans, &attrs, Shaping::Advanced, align);
             b.shape_until_scroll(&mut self.fonts, false);
         }
 
@@ -258,35 +265,54 @@ impl Text {
             return if s.font.is_empty() { Ok(Letters::none(size)) } else { self.paint(&plain, w, h, split) };
         }
 
-        let long_line = w as f32 * s.wide.unwrap_or(0.9);
+        let columns = (s.flow == Flow::Down).then(|| Columns::new(s, &b, long_line, |g, c| self.is_own(g, c)));
+        let mut runs: Vec<LayoutRun> = columns.as_ref().map_or_else(|| b.layout_runs().collect(), |c| c.runs(&b));
+        let (pad, more) = room_around(s, h as f32);
+        let way = loop {
+            let rows = if s.is_straight() { vec![] } else { self.rows(&runs, s.flow) };
+            let Some(way) = Way::new(s, &runs, &rows, columns.as_ref(), size, long_line) else { break None };
+            let [x, y] = way.half().map(|v| 2.0 * v + 2.0 * pad as f32 + 4.0);
+            match () {
+                _ if self.fits(x, y) => break Some((way, rows)),
+                _ if s.size * k > 1.0 => return Err((x, y)),
+                _ if runs.len() < 2 => return Ok(Letters::none(size)),
+                // nobody could read it any more
+                _ => runs.truncate(runs.len() / 2),
+            }
+        };
+        let (way, rows) = way.as_ref().map_or((None, &[][..]), |(way, rows)| (Some(way), rows));
         let mut dots = vec![];
         let (mut x0, mut y0, mut x1, mut y1) = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
-        for run in b.layout_runs() {
+        for run in runs.iter().filter(|_| way.is_none()) {
             // keep the full line height, so the text does not jump when letters change
             y0 = y0.min(run.line_top as i32);
             y1 = y1.max((run.line_top + run.line_height) as i32);
         }
+        if let Some([x, y]) = way.map(|w| w.half().map(|v| v.ceil() as i32)) {
+            (x0, y0, x1, y1) = (-x, -y, x, y);
+        }
         // before anything as large as that is made
-        let widest = b.layout_runs().map(|r| r.line_w).fold(0.0, f32::max);
-        if y0 < y1 && !self.fits(widest, (y1 - y0) as f32) && s.size * k > 1.0 {
+        let widest = runs.iter().map(|r| r.line_w).fold(0.0, f32::max);
+        if y0 < y1 && way.is_none() && !self.fits(widest, (y1 - y0) as f32) && s.size * k > 1.0 {
             return Err((widest, (y1 - y0) as f32));
         }
-        let filled = Filled::new(s, &b, size);
+        let filled = Filled::new(s, &runs, way, size);
         // glyphs that make up one character count as one letter, in reading order
-        let mut names: Vec<_> = b.layout_runs().enumerate().flat_map(|(i, r)| r.glyphs.iter().map(move |g| (i, g.start))).collect();
+        let mut names: Vec<_> = runs.iter().enumerate().flat_map(|(i, r)| r.glyphs.iter().map(move |g| (i, g.start))).collect();
         names.sort();
         names.dedup();
         let [r, g, bl, a] = s.color;
         let lit = s.say.zip(s.lit.as_ref());
         let starts: Vec<usize> = std::iter::once(0).chain(s.text.match_indices('\n').map(|(i, _)| i + 1)).collect();
-        let mut boxes_behind: Vec<[f32; 4]> = vec![];
-        for (i, run) in b.layout_runs().enumerate() {
+        let mut boxes_behind: Vec<(usize, [f32; 4])> = vec![];
+        let mut turns: Vec<f32> = way.map_or(vec![], |_| vec![0.0; names.len()]);
+        for (i, run) in runs.iter().enumerate() {
             let from = starts.get(run.line_i).copied().unwrap_or(0);
             let now = |start: usize| lit.filter(|(_, l)| l.at.contains(&(from + start))).map(|(say, l)| (say, l.grown));
             let mine = run.glyphs.iter().filter(|g| now(g.start).is_some());
             let (left, right) = mine.fold((f32::MAX, f32::MIN), |r, g| (r.0.min(g.x), r.1.max(g.x + g.w)));
             if left < right && lit.is_some_and(|(say, _)| say.how == How::Box) {
-                boxes_behind.push([left - size * 0.12, run.line_top + size * 0.06, right + size * 0.12, run.line_top + size * 1.2]);
+                boxes_behind.push((i, [left - size * 0.12, run.line_top + size * 0.06, right + size * 0.12, run.line_top + size * 1.2]));
             }
             // a long one grows less, or it would close the gaps beside it
             let most = POP.min(size * 0.3 / (right - left).max(1.0));
@@ -296,15 +322,10 @@ impl Text {
                 let filled = filled.as_ref().filter(|_| say.is_none() && !self.emoji.contains(&glyph.font_id));
                 let [r, g, bl] = say.map_or([r, g, bl], |(say, _)| [say.color[0], say.color[1], say.color[2]]);
                 let pop = say.filter(|(say, _)| say.how == How::Pop).map(|(_, grown)| 1.0 + most * f32::from(grown) / 4.0);
-                let at = glyph.physical((0.0, run.line_y), 1.0);
-                if !self.sane(at.cache_key) {
-                    continue;
-                }
-                self.cache.with_pixels(&mut self.fonts, at.cache_key, Color::rgba(r, g, bl, 255), |x, y, c| {
-                    if c.a() == 0 {
-                        return;
-                    }
-                    let (x, y) = (x + at.x, y + at.y);
+                let spot = |(x, y): (f32, f32), k: f32| way.map(|w| w.spot((i, run), glyph, (glyph.x * k + x, y), k));
+                let on = spot((0.0, run.line_y), 1.0);
+                turns.get_mut(n as usize).into_iter().zip(on).for_each(|(t, on)| *t = on.turn);
+                self.pixels(glyph, (0.0, run.line_y), 1.0, on, Color::rgba(r, g, bl, 255), |x, y, c| {
                     // a word that pops does not make the picture larger, or the others would move
                     (x0, x1) = (x0.min(x), x1.max(x + 1));
                     (y0, y1) = (y0.min(y), y1.max(y + 1));
@@ -314,15 +335,8 @@ impl Text {
                     }
                 });
                 if let Some(k) = pop {
-                    let at = glyph.physical(((left + right) / 2.0 * (1.0 - k), run.line_y + size * 0.3 * (k - 1.0)), k);
-                    if !self.sane(at.cache_key) {
-                        continue;
-                    }
-                    self.cache.with_pixels(&mut self.fonts, at.cache_key, Color::rgba(r, g, bl, 255), |x, y, c| {
-                        if c.a() > 0 {
-                            dots.push((x + at.x, y + at.y, c, n));
-                        }
-                    });
+                    let at = ((left + right) / 2.0 * (1.0 - k), run.line_y + size * 0.3 * (k - 1.0));
+                    self.pixels(glyph, at, k, spot(at, k), Color::rgba(r, g, bl, 255), |x, y, c| dots.push((x, y, c, n)));
                 }
             }
         }
@@ -330,12 +344,15 @@ impl Text {
             return Ok(Letters::none(size));
         }
 
-        if let Some(wide) = s.wide {
+        if way.is_some() {
+            // the middle stays where it is
+            let (x, y) = (x1.max(-x0), y1.max(-y0));
+            (x0, y0, x1, y1) = (-x, -y, x, y);
+        } else if let Some(wide) = s.wide {
             (x0, x1) = (x0.min(0), x1.max((w as f32 * wide).round() as i32));
         }
         let outline = s.outline * k;
         let shadow = s.shadow * k;
-        let (pad, more) = room_around(s, h as f32);
         // an odd size keeps the middle of the ink on a pixel, so it is not drawn softer
         let long = |ink: i32, canvas: u32| ((ink + pad * 2) + ((ink ^ canvas as i32) & 1)) as usize;
         let (w, h) = (long(x1 - x0, w), long(y1 - y0, h));
@@ -346,14 +363,17 @@ impl Text {
         let form = s
             .back
             .filter(|_| !s.behind.is_plain())
-            .map(|c| (c, behind(s, &b, area, [pad, w as i32 - pad].map(|v| v as f32), [pad - x0, pad - y0], size, outline)));
+            .map(|c| (c, behind(s, &runs, way, rows, area, [x0, x1], [pad - x0, pad - y0], size, outline)));
         let mut places = vec![];
-        for (line, run) in b.layout_runs().enumerate() {
+        for (line, run) in runs.iter().enumerate() {
             let from = starts.get(run.line_i).copied().unwrap_or(0);
             let (top, bottom) = (run.line_top, run.line_top + run.line_height);
             let mut put = |byte: usize, x: f32| {
-                let (x, y) = ((x - x0 as f32 + pad as f32) / w as f32, |y: f32| (y - y0 as f32 + pad as f32) / h as f32);
-                places.push(Caret { byte: from + byte, line, x, top: y(top), bottom: y(bottom) });
+                let at = |y: f32| {
+                    let [x, y] = way.map_or([x, y], |way| way.at(way.along(line, x), y));
+                    [(x - x0 as f32 + pad as f32) / w as f32, (y - y0 as f32 + pad as f32) / h as f32]
+                };
+                places.push(Caret { byte: from + byte, line, along: x, head: at(top), foot: at(bottom) });
             };
             for g in run.glyphs {
                 let part = &run.text[g.start..g.end];
@@ -375,6 +395,8 @@ impl Text {
         let band = if w * h <= self.band { h } else { (self.band / w).max(4 * around) };
         // ponytail: past 1000 letters neighbours move together
         let group = names.len() as u32 / 1000 + 1;
+        let turns = turns.into_iter().step_by(group as usize).collect();
+        let said = back::path(&way.map_or(vec![], |way| said(way, &boxes_behind, size, [pad - x0, pad - y0])));
         let none = vec![[f32::MAX, f32::MAX, f32::MIN, f32::MIN]; if split { names.len().div_ceil(group as usize) } else { 0 }];
         // the pixels of a band, whose letter each is, and where its letters are
         let one = |from: usize| {
@@ -428,7 +450,12 @@ impl Text {
                     }
                 }
             }
-            for r in &boxes_behind {
+            if !said.is_empty() {
+                let color = s.say.map_or([0; 4], |say| say.color);
+                let cover = back::cover(&said, w, top, high);
+                out.iter_mut().zip(&cover).for_each(|(p, a)| over(p, premultiply(color, *a as f32 / 255.0)));
+            }
+            for (_, r) in boxes_behind.iter().filter(|_| way.is_none()) {
                 let [l, t, r, b] = [r[0] - x0 as f32, r[1] - y0 as f32, r[2] - x0 as f32, r[3] - y0 as f32].map(|v| v + pad as f32);
                 let (t, b) = (t - top as f32, b - top as f32);
                 let color = s.say.map_or([0; 4], |say| say.color);
@@ -509,7 +536,7 @@ impl Text {
         }
         data.extend(map);
         boxes.iter_mut().for_each(|b| *b = [b[0] / w as f32, b[1] / h as f32, b[2] / w as f32, b[3] / h as f32]);
-        Ok(Letters { frame: Frame { w: w as u32, h: h as u32, rgba: true, data }, boxes, size, places })
+        Ok(Letters { frame: Frame { w: w as u32, h: h as u32, rgba: true, data }, boxes, turns, size, places })
     }
 }
 
@@ -522,20 +549,53 @@ pub fn room_around(s: &TextStyle, h: f32) -> (i32, i32) {
     ((s.outline * k + s.shadow * k * 2.0 + back).ceil() as i32 + 2 + more, more)
 }
 
-/// The form behind the letters. `area` is the box around all of them with its room, `ink` where they begin and end in the picture,
-/// `by` how far they are moved in it.
-fn behind(s: &TextStyle, b: &Buffer, area: [f32; 4], ink: [f32; 2], by: [i32; 2], size: f32, edge: f32) -> Vec<Command> {
-    let row = |r: LayoutRun| {
+/// The form behind the letters. `area` is the box around all of them with its room, `ink` where they begin and end, `by` how far
+/// all of it is moved in the picture, and `edge` how wide their outline is.
+#[allow(clippy::too_many_arguments)]
+fn behind(
+    s: &TextStyle,
+    runs: &[LayoutRun],
+    way: Option<&Way>,
+    rows: &[Span],
+    area: [f32; 4],
+    ink: [i32; 2],
+    by: [i32; 2],
+    size: f32,
+    edge: f32,
+) -> Vec<Command> {
+    if matches!(s.behind.form, BackForm::Box | BackForm::Bubble) {
+        return back::path(&back::whole(&s.behind, area, size));
+    }
+    let row = |(line, r): (usize, &LayoutRun)| {
         let seen = r.glyphs.iter().filter(|g| g.w > 0.0 && !r.text[g.start..g.end].trim().is_empty());
         let (left, right, size) = seen.fold((f32::MAX, f32::MIN, 0f32), |x, g| (x.0.min(g.x), x.1.max(g.x + g.w), x.2.max(g.font_size)));
-        let by = by.map(|v| v as f32);
-        let (left, right) = ((left + by[0]).max(ink[0]), (right + by[0]).min(ink[1]));
-        (left < right).then(|| back::Row { left: left - edge, right: right + edge, base: r.line_y + by[1], size })
+        let (left, right) = match way {
+            Some(way) => {
+                let row = rows.binary_search_by_key(&line, |r| r.line).ok().map(|i| rows[i])?;
+                (way.along(line, row.left), way.along(line, row.right))
+            }
+            None => (left.max(ink[0] as f32), right.min(ink[1] as f32)),
+        };
+        (left < right).then(|| back::Row { left: left - edge, right: right + edge, base: r.line_y, size })
     };
-    back::path(&match s.behind.form {
-        BackForm::Box | BackForm::Bubble => back::whole(&s.behind, area, size),
-        _ => back::lines(&s.behind, &b.layout_runs().filter_map(row).collect::<Vec<_>>()),
-    })
+    let all = back::lines(&s.behind, &runs.iter().enumerate().filter_map(row).collect::<Vec<_>>());
+    back::path(&placed(way, all, size, by))
+}
+
+/// The box behind the word that is said, for a text that is not in straight lines.
+fn said(way: &Way, boxes: &[(usize, [f32; 4])], size: f32, by: [i32; 2]) -> Vec<Vec<[f32; 2]>> {
+    let one = |(line, [l, t, r, b]): &(usize, [f32; 4])| {
+        let (l, r) = (way.along(*line, *l), way.along(*line, *r));
+        back::rounded(&[[l, *t], [r, *t], [r, *b], [l, *b]], size * 0.14)
+    };
+    placed(Some(way), boxes.iter().map(one).collect(), size, by)
+}
+
+/// outlines in lines as they are in the picture
+fn placed(way: Option<&Way>, all: Vec<Vec<[f32; 2]>>, size: f32, by: [i32; 2]) -> Vec<Vec<[f32; 2]>> {
+    let mut all: Vec<_> = all.into_iter().map(|p| way.map_or_else(|| p.clone(), |way| way.bent(&p, size))).collect();
+    all.iter_mut().flatten().for_each(|p| *p = [p[0] + by[0] as f32, p[1] + by[1] as f32]);
+    all
 }
 
 /// One of the shadows and lights below the outlines, of what covers `body`.
@@ -575,17 +635,26 @@ enum Paint<'a> {
 }
 
 impl Filled<'_> {
-    fn new<'a>(s: &'a TextStyle, b: &Buffer, size: f32) -> Option<Filled<'a>> {
+    fn new<'a>(s: &'a TextStyle, runs: &[LayoutRun], way: Option<&Way>, size: f32) -> Option<Filled<'a>> {
         let how = match &s.dress.fill {
             Fill::Plain => return None,
             Fill::Gradient { to, angle } => Paint::Gradient { to: *to, way: [angle.to_radians().cos(), angle.to_radians().sin()] },
             Fill::Picture(p) => Paint::Picture(p.picture.as_ref()?),
         };
-        let glyphs = b.layout_runs().flat_map(|r| r.glyphs).filter(|g| g.w > 0.0);
+        let glyphs = runs.iter().flat_map(|r| r.glyphs).filter(|g| g.w > 0.0);
         let (left, right) = glyphs.fold((f32::MAX, f32::MIN), |r, g| (r.0.min(g.x), r.1.max(g.x + g.w)));
-        let lines = b.layout_runs().map(|r| r.line_y);
+        let lines = runs.iter().map(|r| r.line_y);
         let (first, last) = lines.fold((f32::MAX, f32::MIN), |r, y| (r.0.min(y), r.1.max(y)));
         let (top, bottom) = (first - size * 0.75, last + size * 0.05);
+        if let Some(way) = way {
+            let row = |(line, r): (usize, &LayoutRun)| {
+                let ends = r.glyphs.iter().filter(|g| g.w > 0.0).fold((f32::MAX, f32::MIN), |r, g| (r.0.min(g.x), r.1.max(g.x + g.w)));
+                Span { line, left: ends.0, right: ends.1, top: r.line_y - size * 0.75, bottom: r.line_y + size * 0.05 }
+            };
+            let rows: Vec<Span> = runs.iter().enumerate().map(row).filter(|r| r.left < r.right).collect();
+            let [l, t, r, b] = way.around(&rows);
+            return Some(Filled { area: [l, t, (r - l).max(1.0), (b - t).max(1.0)], from: s.color, how });
+        }
         Some(Filled { area: [left, top, (right - left).max(1.0), (bottom - top).max(1.0)], from: s.color, how })
     }
 
@@ -1021,10 +1090,10 @@ mod letter_tests {
         assert_eq!(of(&mut t, &style("office", 0)).len(), 7);
         let long = "word ".repeat(30);
         let places = t.places(&style(&long, -1), 960, 540);
-        assert!(places.last().unwrap().line > 1 && places.iter().all(|p| p.top < p.bottom));
+        assert!(places.last().unwrap().line > 1 && places.iter().all(|p| p.head[1] < p.foot[1]));
         for s in [style("abc", -1), style("abc", 1)] {
             let p = t.places(&s, 960, 540);
-            assert!(p.windows(2).all(|p| p[0].x < p[1].x) && p[0].x >= 0.0 && p[3].x < 1.05, "{p:?}");
+            assert!(p.windows(2).all(|p| p[0].head[0] < p[1].head[0]) && p[0].head[0] >= 0.0 && p[3].head[0] < 1.05, "{p:?}");
         }
     }
 }

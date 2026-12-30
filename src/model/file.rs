@@ -305,6 +305,7 @@ impl Project {
                     s.shadow = s.shadow.clamp(0.0, 100.0);
                     s.dress.tidy();
                     s.behind.tidy();
+                    s.set(Param::Bend, if s.bend.is_finite() { s.bend.clamp(-1.0, 1.0) } else { 0.0 });
                 }
                 if let Kind::Visual(v) = &mut c.kind {
                     v.tidy();

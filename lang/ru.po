@@ -3920,6 +3920,9 @@ msgstr "Обрезка снизу"
 msgid "Source time"
 msgstr "Время исходника"
 
+msgid "Bend"
+msgstr "Изгиб"
+
 msgid "Outline colour"
 msgstr "Цвет обводки"
 
@@ -9875,6 +9878,24 @@ msgstr "Жирный"
 
 msgid "Italic"
 msgstr "Курсив"
+
+msgid "Horizontal"
+msgstr "Строкой"
+
+msgid "Lines from side to side"
+msgstr "Обычные строки"
+
+msgid "Vertical"
+msgstr "Столбцом"
+
+msgid "Upright letters below each other. Chinese and Japanese go from right to left"
+msgstr "Буквы стоят прямо, одна под другой. Китайский и японский идут справа налево"
+
+msgid "Turned"
+msgstr "Набок"
+
+msgid "The whole text turned by 90 degrees"
+msgstr "Весь текст повёрнут на 90 градусов"
 
 msgid "Colour {}, {}, {}"
 msgstr "Цвет {}, {}, {}"

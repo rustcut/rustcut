@@ -17,9 +17,14 @@ pub struct TextStyle {
     pub back: Option<[u8; 4]>,
     #[serde(default, skip_serializing_if = "Behind::is_usual")]
     pub behind: Behind,
-    /// how long lines get at 100 %, as a part of the canvas width. None: as long as they are
+    /// how long lines get at 100 %, as a part of the canvas width, or of its height when they go down. None: as long as they are
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wide: Option<f32>,
+    #[serde(default, skip_serializing_if = "Flow::is_across")]
+    pub flow: Flow,
+    /// How much of a circle the longest line goes around, below 0 with its middle above. Only `Flow::Across` has it.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub bend: f32,
     /// how the word that is being said looks, None: like all others
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub say: Option<Say>,
@@ -28,6 +33,27 @@ pub struct TextStyle {
     /// which word that is, only filled in by `Clip::style`
     #[serde(skip)]
     pub lit: Option<Lit>,
+}
+
+/// where the letters go
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Flow {
+    #[default]
+    Across,
+    /// upright, below each other
+    Down,
+    /// all of it a quarter to the right
+    Turned,
+}
+
+impl Flow {
+    fn is_across(&self) -> bool {
+        *self == Flow::Across
+    }
+}
+
+fn is_zero(v: &f32) -> bool {
+    *v == 0.0
 }
 
 pub const LINES_FROM: f32 = 0.02;
@@ -49,6 +75,8 @@ impl Default for TextStyle {
             back: None,
             behind: Behind::BOX,
             wide: None,
+            flow: Flow::Across,
+            bend: 0.0,
             say: None,
             dress: Dress::default(),
             lit: None,
@@ -63,11 +91,16 @@ impl TextStyle {
             Param::TextSize => self.size,
             Param::Outline => self.outline,
             Param::Shadow => self.shadow,
+            Param::Bend => self.bend,
             p => {
                 let (which, part) = colour_part(p)?;
                 [self.color, self.outline_color, self.back.unwrap_or_default()][which][part] as f32 / 255.0
             }
         })
+    }
+    /// lines like in a book, neither bent nor turned
+    pub fn is_straight(&self) -> bool {
+        self.flow == Flow::Across && self.bend == 0.0
     }
     /// every length in it so many times as long
     pub fn grow(&mut self, k: f32) {
@@ -80,6 +113,8 @@ impl TextStyle {
             Param::TextSize => self.size = v,
             Param::Outline => self.outline = v,
             Param::Shadow => self.shadow = v,
+            // less than this is no more than a pixel
+            Param::Bend => self.bend = if v.abs() < 1e-3 { 0.0 } else { v },
             p => {
                 let colours = [Some(&mut self.color), Some(&mut self.outline_color), self.back.as_mut()];
                 if let Some((which, part)) = colour_part(p)

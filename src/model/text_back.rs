@@ -62,7 +62,9 @@ impl Behind {
 impl Project {
     /// Does a text look like an older rustcut can not draw it?
     pub(super) fn writes_anew(&self) -> bool {
-        self.kept_tracks().flat_map(|t| &t.clips).any(|c| matches!(&c.kind, Kind::Text(s) if !s.behind.is_usual()))
+        self.kept_tracks()
+            .flat_map(|t| &t.clips)
+            .any(|c| c.params.contains_key(&Param::Bend) || matches!(&c.kind, Kind::Text(s) if !s.behind.is_usual() || !s.is_straight()))
     }
 }
 

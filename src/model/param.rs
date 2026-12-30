@@ -39,6 +39,8 @@ pub enum Param {
     // stretched along its own axes, beside `Scale`, see `Clip::scales`
     Width,
     Height,
+    /// of a text: how much of a circle it goes around
+    Bend,
 }
 
 pub struct ParamInfo {
@@ -76,9 +78,11 @@ impl Param {
         [Param::BackR, Param::BackG, Param::BackB, Param::BackA],
     ];
     /// what a list shows of a text, one for each colour
-    pub const TEXT_ROWS: [Param; 6] = [Param::TextSize, Param::TextR, Param::Outline, Param::OutlineR, Param::Shadow, Param::BackR];
-    pub const TEXT: [Param; 15] = [
+    pub const TEXT_ROWS: [Param; 7] =
+        [Param::TextSize, Param::Bend, Param::TextR, Param::Outline, Param::OutlineR, Param::Shadow, Param::BackR];
+    pub const TEXT: [Param; 16] = [
         Param::TextSize,
+        Param::Bend,
         Param::TextR,
         Param::TextG,
         Param::TextB,
@@ -124,6 +128,7 @@ impl Param {
             Param::Pan => ("Pan", -1.0, 1.0, 0.0, "%", 100.0),
             Param::TextSize => ("Size", 4.0, 2000.0, 96.0, "", 1.0),
             Param::Outline => ("Outline", 0.0, 40.0, 0.0, "", 1.0),
+            Param::Bend => ("Bend", -1.0, 1.0, 0.0, "%", 100.0),
             Param::Shadow => ("Shadow", 0.0, 100.0, 0.0, "", 1.0),
             // the names are those of the whole colour, one part is never shown alone
             Param::TextR | Param::TextG | Param::TextB | Param::TextA => ("Colour", 0.0, 1.0, 1.0, "%", 100.0),

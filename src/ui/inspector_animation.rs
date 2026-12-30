@@ -579,7 +579,7 @@ fn example(painter: &egui::Painter, rect: Rect, c: &Clip, t: f64, fps: Fps, stil
         let u = place(c, t, &poses, frame, canvas);
         for (i, lines) in [T, E, X, T].iter().enumerate() {
             let part = [i as f32 / 4.0, 0.0, (i + 1) as f32 / 4.0, 1.0];
-            let l = u.letter(i, part, &c.letter(t, 0, fps, i, 4), frame, size);
+            let l = u.letter(i, part, 0.0, &c.letter(t, 0, fps, i, 4), frame, size);
             let color = theme::TEXT.gamma_multiply(l.more[0]);
             for [x0, y0, x1, y1] in *lines {
                 let at = |x: f32, y: f32| to(l.at((i as f32 + 0.1 + x * 0.8) / 4.0, y));

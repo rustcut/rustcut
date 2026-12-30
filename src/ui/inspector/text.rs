@@ -303,10 +303,10 @@ fn letters(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     ready(ed, ui, sel);
 
     let new = TextStyle::default();
-    let letters = |s: &TextStyle| (s.font.clone(), s.bold, s.italic, s.align, s.wide);
-    if group(ui, "Letters", look(sel, letters) != (letters(&new), false) || changed(sel, &[Param::TextSize])) {
-        style(ed, sel, |s| (s.font, s.bold, s.italic, s.align, s.wide) = letters(&new));
-        reset(ed, sel, &[Param::TextSize]);
+    let letters = |s: &TextStyle| (s.font.clone(), s.bold, s.italic, s.align, s.wide, s.flow);
+    if group(ui, "Letters", look(sel, letters) != (letters(&new), false) || changed(sel, &[Param::TextSize, Param::Bend])) {
+        style(ed, sel, |s| (s.font, s.bold, s.italic, s.align, s.wide, s.flow) = letters(&new));
+        reset(ed, sel, &[Param::TextSize, Param::Bend]);
     }
     font(ed, ui, sel);
     let top = ui.cursor().left_top();
@@ -326,6 +326,7 @@ fn letters(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         style(ed, sel, |s| s.wide = Some(v as f32 / 100.0));
     }
     shape(ed, ui, sel);
+    flow(ed, ui, sel);
 
     let colour = front(ed, sel).unwrap_or(Slot::Clip(Param::TextR));
     let filled = look(sel, |s| s.dress.fill != Fill::Plain).0;
@@ -598,13 +599,35 @@ fn shape(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     rest.min.x += 10.0;
     let (align, mixed) = look(sel, |s| s.align.clamp(-1, 1));
-    let all = [(icons::TEXT_ALIGN_LEFT, t!("Left")), (icons::TEXT_ALIGN_CENTER, t!("Middle")), (icons::TEXT_ALIGN_RIGHT, t!("Right"))];
+    let all = if look(sel, |s| s.flow == Flow::Across).0 {
+        [(icons::TEXT_ALIGN_LEFT, t!("Left")), (icons::TEXT_ALIGN_CENTER, t!("Middle")), (icons::TEXT_ALIGN_RIGHT, t!("Right"))]
+    } else {
+        [(icons::ALIGN_TOP, t!("Top")), (icons::ALIGN_CENTER_VERTICAL, t!("Middle")), (icons::ALIGN_BOTTOM, t!("Bottom"))]
+    };
     for (i, (sign, name)) in all.into_iter().enumerate() {
         let to = i as i8 - 1;
         let on = Some(to == align && !mixed);
         if icon_at(ui, take(&mut rest, 26.0), id.with(name), sign, on, name).on_hover_text(name).clicked() {
             style(ed, sel, |s| s.align = to);
         }
+    }
+}
+
+/// Across, around a circle, or down.
+fn flow(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
+    let (now, mixed) = look(sel, |s| s.flow);
+    let is = |f: Flow| now == f && !mixed;
+    let parts = [
+        (t!("Horizontal"), t!("Lines from side to side"), is(Flow::Across)),
+        (t!("Vertical"), t!("Upright letters below each other. Chinese and Japanese go from right to left"), is(Flow::Down)),
+        (t!("Turned"), t!("The whole text turned by 90 degrees"), is(Flow::Turned)),
+    ];
+    let row = Row::new(ui, "Direction");
+    if let Some(i) = choice(&row.ui, row.all(), &parts) {
+        style(ed, sel, |s| s.flow = [Flow::Across, Flow::Down, Flow::Turned][i]);
+    }
+    if now == Flow::Across {
+        row::show(ed, ui, sel, "Bend", Param::Bend);
     }
 }
 

@@ -468,8 +468,9 @@ impl Uniform {
         (self.depth[0], self.depth[1], self.depth[2]) = (m[2][0], m[2][1], m[2][2]);
     }
 
-    /// The layer showing only letter `n`, moved by its poses. `frame` is the text picture's size, `font` its letters'.
-    pub fn letter(&self, n: usize, [l, t, r, b]: [f32; 4], poses: &[Pose], frame: (f32, f32), font: f32) -> Uniform {
+    /// The layer showing only letter `n`, moved by its poses. `frame` is the text picture's size, `font` its letters', and `lies` how far
+    /// it is turned: up is where its top is.
+    pub fn letter(&self, n: usize, [l, t, r, b]: [f32; 4], lies: f32, poses: &[Pose], frame: (f32, f32), font: f32) -> Uniform {
         let mut u = *self;
         // in a flipped text the letter is on the other side
         let turn = |a: f32, b: f32, on: f32| if on > 0.5 { (1.0 - b, 1.0 - a) } else { (a, b) };
@@ -480,6 +481,10 @@ impl Uniform {
         for p in poses.iter().filter(|p| **p != Pose::REST) {
             all = mul(moved(p.shift[0] * font, p.shift[1] * font), mul(bend(p, at, font), all));
             u.more[0] *= p.alpha.clamp(0.0, 1.0);
+        }
+        if lies != 0.0 && all != ONE {
+            let about = |angle: f32| mul(moved(at[0], at[1]), mul(turned(angle.to_degrees()), moved(-at[0], -at[1])));
+            all = mul(about(lies), mul(all, about(-lies)));
         }
         let px = [[frame.0, 0.0, 0.0], [0.0, frame.1, 0.0], [0.0, 0.0, 1.0]];
         let uv = [[1.0 / frame.0, 0.0, 0.0], [0.0, 1.0 / frame.1, 0.0], [0.0, 0.0, 1.0]];

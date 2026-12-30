@@ -1,11 +1,13 @@
 //! Typing on the text in the player. A field that nobody sees takes the keys, and the cursor is drawn where the letters are.
 use super::handles::{View, corners};
-use crate::model::{Clip, EMOJI, Id, Kind, TextStyle};
+use crate::model::{Clip, EMOJI, Flow, Id, Kind, TextStyle};
 use crate::render::Caret;
 use crate::ui::{Editor, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
-use eframe::egui::{self, CursorIcon, Painter, PointerButton, Pos2, Rect, Response, Shape, Stroke, TextEdit, Ui, UiBuilder, Vec2, vec2};
+use eframe::egui::{
+    self, CursorIcon, Event, Key, Mesh, Painter, PointerButton, Pos2, Rect, Response, Stroke, TextEdit, Ui, UiBuilder, Vec2, vec2,
+};
 
 pub struct Typing {
     clip: Id,
@@ -32,7 +34,7 @@ impl Sheet {
     fn new([a, b, _, d]: [Pos2; 4]) -> Sheet {
         Sheet { from: a, x: b - a, y: d - a }
     }
-    fn at(&self, x: f32, y: f32) -> Pos2 {
+    fn at(&self, [x, y]: [f32; 2]) -> Pos2 {
         self.from + self.x * x + self.y * y
     }
     fn find(&self, p: Pos2) -> Vec2 {
@@ -42,11 +44,41 @@ impl Sheet {
     }
 }
 
-/// The letter before which a click at this place of the picture means, counted in letters of the text.
-fn nearest(places: &[Caret], text: &str, at: Vec2) -> usize {
-    let off = |p: &Caret| (p.top - at.y).max(at.y - p.bottom).max(0.0);
-    let best = places.iter().min_by(|a, b| off(a).total_cmp(&off(b)).then((a.x - at.x).abs().total_cmp(&(b.x - at.x).abs())));
-    best.map_or(0, |p| letters(text, p.byte))
+/// The letter before which a click at this place of the screen means, counted in letters of the text.
+fn nearest(places: &[Caret], text: &str, sheet: &Sheet, at: Pos2) -> usize {
+    let way = |p: &Caret| sheet.at(p.foot) - sheet.at(p.head);
+    let first = places.first().map_or(Vec2::DOWN, way).normalized();
+    let straight = places.iter().all(|p| way(p).normalized().dot(first) > 0.999);
+    // how far it is above or below the cursor there, and how far beside it
+    let far = |p: &Caret| {
+        let (d, way) = (at - sheet.at(p.head), way(p));
+        let (long, one) = (way.length(), way.normalized());
+        let off = (-d.dot(one)).max(d.dot(one) - long).max(0.0);
+        let beside = d.dot(one.rot90()).abs();
+        // the line counts first, however far away its end is. On a circle all lines are everywhere
+        if straight { (off.round(), beside) } else { (off.hypot(beside), 0.0) }
+    };
+    let best = places.iter().map(|p| (far(p), p.byte)).min_by(|(a, _), (b, _)| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    best.map_or(0, |p| letters(text, p.1))
+}
+/// In a text that goes down the arrows go where they point to.
+fn turn_arrows(ui: &Ui, places: &[Caret]) {
+    let x = |p: Option<&Caret>| p.map_or(0.0, |p| p.head[0]);
+    let rightwards = x(places.first()) < x(places.last());
+    ui.input_mut(|i| {
+        for e in &mut i.events {
+            let Event::Key { key, .. } = e else { continue };
+            *key = match *key {
+                Key::ArrowDown => Key::ArrowRight,
+                Key::ArrowUp => Key::ArrowLeft,
+                Key::ArrowLeft if rightwards => Key::ArrowUp,
+                Key::ArrowRight if rightwards => Key::ArrowDown,
+                Key::ArrowLeft => Key::ArrowDown,
+                Key::ArrowRight => Key::ArrowUp,
+                other => other,
+            };
+        }
+    });
 }
 fn letters(text: &str, byte: usize) -> usize {
     text.char_indices().take_while(|(i, _)| *i < byte).count()
@@ -75,7 +107,7 @@ impl Editor {
         let p = self.p.clone();
         let Some(c) = p.clip(clip).filter(|c| can(c)) else { return };
         let (text, places) = (c.words().unwrap_or(""), self.renderer.places(&p, c));
-        let n = nearest(&places, text, Sheet::new(quad).find(at));
+        let n = nearest(&places, text, &Sheet::new(quad), at);
         let cursor = if whole_word { word(text, n) } else { (n, n) };
         self.typing = Some(Typing { clip, cursor: Some(cursor), places, of: None, changed: self.ctx.input(|i| i.time) });
     }
@@ -101,7 +133,7 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
     let mut keep = t.of.is_none();
     if let Some(at) = mouse.filter(|_| over) {
         ui.ctx().set_cursor_icon(CursorIcon::Text);
-        let n = nearest(&t.places, &text, sheet.find(at));
+        let n = nearest(&t.places, &text, &sheet, at);
         let (pressed, down, shift) = ui.input(|i| (i.pointer.primary_pressed(), i.pointer.primary_down(), i.modifiers.shift));
         if r.double_clicked_by(PointerButton::Primary) {
             t.cursor = Some(word(&text, n));
@@ -132,6 +164,9 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
         ui.memory_mut(|m| m.request_focus(id));
     }
 
+    if c.style(0.0).is_some_and(|s| s.flow != Flow::Across) {
+        turn_arrows(ui, &t.places);
+    }
     let mut hidden = ui.new_child(UiBuilder::new().max_rect(Rect::from_min_size(r.rect.min, vec2(1e4, 10.0))).id_salt("typing"));
     hidden.set_clip_rect(Rect::NOTHING);
     let out = TextEdit::multiline(&mut text).id(id).desired_width(f32::INFINITY).show(&mut hidden);
@@ -171,17 +206,21 @@ pub fn paint(ed: &mut Editor, v: View, ui: &Ui, painter: &Painter) {
     let (a, b) = (from.min(to), from.max(to));
     let mark = theme::accent().gamma_multiply(0.45);
     for line in places.chunk_by(|a, b| a.line == b.line) {
-        let mine = line.iter().filter(|p| (a..=b).contains(&p.byte));
-        let (l, r) = mine.fold((f32::MAX, f32::MIN), |x, p| (x.0.min(p.x), x.1.max(p.x)));
-        if a < b && l < r {
-            let (top, bottom) = (line[0].top, line[0].bottom);
-            let quad = [(l, top), (r, top), (r, bottom), (l, bottom)].map(|(x, y)| sheet.at(x, y));
-            painter.add(Shape::convex_polygon(quad.to_vec(), mark, Stroke::NONE));
+        let mut mine: Vec<&Caret> = line.iter().filter(|p| a < b && (a..=b).contains(&p.byte)).collect();
+        mine.sort_by(|a, b| a.along.total_cmp(&b.along));
+        let mut mesh = Mesh::default();
+        for (i, p) in mine.into_iter().enumerate() {
+            let i = i as u32 * 2;
+            [p.head, p.foot].into_iter().for_each(|at| mesh.colored_vertex(sheet.at(at), theme::shown(mark)));
+            if i > 0 {
+                mesh.add_triangle(i - 2, i - 1, i);
+                mesh.add_triangle(i - 1, i, i + 1);
+            }
         }
+        painter.add(mesh);
     }
     let place = places.iter().rfind(|p| p.byte == to).copied();
-    let (x, top, bottom) = place.map_or((0.5, 0.0, 1.0), |p| (p.x, p.top, p.bottom));
-    let (mut head, mut foot) = (sheet.at(x, top), sheet.at(x, bottom));
+    let (mut head, mut foot) = place.map_or((sheet.at([0.5, 0.0]), sheet.at([0.5, 1.0])), |p| (sheet.at(p.head), sheet.at(p.foot)));
     if place.is_none() {
         // nothing is written, so the picture has no size
         (head, foot) = (head - vec2(0.0, 14.0), head + vec2(0.0, 14.0));
@@ -211,7 +250,7 @@ mod tests {
     #[test]
     fn a_turned_sheet_finds_its_places() {
         let s = Sheet::new([pos2(100.0, 50.0), pos2(100.0, 250.0), pos2(20.0, 250.0), pos2(20.0, 50.0)]);
-        let at = s.at(0.25, 0.75);
+        let at = s.at([0.25, 0.75]);
         assert!((s.find(at) - vec2(0.25, 0.75)).length() < 1e-4 && (at - pos2(40.0, 100.0)).length() < 1e-3, "{at:?}");
     }
 

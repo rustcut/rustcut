@@ -336,7 +336,7 @@ pub struct Renderer {
     /// by clip and canvas size, the preview and `natural` ask for different ones
     texts: HashMap<(Id, u32, u32), (TextStyle, Arc<Frame>, f32)>,
     /// texts that move letter by letter right now, with the boxes of the letters and the font size
-    letters: HashMap<Id, (TextStyle, u32, u32, Arc<Frame>, Vec<[f32; 4]>, f32)>,
+    letters: HashMap<Id, (TextStyle, u32, u32, Arc<Frame>, Vec<([f32; 4], f32)>, f32)>,
     /// shapes with the pixels asked for in a canvas height, and how many they got
     shapes: HashMap<Id, (ShapeNow, f32, Arc<Frame>, f32, Option<shape::Finished>)>,
     pictures: HashMap<Id, Picture>,
@@ -1012,7 +1012,8 @@ impl Renderer {
                     let (w, h) = ((size.0 as f32 * sharp) as u32, (size.1 as f32 * sharp) as u32);
                     if self.letters.get(&key).is_none_or(|l| (&l.0, l.1, l.2) != (s, w, h)) {
                         let l = self.text.letters(s, w, h);
-                        self.letters.insert(key, (s.clone(), w, h, Arc::new(l.frame), l.boxes, l.size));
+                        let turns = l.turns.into_iter().chain(std::iter::repeat(0.0));
+                        self.letters.insert(key, (s.clone(), w, h, Arc::new(l.frame), l.boxes.into_iter().zip(turns).collect(), l.size));
                     }
                     pic = self.letters[&key].3.clone();
                     letters = Some((s.back.map(|c| (c, s.behind.is_plain())), &self.letters[&key]));
@@ -1037,9 +1038,9 @@ impl Renderer {
                             [b.crop[0].max(less[0]), b.crop[1].max(less[1]), b.crop[2].min(1.0 - less[0]), b.crop[3].min(1.0 - less[1])];
                         out.push(b);
                     }
-                    for (i, part) in l.4.iter().enumerate().filter(|(_, b)| b[0] < b[2]) {
+                    for (i, (part, lies)) in l.4.iter().enumerate().filter(|(_, (b, _))| b[0] < b[2]) {
                         let poses = c.letter(t, tail, p.fps, i, l.4.len());
-                        out.push(u.letter(i, *part, &poses, (l.3.w as f32, l.3.h as f32), l.5));
+                        out.push(u.letter(i, *part, *lies, &poses, (l.3.w as f32, l.3.h as f32), l.5));
                     }
                     out
                 };

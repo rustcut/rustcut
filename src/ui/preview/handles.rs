@@ -446,10 +446,12 @@ pub fn edit(ed: &mut Editor, drag: &mut Option<Drag>, r: &Response, v: View, ui:
     beside
 }
 
-/// None for what has no dots at its sides, true for a text, whose lines get longer there
+/// None for what has no dots at its sides, true for a text, whose lines get longer there. The sides of one that is bent or goes
+/// down have nothing to do with its lines.
 fn dotted(c: &Clip) -> Option<bool> {
     let text = matches!(c.kind, Kind::Text(_)) && !is_emoji(c);
-    (c.kind != Kind::Controller).then_some(text)
+    let bent = c.anim_at(Param::Bend).is_some() || matches!(&c.kind, Kind::Text(s) if !s.is_straight());
+    (c.kind != Kind::Controller && !(text && bent)).then_some(text)
 }
 
 pub(super) fn lines_of(s: &TextStyle, natural: Vec2, canvas: Vec2, k: f32) -> f32 {

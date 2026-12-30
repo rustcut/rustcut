@@ -275,6 +275,11 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             _ = p.split_caption(one, if p.clip(one).is_some_and(|c| c.len > 1) { how } else { SplitAt::Frame(0) });
             _ = p.join_captions(&(0..2).filter_map(|_| d.pick(&words)).collect());
             if let Some(look) = d.pick(&words).and_then(|w| p.look_of(w)) {
+                if let Some(Clip { kind: Kind::Text(s), .. }) = p.clip_mut(one) {
+                    s.flow = [Flow::Across, Flow::Down, Flow::Turned][d.below(3)];
+                    s.behind = d.pick(&[Behind::BOX, Behind::LINES, Behind::BUBBLE]).unwrap();
+                    s.bend = d.below(201) as f32 / 100.0 - 1.0;
+                }
                 p.put_look(&words.iter().copied().filter(|_| d.yes()).collect(), &look, d.yes());
             }
         }

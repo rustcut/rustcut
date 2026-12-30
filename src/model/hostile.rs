@@ -81,6 +81,7 @@ pub fn full() -> Project {
     );
     t.follow = Some(Follow::all(lead));
     keys(t.anim(Param::TextSize));
+    keys(t.anim(Param::Bend));
     t.anim(Param::TextSize).keys.iter_mut().for_each(|k| k.v += 50.0);
     t.add_motion(When::In, Motion::new(MotionKind::LettersRise, fps));
     t.follow.as_mut().unwrap().deep = Some(std::array::from_fn(|i| (i % 5 == 0) as u8 as f32));
@@ -104,7 +105,7 @@ pub fn full() -> Project {
     x.add_effect(EffectKind::find("blur").unwrap());
     x.follow = Some(Follow { size: false, turn: false, ..Follow::all(last) });
     p.place_on_top(x);
-    let mut on = Clip::new(p.id(), Kind::Text(TextStyle::default()), 0, 80);
+    let mut on = Clip::new(p.id(), Kind::Text(TextStyle { flow: Flow::Down, bend: 0.4, ..Default::default() }), 0, 80);
     on.follow = Some(Follow { trace: Some(thing), quad: Some(rest), fill: true, ..Follow::all(lead) });
     p.place_on_top(on);
     let track = p.of_kind(TrackKind::Video)[2];

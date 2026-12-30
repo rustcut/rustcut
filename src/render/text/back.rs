@@ -149,7 +149,7 @@ fn stroke(b: &Behind, r: &Row, n: usize) -> Points {
 }
 
 /// An outline with round corners. Short sides make smaller ones.
-fn rounded(points: &[[f32; 2]], round: f32) -> Points {
+pub fn rounded(points: &[[f32; 2]], round: f32) -> Points {
     let n = points.len();
     let mut out = vec![];
     for i in 0..n {
