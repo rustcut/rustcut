@@ -271,12 +271,14 @@ struct Panes<'a> {
 fn on_a_screen([_x, _y]: [f32; 2], _zoom: f32) -> bool {
     #[cfg(windows)]
     {
+        #[repr(C)]
+        struct Point(i32, i32);
         #[link(name = "user32")]
         unsafe extern "system" {
-            fn MonitorFromPoint(at: [i32; 2], flags: u32) -> *mut std::ffi::c_void;
+            fn MonitorFromPoint(at: Point, flags: u32) -> *mut std::ffi::c_void;
         }
-        let at = [((_x + 40.0) * _zoom) as i32, ((_y + 10.0) * _zoom) as i32];
-        // SAFETY: a POINT is two i32 and is given by value, 0 asks for null when there is none
+        let at = Point(((_x + 40.0) * _zoom) as i32, ((_y + 10.0) * _zoom) as i32);
+        // SAFETY: only numbers go in, 0 asks for null when there is no screen
         return !unsafe { MonitorFromPoint(at, 0) }.is_null();
     }
     // elsewhere the system moves such a window to where one sees it

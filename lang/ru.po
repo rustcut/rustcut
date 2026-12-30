@@ -7076,6 +7076,17 @@ msgstr "Теперь новые будут такими же"
 msgid "New ones begin as usual again"
 msgstr "Новые снова будут стандартными"
 
+# ---------- ui/drag_out.rs ----------
+
+msgid "Drag it out"
+msgstr "Перетащить"
+
+msgid "Hold it and drag the file into a folder, a chat or another program"
+msgstr "Зажмите и перетащите файл в папку, чат или другую программу"
+
+msgid "Dragging this file out did not work: {e}"
+msgstr "Не удалось перетащить файл: {e}"
+
 # ---------- ui/editor.rs ----------
 
 msgid "That change was in {name}, which is open now"

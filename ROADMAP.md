@@ -299,7 +299,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Export without re-encoding where a clip was only cut
 - [x] ProRes, DNxHR, transparent video, image sequences and separate audio stems
 - [ ] Chapters, metadata, cover image and several audio tracks. *So far: chapters from markers.*
-- [ ] Drag clips and finished videos out into other programs
+- [ ] Drag clips and finished videos out into other programs. *So far: files of the library and finished exports, built for Windows and not tried by anybody yet. Linux and the Mac are missing.*
 
 ## 0.8: smart tools
 

@@ -293,6 +293,9 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
         && let Some(p) = ui.ctx().pointer_latest_pos()
     {
         ghost(ui.ctx(), p, &m.shown(), |paint, r| picture(ed, paint, r, m, None));
+        if !missing && !m.is_line() {
+            crate::ui::drag_out::when_outside(ui.ctx(), &m.path);
+        }
     }
     if r.clicked() && !r.double_clicked() {
         run = Some(if ui.input(|i| i.modifiers.command || i.modifiers.shift) { Do::Pick(m.id) } else { Do::Light(m.id) });

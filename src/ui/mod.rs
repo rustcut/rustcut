@@ -5,6 +5,7 @@ mod alike;
 mod app;
 mod captions;
 mod defaults;
+mod drag_out;
 mod editor;
 mod effect_files;
 mod export;

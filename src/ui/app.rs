@@ -151,6 +151,7 @@ fn mouse(ctx: &egui::Context, raw: &egui::RawInput) -> Option<(egui::Pos2, egui:
 
 impl eframe::App for App {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        raw.events.extend(super::drag_out::run(&mut self.ed));
         #[cfg(target_os = "macos")]
         mac::right_click(&mut raw.events);
         if raw.hovered_files.is_empty() && raw.dropped_files.is_empty() {
