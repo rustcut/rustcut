@@ -135,6 +135,7 @@ mod system {
 #[cfg(target_os = "macos")]
 mod system {
     use super::*;
+    use crate::lock::Mutex;
     use crate::media::within;
     use std::process::{Command, Stdio};
     use std::time::Duration;
@@ -147,15 +148,24 @@ mod system {
         c
     }
 
+    /// what the system said last, asking takes it a while
+    static KNOWN: Mutex<Vec<Voice>> = Mutex::new(vec![]);
+
     pub fn all() -> Vec<Voice> {
         let mut c = say_command();
         c.args(["-v", "?"]).stdin(Stdio::null());
         let said = within(c, Duration::from_secs(30)).map(|o| o.stdout).unwrap_or_default();
-        String::from_utf8_lossy(&said).lines().filter_map(super::listed).collect()
+        let all: Vec<Voice> = String::from_utf8_lossy(&said).lines().filter_map(super::listed).collect();
+        let mut known = KNOWN.lock().unwrap();
+        if !all.is_empty() {
+            *known = all;
+        }
+        known.clone()
     }
 
     pub fn say(voice: &Voice, text: &str, speed: f32, pitch: f32, to: &Path) -> Result<(), String> {
-        if !all().iter().any(|v| v.id == voice.id) {
+        let is = |v: &Voice| v.id == voice.id;
+        if !KNOWN.lock().unwrap().iter().any(is) && !all().iter().any(is) {
             return Err(super::gone(voice));
         }
         // [[ ]] are commands to the voice, so none of the text may stay one

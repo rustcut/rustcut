@@ -772,7 +772,10 @@ pub mod tests {
         assert!(!intact(&first) && install(&first).is_err());
         assert_eq!(read(app.join(EXE)), "new program", "twice changes nothing");
         drop(first);
-        load(&app, &offer, &key).unwrap();
+        // a program that another test starts right now holds the lock until it has begun
+        let again =
+            || (0..50).find_map(|_| load(&app, &offer, &key).map_err(|_| std::thread::sleep(std::time::Duration::from_millis(100))).ok());
+        assert!(again().is_some());
         crate::media::tests::clear(app.parent().unwrap());
     }
 
