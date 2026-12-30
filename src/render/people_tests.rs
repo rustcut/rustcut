@@ -194,6 +194,14 @@ fn a_thing_that_was_clicked_on_is_a_mask() {
     let px = shot(&q, 7, true);
     assert!(at_px(&px, 170)[0] < 100, "{:?}", at_px(&px, 170));
 
+    // an export looks for it before it draws anything
+    let mut q = p.clone();
+    q.clip_mut(id).unwrap().mask_mut(at).unwrap().clicks[0].at[1] = 0.4;
+    let film = crate::export::tests::go(&q, &d.join("out.mp4"), |_| {}).unwrap();
+    let mut done = Project { w: 640, h: 360, ..Default::default() };
+    put(&mut done, 0, &film, 0, 50, 0);
+    near(stays(&shot(&done, 31, true)), 40 + 248, "exported");
+
     // a file knows its clicks, and says that an older rustcut can not read them
     let (saved, text) = p.for_a_file().unwrap();
     assert_eq!(saved.version, THINGS);
