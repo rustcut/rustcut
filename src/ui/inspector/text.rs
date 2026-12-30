@@ -34,6 +34,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     ui.add_space(8.0);
     words(ed, ui, &sel);
+    crate::ui::library::space::keep_edge(ed, &was, &sel.ids);
     if ui.button(t!("Read it aloud")).on_hover_text(t!("A voice of this computer reads the text")).clicked() {
         ed.act(crate::ui::Action::ReadAloud);
     }

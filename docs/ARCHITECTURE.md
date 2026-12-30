@@ -16,6 +16,8 @@ src/
     looks    ready-made looks: effects with values, a table like the one of the effects
     slot     the address of any value that can have keyframes
     animation  ready-made in, out and loop animations: a Pose for every frame     stagger  the same on several clips in turn
+    each     what letter animations move as one: letters, words, lines     scramble  signs in the place of letters     count  numbers that count
+    credits  a list of who did what, set as credits
     timing   what keys do when their clip gets shorter     gesture  keys out of a movement made by hand
     moves    everything that animates a clip, taken off it to be saved and put on others
     live     a clip as it is at one moment: `follow` who goes with whom, `drives` values that something moves, `formula`
@@ -67,6 +69,7 @@ src/
   render/    wgpu. Turns a project and a frame number into a picture
     layout   where a clip sits on the canvas     text  letters to pixels
     bake     a ready-made animation written as keyframes     follow  where a clip is that goes with another
+    letters  which word and line a letter is in, and signs that stand in its place
     renderer draws layers, transitions (transitions/, one shader each)    grab  reads the picture back
     between  pictures between two frames (flow.wgsl finds how things move)    blur  motion blur of layers
     shape    shapes and drawings to pixels, on the processor

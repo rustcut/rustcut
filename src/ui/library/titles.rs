@@ -20,7 +20,7 @@ const LOW: [f32; 3] = [0.0, 0.31, 2.5];
 const MIDDLE: [f32; 3] = [0.0, 0.0, 1.35];
 
 /// Ready texts by their kinds, in the order they are shown
-pub const TITLES: [Title; 10] = [
+pub const TITLES: [Title; 12] = [
     Title { name: "Name with a line", search: "lower third who person interview", secs: 5.0, seen: LEFT, make: with_a_line },
     Title { name: "Name on a bar", search: "lower third who person news", secs: 5.0, seen: LOW, make: on_a_bar },
     Title { name: "Typed name", search: "lower third typewriter person", secs: 5.0, seen: LEFT, make: typed },
@@ -30,6 +30,8 @@ pub const TITLES: [Title; 10] = [
     Title { name: "Counting up", search: "counter count up statistics subscribers views money", secs: 5.0, seen: MIDDLE, make: number },
     Title { name: "Chapter", search: "section part episode heading", secs: 4.0, seen: [0.0, 0.0, 1.8], make: chapter },
     Title { name: "Word by word", search: "quote saying lines", secs: 5.0, seen: MIDDLE, make: quote },
+    Title { name: "Chat", search: "message bubble messenger sms phone talk", secs: 6.0, seen: [0.0, 0.0, 1.5], make: chat },
+    Title { name: "Two messages", search: "chat message bubble faq interview", secs: 5.0, seen: MIDDLE, make: answer },
     Title { name: "Credits", search: "credit roll end names cast crew scroll", secs: 0.0, seen: [0.0, 0.0, 1.6], make: credits },
 ];
 
@@ -43,6 +45,8 @@ struct Make {
     p: Project,
     len: i64,
     out: Vec<Clip>,
+    /// which of them begin or end at a place across the canvas, whatever their words are
+    pinned: Vec<(usize, f32)>,
 }
 
 impl Make {
@@ -77,10 +81,10 @@ impl Make {
         let look = TextStyle { text: words.into(), size, ..look };
         self.put(Kind::Text(look), at, coming, going)
     }
-    /// a line of words that begins at `at` and gets longer to the right, whatever is typed
+    /// a line of words that begins at `at`
     fn line(&mut self, words: &str, at: [f32; 2], look: TextStyle, coming: Motion) -> &mut Clip {
-        const WIDE: f32 = 0.8;
-        self.text(words, [at[0] + WIDE / 2.0, at[1]], TextStyle { align: -1, wide: Some(WIDE), ..look }, coming)
+        self.pinned.push((self.out.len(), at[0]));
+        self.text(words, at, TextStyle { align: -1, ..look }, coming)
     }
     /// a box without a line around it
     fn bar(&mut self, [l, t, r, b]: [f32; 4], colour: [u8; 4], coming: Motion, going: Motion) {
@@ -98,6 +102,35 @@ impl Make {
     fn low(&self) -> f32 {
         if self.wide() < 0.8 { 0.68 } else { 0.8 }
     }
+}
+
+/// A column of messages that pop in one after the other out of the corner where their tail is, every second one from the right.
+fn messages(m: &mut Make, words: &[String], size: f32, every: f64) {
+    const GREY: [u8; 4] = [233, 233, 238, 255];
+    const BLUE: [u8; 4] = [30, 122, 245, 255];
+    let half = 0.88f32.min(1.15 / m.wide()) / 2.0;
+    let step = m.high(size) * 2.6;
+    let first = 0.5 - step * (words.len() - 1) as f32 / 2.0;
+    for (i, words) in words.iter().enumerate() {
+        let right = i % 2 == 1;
+        let way = if right { 1.0 } else { -1.0 };
+        let (behind, back, color) = if right { (Behind::BUBBLE_RIGHT, BLUE, [255; 4]) } else { (Behind::BUBBLE, GREY, DARK) };
+        let look = TextStyle { behind, back: Some(back), color, align: way as i8, ..look(size, false) };
+        let (pop, late) = (m.motion(MotionKind::Pop, 0.4, 0.0), (i as f64 * every * m.p.fps.f64()).round() as i64);
+        m.pinned.push((m.out.len(), 0.5 + way * half));
+        let c = m.text(words, [0.5, first + step * i as f32], look, Motion { strength: 0.6, ..pop });
+        (c.anim(Param::AnchorX).v, c.anim(Param::AnchorY).v) = (way, 1.0);
+        (c.start, c.len) = (late, c.len - late);
+    }
+}
+
+fn chat(m: &mut Make) {
+    let words = [sample("Are you there?"), sample("Yes, what's up?"), sample("The video is done"), sample("Let's see it")];
+    messages(m, &words, 56.0, 1.0);
+}
+
+fn answer(m: &mut Make) {
+    messages(m, &[sample("How long did it take?"), sample("Three days and a lot of coffee")], 72.0, 1.4);
 }
 
 fn look(size: f32, bold: bool) -> TextStyle {
@@ -205,7 +238,8 @@ fn credits(m: &mut Make) {
     (c.anim_in, c.anim_out, c.anim_loop) = (vec![], vec![], vec![roll]);
 }
 
-/// Clips that belong together, dragged from the library or added with a click. The lowest one comes first.
+/// Clips that belong together, dragged from the library or added with a click. The lowest one comes first, and the others start as
+/// much later as theirs say.
 pub struct Together(pub Vec<Clip>);
 
 impl Together {
@@ -215,7 +249,7 @@ impl Together {
         let mut ids = vec![first];
         for c in &self.0[1..] {
             let id = p.id();
-            p.place_on_top(Clip { id, start, ..c.clone() });
+            p.place_on_top(Clip { id, start: start + c.start, ..c.clone() });
             ids.push(id);
         }
         if ids.len() > 1 {
@@ -223,7 +257,7 @@ impl Together {
             ids.iter().for_each(|id| p.clip_mut(*id).into_iter().for_each(|c| c.group = group));
         }
         let size = |c: &Clip| if let Kind::Text(s) = &c.kind { s.size } else { 0.0 };
-        let largest = (0..ids.len()).max_by(|a, b| size(&self.0[*a]).total_cmp(&size(&self.0[*b])));
+        let largest = (0..ids.len()).rev().max_by(|a, b| size(&self.0[*a]).total_cmp(&size(&self.0[*b])));
         largest.map_or(first, |i| ids[i])
     }
 }
@@ -237,8 +271,13 @@ pub fn calm(p: &Project) -> f32 {
 pub fn clips(ed: &mut Editor, title: &Title) -> Together {
     let p = Project { w: ed.p.w, h: ed.p.h, fps: ed.p.fps, ..Default::default() };
     let len = (title.secs * p.fps.f64()).round().max(1.0) as i64;
-    let mut m = Make { p, len, out: vec![] };
+    let mut m = Make { p, len, out: vec![], pinned: vec![] };
     (title.make)(&mut m);
+    for (i, x) in &m.pinned {
+        let half = ed.renderer.natural(&m.p, &m.out[*i]).0 / m.p.w as f32 / 2.0;
+        let side = if let Kind::Text(s) = &m.out[*i].kind { s.align as f32 } else { 0.0 };
+        m.out[*i].anim(Param::X).v = x - 0.5 - side * half;
+    }
     for c in m.out.iter_mut().filter(|c| c.rolls()) {
         let (far, _) = roll_of(&m.p, c, &c.anim_loop[0], 0.0, ed.renderer.natural(&m.p, c));
         c.len = (far / calm(&m.p)).ceil() as i64;
@@ -386,16 +425,13 @@ mod tests {
                         let canvas = (size.0 as f32, size.1 as f32);
                         let u = place(c, 90.0, &[], ed.renderer.natural(&p, c), canvas);
                         let (a, b) = (u.at(0.0, 0.0), u.at(1.0, 1.0));
-                        // a line of its own length may reach further than its words
-                        let wide = matches!(&c.kind, Kind::Text(s) if s.wide.is_some());
                         if let Kind::Text(s) = &c.kind
                             && s.wide.is_none()
                         {
-                            let lines = s.text.lines().count() as f32;
-                            let high = (b[1] - a[1]) / canvas.1 * 1080.0;
-                            assert!(high < (lines * 1.2 + 1.0) * s.size + 40.0, "{what}: {} got another line", s.text);
+                            let last = ed.renderer.places(&p, c).last().map_or(0, |l| l.line);
+                            assert_eq!(last + 1, s.text.lines().count(), "{what}: {}", s.text);
                         }
-                        assert!(a[0] > 0.0 && a[1] > 0.0 && b[1] < canvas.1 && (wide || b[0] < canvas.0), "{what}: {a:?} {b:?}");
+                        assert!(a[0] > 0.0 && a[1] > 0.0 && b[1] < canvas.1 && b[0] < canvas.0, "{what}: {a:?} {b:?}");
                     }
                     let was = p.clone();
                     p.check().unwrap();

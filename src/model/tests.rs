@@ -3086,7 +3086,10 @@ fn new_letter_animations_ask_for_a_rustcut_that_knows_them() {
     };
     let new = |kind| Motion::new(kind, Fps { num: 30, den: 1 });
     let (before, _, text) = with(new(MotionKind::LettersRise));
-    assert!(before != WRITES && !text.contains("\"each\"") && !text.contains("\"from\""), "whoever does not use them shares with everybody");
+    assert!(
+        before != WRITES && !text.contains("\"each\"") && !text.contains("\"from\""),
+        "whoever does not use them shares with everybody"
+    );
     let words = Motion { each: Each::Word, ..new(MotionKind::LettersRise) };
     let count = Motion { from: 9e99, ..new(MotionKind::Counter) };
     for m in [words, count, new(MotionKind::Scramble), new(MotionKind::LettersBounce)] {

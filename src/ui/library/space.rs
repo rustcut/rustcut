@@ -196,6 +196,33 @@ pub fn keep_standing(ed: &mut Editor, was: &Arc<Project>, ids: &BTreeSet<Id>) {
     }
 }
 
+/// A text that is set to the left gets longer to the right, and the other way round: after somebody typed since `was`, its edge is
+/// where it has been.
+pub fn keep_edge(ed: &mut Editor, was: &Arc<Project>, ids: &BTreeSet<Id>) {
+    let now = ed.p.clone();
+    let canvas = vec2(now.w as f32, now.h as f32);
+    for id in ids {
+        let (Some(a), Some(b)) = (was.clip(*id), now.clip(*id)) else { continue };
+        let (Kind::Text(s), Kind::Text(new)) = (&a.kind, &b.kind) else { continue };
+        if s.text == new.text || s.align == 0 || s.align != new.align || s.wide.is_some() || new.wide.is_some() || b.space.is_some() {
+            continue;
+        }
+        let t = (ed.head() - b.start).clamp(0, b.len - 1) as f64;
+        let edge = |ed: &mut Editor, p: &Project, c: &Clip| {
+            let r = bounds(c, t, ed.renderer.natural(p, c).into(), canvas);
+            if s.align < 0 { r.left() } else { r.right() }
+        };
+        let by = (edge(ed, was, a) - edge(ed, &now, b)) / canvas.x;
+        if by.abs() > 1e-5
+            && let Some(c) = ed.edit().clip_mut(*id)
+        {
+            let x = c.anim(Param::X);
+            x.v += by;
+            x.keys.iter_mut().for_each(|k| k.v += by);
+        }
+    }
+}
+
 /// For the selected clips, or those at the playhead. Where there is nothing for it, it brings a title.
 pub fn put(ed: &mut Editor, what: &'static SpacePreset) {
     let head = ed.head();

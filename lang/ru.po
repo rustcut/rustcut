@@ -11288,8 +11288,38 @@ msgstr "Слово за словом"
 msgid "quote saying lines"
 msgstr "цитата фраза строки"
 
+msgid "Chat"
+msgstr "Переписка"
+
+msgid "message bubble messenger sms phone talk"
+msgstr "чат сообщения пузырь мессенджер телефон диалог"
+
+msgid "Two messages"
+msgstr "Два сообщения"
+
+msgid "chat message bubble faq interview"
+msgstr "чат сообщение пузырь интервью диалог"
+
 msgid "credit roll end names cast crew scroll"
 msgstr "конец имена актёры команда бегущие прокрутка"
+
+msgid "Are you there?"
+msgstr "Ты тут?"
+
+msgid "Yes, what's up?"
+msgstr "Да, что такое?"
+
+msgid "The video is done"
+msgstr "Видео готово"
+
+msgid "Let's see it"
+msgstr "Показывай"
+
+msgid "How long did it take?"
+msgstr "Сколько это заняло?"
+
+msgid "Three days and a lot of coffee"
+msgstr "Три дня и море кофе"
 
 msgid "Your name"
 msgstr "Ваше имя"
