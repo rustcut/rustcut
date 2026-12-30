@@ -126,6 +126,7 @@ impl Project {
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let needs = match () {
+            _ if self.media.iter().any(|m| m.reading.is_some()) => READS,
             _ if !self.folders.is_empty() || self.media.iter().any(|m| m.filed != Filed::default()) => FILED,
             _ if !p.fonts.is_empty() || self.dressed() => DRESSED,
             _ if self.media.iter().any(Media::hides) => HIDES,
@@ -214,6 +215,7 @@ impl Project {
         p.tidy_folders();
         p.media.iter_mut().for_each(|m| m.tidy_talks());
         p.media.iter_mut().filter_map(|m| m.credit.as_mut()).for_each(|c| c.tidy());
+        p.media.iter_mut().filter_map(|m| m.reading.as_mut()).for_each(|r| r.tidy());
         // half of the numbers stay free, or a project from a stranger opens once and is damaged after the first save
         let given = if p.next_id < FAR as Id / 2 { p.next_id } else { 1 };
         p.next_id = p.media.iter().map(|m| m.id).chain(p.folders.iter().map(|f| f.id)).map(|id| id.saturating_add(1)).fold(given, Id::max);

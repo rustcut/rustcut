@@ -13,7 +13,7 @@ pub use secrets::{FREESOUND, PROXY};
 pub use window::{MY_WORDS, Section, View, all, go, show};
 
 use crate::ui::shared::{Lists, Was, all_of, both};
-use crate::ui::{Action, export, keys, prompter, record, speech};
+use crate::ui::{Action, export, keys, prompter, record, speech, voice};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
@@ -133,6 +133,7 @@ pub struct Settings {
     /// names and terms, one on each line, see speech/known.rs
     pub words: String,
     pub check_spelling: bool,
+    pub voice: voice::Choice,
     pub export_presets: BTreeMap<String, export::Choice>,
     /// speed curves the user saved
     pub curves: BTreeMap<String, crate::model::Bend>,
@@ -199,6 +200,7 @@ impl Default for Settings {
             speech: Default::default(),
             words: String::new(),
             check_spelling: true,
+            voice: Default::default(),
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
             other: Map::new(),

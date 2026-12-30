@@ -32,6 +32,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     }
     ui.add_space(8.0);
     words(ed, ui, &sel);
+    if ui.button(t!("Read it aloud")).on_hover_text(t!("A voice of this computer reads the text")).clicked() {
+        ed.act(crate::ui::Action::ReadAloud);
+    }
     let sel = whole_list(ed, ui, sel);
     letters(ed, ui, &sel);
     spoken(ed, ui, &sel);

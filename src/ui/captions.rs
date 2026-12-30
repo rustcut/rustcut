@@ -262,7 +262,7 @@ impl Editor {
 }
 
 /// The list that is shown: that of the selected caption, else the last one, else the first there is.
-fn chosen(ed: &Editor) -> String {
+pub fn chosen(ed: &Editor) -> String {
     let lists = || ed.p.tracks.iter().filter(|t| t.captions && !t.clips.is_empty());
     let mine = |t: &&Track| t.clips.iter().any(|c| ed.sel.contains(&c.id));
     let old = lists().find(|t| t.name == ed.captions.name);

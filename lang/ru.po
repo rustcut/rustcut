@@ -4784,6 +4784,12 @@ msgstr "Магнит включён"
 msgid "Magnet off"
 msgstr "Магнит выключен"
 
+msgid "Said “{}” again"
+msgstr "Озвучено заново: «{}»"
+
+msgid "Said {} texts again"
+msgstr "Озвучено заново: {1|текст|текста|текстов}"
+
 msgid "Removed {} from the project"
 msgstr "Убрано из проекта: {}"
 
@@ -6220,6 +6226,9 @@ msgstr "Запикать выделенные слова"
 msgid "Captions from speech"
 msgstr "Субтитры из речи"
 
+msgid "Text to speech"
+msgstr "Озвучка текста"
+
 msgid "Teleprompter: run or stop"
 msgstr "Телесуфлёр: пуск или стоп"
 
@@ -6249,6 +6258,9 @@ msgstr "архив копия перенести упаковать бэкап �
 
 msgid "render cache in place replace flatten prerender freeze lag slow heavy smooth"
 msgstr "рендер кэш заменить предпросмотр тормозит лагает медленно тяжёлый плавно"
+
+msgid "tts read aloud voice over voiceover narrator say speak robot ai"
+msgstr "озвучить прочитать вслух голос диктор синтез речи робот закадровый ттс"
 
 msgid "render deliver save video share publish"
 msgstr "рендер вывод сохранить видео поделиться опубликовать"
@@ -9249,6 +9261,12 @@ msgstr "Тяните, чтобы изменить громкость. {}+щел�
 
 # ---------- ui/inspector/text.rs ----------
 
+msgid "Read it aloud"
+msgstr "Озвучить"
+
+msgid "A voice of this computer reads the text"
+msgstr "Текст прочитает голос, который есть на этом компьютере"
+
 msgid "Spoken word"
 msgstr "Звучащее слово"
 
@@ -10472,6 +10490,9 @@ msgstr "Картинки, которые движутся под звук"
 
 msgid "It goes on the timeline, at the playhead"
 msgstr "Запись ляжет на таймлайн под плейхедом"
+
+msgid "A voice of this computer reads what you write"
+msgstr "Напишите текст, и компьютер прочитает его вслух"
 
 msgid "Your words in large letters while you speak"
 msgstr "Ваши слова крупными буквами, пока вы говорите"
@@ -14116,6 +14137,104 @@ msgstr "Загрузка версии {version}, {:.1} из {:.1} МБ"
 msgid "Downloading version {version}"
 msgstr "Загрузка версии {version}"
 
+# ---------- ui/voice.rs ----------
+
+msgid "Reading the text"
+msgstr "Озвучиваю текст"
+
+msgid "Reading text {} of {}"
+msgstr "Озвучиваю текст {} из {}"
+
+msgid "The selected text"
+msgstr "Выбранный текст"
+
+msgid "{selected} selected texts"
+msgstr "{selected|выбранный текст|выбранных текста|выбранных текстов}"
+
+msgid "All captions ({all_captions})"
+msgstr "Все субтитры ({all_captions})"
+
+msgid "My own text"
+msgstr "Свой текст"
+
+msgid "What should the voice say?"
+msgstr "Что нужно прочитать?"
+
+msgid "From “{first}”"
+msgstr "Начиная с «{first}»"
+
+msgid "Asking the system for its voices"
+msgstr "Ищу голоса в системе"
+
+msgid "Replace the voice"
+msgstr "Заменить озвучку"
+
+msgid "Add the voices"
+msgstr "Добавить озвучку"
+
+msgid "Add the voice"
+msgstr "Добавить озвучку"
+
+msgid "It goes to the playhead. Nothing leaves this computer."
+msgstr "Встанет на плейхед. Текст никуда не отправляется."
+
+msgid "It stays in its place on the timeline."
+msgstr "Место на таймлайне не изменится."
+
+msgid "Each one starts with its text. When it is too long for that, it plays up to a quarter faster."
+msgstr "Каждая фраза начнётся вместе со своим текстом. Если не помещается, ускорится, но не больше чем на четверть."
+
+msgid "Stop {}"
+msgstr "Остановить: {}"
+
+msgid "Hear {}"
+msgstr "Послушать: {}"
+
+msgid "In the settings of Windows, open Time & language, Speech, and choose Add voices."
+msgstr "Откройте параметры Windows, «Время и язык», «Речь», и нажмите «Добавить голоса»."
+
+msgid "In System Settings, open Accessibility, Spoken Content, and choose Manage Voices behind the system voice."
+msgstr "Откройте системные настройки, «Универсальный доступ», «Устный контент», и в списке системных голосов выберите «Управлять голосами»."
+
+msgid "Install the package espeak-ng, it has voices for more than 100 languages."
+msgstr "Установите пакет espeak-ng, в нём есть голоса для сотни с лишним языков."
+
+msgid "This computer has no voice for this language: {l}. {how} Then open this window again."
+msgstr "На этом компьютере нет голоса для языка: {l}. {how} Потом откройте это окно ещё раз."
+
+msgid "This computer has no voices yet. {how} Then open this window again."
+msgstr "На этом компьютере пока нет голосов. {how} Потом откройте это окно ещё раз."
+
+msgid "The voice is in {name}, which is open now"
+msgstr "Озвучка лежит на таймлайне «{name}», он сейчас открыт"
+
+msgid "The text is not there any more, so nothing was added"
+msgstr "Текста уже нет, поэтому озвучка не добавлена"
+
+msgid "{all} voices were added"
+msgstr "Добавлена озвучка: {all|фраза|фразы|фраз}"
+
+msgid "The voice is longer than its text is shown, even a quarter faster. Shorten the text, show it longer or choose a higher speed"
+msgstr "Озвучка длиннее, чем показан текст, даже с ускорением на четверть. Сократите текст, покажите его дольше или увеличьте скорость речи"
+
+msgid "{n} of {all} voices are longer than their texts are shown, even a quarter faster. Shorten those texts, show them longer or choose a higher speed"
+msgstr "Не помещаются, даже с ускорением на четверть: {n} из {all}. Сократите эти тексты, покажите их дольше или увеличьте скорость речи"
+
+msgid "The voice still says the old text."
+msgstr "Голос пока читает старый текст."
+
+msgid "Say it again"
+msgstr "Озвучить заново"
+
+msgid "With the voice {}"
+msgstr "Голос: {}"
+
+msgid "Another voice"
+msgstr "Другой голос"
+
+msgid "Its speed and pitch too"
+msgstr "А ещё скорость и высота"
+
 # ---------- ui/widgets/controls.rs ----------
 
 msgid "Switch them on"
@@ -14276,6 +14395,22 @@ msgstr "Не удалось подготовить обновление: {e}"
 
 msgid "The update could not be installed: {}"
 msgstr "Не удалось установить обновление: {}"
+
+# ---------- voices/mod.rs ----------
+
+msgid "There is nothing to read in this text"
+msgstr "В этом тексте нечего читать"
+
+msgid "{} did not say anything. It may not know the language of this text"
+msgstr "{}: голос ничего не сказал. Возможно, он не знает языка этого текста"
+
+# ---------- voices/system.rs ----------
+
+msgid "The voice {name} is not on this computer. Choose another one"
+msgstr "Голоса {name} нет на этом компьютере. Выберите другой"
+
+msgid "{} can't read this: {why}"
+msgstr "{}: не получается прочитать, {why}"
 
 # ---------- model/sound_effect.rs ----------
 

@@ -65,6 +65,7 @@ pub mod plane;
 mod plugin;
 mod project;
 mod put;
+mod reading;
 mod rearrange;
 #[cfg(test)]
 mod rearrange_tests;
@@ -152,6 +153,7 @@ pub use people::*;
 pub use plugin::*;
 pub use project::*;
 pub use put::*;
+pub use reading::*;
 pub use repair::*;
 pub use room::*;
 pub use shape::*;

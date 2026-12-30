@@ -62,6 +62,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | which words of a text are wrong, a field with lines under them and a menu | `ui/spelling.rs`: `lines`, `laid` as its layouter, then `menu` |
 | the names and terms somebody has listed | `speech::Known::read(&ed.settings.words)`: `fix` writes them into what was heard, `has` says whether a word is one |
 | what is said on the timeline, with times | `speech::listen(project, bank, order, progress)` |
+| let a voice of the computer read a text | `voices::read`, not in the thread of the window. On the timeline: `p.read_out`, the language of a text: `language_of` |
 | markers, also those of clips | `Project::marks`, `mark_mut`, `remove_mark`, `chapters` |
 | the cameras of a multicam clip, the one it shows, another one | `p.cameras(media)`, `p.camera_of(clip)`, `p.choose_camera(id, track, frame, cut)`, when one was running: `p.filmed(clip, track)` |
 | what a compound clip shows | `p.inside_seen(media, clip.camera)`, `p.inside(media)` is all that lies in it |

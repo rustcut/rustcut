@@ -26,6 +26,7 @@ mod spell;
 mod template;
 mod ui;
 mod update;
+mod voices;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

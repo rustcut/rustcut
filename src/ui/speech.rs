@@ -141,7 +141,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
 }
 
 /// a name on the left, and the room beside it
-fn row(ui: &mut Ui, name: &str, high: f32) -> Rect {
+pub fn row(ui: &mut Ui, name: &str, high: f32) -> Rect {
     let rect = ui.allocate_exact_size(vec2(ui.available_width(), high), Sense::hover()).0;
     ui.painter().text(pos2(rect.left(), rect.top() + theme::ROW / 2.0), egui::Align2::LEFT_CENTER, t!(name), theme::BODY, theme::TEXT);
     rect.with_min_x(rect.left() + LABEL * crate::lang::now().room)

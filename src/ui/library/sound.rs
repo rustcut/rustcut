@@ -47,6 +47,9 @@ fn voice(ed: &mut Editor, ui: &mut Ui) {
         if job(ui, icons::MICROPHONE, "Record your voice", "It goes on the timeline, at the playhead") {
             ed.show_panel = Some(Panel::Record);
         }
+        if job(ui, icons::USER_SOUND, "Text to speech", "A voice of this computer reads what you write") {
+            ed.act(Action::ReadAloud);
+        }
         if job(ui, icons::TEXT_ALIGN_CENTER, "Teleprompter", "Your words in large letters while you speak") {
             ed.show_panel = Some(Panel::Prompter);
         }

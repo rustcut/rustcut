@@ -495,7 +495,7 @@ fn listen(ed: &mut Editor, f: Found) {
 }
 
 /// A project that only has this sound, decoded, so it is heard from its first moment. And how its wave looks.
-fn ready(bank: &Bank, m: Media, fps: Fps) -> Result<(Arc<Project>, Vec<u8>), String> {
+pub fn ready(bank: &Bank, m: Media, fps: Fps) -> Result<(Arc<Project>, Vec<u8>), String> {
     let p = whole(&m, fps, &[]);
     let c = p.tracks.iter().flat_map(|t| &t.clips).next().ok_or(t!("This sound is empty"))?;
     let pcm = bank.sound(&p, &m, c, true).ok_or(t!("This sound can't be read"))?;

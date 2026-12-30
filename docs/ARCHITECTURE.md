@@ -39,6 +39,7 @@ src/
     trace    things in a video that were followed, what goes along with them, and how calm     plane  flat things in perspective
     material  colours, patterns, clocks: pictures without a file, entries like those of effects, and the list of ready ones
     room     holes in speech, and laying noise into them
+    reading  texts that a voice reads: what a file was made of, and where each voice goes
     shape    arrows, boxes, drawings: what is seen of a line at a moment, and the list of ready ones. The outline is a mask
     emoji    the list of all emoji, from assets/emoji.txt
     space    what a clip has in 3D, cameras and lights as tables of values, and the ready scenes and camera moves
@@ -91,10 +92,12 @@ src/
              frames (a folder of pictures), stems (the sound in several files), globe
   speech/    writes down what is said: mixes the timeline for the engine, reads what it answers, goes on without the graphics card
              when that fails. The engine is a program of its own, tools/speech/speech.cpp
+  voices/    the voices of the system, one of them reading a text into a file, and which language a text is in
   ui/        editor (shared state), mac (files from the Finder, Cmd+Q), actions (every command), one file per panel
     bake      finds or makes the files of baked clips
     captions  the list of captions, all of it works from the keyboard
     speech    the window "Captions from speech"
+    voice     the window "Text to speech", and what a voice says in the details
     transcript  what is said as text, in transcript/tidy what "Clean up" marks in it
     export/  the export window, queue: the exports that wait, each with the project as it was
     scopes   the panel for them

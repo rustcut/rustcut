@@ -59,6 +59,10 @@ x11rb = { version = "0.13", default-features = false, features = ["randr"] }
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
+# comes with eframe and cpal anyway: SAPI, the voices of the system
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", default-features = false, features = ["Win32_Media_Audio", "Win32_Media_Speech", "Win32_System_Com"] }
+
 # all of these come with eframe anyway
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
