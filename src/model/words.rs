@@ -38,7 +38,16 @@ pub fn step_words(a: &Project, b: &Project, mine: &BTreeSet<Id>) -> String {
         return tf!("Removed {} from the project", files(&gone));
     }
     if a.media.iter().any(|m| b.media(m.id).is_some_and(|n| n.talks != m.talks)) {
-        return t!("Corrected a word").into();
+        let hidden = |p: &Project| p.media.iter().flat_map(|m| &m.talks).map(|t| t.hidden.len()).sum::<usize>();
+        let (was, now) = (hidden(a), hidden(b));
+        let what = if was == now {
+            "Corrected a word"
+        } else if was < now {
+            "Beeped out words"
+        } else {
+            "Removed a beep"
+        };
+        return t!(what).into();
     }
     things(a, b)
         .or_else(|| whole(a, b))

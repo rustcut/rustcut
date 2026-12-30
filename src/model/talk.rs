@@ -16,6 +16,9 @@ pub struct Talk {
     pub sound: u8,
     pub side: Channel,
     pub words: Arc<Vec<Said>>,
+    /// from when to when a beep is heard instead, see beep.rs
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hidden: Vec<(i64, i64)>,
 }
 
 /// a word of a file
@@ -97,6 +100,7 @@ impl Media {
         self.talks.retain(|t| t.sound < 64 && !seen.contains(&(t.sound, t.side)) && (seen.push((t.sound, t.side)), true).1);
         let far = (MOST_SECONDS * 1000.0) as i64;
         for t in &mut self.talks {
+            t.tidy_hidden(far);
             let fine = |w: &Said| (0..=far).contains(&w.start) && (w.start + 1..=far).contains(&w.end) && w.sure <= 100;
             if t.words.len() <= WORDS_MOST.most
                 && t.words.iter().all(|w| fine(w) && w.text.len() <= 400)
@@ -696,6 +700,7 @@ impl Project {
         });
         let all: Vec<Return> = returns.filter(|r| !r.parts.is_empty()).collect();
         self.bring_in(all);
+        self.star_hidden(0);
     }
 }
 

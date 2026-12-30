@@ -162,6 +162,7 @@ impl Project {
             }
             clips.push(c);
         }
+        self.star_hidden(base);
         (first, lost)
     }
 

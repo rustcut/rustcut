@@ -63,7 +63,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = HEARD;
+pub const VERSION: u32 = HIDES;
+/// Words in it are hidden under a beep. An older rustcut would play them.
+pub const HIDES: u32 = 14;
 /// It knows what is said in its files. An older rustcut would forget that.
 pub const HEARD: u32 = 13;
 /// Something goes through the picture as a row of copies. An older rustcut would show one of them, and too fast.

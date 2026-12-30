@@ -133,7 +133,7 @@ struct Source<'a> {
 }
 
 impl<'a> Source<'a> {
-    fn new(p: &Project, c: &Clip, pcm: &'a Pcm) -> Source<'a> {
+    fn new(p: &Project, c: &Clip, pcm: &'a Pcm, hidden: &'a [(i64, i64)]) -> Source<'a> {
         let n = pcm.channels;
         let wide = if !c.route.is_empty() {
             let mono = p.speakers == Speakers::Mono;
@@ -152,7 +152,7 @@ impl<'a> Source<'a> {
         } else {
             vec![]
         };
-        Source { sound: Sound { all: pcm.all(), channels: n }, side: c.side, wide }
+        Source { sound: Sound { all: pcm.all(), channels: n, hidden }, side: c.side, wide }
     }
     fn plain(&self) -> bool {
         self.sound.channels == 2 && self.wide.is_empty()
@@ -193,8 +193,10 @@ impl<'a> Source<'a> {
             for j in from..to {
                 let o = &mut out[(j - at) as usize * n..][..n];
                 if x.c.pitch() == Pitch::Plain {
-                    if let Some(v) = self.sound.moment(x.source(j)) {
-                        o.iter_mut().zip(v).for_each(|(o, v)| *o = *v);
+                    let at = x.source(j);
+                    if let Some(v) = self.sound.moment(at) {
+                        let left = self.sound.left(at as f64);
+                        o.iter_mut().zip(v).for_each(|(o, v)| *o = *v * left);
                     }
                     continue;
                 }
@@ -208,6 +210,22 @@ impl<'a> Source<'a> {
             }
         }
         out
+    }
+    /// How loud something hidden would be, in its loudest channel. Of a long one the middle has to do. As the height of a tone it
+    /// is 3 dB less, which the ear takes for about the same: a voice has more of what it hears less.
+    fn level(&self, (from, to): (i64, i64)) -> f32 {
+        const MOST: i64 = 2 * SR;
+        let (n, middle) = (self.sound.channels, (from + to) * SR / 2000);
+        let half = ((to - from) * SR / 1000).min(MOST) / 2;
+        let at = |i: i64| (i.max(0) as usize).saturating_mul(n).min(self.sound.all.len());
+        let part = &self.sound.all[at(middle - half)..at(middle + half)];
+        let one = |c: usize| part.iter().skip(c).step_by(n).map(|v| v * v).sum::<f32>();
+        let most = match self.side {
+            Channel::Left if n == 2 => one(0),
+            Channel::Right if n == 2 => one(1),
+            _ => (0..n).map(one).fold(0.0, f32::max),
+        };
+        (most * n as f32 / part.len().max(1) as f32).sqrt()
     }
     /// pairs of speakers it needs
     fn pairs(&self) -> usize {
@@ -285,6 +303,34 @@ pub fn coming(p: &Project, at: i64, reach: i64, now: bool) -> Vec<Need> {
     all
 }
 
+/// Adds the tone over the words that are hidden, in the chunk at `at`. It comes after the effects of clip and track: one that
+/// cleans a voice would take it for noise. True when there is one.
+pub fn beeps(p: &Project, track: &Track, bank: &Bank, (at, way): (i64, i64), out: &mut Chunk) -> bool {
+    let mut any = false;
+    let first = track.clips.partition_point(|c| p.fps.sample(c.end()) <= at).saturating_sub(1);
+    for (i, c) in track.clips.iter().enumerate().skip(first) {
+        if p.fps.sample(c.start - track.lead(i)) >= at + STEP {
+            break;
+        }
+        let Some(m) = p.media_of(c).filter(|m| m.hides() && p.sounds(c)) else { continue };
+        let hidden = m.hidden(c.sound, c.side);
+        let Some(pcm) = bank.start(p, m, Heard::mixed(p, m, c), &c.repairs) else { continue };
+        let (source, piece) = (Source::new(p, c, &pcm, &hidden), Piece::new(p, track, i));
+        let mut loud = (usize::MAX, 0.0);
+        piece.each(at, |j, g| {
+            let Some((n, much)) = source.sound.beep(piece.place(j as f64)) else { return };
+            if loud.0 != n {
+                loud = (n, source.level(hidden[n]) * from_db(c.gain));
+            }
+            let v = (std::f64::consts::TAU * 1000.0 * (j % SR) as f64 / SR as f64).sin() as f32 * loud.1 * much;
+            let o = &mut out[(if way < 0 { at + STEP - 1 - j } else { j - at }) as usize];
+            *o = [o[0] + v * g[0], o[1] + v * g[1]];
+            any = true;
+        });
+    }
+    any
+}
+
 impl ClipChains {
     /// Add the clips of a track, true when there was one. Backwards the chunk is still the way it lies in the project.
     #[allow(clippy::too_many_arguments)]
@@ -341,7 +387,8 @@ impl ClipChains {
                 *ready &= bank.error(m, how).is_some();
                 continue;
             };
-            let source = Source::new(p, c, &pcm);
+            let hidden = m.hidden(c.sound, c.side);
+            let source = Source::new(p, c, &pcm, &hidden);
             *pairs = (*pairs).max(source.pairs());
             let voice = self.voices.entry(pieces[0].c.id).or_default();
             voice.1 = true;
@@ -399,7 +446,8 @@ impl ClipChains {
             *ready &= bank.error(m, how).is_some();
             return true;
         };
-        let source = Source::new(p, head, &pcm);
+        let hidden = m.hidden(head.sound, head.side);
+        let source = Source::new(p, head, &pcm, &hidden);
         // the settings are those of the clip that is heard
         let now = pieces.iter().rev().find(|x| x.from <= at).unwrap_or(&pieces[0]).c;
         let effects = &now.sound_effects;

@@ -180,6 +180,7 @@ pub fn speaks(p: &Project) -> BTreeSet<usize> {
 /// The project with nothing in it to hear but those, and from which frame to which they last. None when that is nothing.
 fn only(p: &Project, who: &Who) -> Option<(Project, i64, i64)> {
     let mut p = p.clone();
+    p.hide_nothing();
     for (i, t) in p.tracks.iter_mut().enumerate() {
         match who {
             Who::Tracks(some) => t.mute = !some.contains(&i),
@@ -315,7 +316,7 @@ fn by_file(q: &Project, words: &[Said]) -> Vec<Talk> {
         let (from, to) = (ms(c.start), ms(c.end()));
         let mine = words.iter().filter(|w| (from..to).contains(&((w.start + w.end) / 2)));
         let mine = mine.map(|w| Said { start: (w.start - from).max(0), end: w.end.min(to) - from, ..w.clone() });
-        Talk { sound: c.sound, side: c.side, words: Arc::new(mine.collect()) }
+        Talk { sound: c.sound, side: c.side, words: Arc::new(mine.collect()), hidden: vec![] }
     };
     q.tracks[0].clips.iter().map(talk).collect()
 }

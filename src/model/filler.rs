@@ -90,6 +90,12 @@ fn tongue(words: &[String]) -> &'static Tongue {
     TONGUES.iter().rev().max_by_key(|t| hits(t)).expect("there are some")
 }
 
+/// English swear words can be ordinary ones in other languages with the same letters.
+pub(super) fn knows_swears(words: &[String]) -> bool {
+    let t = tongue(words);
+    TONGUES[..3].iter().any(|x| x.common == t.common)
+}
+
 /// How many words of `a` come in `b` too, in the same order, and how many of `b` it takes for that.
 fn alike(a: &[String], b: &[String]) -> (usize, usize) {
     let mut row = vec![0; b.len() + 1];

@@ -45,6 +45,8 @@ pub struct State {
     language: String,
     /// a word that is corrected, by its place, and what is typed
     fixing: Option<(usize, String)>,
+    /// somebody wants a beep over what is chosen, or none any more
+    pub beep: bool,
     /// keys that were meant for the text
     keys: Vec<(Key, Modifiers)>,
     tidy: Option<Tidy>,
@@ -169,6 +171,12 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     } else {
         text(ed, ui, &mut st, &sheet);
     }
+    if std::mem::take(&mut st.beep) {
+        match st.chosen() {
+            r if r.is_empty() => ed.say("Select words in the transcript first"),
+            r => act(ed, ui, &mut st, &sheet, Do::Beep(r.clone(), !sheet.beeped(r))),
+        }
+    }
     st.sheet = Some(sheet);
     st.keys.clear();
     ed.transcript = st;
@@ -278,8 +286,10 @@ fn heard(ed: &mut Editor, was: &Project, voices: &[Voice], talks: Vec<Talk>) {
         for (v, talk) in voices.iter().zip(&talks) {
             let same = |m: &Media| m.id == v.0 && was.media(v.0).is_some_and(|o| o.path == m.path);
             for m in p.media.iter_mut().filter(|m| same(m)) {
+                let mut talk = talk.clone();
+                m.talks.iter().filter(|t| (t.sound, t.side) == (v.1, v.2)).for_each(|old| talk.hide_like(old));
                 m.talks.retain(|t| (t.sound, t.side) != (v.1, v.2));
-                m.talks.push(talk.clone());
+                m.talks.push(talk);
             }
         }
         Some(p)
@@ -361,15 +371,21 @@ fn lay(ui: &Ui, p: &Arc<Project>, key: u64, t: Transcript, unheard: Vec<Voice>, 
         let (mut tight, mut before) = (true, (plain.background, plain.strikethrough));
         for i in r.clone() {
             let w = &t.words[i];
-            let said = media.get(&w.word.media).and_then(|m| m.talks.get(w.word.talk)?.words.get(w.word.n));
+            let talk = media.get(&w.word.media).and_then(|m| m.talks.get(w.word.talk));
+            let said = talk.and_then(|t| t.words.get(w.word.n));
             let Some(said) = said.filter(|_| w.gone.is_none() || !st.plain) else { continue };
             let mark = st.tidy.as_ref().and_then(|t| t.words.get(&i));
+            let beep = st.tidy.as_ref().and_then(|t| t.beeps.get(&i));
+            let hidden = talk.is_some_and(|t| t.hides(w.word.n));
             let mut format = plain.clone();
             if w.gone.is_some() {
                 (format.color, format.strikethrough) = (theme::DIM, line(theme::DIM));
             } else if let Some(on) = mark {
                 format.background = theme::HOVER;
                 format.strikethrough = if *on { Stroke::new(1.5, theme::KEY) } else { Stroke::NONE };
+            } else if hidden || beep.is_some() {
+                format.background = theme::HOVER;
+                format.color = if beep == Some(&true) { theme::KEY } else { theme::TEXT };
             } else if said.sure < UNCLEAR {
                 format.underline = line(theme::KEY);
             }
@@ -382,7 +398,9 @@ fn lay(ui: &Ui, p: &Arc<Project>, key: u64, t: Transcript, unheard: Vec<Voice>, 
             }
             tight = sign(run_end(&said.text, true));
             before = (format.background, format.strikethrough);
-            add(&mut job, &said.text, format);
+            // as many letters as the word
+            let text = if hidden || beep == Some(&true) { starred(&said.text) } else { said.text.clone() };
+            add(&mut job, &text, format);
             let end = count + said.text.chars().count();
             spans.push(count..end);
             count = end;
@@ -440,6 +458,15 @@ impl Sheet {
     fn said(&self, item: usize) -> &str {
         self.p.word(self.told(item).word).map_or("", |w| &w.text)
     }
+    /// a word as others may see it
+    fn shown(&self, w: WordId) -> String {
+        let text = self.p.word(w).map_or("", |s| &s.text);
+        if self.p.is_hidden(w) { starred(text) } else { text.into() }
+    }
+    /// is there a beep over all of these words that are heard
+    fn beeped(&self, mut r: Range<usize>) -> bool {
+        r.all(|i| self.told(i).gone.is_some() || self.p.is_hidden(self.told(i).word))
+    }
     fn part_of(&self, item: usize) -> usize {
         self.parts.partition_point(|p| p.items.end <= item).min(self.parts.len().saturating_sub(1))
     }
@@ -471,7 +498,7 @@ impl Sheet {
     fn words(&self, r: Range<usize>) -> String {
         let mut out = String::new();
         for i in r {
-            let w = self.said(i);
+            let w = &self.shown(self.told(i).word);
             let both = run_end(&out, true).is_some_and(tight) || run_end(w, false).is_some_and(tight);
             out += if out.is_empty() || both { "" } else { " " };
             out += w;
@@ -495,6 +522,8 @@ enum Do {
     /// words by their place among the shown ones
     Cut(Range<usize>),
     Back(Range<usize>),
+    /// a beep over them, or none any more
+    Beep(Range<usize>, bool),
     Go(usize),
     Copy(Range<usize>),
 }
@@ -580,6 +609,14 @@ fn act(ed: &mut Editor, ui: &Ui, st: &mut State, sheet: &Sheet, what: Do) {
                 ed.seek(first.0);
             }
         }
+        Do::Beep(r, on) => {
+            let some = is(&r, false);
+            if locked(&some) {
+                return ed.say("The track is locked");
+            }
+            let some: Vec<WordId> = some.iter().map(|i| sheet.t.words[*i].word).collect();
+            ed.edit().hide(&some, on);
+        }
         Do::Back(r) => {
             let some = is(&r, true);
             if locked(&some) {
@@ -604,6 +641,9 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
                 if ui.button(t!("Create captions")).on_hover_text(t!("From these words, without listening again")).clicked() {
                     captions(ed, sheet);
                 }
+                if ui.button(t!("Find swear words")).on_hover_text(t!("Marks them, and you choose which get a beep")).clicked() {
+                    (st.tidy, st.sel) = (Some(Tidy::new(true)), None);
+                }
                 if ui.button(t!("Recognise again")).on_hover_text(t!("When the language was the wrong one")).clicked() {
                     st.again = true;
                 }
@@ -619,9 +659,9 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
             }
             let clean = ui
                 .button(crate::lang::text_in("transcript", "Clean up"))
-                .on_hover_text(t!("Finds filler words, long pauses and sentences said twice"));
+                .on_hover_text(t!("Finds filler words, long pauses, sentences said twice and swear words"));
             if clean.clicked() {
-                (st.tidy, st.sel) = (Some(Tidy::new()), None);
+                (st.tidy, st.sel) = (Some(Tidy::new(false)), None);
             }
             if ui.available_width() < 50.0 {
                 return; // no room for the field, the buttons go first
@@ -652,8 +692,8 @@ fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
 
 /// what is still heard of a paragraph
 fn spoken(sheet: &Sheet, r: Range<usize>) -> String {
-    let words = r.filter(|i| sheet.t.words[*i].gone.is_none()).filter_map(|i| sheet.p.word(sheet.t.words[i].word));
-    words.map(|w| &w.text[..]).collect::<Vec<_>>().join(" ")
+    let words = r.filter(|i| sheet.t.words[*i].gone.is_none()).map(|i| sheet.shown(sheet.t.words[i].word));
+    words.collect::<Vec<_>>().join(" ")
 }
 
 fn captions(ed: &mut Editor, sheet: &Sheet) {
@@ -704,6 +744,13 @@ fn foot_line(ui: &mut Ui, st: &State, sheet: &Sheet) -> Option<Do> {
             }
             if !gone.is_empty() && ui.add(widgets::big("Bring back")).clicked() {
                 out = Some(Do::Back(r.clone()));
+            }
+            if !left.is_empty() {
+                let on = !sheet.beeped(r.clone());
+                let button = ui.add(widgets::big(if on { t!("Beep") } else { t!("Remove beep") }));
+                if button.on_hover_text(t!("A beep instead of the word, and stars in the captions")).clicked() {
+                    out = Some(Do::Beep(r.clone(), on));
+                }
             }
             ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                 let words = if r.len() == 1 { t!("1 word").into() } else { tf!("{} words", r.len()) };
@@ -906,7 +953,8 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
         }
         if let Some(Hit::Word(i)) = under {
             let gone = sheet.told(i).gone.is_some();
-            let marked = st.tidy.as_ref().is_some_and(|t| t.words.contains_key(&sheet.items[i]));
+            let marked = st.tidy.as_ref().is_some_and(|t| t.marks(sheet.items[i]));
+            let beep = st.tidy.as_ref().is_some_and(|t| t.turns_beep(sheet.items[i]));
             if r.drag_started_by(egui::PointerButton::Primary) {
                 // from where it was pressed, not from where the mouse is by now
                 let from = ui.input(|i| i.pointer.press_origin()).and_then(&hit);
@@ -936,7 +984,9 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
             let icon = if gone || marked { CursorIcon::PointingHand } else { CursorIcon::Text };
             let hint = match () {
                 _ if gone => t!("Was cut out. Click to bring it back"),
+                _ if beep => t!("Click for a beep, or to leave the word"),
                 _ if marked => t!("Click to keep it or to cut it out"),
+                _ if sheet.beeped(i..i + 1) => t!("Nobody hears this word. Select it to remove the beep"),
                 _ if doubt => t!("Not understood well. Double click to correct it"),
                 _ => "",
             };
@@ -973,6 +1023,10 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
             let (gone, left) = (c.clone().any(|i| sheet.told(i).gone.is_some()), c.clone().any(|i| sheet.told(i).gone.is_none()));
             if ui.add_enabled(left, Button::new(t!("Cut out"))).clicked() {
                 out = Some(Do::Cut(c.clone()));
+            }
+            let beep = !left || !sheet.beeped(c.clone());
+            if ui.add_enabled(left, Button::new(if beep { t!("Beep") } else { t!("Remove beep") })).clicked() {
+                out = Some(Do::Beep(c.clone(), beep));
             }
             if ui.add_enabled(gone, Button::new(t!("Bring back"))).clicked() {
                 out = Some(Do::Back(c.clone()));
