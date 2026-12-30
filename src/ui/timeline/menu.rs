@@ -100,7 +100,7 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     item(ed, ui, if baked { Action::Unbake } else { Action::Bake }, kind == TrackKind::Video);
     ui.separator();
     item(ed, ui, Action::Freeze, media && kind == TrackKind::Video);
-    if kind == TrackKind::Video && !c.freeze && ed.p.media_of(&c).is_some_and(|m| m.video && !m.still && !m.is_line()) {
+    if kind == TrackKind::Video && !c.freeze && ed.p.media_of(&c).is_some_and(|m| m.video && !m.still && !m.is_line() && !m.is_lottie()) {
         item(ed, ui, Action::SplitScenes, ed.scenes.is_none());
     }
     if ed.p.film_of(&c).is_some() {

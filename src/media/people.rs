@@ -15,7 +15,7 @@ use std::process::Stdio;
 use std::sync::{Arc, MutexGuard};
 use std::time::{Duration, SystemTime};
 
-mod net;
+pub(super) mod net;
 #[cfg(test)]
 pub mod tests;
 

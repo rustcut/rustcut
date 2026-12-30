@@ -1,5 +1,5 @@
 //! Tells "No background" where people are in the picture of a clip, and `media::people_wanted` which pictures it needs.
-use crate::media::{Seen, people_at};
+use crate::media::{Seen, Wanted, people_at, thing_at};
 use crate::model::*;
 use crate::render::layout::pick;
 use std::sync::Arc;
@@ -16,6 +16,54 @@ pub fn people_in(p: &Project, head: i64, (from, to): (i64, i64)) -> Vec<(&Media,
         }
     }
     out
+}
+
+/// The things somebody clicked on, for `media::things_wanted`, in the same clips.
+pub fn things_in(p: &Project, head: i64, (from, to): (i64, i64)) -> Vec<Wanted<'_>> {
+    let open = p.tracks.len();
+    let mut out = vec![];
+    for (n, t) in p.all_tracks().enumerate() {
+        for (i, c) in t.clips.iter().enumerate().filter(|c| !c.1.off) {
+            let seen = n >= open || c.end() + t.tail(i) > from && c.start - t.lead(i) < to;
+            let effects = c.effects.iter().filter(|e| !e.off).flat_map(|e| &e.masks);
+            let masks = c.masks.iter().chain(effects).filter(|m| !m.off && !m.clicks.is_empty());
+            let Some(m) = p.film_of(c).filter(|_| seen) else { continue };
+            let now = (n < open && (c.start..c.end()).contains(&head)).then(|| c.source_at((head - c.start) as f64, p.fps));
+            out.extend(masks.map(|x| Wanted { media: m, clicks: x.clicks.clone(), part: t.part_shown(i, m, p.fps), now }));
+        }
+    }
+    out
+}
+
+/// Fill in the lines around things at frame `k` of a clip, for its own masks or those of an effect. False when one was not looked
+/// at yet: until then the clip is whole, and the effect does nothing.
+pub(super) fn outline(p: &Project, c: &Clip, k: i64, masks: &mut Vec<MaskNow>, own: bool) -> bool {
+    let mut known = true;
+    masks.retain_mut(|m| {
+        if m.clicks.is_empty() {
+            return true;
+        }
+        let film = p.film_of(c);
+        let rings = film.and_then(|f| {
+            let now = c.source_at(k as f64, p.fps);
+            thing_at(f, &m.clicks, if f.loops && f.dur > 0.0 { now.rem_euclid(f.dur) } else { now })
+        });
+        known &= rings.is_some() || film.is_none();
+        if rings.is_none() {
+            (m.opacity, m.invert) = (0.0, false);
+            return !own;
+        }
+        m.rings = rings.map(|r| {
+            let turn = [c.flip_h, c.flip_v].map(|f| if f { -1.0 } else { 1.0 });
+            if turn == [1.0; 2] {
+                r
+            } else {
+                Arc::new(r.iter().map(|r| r.iter().map(|p| [p[0] * turn[0], p[1] * turn[1]]).collect()).collect())
+            }
+        });
+        true
+    });
+    known
 }
 
 /// The clips with an effect of this kind seen in these frames of the open timeline, and all of those in others: whether

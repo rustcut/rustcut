@@ -36,6 +36,7 @@ src/
     words    what happened between two states of a project, for the history
     gaps     select one side of the playhead, close gaps, take a range out of all tracks
     match_frame  from a clip to the picture of its file, and back
+    thing    a mask around something that was clicked on: its clicks, and lines around it
     trace    things in a video that were followed, what goes along with them, and how calm     plane  flat things in perspective
     material  colours, patterns, clocks: pictures without a file, entries like those of effects, and the list of ready ones
     room     holes in speech, and laying noise into them
@@ -58,7 +59,9 @@ src/
     timecode  the time of day that a camera or recorder wrote into its file
     steady   how the camera of a file moves and how bright its frames are, found once and kept in the cache
     scenes   where a finished video changes from one shot to the next
+    lottie/  Lottie animations, which ffmpeg does not know: read the JSON, value what moves in it, draw one frame of it
     people   finds people for "No background", from the playhead on, kept in the cache picture by picture     people/net  the network that does it, only sums
+    things/  finds what somebody clicked on in every picture, for masks: the clicks are followed in the background, net has the sums
     trace    follows a marked thing through a file in the background     tracker  how it is found from picture to picture, only math
     reader   the thread that decodes proxy pictures
   render/    wgpu. Turns a project and a frame number into a picture

@@ -6,6 +6,7 @@ mod hardware;
 mod hdr;
 mod inside;
 mod lacks;
+mod lottie;
 mod people;
 mod pool;
 mod probe;
@@ -17,6 +18,7 @@ mod steady;
 mod stream;
 #[cfg(test)]
 pub mod tests;
+mod things;
 mod thumbs;
 mod timecode;
 mod tools;
@@ -30,6 +32,7 @@ pub use frame::*;
 pub use hardware::*;
 pub use inside::*;
 pub use lacks::*;
+pub use lottie::*;
 pub use people::*;
 pub use pool::*;
 pub use probe::*;
@@ -38,6 +41,7 @@ pub use scenes::*;
 pub use spec::*;
 pub use steady::*;
 pub use stream::*;
+pub use things::*;
 pub use thumbs::*;
 pub use timecode::*;
 pub use tools::*;
@@ -47,10 +51,12 @@ pub use trace::*;
 pub fn forget(path: &std::path::Path) {
     steady::forget_way(path);
     people::forget_film(path);
+    things::forget_things(path);
 }
 
 /// Look again at files that could not be looked at: they came back, or ffmpeg did.
 pub fn forget_failures() {
     steady::forget_ways();
     people::forget_films();
+    things::forget_lost_things();
 }

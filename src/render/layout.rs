@@ -712,16 +712,22 @@ pub struct Picked {
 /// between the frames are wanted, it puts out every frame of the source and the right one is picked here.
 pub fn pick(p: &Project, c: &Clip, m: &Media, canvas: (u32, u32), k: i64, limit: u32) -> Picked {
     let s = spec(p, c, m, canvas, limit);
-    if m.still || c.freeze || !(c.bent() || c.between != Between::Repeat || m.loops) {
+    // a Lottie is drawn for any moment, and goes round by itself
+    let real = c.between == Between::Repeat && !m.loops || m.is_lottie();
+    if m.still || c.freeze || !c.bent() && real {
         return Picked { spec: s, k, rate: 1.0, mix: None };
     }
     let near = Fps::nearest(m.fps);
-    let fps = if (m.fps / near.f64() - 1.0).abs() < 0.002 {
+    let fps = if (m.fps / near.f64() - 1.0).abs() < 0.002 && !m.is_lottie() {
         near
     } else {
         // such a rate is often the average of one that changes
         let own = m.fps.clamp(1.0, 1000.0);
-        let times = if c.between == Between::Repeat { (120.0 / own).ceil() } else { 1.0 };
+        let times = match c.between {
+            _ if m.is_lottie() => (60.0 / own).ceil(),
+            Between::Repeat => (120.0 / own).ceil(),
+            _ => 1.0,
+        };
         Fps { num: (own * times * 1000.0).round() as u32, den: 1000 }
     };
     let (now, next) = (c.source_at(k as f64, p.fps), c.source_at(k as f64 + 1.0, p.fps));
@@ -751,10 +757,13 @@ pub fn pick(p: &Project, c: &Clip, m: &Media, canvas: (u32, u32), k: i64, limit:
 /// more frames than any file has, backwards they are counted down from here
 const FAR: i64 = 1 << 40;
 
+/// pixels a side, larger ones of our own drawing would take too long
+const LARGEST: f32 = 4096.0;
+
 /// `limit` is how many pixels a side may have on the graphics card.
 pub fn spec(p: &Project, c: &Clip, m: &Media, canvas: (u32, u32), limit: u32) -> Spec {
     let (fw, fh) = fit(m.w as f32, m.h as f32, (canvas.0 as f32, canvas.1 as f32));
-    let mut s = (fw * detail(p, c) / m.w as f32).min(1.0);
+    let mut s = (fw * detail(p, c) / m.w as f32).min(if m.is_lottie() { (LARGEST / m.w.max(m.h) as f32).max(1.0) } else { 1.0 });
     if c.is_globe() {
         // a part of it fills the canvas. In halves, or every bit of zoom would need another decoder
         let want = crate::render::renderer::wide_enough(c, (canvas.0 as f32, canvas.1 as f32)) * detail(p, c);

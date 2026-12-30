@@ -43,7 +43,7 @@ const BLOCK: u64 = 512;
 /// Endings a file in a template can have. ffmpeg looks at them, and Windows starts programs by theirs.
 const KNOWN: &str = " mp4 m4v mov mkv webm avi gif ts mts m2ts flv wmv asf 3gp 3g2 mpg mpeg vob mxf ogv dv \
     mp3 m4a aac flac ogg oga opus wma aif aiff wav mka ac3 caf wv \
-    jpg jpeg png apng webp bmp tif tiff tga avif heic heif ";
+    jpg jpeg png apng webp bmp tif tiff tga avif heic heif json lottie tgs ";
 
 /// a template as it is on the disk, nothing of it is unpacked
 pub struct Template {

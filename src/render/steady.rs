@@ -9,7 +9,7 @@ type Key = (usize, [u64; 2], [u32; 3]);
 
 /// the file whose camera these effects go by, for a clip that has them
 fn film<'a>(p: &'a Project, c: &Clip) -> Option<&'a Media> {
-    p.media_of(c).filter(|m| m.video && !m.still && !m.is_line() && !c.freeze)
+    p.media_of(c).filter(|m| m.video && !m.still && !m.is_line() && !m.is_lottie() && !c.freeze)
 }
 
 /// Every file that has to be looked at with `media::camera_way` before these frames can be drawn.

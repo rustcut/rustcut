@@ -1148,6 +1148,11 @@ impl Editor {
         if let Some(old) = self.p.media.iter().find(|x| !x.is_line() && x.path == m.path) {
             return old.id;
         }
+        let lacks = crate::media::lottie_lacks(&m);
+        if !lacks.is_empty() {
+            let what = lacks.iter().map(|w| t!(w)).collect::<Vec<_>>().join(", ");
+            self.say(tf!("{}: rustcut can't draw everything in this animation yet. Missing: {what}", m.name));
+        }
         let p = self.edit();
         m.id = p.id();
         p.media.push(m);
@@ -1196,6 +1201,7 @@ impl Editor {
             self.people_from = self.head();
         }
         crate::media::people_wanted(&crate::render::people_in(&self.p, self.people_from, (0, i64::MAX)));
+        crate::media::things_wanted(&crate::render::things_in(&self.p, self.people_from, (0, i64::MAX)));
         self.proxies.slow_down(self.rate != 0.0 || self.viewer.rate != 0.0);
         self.renderer.pool.use_proxies(&self.proxies, self.settings.proxies == UseProxies::Always);
         self.toasts.retain(|t| t.2.elapsed().as_secs() < if t.1 { 10 } else { 4 });
@@ -1367,7 +1373,7 @@ impl Editor {
 pub(super) fn unfold(paths: Vec<PathBuf>) -> Vec<PathBuf> {
     const KNOWN: &str = " mp4 m4v mov mkv webm avi gif ts mts m2ts flv wmv asf 3gp 3g2 mpg mpeg vob mxf ogv dv \
         mp3 m4a aac flac ogg oga opus wma aif aiff wav mka ac3 caf wv \
-        jpg jpeg png apng webp bmp tif tiff tga avif heic heif hif cube ";
+        jpg jpeg png apng webp bmp tif tiff tga avif heic heif hif lottie tgs cube ";
     let known = |p: &Path| p.extension().is_some_and(|e| KNOWN.contains(&format!(" {} ", e.to_string_lossy().to_lowercase())));
     fn walk(dir: &Path, deep: usize, out: &mut Vec<PathBuf>, known: &dyn Fn(&Path) -> bool) {
         let mut all: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).collect();

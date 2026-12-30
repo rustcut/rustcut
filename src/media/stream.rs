@@ -62,6 +62,15 @@ impl Stream {
             let bytes = s.frame_bytes();
             // how many pictures came, and whether ffmpeg was happy at the end
             let run = |first: i64, count: Option<usize>, hwaccel: bool, out: &mut dyn FnMut(Arc<Frame>) -> bool| {
+                if s.is_lottie() {
+                    let times = (first..).take(count.unwrap_or(usize::MAX)).map(|k| s.src_in + s.fps.secs(k) * s.speed);
+                    let mut got = 0;
+                    let good = draw_lottie(&s.path, (s.w, s.h), times, &mut |data| {
+                        got += 1;
+                        out(Arc::new(Frame { w: s.w, h: s.h, rgba: true, data })) && !stopped.load(Ordering::Relaxed)
+                    });
+                    return (got, good);
+                }
                 let Ok(mut c) = s.command(first, count, hwaccel, lean).spawn() else { return (0, false) };
                 let mut pipe = BufReader::with_capacity(1 << 20, c.stdout.take().unwrap());
                 {

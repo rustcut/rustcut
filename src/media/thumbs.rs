@@ -15,6 +15,10 @@ pub fn thumbs(m: &Media) -> Option<Thumbs> {
     let every = (m.dur / 150.0).max(1.0);
     let h = 54;
     let w = ((m.w as f64 / m.h as f64 * h as f64) as u32).clamp(8, 400);
+    if m.is_lottie() {
+        let frames = lottie_pictures(m, (w, h), (0..).map(|i| i as f64 * every).take_while(|t| *t < m.dur.max(0.001)));
+        return (!frames.is_empty()).then_some(Thumbs { every, w, h, frames });
+    }
     let mut c = ffmpeg();
     if !m.still {
         c.args(["-skip_frame", "nokey"]);
@@ -32,6 +36,9 @@ pub fn thumbs(m: &Media) -> Option<Thumbs> {
 
 /// The small picture at exactly `at` seconds, slower than one of `thumbs`.
 pub fn thumb(m: &Media, at: f64, (w, h): (u32, u32)) -> Option<Frame> {
+    if m.is_lottie() {
+        return lottie_pictures(m, (w, h), [at]).pop().map(|data| Frame { w, h, rgba: true, data });
+    }
     let s = Spec { src_in: at, w, h, alpha: m.alpha, ..Proxy::new(m).spec };
     let mut c = ffmpeg();
     c.args(["-threads", "2"]);
@@ -67,14 +74,21 @@ impl Frame {
 /// A few seconds of a video from `at`, small and 16:9. One picture of a still.
 pub fn reel(m: &Media, at: f64, rate: f64) -> Vec<Frame> {
     let (w, h) = (320, 180);
+    let k = (w as f64 / m.w.max(1) as f64).max(h as f64 / m.h.max(1) as f64);
+    let cover = [(m.w, w), (m.h, h)].map(|(side, least)| ((side as f64 * k).round() as u32).max(least));
+    if m.is_lottie() {
+        let times = (0..if m.still { 1 } else { (rate * 2.0) as usize }).map(|i| at + i as f64 / rate);
+        let [left, top] = [(cover[0] - w) / 2, (cover[1] - h) / 2].map(|v| v as usize);
+        let row = |f: &[u8], y: usize| f[((y + top) * cover[0] as usize + left) * 4..][..w as usize * 4].to_vec();
+        let cut = |f: Vec<u8>| Frame { w, h, rgba: true, data: (0..h as usize).flat_map(|y| row(&f, y)).collect() };
+        return lottie_pictures(m, cover.into(), times).into_iter().map(cut).collect();
+    }
     let mut c = ffmpeg();
     if !m.still {
         c.args(["-ss", &at.to_string(), "-t", "2"]);
     }
     open(&mut c, &m.path);
     let rate = if m.still { String::new() } else { format!("fps={rate},") };
-    let k = (w as f64 / m.w.max(1) as f64).max(h as f64 / m.h.max(1) as f64);
-    let cover = [(m.w, w), (m.h, h)].map(|(side, least)| ((side as f64 * k).round() as u32).max(least));
     let cut = format!(",crop={w}:{h},format=rgba");
     let colours = scaled(&m.path, (!m.hdr).then_some(&m.matrix), m.alpha, cover.into(), "area", None, &cut);
     filter(&mut c, &m.path, &(rate + &colours));

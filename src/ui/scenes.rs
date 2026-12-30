@@ -32,7 +32,7 @@ impl Editor {
         let sel = if self.sel.is_empty() { self.under_head(self.head()).into_iter().collect() } else { self.selected() };
         let tracks = self.p.tracks.iter().filter(|t| t.kind == TrackKind::Video && !t.lock);
         let clips = tracks.flat_map(|t| &t.clips).filter(|c| sel.contains(&c.id) && !c.freeze);
-        let film = |c: &Clip| self.p.media_of(c).filter(|m| m.video && !m.still && !m.is_line()).cloned();
+        let film = |c: &Clip| self.p.media_of(c).filter(|m| m.video && !m.still && !m.is_line() && !m.is_lottie()).cloned();
         let films: Vec<(Clip, Media)> = clips.filter_map(|c| Some((c.clone(), film(c)?))).collect();
         if films.is_empty() {
             return self.say("Select a video first, or move the playhead over one. In a compound clip, put it on the videos inside");

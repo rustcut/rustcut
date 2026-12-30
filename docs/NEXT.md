@@ -1,6 +1,6 @@
 # Where to go on
 
-Written on 27 December 2026, when work paused, and brought up to 0.4.0-beta.5 on 30 December. Nothing is half built: every branch is merged. Whoever goes on begins here.
+Written on 27 December 2026, when work paused, and brought up to 0.4.0-beta.6 on 30 December. Nothing is half built: every branch is merged. Whoever goes on begins here.
 
 ## First: what people report
 
@@ -15,13 +15,20 @@ What a person hits goes before anything below. These parts are new and were only
 | Keys kept by the system | An update on a Mac, it will probably ask again |
 | A new size of the window while something is exported | Windows by hand, the crash it repairs came from there |
 | `.rustcut` files open with a double click | Windows by hand, KDE and GNOME |
+| Dragging files out of the window, panels in windows of their own | Windows by hand, two screens |
+| Voices that read texts | A Russian voice on Windows, a Mac by hand, anybody's ears |
+| Beeps over words | Anybody's ears, a real recording with swearing |
+| Spelling | Windows and Mac by hand |
+| Clicking on an object | A computer with nothing else to do, long clips, photos |
+| Scene changes | Films with much movement. The trailer of Sintel works |
+| Packs from others | A pull request from a stranger, a template in a pack |
 | Several cameras, voice recording, beats | Real cameras, microphones and songs |
 
 ## Then, in this order
 
 1. **It runs on more computers:** Intel graphics, laptops without a graphics card, 8 GB of memory. Lower the preview by itself when it can not keep up.
-2. **Short videos and gameplay:** show key presses and zoom on clicks in a recording, safe zones for TikTok, Reels and Shorts, a beep over bad words, find highlights.
-3. **Text:** several styles in one text, more than one outline and shadow, text on a curve, caption styles one can save.
+2. **Short videos and gameplay:** show key presses and zoom on clicks in a recording, find highlights.
+3. **Text:** several styles in one text, text on a curve, voices that sound better than those of the system, translating captions (needs an engine of its own).
 4. **Handing it out:** an installer that Windows does not warn about, crash reports one reads first, files built at GitHub.
 5. **More languages:** German, Spanish, Portuguese, Polish. A .po file, no code.
 
@@ -42,6 +49,6 @@ The rest is in [ROADMAP.md](../ROADMAP.md). What only film studios and teams nee
 
 ## How we work
 
-[START.md](START.md) for building, [LEAD.md](LEAD.md) for merging and releasing. After one changed line the tests are built in 13 seconds. `tools/try-linux.sh` and `tools/try-windows.sh` run everything at GitHub, `tools/shot.sh` opens the window and presses buttons by their names. The file version is 13, the next thing an older rustcut can not read takes 14, in the order of the releases.
+[START.md](START.md) for building, [LEAD.md](LEAD.md) for merging and releasing. After one changed line the tests are built in 13 seconds. `tools/try-linux.sh` and `tools/try-windows.sh` run everything at GitHub, `tools/shot.sh` opens the window and presses buttons by their names. The file version is 20, the next thing an older rustcut can not read takes 21, in the order of the releases (17 and 18 were never used).
 
 Only the owner can sign a release. Everything else can be done by anybody with a pull request.

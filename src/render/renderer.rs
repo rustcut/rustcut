@@ -872,6 +872,9 @@ impl Renderer {
                 // before the picture of now, so the decoder only has to go forwards
                 ready &= self.steady.tell(p, track, i, t, &mut effects, wait);
                 self.looking |= !super::people::tell(p, track, i, frame - c.start, &mut effects);
+                for e in &mut effects {
+                    self.looking |= !super::people::outline(p, c, frame - c.start, &mut e.masks, false);
+                }
                 let older = self.older(p, c, key, &mut effects, &leads, frame, size, wait, &mut ready);
                 let (pic, natural) = match &c.kind {
                     Kind::Text(s) => {
@@ -918,7 +921,7 @@ impl Renderer {
                     Kind::Media(_) => {
                         let Some(m) = p.media_of(c).filter(|m| m.video) else { continue };
                         let l = pick(p, c, m, self.films, frame - c.start, limit);
-                        if m.loops {
+                        if m.loops && !m.is_lottie() {
                             // all of it stays, or a decoder would have to start each time around
                             let all = l.spec.frame_bytes() as f64 * (m.dur * l.spec.fps.f64() + 16.0);
                             self.pool.keep = self.pool.keep.max(all.min(5e8) as usize);
@@ -1142,7 +1145,8 @@ impl Renderer {
                     }
                 };
 
-                let masks = now.masks_at(t);
+                let mut masks = now.masks_at(t);
+                self.looking |= !super::people::outline(p, c, frame - c.start, &mut masks, true);
                 // letters that mix with the picture below have to become one picture first, they overlap
                 if body.is_none()
                     && effects.is_empty()
@@ -1185,7 +1189,7 @@ impl Renderer {
                 };
                 let wide = whole(t).ax[0].hypot(whole(t).ax[1]) * p.w as f32 / canvas_px.0;
                 // nothing is lost that the file does not have
-                let has = p.media_of(c).filter(|m| !m.is_line()).map_or(1.0, |m| (m.w as f32 / wide.max(1.0)).min(1.0));
+                let has = p.media_of(c).filter(|m| !m.is_line() && !m.is_lottie()).map_or(1.0, |m| (m.w as f32 / wide.max(1.0)).min(1.0));
                 if stack.sheet.kept < 0.8 * has {
                     self.softened.insert(key);
                 }

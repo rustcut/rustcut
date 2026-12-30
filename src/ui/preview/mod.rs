@@ -8,6 +8,7 @@ mod smooth;
 pub mod space;
 #[cfg(test)]
 mod tests;
+mod thing;
 pub mod trace;
 pub mod typing;
 pub mod zones;
@@ -111,7 +112,8 @@ impl Screen {
         ed.sharp = h;
         let trial = ed.trial.take();
         ed.tried = trial.is_some();
-        let p = ed.as_played(trial.unwrap_or(ed.p.clone()));
+        let p = trial.unwrap_or_else(|| thing::whole(ed));
+        let p = ed.as_played(p);
         let quick = ed.rate != 0.0 || ed.ctx.input(|i| i.pointer.is_decidedly_dragging());
         let now = (p, head, size, ed.renderer.pool.step, quick, effect_files_changed() + font_files_changed());
         // The window is drawn whenever the mouse moves over it. The picture stays the same, and it can be a lot of work

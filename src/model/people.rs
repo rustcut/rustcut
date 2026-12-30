@@ -36,7 +36,7 @@ impl Track {
 impl Project {
     /// The file of a clip somebody can be found in: a video or a photo, but not a timeline, and nothing one looks around in.
     pub fn film_of(&self, c: &Clip) -> Option<&Media> {
-        self.media_of(c).filter(|m| m.video && !m.is_line() && !c.is_globe())
+        self.media_of(c).filter(|m| m.video && !m.is_line() && !m.is_lottie() && !c.is_globe())
     }
 
     /// Have clip `id` stand behind the people of the video below it, without its background. Gives the new clips, none when there is no video below.

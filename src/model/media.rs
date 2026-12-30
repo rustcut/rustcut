@@ -69,7 +69,14 @@ pub struct Media {
     pub reading: Option<Box<Reading>>,
 }
 
+/// `vcodec` of one that we draw ourselves
+pub const LOTTIE: &str = "lottie";
+
 impl Media {
+    /// It is drawn at any size and for any moment, not decoded.
+    pub fn is_lottie(&self) -> bool {
+        self.vcodec == LOTTIE
+    }
     /// The file was found again, maybe as another version. Takes what the file says from `new`, and keeps what somebody did to it.
     pub fn found_as(self, new: Media) -> Media {
         let Media { path, name, dur, w, h, fps, video, audio, still, loops, alpha, hdr, matrix, vcodec, sounds, .. } = new;

@@ -1,6 +1,6 @@
 [package]
 name = "rustcut"
-version = "0.4.0-beta.5"
+version = "0.4.0-beta.6"
 edition = "2024"
 rust-version = "1.101"
 license = "GPL-3.0-only"
@@ -28,6 +28,8 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 libloading = "0.8"
 memmap2 = "0.9"
 minisign-verify = "0.3"
+# comes with image anyway: unpacks .lottie and .tgs
+miniz_oxide = "0.8"
 pollster = "1"
 rfd = "0.18"
 serde = { version = "1", features = ["derive", "rc"] }

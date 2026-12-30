@@ -1,5 +1,6 @@
 //! Masks and shapes in the player: their outlines are drawn, moved and bent with the mouse.
 use super::handles::{View, angle, arrow};
+use super::thing;
 use crate::model::plane::{self, Mat};
 use crate::model::*;
 use crate::render::{Uniform, placed};
@@ -19,6 +20,8 @@ pub struct State {
     pub every: bool,
     /// every point of the outline of a shape clip is there to be moved, not only its sides or ends
     pub pen: bool,
+    /// the project as it was, and as it is shown while somebody clicks on a thing in it
+    pub whole: Option<(std::sync::Arc<Project>, std::sync::Arc<Project>)>,
 }
 
 impl State {
@@ -66,12 +69,12 @@ struct Drag {
 
 /// how the picture of a clip lies on the screen
 #[derive(Clone, Copy)]
-struct Place {
+pub(super) struct Place {
     u: Uniform,
     /// of the picture, in canvas heights
-    size: [f32; 2],
+    pub size: [f32; 2],
     v: View,
-    t: i64,
+    pub t: i64,
     /// a shape is mirrored with its picture, masks are turned over themselves
     flip: [f32; 2],
     /// what a mask goes with takes it there, and the way back
@@ -88,13 +91,13 @@ impl Place {
         let way = c.mask(at).and_then(|m| p.stick_way(c, m.stick.as_ref()?, t as f64)).and_then(|m| Some((m, plane::undo(&m)?)));
         Place { u, size: [natural.0 / h, natural.1 / h], v, t, flip, way }
     }
-    fn show(&self, [x, y]: [f32; 2]) -> Pos2 {
+    pub fn show(&self, [x, y]: [f32; 2]) -> Pos2 {
         let [x, y] = self.way.map_or([x, y], |w| plane::at(&w.0, [x as f64, y as f64]).map(|v| v as f32));
         let [x, y] = [x * self.flip[0], y * self.flip[1]];
         self.v.show(self.u.at(0.5 + x / self.size[0], 0.5 + y / self.size[1]).into())
     }
     /// canvas heights around the middle of the picture
-    fn find(&self, p: Pos2) -> Option<[f32; 2]> {
+    pub fn find(&self, p: Pos2) -> Option<[f32; 2]> {
         let p = self.v.find(p);
         let p = self.u.find(p.x, p.y).map(|[x, y]| [(x - 0.5) * self.size[0] * self.flip[0], (y - 0.5) * self.size[1] * self.flip[1]]);
         p.map(|p| self.way.map_or(p, |w| plane::at(&w.1, p.map(f64::from)).map(|v| v as f32)))
@@ -349,6 +352,9 @@ fn current(ed: &mut Editor, v: View) -> Option<(Place, Clip, MaskAt)> {
 pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &Ui) -> bool {
     let Some((place, c, at)) = current(ed, v) else { return false };
     let m = c.mask(at).unwrap();
+    if m.shape == Form::Thing {
+        return thing::edit(ed, r, ui, &place, (&c, at));
+    }
     let of = Whole::of(ed, at, m);
     let (keys, press) = ui.input(|i| (i.modifiers, i.pointer.press_origin()));
     if of == Whole::Clip {
@@ -447,7 +453,7 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &Ui) -> bool {
             Some(_) => {}
             None if !ed.masking.points.is_empty() => ed.masking.points.clear(),
             None => {
-                let other = c.masks_of(at.0).iter().rev().filter(|o| o.id != at.1 && !o.open);
+                let other = c.masks_of(at.0).iter().rev().filter(|o| o.id != at.1 && !o.open && o.shape != Form::Thing);
                 let other = other.map(|o| (o.id, grab(&ed.masking.points, o, &place, p, of))).find(|o| o.1.is_some());
                 match other {
                     Some((id, _)) => ed.masking.open(c.id, (at.0, id)),
@@ -766,13 +772,17 @@ impl Editor {
 pub fn paint(ed: &mut Editor, v: View, area: Rect, ui: &Ui, painter: &Painter) -> bool {
     let Some((place, c, at)) = current(ed, v) else { return false };
     let m = c.mask(at).unwrap();
+    if m.shape == Form::Thing {
+        thing::paint(ed, area, painter, &place, (&c, at));
+        return true;
+    }
     let of = Whole::of(ed, at, m);
     let draw = |line: Vec<Pos2>, closed: bool, stroke: Stroke| {
         for s in [theme::edge(stroke.width), stroke] {
             painter.add(if closed { Shape::closed_line(line.clone(), s) } else { Shape::line(line.clone(), s) });
         }
     };
-    for other in c.masks_of(at.0).iter().filter(|o| o.id != at.1 && !o.off && !o.open) {
+    for other in c.masks_of(at.0).iter().filter(|o| o.id != at.1 && !o.off && !o.open && o.shape != Form::Thing) {
         draw(place.outline(other), true, Stroke::new(1.0, theme::DIM));
     }
     if m.shape == Form::Path && !m.open && ed.rate == 0.0 {

@@ -4,6 +4,7 @@ use crate::model::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::f32::consts::TAU;
+use std::sync::Arc;
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct Mask {
@@ -29,6 +30,9 @@ pub struct Mask {
     /// Points: x and y in the box of the mask (-0.5 to 0.5), then the two handle offsets, each with its own keyframes.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub path: Vec<[Anim; 6]>,
+    /// what somebody clicked on in the video, for a thing
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub clicks: Vec<Click>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -43,6 +47,8 @@ pub enum Form {
     Polygon,
     /// a box with round corners that points at something
     Bubble,
+    /// what was clicked on in the video, see thing.rs
+    Thing,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -146,13 +152,14 @@ pub type Node = [[f32; 2]; 3];
 const ROUND: f32 = 0.552_284_8;
 
 impl Form {
-    pub const ALL: [(Form, &'static str); 6] = [
+    pub const ALL: [(Form, &'static str); 7] = [
         (Form::Half, "Half"),
         (Form::Rectangle, "Box"),
         (Form::Ellipse, "Circle"),
         (Form::Heart, "Heart"),
         (Form::Star, "Star"),
         (Form::Path, "Pen"),
+        (Form::Thing, "Object"),
     ];
     pub fn name(self) -> &'static str {
         match self {
@@ -248,7 +255,7 @@ impl Form {
                 let inner = |i: usize| star.then(|| at(depth, (i as f32 + 0.5) / n as f32));
                 (0..n).flat_map(|i| [Some(tips[i]), inner(i)]).flatten().map(sharp).collect()
             }
-            Form::Path => vec![],
+            Form::Path | Form::Thing => vec![],
         }
     }
 }
@@ -267,9 +274,18 @@ pub struct MaskNow {
     pub feather: f32,
     pub expand: f32,
     pub opacity: f32,
+    /// of a thing, and the lines around it once somebody has filled them in
+    pub clicks: Vec<Click>,
+    pub rings: Option<Arc<Rings>>,
 }
 
 impl MaskNow {
+    /// Every closed line of it, as in `outline`.
+    pub fn lines(&self, size: [f32; 2], unit: f32) -> Vec<Vec<[f32; 2]>> {
+        let Some(rings) = &self.rings else { return vec![self.outline(size, unit)] };
+        rings.iter().map(|r| r.iter().map(|p| [0, 1].map(|i| p[i] * size[i] * unit)).collect()).collect()
+    }
+
     /// The outline as straight lines around the middle of the picture, in pixels when a canvas height has `unit` of them.
     /// `size` is that of the picture in canvas heights.
     pub fn outline(&self, size: [f32; 2], unit: f32) -> Vec<[f32; 2]> {
@@ -317,12 +333,15 @@ impl Mask {
             stick: None,
             values: BTreeMap::new(),
             path: vec![],
+            clicks: vec![],
         };
         let high = 0.6 * size[1].min(size[0] / shape.ratio());
         let (wide, high) = ((high * shape.ratio()).max(0.3375 * size[0]), high.max(0.3375 * size[1]));
         let first: &[(&str, f32)] = match shape {
             Form::Half => &[("angle", -90.0)],
             Form::Path => &[("width", 1.0), ("height", 1.0)],
+            // about as soft as the edge of a thing in a video
+            Form::Thing => &[("feather", 0.004)],
             _ => &[("width", wide), ("height", high)],
         };
         first.iter().for_each(|(key, v)| m.set(key, 0, *v));
@@ -338,7 +357,8 @@ impl Mask {
     fn known(&self, of: Id) -> impl Iterator<Item = &'static Value> + use<> {
         let (shape, clip) = (self.shape, of == SHAPE);
         VALUES.iter().filter(move |v| match v.key {
-            "width" | "height" => shape != Form::Half,
+            "width" | "height" => !matches!(shape, Form::Half | Form::Thing),
+            "centre" | "angle" => !clip && shape != Form::Thing,
             "round" => matches!(shape, Form::Rectangle | Form::Bubble),
             "points" => matches!(shape, Form::Star | Form::Polygon),
             "depth" => shape == Form::Star,
@@ -456,10 +476,17 @@ impl Mask {
             feather: self.at("feather", 0, t),
             expand: self.at("expand", 0, t),
             opacity: self.at("opacity", 0, t),
+            clicks: self.clicks.clone(),
+            rings: None,
         }
     }
     fn works(&self) -> bool {
-        !self.off && !self.open && (self.shape != Form::Path || self.path.len() > 2)
+        let there = match self.shape {
+            Form::Path => self.path.len() > 2,
+            Form::Thing => !self.clicks.is_empty(),
+            _ => true,
+        };
+        !self.off && !self.open && there
     }
 
     /// Mirrored together with its picture, or turned over.
@@ -610,6 +637,8 @@ pub(super) fn tidy_masks(all: &mut Vec<Mask>) {
     let mut next = all.iter().map(|m| m.id).filter(|id| *id < FAR as Id).max().unwrap_or(0) + 1;
     for m in all.iter_mut() {
         m.path.truncate(CORNERS_MOST.most);
+        m.clicks.retain(Click::sane);
+        m.clicks.truncate(CLICKS_MOST.most);
         m.stick = m.stick.filter(|s| s.sane());
         m.values.values_mut().for_each(|v| v.truncate(4));
         if m.id == 0 || m.id >= FAR as Id || !seen.insert(m.id) {

@@ -72,7 +72,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = READS;
+pub const VERSION: u32 = THINGS;
+/// A mask in it is a thing in the video that somebody clicked on. An older rustcut can not read that.
+pub const THINGS: u32 = 20;
 /// A voice of the computer reads a text in it. An older rustcut would forget which, and could not say it again.
 pub const READS: u32 = 19;
 /// Its files lie in folders, or have stars, colours or notes, or one is out of a pack and its author has to be named. An older
