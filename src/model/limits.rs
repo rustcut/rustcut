@@ -34,6 +34,7 @@ limits! {
     WORDS_MOST 200000 "Up to 200000 words can be known of a sound";
     SPEEDS_MOST 1000 "A speed curve can have up to 1000 points";
     BEATS_MOST 200000 "A file can have up to 200000 beats";
+    AROUND_MOST 12 "A text can have up to 12 more outlines, shadows and glows";
     LETTERS_MOST 200000 "The script can have up to 200000 characters";
 }
 
@@ -74,6 +75,9 @@ impl Project {
                 When::ALL.iter().for_each(|w| see(&MOTIONS_MOST, c.moves(*w).len()));
                 masks(&c.masks, see);
                 c.effects.iter().for_each(|e| masks(&e.masks, see));
+                if let Kind::Text(s) = &c.kind {
+                    see(&AROUND_MOST, s.dress.around.len());
+                }
                 if let Some(s) = c.shape() {
                     see(&STROKES_MOST, s.strokes.len());
                     s.strokes.iter().for_each(|s| see(&STROKE_POINTS_MOST, s.points.len()));

@@ -1305,6 +1305,26 @@ msgstr "Только для видео, которые не приносят д�
 msgid "An old licence: not in advertising, and better not where money is earned. Credit the author in the description"
 msgstr "Старая лицензия: не для рекламы, и лучше не там, где зарабатывают. Укажите автора в описании"
 
+# ---------- model/dress.rs ----------
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Softness"
+msgstr "Мягкость"
+
+msgid "Distance"
+msgstr "Расстояние"
+
+msgid "Angle"
+msgstr "Угол"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Strength"
+msgstr "Сила"
+
 # ---------- model/drives.rs ----------
 
 msgid "its value is gone"
@@ -1517,17 +1537,11 @@ msgstr "направленное скорость смаз шлейф блюр"
 msgid "Length"
 msgstr "Длина"
 
-msgid "Angle"
-msgstr "Угол"
-
 msgid "Radial blur"
 msgstr "Круговое размытие"
 
 msgid "spin rotate turn circular whirl"
 msgstr "вращение поворот круговое блюр"
-
-msgid "Strength"
-msgstr "Сила"
 
 msgid "Sharp area"
 msgstr "Резкая область"
@@ -1719,9 +1733,6 @@ msgstr "Яркость"
 msgid "Show it"
 msgstr "Показать"
 
-msgid "Softness"
-msgstr "Мягкость"
-
 msgid "Darkest"
 msgstr "Самое тёмное"
 
@@ -1747,9 +1758,6 @@ msgstr "Эллипс"
 
 msgid "Rectangle"
 msgstr "Прямоугольник"
-
-msgid "Width"
-msgstr "Ширина"
 
 msgid "Height"
 msgstr "Высота"
@@ -1815,9 +1823,6 @@ msgstr "Деформация"
 
 msgid "turbulence wobble liquid heat haze dream"
 msgstr "турбулентность колыхание жидкость марево жара сон"
-
-msgid "Size"
-msgstr "Размер"
 
 msgid "Speed"
 msgstr "Скорость"
@@ -1891,9 +1896,6 @@ msgstr "RGB-сдвиг"
 
 msgid "chromatic aberration colour fringe shift glitch 3d"
 msgstr "хроматическая аберрация цветная кайма сдвиг глитч 3d"
-
-msgid "Distance"
-msgstr "Расстояние"
 
 msgid "At edges"
 msgstr "По краям"
@@ -2899,6 +2901,9 @@ msgstr "На кривой скорости может быть до 1000 точ�
 
 msgid "A file can have up to 200000 beats"
 msgstr "У файла может быть до 200000 ударов"
+
+msgid "A text can have up to 12 more outlines, shadows and glows"
+msgstr "У текста может быть не больше 12 дополнительных обводок, теней и свечений"
 
 msgid "The script can have up to 200000 characters"
 msgstr "В тексте суфлёра может быть до 200000 знаков"
@@ -9098,6 +9103,33 @@ msgstr "Вокруг"
 
 msgid "A box behind the words"
 msgstr "Плашка за словами"
+
+msgid "More outlines and shadows differ"
+msgstr "Дополнительные обводки и тени отличаются"
+
+msgid "Add another"
+msgstr "Добавить"
+
+msgid "Closer to the letters"
+msgstr "Ближе к буквам"
+
+msgid "Further out"
+msgstr "Дальше от букв"
+
+msgid "From this colour to another"
+msgstr "От этого цвета к другому"
+
+msgid "A picture or a texture in the letters"
+msgstr "Картинка или текстура внутри букв"
+
+msgid "Second colour"
+msgstr "Второй цвет"
+
+msgid "Another picture..."
+msgstr "Другая картинка..."
+
+msgid "The picture is missing, choose one"
+msgstr "Картинки нет, выберите другую"
 
 msgid "Letters"
 msgstr "Буквы"

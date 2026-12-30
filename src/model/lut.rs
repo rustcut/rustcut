@@ -255,6 +255,7 @@ impl Project {
             plugins: self.plugin_parts(),
             effect_files: self.needed_files(),
             fonts: self.needed_fonts(),
+            fills: self.needed_fills(),
             ..self.clone()
         };
         p.media.iter_mut().for_each(|m| m.path = away::shown(&m.path));

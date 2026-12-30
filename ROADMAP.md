@@ -180,7 +180,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Text**
 - [ ] Several styles in one text, with kerning, line spacing, paragraph boxes and alignment. *So far: alignment, one style per text.*
-- [ ] Multiple outlines and shadows, gradients, textures, glow and background shapes. *So far: one outline, one shadow and a background box.*
+- [ ] Multiple outlines and shadows, gradients, textures, glow and background shapes. *So far: all but the background shapes.*
 - [ ] Text on a path, curved text, vertical text and variable fonts
 - [ ] Right-to-left and complex scripts, colour emoji, fallback for missing letters. *So far: built in, not tried yet.*
 - [ ] Animation per letter, word or line: typewriter, wave, scramble, bounce, counter. *So far: typewriter, rise, pop, fly, wave and jitter.*

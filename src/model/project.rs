@@ -63,11 +63,14 @@ pub struct Project {
     /// Only in files: the fonts of its texts that are not from the system, as base64. See font_file.rs
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fonts: Vec<Arc<str>>,
+    /// Only in files: the pictures in letters, see dress.rs
+    #[serde(default, skip_serializing_if = "Vec::is_empty", deserialize_with = "super::dress::good_fills")]
+    pub fills: Vec<Arc<Picture>>,
 }
 
 /// the newest version a file can have
 pub const VERSION: u32 = DRESSED;
-/// It brings fonts along. An older rustcut would forget them.
+/// It brings fonts along, or its texts wear more than one outline and one shadow. An older rustcut would forget both.
 pub const DRESSED: u32 = 15;
 /// It knows what is said in its files. An older rustcut would forget that.
 pub const HEARD: u32 = 13;
@@ -135,6 +138,7 @@ impl Default for Project {
             plugins: Default::default(),
             effect_files: vec![],
             fonts: vec![],
+            fills: vec![],
         };
         p.add_track(TrackKind::Video);
         p.add_track(TrackKind::Audio);

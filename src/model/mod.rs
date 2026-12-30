@@ -15,6 +15,7 @@ mod cut_bin;
 mod cutout;
 #[cfg(test)]
 mod cutout_tests;
+mod dress;
 mod drive;
 mod drives;
 mod ease;
@@ -107,6 +108,9 @@ pub use captions::*;
 pub use clip::*;
 pub use credit::*;
 pub use curve::*;
+#[cfg(test)]
+pub use dress::tests::jpeg as dress_jpeg;
+pub use dress::*;
 pub use drive::*;
 pub use drives::*;
 pub use ease::*;

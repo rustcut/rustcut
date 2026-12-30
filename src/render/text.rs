@@ -1,5 +1,5 @@
 use crate::media::Frame;
-use crate::model::{EMOJI, How, TextStyle, font_files, font_files_changed, varies};
+use crate::model::{Around, AroundKind, EMOJI, Fill, How, Picture, TextStyle, font_files, font_files_changed, varies};
 use cosmic_text::fontdb::{Database, FaceInfo, ID, Query, Source};
 use cosmic_text::{
     Align, Attrs, Buffer, CacheKey, Color, Command, Fallback, Family, FontSystem, LayoutGlyph, Metrics, PlatformFallback, Shaping, Style,
@@ -264,6 +264,7 @@ impl Text {
         if y0 < y1 && !self.fits(widest, (y1 - y0) as f32) && s.size * k > 1.0 {
             return Err((widest, (y1 - y0) as f32));
         }
+        let filled = Filled::new(s, &b, size);
         // glyphs that make up one character count as one letter, in reading order
         let mut names: Vec<_> = b.layout_runs().enumerate().flat_map(|(i, r)| r.glyphs.iter().map(move |g| (i, g.start))).collect();
         names.sort();
@@ -285,6 +286,7 @@ impl Text {
             for glyph in run.glyphs {
                 let n = names.binary_search(&(i, glyph.start)).unwrap_or(0) as u32;
                 let say = now(glyph.start).filter(|(say, _)| say.how != How::Box);
+                let filled = filled.as_ref().filter(|_| say.is_none() && !self.emoji.contains(&glyph.font_id));
                 let [r, g, bl] = say.map_or([r, g, bl], |(say, _)| [say.color[0], say.color[1], say.color[2]]);
                 let pop = say.filter(|(say, _)| say.how == How::Pop).map(|(_, grown)| 1.0 + most * f32::from(grown) / 4.0);
                 let at = glyph.physical((0.0, run.line_y), 1.0);
@@ -300,6 +302,7 @@ impl Text {
                     (x0, x1) = (x0.min(x), x1.max(x + 1));
                     (y0, y1) = (y0.min(y), y1.max(y + 1));
                     if pop.is_none() {
+                        let c = filled.map_or(c, |f| f.at(x, y, c));
                         dots.push((x, y, c, n));
                     }
                 });
@@ -383,10 +386,23 @@ impl Text {
                 }
             }
             let mut body: Vec<f32> = ink.iter().map(|p| p[3]).collect();
-            if outline > 0.0 {
+            // from the inside to the outside: the colour of each outline and what it covers with those before it
+            let mut rings: Vec<([u8; 4], Vec<f32>)> = vec![];
+            if outline + s.dress.outlines() > 0.0 {
                 let far = distance(&body, w, high);
-                body = far.iter().map(|d| (outline + 0.5 - d).clamp(0.0, 1.0)).collect();
+                let cover = |wide: f32| far.iter().map(|d| (wide + 0.5 - d).clamp(0.0, 1.0)).collect::<Vec<_>>();
+                if outline > 0.0 {
+                    body = cover(outline);
+                }
+                let mut wide = outline;
+                for a in s.dress.around.iter().filter(|a| a.on) {
+                    if let AroundKind::Outline { wide: more } = a.what {
+                        wide += more * k;
+                        rings.push((a.color, cover(wide)));
+                    }
+                }
             }
+            let whole = rings.last().map_or(&body, |r| &r.1);
 
             let mut out = vec![[0f32; 4]; w * high];
             if let Some(c) = s.back.filter(|_| !split) {
@@ -412,7 +428,7 @@ impl Text {
                 }
             }
             if shadow > 0.0 {
-                let soft = blur(&body, w, high, (shadow / 2.0) as usize);
+                let soft = blur(whole, w, high, (shadow / 2.0) as usize);
                 let d = (shadow * 0.7) as usize;
                 for y in d..high {
                     for x in d..w {
@@ -420,11 +436,18 @@ impl Text {
                     }
                 }
             }
+            for a in s.dress.around.iter().rev().filter(|a| a.on) {
+                below(&mut out, a, whole, (w, high), k);
+            }
+            for (color, cover) in rings.iter().rev() {
+                out.iter_mut().zip(cover).for_each(|(p, c)| over(p, premultiply(*color, *c)));
+            }
             for (i, p) in out.iter_mut().enumerate() {
                 if outline > 0.0 {
                     over(p, premultiply(s.outline_color, body[i]));
                 }
-                over(p, ink[i].map(|v| v * a as f32 / 255.0));
+                let a = filled.as_ref().map_or(a as f32, |f| f.alpha((i % w) as i32 + x0 - pad, (top + i / w) as i32 + y0 - pad));
+                over(p, ink[i].map(|v| v * a / 255.0));
             }
             let mine = (from - top) * w..(to - top) * w;
             data.extend(out[mine.clone()].iter().flat_map(|p| {
@@ -478,9 +501,117 @@ impl Text {
 pub fn room_around(s: &TextStyle, h: f32) -> (i32, i32) {
     let k = h / 1080.0;
     let size = (s.size * k).max(1.0);
-    let more = if s.say.is_some() { (size * 0.4).ceil() as i32 } else { 0 };
+    let more = if s.say.is_some() { (size * 0.4).ceil() as i32 } else { 0 } + (s.dress.room() * k).ceil() as i32;
     let back = if s.back.is_some() { size * 0.3 } else { 0.0 };
     ((s.outline * k + s.shadow * k * 2.0 + back).ceil() as i32 + 2 + more, more)
+}
+
+/// One of the shadows and lights below the outlines, of what covers `body`.
+fn below(out: &mut [[f32; 4]], a: &Around, body: &[f32], (w, h): (usize, usize), k: f32) {
+    let (soft, [dx, dy], strength) = match a.what {
+        AroundKind::Outline { .. } => return,
+        AroundKind::Shadow { soft, far, angle } => {
+            let (sin, cos) = angle.to_radians().sin_cos();
+            (soft / 2.0, [cos, sin].map(|v| (v * far * k).round() as isize), 1.0)
+        }
+        // three times this is as far as it goes
+        AroundKind::Glow { size, strength } => (size / 3.0, [0, 0], strength),
+    };
+    let soft = blur(body, w, h, (soft * k) as usize);
+    for y in 0..h as isize {
+        for x in 0..w as isize {
+            let (fx, fy) = (x - dx, y - dy);
+            if (0..w as isize).contains(&fx) && (0..h as isize).contains(&fy) {
+                let light = (soft[fy as usize * w + fx as usize] * strength).min(1.0);
+                over(&mut out[y as usize * w + x as usize], premultiply(a.color, light));
+            }
+        }
+    }
+}
+
+/// The gradient or the picture in the letters, over the box they stand in. It goes by the lines and not by the ink, so it stays
+/// where it is while somebody types.
+struct Filled<'a> {
+    /// left, top, width, height
+    area: [f32; 4],
+    from: [u8; 4],
+    how: Paint<'a>,
+}
+enum Paint<'a> {
+    Gradient { to: [u8; 4], way: [f32; 2] },
+    Picture(&'a Picture),
+}
+
+impl Filled<'_> {
+    fn new<'a>(s: &'a TextStyle, b: &Buffer, size: f32) -> Option<Filled<'a>> {
+        let how = match &s.dress.fill {
+            Fill::Plain => return None,
+            Fill::Gradient { to, angle } => Paint::Gradient { to: *to, way: [angle.to_radians().cos(), angle.to_radians().sin()] },
+            Fill::Picture(p) => Paint::Picture(p.picture.as_ref()?),
+        };
+        let glyphs = b.layout_runs().flat_map(|r| r.glyphs).filter(|g| g.w > 0.0);
+        let (left, right) = glyphs.fold((f32::MAX, f32::MIN), |r, g| (r.0.min(g.x), r.1.max(g.x + g.w)));
+        let lines = b.layout_runs().map(|r| r.line_y);
+        let (first, last) = lines.fold((f32::MAX, f32::MIN), |r, y| (r.0.min(y), r.1.max(y)));
+        let (top, bottom) = (first - size * 0.75, last + size * 0.05);
+        Some(Filled { area: [left, top, (right - left).max(1.0), (bottom - top).max(1.0)], from: s.color, how })
+    }
+
+    /// how far a pixel is on the way from the first to the second colour, whose ends touch the box
+    fn along(&self, x: i32, y: i32, [dx, dy]: [f32; 2]) -> f32 {
+        let [l, t, w, h] = self.area;
+        let (x, y) = (x as f32 + 0.5 - l - w / 2.0, y as f32 + 0.5 - t - h / 2.0);
+        ((x * dx + y * dy) / (w * dx.abs() + h * dy.abs()) + 0.5).clamp(0.0, 1.0)
+    }
+
+    fn at(&self, x: i32, y: i32, c: Color) -> Color {
+        let [r, g, b] = match &self.how {
+            Paint::Gradient { to, way } => {
+                let x = self.along(x, y, *way);
+                [0, 1, 2].map(|i| (self.from[i] as f32 * (1.0 - x) + to[i] as f32 * x).round() as u8)
+            }
+            Paint::Picture(p) => {
+                // the picture covers the box
+                let [l, t, w, h] = self.area;
+                let one = (p.w as f32 / w).min(p.h as f32 / h);
+                let at = |v: f32, long: usize| v * one + long as f32 / 2.0;
+                pixel(p, at(x as f32 + 0.5 - l - w / 2.0, p.w), at(y as f32 + 0.5 - t - h / 2.0, p.h), one)
+            }
+        };
+        Color::rgba(r, g, b, c.a())
+    }
+
+    fn alpha(&self, x: i32, y: i32) -> f32 {
+        match &self.how {
+            Paint::Gradient { to, way } => {
+                let x = self.along(x, y, *way);
+                self.from[3] as f32 * (1.0 - x) + to[3] as f32 * x
+            }
+            Paint::Picture(_) => self.from[3] as f32,
+        }
+    }
+}
+
+/// The mean of a square of a picture with sides of `wide`, at least of one pixel.
+fn pixel(p: &Picture, x: f32, y: f32, wide: f32) -> [u8; 3] {
+    let wide = wide.max(1.0);
+    let span = |v: f32, long: usize| {
+        let from = (v - wide / 2.0).max(0.0).min(long as f32 - 1.0);
+        let to = (v + wide / 2.0).clamp(from + 1e-3, long as f32);
+        (from, to, from as usize..(to.ceil() as usize).min(long))
+    };
+    let ((x0, x1, columns), (y0, y1, rows)) = (span(x, p.w), span(y, p.h));
+    let part = |i: usize, from: f32, to: f32| (to.min(i as f32 + 1.0) - from.max(i as f32)).max(0.0);
+    let (mut sum, mut all) = ([0.0; 3], 0.0);
+    for row in rows {
+        for column in columns.clone() {
+            let k = part(row, y0, y1) * part(column, x0, x1);
+            let at = (row * p.w + column) * 3;
+            (0..3).for_each(|i| sum[i] += p.rgb[at + i] as f32 * k);
+            all += k;
+        }
+    }
+    sum.map(|v| (v / all.max(1e-6)).round() as u8)
 }
 
 /// give every pixel the letter closest to it, two passes are close enough to the true distance
@@ -664,6 +795,58 @@ mod tests {
         assert_ne!(thin.w, other.w);
         let flames = |f: &Frame| f.data.chunks(4).filter(|p| p[3] > 250 && p[0] > 200 && p[2] < 90).count();
         assert!(flames(&thin) > 100 && flames(&other) > 100, "and the emoji are still ours");
+    }
+
+    #[test]
+    fn a_text_wears_all_of_it_in_order() {
+        use crate::model::{Dress, FillPicture};
+        let mut t = Text::default();
+        let plain = TextStyle { text: "HH".into(), size: 300.0, ..Default::default() };
+        let of = |dress: Dress| TextStyle { dress, ..plain.clone() };
+        let is = |p: &[u8], c: [u8; 4]| p.iter().zip(c).all(|(a, b)| a.abs_diff(b) < 4);
+        let mut draw = |s: &TextStyle| t.draw(s, 1920, 1080);
+        let base = draw(&plain);
+        // the colours from the left edge to the first letter, in the middle of its height
+        let row = |f: &Frame| -> Vec<Vec<u8>> {
+            let y = f.h as usize / 2 * f.w as usize * 4;
+            f.data[y..y + f.w as usize * 4].chunks(4).map(<[u8]>::to_vec).collect()
+        };
+        let (red, green, blue) = ([255, 0, 0, 255], [0, 255, 0, 255], [0, 0, 255, 255]);
+        let ring = |wide: f32, color: [u8; 4]| Around { on: true, color, what: AroundKind::Outline { wide } };
+        let count = |f: &Frame, c: [u8; 4]| row(f).iter().take_while(|p| !is(p, [255; 4])).filter(|p| is(p, c)).count() as i32;
+        let two = draw(&of(Dress { around: vec![ring(10.0, red), ring(20.0, green)], ..Default::default() }));
+        assert!((count(&two, red) - 10).abs() < 3 && (count(&two, green) - 20).abs() < 3, "{:?}", row(&two));
+        let at = |c| row(&two).iter().position(|p| is(p, c)).unwrap();
+        assert!(at(green) < at(red), "the second one is outside");
+        let off = Around { on: false, ..ring(20.0, green) };
+        assert_eq!(count(&draw(&of(Dress { around: vec![ring(10.0, red), off], ..Default::default() })), green), 0);
+
+        // a glow and a shadow lie below, and the letters stay where they were
+        let what = AroundKind::Shadow { soft: 0.0, far: 40.0, angle: 180.0 };
+        let shade = draw(&of(Dress { around: vec![Around { on: true, color: blue, what }], ..Default::default() }));
+        assert!((count(&shade, blue) - 40).abs() < 3);
+        let glow = draw(&of(Dress { around: vec![Around { color: red, ..Around::GLOW }], ..Default::default() }));
+        let light: Vec<u8> = row(&glow).iter().take_while(|p| !is(p, [255; 4])).map(|p| p[3]).collect();
+        assert!(light[0] < 3 && light.is_sorted() && light[light.len() - 2] > 150, "{light:?}");
+        let ink = |f: &Frame| f.data.chunks(4).filter(|p| is(p, [255; 4])).count();
+        assert_eq!((ink(&two), ink(&shade), ink(&glow)), (ink(&base), ink(&base), ink(&base)));
+
+        let gradient = |angle| Fill::Gradient { to: blue, angle };
+        let s = of(Dress { fill: gradient(0.0), around: vec![] });
+        let f = draw(&TextStyle { color: red, ..s.clone() });
+        let solid: Vec<Vec<u8>> = row(&f).into_iter().filter(|p| p[3] == 255).collect();
+        let (first, last) = (&solid[0], &solid[solid.len() - 1]);
+        assert!(first[0] > 230 && first[2] < 25 && last[2] > 230 && last[0] < 25, "{first:?} {last:?}");
+        assert_eq!((f.w, f.h), (base.w, base.h));
+        // half of it is clear at the end
+        let f =
+            draw(&TextStyle { color: red, dress: Dress { fill: Fill::Gradient { to: [255, 0, 0, 0], angle: 0.0 }, around: vec![] }, ..s });
+        assert!(row(&f).iter().rfind(|p| p[3] > 0).unwrap()[3] < 40);
+
+        let pic = Picture::from_jpeg(crate::model::dress_jpeg([20, 200, 90], 64)).unwrap();
+        let fill = Fill::Picture(FillPicture::from(Arc::new(pic)));
+        let f = draw(&of(Dress { fill, around: vec![ring(6.0, red)] }));
+        assert!(row(&f).iter().filter(|p| is(p, [20, 200, 90, 255])).count() > 40 && count(&f, red) > 0);
     }
 
     #[test]

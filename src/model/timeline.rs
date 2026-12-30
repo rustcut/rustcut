@@ -208,6 +208,7 @@ impl Project {
             plugins: Default::default(),
             effect_files: vec![],
             fonts: vec![],
+            fills: vec![],
             bin: None,
             ..*self
         };

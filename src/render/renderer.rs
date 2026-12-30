@@ -1002,6 +1002,8 @@ impl Renderer {
                 let whole = |t: f64| same(first.nth, t).u;
                 let mut pic = pic;
                 let mut letters = None;
+                // the box behind the words does not go as far as what glows around them
+                let mut beside = 0.0;
                 if let Some(s) = style.as_deref().filter(|_| c.moves_letters(t, tail)) {
                     let sharp = detail(p, c).clamp(0.5, 4.0);
                     let (w, h) = ((size.0 as f32 * sharp) as u32, (size.1 as f32 * sharp) as u32);
@@ -1011,6 +1013,9 @@ impl Renderer {
                     }
                     pic = self.letters[&key].3.clone();
                     letters = Some((s.back, &self.letters[&key]));
+                    if !s.dress.is_plain() {
+                        beside = room_around(s, h as f32).1 as f32;
+                    }
                 }
                 // one picture, or all the letters of a text
                 let split = |u: Uniform, t: f64| {
@@ -1025,6 +1030,9 @@ impl Renderer {
                         let mut b = u;
                         b.more[0] *= x.clamp(0.0, 1.0);
                         b.fill = [fill[0], fill[1], fill[2], a];
+                        let less = [beside / l.3.w as f32, beside / l.3.h as f32];
+                        b.crop =
+                            [b.crop[0].max(less[0]), b.crop[1].max(less[1]), b.crop[2].min(1.0 - less[0]), b.crop[3].min(1.0 - less[1])];
                         out.push(b);
                     }
                     for (i, part) in l.4.iter().enumerate().filter(|(_, b)| b[0] < b[2]) {

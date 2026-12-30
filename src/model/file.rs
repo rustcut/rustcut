@@ -126,7 +126,7 @@ impl Project {
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let needs = match () {
-            _ if !p.fonts.is_empty() => DRESSED,
+            _ if !p.fonts.is_empty() || self.dressed() => DRESSED,
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
             _ if rows => TICKER_GAP,
             _ if text.contains("\"fx\":{\"Plugin\"") || text.contains("\"kind\":\"Ticker\"") => PLUG_OR_TICKER,
@@ -240,6 +240,7 @@ impl Project {
         });
         p.unpack();
         p.unpack_fonts();
+        p.unpack_fills();
         p.plugins.tidy();
         p.unpack_plugins();
         // above are the bits the renderer needs
@@ -293,6 +294,7 @@ impl Project {
                     s.outline = s.outline.clamp(0.0, 40.0);
                     s.wide = s.wide.filter(|w| w.is_finite()).map(|w| w.clamp(LINES_FROM, LINES_TO));
                     s.shadow = s.shadow.clamp(0.0, 100.0);
+                    s.dress.tidy();
                 }
                 if let Kind::Visual(v) = &mut c.kind {
                     v.tidy();
