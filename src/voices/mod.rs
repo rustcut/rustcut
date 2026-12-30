@@ -37,10 +37,16 @@ impl Voice {
     }
 }
 
+/// Those of a Mac that sing, ring or sound like a computer of 1990. They come last, or one of them would speak unasked.
+// stays English
+const ODD: &str = "Albert,Bad News,Bahh,Bells,Boing,Bubbles,Cellos,Eddy,Flo,Fred,Good News,Grandma,Grandpa,Jester,Junior,Kathy,\
+                   Organ,Ralph,Reed,Rocko,Sandy,Shelley,Superstar,Trinoids,Whisper,Wobble,Zarvox";
+
 /// All of them, by their names. Asks the system, so not on the thread of the window.
 pub fn all() -> Vec<Voice> {
     let mut all = system::all();
-    all.sort_by(|a, b| (a.code(), &a.name).cmp(&(b.code(), &b.name)));
+    let odd = |v: &Voice| ODD.split(',').any(|o| o == v.name);
+    all.sort_by(|a, b| (a.code(), odd(a), &a.name).cmp(&(b.code(), odd(b), &b.name)));
     all
 }
 

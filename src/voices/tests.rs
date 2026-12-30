@@ -62,7 +62,7 @@ fn height(s: &Pcm) -> f64 {
 fn a_real_voice_speaks() {
     let all = all();
     println!("VOICES {}: {:?}", all.len(), all.iter().take(40).map(|v| (&v.name, &v.lang)).collect::<Vec<_>>());
-    let Some(v) = all.iter().find(|v| v.code() == "en" && !v.id.contains("Eloquence")) else { return };
+    let Some(v) = all.iter().find(|v| v.code() == "en") else { return };
     let d = dir("realvoice");
     let text = "Hello, this is a voice that reads a text on this computer.";
     let secs = |s: &Pcm| s.samples().len() as f64 / SR as f64;

@@ -66,7 +66,7 @@ mod system {
             w!("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech_OneCore\\Voices"),
             w!("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices"),
         ] {
-            let each = || -> Result<()> {
+            let mut each = || -> Result<()> {
                 // SAFETY: calls of COM with texts that end with a zero, on a thread whose `Com` the caller holds
                 unsafe {
                     let category: ISpObjectTokenCategory = CoCreateInstance(&SpObjectTokenCategory, None, CLSCTX_ALL)?;
