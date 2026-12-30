@@ -13100,6 +13100,12 @@ msgstr "Рамка 9:16"
 msgid "What a phone would show of this video"
 msgstr "Что от этого видео покажет телефон"
 
+msgid "Covered by the app"
+msgstr "Что закроет приложение"
+
+msgid "Buttons and texts of the app lie over the red part. Keep faces, titles and captions out of it"
+msgstr "Поверх красного лежат кнопки и надписи приложения. Лица, титры и субтитры держите вне его"
+
 msgid "Loop   {}"
 msgstr "Повтор   {}"
 

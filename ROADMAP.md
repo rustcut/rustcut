@@ -372,7 +372,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 **Capture and sharing**
 - [ ] Record the screen, a window, a game, the webcam and each sound source separately. *So far: all of it on Windows and on Linux with X11, seen working on a virtual X11 screen only. Nobody has tried a real webcam, the sound of the computer or Windows. No Wayland and no Mac.*
 - [ ] Show key presses, highlight the cursor and zoom on clicks
-- [ ] Safe zones for TikTok, Reels and Shorts. *So far: general safe areas and a 9:16 guide.*
+- [x] Safe zones for TikTok, Reels and Shorts
 - [ ] Optional upload to YouTube, TikTok and other sites, using your own account
 - [ ] Thumbnail maker
 
@@ -408,7 +408,7 @@ rustcut counts as production ready when every box above and below is ticked.
 **Everyone can use it**
 - [ ] Full keyboard control, screen reader support, high contrast, reduced motion and colour-blind safe scopes
 - [ ] First-start tour, help inside the app, user guide and video tutorials. *So far: the tour, in the real window on an example film.*
-- [ ] Double click on a project opens it, and videos offer "Open with rustcut". *So far: on a Mac.*
+- [ ] Double click on a project opens it, and videos offer "Open with rustcut". *So far: projects open everywhere, videos offer it on a Mac.*
 
 **It is ready to hand out**
 - [ ] Installer and portable zip, signed so Windows does not warn about them. *So far: portable zip, 49 MB with ffmpeg and speech inside, not signed.*

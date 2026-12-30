@@ -1,6 +1,7 @@
 use crate::export;
 use crate::model::{Fps, Project, TrackKind};
 use crate::ui::editor::Msg;
+use crate::ui::preview::zones::App;
 use crate::ui::settings::UseProxies;
 use crate::ui::widgets::{self, icons};
 use crate::ui::{Action, Editor, keys, theme, tutorial};
@@ -105,6 +106,15 @@ fn view(ed: &mut Editor, ui: &mut Ui, room: Room) {
     ui.checkbox(&mut o.thirds, t!("Grid of thirds"));
     ui.checkbox(&mut o.safe, t!("Safe areas")).on_hover_text(t!("Keep action inside the outer frame and titles inside the inner one"));
     ui.checkbox(&mut o.tall, t!("9:16 guide")).on_hover_text(t!("What a phone would show of this video"));
+    ui.separator();
+    ui.weak(t!("Covered by the app"))
+        .on_hover_text(t!("Buttons and texts of the app lie over the red part. Keep faces, titles and captions out of it"));
+    for app in App::ALL {
+        let mut on = o.app == Some(app);
+        if ui.checkbox(&mut on, app.name()).changed() {
+            o.app = on.then_some(app);
+        }
+    }
     ui.separator();
     ui.checkbox(&mut o.meter, t!("Sound level"));
     let mut looping = ed.looping;

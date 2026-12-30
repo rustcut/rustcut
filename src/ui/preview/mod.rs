@@ -10,6 +10,7 @@ pub mod space;
 mod tests;
 pub mod trace;
 pub mod typing;
+pub mod zones;
 
 use crate::model::{Id, Project, effect_files_changed};
 use crate::ui::widgets::{self, big, drop_frame, icons};
@@ -26,6 +27,8 @@ pub struct Overlay {
     pub safe: bool,
     /// what a phone would show of it
     pub tall: bool,
+    /// what this app puts over an upright video
+    pub app: Option<zones::App>,
     /// the sound level at the right edge
     pub meter: bool,
     /// a 360° timeline as somebody sees it who looks around in it, and not all of it at once
