@@ -467,7 +467,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                         item(ed, ui, a, true);
                     }
                     ui.separator();
-                    for a in [FindAlike, CutMarkers, PlaceMarkers] {
+                    for a in [SplitScenes, FindAlike, CutMarkers, PlaceMarkers] {
                         item(ed, ui, a, true);
                     }
                     ui.separator();
@@ -495,6 +495,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                 ui.spinner();
             }
             speech::progress(ed, ui);
+            crate::ui::scenes::progress(ed, ui);
             let ready = if let State::Ready(r) = &*ed.update.lock().unwrap() { Some(r.version.clone()) } else { None };
             if let Some(version) = ready {
                 let about = tf!("rustcut {} is downloaded and will be installed when you close rustcut. Click to do it now", version);

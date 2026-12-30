@@ -36,6 +36,7 @@ mod prompter;
 mod record;
 mod room;
 mod saved;
+mod scenes;
 mod scopes;
 mod search;
 mod settings;

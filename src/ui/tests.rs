@@ -496,6 +496,73 @@ fn menus_only_offer_what_does_something() {
 }
 
 #[test]
+fn a_film_is_split_into_its_scenes() {
+    let d = dir("splitscenes");
+    let f = d.join("a.mp4");
+    let all = "geq=lum='if(lt(N,60),mod(X*3,200),if(lt(N,100),mod(Y*2+X,180),mod(X*Y/9,220)))':cb=128:cr=128";
+    let film = format!("color=black:s=320x180:r=30:d=5,format=yuv420p,{all}");
+    make(&["-f", "lavfi", "-i", &film, "-f", "lavfi", "-i", "sine=440:d=5", "-pix_fmt", "yuv420p"], &f);
+    let mut ed = Editor::new(Default::default(), Renderer::new(Gpu::headless().unwrap()));
+    let mut p = Project::default();
+    let clip = crate::export::tests::put(&mut p, 0, &f, 0, 150, 0);
+    p.detach_audio(clip);
+    fn wait(ed: &mut Editor) -> Vec<(String, bool)> {
+        let start = std::time::Instant::now();
+        while ed.scenes.is_some() && start.elapsed().as_secs() < 60 {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            ed.take_news();
+        }
+        assert!(ed.scenes.is_none());
+        ed.toasts.drain(..).map(|t| (t.0, t.1)).collect()
+    }
+    let starts = |ed: &Editor, t: usize| ed.p.tracks[t].clips.iter().map(|c| c.start).collect::<Vec<_>>();
+    let sound = p.tracks.iter().position(|t| t.kind == TrackKind::Audio && !t.clips.is_empty()).unwrap();
+    let fresh = |ed: &mut Editor| {
+        ed.replace_project(p.clone(), None);
+        ed.sel = [clip].into();
+        ed.act(Action::SplitScenes);
+        assert!(ed.scenes.is_some());
+    };
+    fresh(&mut ed);
+    assert_eq!(wait(&mut ed), [("Split into 3 scenes".into(), false)]);
+    assert_eq!((starts(&ed, 0), starts(&ed, sound)), (vec![0, 60, 100], vec![0, 60, 100]));
+    ed.settle();
+    ed.act(Action::Undo);
+    assert!(same(&ed.p, &p) && !ed.can_undo(), "one step");
+
+    // somebody cuts and trims it meanwhile
+    fresh(&mut ed);
+    ed.edit().split(clip, 80);
+    ed.edit().trim_start(clip, 30, false);
+    wait(&mut ed);
+    assert_eq!(starts(&ed, 0), [30, 60, 80, 100]);
+    // it is gone
+    fresh(&mut ed);
+    ed.edit().tracks[0].clips.clear();
+    assert_eq!(wait(&mut ed), [("The clips have changed in the meantime, try again".into(), false)]);
+    // one shot only, and with nothing selected the one at the playhead
+    ed.replace_project(p.clone(), None);
+    ed.edit().trim_end(clip, 50, false);
+    ed.act(Action::SplitScenes);
+    assert_eq!(wait(&mut ed), [("No scene changes found".into(), false)]);
+    // another project, and a file that is not there
+    fresh(&mut ed);
+    ed.replace_project(p.clone(), None);
+    assert!(ed.scenes.is_none());
+    ed.edit().media[0].path = d.join("none.mp4");
+    ed.sel = [clip].into();
+    ed.act(Action::SplitScenes);
+    assert!(wait(&mut ed).iter().any(|t| t.1));
+    assert_eq!(starts(&ed, 0), [0]);
+    // sound alone has no scenes
+    ed.edit().tracks[0].clips.clear();
+    ed.act(Action::SplitScenes);
+    assert!(ed.scenes.is_none() && ed.toasts.len() == 1);
+    drop(ed);
+    clear(&d);
+}
+
+#[test]
 fn nothing_about_one_project_reaches_the_next() {
     let d = dir("nextproject");
     let f = d.join("a.mp4");

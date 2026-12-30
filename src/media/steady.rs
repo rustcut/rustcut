@@ -201,18 +201,16 @@ impl Views {
     }
 }
 
-/// How `b` moved against `a`, None when they have nothing to do with each other. First the whole picture is tried in many
-/// places at its smallest, then the movement is made exact from small to large (Lucas and Kanade, for the picture as one).
-fn moved(a: &Views, b: &Views) -> Option<Pose4> {
-    let (w, h, small) = a.0.last()?;
-    let (_, _, other) = b.0.last()?;
+/// How many pixels `other` has moved right and down against `small`, both `w` wide and `h` high: the best of all places up to a
+/// quarter of the height away.
+pub(super) fn jump(small: &[f32], other: &[f32], w: usize, h: usize) -> (i32, i32) {
     let mut best = (f32::MAX, 0i32, 0i32);
-    let far = (*h as i32 / 4).max(2);
+    let far = (h as i32 / 4).max(2);
     for dy in -far..=far {
         for dx in -far..=far {
             let (mut sum, mut n) = (0.0, 0);
-            for y in dy.max(0)..(*h as i32 + dy).min(*h as i32) {
-                for x in dx.max(0)..(*w as i32 + dx).min(*w as i32) {
+            for y in dy.max(0)..(h as i32 + dy).min(h as i32) {
+                for x in dx.max(0)..(w as i32 + dx).min(w as i32) {
                     let (p, q) = (other[y as usize * w + x as usize], small[(y - dy) as usize * w + (x - dx) as usize]);
                     sum += (p - q).abs().min(40.0);
                     n += 1;
@@ -225,8 +223,16 @@ fn moved(a: &Views, b: &Views) -> Option<Pose4> {
             }
         }
     }
+    (best.1, best.2)
+}
+
+/// How `b` moved against `a`, None when they have nothing to do with each other. First the whole picture is tried in many
+/// places at its smallest, then the movement is made exact from small to large (Lucas and Kanade, for the picture as one).
+fn moved(a: &Views, b: &Views) -> Option<Pose4> {
+    let (w, h, small) = a.0.last()?;
+    let (dx, dy) = jump(small, &b.0.last()?.2, *w, *h);
     // from here on in heights of the picture
-    let mut m = [best.1 as f32 / *h as f32, best.2 as f32 / *h as f32, 0.0, 0.0];
+    let mut m = [dx as f32 / *h as f32, dy as f32 / *h as f32, 0.0, 0.0];
     let mut left = 0.0;
     for level in (0..a.0.len()).rev() {
         for _ in 0..if level == 0 { 4 } else { 8 } {

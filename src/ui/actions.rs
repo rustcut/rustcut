@@ -46,6 +46,7 @@ pub enum Action {
     Lift,
     Extract,
     Split,
+    SplitScenes,
     TrimStart,
     TrimEnd,
     Freeze,
@@ -200,6 +201,7 @@ impl Action {
             Lift,
             Extract,
             Split,
+            SplitScenes,
             TrimStart,
             TrimEnd,
             Freeze,
@@ -363,6 +365,7 @@ impl Action {
             Action::Lift => ("Remove the range, leave a gap", "Semicolon"),
             Action::Extract => ("Remove the range and close the gap", "Quote"),
             Action::Split => ("Split at playhead", "Ctrl+B"),
+            Action::SplitScenes => ("Split at scene changes", ""),
             Action::TrimStart => ("Trim start to playhead", "Q"),
             Action::TrimEnd => ("Trim end to playhead", "W"),
             Action::Freeze => ("Freeze frame", "Shift+F"),
@@ -495,6 +498,7 @@ impl Action {
             Action::RippleDelete => "extract ripple",
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
+            Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
             Action::Blade => "razor knife scissors tool",
             Action::Select => "selection pointer tool",
             Action::TrimStart => "ripple top head previous edit",
@@ -653,6 +657,7 @@ impl Editor {
                     self.edit().split(id, head);
                 }
             }
+            Action::SplitScenes => self.split_scenes(),
             Action::TrimStart | Action::TrimEnd => {
                 for id in self.under_head(head) {
                     let ripple = self.ripple;
@@ -957,6 +962,7 @@ impl Editor {
             Action::LeaveTimeline => self.way().len() > 1,
             Action::MakeIndependent => sel().iter().filter_map(line).any(|m| self.p.uses(m) > 1),
             Action::Split
+            | Action::SplitScenes
             | Action::Freeze
             | Action::OnOff
             | Action::Crop

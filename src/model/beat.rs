@@ -1,3 +1,4 @@
+use super::match_frame::EARLY;
 use crate::model::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -154,6 +155,18 @@ impl Project {
     /// Cut them at every marker, or at those with this name. With nothing or only the marked music selected, the main track.
     pub fn cut_at_marks(&mut self, ids: &BTreeSet<Id>, name: Option<&str>) -> usize {
         self.cut_at(&self.mark_frames(name), self.meant(ids, self.marked_sounds(name)))
+    }
+
+    /// Cut a clip where these seconds of its file come up, so that the new piece begins with the picture of that second. Returns
+    /// the number of cuts.
+    pub fn cut_at_scenes(&mut self, id: Id, at: &[f64]) -> usize {
+        let Some(c) = self.clip(id) else { return 0 };
+        let at: Vec<f64> = at.iter().map(|t| t - EARLY).collect();
+        // backwards the pictures behind that second come first
+        let back = c.reverse && !c.remapped();
+        let first = |k: f64| c.start + if back { k.floor() } else { k.ceil() } as i64;
+        let frames = c.when(&at, self.fps).into_iter().map(|w| first(w.1)).collect();
+        self.cut_at(&frames, [id].into())
     }
 
     fn cut_at(&mut self, frames: &BTreeSet<i64>, mut cut: BTreeSet<Id>) -> usize {

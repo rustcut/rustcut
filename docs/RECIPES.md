@@ -97,6 +97,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | another size of the canvas | `p.set_canvas(size)`, never `p.w` alone: masks and effects on videos stay as they are on their picture |
 | start following something from code, like a detector of faces would | `ed.mark_thing(clip, corners, flat, Then::Nothing)`, without a window `media::follow_thing(media, &Chase { mark, .. }, &watch)` |
 | where it stands in the world | `stands_in_space(p, clip, frame, leads)`, with leads from `leads_with(p, clip, Some(clip.family()))` |
+| where a new shot begins in a file | `media::scene_changes(media, part, go)`, seconds of the file, exact also at a variable rate. Cut a clip there: `p.cut_at_scenes(id, &seconds)` |
 | who is in the picture of a file | `media::people_at`, which part of it a clip shows: `track.part_shown`. The window asks for the whole project once per picture (`people_wanted`), an export finishes all of it before it draws (`people_finish`). In tests bright things are people, nothing has to be fetched |
 | rows of the details panel | `ui/inspector`: `Sel` for several clips at once, `row::group` for a heading, `row::show` for a value of any kind with its keys, `Row` |
 | an easing picker | `inspector_animation::ease_button` |
@@ -360,6 +361,7 @@ Any word is a key there, `wrong`, `limit` and `down` are the ones that fail, and
 
 ```
 tools/remote.sh "RUSTCUT_FOOTAGE=~/some-video.mp4 cargo test play_ramps -- --ignored --nocapture"       # what comes too late
+tools/remote.sh "RUSTCUT_FOOTAGE=~/film.mp4 CUTS='1.2 3.4' cargo test scenes_in_footage -- --ignored --nocapture"  # how quick, what is missed and wrong
 tools/remote.sh "RUSTCUT_FOOTAGE=~/people.mp4 AT=0.4,2 cargo test flow_on_footage -- --ignored --nocapture"  # how far off, pictures in shots/
 ```
 
