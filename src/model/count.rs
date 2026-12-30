@@ -146,6 +146,9 @@ pub fn counted(at: usize, told: &[(Range<usize>, usize)]) -> usize {
 
 impl Clip {
     pub(super) fn count(&self, s: &mut TextStyle, t: f64, tail: i64) {
+        if !counts(&s.text) {
+            return;
+        }
         s.steady = true;
         let Some((m, x, _)) = self.coming(MotionKind::Counter, t, tail) else { return };
         let (text, told) = count(&s.text, m.from, m.ease.at(x) as f64);

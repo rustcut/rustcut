@@ -145,7 +145,9 @@ fn animations() {
                 assert!(shot(&mut r, &p, f, small) == rest, "{kind:?} leaves the clip alone at frame {f}");
             }
             let first = shot(&mut r, &p, 0, small);
-            assert!(far(&first, &rest, 640, 1) > 1.0, "{kind:?} starts away from the finished picture");
+            // there is no number in the text
+            let away = far(&first, &rest, 640, 1) > 1.0;
+            assert!(away == (kind != MotionKind::Counter), "{kind:?} starts away from the finished picture");
             assert!(shot(&mut r, &p, 89, small) == first, "{kind:?} ends where it began");
         }
         assert!(shot(&mut Renderer::new(gpu.clone()), &p, 6, small) == a, "{kind:?} is the same in the export");

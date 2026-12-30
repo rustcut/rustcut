@@ -451,6 +451,15 @@ mod tests {
         let (far, step) = roll_of(&p, c, &c.anim_loop[0], 0.0, ed.renderer.natural(&p, c));
         assert_eq!(step, calm(&p));
         assert!((0.0..step).contains(&(step * c.len as f32 - far)), "{far} in {} frames", c.len);
+        // while somebody writes on them they stand still in the middle
+        ed.focus_text = false;
+        ed.typing = None;
+        let field = egui::Id::unique("field");
+        ed.writing = Some((field, ed.sel.clone()));
+        let rolls = |p: &Project| p.clip(c.id).unwrap().rolls();
+        assert!(rolls(&crate::ui::preview::typing::written(&mut ed)), "nobody is writing");
+        ed.ctx.memory_mut(|m| m.request_focus(field));
+        assert!(!rolls(&crate::ui::preview::typing::written(&mut ed)) && rolls(&ed.p));
     }
 
     #[test]
