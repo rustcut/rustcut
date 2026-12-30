@@ -57,8 +57,15 @@ impl Project {
         LOOK.iter().chain(&Param::SPACE).chain(&[Param::X]).for_each(|p| new.rest_at(*p, c.get(*p, calm)));
         new.rest_at(Param::Y, higher(c.get(Param::Y, calm), -(self.caption_row(id) as f32)));
         let mut p = Project { w: self.w, h: self.h, fps: self.fps, next_id: 2, ..Default::default() };
-        p.tracks[0].clips.push(new);
+        p.add_track(TrackKind::Video);
+        p.tracks[2].captions = self.tracks.iter().any(|t| t.captions && t.clips.iter().any(|c| c.id == id));
+        p.tracks[2].clips.push(new);
         Some(p)
+    }
+
+    /// Was this look one of captions? Where they are is a part of how they look, titles are somewhere else each time.
+    pub fn look_is_of_captions(&self) -> bool {
+        self.tracks.iter().any(|t| t.captions)
     }
 
     /// the text that `look_of` has put into this project
@@ -140,6 +147,7 @@ mod tests {
 
         let look = p.look_of(from).unwrap();
         assert!(!look.text().unwrap().contains("secret"));
+        assert!(look.look_is_of_captions() && !p.look_of(b).unwrap().look_is_of_captions());
         assert_eq!(letters(look.look().unwrap()).color, [0, 255, 255, 255]);
         p.put_look(&[a, b].into(), &look, true);
         let (one, two) = (p.clip(a).unwrap(), p.clip(b).unwrap());

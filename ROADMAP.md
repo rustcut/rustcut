@@ -198,7 +198,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 **Captions**
 - [x] Automatic captions in one click †
 - [x] Highlight, pop or colour each word as it is spoken
-- [ ] Caption styles you can save, and one change that restyles them all. *So far: one change for the whole list, with the ready text styles.*
+- [x] Caption styles you can save, and one change that restyles them all
 - [x] Caption list for fast correcting, splitting, merging and shifting
 - [ ] Translate captions, with several languages in one project. *So far: every language has a list of its own and can be a track of its own in the video.*
 - [x] Import and export SRT, VTT and ASS, burned in or as a separate track

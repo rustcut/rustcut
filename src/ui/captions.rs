@@ -108,8 +108,13 @@ pub fn look(p: &Project, loud: bool) -> Clip {
 /// The same, but the saved style somebody chose for new ones comes first.
 pub fn like(ed: &Editor, loud: bool) -> Clip {
     let all = saved::all::<TextLook>(&ed.ctx);
-    let mine = all.iter().find(|i| i.name == ed.settings.caption_style).and_then(|i| ed.p.look_from(&i.what.0));
-    mine.unwrap_or_else(|| look(&ed.p, loud))
+    let usual = look(&ed.p, loud);
+    let Some(mine) = all.iter().find(|i| i.name == ed.settings.caption_style) else { return usual };
+    let Some(mut c) = ed.p.look_from(&mine.what.0) else { return usual };
+    if !mine.what.0.look_is_of_captions() {
+        [Param::X, Param::Y].into_iter().for_each(|p| c.anim(p).v = usual.get(p, 0.0));
+    }
+    c
 }
 
 /// Which of the saved styles new captions get.

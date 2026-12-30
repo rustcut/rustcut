@@ -198,6 +198,11 @@ pub fn replace<T: Saved>(ctx: &Context, item: &Item<T>, what: &T) {
     done::<T>(ctx, write(&item.path, what).map_err(|e| tf!("could not save: {e}")));
 }
 
+/// The keyboard goes to the name in `field`, for a window that was just opened: letters are shortcuts otherwise.
+pub fn type_name<T: Saved>(ctx: &Context) {
+    ctx.memory_mut(|m| m.request_focus(id::<T>("field")));
+}
+
 /// A name field and a save button for `what`, and a way to bring in a file.
 pub fn field<T: Saved>(ui: &mut Ui, what: Option<&T>) {
     unread::<T>(ui);
@@ -208,8 +213,10 @@ pub fn field<T: Saved>(ui: &mut Ui, what: Option<&T>) {
         ui.spacing_mut().item_spacing.x = 4.0;
         let wide = (ui.available_width() - 64.0 - 34.0).clamp(80.0, 200.0);
         ui.add_enabled_ui(what.is_some(), |ui| {
-            let field = ui
-                .add_sized(vec2(wide, theme::ROW), TextEdit::singleline(&mut name).hint_text(t!("Name")).align(egui::Align2::LEFT_CENTER));
+            let field = ui.add_sized(
+                vec2(wide, theme::ROW),
+                TextEdit::singleline(&mut name).id(id::<T>("field")).hint_text(t!("Name")).align(egui::Align2::LEFT_CENTER),
+            );
             let path = file(&folder::<T>(), &name);
             let word = if path.exists() { t!("Replace") } else { t!("Save") };
             let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
@@ -255,7 +262,7 @@ fn rename<T: Saved>(ui: &mut Ui, item: &Item<T>) {
     let known: Option<String> = ui.data(|d| d.get_temp(typed));
     let first = known.is_none();
     let mut name = known.unwrap_or_else(|| item.name.clone());
-    let field = ui.add(TextEdit::singleline(&mut name).desired_width(180.0));
+    let field = ui.add(TextEdit::singleline(&mut name).id(id::<T>("rename")).desired_width(180.0));
     if first {
         field.request_focus();
     }
@@ -291,7 +298,10 @@ fn choices<T: Saved>(ui: &mut Ui, item: &Item<T>) {
     }
     // a click into the name must not close it
     let stays = MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
-    SubMenuButton::new(t!("Rename")).config(stays).ui(ui, |ui| rename(ui, item));
+    if SubMenuButton::new(t!("Rename")).config(stays).ui(ui, |ui| rename(ui, item)).0.clicked() {
+        // it has opened under the mouse already, and the click took the keyboard away
+        ui.memory_mut(|m| m.request_focus(id::<T>("rename")));
+    }
     // there is no undo for a file, so it takes one more click
     ui.menu_button(t!("Delete"), |ui| {
         if ui.button(tf!("Delete {} for good", item.name)).clicked() {
