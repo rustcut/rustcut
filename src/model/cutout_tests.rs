@@ -579,6 +579,26 @@ pub(super) fn over(p: &mut Project, spans: &[(i64, i64)]) -> usize {
 }
 
 #[test]
+fn words_that_come_back_make_no_picture_longer_than_its_file() {
+    // also one that lies among captions
+    for captions in [false, true] {
+        let mut p = show(&[]);
+        let t = over(&mut p, &[(50, 400), (400, 500)]);
+        p.tracks[t].captions = captions;
+        cut(&mut p, "two");
+        cut(&mut p, "four");
+        let c = &mut p.tracks[t].clips[0];
+        let len = c.len;
+        assert!(len < 350, "it made way: {len}");
+        // somebody chooses the end of its file since
+        c.src_in = 100.0 - len as f64 / 30.0;
+        back(&mut p, "two four");
+        let now = p.tracks[t].clips[0].len;
+        assert!(p.end() == 600 && (len..=len + 1).contains(&now), "{captions}: {len} to {now}");
+    }
+}
+
+#[test]
 fn a_clip_pulled_over_the_cut_does_not_say_it_twice() {
     for (after, by) in [(false, 12), (true, 12), (false, 400), (true, 400)] {
         let mut p = show(&[]);

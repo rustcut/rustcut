@@ -128,6 +128,8 @@ pub(super) struct Seat {
     pub len: i64,
     /// start and length before the step that is going on
     pub was: (i64, i64),
+    /// its length before all steps
+    pub had: i64,
     /// it lay in a cut completely, and where in the bin it goes
     pub gone: Option<i64>,
     /// its track has no room: the number of the one it belongs on
@@ -318,7 +320,7 @@ impl Row {
             return;
         }
         let away = taken.then_some(self.id);
-        self.seats.push(Seat { c, kind, start, len, was: (start, len), gone: None, away, moved });
+        self.seats.push(Seat { c, kind, start, len, was: (start, len), had: len, gone: None, away, moved });
         self.seats.sort_by_key(|s| s.start);
     }
 }
@@ -513,7 +515,7 @@ impl Project {
             let seats = clips.into_iter().map(|mut c| {
                 let (start, len, moved) = (c.start - c.late, c.len, std::mem::take(&mut c.moved));
                 c.late = 0;
-                Seat { kind: sort(&c), start, len, was: (start, len), gone: None, away: None, moved, c }
+                Seat { kind: sort(&c), start, len, was: (start, len), had: len, gone: None, away: None, moved, c }
             });
             let seats: Vec<Seat> = seats.collect();
             let id = if seats.iter().any(|s| s.kind == Sort::Grouped) { self.track_id(t) } else { self.tracks[t].id };
@@ -574,7 +576,7 @@ impl Project {
                     c.set_tail(s.len, fps);
                 }
                 // somebody may have chosen another part of its file since
-                let most = self.longest(&c).max(s.was.1);
+                let most = self.longest(&c).max(s.had);
                 if c.len > most {
                     c.set_tail(most, fps);
                 }
