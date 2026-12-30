@@ -97,8 +97,14 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         if card.plus(ui, ed.settings.one_click, "Put it before the selected clip, or on the cut closest to the playhead") {
             add = Some(kind);
         }
-        if own {
-            card.r.context_menu(|ui| effect_files::menu(ed, ui, kind.look.key));
+        let kept = crate::ui::defaults::key("turn", kind.look.key);
+        if own || ed.settings.own_defaults.has(&kept) {
+            card.r.context_menu(|ui| {
+                crate::ui::defaults::usual(ed, ui, &kept);
+                if own {
+                    effect_files::menu(ed, ui, kind.look.key);
+                }
+            });
         }
         card.drag(ui, kind, t!(kind.look.name), draw);
     });
@@ -156,11 +162,11 @@ fn tab_of(track: &Track, c: &Clip) -> &'static str {
 }
 
 fn put(ed: &mut Editor, key: &str, clips: &[Id]) {
-    let usual = ed.usual_turn();
+    let new = ed.new_turn(key);
     let p = ed.edit();
     for id in clips {
         if let Some(c) = p.clip_mut(*id) {
-            c.turn_into(key, usual);
+            c.turn_into(&new);
         }
     }
 }
@@ -216,7 +222,7 @@ impl Cut {
 /// how it looks when it is added
 fn picture(ed: &mut Editor, kind: &TransKind, x: f32, frame: usize) -> Option<ColorImage> {
     let [a, b] = [0, 1].map(|i| ed.cut.frames[i].get(frame % ed.cut.frames[i].len().max(1)).cloned());
-    let f = ed.renderer.turn_picture([&a?, &b?], &Trans::new(kind.look.key, 1), x);
+    let f = ed.renderer.turn_picture([&a?, &b?], &ed.settings.defaults().turn(kind.look.key, 1), x);
     Some(ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data))
 }
 

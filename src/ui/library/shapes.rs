@@ -63,6 +63,7 @@ pub fn put(ed: &mut Editor, mut c: Clip) {
     p.place_on_top(c);
     ed.draw.tool = None;
     ed.sel = [id].into();
+    ed.dress_new();
     ed.draw.put(id, head);
 }
 

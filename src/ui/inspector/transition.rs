@@ -2,7 +2,7 @@ use super::row::{self, Num, Row, group};
 use super::{Sel, picture};
 use crate::model::*;
 use crate::ui::widgets::{choice, dropdown, icons};
-use crate::ui::{Editor, effect_files, inspector_animation, theme};
+use crate::ui::{Editor, defaults, effect_files, inspector_animation, theme};
 use eframe::egui::{self, Ui, UiBuilder};
 
 /// How the clip takes over from the one before it. Shown once it has a transition, they are added on the left.
@@ -19,7 +19,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let slots: Vec<Slot> = kind.look.values.iter().flat_map(|v| first.look.slot(v.key, 0)).collect();
     let set = sel.clips().any(|c| c.trans.as_ref().is_some_and(|t| t.ease.is_some() || !t.look.values.is_empty()));
     if group(ui, "Transition", set) {
-        change(ed, &sel, |t| (t.ease, t.look.values) = (None, Default::default()));
+        let new = ed.new_turn(&first.look.kind);
+        change(ed, &sel, |t| (t.ease, t.look.values) = (new.ease, new.look.values.clone()));
     }
 
     let mut row = Row::new(ui, "Type");
@@ -45,8 +46,23 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         sel.change(ed, |c| c.trans = None);
         return;
     }
+    if !sound && !unknown {
+        let menu = |ui: &mut Ui, ed: &mut Editor| {
+            if defaults::menu(ed, ui, &defaults::key("turn", &first.look.kind)) {
+                ed.keep_default(|d| d.keep_turn(&first));
+            }
+        };
+        // a narrow panel has no room for it, the name has the same menu
+        let dots = remove_area(&row).translate(egui::vec2(20.0, 0.0));
+        if row.keys.contains_rect(dots) {
+            let r = row.icon(dots, t!("Default for new ones"), row::sign(icons::DOTS_THREE_VERTICAL));
+            egui::Popup::menu(&r).show(|ui| menu(ui, ed));
+        }
+        row.name.context_menu(|ui| menu(ui, ed));
+    }
     if let Some(key) = pick.filter(|k| *k != first.look.kind || mixed) {
-        sel.change(ed, |c| c.turn_into(key, 1));
+        let new = ed.new_turn(key);
+        sel.change(ed, |c| c.turn_into(&new));
         if let ([id], false) = (&sel.ids.iter().copied().collect::<Vec<_>>()[..], sound) {
             ed.show_turn(*id);
         }

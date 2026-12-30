@@ -341,6 +341,7 @@ impl Editor {
         let Some(id) = self.edit().put(media, marks, take, how, head) else { return };
         let end = self.p.clip(id).map_or(head, |c| c.end());
         self.sel = [id].into();
+        self.dress_new();
         self.play(0.0);
         self.seek(end);
     }

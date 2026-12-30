@@ -2,6 +2,7 @@ use super::speed::Speed;
 use super::{Lanes, Row, View, ZOOM, overview};
 use crate::freesound::Found;
 use crate::model::*;
+use crate::ui::inspector::attributes::dress;
 use crate::ui::inspector::effects::TAB;
 use crate::ui::inspector::ramp::times;
 use crate::ui::library::effects::Dragged;
@@ -926,10 +927,10 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
     }
     if let Some((kind, pos)) = area.dnd_hover_payload::<&'static TransKind>().zip(pos) {
         let id = transition_target(&ed.base, l, pos);
-        let usual = ed.usual_turn();
+        let turn = ed.new_turn(kind.look.key);
         ed.redo_drag(|p| {
             if let Some(c) = id.and_then(|id| p.clip_mut(id)) {
-                c.turn_into(kind.look.key, usual);
+                c.turn_into(&turn);
             }
         });
         v.dropping = true;
@@ -1008,6 +1009,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
         ed.sel = [id].into();
         return;
     }
+    let own = ed.settings.defaults().clone();
     ed.redo_drag(|p| {
         let at = l.frame(pos.x).round() as i64;
         let made = match (&file, &ready) {
@@ -1034,7 +1036,9 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
         let lowest = (c.kind.drawn() && !material) as usize;
         let rows = l.rows(&base);
         if material && under_main(&base, &rows, pos.y) {
-            return p.place_under(c);
+            let id = c.id;
+            p.place_under(c);
+            return dress(&own, p, id);
         }
         let mut row = row_at(&base, &rows, kind, pos.y).max(lowest);
         let meant = row;
@@ -1059,6 +1063,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
         if gap || start.is_none() {
             v.snap = start;
         }
+        new.into_iter().for_each(|id| dress(&own, p, id));
     });
     v.note = refused.map(String::from).or(on_a_line.then(|| t!("New track").into()));
     v.dropping = true;

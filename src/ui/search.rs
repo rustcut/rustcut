@@ -652,7 +652,7 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
         }
         What::Effect(k) => {
             effects::film(ed);
-            let what = effects::example(k).unwrap_or_else(|| vec![VisualEffect::new(1, k)]);
+            let what = effects::example(k).unwrap_or_else(|| vec![ed.settings.defaults().effect(k)]);
             show(effects::still(ed, ui, k.key, &what, left));
         }
         What::Look(key, all) => {
@@ -744,7 +744,7 @@ fn run(ed: &mut Editor, e: &Entry) {
             }
         }
         What::Sound(name) => {
-            if let (Some(sel), Some(fx)) = (heard(ed), Fx::by_name(name)) {
+            if let (Some(sel), Some(fx)) = (heard(ed), ed.settings.defaults().sound(name)) {
                 sel.change(ed, |c| _ = c.add_sound_effect(Effect::new(fx.clone())));
             }
         }

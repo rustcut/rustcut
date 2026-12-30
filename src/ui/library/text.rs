@@ -27,6 +27,11 @@ pub fn styles() -> Vec<Style<&'static str>> {
     ]
 }
 
+/// the text without a style of its own, and what is pasted or written by a command
+pub fn is_plain(s: &TextStyle) -> bool {
+    [TextStyle::default(), styles()[0].1.clone()].into_iter().any(|one| TextStyle { text: s.text.clone(), ..one } == *s)
+}
+
 fn written(look: &TextStyle) -> TextStyle {
     TextStyle { text: crate::lang::sample(&look.text), ..look.clone() }
 }
@@ -119,6 +124,7 @@ pub fn put(ed: &mut Editor, (_, look, x, y): &Style) {
     // ready to type over it, or the letters would be shortcuts
     (ed.sel, ed.focus_text) = ([c.id].into(), true);
     ed.edit().place_above(c);
+    ed.dress_new();
 }
 
 fn whole() -> Rect {

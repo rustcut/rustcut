@@ -3,7 +3,7 @@ use crate::fetch;
 use crate::lang;
 use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_cache, prepare_cache};
 use crate::ui::files::Pick;
-use crate::ui::widgets::{big, dropdown, main, modal, ring, room, scrolls, window};
+use crate::ui::widgets::{big, dropdown, icons, main, modal, ring, room, scrolls, window};
 use crate::ui::{Action, Editor, Settings, export, fetching, keys, theme, updating};
 use crate::update::{self, Channel, State};
 use eframe::egui::{self, Align, DragValue, Key, Layout, Modifiers, RichText, TextEdit, Ui, vec2};
@@ -366,6 +366,26 @@ fn editing(ed: &mut Editor, find: Find, ui: &mut Ui) {
     row(ui, find, "Remove tracks that become empty", "When their last clip is moved away or deleted. Tracks you add yourself stay", |ui| {
         ui.checkbox(&mut s.drop_empty_tracks, "");
     });
+    let own = s.own_defaults.names();
+    let about = t!(
+        "What new clips, effects and transitions begin with. Right click one and choose \"Make this the default\". Here you can take each of them back"
+    );
+    let mut gone = None;
+    row(ui, find, "Your defaults", about, |ui| {
+        ui.add_enabled_ui(!own.is_empty(), |ui| {
+            ui.menu_button(if own.is_empty() { t!("None yet") } else { t!("Show") }, |ui| {
+                for (name, key) in &own {
+                    if ui.button(format!("{}  {name}", icons::X)).clicked() {
+                        gone = Some(key.clone());
+                    }
+                }
+            });
+        });
+    });
+    if let Some(key) = gone {
+        ed.forget_default(&key);
+    }
+    let s = &mut ed.settings;
     group(ui, find, "Saving and undo");
     row(
         ui,

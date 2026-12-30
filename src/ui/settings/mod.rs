@@ -128,6 +128,8 @@ pub struct Settings {
     pub export_presets: BTreeMap<String, export::Choice>,
     /// speed curves the user saved
     pub curves: BTreeMap<String, crate::model::Bend>,
+    /// what new clips, effects and transitions begin with, ask `defaults()`
+    pub own_defaults: crate::ui::defaults::Defaults,
     /// written by a newer rustcut, kept for it
     #[serde(flatten)]
     other: Map<String, Value>,
@@ -188,6 +190,7 @@ impl Default for Settings {
             speech: Default::default(),
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
+            own_defaults: Default::default(),
             other: Map::new(),
             own: None,
             was: Default::default(),
@@ -236,6 +239,10 @@ impl Settings {
     pub fn lend(&mut self) {
         self.own = Some((self.one_click, self.transition));
         (self.one_click, self.transition) = LENT;
+    }
+    /// has a new person's settings for a while
+    pub fn lent(&self) -> bool {
+        self.own.is_some()
     }
     pub fn take_back(&mut self) {
         let Some(own) = self.own.take() else { return };
@@ -308,6 +315,7 @@ fn read(text: &str) -> (Settings, bool) {
     s.undo_steps = s.undo_steps.clamp(10, 10_000);
     s.transition = s.transition.clamp(0.04, 10.0);
     s.ui_scale = s.ui_scale.clamp(0.5, 3.0);
+    s.own_defaults.tidy();
     s.prompter.speed = s.prompter.speed.clamp(40.0, 320.0);
     s.prompter.size = s.prompter.size.clamp(20.0, 200.0);
     s.poll_minutes = s.poll_minutes.clamp(5, 1440); // GitHub allows 60 looks an hour for everyone behind one address

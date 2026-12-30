@@ -16,10 +16,10 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.6 | Colour grading | 4 | 7 | 12 |
 | 0.7 | Large projects and several cameras | 4 | 10 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 14 |
-| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 14 | 35 |
+| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 10 | 14 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 146 of 270 done, 77 started.
+**Until production:** 147 of 270 done, 77 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -346,7 +346,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Saved workspaces for cutting, colour, sound, captions and animation. *So far: cutting, long footage, animation and sound, and pages of your own.*
 - [ ] One interface that unfolds as you need more, instead of a simple and a full mode
 - [ ] Themes, accent colours, font size, density and custom toolbars. *So far: accent colour and size.*
-- [ ] Custom default values for every clip, effect and transition
+- [x] Custom default values for every clip, effect and transition
 
 **Languages**
 - [x] Every text of the program in one place, with a test that finds forgotten ones

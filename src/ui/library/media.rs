@@ -397,6 +397,7 @@ pub fn add(ed: &mut Editor, media: Id) {
         None => p.place(kind, c),
     }
     ed.sel = [id].into();
+    ed.dress_new();
 }
 
 /// The cut of the main track closest to the playhead. Right after the selected clip when the

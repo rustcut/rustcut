@@ -4,6 +4,7 @@ mod agree_tests;
 mod alike;
 mod app;
 mod captions;
+mod defaults;
 mod editor;
 mod effect_files;
 mod export;

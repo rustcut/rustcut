@@ -3,7 +3,7 @@ use super::{Sel, grading, mask, picture, trace};
 use crate::media::{people_going, people_ready, people_stop};
 use crate::model::*;
 use crate::ui::widgets::{elide, empty, fold, icon_at, icons, toggle_room};
-use crate::ui::{Editor, effect_files, fetching, saved, theme};
+use crate::ui::{Editor, defaults, effect_files, fetching, saved, theme};
 use eframe::egui::{self, Button, Popup, PopupCloseBehavior, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -93,14 +93,15 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     let mut button = |sign: &str, on: Option<bool>, name: &str| {
         let rect = rest.with_min_x(rest.right() - 26.0).shrink2(vec2(0.0, 2.0));
         rest.max.x = rect.left();
-        icon_at(ui, rect, id.with(name), sign, on, name).on_hover_text(name).clicked()
+        icon_at(ui, rect, id.with(name), sign, on, name).on_hover_text(name)
     };
-    if button(icons::X, None, t!("Remove")) {
+    if button(icons::X, None, t!("Remove")).clicked() {
         each(ed, sel, first, e.id, |c, i| _ = c.effects.remove(i));
     }
-    if button(if e.off { icons::EYE_SLASH } else { icons::EYE }, None, if e.off { t!("Switch on") } else { t!("Switch off") }) {
+    if button(if e.off { icons::EYE_SLASH } else { icons::EYE }, None, if e.off { t!("Switch on") } else { t!("Switch off") }).clicked() {
         each(ed, sel, first, e.id, |c, i| c.effects[i].off = !e.off);
     }
+    let dots = button(icons::DOTS_THREE_VERTICAL, None, t!("More"));
     let why = effect_files::why(ed, &e.kind, (first.id, e.id)).filter(|_| !e.off);
     let color = if e.off {
         theme::DIM
@@ -126,7 +127,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     if r.dragged() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
     }
-    r.context_menu(|ui| {
+    let mut menu = |ui: &mut Ui| {
         if ui.button(t!("Double")).clicked() {
             each(ed, sel, first, e.id, |c, i| {
                 let id = c.effects.iter().map(|e| e.id).max().unwrap_or(0) + 1;
@@ -134,9 +135,19 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
             });
         }
         if ui.button(t!("Reset")).clicked() {
-            each(ed, sel, first, e.id, |c, i| c.effects[i].values.clear());
+            let new = e.kind().map(|k| ed.settings.defaults().effect(k).values).unwrap_or_default();
+            each(ed, sel, first, e.id, |c, i| c.effects[i].values = new.clone());
         }
-    });
+        if e.kind().is_some() {
+            ui.separator();
+            if defaults::menu(ed, ui, &defaults::key("effect", &e.kind)) {
+                let t = row::inside(first, ed.head()) as f64;
+                ed.keep_default(|d| d.keep_effect(e, t));
+            }
+        }
+    };
+    r.context_menu(&mut menu);
+    Popup::menu(&dots).show(menu);
     if !open {
         return (all, drag);
     }
@@ -290,7 +301,8 @@ fn bar(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip) {
                 for k in group {
                     let r = ui.button(t!(k.name));
                     if r.hovered() {
-                        ed.try_on(&sel.ids, |c| _ = c.add_effect(k));
+                        let new = [ed.settings.defaults().effect(k)];
+                        ed.try_on(&sel.ids, |c| c.put_effects(&new));
                     }
                     if r.clicked() {
                         pick = Some(*k);
@@ -300,7 +312,8 @@ fn bar(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip) {
         }
     });
     if let Some(k) = pick {
-        sel.change(ed, |c| _ = c.add_effect(k));
+        let new = [ed.settings.defaults().effect(k)];
+        sel.change(ed, |c| c.put_effects(&new));
     }
     rest.min.x = rest.max.x - 3.0 * 30.0;
     let clip = egui::Id::unique("copied effects");

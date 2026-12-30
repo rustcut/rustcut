@@ -4,7 +4,7 @@ use super::{Open, audible, learning, pictures};
 use crate::audio::Whose;
 use crate::model::*;
 use crate::ui::widgets::{choice, dropdown, fold, icons, math, slider, under, window as window_frame};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, defaults, theme};
 use eframe::egui::{self, Context, Grid, Rect, RichText, Sense, Slider, SliderClamping, Ui, vec2};
 
 /// Drawn by the program and not by the mixer, a clip has effects while no mixer is open.
@@ -92,19 +92,23 @@ fn settings(ed: &mut Editor, ui: &mut Ui, whose: Whose, i: usize) {
     }
     let was = fx;
     let mut off = e.off;
-    let fresh = if matches!(fx, Fx::Plugin(_)) { fx } else { Fx::by_name(fx.name()).unwrap_or(fx) };
+    let fresh = if matches!(fx, Fx::Plugin(_)) { fx } else { ed.settings.defaults().sound(fx.name()).unwrap_or(fx) };
     ui.horizontal(|ui| {
         let mut on = !off;
         ui.checkbox(&mut on, t!("On"));
         off = !on;
         let ready = fx.presets();
-        if !ready.is_empty() {
+        if e.plugin().is_none() {
             let name = ready.iter().find(|(_, p)| *p == fx).map_or(t!("Ready-made"), |p| t!(p.0));
             dropdown("presets", 150.0, name).show_ui(ui, |ui| {
                 for (name, new) in ready {
                     if ui.selectable_label(new == fx, t!(name)).clicked() {
                         fx = new;
                     }
+                }
+                ui.separator();
+                if defaults::menu(ed, ui, &defaults::key("sound", fx.name())) {
+                    ed.keep_default(|d| d.keep_sound(fx));
                 }
             });
         }

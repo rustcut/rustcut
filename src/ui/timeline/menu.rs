@@ -73,6 +73,7 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     item(ed, ui, Action::OnOff, true);
     crate::ui::layouts::menu(ed, ui);
     item(ed, ui, Action::Rename, true);
+    item(ed, ui, Action::MakeDefault, true);
     ui.menu_button(t!("Colour on the timeline"), |ui| {
         if let Some(new) = colors(ui, Some(c.color)) {
             each(ed, |x| x.color = new);
@@ -118,8 +119,8 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
         let now = c.trans.as_ref().map(|t| t.kind().look.key);
         for k in TransKind::every().take(if sound { 1 } else { usize::MAX }).map(|k| &k.look) {
             if ui.selectable_label(now == Some(k.key), if sound { t!("Crossfade") } else { t!(k.name) }).clicked() {
-                let usual = ed.usual_turn();
-                each(ed, |x| x.turn_into(k.key, usual));
+                let new = ed.new_turn(k.key);
+                each(ed, |x| x.turn_into(&new));
             }
         }
     });

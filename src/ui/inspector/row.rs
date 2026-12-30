@@ -338,8 +338,16 @@ pub fn changed<S: Into<Slot> + Copy>(sel: &Sel, slots: &[S]) -> bool {
 }
 
 pub fn reset<S: Into<Slot> + Copy>(ed: &mut Editor, sel: &Sel, slots: &[S]) {
+    let own = ed.settings.defaults().clone();
     for s in slots {
-        each(ed, sel, (*s).into(), |c, s, _| c.reset(s));
+        each(ed, sel, (*s).into(), |c, s, _| {
+            c.reset(s);
+            for s in s.parts() {
+                if let Some(v) = own.value(c, s) {
+                    c.anim_mut(s).into_iter().for_each(|a| a.v = v);
+                }
+            }
+        });
     }
 }
 

@@ -642,6 +642,10 @@ impl Editor {
 
     /// The playhead. While playing it is where the sound is, at any speed, so the picture keeps to it.
     /// frames of a new transition
+    /// a new transition of this kind
+    pub fn new_turn(&self, key: &str) -> Trans {
+        self.settings.defaults().turn(key, self.usual_turn())
+    }
     pub fn usual_turn(&self) -> i64 {
         (self.settings.transition * self.p.fps.f64()).round().max(1.0) as i64
     }
@@ -738,6 +742,7 @@ impl Editor {
         let id = p.id();
         p.place_on_top(Clip { id, ..c });
         self.sel = [id].into();
+        self.dress_new();
         self.show_layer();
     }
     /// what comes after one was added or dropped, it is what is selected
@@ -1254,6 +1259,7 @@ impl Editor {
                         self.go_see(&sel); // the magnet can put them elsewhere
                     }
                     self.sel = sel;
+                    self.dress_new();
                 }
             }
             Msg::Replaced(what, Ok(m)) => {

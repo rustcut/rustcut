@@ -414,7 +414,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                     item(ed, ui, Action::ShowHistory, true);
                     item(ed, ui, Action::Search, true);
                     use Action::*;
-                    for a in [Cut, Copy, Paste, PasteSettings, Duplicate, Delete, RippleDelete] {
+                    for a in [Cut, Copy, Paste, PasteSettings, MakeDefault, Duplicate, Delete, RippleDelete] {
                         item(ed, ui, a, ed.can(a));
                     }
                     ui.separator();

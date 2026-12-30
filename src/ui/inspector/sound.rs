@@ -122,9 +122,11 @@ pub fn enhance(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let button = take(&mut rect, 126.0);
     let r = crate::ui::widgets::toggle(&row.ui, button, icons::MAGIC_WAND, "Enhance voice", on);
     if r.on_hover_text(t!("One click: less noise and hum, clearer, even and loud enough")).clicked() {
+        let new = Fx::Enhance(Enhance::default());
+        let new = ed.settings.defaults().sound(new.name()).unwrap_or(new);
         sel.change(ed, |c| match c.sound_effects.iter_mut().find(|e| matches!(e.fx, Fx::Enhance(_))) {
             Some(e) => e.off = on,
-            None => _ = c.add_sound_effect(Effect::new(Fx::Enhance(Enhance::default()))),
+            None => _ = c.add_sound_effect(Effect::new(new)),
         });
     }
     if let (true, Some((v, _))) = (on, now) {

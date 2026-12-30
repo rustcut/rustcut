@@ -29,6 +29,7 @@ pub enum Action {
     Copy,
     Paste,
     PasteSettings,
+    MakeDefault,
     Duplicate,
     SelectAll,
     SelectAfter,
@@ -183,6 +184,7 @@ impl Action {
             Copy,
             Paste,
             PasteSettings,
+            MakeDefault,
             Duplicate,
             SelectAll,
             SelectAfter,
@@ -346,6 +348,7 @@ impl Action {
             Action::Copy => ("Copy", "Ctrl+C"),
             Action::Paste => ("Paste", "Ctrl+V"),
             Action::PasteSettings => ("Paste settings only", "Ctrl+Alt+V"),
+            Action::MakeDefault => ("Default for new clips", ""),
             Action::Duplicate => ("Duplicate", "Ctrl+D"),
             Action::SelectAll => ("Select all", "Ctrl+A"),
             Action::SelectAfter => ("Select everything after the playhead", "Y"),
@@ -488,6 +491,7 @@ impl Action {
             Action::Plugins => "vst vst2 vst3 clap audio effects manager scan",
             Action::Tutorial => "help learn how to start guide tour introduction lesson example",
             Action::PasteSettings => "attributes effects copy grade",
+            Action::MakeDefault => "make this the default standard usual preset start values",
             Action::Duplicate => "clone",
             Action::SelectSameFile => "source media",
             Action::SelectSameColor => "color label",
@@ -592,6 +596,7 @@ impl Editor {
             Action::Copy => self.copy(),
             Action::Paste => {} // see above
             Action::PasteSettings => crate::ui::inspector::attributes::ask(self),
+            Action::MakeDefault => crate::ui::inspector::attributes::ask_default(self),
             // `copy` would leave the clipboard as it is, and something else be pasted
             Action::Duplicate if self.selected().is_empty() => {}
             Action::Duplicate => {
@@ -947,6 +952,7 @@ impl Editor {
             | Action::RippleDelete
             | Action::Stand3D
             | Action::BehindPeople
+            | Action::MakeDefault
             | Action::MakeCompound => !self.sel.is_empty(),
             Action::Paste => self.clipboard.is_some() || !self.keys.clipboard.is_empty() || self.something_elsewhere(),
             Action::PasteSettings => self.clipboard.is_some() && !self.sel.is_empty(),
@@ -1044,6 +1050,7 @@ impl Editor {
         let id = p.id();
         p.place_above(Clip::new(id, Kind::Text(TextStyle { text, ..Default::default() }), at, len));
         self.sel = [id].into();
+        self.dress_new();
     }
 
     /// Put the copied clips at `at`, on their old tracks when there is room. They can come from another project.

@@ -5760,6 +5760,9 @@ msgstr "Вставить"
 msgid "Paste settings only"
 msgstr "Вставить только настройки"
 
+msgid "Default for new clips"
+msgstr "Настройки новых клипов"
+
 msgid "Duplicate"
 msgstr "Дублировать"
 
@@ -6158,6 +6161,9 @@ msgstr "помощь справка научиться обучение как �
 
 msgid "attributes effects copy grade"
 msgstr "атрибуты эффекты копировать цвет"
+
+msgid "make this the default standard usual preset start values"
+msgstr "по умолчанию сделать стандартным обычные начальные значения настройки новых"
 
 msgid "source media"
 msgstr "исходник медиа"
@@ -6797,6 +6803,26 @@ msgstr "Проиграть этот субтитр и вернуться"
 msgid "{} selected"
 msgstr "{1|Выбран|Выбрано|Выбрано} {1}"
 
+# ---------- ui/defaults.rs ----------
+
+msgid "Transition: {name}"
+msgstr "Переход: {name}"
+
+msgid "Every new one begins with these settings, in all projects. Those that are there already stay as they are"
+msgstr "Все новые будут сразу с этими настройками, в любом проекте. Те, что уже есть, не изменятся"
+
+msgid "Make this the default"
+msgstr "Использовать по умолчанию"
+
+msgid "Back to the usual default"
+msgstr "Вернуть стандартные настройки"
+
+msgid "New ones begin like this from now on"
+msgstr "Теперь новые будут такими же"
+
+msgid "New ones begin as usual again"
+msgstr "Новые снова будут стандартными"
+
 # ---------- ui/editor.rs ----------
 
 msgid "That change was in {name}, which is open now"
@@ -7278,9 +7304,6 @@ msgstr "Автоматически: {}"
 msgid "Finding out what this computer can do"
 msgstr "Проверка возможностей компьютера"
 
-msgid "Chapters"
-msgstr "Главы"
-
 msgid "Watermark"
 msgstr "Водяной знак"
 
@@ -7289,6 +7312,9 @@ msgstr "Маленький логотип rustcut в углу"
 
 msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
 msgstr "Так о rustcut узнают другие. Знак будет на всех ваших видео, пока вы его не выключите."
+
+msgid "Chapters"
+msgstr "Главы"
 
 msgid "Make chapters of the {marks} markers"
 msgstr "Сделать главы из маркеров ({marks})"
@@ -7864,6 +7890,9 @@ msgstr "Анимация"
 msgid "Text style"
 msgstr "Стиль текста"
 
+msgid "Colours and lines"
+msgstr "Цвета и линии"
+
 msgid "Fades"
 msgstr "Появление и затухание"
 
@@ -7872,6 +7901,60 @@ msgstr "Громкость и панорама"
 
 msgid "Sound effects"
 msgstr "Звуковые эффекты"
+
+msgid "New videos"
+msgstr "Новые видео"
+
+msgid "Every video you add will begin with what is ticked"
+msgstr "Отмеченное получит каждое видео, которое вы добавите"
+
+msgid "New pictures"
+msgstr "Новые картинки"
+
+msgid "Every picture you add will begin with what is ticked"
+msgstr "Отмеченное получит каждая картинка, которую вы добавите"
+
+msgid "New sounds"
+msgstr "Новые звуки"
+
+msgid "Every sound you add will begin with what is ticked"
+msgstr "Отмеченное получит каждый звук, который вы добавите"
+
+msgid "New texts"
+msgstr "Новые тексты"
+
+msgid "Every text you add will begin with what is ticked. A ready style keeps its own look"
+msgstr "Отмеченное получит каждый текст, который вы добавите. Готовые стили сохранят свой вид"
+
+msgid "New emoji"
+msgstr "Новые эмодзи"
+
+msgid "Every emoji you add will begin with what is ticked"
+msgstr "Отмеченное получит каждый эмодзи, который вы добавите"
+
+msgid "New shapes"
+msgstr "Новые фигуры"
+
+msgid "Every shape you add will begin with what is ticked"
+msgstr "Отмеченное получит каждая фигура, которую вы добавите"
+
+msgid "New materials"
+msgstr "Новые фоны"
+
+msgid "Every background and material you add will begin with what is ticked"
+msgstr "Отмеченное получит каждый фон, который вы добавите"
+
+msgid "New visualisers"
+msgstr "Новые визуализации"
+
+msgid "Every visualiser you add will begin with what is ticked"
+msgstr "Отмеченное получит каждая визуализация, которую вы добавите"
+
+msgid "New adjustment layers"
+msgstr "Новые корректирующие слои"
+
+msgid "Every adjustment layer you add will begin with what is ticked"
+msgstr "Отмеченное получит каждый корректирующий слой, который вы добавите"
 
 msgid "Reset everything, except words, cuts and transitions"
 msgstr "Сбросить всё, кроме слов, склеек и переходов"
@@ -7894,6 +7977,21 @@ msgstr "Выберите клипы, которые получат настро�
 msgid "These clips have no settings in common"
 msgstr "У этих клипов нет общих настроек"
 
+msgid "not changed"
+msgstr "не изменено"
+
+msgid "New ones begin with the usual here"
+msgstr "Здесь у новых останутся стандартные значения"
+
+msgid "The copied clip has nothing special here. Tick these to reset them too"
+msgstr "У скопированного клипа здесь обычные значения. С галочкой они сбросятся и у выбранных"
+
+msgid "Make default"
+msgstr "Сохранить"
+
+msgid "Select a video, sound, text or another clip that new ones should be like"
+msgstr "Выберите видео, звук, текст или другой клип, на который должны быть похожи новые"
+
 msgid "Paste settings"
 msgstr "Вставить настройки"
 
@@ -7902,12 +8000,6 @@ msgstr "1 клип"
 
 msgid "From {name} to {to}"
 msgstr "Из {name}: {to}"
-
-msgid "not changed"
-msgstr "не изменено"
-
-msgid "The copied clip has nothing special here. Tick these to reset them too"
-msgstr "У скопированного клипа здесь обычные значения. С галочкой они сбросятся и у выбранных"
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -9197,6 +9289,9 @@ msgstr "Кроссфейд"
 
 msgid "Remove the transition"
 msgstr "Убрать переход"
+
+msgid "Default for new ones"
+msgstr "Настройки новых"
 
 msgid "Easing"
 msgstr "Плавность"
@@ -12118,6 +12213,15 @@ msgstr "Удалять опустевшие дорожки"
 
 msgid "When their last clip is moved away or deleted. Tracks you add yourself stay"
 msgstr "Когда последний клип перемещён или удалён. Дорожки, добавленные вами, останутся"
+
+msgid "What new clips, effects and transitions begin with. Right click one and choose \"Make this the default\". Here you can take each of them back"
+msgstr "С какими настройками появляются новые клипы, эффекты и переходы. Щёлкните правой кнопкой и выберите «Использовать по умолчанию». Здесь можно вернуть стандартные"
+
+msgid "Your defaults"
+msgstr "Свои настройки по умолчанию"
+
+msgid "None yet"
+msgstr "Пока нет"
 
 msgid "Saving and undo"
 msgstr "Сохранение и отмена"

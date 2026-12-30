@@ -107,6 +107,7 @@ pub fn put(ed: &mut Editor, what: &MaterialPreset) {
         ed.say("It lies behind the video. Make the video smaller to see it.");
     }
     ed.sel = [id].into();
+    ed.dress_new();
 }
 
 fn picture(ed: &mut Editor, what: &MaterialPreset, secs: f64) -> Option<ColorImage> {
