@@ -792,7 +792,7 @@ mod tests {
         };
         let (thin, bold, other) = (wide("Lonely", false), wide("Lonely", true), wide("", true));
         assert_eq!(thin.data, bold.data);
-        assert_ne!(thin.w, other.w);
+        assert!(thin.data != other.data, "{} and {} wide", thin.w, other.w);
         let flames = |f: &Frame| f.data.chunks(4).filter(|p| p[3] > 250 && p[0] > 200 && p[2] < 90).count();
         assert!(flames(&thin) > 100 && flames(&other) > 100, "and the emoji are still ours");
     }

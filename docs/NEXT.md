@@ -36,6 +36,8 @@ The rest is in [ROADMAP.md](../ROADMAP.md). What only film studios and teams nee
 - Followers of a ticker with a gap go with one of its copies.
 - A saved animation or set of effects does not bring its effect files along.
 - Export in a thumbnail project makes a video of five seconds.
+- `what_is_too_slow_is_off_while_playing_and_there_in_an_export` (plugins) goes by the clock and fails now and then on a busy machine at GitHub, on the Mac and once on Windows.
+- In an MP4 with a variable frame rate, jumping to the last frame before a key frame can show the next one.
 - A video is opened by ffmpeg with all rights of the user. A closed room for it is wanted before 1.0.
 
 ## How we work
