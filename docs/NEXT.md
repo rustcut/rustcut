@@ -20,7 +20,7 @@ What a person hits goes before anything below. These parts are new and were only
 ## Then, in this order
 
 1. **It runs on more computers:** Intel graphics, laptops without a graphics card, 8 GB of memory. Lower the preview by itself when it can not keep up.
-2. **Short videos and gameplay:** show key presses and zoom on clicks in a recording, safe zones for TikTok, Reels and Shorts, a beep over bad words, split at scene changes, find highlights.
+2. **Short videos and gameplay:** show key presses and zoom on clicks in a recording, safe zones for TikTok, Reels and Shorts, a beep over bad words, find highlights.
 3. **Text:** several styles in one text, more than one outline and shadow, text on a curve, caption styles one can save.
 4. **Handing it out:** an installer that Windows does not warn about, crash reports one reads first, files built at GitHub.
 5. **More languages:** German, Spanish, Portuguese, Polish. A .po file, no code.

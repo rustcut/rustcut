@@ -951,7 +951,7 @@ msgstr "для движущихся картинок WebP нужен более 
 msgid "this is not a video, sound or picture, or it is damaged"
 msgstr "это не видео, не звук и не картинка, или файл повреждён"
 
-# ---------- media/trace.rs ----------
+# ---------- media/scenes.rs ----------
 
 msgid "{} could not be read"
 msgstr "Не удалось прочитать {}"
@@ -5820,6 +5820,9 @@ msgstr "Цитата"
 msgid "Split at playhead"
 msgstr "Разрезать под плейхедом"
 
+msgid "Split at scene changes"
+msgstr "Разрезать по сценам"
+
 msgid "Trim start to playhead"
 msgstr "Подрезать начало до плейхеда"
 
@@ -6188,6 +6191,9 @@ msgstr "начало конец вырезать"
 
 msgid "cut slice scissors add edit"
 msgstr "резать ножницы нож добавить склейку"
+
+msgid "scene edit detection shots detect cut finished video automatic"
+msgstr "смена сцены планы кадры склейки монтаж готовое видео автоматически найти разделить"
 
 msgid "razor knife scissors tool"
 msgstr "бритва нож ножницы инструмент"
@@ -11803,6 +11809,26 @@ msgstr "не удалось сохранить: {}"
 msgid "Delete {} for good"
 msgstr "Удалить {} навсегда"
 
+# ---------- ui/scenes.rs ----------
+
+msgid "rustcut is already looking for scene changes"
+msgstr "rustcut уже ищет смены сцен"
+
+msgid "Select a video first, or move the playhead over one. In a compound clip, put it on the videos inside"
+msgstr "Сначала выберите видео или наведите на него плейхед. В составном клипе это делается на видео внутри"
+
+msgid "No scene changes found"
+msgstr "Смен сцен не нашлось"
+
+msgid "Split into {} scenes"
+msgstr "Разрезано на {1} {1|сцену|сцены|сцен}"
+
+msgid "Stop looking for scene changes"
+msgstr "Остановить поиск сцен"
+
+msgid "Looking for scenes {percent}%"
+msgstr "Поиск сцен {percent}%"
+
 # ---------- ui/scopes.rs ----------
 
 msgid "All four at once"
@@ -12901,9 +12927,6 @@ msgid "Lasts"
 msgstr "Длится"
 
 # ---------- ui/tracing.rs ----------
-
-msgid "Select a video first, or move the playhead over one. In a compound clip, put it on the videos inside"
-msgstr "Сначала выберите видео или наведите на него плейхед. В составном клипе это делается на видео внутри"
 
 msgid "{name} was lost on the way. Go there, correct it in the player, and it goes on from there"
 msgstr "Объект «{name}» потерялся по пути. Перейдите туда, поправьте рамку в плеере, и поиск продолжится оттуда"

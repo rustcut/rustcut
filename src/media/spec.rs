@@ -52,7 +52,14 @@ impl Spec {
 
     /// Adds to `c` how to read the source, which of its frames are shown when, their size and colours.
     /// `to` and `out` are those of `scaled`.
-    pub(super) fn filtered(&self, mut c: Command, first: i64, hwaccel: bool, to: Option<&str>, out: &str) -> Command {
+    pub(super) fn filtered(&self, c: Command, first: i64, hwaccel: bool, to: Option<&str>, out: &str) -> Command {
+        let Fps { num, den } = self.fps;
+        self.paced(c, first, hwaccel, &format!("fps={num}/{den}:start_time=0:round=up,"), to, out)
+    }
+
+    /// The same with another filter that says which frames come out. Without one it is each as it is in the file, `T` in the
+    /// filters of `out` is then a millisecond less than the seconds since frame `first`.
+    pub(super) fn paced(&self, mut c: Command, first: i64, hwaccel: bool, pace: &str, to: Option<&str>, out: &str) -> Command {
         let mut vf = String::new();
         if !self.still {
             // -noaccurate_seek starts at the key frame before `at`, fps holds the last frame shown at or before each time.
@@ -77,8 +84,7 @@ impl Spec {
             if seek > 0.1 {
                 c.args(["-noaccurate_seek", "-ss", &format!("{seek:.6}")]);
             }
-            let Fps { num, den } = self.fps;
-            vf += &format!("settb=AVTB,setpts=(PTS-{:.0})/{},fps={num}/{den}:start_time=0:round=up,", zero * 1e6 + 1000.0, self.speed);
+            vf += &format!("settb=AVTB,setpts=(PTS-{:.0})/{},{pace}", zero * 1e6 + 1000.0, self.speed);
         }
         open(&mut c, &self.path);
         vf += &scaled(&self.path, (!self.hdr).then_some(self.matrix.as_str()), self.alpha, (self.w, self.h), "bicubic", to, out);

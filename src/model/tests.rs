@@ -2898,6 +2898,37 @@ fn found_markers_stay_on_their_sound() {
 }
 
 #[test]
+fn cuts_at_scenes() {
+    for (name, p, id) in paces() {
+        let c = p.clip(id).unwrap();
+        let (from, to) = c.part(p.fps);
+        // seconds of pictures of the file
+        let at: Vec<f64> = (1..8).map(|i| ((from + (to - from) * i as f64 / 8.0) * 30.0).round() / 30.0).collect();
+        let shot = |p: &Project, f: i64| at.partition_point(|t| *t <= seen(p, f) + 0.001);
+        let mut q = p.clone();
+        assert!(q.cut_at_scenes(id, &at) >= 4, "{name}");
+        for w in q.tracks[0].clips.windows(2) {
+            assert!((w[0].start..w[0].end()).all(|f| shot(&q, f) == shot(&q, w[0].start)), "{name}");
+            assert_ne!(shot(&q, w[0].start), shot(&q, w[1].start), "{name}");
+        }
+    }
+    // sound that was detached is cut along with its picture, other sound is not
+    let (mut p, id) = setup();
+    let song = music(&mut p);
+    p.detach_audio(id[1]);
+    let before = p.clone();
+    assert_eq!(p.cut_at_scenes(id[1], &[3.0, 4.0]), 2);
+    assert_eq!(starts(&p), [(0, 90), (90, 30), (120, 30), (150, 30), (180, 90)]);
+    let sounds: Vec<i64> =
+        p.tracks[1..].iter().flat_map(|t| &t.clips).filter(|c| c.id != song && c.media() == Some(100)).map(|c| c.start).collect();
+    assert_eq!(sounds, [90, 120, 150]);
+    assert_eq!(p.clip(song), before.clip(song));
+    let mut q = before.clone();
+    q.tracks[0].lock = true;
+    assert_eq!((q.cut_at_scenes(id[1], &[3.0]), q.cut_at_scenes(999, &[3.0])), (0, 0));
+}
+
+#[test]
 fn cuts_at_markers() {
     let (mut p, id) = setup();
     let song = searched(&mut p);

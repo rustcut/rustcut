@@ -192,6 +192,8 @@ pub struct Editor {
     pub templates: crate::ui::templates::State,
     /// things in videos that are followed
     pub tracing: crate::ui::tracing::State,
+    /// somebody waits for a video to be cut at its scene changes
+    pub scenes: Option<crate::ui::scenes::Job>,
     /// the details should show this tab next
     pub open_tab: Option<&'static str>,
     /// a colour is being taken from the picture of this clip, and where it goes
@@ -336,6 +338,7 @@ impl Editor {
             layouts: Default::default(),
             templates: Default::default(),
             tracing: Default::default(),
+            scenes: None,
             pipette: None,
             open_tab: None,
             show_keys: false,
@@ -578,11 +581,11 @@ impl Editor {
             busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
             trial, tried, typing, pasting, keys, files, export, music, record, lines, prompter, captions, speech, transcript, spectrum, loud, skim,
-            focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, pipette, capture, source, lit, viewer, mixer,
+            focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, viewer, mixer,
             multicam,
         } = self;
         *typing = None;
-        (*trial, *pasting, *skim, *pipette, *source, *lit, viewer.expect) = (None, None, None, None, None, None, None);
+        (*trial, *pasting, *skim, *pipette, *source, *lit, *scenes, viewer.expect) = (None, None, None, None, None, None, None, None);
         [tried, focus_text, focus_name, cropping, start_crop, capture].into_iter().for_each(|on| *on = false);
         (*music, *lines, *captions, *loud, *tracing) = Default::default();
         (draw.tool, layouts.open) = (None, None);

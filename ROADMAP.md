@@ -321,7 +321,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Studio voice from a poor microphone
 
 **Editing**
-- [ ] Split a finished video at its scene changes
+- [x] Split a finished video at its scene changes. Hard cuts, not dissolves and fades
 - [ ] Find highlights in long recordings and suggest short clips
 - [ ] Montage from chosen clips that fits the music by itself
 

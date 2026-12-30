@@ -97,6 +97,9 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     });
     ui.separator();
     item(ed, ui, Action::Freeze, media && kind == TrackKind::Video);
+    if kind == TrackKind::Video && !c.freeze && ed.p.media_of(&c).is_some_and(|m| m.video && !m.still && !m.is_line()) {
+        item(ed, ui, Action::SplitScenes, ed.scenes.is_none());
+    }
     if ed.p.film_of(&c).is_some() {
         item(ed, ui, Action::CutOut, true);
     }
