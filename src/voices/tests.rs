@@ -57,25 +57,30 @@ fn height(s: &Pcm) -> f64 {
     SR as f64 / all[all.len() / 2] as f64
 }
 
+/// into the log at GitHub, also when all is well
+fn tell(s: String) {
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), format!("{s}\n").as_bytes());
+}
+
 /// With a real voice of this computer. Without one there is nothing to try.
 #[test]
 fn a_real_voice_speaks() {
     let all = all();
-    println!("VOICES {}: {:?}", all.len(), all.iter().take(40).map(|v| (&v.name, &v.lang)).collect::<Vec<_>>());
+    tell(format!("VOICES {}: {:?}", all.len(), all.iter().take(40).map(|v| (&v.name, &v.lang)).collect::<Vec<_>>()));
     let Some(v) = all.iter().find(|v| v.code() == "en") else { return };
     let d = dir("realvoice");
     let text = "Hello, this is a voice that reads a text on this computer.";
     let secs = |s: &Pcm| s.samples().len() as f64 / SR as f64;
     let make = |text: &str, speed, pitch| sound(&read(v, text, speed, pitch, &d).unwrap());
     let plain = make(text, 1.0, 0.0);
-    println!("VOICE {}: {:.2} s, {:.0} Hz, peak {:.2}", v.id, secs(&plain), height(&plain), plain.loudest(0..100_000));
+    tell(format!("VOICE {}: {:.2} s, {:.0} Hz, peak {:.2}", v.id, secs(&plain), height(&plain), plain.loudest(0..100_000)));
     assert!((1.8..7.0).contains(&secs(&plain)), "{}", secs(&plain));
     assert!(plain.loudest(0..100_000) > 0.05);
     let (fast, slow) = (make(text, 1.5, 0.0), make(text, 0.7, 0.0));
-    println!("VOICE quick {:.2} s, slow {:.2} s", secs(&fast), secs(&slow));
+    tell(format!("VOICE quick {:.2} s, slow {:.2} s", secs(&fast), secs(&slow)));
     assert!(secs(&fast) < secs(&plain) * 0.85 && secs(&slow) > secs(&plain) * 1.15);
     let (high, low) = (height(&make(text, 1.0, 4.0)), height(&make(text, 1.0, -4.0)));
-    println!("VOICE high {high:.0} Hz, low {low:.0} Hz");
+    tell(format!("VOICE high {high:.0} Hz, low {low:.0} Hz"));
     // a compact voice of a Mac may not know how
     assert!(cfg!(target_os = "macos") || high > low * 1.2);
 
@@ -89,12 +94,12 @@ fn a_real_voice_speaks() {
         "-o /tmp/x `one` $(two) \"three\" four; five | six & seven > eight",
     ] {
         let t = secs(&make(odd, 1.0, 0.0));
-        println!("VOICE {t:.2} s, plain {long:.2} s: {odd}");
+        tell(format!("VOICE {t:.2} s, plain {long:.2} s: {odd}"));
         assert!(t > long * 0.8 && t < long + 8.0, "{odd}: {t} {long}");
     }
     if let Some(ru) = all.iter().find(|v| v.code() == "ru") {
         let s = sound(&read(ru, "Привет, это голос, который читает текст.", 1.0, 0.0, &d).unwrap());
-        println!("VOICE {}: {:.2} s", ru.id, secs(&s));
+        tell(format!("VOICE {}: {:.2} s", ru.id, secs(&s)));
         assert!((1.3..7.0).contains(&secs(&s)), "{}", secs(&s));
     }
     let strange = Voice { id: "-v;rm".into(), name: "Nobody".into(), lang: "en".into() };
