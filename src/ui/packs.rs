@@ -484,7 +484,7 @@ pub fn view(ed: &mut Editor, ui: &mut Ui, place: &str) {
     let mut run = None;
     // a wave needs less room than a picture
     let high = |w: f32| if kinds == [Kind::Sound] { 48.0 } else { (w * 9.0 / 16.0).round() };
-    grid(ui, shown.len(), 120.0, |w| high(w) + CARD_NAME + LINE, &mut |ui, i, rect| {
+    grid(ui, shown.len(), 104.0, |w| high(w) + CARD_NAME + LINE, &mut |ui, i, rect| {
         run = ui.push_id(shown[i].key(), |ui| card(ed, ui, &shown[i], rect, LINE)).inner.or(run.take());
     });
     if let Some((i, what)) = run {
