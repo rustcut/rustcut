@@ -14,12 +14,12 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.4 | Text, speech to text, captions, editing by transcript | 8 | 10 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
-| 0.7 | Large projects and several cameras | 5 | 10 | 23 |
+| 0.7 | Large projects and several cameras | 5 | 11 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 14 |
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 14 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 147 of 270 done, 77 started.
+**Until production:** 147 of 270 done, 78 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -283,7 +283,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Media**
 - [ ] Bins, smart bins, tags, ratings, notes and search. *So far: all but bins that fill themselves, there is a filter by stars, colour, use and missing files.*
-- [ ] Collect, trim and archive a project with its media
+- [ ] Collect, trim and archive a project with its media. *So far: collecting, whole files.*
 - [ ] Find unused, missing and duplicate media. *So far: unused and missing files.*
 
 **Precision**

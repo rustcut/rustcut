@@ -400,6 +400,23 @@ msgstr "У видео неверная длина"
 msgid "no ffmpeg"
 msgstr "нет ffmpeg"
 
+# ---------- collect.rs ----------
+
+msgid "Media"
+msgstr "Медиа"
+
+msgid "could not write to {}: {}"
+msgstr "не удалось записать в {}: {}"
+
+msgid "{n} (unfinished)"
+msgstr "{n} (не закончено)"
+
+msgid "could not open {}: {}"
+msgstr "не удалось открыть {}: {}"
+
+msgid "{} got shorter while it was copied"
+msgstr "Файл {} стал короче, пока его копировали"
+
 # ---------- export/captions.rs ----------
 
 msgid "Could not open {name}: {e}"
@@ -570,9 +587,6 @@ msgstr "Изучаем движение камеры"
 
 msgid "there are too many files with this name"
 msgstr "слишком много файлов с таким именем"
-
-msgid "could not write to {}: {}"
-msgstr "не удалось записать в {}: {}"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "всё записано, но переименовать не удалось: {why}. Результат лежит здесь: {}"
@@ -5643,9 +5657,6 @@ msgstr "На этих дорожках ничего не слышно"
 msgid "this template is damaged"
 msgstr "этот шаблон повреждён"
 
-msgid "could not open {}: {}"
-msgstr "не удалось открыть {}: {}"
-
 msgid "{} is larger than 8 GB, that is too much for a template"
 msgstr "{} больше 8 ГБ, для шаблона это слишком много"
 
@@ -5746,6 +5757,9 @@ msgstr "Сохранить"
 
 msgid "Save as"
 msgstr "Сохранить как"
+
+msgid "Collect files"
+msgstr "Собрать файлы проекта"
 
 msgid "Import media"
 msgstr "Импорт файлов"
@@ -6173,6 +6187,9 @@ msgstr "текст слова речь монтаж по тексту расши
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "авто автоматические субтитры расшифровка распознавание речи транскрипция голос текст сабы"
+
+msgid "archive copy gather package consolidate backup media another computer"
+msgstr "архив копия перенести упаковать бэкап резервная другой компьютер"
 
 msgid "render deliver save video share publish"
 msgstr "рендер вывод сохранить видео поделиться опубликовать"
@@ -7538,6 +7555,53 @@ msgstr "Загрузка с {}, один раз. Потом работает б�
 msgid "{} of {}"
 msgstr "{} из {}"
 
+# ---------- ui/files/collect.rs ----------
+
+msgid "My project"
+msgstr "Мой проект"
+
+msgid "{} of {} copied"
+msgstr "Скопировано {} из {}"
+
+msgid "You can go on working. What you change now is not in the copy."
+msgstr "Можно работать дальше. В копию попадёт проект, каким он был в начале."
+
+msgid "The project and its files are in this folder. You go on in the one you had open."
+msgstr "Проект и его файлы лежат в этой папке. Открытым остался прежний проект."
+
+msgid "Copies this project and its videos, sounds and pictures into one new folder, to keep it or take it to another computer. Your files stay where they are."
+msgstr "Копирует проект вместе с видео, звуками и картинками в одну новую папку: для архива или чтобы перенести на другой компьютер. Сами файлы остаются на месте."
+
+msgid "Also files that are not on a timeline"
+msgstr "Вместе с файлами, которых нет на таймлайне"
+
+msgid "Looking at the files..."
+msgstr "Проверка файлов..."
+
+msgid "1 file, {size}"
+msgstr "1 файл, {size}"
+
+msgid "{n} files, {size}"
+msgstr "{n} {n|файл|файла|файлов}, {size}"
+
+msgid "{} free there"
+msgstr "Там свободно {}"
+
+msgid "Missing, so not in the copy: {}"
+msgstr "Потеряны и не попадут в копию: {}"
+
+msgid "Fonts and plugins are not copied, the other computer needs: {}"
+msgstr "Шрифты и плагины не копируются, на другом компьютере понадобятся: {}"
+
+msgid "Collect"
+msgstr "Собрать"
+
+msgid "{first} and {more} more"
+msgstr "{first} и ещё {more}"
+
+msgid "Stopped, nothing was left behind"
+msgstr "Копирование остановлено, лишних файлов не осталось"
+
 # ---------- ui/files/drafts.rs ----------
 
 msgid "could not write to {}: {e}"
@@ -7594,14 +7658,14 @@ msgstr "Не удалось переименовать проект: {e}"
 msgid "The recording has ended and was put on the timeline. Do that again to leave the project"
 msgstr "Запись закончена и ложится на таймлайн. Повторите, чтобы выйти из проекта"
 
-msgid "My project"
-msgstr "Мой проект"
-
 msgid "{} is already open in another rustcut window"
 msgstr "{} уже открыт в другом окне rustcut"
 
 msgid "{e}. It was opened without a name, so its file stays as it was"
 msgstr "{e}. Проект открыт без имени, так что его файл не изменится"
+
+msgid "Files are still being copied. Wait for them, or stop that first"
+msgstr "Файлы ещё копируются. Дождитесь конца или сначала остановите копирование"
 
 msgid "An export is still running"
 msgstr "Экспорт ещё идёт"
@@ -10161,9 +10225,6 @@ msgid "A note, to find it by later"
 msgstr "Заметка, по ней файл легко найти"
 
 # ---------- ui/library/mod.rs ----------
-
-msgid "Media"
-msgstr "Медиа"
 
 msgid "Elements"
 msgstr "Элементы"

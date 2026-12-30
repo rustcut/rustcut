@@ -372,6 +372,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                     Action::Projects,
                     Action::Save,
                     Action::SaveAs,
+                    Action::Collect,
                     Action::SaveTemplate,
                     Action::Import,
                     Action::ImportCaptions,

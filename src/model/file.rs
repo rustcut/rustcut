@@ -27,7 +27,7 @@ pub fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
-        rename(&tmp, path)?;
+        rename_file(&tmp, path)?;
         // the new name is only safe from a power cut once the folder is written too
         #[cfg(unix)]
         let _ = std::fs::File::open(dir).and_then(|d| d.sync_all());
@@ -41,7 +41,7 @@ pub fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 /// Virus scanners and programs like OneDrive hold a file for a moment, on Windows nobody can replace it then.
-fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+pub fn rename_file(from: &Path, to: &Path) -> std::io::Result<()> {
     let mut r = std::fs::rename(from, to);
     for _ in 0..20 {
         // no access, somebody has it open, somebody has locked it

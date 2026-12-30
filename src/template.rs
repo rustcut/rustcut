@@ -60,6 +60,11 @@ struct Entry {
     size: u64,
 }
 
+/// a video, a sound or a picture, as its ending says
+pub fn knows(path: &Path) -> bool {
+    path.extension().is_some_and(|e| KNOWN.contains(&format!(" {} ", e.to_string_lossy().to_lowercase())))
+}
+
 pub fn is_template(path: &Path) -> bool {
     path.extension().is_some_and(|e| e.eq_ignore_ascii_case(ENDING))
 }

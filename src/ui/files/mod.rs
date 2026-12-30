@@ -1,3 +1,4 @@
+mod collect;
 mod drafts;
 mod saver;
 mod start;
@@ -70,6 +71,7 @@ pub struct State {
     watch: watch::Watch,
     show_missing: bool,
     folder: String,
+    collecting: Option<collect::Collecting>,
     leaving: bool,
     stopping: bool,
     /// the name while it is being typed in the top bar
@@ -81,6 +83,9 @@ impl State {
     pub fn forget(&mut self) {
         self.cancel_picture();
         (self.watch, self.show_missing, self.renaming, self.clash) = Default::default();
+        if !self.copying() {
+            self.collecting = None;
+        }
     }
     /// a question about a project is open, or about what a crash has left
     pub fn asks(&self) -> bool {
@@ -577,6 +582,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     } else if !ed.files.lost.is_empty() && !ed.files.start.open {
         drafts(ed, ctx);
     }
+    collect::show(ed, ctx);
     if ed.files.show_missing {
         missing(ed, ctx);
     }
@@ -589,7 +595,14 @@ impl Editor {
     }
 
     fn leave_or_ask(&mut self) {
-        if self.export.running() { self.files.stopping = true } else { self.leave_for(Then::Quit) }
+        if self.files.copying() {
+            self.collect_files();
+            self.say("Files are still being copied. Wait for them, or stop that first");
+        } else if self.export.running() {
+            self.files.stopping = true
+        } else {
+            self.leave_for(Then::Quit)
+        }
     }
 }
 

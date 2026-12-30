@@ -23,6 +23,9 @@ New ones go on top of their section. If you want to change one, bring a reason t
 
 ## Technology
 
+- **"Collect files" fills a folder that says "(unfinished)" and renames it at the end,** with the project file written last. So a crash, a full disk or a stop can not leave something that looks whole. The original project and its files are only read, and the one that was open stays open.
+- **Only what is a video, a sound or a picture is collected.** A project of a stranger can name any file of this computer, and whoever sends the folder back would send a key along. LUTs and effects from files are in the project file already, fonts and plugins are named and not copied, for their licences.
+
 - **Folders, stars, colours and notes make a project version 16.** Nothing of the video depends on them, but projects save themselves: an older rustcut that opens one and moves a clip would have forgotten an evening of sorting without a word. A project where nobody sorted anything stays as it was.
 - **Folders are only in the library,** no file moves on the disk, and removing one never removes a file: what is in it goes one up. A search and the filter look into all folders, or somebody would have to know where the file is that they search.
 - **New files go into the folder that is open,** also when they are let go on the timeline. A folder has a number and no path, so moving or renaming one changes nothing about its files.
