@@ -145,3 +145,60 @@ fn an_export_looks_for_people_first() {
     }
     clear(&d);
 }
+
+#[test]
+fn a_thing_that_was_clicked_on_is_a_mask() {
+    let d = dir("thing-cut");
+    let gpu = Gpu::headless().unwrap();
+    let mut r = Renderer::new(gpu.clone());
+    let (mut p, id) = scene(&d);
+    p.clip_mut(id).unwrap().effects.clear();
+    let at = p.clip_mut(id).unwrap().add_mask(0, Form::Thing, [16.0 / 9.0, 1.0]).unwrap();
+    let mut shot = |p: &Project, f: i64, find: bool| {
+        if find {
+            things_in(p, 0, (0, i64::MAX)).iter().for_each(|w| crate::media::things_finish(w, |_| true));
+        }
+        assert!(r.draw(p, f, SIZE, true) && r.looking != find);
+        r.grab(false).read(&gpu).unwrap()
+    };
+    let near = |got: Option<(usize, usize)>, from: i64, what: &str| {
+        let (a, b) = got.unwrap_or_else(|| panic!("{what}: nothing stays"));
+        assert!((a as i64 - from).abs() <= 3 && (b as i64 - from - 159).abs() <= 3, "{what}: {a} to {b}, not from {from}");
+    };
+    let click = Click { secs: 0.5, at: [240.0 / 640.0, 0.5], yes: true };
+    p.clip_mut(id).unwrap().mask_mut(at).unwrap().click(click, 1.0 / 30.0, None);
+    assert_eq!(stays(&shot(&p, 7, false)), Some((0, 639)), "whole until somebody has looked");
+    near(stays(&shot(&p, 7, true)), 40 + 56, "before the click");
+    near(stays(&shot(&p, 31, true)), 40 + 248, "after it");
+    let mut q = p.clone();
+    let right = q.split(id, 20).unwrap();
+    q.set_speed(right, 2.0);
+    near(stays(&shot(&q, 24, true)), 40 + 8 * 28, "cut, and twice as quick");
+    let mut q = p.clone();
+    q.clip_mut(id).unwrap().flip_h = true;
+    near(stays(&shot(&q, 7, true)), 640 - (40 + 56) - 160, "mirrored");
+    let mut q = p.clone();
+    q.clip_mut(id).unwrap().mask_mut(at).unwrap().invert = true;
+    let px = shot(&q, 7, true);
+    let at_px = |px: &[u8], x: usize| -> [u8; 3] { px[(180 * 640 + x) * 4..][..3].try_into().unwrap() };
+    assert!(at_px(&px, 170)[0] < 5 && at_px(&px, 170)[1] > 250 && at_px(&px, 400)[1] < 5, "lime shows through the hole");
+
+    // on an effect, only the thing gets dark
+    let mut q = p.clone();
+    let c = q.clip_mut(id).unwrap();
+    let mask = c.masks.pop().unwrap();
+    let e = c.add_effect(EffectKind::find("colour").unwrap());
+    let dark = c.effect(e).unwrap().slot("exposure", 0).unwrap();
+    c.anim_mut(dark).unwrap().v = -4.0;
+    c.masks_mut(e).unwrap().push(mask);
+    let px = shot(&q, 7, true);
+    assert!(at_px(&px, 170)[0] < 100, "{:?}", at_px(&px, 170));
+
+    // a file knows its clicks, and says that an older rustcut can not read them
+    let (saved, text) = p.for_a_file().unwrap();
+    assert_eq!(saved.version, THINGS);
+    assert_eq!(Project::read(&text, "a").unwrap().clip(id).unwrap().masks, p.clip(id).unwrap().masks);
+    let broken = text.replace("\"at\":[0.375", "\"at\":[9.0");
+    assert!(broken != text && Project::read(&broken, "a").unwrap().clip(id).unwrap().masks[0].clicks.is_empty());
+    clear(&d);
+}

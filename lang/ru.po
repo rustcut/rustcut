@@ -553,14 +553,23 @@ msgstr "Эти эффекты здесь не работают, поэтому �
 msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "Для эффекта «Без фона» нужно сначала загрузить модель, которая находит людей. Кнопка в свойствах клипа, на вкладке «Эффекты»"
 
+msgid "A mask around an object needs a download first. Its button is in the details of the clip, under Mask"
+msgstr "Чтобы выделить объект маской, нужно сначала кое-что скачать. Кнопка есть в свойствах клипа, в разделе «Маска»"
+
 msgid "Looking for people"
 msgstr "Поиск людей"
+
+msgid "Following objects"
+msgstr "Слежение за объектами"
 
 msgid "it could not be read to the end"
 msgstr "файл не удалось прочитать до конца"
 
 msgid "{}: looking for people failed: {e}"
 msgstr "{}: не удалось найти людей: {e}"
+
+msgid "{}: following an object failed: {e}"
+msgstr "{}: не удалось проследить за объектом: {e}"
 
 msgid "{}: it could not be read to the end. Remove \"Shake reduction\" and \"Flicker removal\" from its clips to export without them"
 msgstr "{}: файл не удалось прочитать до конца. Чтобы экспортировать без эффектов «Стабилизация» и «Без мерцания», уберите их с его клипов"
@@ -679,6 +688,12 @@ msgstr "Robust Video Matting, авторы Lin, Yang, Saleemi и Sengupta"
 
 msgid "Finds people in a video, to remove the background"
 msgstr "Находит людей в видео, чтобы убрать фон"
+
+msgid "EdgeTAM, by Meta"
+msgstr "EdgeTAM от Meta"
+
+msgid "Finds what you click on in a video, and follows it"
+msgstr "Находит в видео то, по чему вы щёлкнули, и следит за ним"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "Это уже загружает другое окно rustcut"
@@ -983,6 +998,11 @@ msgstr "это не видео, не звук и не картинка, или �
 
 msgid "{} could not be read"
 msgstr "Не удалось прочитать {}"
+
+# ---------- media/things/mod.rs ----------
+
+msgid "The part of rustcut that finds things does not work here"
+msgstr "Поиск объектов на этом компьютере не работает"
 
 # ---------- model/animation.rs ----------
 
@@ -2872,6 +2892,9 @@ msgstr "У клипа или эффекта может быть до 32 масо
 msgid "The outline of a mask can have up to 2000 points"
 msgstr "В контуре маски может быть до 2000 точек"
 
+msgid "An object can have up to 200 clicks"
+msgstr "У объекта может быть не больше 200 отметок"
+
 msgid "A clip can have up to 16 animations of a kind at once"
 msgstr "У клипа может быть до 16 анимаций одного вида сразу"
 
@@ -3186,6 +3209,9 @@ msgstr "Плашка"
 
 msgid "Pen"
 msgstr "Перо"
+
+msgid "Object"
+msgstr "Объект"
 
 msgid "Polygon"
 msgstr "Многоугольник"
@@ -8394,6 +8420,9 @@ msgstr "Показать только одну сторону от линии"
 msgid "Draw any shape in the player"
 msgstr "Нарисовать любую форму в плеере"
 
+msgid "Click on an object in the player, and the mask follows it"
+msgstr "Щёлкните по объекту в плеере, и маска будет следовать за ним"
+
 msgid "Show only what is inside"
 msgstr "Показать только то, что внутри"
 
@@ -8414,6 +8443,30 @@ msgstr "Заменить на"
 
 msgid "Move up"
 msgstr "Выше"
+
+msgid "Finds what you click on and follows it. Your video stays on this computer."
+msgstr "Находит то, по чему вы щёлкнули, и следит за ним. Видео остаётся на этом компьютере."
+
+msgid "Click on an object in the player."
+msgstr "Щёлкните по объекту в плеере."
+
+msgid "Following it failed: {e}"
+msgstr "Не удалось проследить за объектом: {e}"
+
+msgid "Nothing was found there, so the clip is empty. Click somewhere else."
+msgstr "Там ничего не нашлось, поэтому клип пустой. Щёлкните в другом месте."
+
+msgid "Keep following"
+msgstr "Следить дальше"
+
+msgid "Following it through the clip. Where it loses the object, go there and click again."
+msgstr "Слежу за объектом до конца клипа. Если он потеряется, перейдите в это место и щёлкните ещё раз."
+
+msgid "Start over"
+msgstr "Начать заново"
+
+msgid "Forget all clicks"
+msgstr "Убрать все отметки"
 
 msgid "To next key"
 msgstr "До следующего ключа"
@@ -11395,6 +11448,20 @@ msgstr "Это почти серый. Для чёрного и белого фо
 
 msgid "Drag to go around, right button or Shift to go sideways, wheel to go closer"
 msgstr "Тяните, чтобы обойти вокруг, правая кнопка или Shift сдвигает вбок, колесо приближает"
+
+# ---------- ui/preview/thing.rs ----------
+
+msgid "Finding objects needs a download first, its button is in the details of the clip"
+msgstr "Для поиска объектов нужно сначала кое-что скачать, кнопка есть в свойствах клипа"
+
+msgid "Looking for it"
+msgstr "Ищу объект"
+
+msgid "Click on an object"
+msgstr "Щёлкните по объекту"
+
+msgid "Click adds, {alt}+click takes away, Enter shows the result"
+msgstr "Щелчок добавляет, {alt}+щелчок убирает, Enter показывает результат"
 
 # ---------- ui/preview/trace.rs ----------
 

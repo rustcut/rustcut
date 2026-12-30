@@ -1,11 +1,12 @@
 use crate::audio::{Bank, Mixer, matched};
 use crate::export::*;
 use crate::media::{
-    camera_progress, camera_way, ffmpeg, free_memory, input, no_start, people_finish, people_going, people_open, people_ready,
+    Going, Wanted, camera_progress, camera_way, ffmpeg, free_memory, input, no_start, people_finish, people_going, people_open,
+    people_ready, thing_going, things_finish, things_open, things_ready,
 };
 use crate::model::*;
 use crate::plugins;
-use crate::render::{Gpu, Renderer, footage_in, people_in};
+use crate::render::{Gpu, Renderer, footage_in, people_in, things_in};
 use std::collections::{BTreeSet, VecDeque};
 use std::fs::File;
 use std::io::Write;
@@ -81,39 +82,72 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
     *prog.end.lock().unwrap() = Some(r);
 }
 
-/// "No background" has to know all of it before the first picture is drawn. Done here, so one sees how far that is and can stop it.
-fn find_people(p: &Project, range: (i64, i64), prog: &Progress) -> Result<(), String> {
-    let all = people_in(p, -1, range);
-    all.iter().for_each(|a| people_open(a.0));
-    let left = |(m, part, _): &(&Media, (f64, f64), _)| {
-        let g = people_going(m, *part);
+/// What has to be looked for in the footage.
+enum Hunt<'a> {
+    People(&'a Media, (f64, f64)),
+    Thing(&'a Wanted<'a>),
+}
+
+impl Hunt<'_> {
+    fn going(&self) -> Going {
+        match self {
+            Hunt::People(m, part) => people_going(m, *part),
+            Hunt::Thing(w) => thing_going(w),
+        }
+    }
+    fn left(&self) -> usize {
+        let g = self.going();
         g.all - g.done
-    };
-    if all.iter().all(|a| left(a) == 0) {
-        return Ok(());
     }
-    if !people_ready() {
-        return Err(t!(
-            "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
-        )
-        .into());
-    }
-    *prog.stage.lock().unwrap() = "Looking for people";
+}
+
+/// "No background" and masks around things have to know all of it before the first picture is drawn. Done here, so one sees how far
+/// that is and can stop it.
+fn find_all(p: &Project, range: (i64, i64), prog: &Progress) -> Result<(), String> {
+    let (people, things) = (people_in(p, -1, range), things_in(p, -1, range));
+    people.iter().for_each(|a| people_open(a.0));
+    things.iter().for_each(things_open);
+    let all: Vec<Hunt> = people.iter().map(|a| Hunt::People(a.0, a.1)).chain(things.iter().map(Hunt::Thing)).collect();
     let mut before = 0;
-    for (m, part, _) in &all {
-        let had = people_going(m, *part).done;
-        prog.total.store((before + all.iter().map(&left).sum::<usize>()) as i64, Ordering::Relaxed);
+    for hunt in &all {
+        if hunt.left() == 0 {
+            continue;
+        }
+        match hunt {
+            Hunt::People(..) if !people_ready() => {
+                return Err(t!(
+                    "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
+                )
+                .into());
+            }
+            Hunt::Thing(_) if !things_ready() => {
+                return Err(
+                    t!("A mask around an object needs a download first. Its button is in the details of the clip, under Mask").into()
+                );
+            }
+            _ => {}
+        }
+        let (Hunt::People(m, _) | Hunt::Thing(Wanted { media: m, .. })) = hunt;
+        *prog.stage.lock().unwrap() = if matches!(hunt, Hunt::People(..)) { "Looking for people" } else { "Following objects" };
+        let had = hunt.going().done;
+        prog.total.store((before + all.iter().map(Hunt::left).sum::<usize>()) as i64, Ordering::Relaxed);
         let on = |done: usize| {
-            prog.done.store((before + done - had) as i64, Ordering::Relaxed);
+            prog.done.store((before + done.saturating_sub(had)) as i64, Ordering::Relaxed);
             !prog.stop.load(Ordering::Relaxed)
         };
-        people_finish(m, *part, on);
+        match hunt {
+            Hunt::People(m, part) => people_finish(m, *part, on),
+            Hunt::Thing(w) => things_finish(w, on),
+        }
         if prog.stop.load(Ordering::Relaxed) {
             return Err(CANCELLED.into());
         }
-        let g = people_going(m, *part);
+        let g = hunt.going();
         if let Some(e) = g.failed.or((g.done < g.all).then(|| t!("it could not be read to the end").into())) {
-            return Err(tf!("{}: looking for people failed: {e}", m.name));
+            return Err(match hunt {
+                Hunt::People(..) => tf!("{}: looking for people failed: {e}", m.name),
+                Hunt::Thing(_) => tf!("{}: following an object failed: {e}", m.name),
+            });
         }
         before += g.done - had;
     }
@@ -276,7 +310,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
         return Err(t!("ProRes and DNxHR need a file name that ends in .mov").into());
     }
     if !set.format.sound_only() {
-        find_people(&p, (from, to), prog)?;
+        find_all(&p, (from, to), prog)?;
         find_ways(&p, (from, to), prog)?;
     }
     prog.total.store(to - from, Ordering::Relaxed);

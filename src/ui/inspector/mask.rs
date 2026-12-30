@@ -1,10 +1,11 @@
 //! Masks of a clip or of one of its effects: a shape is chosen here and pulled into place in the player.
 use super::Sel;
 use super::row::{self, GAP, group, keys, line, take};
+use crate::media::{Wanted, thing_going, things_ready, things_stop};
 use crate::model::*;
 use crate::ui::preview::mask::{finish, size};
 use crate::ui::widgets::{chip, choice, elide, icon_at, icons, under};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, fetching, theme};
 use eframe::egui::{self, Align2, Color32, Painter, Rect, Sense, Shape, Stroke, Ui, pos2, vec2};
 
 /// The masks of the clip, `of` is 0, or of one effect of the first selected clip.
@@ -95,6 +96,7 @@ fn sign(paint: &Painter, area: Rect, shape: Form, color: Color32) {
     let k = (area.width() / shape.ratio()).min(area.height());
     let at = |x: f32, y: f32| area.center() + vec2(x, y) * k;
     match shape {
+        Form::Thing => icons::paint(paint, area.center(), icons::CURSOR_CLICK, area.height().min(20.0), color, false),
         Form::Half => {
             let all = Rect::from_center_size(area.center(), vec2(k * 1.3, k));
             paint.rect_filled(all.with_max_x(all.center().x), 0.0, color);
@@ -125,8 +127,11 @@ fn tiles(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id) {
         let label = take(&mut all, wide);
         elide(ui.painter(), label.left_center(), label.width(), t!("Mask"), theme::BODY, theme::DIM);
     }
-    let w = (all.width() / Form::ALL.len() as f32).min(58.0);
-    for (i, (shape, name)) in Form::ALL.into_iter().enumerate() {
+    // there has to be a film to click on
+    let film = ed.p.film_of(first).is_some();
+    let forms: Vec<_> = Form::ALL.into_iter().filter(|f| film || f.0 != Form::Thing).collect();
+    let w = (all.width() / forms.len() as f32).min(58.0);
+    for (i, (shape, name)) in forms.into_iter().enumerate() {
         let name = t!(name);
         let rect = Rect::from_min_size(all.min + vec2(i as f32 * w, 0.0), vec2(w - GAP, all.height()));
         let r = ui.interact(rect, ui.scope_id().with(("shape", name)), Sense::click());
@@ -141,6 +146,7 @@ fn tiles(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id) {
         let hint = match shape {
             Form::Half => t!("Show only one side of a line"),
             Form::Path => t!("Draw any shape in the player"),
+            Form::Thing => t!("Click on an object in the player, and the mask follows it"),
             _ => t!("Show only what is inside"),
         };
         let plus = (of == 0 && !first.masks_of(of).is_empty() && r.contains_pointer()).then(|| {
@@ -165,8 +171,8 @@ fn add(ed: &mut Editor, sel: &Sel, first: &Clip, of: Id, shape: Form, more: bool
     let sizes: Vec<(Id, [f32; 2])> = sel.clips().cloned().collect::<Vec<_>>().iter().map(|c| (c.id, size(ed, c))).collect();
     let mut made = None;
     sel.change(ed, |c| {
-        // a path is drawn on one clip
-        if shape == Form::Path && c.id != first.id {
+        // a path is drawn on one clip, and clicks are for one
+        if matches!(shape, Form::Path | Form::Thing) && c.id != first.id {
             return;
         }
         let Some(of) = (if of == 0 { Some(0) } else { c.twin(first, of) }) else { return };
@@ -248,7 +254,8 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id, m: &Mask,
     }
     r.context_menu(|ui| {
         ui.menu_button(t!("Change to"), |ui| {
-            for (shape, name) in Form::ALL.into_iter().filter(|f| f.0 != m.shape && f.0 != Form::Path && m.shape != Form::Path) {
+            let own = |f: Form| matches!(f, Form::Path | Form::Thing);
+            for (shape, name) in Form::ALL.into_iter().filter(|f| f.0 != m.shape && !own(f.0) && !own(m.shape)) {
                 if ui.button(t!(name)).clicked() {
                     each(ed, sel, first, at, |all, i| all[i].shape = shape);
                 }
@@ -269,6 +276,45 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id, m: &Mask,
     }
     ui.push_id(id, |ui| values(ed, ui, sel, first, of, m));
     ui.add_space(4.0);
+}
+
+/// What it takes to find a thing, what to do with the mouse, and how far following it through this clip is.
+fn thing(ed: &mut Editor, ui: &mut Ui, first: &Clip, at: MaskAt, m: &Mask) {
+    let p = ed.p.clone();
+    let place = p.tracks.iter().find_map(|t| Some((t, t.clips.iter().position(|c| c.id == first.id)?)));
+    let (Some((track, i)), Some(media)) = (place, p.film_of(first)) else { return };
+    let g = thing_going(&Wanted { media, clicks: m.clicks.clone(), part: track.part_shown(i, media, p.fps), now: None });
+    ui.add_space(4.0);
+    if (g.done < g.all || m.clicks.is_empty()) && !things_ready() && g.failed.is_none() {
+        ui.weak(t!("Finds what you click on and follows it. Your video stays on this computer."));
+        fetching::show(ed, ui, crate::fetch::THINGS);
+        return;
+    }
+    if m.clicks.is_empty() {
+        ui.weak(t!("Click on an object in the player."));
+        return;
+    }
+    if let Some(e) = &g.failed {
+        ui.label(egui::RichText::new(tf!("Following it failed: {e}")).color(theme::KEY));
+    } else if g.nobody {
+        ui.label(egui::RichText::new(t!("Nothing was found there, so the clip is empty. Click somewhere else.")).color(theme::KEY));
+    } else if g.done < g.all {
+        ui.horizontal(|ui| {
+            if ui.button(if g.stopped { t!("Keep following") } else { t!("Stop") }).clicked() {
+                things_stop(media, !g.stopped);
+            }
+            let x = g.done as f32 / g.all as f32;
+            fetching::bar(ui, x, (ui.available_width() - 44.0).max(40.0));
+            ui.label(format!("{:.0} %", (x * 100.0).floor()));
+        });
+        ui.weak(t!("Following it through the clip. Where it loses the object, go there and click again."));
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));
+    }
+    if ui.button(t!("Start over")).on_hover_text(t!("Forget all clicks")).clicked()
+        && let Some(m) = ed.edit().clip_mut(first.id).and_then(|c| c.mask_mut(at))
+    {
+        m.clicks.clear();
+    }
 }
 
 /// For a shape that is drawn after something from picture to picture.
@@ -313,6 +359,9 @@ fn values(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id, m: &Mas
         ui.weak(t!("Draw the shape in the player. Click for corners, press and drag for curves."));
         return;
     }
+    if m.shape == Form::Thing {
+        thing(ed, ui, first, (of, m.id), m);
+    }
     let slot = |key: &str, part: u8| m.slot(of, key, part);
     if let Some(shape) = m.shape_slot(of) {
         let all = line(ui, theme::ROW);
@@ -330,7 +379,9 @@ fn values(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, of: Id, m: &Mas
             row::show(ed, ui, sel, name, s);
         }
     }
-    super::trace::goes_with(ed, ui, sel, first, super::trace::On::Mask((of, m.id)));
+    if m.shape != Form::Thing {
+        super::trace::goes_with(ed, ui, sel, first, super::trace::On::Mask((of, m.id)));
+    }
     for (name, one, two) in
         [(t!("Position"), (t!("X "), "centre", 0), (t!("Y "), "centre", 1)), (t!("Size"), (t!("W "), "width", 0), (t!("H "), "height", 0))]
     {

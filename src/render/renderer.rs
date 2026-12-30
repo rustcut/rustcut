@@ -864,6 +864,9 @@ impl Renderer {
                 // before the picture of now, so the decoder only has to go forwards
                 ready &= self.steady.tell(p, track, i, t, &mut effects, wait);
                 self.looking |= !super::people::tell(p, track, i, frame - c.start, &mut effects);
+                for e in &mut effects {
+                    self.looking |= !super::people::outline(p, c, frame - c.start, &mut e.masks, false);
+                }
                 let older = self.older(p, c, key, &mut effects, &leads, frame, size, wait, &mut ready);
                 let (pic, natural) = match &c.kind {
                     Kind::Text(s) => {
@@ -1126,7 +1129,8 @@ impl Renderer {
                     }
                 };
 
-                let masks = now.masks_at(t);
+                let mut masks = now.masks_at(t);
+                self.looking |= !super::people::outline(p, c, frame - c.start, &mut masks, true);
                 // letters that mix with the picture below have to become one picture first, they overlap
                 if body.is_none()
                     && effects.is_empty()

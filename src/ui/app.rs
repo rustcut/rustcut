@@ -172,6 +172,7 @@ impl eframe::App for App {
         crate::update::stop();
         crate::speech::stop();
         crate::media::people_leave();
+        crate::media::things_leave();
         self.space.save();
         self.ed.proxies.keep(&[], 0); // stops the ffmpeg that is making one, before an update replaces it
         let ready = match std::mem::take(&mut *self.ed.update.lock().unwrap()) {

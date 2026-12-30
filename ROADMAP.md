@@ -10,16 +10,16 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 |---|---|---|---|---|
 | 0.1 | Cut a real video and export it | 44 | 3 | 47 |
 | 0.2 | Animate anything: keyframes, tweens, speed ramps | 27 | 2 | 29 |
-| 0.3 | Effects, masks, green screen, transitions, 3D | 22 | 11 | 33 |
+| 0.3 | Effects, masks, green screen, transitions, 3D | 23 | 10 | 33 |
 | 0.4 | Text, speech to text, captions, editing by transcript | 8 | 10 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
 | 0.7 | Large projects and several cameras | 4 | 10 | 23 |
-| 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 14 |
+| 0.8 | Background removal, tracking and other smart tools | 3 | 3 | 14 |
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 14 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 146 of 270 done, 77 started.
+**Until production:** 148 of 270 done, 75 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -307,7 +307,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 
 **Picture**
 - [ ] Background removal without a green screen † *So far: finds people in videos and photos, in the background and without a graphics card. Not things or animals, and one can not paint what was missed.*
-- [ ] Select any object with a click and follow it through the shot. *So far: a box drawn around it, or one of a usual size with a click, is followed both ways.*
+- [x] Select any object with a click and follow it through the shot. *A mask called Object. Following takes about a second for each picture, and single hairs are lost.*
 - [ ] Remove an object and fill in what was behind it
 - [ ] Point, planar, face and 3D camera tracking. *So far: things and flat surfaces with four corners, not the camera.*
 - [x] Attach text, stickers, masks and effects to anything tracked

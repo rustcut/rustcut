@@ -1169,6 +1169,7 @@ impl Editor {
             self.people_from = self.head();
         }
         crate::media::people_wanted(&crate::render::people_in(&self.p, self.people_from, (0, i64::MAX)));
+        crate::media::things_wanted(&crate::render::things_in(&self.p, self.people_from, (0, i64::MAX)));
         self.proxies.slow_down(self.rate != 0.0 || self.viewer.rate != 0.0);
         self.renderer.pool.use_proxies(&self.proxies, self.settings.proxies == UseProxies::Always);
         self.toasts.retain(|t| t.2.elapsed().as_secs() < if t.1 { 10 } else { 4 });

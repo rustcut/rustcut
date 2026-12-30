@@ -41,6 +41,7 @@ pub use scenes::*;
 pub use spec::*;
 pub use steady::*;
 pub use stream::*;
+pub use things::*;
 pub use thumbs::*;
 pub use timecode::*;
 pub use tools::*;
@@ -50,10 +51,12 @@ pub use trace::*;
 pub fn forget(path: &std::path::Path) {
     steady::forget_way(path);
     people::forget_film(path);
+    things::forget_things(path);
 }
 
 /// Look again at files that could not be looked at: they came back, or ffmpeg did.
 pub fn forget_failures() {
     steady::forget_ways();
     people::forget_films();
+    things::forget_lost_things();
 }

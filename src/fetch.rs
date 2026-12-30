@@ -31,7 +31,10 @@ const PARAKEET: &str = "https://huggingface.co/ggml-org/parakeet-GGUF/resolve/35
 // Only from its authors, and never in our package: docs/DECISIONS.md says what is known about its licence
 const MATTING: &str = "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/";
 
-pub static ALL: [Item; 3] = [
+// Meta puts code and weights under Apache-2.0
+const EDGETAM: &str = "https://huggingface.co/facebook/EdgeTAM/resolve/14d7ecc48c656b94e5184519f698cd5386c5a2bf/";
+
+pub static ALL: [Item; 4] = [
     Item {
         file: "ggml-parakeet-tdt-0.6b-v3-q4_k.bin",
         name: "Parakeet, by NVIDIA",
@@ -56,9 +59,19 @@ pub static ALL: [Item; 3] = [
         size: 7_503_483,
         sha256: "6a0d5ce6cc17702613be548559879b4521ed424cfe14ddc48d1acaa44d616f64",
     },
+    Item {
+        file: "edgetam.pt",
+        name: "EdgeTAM, by Meta",
+        about: "Finds what you click on in a video, and follows it",
+        from: EDGETAM,
+        size: 56_116_523,
+        sha256: "ed2d4850b8792c239689b043c47046ec239b6e808a3d9b6ae676c803fd8780df",
+    },
 ];
 /// the one that finds people
 pub static PEOPLE: &Item = &ALL[2];
+/// the one that finds things
+pub static THINGS: &Item = &ALL[3];
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum State {

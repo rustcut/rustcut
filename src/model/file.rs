@@ -117,6 +117,7 @@ impl Project {
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let needs = match () {
+            _ if text.contains("\"shape\":\"Thing\"") => THINGS,
             _ if self.media.iter().any(Media::hides) => HIDES,
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
             _ if rows => TICKER_GAP,

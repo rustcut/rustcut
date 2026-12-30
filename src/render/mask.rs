@@ -186,12 +186,14 @@ impl MaskPainter {
         let [l, t, r, b] = scene.all;
         let picture = [(r - l) * full[0], (b - t) * full[1]];
         let middle = [(l + r) / 2.0 * full[0], (t + b) / 2.0 * full[1]].map(|x| x / small + pad);
-        let mut line = m.outline(picture.map(|x| x / scene.unit), unit);
-        line.iter_mut().for_each(|p| *p = [p[0] + middle[0], p[1] + middle[1]]);
-        line.dedup();
+        let mut lines = m.lines(picture.map(|x| x / scene.unit), unit);
+        for line in &mut lines {
+            line.iter_mut().for_each(|p| *p = [p[0] + middle[0], p[1] + middle[1]]);
+            line.dedup();
+        }
 
         let expand = m.expand * unit;
-        let vertices = triangles(&line, expand.abs() + 1.5);
+        let vertices = lines.iter().flat_map(|l| triangles(l, expand.abs() + 1.5)).collect::<Vec<_>>();
         let job = Job { size: on, expand, reach, raw: 1.0, ..Default::default() };
         let take = |shelf: &mut Shelf, format| shelf.take(d, on[0] as u32, on[1] as u32, format);
         let mut now = take(shelf, RAW);

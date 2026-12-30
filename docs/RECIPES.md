@@ -99,6 +99,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | start following something from code, like a detector of faces would | `ed.mark_thing(clip, corners, flat, Then::Nothing)`, without a window `media::follow_thing(media, &Chase { mark, .. }, &watch)` |
 | where it stands in the world | `stands_in_space(p, clip, frame, leads)`, with leads from `leads_with(p, clip, Some(clip.family()))` |
 | where a new shot begins in a file | `media::scene_changes(media, part, go)`, seconds of the file, exact also at a variable rate. Cut a clip there: `p.cut_at_scenes(id, &seconds)` |
+| the line around a thing that was clicked on | `media::thing_at`, None until it was looked at. Everything the project needs: `render::things_in`, for `things_wanted` in the window and `things_finish` before an export. In a mask that is ready to be drawn it is in `MaskNow::rings` |
 | who is in the picture of a file | `media::people_at`, which part of it a clip shows: `track.part_shown`. The window asks for the whole project once per picture (`people_wanted`), an export finishes all of it before it draws (`people_finish`). In tests bright things are people, nothing has to be fetched |
 | rows of the details panel | `ui/inspector`: `Sel` for several clips at once, `row::group` for a heading, `row::show` for a value of any kind with its keys, `Row` |
 | an easing picker | `inspector_animation::ease_button` |
@@ -375,6 +376,10 @@ tools/remote.sh "RUSTCUT_PEOPLE=~/rvm_mobilenetv3_fp16.onnx RUSTCUT_FOOTAGE=~/pe
 ```
 
 A build for development looks ten times slower than a release. The window takes the file from another address with `RUSTCUT_MODELS=file:///folder/`.
+
+## Finding things
+
+Tests take bright things for the one that was clicked on and need no download. The real network is compared with that of its authors by `tools/things.py`, which says how. In the window it can come from a folder: `XDG_DATA_HOME=/tmp/rustcut-<yours>-data RUSTCUT_MODELS=file:///folder/`. A build for development is far too slow for it, `CARGO_PROFILE_DEV_OPT_LEVEL=2` makes it usable.
 
 ## Comparing Lottie files
 

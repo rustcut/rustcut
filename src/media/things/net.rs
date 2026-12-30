@@ -35,7 +35,8 @@ pub struct Sight {
 pub struct Found {
     pub mask: Vec<f32>,
     pub there: f32,
-    short: Vec<f32>,
+    /// all of it in a few numbers, for the memory
+    pub short: Vec<f32>,
 }
 
 /// the picture of a thing in one frame, 512 tokens of 64 numbers
@@ -198,12 +199,6 @@ impl Net {
             println!("{} folds", net.folds.len());
         }
         (net.folds.len() == FOLDS && net.plain.contains_key("spatial_perceiver.latents_2d")).then_some(net)
-    }
-
-    /// as on a processor from before 2013
-    #[cfg(test)]
-    pub fn slowly(&mut self) {
-        self.crew.quick = false;
     }
 
     fn go(&self, name: &str, x: &Map, then: Then) -> Map {

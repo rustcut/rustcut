@@ -85,6 +85,7 @@ mod template;
 #[cfg(test)]
 pub mod tests;
 mod text_style;
+mod thing;
 mod time;
 mod timeline;
 #[cfg(test)]
@@ -153,6 +154,7 @@ pub use take::*;
 pub use talk::*;
 pub use template::*;
 pub use text_style::*;
+pub use thing::*;
 pub use time::*;
 pub use timeline::*;
 pub use timing::*;
