@@ -200,7 +200,11 @@ impl Item {
         // two windows that write into one file make rubbish. The system lets go of the lock when one of them crashes
         let lock = at.with_extension("lock");
         let held = std::fs::File::options().read(true).write(true).create(true).truncate(false).open(lock).map_err(plain)?;
-        held.try_lock().map_err(|_| t!("Another rustcut window is already downloading it"))?;
+        // a program that is being started has our open files for a moment, so one no is not enough
+        let mine = (0..20).any(|_| held.try_lock().is_ok() || std::thread::sleep(std::time::Duration::from_millis(50)) != ());
+        if !mine {
+            return Err(t!("Another rustcut window is already downloading it").into());
+        }
         if length(&part) > self.size {
             std::fs::remove_file(&part).map_err(plain)?;
         }

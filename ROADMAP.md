@@ -11,7 +11,7 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.1 | Cut a real video and export it | 44 | 3 | 47 |
 | 0.2 | Animate anything: keyframes, tweens, speed ramps | 27 | 2 | 29 |
 | 0.3 | Effects, masks, green screen, transitions, 3D | 23 | 10 | 33 |
-| 0.4 | Text, speech to text, captions, editing by transcript | 13 | 10 | 25 |
+| 0.4 | Text, speech to text, captions, editing by transcript | 17 | 7 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
 | 0.7 | Large projects and several cameras | 6 | 12 | 23 |
@@ -19,7 +19,7 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 12 | 16 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
-**Until production:** 159 of 270 done, 79 started.
+**Until production:** 163 of 270 done, 76 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -179,12 +179,12 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 ## 0.4: text and captions
 
 **Text**
-- [ ] Several styles in one text, with kerning, line spacing, paragraph boxes and alignment. *So far: alignment, one style per text.*
-- [ ] Multiple outlines and shadows, gradients, textures, glow and background shapes. *So far: all but the background shapes.*
-- [ ] Text on a path, curved text, vertical text and variable fonts
+- [x] Several styles in one text, with kerning, line spacing, paragraph boxes and alignment. *Select a word in the field or in the player and give it its own font, size, weight or colour.*
+- [x] Multiple outlines and shadows, gradients, textures, glow and background shapes
+- [ ] Text on a path, curved text, vertical text and variable fonts. *So far: text on a circle with keyframes, and vertical text. Not along a drawn line, and no weights between those of a font.*
 - [ ] Right-to-left and complex scripts, colour emoji, fallback for missing letters. *So far: built in, not tried yet.*
-- [ ] Animation per letter, word or line: typewriter, wave, scramble, bounce, counter. *So far: typewriter, rise, pop, fly, wave and jitter.*
-- [ ] Title, lower third, credit roll and chat bubble templates. *So far: 12 ready text styles.*
+- [x] Animation per letter, word or line: typewriter, wave, scramble, bounce, counter
+- [x] Title, lower third, credit roll and chat bubble templates
 - [x] Favourite fonts, fonts straight from a file, and projects that carry their fonts along
 
 **Speech to text**
