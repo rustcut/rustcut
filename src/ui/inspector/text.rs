@@ -4,7 +4,7 @@ use crate::model::*;
 use crate::ui::library::{self, pictures, styles, text_texture};
 use crate::ui::speech::{HOWS, say};
 use crate::ui::widgets::{choice, icon_at, icons, ring, toggle};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, spelling, theme};
 use eframe::egui::text::CCursorRange;
 use eframe::egui::{self, Color32, Popup, PopupCloseBehavior, Rect, Sense, TextEdit, Ui, pos2, vec2};
 use std::collections::BTreeSet;
@@ -212,7 +212,10 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let (text, mixed) = look(sel, |s| s.text.clone());
     let mut new = if mixed { String::new() } else { text };
     let id = ui.scope_id().with("words");
+    let lines = spelling::lines(ed, id, &new, vec![]);
+    let mut layout = |ui: &Ui, text: &dyn egui::TextBuffer, wide: f32| spelling::laid(ui, text.as_str(), &lines, wide);
     let out = TextEdit::multiline(&mut new)
+        .layouter(&mut layout)
         .id(id)
         .desired_width(f32::INFINITY)
         .desired_rows(3)
@@ -220,6 +223,8 @@ fn words(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         .show(ui);
     crate::ui::tutorial::spot(ui, "words", out.response.rect);
     if out.response.changed() {
+        style(ed, sel, |s| s.text = new.clone());
+    } else if let Some(new) = spelling::menu(ed, ui, &out, &new, &lines) {
         style(ed, sel, |s| s.text = new.clone());
     }
     if ed.focus_text {

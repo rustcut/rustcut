@@ -43,6 +43,7 @@ mod shared;
 mod source;
 mod spectrum;
 mod speech;
+mod spelling;
 mod templates;
 #[cfg(test)]
 mod tests;

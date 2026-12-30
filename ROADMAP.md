@@ -479,7 +479,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Search footage by describing what is in it
 - [ ] First rough cut from raw footage, fully editable afterwards
 - [ ] Suggest matching sound effects and cutaway shots from your own library
-- [ ] Spelling check for texts and captions
+- [x] Spelling check for texts and captions. *With the dictionaries of the system. On Linux hunspell has to be installed.*
 
 ## Who it has to work for
 

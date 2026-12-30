@@ -127,6 +127,7 @@ pub struct Settings {
     pub speech: speech::Choice,
     /// names and terms, one on each line, see speech/known.rs
     pub words: String,
+    pub check_spelling: bool,
     pub export_presets: BTreeMap<String, export::Choice>,
     /// speed curves the user saved
     pub curves: BTreeMap<String, crate::model::Bend>,
@@ -189,6 +190,7 @@ impl Default for Settings {
             tools: Default::default(),
             speech: Default::default(),
             words: String::new(),
+            check_spelling: true,
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
             other: Map::new(),

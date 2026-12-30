@@ -131,7 +131,7 @@ fn best(wanted: Vec<String>) -> Option<usize> {
 }
 
 /// The languages of the system, the best first.
-fn system() -> Vec<String> {
+pub fn system() -> Vec<String> {
     #[cfg(windows)]
     {
         #[link(name = "kernel32")]

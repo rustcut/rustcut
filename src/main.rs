@@ -21,6 +21,7 @@ mod plugins;
 mod presence;
 mod render;
 mod speech;
+mod spell;
 mod template;
 mod ui;
 mod update;

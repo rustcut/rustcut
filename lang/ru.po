@@ -12115,6 +12115,18 @@ msgstr "Сочетания клавиш для печати"
 msgid "Save all shortcuts in a text file. Print it with a fixed-width font."
 msgstr "Сохраните все сочетания клавиш в текстовом файле. Для печати выберите моноширинный шрифт."
 
+msgid "Looking for dictionaries"
+msgstr "Поиск словарей"
+
+msgid "There is no dictionary. Install hunspell and one for your language, on Ubuntu for example hunspell-en-us"
+msgstr "Словарей нет. Установите hunspell и словарь своего языка, в Ubuntu это, например, hunspell-ru"
+
+msgid "Your system has no dictionary for your languages. You can add one in its language settings"
+msgstr "В системе нет словаря для ваших языков. Его можно добавить в языковых настройках системы"
+
+msgid "Underlines words in titles and captions that no dictionary has. A right click corrects them. In use: {}"
+msgstr "Подчёркивает в титрах и субтитрах слова, которых нет в словарях. Правый щелчок предложит исправления. Словари: {}"
+
 msgid "Library and timeline"
 msgstr "Библиотека и таймлайн"
 
@@ -12135,6 +12147,9 @@ msgstr "Речь и правописание"
 
 msgid "Names and terms, one on each line. Recognised speech is written like this. A line such as Jon = John always writes John"
 msgstr "Имена и термины, по одному в строке. Распознанная речь пишется так же. Строка «Димон = Дмитрий» всегда заменит первое на второе"
+
+msgid "Check spelling"
+msgstr "Проверять правописание"
 
 msgid "Saving and undo"
 msgstr "Сохранение и отмена"
@@ -12590,6 +12605,17 @@ msgstr "Там не слышно, чтобы кто-то говорил"
 
 msgid "You changed the video while it was listening. Captions after that point may be too early or too late"
 msgstr "Пока шло прослушивание, видео изменилось. После этого места субтитры могут спешить или отставать"
+
+# ---------- ui/spelling.rs ----------
+
+msgid "No suggestions"
+msgstr "Нет вариантов"
+
+msgid "Add to my words"
+msgstr "Добавить в «Мои слова»"
+
+msgid "Names and terms, the list is in the settings"
+msgstr "Имена и термины, список лежит в настройках"
 
 # ---------- ui/templates.rs ----------
 

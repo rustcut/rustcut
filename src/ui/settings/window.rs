@@ -353,6 +353,17 @@ fn general(ed: &mut Editor, find: Find, ui: &mut Ui) {
 }
 
 fn editing(ed: &mut Editor, find: Find, ui: &mut Ui) {
+    let speech = ed.settings.speech.language.clone();
+    let spelling = match ed.spell.languages(&ed.ctx, || vec![speech]) {
+        None => t!("Looking for dictionaries").into(),
+        Some([]) if cfg!(target_os = "linux") => {
+            t!("There is no dictionary. Install hunspell and one for your language, on Ubuntu for example hunspell-en-us").into()
+        }
+        Some([]) => t!("Your system has no dictionary for your languages. You can add one in its language settings").into(),
+        Some(all) => {
+            tf!("Underlines words in titles and captions that no dictionary has. A right click corrects them. In use: {}", all.join(", "))
+        }
+    };
     let s = &mut ed.settings;
     group(ui, find, "Library and timeline");
     row(
@@ -377,6 +388,9 @@ fn editing(ed: &mut Editor, find: Find, ui: &mut Ui) {
                 ui.add(TextEdit::multiline(&mut s.words).desired_width(180.0).desired_rows(6));
             });
         });
+    });
+    row(ui, find, "Check spelling", &spelling, |ui| {
+        ui.checkbox(&mut s.check_spelling, "");
     });
     group(ui, find, "Saving and undo");
     row(
