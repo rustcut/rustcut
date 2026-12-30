@@ -254,6 +254,7 @@ impl Project {
             luts: tables.into_values().collect(),
             plugins: self.plugin_parts(),
             effect_files: self.needed_files(),
+            fonts: self.needed_fonts(),
             ..self.clone()
         };
         p.media.iter_mut().for_each(|m| m.path = away::shown(&m.path));

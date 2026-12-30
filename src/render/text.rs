@@ -1,11 +1,13 @@
 use crate::media::Frame;
-use crate::model::{EMOJI, How, TextStyle};
-use cosmic_text::fontdb::{Database, FaceInfo, ID, Source};
+use crate::model::{EMOJI, How, TextStyle, font_files, font_files_changed, varies};
+use cosmic_text::fontdb::{Database, FaceInfo, ID, Query, Source};
 use cosmic_text::{
-    Align, Attrs, Buffer, Color, Fallback, Family, FontSystem, Metrics, PlatformFallback, Shaping, Style, SwashCache, Weight,
+    Align, Attrs, Buffer, CacheKey, Color, Command, Fallback, Family, FontSystem, LayoutGlyph, Metrics, PlatformFallback, Shaping, Style,
+    SwashCache, Weight,
 };
 use std::collections::BTreeSet;
 use std::sync::{Arc, LazyLock};
+use zeno::Vector;
 
 /// how much larger a word gets while it is said
 const POP: f32 = 0.14;
@@ -31,10 +33,23 @@ pub struct Letters {
     pub places: Vec<Caret>,
 }
 
+impl Letters {
+    fn none(size: f32) -> Letters {
+        Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], size, places: vec![] }
+    }
+}
+
+/// How large a letter of a font from a file may be, in sizes of the text. The longest ligatures have about twenty. In a damaged
+/// file one can be endless, and there is no memory for a picture of that.
+const MOST_EMS: f32 = 32.0;
+
 pub struct Text {
     fonts: FontSystem,
     cache: SwashCache,
     emoji: Vec<ID>,
+    /// fonts from files, see font_file.rs, and which state of them this is
+    own: Vec<ID>,
+    known: usize,
     /// a font of this computer for figures that the wished one does not have
     figures: String,
     /// how many pixels a side of a texture may have
@@ -70,22 +85,31 @@ static FONTS: LazyLock<(String, Database)> = LazyLock::new(|| {
     let (locale, mut db) = FontSystem::new().into_locale_and_db();
     db.load_font_source(Source::Binary(Arc::new(epaint_default_fonts::UBUNTU_LIGHT))); // a system without fonts would panic
     db.load_font_source(Source::Binary(Arc::new(include_bytes!("../../assets/Twemoji.ttf"))));
-    // a font only stands in for another one of its weight, and there are no bold emoji
+    // a font only stands in for another one of its weight, and there is one of the emoji
     let regular = db.faces().find(|f| f.families.iter().any(|f| f.0 == EMOJI)).cloned();
-    regular.into_iter().for_each(|f| _ = db.push_face_info(FaceInfo { weight: Weight::BOLD, ..f }));
+    let others = [100, 200, 300, 500, 600, 700, 800, 900].map(Weight);
+    regular.iter().for_each(|f| others.iter().for_each(|w| _ = db.push_face_info(FaceInfo { weight: *w, ..f.clone() })));
     (locale, db)
 });
 
 impl Default for Text {
     fn default() -> Self {
-        let (locale, db) = FONTS.clone();
+        let known = font_files_changed();
+        let (locale, mut db) = FONTS.clone();
+        let mut own = vec![];
+        for f in font_files() {
+            // what a stranger's project calls Arial is not put in place of the one that is here
+            if f.path.is_some() || !db.faces().any(|x| x.families.iter().any(|x| f.names.contains(&x.0))) {
+                own.extend(db.load_font_source(Source::Binary(f.bytes)));
+            }
+        }
         let has = |name: &str| db.faces().any(|f| f.families.iter().any(|f| f.0 == name));
         let usual = PlatformFallback.common_fallback().iter().find(|n| !n.contains("Emoji") && !n.contains("Symbol") && has(n));
         let figures = usual.unwrap_or(&"Ubuntu").to_string();
         let emoji = db.faces().filter(|f| f.families.iter().any(|f| f.0 == EMOJI)).map(|f| f.id).collect();
         let fonts =
             FontSystem::new_with_locale_and_db_and_fallback(locale, db, Own([&[EMOJI], PlatformFallback.common_fallback()].concat()));
-        Text { fonts, cache: SwashCache::new(), emoji, figures, most: 8192, band: 1 << 20 }
+        Text { fonts, cache: SwashCache::new(), emoji, own, known, figures, most: 8192, band: 1 << 20 }
     }
 }
 
@@ -93,6 +117,42 @@ impl Default for Text {
 pub type FontFile = (String, Arc<dyn AsRef<[u8]> + Send + Sync>, u32);
 
 impl Text {
+    /// Takes in fonts that came or went since the last time. True when there were some.
+    pub fn renew(&mut self) -> bool {
+        let old = self.known != font_files_changed();
+        if old {
+            *self = Text { most: self.most, band: self.band, ..Default::default() };
+        }
+        old
+    }
+
+    /// The weight of the face that is closest to what is wished. cosmic-text takes another font when a family does not have the
+    /// very weight, and most fonts for titles have only one.
+    fn weight(&self, family: Family, style: Style, bold: bool) -> Weight {
+        let weight = if bold { Weight::BOLD } else { Weight::NORMAL };
+        let db = self.fonts.db();
+        let face = db.query(&Query { families: &[family], weight, stretch: Default::default(), style }).and_then(|id| db.face(id));
+        let Some(face) = face.filter(|f| f.weight != weight) else { return weight };
+        if db.with_face_data(face.id, varies) == Some(true) { weight } else { face.weight }
+    }
+
+    /// Can this letter be drawn? See `MOST_EMS`.
+    fn sane(&mut self, key: CacheKey) -> bool {
+        if !self.own.contains(&key.font_id) {
+            return true;
+        }
+        let far = MOST_EMS * f32::from_bits(key.font_size_bits);
+        let near = |p: &Vector| p.x.abs() <= far && p.y.abs() <= far;
+        self.cache.get_outline_commands(&mut self.fonts, key).is_none_or(|all| {
+            all.iter().all(|c| match c {
+                Command::MoveTo(a) | Command::LineTo(a) => near(a),
+                Command::QuadTo(a, b) => near(a) && near(b),
+                Command::CurveTo(a, b, c) => near(a) && near(b) && near(c),
+                Command::Close => true,
+            })
+        })
+    }
+
     pub fn fonts(&self) -> Vec<String> {
         let mut names: Vec<String> = self.fonts.db().faces().filter_map(|f| Some(f.families.first()?.0.clone())).collect();
         names.retain(|n| n != EMOJI);
@@ -164,11 +224,9 @@ impl Text {
         let mut b = Buffer::new(&mut self.fonts, Metrics::new(size, size * 1.2));
         b.set_size(Some(w as f32 * s.wide.unwrap_or(0.9)), None);
         let family = if s.font.is_empty() { Family::SansSerif } else { Family::Name(&s.font) };
-        let attrs = Attrs::new().family(family).weight(if s.bold { Weight::BOLD } else { Weight::NORMAL }).style(if s.italic {
-            Style::Italic
-        } else {
-            Style::Normal
-        });
+        let slant = if s.italic { Style::Italic } else { Style::Normal };
+        let weight = |t: &Text, family| t.weight(family, slant, s.bold);
+        let attrs = Attrs::new().family(family).weight(weight(self, family)).style(slant);
         let align = [Align::Left, Align::Center, Align::Right][(s.align.clamp(-1, 1) + 1) as usize];
         b.set_text(&s.text, &attrs, Shaping::Advanced, Some(align));
         b.shape_until_scroll(&mut self.fonts, false);
@@ -177,13 +235,20 @@ impl Text {
             b.layout_runs().flat_map(|r| r.glyphs.iter().filter(|g| self.emoji.contains(&g.font_id)).map(move |g| &r.text[g.start..]));
         let lost: BTreeSet<char> = glyphs.filter(|t| s.font != EMOJI && bare(t)).filter_map(|t| t.chars().next()).collect();
         if !lost.is_empty() {
-            let own = attrs.clone().family(Family::Name(&self.figures));
+            let own = Family::Name(&self.figures);
+            let own = attrs.clone().family(own).weight(weight(self, own));
             let spans = s.text.char_indices().map(|(i, c)| {
                 let letter = lost.contains(&c) && bare(&s.text[i..]);
                 (&s.text[i..i + c.len_utf8()], if letter { own.clone() } else { attrs.clone() })
             });
             b.set_rich_text(spans, &attrs, Shaping::Advanced, Some(align));
             b.shape_until_scroll(&mut self.fonts, false);
+        }
+
+        let wild = |g: &LayoutGlyph| self.own.contains(&g.font_id) && !(g.w.abs() <= MOST_EMS * size);
+        if b.layout_runs().any(|r| r.glyphs.iter().any(wild)) {
+            let plain = TextStyle { font: String::new(), ..s.clone() };
+            return if s.font.is_empty() { Ok(Letters::none(size)) } else { self.paint(&plain, w, h, split) };
         }
 
         let long_line = w as f32 * s.wide.unwrap_or(0.9);
@@ -223,6 +288,9 @@ impl Text {
                 let [r, g, bl] = say.map_or([r, g, bl], |(say, _)| [say.color[0], say.color[1], say.color[2]]);
                 let pop = say.filter(|(say, _)| say.how == How::Pop).map(|(_, grown)| 1.0 + most * f32::from(grown) / 4.0);
                 let at = glyph.physical((0.0, run.line_y), 1.0);
+                if !self.sane(at.cache_key) {
+                    continue;
+                }
                 self.cache.with_pixels(&mut self.fonts, at.cache_key, Color::rgba(r, g, bl, 255), |x, y, c| {
                     if c.a() == 0 {
                         return;
@@ -237,6 +305,9 @@ impl Text {
                 });
                 if let Some(k) = pop {
                     let at = glyph.physical(((left + right) / 2.0 * (1.0 - k), run.line_y + size * 0.3 * (k - 1.0)), k);
+                    if !self.sane(at.cache_key) {
+                        continue;
+                    }
                     self.cache.with_pixels(&mut self.fonts, at.cache_key, Color::rgba(r, g, bl, 255), |x, y, c| {
                         if c.a() > 0 {
                             dots.push((x + at.x, y + at.y, c, n));
@@ -246,7 +317,7 @@ impl Text {
             }
         }
         if dots.is_empty() {
-            return Ok(Letters { frame: Frame { w: 2, h: 2, rgba: true, data: vec![0; 16] }, boxes: vec![], size, places: vec![] });
+            return Ok(Letters::none(size));
         }
 
         if let Some(wide) = s.wide {
@@ -525,6 +596,75 @@ fn blur(src: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
 mod tests {
     use super::*;
     use crate::model::{Emoji, emoji};
+
+    /// `ROUNDS=20000` looks for longer.
+    #[test]
+    fn a_damaged_font_draws_something_or_nothing() {
+        let whole = crate::model::font_file::tests::font("Broken", 0);
+        let rounds = std::env::var("ROUNDS").ok().and_then(|r| r.parse().ok()).unwrap_or(150);
+        let mut seed = 1u32;
+        let mut dice = |most: usize| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (seed >> 8) as usize % most
+        };
+        let (mut read, mut most) = (0, 0);
+        for _ in 0..rounds {
+            let mut b = whole.clone();
+            for _ in 0..1 + dice(40) {
+                let at = if dice(3) == 0 { dice(300) } else { dice(b.len()) };
+                b[at] = [0, 255, 127, dice(256) as u8][dice(4)];
+            }
+            b.truncate(if dice(5) == 0 { dice(b.len()) } else { b.len() });
+            let Ok(font) = crate::model::read_font(b) else { continue };
+            read += 1;
+            let mut t = Text::default();
+            t.own = t.fonts.db_mut().load_font_source(Source::Binary(font.bytes)).to_vec();
+            let start = std::time::Instant::now();
+            for size in [30.0, 300.0] {
+                let s = TextStyle { text: "Abg fi 012\n\u{416}\u{e4}".into(), font: font.names[0].clone(), size, ..Default::default() };
+                let f = t.draw(&s, 640, 360);
+                most = most.max(f.w * f.h);
+            }
+            assert!(start.elapsed().as_secs() < 20, "it holds up the window");
+        }
+        println!("{read} of {rounds} were read, the largest picture had {most} pixels");
+        assert!(read > rounds / 10);
+    }
+
+    #[test]
+    fn a_letter_as_large_as_a_house_is_left_out() {
+        let mut b = crate::model::font_file::tests::font("Houses", 0);
+        // 16 units for the size of a letter that has a thousand
+        let head = (12..).step_by(16).find(|t| &b[*t..t + 4] == b"head").unwrap();
+        let at = u32::from_be_bytes(b[head + 8..head + 12].try_into().unwrap()) as usize;
+        b[at + 18..at + 20].copy_from_slice(&[0, 16]);
+        let mut t = Text::default();
+        t.own = t.fonts.db_mut().load_font_source(Source::Binary(Arc::new(b))).to_vec();
+        assert_eq!(t.own.len(), 1);
+        let s = |font: &str| TextStyle { text: "W".into(), font: font.into(), size: 500.0, ..Default::default() };
+        assert_eq!(t.draw(&s("Houses"), 1920, 1080).data, t.draw(&s(""), 1920, 1080).data, "the usual font stands in");
+        let key = |id| CacheKey::new(id, 58, 100.0, (0.0, 0.0), Weight(300), cosmic_text::CacheKeyFlags::empty()).0;
+        assert!(!t.sane(key(t.own[0])));
+        let b = crate::model::font_file::tests::font("Houses", 0);
+        t.own = t.fonts.db_mut().load_font_source(Source::Binary(Arc::new(b))).to_vec();
+        assert!(t.sane(key(t.own[0])));
+    }
+
+    #[test]
+    fn a_font_with_one_weight_is_used_for_bold_too() {
+        let mut t = Text::default();
+        let b = crate::model::font_file::tests::font("Lonely", 0);
+        t.own = t.fonts.db_mut().load_font_source(Source::Binary(Arc::new(b))).to_vec();
+        let mut wide = |font: &str, bold: bool| {
+            let s = TextStyle { text: "Wavy 1 \u{1f525}".into(), font: font.into(), bold, ..Default::default() };
+            t.draw(&s, 1920, 1080)
+        };
+        let (thin, bold, other) = (wide("Lonely", false), wide("Lonely", true), wide("", true));
+        assert_eq!(thin.data, bold.data);
+        assert_ne!(thin.w, other.w);
+        let flames = |f: &Frame| f.data.chunks(4).filter(|p| p[3] > 250 && p[0] > 200 && p[2] < 90).count();
+        assert!(flames(&thin) > 100 && flames(&other) > 100, "and the emoji are still ours");
+    }
 
     #[test]
     fn figures_are_letters_and_no_emoji() {

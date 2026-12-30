@@ -1,16 +1,15 @@
 use super::row::{self, GAP, Row, changed, color, group, line, reset, take};
 use super::{Sel, space};
 use crate::model::*;
-use crate::ui::library::{self, pictures, styles, text_texture};
+use crate::ui::library::{self, pictures, styles};
 use crate::ui::saved::{self, TextLook};
 use crate::ui::speech::{HOWS, say};
-use crate::ui::widgets::{choice, icon_at, icons, ring, toggle};
-use crate::ui::{Editor, theme};
+use crate::ui::widgets::{choice, elide, icon_at, icons, ring, toggle};
+use crate::ui::{Editor, fonts, theme};
 use eframe::egui::text::CCursorRange;
 use eframe::egui::{self, Color32, Popup, PopupCloseBehavior, Rect, Response, Sense, TextEdit, Ui, pos2, vec2};
 use std::cell::Cell;
 use std::collections::BTreeSet;
-use std::sync::Arc;
 
 /// what others open it by
 pub const TAB: &str = "Text";
@@ -263,10 +262,13 @@ fn keep(ed: &mut Editor, ui: &mut Ui, sel: &Sel, rect: Rect) {
     Popup::menu(&r).close_behavior(PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(260.0);
         let text = t!("Keeps the font, size, colours, place and ready-made animations for every project. Not the words.");
-        ui.add(egui::Label::new(egui::RichText::new(text).weak()).wrap());
+        ui.horizontal_wrapped(|ui| ui.weak(text));
         let before = saved::all::<TextLook>(ui.ctx()).len();
         let look = sel.ids.first().and_then(|id| ed.p.look_of(*id)).map(TextLook);
         saved::field(ui, look.as_ref());
+        if r.clicked() {
+            saved::type_name::<TextLook>(ui.ctx());
+        }
         if saved::all::<TextLook>(ui.ctx()).len() > before {
             ui.close();
         }
@@ -295,7 +297,7 @@ fn mine(ed: &mut Editor, ui: &mut Ui, sel: &Sel, deep: bool) {
         }
         let dots = Rect::from_min_size(rect.right_top() + vec2(-20.0, 1.0), vec2(19.0, 14.0));
         saved::menu(ui, dots, r, all[i], |ui| {
-            if !captions && ui.button(t!("Use it at its place")).clicked() {
+            if !(captions && all[i].what.0.look_is_of_captions()) && ui.button(t!("Use it at its place")).clicked() {
                 place.set(Some(i));
                 ui.close();
             }
@@ -305,7 +307,7 @@ fn mine(ed: &mut Editor, ui: &mut Ui, sel: &Sel, deep: bool) {
             }
         });
     });
-    if let Some((i, there)) = place.get().map(|i| (i, true)).or(hit.map(|i| (i, captions))) {
+    if let Some((i, there)) = place.get().map(|i| (i, true)).or(hit.map(|i| (i, captions && all[i].what.0.look_is_of_captions()))) {
         ed.edit().put_look(&sel.ids, &all[i].what.0, there);
     }
     if let Some(i) = over.get()
@@ -464,8 +466,6 @@ fn swatches(ed: &mut Editor, ui: &mut Ui, sel: &Sel, slot: Slot) {
     row::keys(ed, ui, take(&mut rest, room), all, sel, &[slot]);
 }
 
-const DEFAULT: &str = "Default";
-
 fn font(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let (font, mixed) = look(sel, |s| s.font.clone());
     let mut row = Row::new(ui, "Font");
@@ -473,69 +473,28 @@ fn font(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let shown = if mixed {
         t!("mixed")
     } else if font.is_empty() {
-        t!(DEFAULT)
+        t!(fonts::DEFAULT)
     } else {
         &font
     };
     let button = row.opener(area, shown);
     let inside = area.shrink2(vec2(8.0, 0.0));
-    if mixed || font.is_empty() {
+    let lost = !mixed && !font.is_empty() && !fonts::all(ed, &row.ui).contains(&font);
+    if mixed || font.is_empty() || lost {
         row.text(inside, shown)
     } else {
-        sample(ed, &row.ui, inside.with_max_x(area.right() - 22.0), &font)
+        fonts::sample(ed, &row.ui, inside.with_max_x(area.right() - 22.0), &font)
     }
-    let find = egui::Id::unique("font search");
-    if button.clicked() {
-        ui.data_mut(|d| d.insert_temp(find, String::new()));
+    if lost {
+        let place = Row::new(ui, " ").wide();
+        elide(ui.painter(), place.left_center(), place.width(), t!("Not on this computer"), theme::SMALL, theme::KEY);
     }
     Popup::menu(&button).close_behavior(PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(area.width().max(240.0));
-        ui.spacing_mut().button_padding = vec2(8.0, 4.0);
-        let mut word: String = ui.data(|d| d.get_temp(find)).unwrap_or_default();
-        let r = ui.add(TextEdit::singleline(&mut word).hint_text(t!("Search fonts")).desired_width(f32::INFINITY));
-        if button.clicked() {
-            r.request_focus();
+        let now = Some(&font[..]).filter(|_| !mixed);
+        if let Some(f) = fonts::list(ed, ui, now, &sel.ids, button.clicked()) {
+            style(ed, sel, |s| s.font = f.clone());
+            ui.close();
         }
-        // reading the names walks every font file of the system, once is enough
-        let list = egui::Id::unique("font list");
-        let all: Arc<Vec<String>> = ui.data(|d| d.get_temp(list)).unwrap_or_else(|| {
-            let all = Arc::new([String::new()].into_iter().chain(ed.renderer.fonts()).collect::<Vec<_>>());
-            ui.data_mut(|d| d.insert_temp(list, all.clone()));
-            all
-        });
-        let low = word.to_lowercase();
-        let hits: Vec<&String> = all.iter().filter(|f| f.to_lowercase().contains(&low)).collect();
-        if hits.is_empty() {
-            ui.weak(t!("No font with that name"));
-        }
-        egui::ScrollArea::vertical().max_height(300.0).auto_shrink([false, true]).show_rows(ui, theme::BAR, hits.len(), |ui, rows| {
-            for f in &hits[rows] {
-                let line = egui::Button::selectable(**f == font && !mixed, "").min_size(vec2(ui.available_width(), theme::BAR));
-                let r = ui.add(line);
-                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, f.as_str()));
-                let rect = r.rect.shrink2(vec2(8.0, 0.0));
-                if f.is_empty() {
-                    ui.painter().text(rect.left_center(), egui::Align2::LEFT_CENTER, t!(DEFAULT), theme::BODY, theme::TEXT);
-                } else {
-                    sample(ed, ui, rect, f);
-                }
-                if r.on_hover_text(if f.is_empty() { t!(DEFAULT) } else { f.as_str() }).clicked() && (**f != font || mixed) {
-                    style(ed, sel, |s| s.font = f.to_string());
-                    ui.close();
-                }
-            }
-        });
-        ui.data_mut(|d| d.insert_temp(find, word));
     });
-}
-
-/// the name of a font in its own letters
-fn sample(ed: &mut Editor, ui: &Ui, rect: Rect, font: &str) {
-    let look = TextStyle { text: font.into(), font: font.into(), size: 80.0, bold: false, align: -1, ..Default::default() };
-    let tex = text_texture(ed, ui, egui::Id::unique(("font sample", font)), &look);
-    // a line of 80 on a canvas 1080 high is 40 pixels here
-    let size = tex.resolution_vec2() * (15.0 / 40.0);
-    let size = size * (rect.width() / size.x).min((rect.height() + 6.0) / size.y).min(1.0);
-    let at = Rect::from_min_size(pos2(rect.left(), rect.center().y - size.y / 2.0), size);
-    ui.painter().image(tex.id(), at, WHOLE, Color32::WHITE);
 }

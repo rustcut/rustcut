@@ -2692,6 +2692,17 @@ msgstr "{} не проект rustcut: {e}"
 msgid "is damaged"
 msgstr "повреждён"
 
+# ---------- model/font_file.rs ----------
+
+msgid "the file is too large"
+msgstr "файл слишком большой"
+
+msgid "this is not a font rustcut can read, it takes .ttf, .otf and .ttc"
+msgstr "это не шрифт, который rustcut умеет читать: подходят .ttf, .otf и .ttc"
+
+msgid "fonts with coloured letters can't be used from a file"
+msgstr "цветные шрифты из файла пока не поддерживаются"
+
 # ---------- model/formula.rs ----------
 
 msgid "restless, 3 times a second and up to 20 either way"
@@ -7836,6 +7847,68 @@ msgstr "Файл {name} стал короче, и клип длится доль
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
 
+# ---------- ui/fonts.rs ----------
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "{name} is in the list of fonts now. Projects that use it take it along"
+msgstr "Шрифт {name} теперь есть в списке. Проекты с ним будут хранить его в себе"
+
+msgid "{name} is in the list of fonts now. It may not be passed on, so projects only remember its name"
+msgstr "Шрифт {name} теперь есть в списке. Передавать его другим нельзя, поэтому проекты запомнят только название"
+
+msgid "{n} fonts are in the list now"
+msgstr "В список {n|добавлен|добавлено|добавлено} {n} {n|шрифт|шрифта|шрифтов}"
+
+msgid "The font {name} is not on this computer. Another one stands in for it until you add its file"
+msgstr "На этом компьютере нет шрифта {name}. Пока вы не добавите его файл, вместо него будет другой"
+
+msgid "These fonts are not on this computer: {names}. Others stand in for them until you add their files"
+msgstr "На этом компьютере нет шрифтов: {names}. Пока вы не добавите их файлы, вместо них будут другие"
+
+msgid "Favourites"
+msgstr "Избранное"
+
+msgid "Recently used"
+msgstr "Недавние"
+
+msgid "From files"
+msgstr "Из файлов"
+
+msgid "All fonts"
+msgstr "Все шрифты"
+
+msgid "Search fonts"
+msgstr "Поиск шрифтов"
+
+msgid "No font with that name"
+msgstr "Нет шрифта с таким именем"
+
+msgid "A .ttf, .otf or .ttc file. Dropping it on the window works too"
+msgstr "Файл .ttf, .otf или .ttc. Его можно и просто перетащить в окно"
+
+msgid "Font from a file..."
+msgstr "Шрифт из файла..."
+
+msgid "Fonts"
+msgstr "Шрифты"
+
+msgid "Remove from favourites"
+msgstr "Убрать из избранного"
+
+msgid "Add to favourites"
+msgstr "Добавить в избранное"
+
+msgid "It came with a project"
+msgstr "Пришёл вместе с проектом"
+
+msgid "From a file, projects that use it take it along"
+msgstr "Из файла. Проекты с этим шрифтом хранят его в себе"
+
+msgid "From a file. It may not be passed on, so projects only remember its name"
+msgstr "Из файла. Передавать его другим нельзя, поэтому проекты запоминают только название"
+
 # ---------- ui/history.rs ----------
 
 msgid "Nothing has been changed yet"
@@ -9086,17 +9159,11 @@ msgstr "Цвет {}, {}, {}"
 msgid "Any other colour"
 msgstr "Любой другой цвет"
 
-msgid "Default"
-msgstr "По умолчанию"
-
 msgid "Font"
 msgstr "Шрифт"
 
-msgid "Search fonts"
-msgstr "Поиск шрифтов"
-
-msgid "No font with that name"
-msgstr "Нет шрифта с таким именем"
+msgid "Not on this computer"
+msgstr "Нет на этом компьютере"
 
 # ---------- ui/inspector/trace.rs ----------
 
@@ -9817,9 +9884,6 @@ msgstr "Свист, щелчок, дождь, аплодисменты: боль
 
 msgid "Type a word and press Enter"
 msgstr "Введите слово и нажмите Enter"
-
-msgid "Recently used"
-msgstr "Недавние"
 
 msgid "Sounds from freesound.org"
 msgstr "Звуки с freesound.org"
@@ -11787,9 +11851,6 @@ msgstr "это не сохранённый стиль текста"
 
 msgid "there is no text in it"
 msgstr "внутри нет текста"
-
-msgid "the file is too large"
-msgstr "файл слишком большой"
 
 msgid "{name} is saved but can't be used: {why}"
 msgstr "Сохранённый файл «{name}» не удаётся прочитать: {why}"

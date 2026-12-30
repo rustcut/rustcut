@@ -106,6 +106,9 @@ pub struct Settings {
     pub effects: Vec<String>,
     /// what was used last from the search, by `search::What::key`
     pub searched: Vec<String>,
+    /// fonts with a star, and those chosen last
+    pub liked_fonts: Vec<String>,
+    pub used_fonts: Vec<String>,
     /// the saved text style that new captions get, by its name. Empty: none of them
     pub caption_style: String,
     /// lessons of the tutorial that were done, by their key
@@ -177,6 +180,8 @@ impl Default for Settings {
             computers: vec![],
             effects: vec![],
             searched: vec![],
+            liked_fonts: vec![],
+            used_fonts: vec![],
             caption_style: String::new(),
             learned: vec![],
             reached: String::new(),

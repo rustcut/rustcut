@@ -60,10 +60,15 @@ pub struct Project {
     /// Effects from files that it uses, as they were when it was saved. `packed` brings them up to date.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub effect_files: Vec<Arc<str>>,
+    /// Only in files: the fonts of its texts that are not from the system, as base64. See font_file.rs
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fonts: Vec<Arc<str>>,
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = HEARD;
+pub const VERSION: u32 = DRESSED;
+/// It brings fonts along. An older rustcut would forget them.
+pub const DRESSED: u32 = 15;
 /// It knows what is said in its files. An older rustcut would forget that.
 pub const HEARD: u32 = 13;
 /// Something goes through the picture as a row of copies. An older rustcut would show one of them, and too fast.
@@ -129,6 +134,7 @@ impl Default for Project {
             luts: vec![],
             plugins: Default::default(),
             effect_files: vec![],
+            fonts: vec![],
         };
         p.add_track(TrackKind::Video);
         p.add_track(TrackKind::Audio);

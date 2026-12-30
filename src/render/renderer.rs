@@ -548,6 +548,14 @@ impl Renderer {
         self.now
     }
 
+    /// To be asked for before anything is drawn: fonts from files may have come or gone.
+    pub fn renew_fonts(&mut self) {
+        if self.text.renew() {
+            self.texts.clear();
+            self.letters.clear();
+        }
+    }
+
     pub fn fonts(&self) -> Vec<String> {
         self.text.fonts()
     }

@@ -26,6 +26,7 @@ mod emoji;
 mod file;
 mod filler;
 mod follow;
+pub mod font_file;
 mod formula;
 #[cfg(test)]
 pub mod fuzz;
@@ -115,6 +116,7 @@ pub use emoji::*;
 pub use file::*;
 pub use filler::*;
 pub use follow::*;
+pub use font_file::*;
 pub use formula::*;
 pub use gesture::*;
 pub use globe::*;

@@ -207,6 +207,7 @@ impl Project {
             luts: vec![],
             plugins: Default::default(),
             effect_files: vec![],
+            fonts: vec![],
             bin: None,
             ..*self
         };

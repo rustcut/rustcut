@@ -104,7 +104,16 @@ impl Project {
 
     /// The project with the version that an older rustcut has to know to read it, and as text.
     pub fn for_a_file(&self) -> Result<(Project, String), String> {
-        let mut p = self.packed();
+        self.as_file(self.packed())
+    }
+
+    /// Its text for something others get to make their own of. Many licences let a font go along with a document, but not that.
+    pub fn text_without_fonts(&self) -> Result<String, String> {
+        self.as_file(Project { fonts: vec![], ..self.packed() }).map(|(_, text)| text)
+    }
+
+    /// `p` is what `packed` made of it
+    fn as_file(&self, mut p: Project) -> Result<(Project, String), String> {
         let mut text = serde_json::to_string(&p).map_err(|e| e.to_string())?;
         // Older versions can not read these. With the number they say "made with a newer rustcut" and not "no project".
         // A text with one of the words in it costs nothing.
@@ -117,6 +126,7 @@ impl Project {
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let needs = match () {
+            _ if !p.fonts.is_empty() => DRESSED,
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
             _ if rows => TICKER_GAP,
             _ if text.contains("\"fx\":{\"Plugin\"") || text.contains("\"kind\":\"Ticker\"") => PLUG_OR_TICKER,
@@ -229,6 +239,7 @@ impl Project {
             p.tidy_follow();
         });
         p.unpack();
+        p.unpack_fonts();
         p.plugins.tidy();
         p.unpack_plugins();
         // above are the bits the renderer needs
