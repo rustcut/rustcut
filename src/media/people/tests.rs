@@ -220,7 +220,8 @@ fn only_what_is_used_is_looked_at_and_only_once() {
     people_finish(&broken, part(0, 20), |_| true);
     assert!(matches!(people_at(&broken, 0.5, part(0, 20)), Seen::NotYet));
     assert!(people_going(&broken, part(0, 20)).failed.is_some());
-    shop().films = None;
+    // other tests are at it at the same time and need theirs
+    [&m, &broken].map(|m| forget_film(&m.path));
     clear(&d);
 }
 
