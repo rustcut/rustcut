@@ -3,6 +3,7 @@ mod actions;
 mod agree_tests;
 mod alike;
 mod app;
+pub mod bake;
 mod captions;
 mod editor;
 mod effect_files;

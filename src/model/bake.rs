@@ -117,7 +117,6 @@ impl Within {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::tests::*;
 
     /// a main track with three clips and a text over the middle one
     fn film() -> Project {

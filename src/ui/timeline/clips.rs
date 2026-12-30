@@ -3,6 +3,7 @@ use super::speed::Speed;
 use super::{Lanes, View};
 use crate::audio::{Heard, PEAK, Pcm};
 use crate::model::*;
+use crate::ui::bake::Stage;
 use crate::ui::thumbs::Tiles;
 use crate::ui::widgets::{elide, icons};
 use crate::ui::{Editor, theme, tutorial};
@@ -216,6 +217,17 @@ fn clip(ed: &Editor, v: &View, l: &Lanes, paint: &Painter, c: &Clip, kind: Track
         if right - left > 40.0 && (c.blend != Blend::Normal || !c.effects.is_empty() || !c.masks.is_empty() || c.matte.is_some()) {
             icons::paint(paint, pos2(right - 5.0, name.center().y), icons::SPARKLE, 12.0, ink, true);
             right -= 16.0;
+        }
+        if let Some(stage) = media.and_then(|m| ed.bake_stage(m)) {
+            if let Stage::Bakes(part) = stage {
+                let line = seen.left()..=seen.left() + seen.width() * part;
+                paint.hline(line, name.bottom() - 1.0, Stroke::new(2.0, theme::TEXT));
+            }
+            if right - left > 24.0 {
+                let color = if matches!(stage, Stage::Failed) { theme::BAD } else { ink };
+                icons::paint(paint, pos2(right - 5.0, name.center().y), icons::LIGHTNING, 12.0, color, matches!(stage, Stage::Ready(_)));
+                right -= 16.0;
+            }
         }
         elide(paint, pos2(left, name.center().y), right - left, &label(ed, c, gone), theme::SMALL, ink);
         for x in shown.into_iter().flatten() {

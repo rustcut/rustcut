@@ -1183,6 +1183,17 @@ msgstr "Запись"
 msgid "Record everything from the start of playback until you stop, over what was there"
 msgstr "Запись всего с начала воспроизведения до остановки, поверх того, что было"
 
+# ---------- model/bake.rs ----------
+
+msgid "A multicam clip can't be baked. Make a compound clip of it first"
+msgstr "Мультикамерный клип запечь нельзя. Сначала сделайте из него составной"
+
+msgid "360° videos can't be baked"
+msgstr "Видео 360° запечь нельзя"
+
+msgid "There is no picture in it, sound needs no baking"
+msgstr "Здесь только звук, запекать его не нужно"
+
 # ---------- model/blend.rs ----------
 
 msgctxt "speed"
@@ -5900,6 +5911,12 @@ msgstr "Открыть составной клип"
 msgid "Back to the outer timeline"
 msgstr "Назад во внешний таймлайн"
 
+msgid "Bake for smooth playback"
+msgstr "Запечь для плавного просмотра"
+
+msgid "Unpack the baked clip"
+msgstr "Распаковать запечённый клип"
+
 msgid "Give the compound clip a timeline of its own"
 msgstr "Дать составному клипу свой таймлайн"
 
@@ -6190,6 +6207,9 @@ msgstr "авто автоматические субтитры расшифро�
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "архив копия перенести упаковать бэкап резервная другой компьютер"
+
+msgid "render cache in place replace flatten prerender freeze lag slow heavy smooth"
+msgstr "рендер кэш заменить предпросмотр тормозит лагает медленно тяжёлый плавно"
 
 msgid "render deliver save video share publish"
 msgstr "рендер вывод сохранить видео поделиться опубликовать"
@@ -6627,6 +6647,14 @@ msgstr "Обновить"
 
 msgid "rustcut {} is out"
 msgstr "Вышел rustcut {}"
+
+# ---------- ui/bake.rs ----------
+
+msgid "This clip could not be baked, so it plays as before: {e}"
+msgstr "Клип не запёкся и играет как раньше: {e}"
+
+msgid "it needs up to {}, and there is not enough room for that where the cache is"
+msgstr "нужно до {}, а на диске с кэшем столько места нет"
 
 # ---------- ui/captions.rs ----------
 
@@ -8526,6 +8554,18 @@ msgstr "Мультикам"
 
 msgid "Picture"
 msgstr "Картинка"
+
+msgid "Baked, {}"
+msgstr "Запечён, {}"
+
+msgid "Baking, {} %"
+msgstr "Запекается, {} %"
+
+msgid "Is baked in a moment"
+msgstr "Скоро запечётся"
+
+msgid "Could not be baked"
+msgstr "Не удалось запечь"
 
 msgid "On or off"
 msgstr "Включить или выключить"
@@ -11472,8 +11512,8 @@ msgstr "слишком громко"
 
 # ---------- ui/preview/mod.rs ----------
 
-msgid "This is a lot for your computer, so the player is less sharp until you stop. The export is not affected"
-msgstr "Для компьютера это много, поэтому до остановки картинка менее чёткая. На экспорт это не влияет"
+msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
+msgstr "Для компьютера это много, поэтому до остановки картинка менее чёткая. Поможет запечь тяжёлый клип, на экспорт это не влияет"
 
 msgid "Fit the picture again"
 msgstr "Снова вписать картинку"

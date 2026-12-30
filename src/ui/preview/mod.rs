@@ -100,7 +100,7 @@ impl Screen {
         });
         let (h, news) = self.smooth.lines(wanted, every, ed.ctx.input(|i| i.time));
         if news {
-            ed.say("This is a lot for your computer, so the player is less sharp until you stop. The export is not affected");
+            ed.say("This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is");
         }
         let of = |h: u32| ((ed.p.w * h / ed.p.h).max(2) / 2 * 2, h / 2 * 2);
         let size = of(h);
@@ -108,7 +108,7 @@ impl Screen {
         ed.sharp = h;
         let trial = ed.trial.take();
         ed.tried = trial.is_some();
-        let p = trial.unwrap_or(ed.p.clone());
+        let p = ed.as_played(trial.unwrap_or(ed.p.clone()));
         let quick = ed.rate != 0.0 || ed.ctx.input(|i| i.pointer.is_decidedly_dragging());
         let now = (p, head, size, ed.renderer.pool.step, quick, effect_files_changed());
         // The window is drawn whenever the mouse moves over it. The picture stays the same, and it can be a lot of work

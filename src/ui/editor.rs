@@ -144,6 +144,7 @@ pub struct Editor {
     pub music: crate::ui::music::State,
     pub record: crate::ui::record::State,
     pub lines: crate::ui::lines::State,
+    pub bake: crate::ui::bake::State,
     pub multicam: crate::ui::multicam::State,
     pub prompter: crate::ui::prompter::State,
     pub captions: crate::ui::captions::State,
@@ -305,6 +306,7 @@ impl Editor {
             music: Default::default(),
             record: Default::default(),
             lines: Default::default(),
+            bake: Default::default(),
             multicam: Default::default(),
             prompter: Default::default(),
             captions: Default::default(),
@@ -580,7 +582,7 @@ impl Editor {
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, pasting, keys, files, export, music, record, lines, prompter, captions, speech, transcript, spectrum, loud, skim,
+            trial, tried, typing, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, pipette, capture, source, lit, folder, viewer, mixer,
             multicam,
         } = self;
@@ -596,6 +598,7 @@ impl Editor {
         files.forget();
         export.forget();
         record.forget();
+        bake.forget();
         prompter.forget();
         speech.forget();
         transcript.forget();
@@ -1179,6 +1182,7 @@ impl Editor {
         }
         self.watch_files();
         self.lines_tick();
+        self.bake_tick();
         self.thumbs_tick();
         self.record_tick();
         self.prompter_tick();
