@@ -211,7 +211,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Hide words: a beep in the sound, stars in the captions
 
 **Text to speech**
-- [ ] Local voices in several languages, with speed and pitch
+- [ ] Local voices in several languages, with speed and pitch. *So far: the voices the system brings, for a typed text, texts and captions. No neural ones yet, and nobody has heard those of a Mac.*
 
 ## 0.5: sound
 
