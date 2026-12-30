@@ -522,7 +522,8 @@ impl Desk {
         for c in p.tracks.iter().flat_map(|t| &t.clips).filter(|c| p.media_of(c).is_some_and(|m| !m.is_line() && m.audio) && !c.freeze) {
             let pcm = self.bank.get(p, p.media_of(c).unwrap(), Heard::plain()).unwrap();
             let rect = Rect::from_min_size(Pos2::ZERO, vec2(c.len as f32 * SCALE, 101.0));
-            let (all, _) = self.drawn(&Default::default(), |paint| timeline::wave(paint, c, &pcm, rect, rect.x_range(), SCALE, p.fps));
+            let (all, _) =
+                self.drawn(&Default::default(), |paint| timeline::wave(paint, c, (&pcm, &[]), rect, rect.x_range(), SCALE, p.fps));
             let speed = c.speed;
             for x in [0.2, 0.45, 0.7, 0.9].map(|x| (c.len as f64 * SCALE as f64 * x) as usize) {
                 let got = ((101.0 - all[0].vertices[x * 2].pos.y) / 100.0).powi(2) as f64;

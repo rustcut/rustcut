@@ -120,6 +120,21 @@ fn words_are_cut_in_the_window() {
             assert_eq!((said(&w), w.app.ed.p.tracks[0].clips.len()), (ALL.replacen("saw", "sawed", 1), 1));
             w.app.ed.undo();
 
+            // a beep over a word, and away again
+            let beeps = |w: &Walk| w.app.ed.p.media[0].hidden(0, Channel::Both).len();
+            w.click_word("paint");
+            w.look("a word");
+            w.click(t!("Beep"));
+            w.look("beeped");
+            assert_eq!((beeps(&w), said(&w)), (1, ALL.into()));
+            w.click(t!("Remove beep"));
+            w.look("not any more");
+            assert_eq!(beeps(&w), 0);
+            w.app.ed.act(Action::Beep);
+            w.look("by its command");
+            assert_eq!(beeps(&w), 1);
+            (0..3).for_each(|_| w.app.ed.undo());
+
             // cleaning up: everything is marked first, and one of it is kept
             w.click(crate::lang::text_in("transcript", "Clean up"));
             w.look("clean up");

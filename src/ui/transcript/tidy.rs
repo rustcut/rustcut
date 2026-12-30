@@ -14,10 +14,12 @@ use std::sync::Arc;
 enum Kind {
     Find(Why),
     Pause,
+    Swear,
 }
-const KINDS: [(Kind, &str, &str); 4] = [
+const KINDS: [(Kind, &str, &str); 5] = [
     (Kind::Find(Why::Filler), "Filler sounds", "Um, uh and the like"),
     (Kind::Find(Why::Maybe), "Words that may be fillers", "Like, you know. Only you can tell, so none is chosen until you do it"),
+    (Kind::Swear, "Swear words", "They get a beep, and stars in the captions. None is chosen until you do it"),
     (Kind::Find(Why::Twice), "Said twice", "A sentence that was started again. The last time stays"),
     (Kind::Pause, "Pauses", "They get shorter and never go completely. One in which something can be heard is marked and stays"),
 ];
@@ -27,6 +29,7 @@ pub struct Tidy {
     p: Option<Arc<Project>>,
     finds: Vec<Find>,
     pauses: Vec<Pause>,
+    swears: Vec<usize>,
     /// switched off as a whole, or on
     off: HashSet<Kind>,
     /// single ones that are the other way than their kind, by their first word
@@ -37,14 +40,25 @@ pub struct Tidy {
     /// what is marked in the text: words and whether they go, and after which word a pause stands: which, how long,
     /// and how long it will be
     pub words: HashMap<usize, bool>,
+    /// words that can get a beep, and whether they do
+    pub beeps: HashMap<usize, bool>,
     pub after: HashMap<usize, (usize, f64, Option<f64>)>,
     pub cuts: Vec<(i64, i64)>,
     places: usize,
 }
 
 impl Tidy {
-    pub fn new() -> Tidy {
-        Tidy { off: [Kind::Find(Why::Maybe)].into(), ..Default::default() }
+    /// `swears`: only those are chosen
+    pub fn new(swears: bool) -> Tidy {
+        let off = |k: &Kind| if swears { *k != Kind::Swear } else { matches!(k, Kind::Swear | Kind::Find(Why::Maybe)) };
+        Tidy { off: KINDS.iter().map(|k| k.0).filter(off).collect(), ..Default::default() }
+    }
+    pub fn marks(&self, word: usize) -> bool {
+        self.words.contains_key(&word) || self.beeps.contains_key(&word)
+    }
+    /// a click on the word is about its beep, not about cutting it
+    pub fn turns_beep(&self, word: usize) -> bool {
+        self.beeps.contains_key(&word) && self.words.get(&word) != Some(&true)
     }
     fn goes(&self, t: &Transcript, kind: Kind, first: usize, usual: bool) -> bool {
         (!self.off.contains(&kind) && usual) != self.turned.contains(&(kind, t.words[first].word))
@@ -66,7 +80,7 @@ impl Tidy {
             return;
         }
         if new {
-            (self.p, self.finds) = (Some(p.clone()), t.finds(p));
+            (self.p, self.finds, self.swears) = (Some(p.clone()), t.finds(p), t.swears(p));
         }
         self.asked = asked;
         self.version += 1;
@@ -78,6 +92,7 @@ impl Tidy {
             self.places += on as usize;
             self.words.extend(f.words.iter().map(|w| (*w, on)));
         }
+        self.beeps = self.swears.iter().map(|i| (*i, self.goes(t, Kind::Swear, *i, true))).collect();
         let out: HashSet<usize> = self.words.iter().filter(|w| *w.1).map(|w| *w.0).collect();
         let is = |i: usize| out.contains(&i);
         self.pauses = t.pauses(p, &is, c.longer.max(c.keep + 0.1), &near);
@@ -99,7 +114,9 @@ impl Tidy {
         self.asked = None;
     }
     pub fn turn_word(&mut self, t: &Transcript, word: usize) {
-        if let Some(f) = self.finds.iter().find(|f| f.words.contains(&word)) {
+        if self.turns_beep(word) {
+            self.turn(Kind::Swear, t.words[word].word);
+        } else if let Some(f) = self.finds.iter().find(|f| f.words.contains(&word)) {
             self.turn(Kind::Find(f.why), t.words[f.words[0]].word);
         }
     }
@@ -112,6 +129,7 @@ impl Tidy {
     fn count(&self, kind: Kind) -> (usize, usize) {
         let all: Vec<bool> = match kind {
             Kind::Pause => self.after.values().map(|a| a.2.is_some()).collect(),
+            Kind::Swear => self.beeps.values().copied().collect(),
             Kind::Find(why) => self.finds.iter().filter(|f| f.why == why).map(|f| self.words[&f.words[0]]).collect(),
         };
         (all.len(), all.iter().filter(|on| **on).count())
@@ -146,8 +164,8 @@ pub fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
         let near = std::mem::replace(&mut ui.spacing_mut().item_spacing.x, 32.0);
         ui.columns(2, |ui| {
             for (i, k) in KINDS.iter().enumerate() {
-                ui[i / 2].spacing_mut().item_spacing.x = near;
-                kind(ed, &mut ui[i / 2], tidy, k);
+                ui[i / 3].spacing_mut().item_spacing.x = near;
+                kind(ed, &mut ui[i / 3], tidy, k);
             }
         });
         ui.spacing_mut().item_spacing.x = near;
@@ -196,9 +214,10 @@ fn kind(ed: &mut Editor, ui: &mut Ui, tidy: &mut Tidy, &(kind, name, hint): &(Ki
 pub fn foot(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<Do> {
     let tidy = st.tidy.as_ref()?;
     let (mut go, mut cut) = (None, false);
+    let beeps: Vec<WordId> = tidy.beeps.iter().filter(|b| *b.1).map(|b| sheet.t.words[*b.0].word).collect();
     ui.horizontal(|ui| {
         ui.set_min_height(theme::BAR);
-        let marks = !tidy.words.is_empty() || !tidy.after.is_empty();
+        let marks = !tidy.words.is_empty() || !tidy.after.is_empty() || !tidy.beeps.is_empty();
         let next = if ui.available_width() < 240.0 {
             let (id, rect) = ui.allocate_space(vec2(theme::BAR, theme::BAR));
             icon_at(ui, rect, id, icons::ARROW_DOWN, None, "Go to the next mark")
@@ -208,28 +227,36 @@ pub fn foot(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Opti
         if next.clicked() {
             let marked = |i: &usize| {
                 let k = sheet.items[*i];
-                let begins = tidy.words.contains_key(&k) && !(*i > 0 && tidy.words.contains_key(&sheet.items[i - 1]));
+                let begins = tidy.marks(k) && !(*i > 0 && tidy.marks(sheet.items[i - 1]));
                 begins || tidy.after.contains_key(&k)
             };
             let n = sheet.items.len();
             let from = st.sel.map_or(0, |s| s.0.min(s.1) + 1);
             go = (from..n).chain(0..from.min(n)).find(marked);
         }
-        let text = match tidy.places {
-            0 => t!("Nothing to cut").to_string(),
-            1 => t!("Cut 1 place").into(),
-            n => tf!("Cut {n} places"),
+        let text = match (tidy.places, beeps.len()) {
+            (0, 0) => t!("Nothing to cut").to_string(),
+            (1, 0) => t!("Cut 1 place").into(),
+            (n, 0) => tf!("Cut {n} places"),
+            (0, 1) => t!("Beep 1 word").into(),
+            (0, n) => tf!("Beep {n} words"),
+            (n, beeps) => tf!("Cut {n} and beep {beeps}"),
         };
         let wide = vec2(ui.available_width(), theme::BAR);
-        cut = ui.add_enabled(tidy.places > 0, widgets::main(&text).min_size(wide).truncate()).clicked();
+        cut = ui.add_enabled(tidy.places + beeps.len() > 0, widgets::main(&text).min_size(wide).truncate()).clicked();
     });
     if cut {
         if sheet.t.words.iter().all(|w| ed.p.tracks.get(w.track).is_none_or(|t| t.lock)) {
             ed.say("The track is locked");
             return None;
         }
-        ed.edit().cut_out(&tidy.cuts);
-        ed.seek(tidy.cuts.first().map_or(0, |c| c.0));
+        if !beeps.is_empty() {
+            ed.edit().hide(&beeps, true);
+        }
+        if let Some(first) = tidy.cuts.first() {
+            ed.edit().cut_out(&tidy.cuts);
+            ed.seek(first.0);
+        }
         (st.tidy, st.sel) = (None, None);
         return None;
     }

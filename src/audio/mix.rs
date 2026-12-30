@@ -327,13 +327,20 @@ impl Mixer {
                 }
             };
             let mut clips = std::mem::take(&mut s.clips);
-            s.run(p, (i, t), (frame(lead), frame(1) - frame(0)), &|fx, w| work(Whose::Strip(i), fx, w), |buf, used| {
-                let any = clips.add(p, t, bank, (shown + ahead, way), buf, used, &mut ready, &|id, fx, w| work(Whose::Clip(id), fx, w));
-                if way < 0 {
-                    buf[..*used].iter_mut().for_each(|b| b.reverse());
-                }
-                any
-            });
+            s.run(
+                p,
+                (i, t),
+                (frame(lead), frame(1) - frame(0)),
+                &|fx, w| work(Whose::Strip(i), fx, w),
+                |buf, used| {
+                    let any = clips.add(p, t, bank, (shown + ahead, way), buf, used, &mut ready, &|id, fx, w| work(Whose::Clip(id), fx, w));
+                    if way < 0 {
+                        buf[..*used].iter_mut().for_each(|b| b.reverse());
+                    }
+                    any
+                },
+                |buf| beeps(p, t, bank, (shown + lead as i64 * STEP * way, way), buf),
+            );
             s.clips = clips;
         }
         let leads = self.plan.lead.clone();
@@ -373,11 +380,18 @@ impl Mixer {
                     m.work(shown, Whose::Strip(tracks + b), fx, work);
                 }
             };
-            s.run(p, (tracks + b, t), (frame(self.plan.lead[tracks + b]), frame(1) - frame(0)), &work, |buf, used| {
-                *used = pairs;
-                buf[..pairs].copy_from_slice(&input[..pairs]);
-                fed
-            });
+            s.run(
+                p,
+                (tracks + b, t),
+                (frame(self.plan.lead[tracks + b]), frame(1) - frame(0)),
+                &work,
+                |buf, used| {
+                    *used = pairs;
+                    buf[..pairs].copy_from_slice(&input[..pairs]);
+                    fed
+                },
+                |_| false,
+            );
             let duck = lower(self, tracks + b, &mut ready);
             self.pass(p, tracks + b, shown, duck, meters);
         }
@@ -517,6 +531,7 @@ impl Strip {
         (frame, per): (f64, f64),
         work: &impl Fn(usize, Work),
         fill: impl FnOnce(&mut Pairs, &mut usize) -> bool,
+        beeps: impl FnOnce(&mut Chunk) -> bool,
     ) {
         let heard = p.hears(t);
         let volume = if heard { t.value(Lane::Volume, frame) } else { 0.0 };
@@ -562,7 +577,7 @@ impl Strip {
             *chain = Chain::new(&t.effects, at);
             (std::mem::replace(&mut self.fade.0, 0.0), 0.0)
         };
-        if self.buf[..self.pairs].iter().any(|b| peak(b) > 1e-5) {
+        if beeps(&mut self.buf[0]) || self.buf[..self.pairs].iter().any(|b| peak(b) > 1e-5) {
             self.quiet = 0;
         } else {
             self.quiet += CHUNK;

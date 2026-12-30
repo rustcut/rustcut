@@ -25,13 +25,31 @@ static FILTER: LazyLock<Vec<f32>> = LazyLock::new(|| {
 pub(super) struct Sound<'a> {
     pub all: &'a [f32],
     pub channels: usize,
+    /// what of it nobody hears, in milliseconds and in order
+    pub hidden: &'a [(i64, i64)],
 }
+
+/// around what is hidden the sound goes and comes back within so many samples
+const FADE: f64 = 240.0;
 
 impl<'a> Sound<'a> {
     /// all channels of one moment
     pub fn moment(&self, i: i64) -> Option<&'a [f32]> {
         let i = usize::try_from(i).ok()?.checked_mul(self.channels)?;
         self.all.get(i..i.checked_add(self.channels)?)
+    }
+    /// Which of `hidden` is at a place, and how much of the beep.
+    pub fn beep(&self, at: f64) -> Option<(usize, f32)> {
+        const MS: f64 = SR as f64 / 1000.0;
+        let i = self.hidden.partition_point(|h| h.0 as f64 * MS - FADE <= at).checked_sub(1)?;
+        let far = |i: usize| (self.hidden[i].0 as f64 * MS - at).max(at - self.hidden[i].1 as f64 * MS).max(0.0);
+        // the one before can still be nearer
+        let i = (i.saturating_sub(1)..=i).min_by(|a, b| far(*a).total_cmp(&far(*b)))?;
+        (far(i) < FADE).then(|| (i, (1.0 - far(i) / FADE) as f32))
+    }
+    /// how much of the sound itself is heard there
+    pub fn left(&self, at: f64) -> f32 {
+        self.beep(at).map_or(1.0, |b| 1.0 - b.1)
     }
     fn mono(&self, i: i64) -> f32 {
         self.moment(i).map_or(0.0, |v| v.iter().sum())
@@ -41,10 +59,11 @@ impl<'a> Sound<'a> {
     /// that is heard: above one what would get too high is filtered out.
     pub fn read(&self, at: f64, rate: f64, into: &mut [f32]) {
         into.fill(0.0);
+        let left = self.left(at);
         let rate = rate.abs().max(1.0);
         if rate == 1.0 && at.fract() == 0.0 {
             if let Some(v) = self.moment(at as i64) {
-                into.iter_mut().zip(v).for_each(|(o, v)| *o = *v);
+                into.iter_mut().zip(v).for_each(|(o, v)| *o = *v * left);
             }
             return;
         }
@@ -64,7 +83,7 @@ impl<'a> Sound<'a> {
                 into.iter_mut().zip(v).for_each(|(o, v)| *o += v * w);
             }
         }
-        into.iter_mut().for_each(|o| *o /= all);
+        into.iter_mut().for_each(|o| *o *= left / all);
     }
 }
 

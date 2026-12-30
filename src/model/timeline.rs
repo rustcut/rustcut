@@ -454,6 +454,8 @@ impl Project {
         let mut h = std::hash::DefaultHasher::new();
         serde_json::to_string(&(self.fps, &tracks, &self.buses, &self.master, self.speakers, self.tempo)).unwrap_or_default().hash(&mut h);
         used.hash(&mut h);
+        let sounds = self.tracks.iter().flat_map(|t| &t.clips).filter(|c| self.sounds(c));
+        sounds.flat_map(|c| self.media_of(c).map_or(vec![], |m| m.hidden(c.sound, c.side))).for_each(|b| b.hash(&mut h));
         h.finish()
     }
 
@@ -469,6 +471,11 @@ impl Project {
         if was != now || old != new {
             self.settle_around(HashMap::from([(self.open, (was, now))]), false);
         }
+    }
+
+    /// something was done to all timelines, or to a file that can lie in any of them
+    pub(super) fn settle_all_lines(&mut self) {
+        self.settle_around(HashMap::new(), true);
     }
 
     /// the length of a timeline and what stands for its sound
@@ -827,7 +834,10 @@ impl Project {
             known.insert(std::mem::replace(&mut t.id, id), id);
         }
         if here.is_some() {
-            self.media.iter_mut().filter(|m| m.id == new).for_each(|m| m.traces.append(&mut traces));
+            self.media.iter_mut().filter(|o| o.id == new).for_each(|o| {
+                o.traces.append(&mut traces);
+                o.hide_too(m);
+            });
             return Some(new);
         }
         let mut m = Media { id: new, traces, ..m.clone() };
@@ -1112,7 +1122,7 @@ impl Project {
             p.follow_main(&before);
         });
         self.media.retain(|m| m.id != media);
-        self.settle_around(HashMap::new(), true);
+        self.settle_all_lines();
         self.forget_the_last_line();
     }
 
@@ -1131,7 +1141,7 @@ impl Project {
             p.pack_main();
             p.follow_main(&before);
         });
-        self.settle_around(HashMap::new(), true);
+        self.settle_all_lines();
         out.into_inner()
     }
 

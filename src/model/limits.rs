@@ -49,7 +49,7 @@ impl Project {
             see(&TRACES_MOST, m.traces.len());
             see(&BEATS_MOST, m.beats.at.len());
             see(&TALKS_MOST, m.talks.len());
-            m.talks.iter().for_each(|t| see(&WORDS_MOST, t.words.len()));
+            m.talks.iter().for_each(|t| see(&WORDS_MOST, t.words.len().max(t.hidden.len())));
         }
         let closed = self.media.iter().filter(|m| m.id != self.open).filter_map(|m| m.line.as_ref());
         see(&LETTERS_MOST, self.script.chars().count());

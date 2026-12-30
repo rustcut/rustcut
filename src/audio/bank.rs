@@ -112,7 +112,7 @@ impl Clone for Own {
 type Answer = (Result<Option<Arc<Pcm>>, Wait>, bool);
 
 /// a track as it was, and `Project::alone` for it: that is asked for in every picture
-type Alone = (Track, Fps, Vec<PathBuf>, Option<Arc<(Project, Media)>>);
+type Alone = (Track, Fps, Vec<(PathBuf, Vec<(i64, i64)>)>, Option<Arc<(Project, Media)>>);
 
 /// places in `Slot::wanted`
 const HEARD: usize = 0;
@@ -354,7 +354,8 @@ impl Bank {
         if t.effects.is_empty() && t.clips.iter().all(|c| c.sound_effects.is_empty()) {
             return Ok(None);
         }
-        let files: Vec<PathBuf> = t.clips.iter().filter_map(|c| Some(p.media_of(c)?.path.clone())).collect();
+        let file = |c: &Clip| p.media_of(c).map(|m| (m.path.clone(), m.hidden(c.sound, c.side)));
+        let files: Vec<_> = t.clips.iter().filter_map(file).collect();
         let made = {
             let mut known = self.0.2.lock().unwrap();
             let same = |a: &Alone| a.1 == p.fps && a.2 == files && a.0 == *t;

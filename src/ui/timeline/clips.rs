@@ -118,7 +118,7 @@ fn clip(ed: &Editor, v: &View, l: &Lanes, paint: &Painter, c: &Clip, kind: Track
         }
         if let Some(m) = sound.filter(|_| body.height() > 4.0) {
             match ed.bank.sound(&ed.p, m, c, false).or_else(|| ed.bank.before(m, Heard::by(c))) {
-                Some(pcm) => wave(paint, c, &pcm, body, l.rect.x_range(), l.scale, ed.p.fps),
+                Some(pcm) => wave(paint, c, (&pcm, &m.hidden(c.sound, c.side)), body, l.rect.x_range(), l.scale, ed.p.fps),
                 None if ed.bank.error(m, Heard::by(c)).is_none() => ed.ctx.request_repaint_after(Duration::from_millis(200)),
                 None => {}
             }
@@ -374,8 +374,8 @@ pub fn thumbs(paint: &Painter, tiles: &Tiles, rect: Rect, seen: Rangef, scale: f
     }
 }
 
-/// Loudness from the bottom up, one column per point.
-pub fn wave(paint: &Painter, c: &Clip, pcm: &Pcm, rect: Rect, seen: Rangef, scale: f32, fps: Fps) {
+/// Loudness from the bottom up, one column per point. `hidden` in milliseconds looks like the beep that is heard there.
+pub fn wave(paint: &Painter, c: &Clip, (pcm, hidden): (&Pcm, &[(i64, i64)]), rect: Rect, seen: Rangef, scale: f32, fps: Fps) {
     let peak = |k: f64| c.moment(k, fps) * (SR / PEAK) as f64;
     let color = theme::TEXT.gamma_multiply(0.5);
     let mut mesh = Mesh::default();
@@ -389,7 +389,10 @@ pub fn wave(paint: &Painter, c: &Clip, pcm: &Pcm, rect: Rect, seen: Rangef, scal
         let (a, b) = (last.min(next).max(0.0) as usize, last.max(next).max(0.0) as usize);
         last = next;
         let b = b.clamp(a + 1, pcm.peaks.len().max(a + 1));
-        let loud = pcm.loudest(a..b);
+        let ms = (a + b) as i64 * 1000 * PEAK / SR / 2;
+        let beep = hidden.get(hidden.partition_point(|h| h.1 <= ms)).filter(|h| h.0 <= ms);
+        let peaks = |h: &(i64, i64)| (h.0 * SR / PEAK / 1000) as usize..(h.1 * SR / PEAK / 1000) as usize + 1;
+        let loud = beep.map_or_else(|| pcm.loudest(a..b), |h| pcm.loudest(peaks(h)) * 0.3);
         // the root lifts quiet sounds, closer to how loud they seem
         let h = (loud * c.get(Param::Volume, k) * c.fade(k)).clamp(0.0, 1.0).sqrt() * (rect.height() - 1.0);
         let n = mesh.vertices.len() as u32;

@@ -208,7 +208,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] Delete words in the transcript to cut the video
 - [ ] Rearrange the video by moving sentences
 - [x] Remove filler words, silence and repeated takes, with a review step
-- [ ] Hide words: a beep in the sound, stars in the captions
+- [x] Hide words: a beep in the sound, stars in the captions, and a search for swear words
 
 **Text to speech**
 - [ ] Local voices in several languages, with speed and pitch

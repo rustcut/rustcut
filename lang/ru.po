@@ -4735,6 +4735,12 @@ msgstr "Убрано из проекта: {}"
 msgid "Corrected a word"
 msgstr "Исправлено слово"
 
+msgid "Beeped out words"
+msgstr "Слова запиканы"
+
+msgid "Removed a beep"
+msgstr "Убрано запикивание"
+
 msgid "Changed the project"
 msgstr "Проект изменён"
 
@@ -6120,6 +6126,9 @@ msgstr "Телесуфлёр"
 msgid "Transcript"
 msgstr "Расшифровка"
 
+msgid "Beep over the selected words"
+msgstr "Запикать выделенные слова"
+
 msgid "Captions from speech"
 msgstr "Субтитры из речи"
 
@@ -6138,8 +6147,11 @@ msgstr "добавить загрузить открыть файлы видео
 msgid "subtitles srt vtt"
 msgstr "сабы srt vtt"
 
-msgid "text words speech edit cut by text transcribe filler um silence pauses clean"
-msgstr "текст слова речь монтаж по тексту расшифровка транскрипция паразиты паузы тишина эээ почистить"
+msgid "text words speech edit cut by text transcribe filler um silence pauses clean swear"
+msgstr "текст слова речь монтаж по тексту расшифровка транскрипция паразиты паузы тишина эээ почистить мат"
+
+msgid "censor bleep swear profanity hide mute transcript"
+msgstr "цензура мат ругань запикать заглушить пик писк скрыть слово расшифровка"
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "авто автоматические субтитры расшифровка распознавание речи транскрипция голос текст сабы"
@@ -7278,9 +7290,6 @@ msgstr "Автоматически: {}"
 msgid "Finding out what this computer can do"
 msgstr "Проверка возможностей компьютера"
 
-msgid "Chapters"
-msgstr "Главы"
-
 msgid "Watermark"
 msgstr "Водяной знак"
 
@@ -7289,6 +7298,9 @@ msgstr "Маленький логотип rustcut в углу"
 
 msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
 msgstr "Так о rustcut узнают другие. Знак будет на всех ваших видео, пока вы его не выключите."
+
+msgid "Chapters"
+msgstr "Главы"
 
 msgid "Make chapters of the {marks} markers"
 msgstr "Сделать главы из маркеров ({marks})"
@@ -12904,6 +12916,9 @@ msgstr "Теперь всё видео вертикальное. Для друг
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "Можно продолжать монтаж. Когда всё будет готово, текст появится здесь."
 
+msgid "Select words in the transcript first"
+msgstr "Сначала выделите слова в расшифровке"
+
 msgid "No speech on the timeline yet"
 msgstr "На таймлайне пока нет речи"
 
@@ -12955,6 +12970,12 @@ msgstr "Сделать субтитры"
 msgid "From these words, without listening again"
 msgstr "Из этого текста, без нового распознавания"
 
+msgid "Find swear words"
+msgstr "Найти мат"
+
+msgid "Marks them, and you choose which get a beep"
+msgstr "Отметит их в тексте, а какие запикать, решаете вы"
+
 msgid "When the language was the wrong one"
 msgstr "Если язык был выбран неверно"
 
@@ -12967,8 +12988,8 @@ msgstr "Показывать вырезанное"
 msgid "Show words that were cut out, crossed out. Click one to bring it back"
 msgstr "Показывать вырезанные слова зачёркнутыми. Нажмите на них, чтобы вернуть"
 
-msgid "Finds filler words, long pauses and sentences said twice"
-msgstr "Находит слова-паразиты, длинные паузы и фразы, сказанные дважды"
+msgid "Finds filler words, long pauses, sentences said twice and swear words"
+msgstr "Находит слова-паразиты, длинные паузы, фразы, сказанные дважды, и мат"
 
 msgid "1 recording has no text yet"
 msgstr "Текста одной записи ещё нет"
@@ -12988,6 +13009,15 @@ msgstr "Без промежутка на этом месте. То же дела
 msgid "Bring back"
 msgstr "Вернуть"
 
+msgid "Beep"
+msgstr "Запикать"
+
+msgid "Remove beep"
+msgstr "Без писка"
+
+msgid "A beep instead of the word, and stars in the captions"
+msgstr "Вместо слова будет писк, а в субтитрах звёздочки"
+
 msgid "1 word"
 msgstr "1 слово"
 
@@ -13003,8 +13033,14 @@ msgstr "В это время говорит кто-то ещё, его слов�
 msgid "Was cut out. Click to bring it back"
 msgstr "Вырезано. Нажмите, чтобы вернуть"
 
+msgid "Click for a beep, or to leave the word"
+msgstr "Нажмите, чтобы запикать слово или оставить"
+
 msgid "Click to keep it or to cut it out"
 msgstr "Нажмите, чтобы оставить или вырезать"
+
+msgid "Nobody hears this word. Select it to remove the beep"
+msgstr "Слово запикано. Выделите его, если писк не нужен"
 
 msgid "Not understood well. Double click to correct it"
 msgstr "Распознано неуверенно. Исправить можно двойным щелчком"
@@ -13028,6 +13064,12 @@ msgstr "Возможно, паразиты"
 
 msgid "Like, you know. Only you can tell, so none is chosen until you do it"
 msgstr "Ну, вот, как бы. Нужны ли они, решать вам, поэтому сами они не выбираются"
+
+msgid "Swear words"
+msgstr "Мат"
+
+msgid "They get a beep, and stars in the captions. None is chosen until you do it"
+msgstr "Вместо них будет писк, а в субтитрах звёздочки. Пока вы не отметите сами, ничего не запикивается"
 
 msgid "Said twice"
 msgstr "Сказано дважды"
@@ -13064,6 +13106,15 @@ msgstr "Вырезать 1 место"
 
 msgid "Cut {n} places"
 msgstr "Вырезать {n} {n|место|места|мест}"
+
+msgid "Beep 1 word"
+msgstr "Запикать 1 слово"
+
+msgid "Beep {n} words"
+msgstr "Запикать {n} {n|слово|слова|слов}"
+
+msgid "Cut {n} and beep {beeps}"
+msgstr "Вырезать {n}, запикать {beeps}"
 
 # ---------- ui/transport.rs ----------
 

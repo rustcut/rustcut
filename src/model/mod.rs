@@ -3,6 +3,9 @@ mod arrange;
 mod automation;
 pub mod away;
 mod beat;
+mod beep;
+#[cfg(test)]
+mod beep_tests;
 mod blend;
 mod bytes;
 mod captions;
@@ -99,6 +102,7 @@ pub use animation::*;
 pub use arrange::Landing;
 pub use automation::*;
 pub use beat::*;
+pub use beep::*;
 pub use blend::*;
 pub use bytes::*;
 pub use captions::*;

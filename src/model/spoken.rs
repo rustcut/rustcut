@@ -97,7 +97,7 @@ pub fn words_of(text: &str) -> Vec<Range<usize>> {
     let mut out: Vec<Range<usize>> = vec![];
     let mut lead = None; // signs before the first word
     let mut add = |at: Range<usize>| {
-        if text[at.clone()].chars().any(char::is_alphanumeric) {
+        if text[at.clone()].contains(|c: char| c.is_alphanumeric() || c == '*') {
             out.push(lead.take().unwrap_or(at.start)..at.end);
         } else if let Some(last) = out.last_mut() {
             last.end = at.end;
