@@ -237,6 +237,9 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
 
     let picking = pipette::edit(ed, &r, view, ui) || trace::edit(ed, &r, view, ui);
     let writing = !picking && typing::edit(ed, &r, view, ui);
+    if !writing && (r.clicked() || r.drag_started()) {
+        ed.picked.forget();
+    }
     let drawing = !picking && !writing && draw::edit(ed, &r, view, ui);
     draw::whole(ed);
     let around = ed.p.globe && ed.overlay.around;

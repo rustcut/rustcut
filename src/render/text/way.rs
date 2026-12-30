@@ -3,7 +3,7 @@
 //! Everything is laid out in lines first, also columns: x goes along a line and y from one line to the next. A `Way` says where
 //! such a place is in the picture, whose middle is at 0, 0.
 use crate::model::{Flow, TextStyle};
-use cosmic_text::{Buffer, FeatureTag, FontFeatures, LayoutGlyph, LayoutRun};
+use cosmic_text::{Buffer, LayoutGlyph, LayoutRun};
 use std::collections::BTreeSet;
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use unicode_script::{Script, UnicodeScript};
@@ -65,7 +65,8 @@ impl Way {
         if let (How::Round { .. }, Some(_)) = (&way.how, s.wide) {
             // A straight text with a line length of its own stands in the middle of that and not of its letters. From there it bends.
             let ink = rows.iter().fold((f32::MAX, f32::MIN), |x, r| (x.0.min(r.left), x.1.max(r.right)));
-            way.middle[0] += (long / 2.0 - (ink.0 + ink.1) / 2.0) * (1.0 - s.bend.abs());
+            let behind = s.letter_gap * size * (s.align.clamp(-1, 1) + 1) as f32 / 2.0;
+            way.middle[0] += (long / 2.0 - behind - (ink.0 + ink.1) / 2.0) * (1.0 - s.bend.abs());
         }
         Some(way)
     }
@@ -168,15 +169,6 @@ fn round(s: &TextStyle, runs: &[LayoutRun], rows: &[Span], size: f32, long: f32)
     How::Round { radius, at, from: long * (align + 1.0) / 2.0, first: align * end * side, lines }
 }
 
-/// Letters below each other are never drawn as one, and take the form a font has for columns.
-pub fn features(flow: Flow) -> FontFeatures {
-    let mut f = FontFeatures::new();
-    if flow == Flow::Down {
-        f.enable(FeatureTag::new(b"vert")).disable(FeatureTag::new(b"liga")).disable(FeatureTag::new(b"clig"));
-    }
-    f
-}
-
 /// A text as columns: its letters in cells below each other.
 pub struct Columns {
     pub lines: Vec<Column>,
@@ -189,6 +181,8 @@ pub struct Column {
     glyphs: Vec<LayoutGlyph>,
     top: f32,
     high: f32,
+    /// without the room between lines
+    own: f32,
     long: f32,
 }
 
@@ -213,7 +207,10 @@ impl Columns {
             all.sort_by_key(|g| g.start);
             let letters: Vec<&[&LayoutGlyph]> = all.chunk_by(|a, b| a.start == b.start).collect();
             let sign = |i: usize| run.text[letters[i][0].start..].chars().next().unwrap_or(' ');
-            let high = |i: usize| letters[i][0].font_size * if sign(i).is_whitespace() && sign(i) != '\u{3000}' { 0.5 } else { 1.0 };
+            let high = |i: usize| {
+                let own = if sign(i).is_whitespace() && sign(i) != '\u{3000}' { 0.5 } else { 1.0 };
+                letters[i][0].font_size * (own + s.letter_gap).max(0.1)
+            };
             let mut from = 0;
             loop {
                 // as many as there is room for, and then back to where a word ends
@@ -232,7 +229,8 @@ impl Columns {
                 let mut glyphs = vec![];
                 for i in from..to {
                     let left = letters[i].iter().map(|g| g.x).fold(f32::MAX, f32::min);
-                    let right = letters[i].iter().map(|g| g.x + g.w).fold(f32::MIN, f32::max);
+                    // the room behind a letter is below it here
+                    let right = letters[i].iter().map(|g| g.x + g.w).fold(f32::MIN, f32::max) - s.letter_gap * letters[i][0].font_size;
                     for g in letters[i] {
                         let aside = (g.x - left - (right - left) / 2.0) / g.font_size;
                         let level = unicode_bidi::Level::ltr();
@@ -249,7 +247,14 @@ impl Columns {
                     }
                     x += high(i);
                 }
-                out.lines.push(Column { line_i: run.line_i, glyphs, top, high: run.line_height, long: end });
+                out.lines.push(Column {
+                    line_i: run.line_i,
+                    glyphs,
+                    top,
+                    high: run.line_height,
+                    own: run.line_height / s.line_gap,
+                    long: end,
+                });
                 top += run.line_height;
                 from = to;
                 if from >= letters.len() {
@@ -267,7 +272,7 @@ impl Columns {
             rtl: false,
             glyphs: &c.glyphs,
             decorations: &[],
-            line_y: c.top + c.high * 0.8,
+            line_y: c.top + (c.high - c.own) / 2.0 + c.own * 0.8,
             line_top: c.top,
             line_height: c.high,
             line_w: c.long,

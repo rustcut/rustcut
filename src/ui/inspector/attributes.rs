@@ -156,7 +156,7 @@ impl Part {
             Part::Effects => c.effects = from.effects.clone(),
             Part::Text => {
                 if let (Kind::Text(new), Kind::Text(old)) = (&from.kind, &mut c.kind) {
-                    *old = TextStyle { text: std::mem::take(&mut old.text), ..new.clone() };
+                    old.look_like(new);
                     params(c, &Param::TEXT);
                 }
             }
@@ -338,6 +338,11 @@ pub fn menu(ed: &mut Editor, ui: &mut Ui, rect: &mut Rect, sel: &Sel) {
 fn reset(p: &mut Project, sel: &Sel) {
     let new = Clip::new(0, Kind::Text(TextStyle::default()), 0, 1);
     Part::ALL.iter().for_each(|part| part.0.put(p, &new, sel));
+    for c in p.tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|c| sel.ids.contains(&c.id)) {
+        if let Kind::Text(s) = &mut c.kind {
+            s.parts.clear();
+        }
+    }
 }
 
 /// The open window: what was copied, the clips that get it, and what is ticked.
@@ -600,8 +605,12 @@ mod tests {
         assert!(p.clip(2).unwrap().drive(glow).is_some() && p.clip(2).unwrap().drives.len() == 1);
         paste(&mut p, &[Part::Place], &copied, &sel);
         assert_eq!(p.clip(2).unwrap().drive(Param::X.into()).unwrap().by, Source::Value(2, Address::Clip(Param::Y)));
+        if let Kind::Text(s) = &mut p.clip_mut(2).unwrap().kind {
+            s.change_part(&(0..2), |o| o.size = Some(2.0));
+        }
         reset(&mut p, &sel);
         assert_eq!(p.clip(2).unwrap().drives, []);
+        assert_eq!(p.clip(2).unwrap().kind, Kind::Text(TextStyle::default()));
     }
 
     #[test]

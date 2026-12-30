@@ -52,8 +52,7 @@ impl super::State {
 
 /// what does not come along, whose licences are not ours to decide on
 fn left_out(ed: &Editor) -> Vec<String> {
-    let fonts = ed.p.kept_tracks().flat_map(|t| &t.clips).filter_map(|c| if let Kind::Text(s) = &c.kind { Some(&s.font) } else { None });
-    let fonts = fonts.filter(|f| !f.is_empty() && *f != EMOJI).cloned();
+    let fonts = ed.p.font_names().into_iter().map(String::from);
     let plugins = ed.p.sound_effects().filter_map(|e| e.plugin()).map(|p| p.of.name.to_string());
     fonts.chain(plugins).collect::<BTreeSet<_>>().into_iter().collect()
 }

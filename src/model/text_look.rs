@@ -24,7 +24,7 @@ impl Clip {
 
     fn put_look(&mut self, from: &Clip) {
         let (Kind::Text(mine), Kind::Text(new)) = (&mut self.kind, &from.kind) else { return };
-        *mine = TextStyle { text: std::mem::take(&mut mine.text), ..new.clone() };
+        mine.look_like(new);
         self.params.retain(|p, _| !Param::TEXT.contains(p));
         (self.space, self.body) = (from.space, from.body.clone());
         let space = Param::SPACE.iter().filter(|_| from.space.is_some());
@@ -46,7 +46,7 @@ impl Project {
         let c = self.clip(id).filter(|c| c.is_written())?;
         let Kind::Text(s) = &c.kind else { return None };
         let calm = c.calm();
-        let mut s = TextStyle { text: TextStyle::default().text, ..s.clone() };
+        let mut s = TextStyle { text: TextStyle::default().text, parts: vec![], ..s.clone() };
         c.params.keys().filter(|p| Param::TEXT.contains(p)).for_each(|p| s.set(*p, c.get(*p, calm)));
         let mut new = Clip { space: c.space, body: c.body.clone(), ..Clip::new(1, Kind::Text(s), 0, c.len) };
         for a in new.body.iter_mut().flat_map(|b| b.values.values_mut()).flatten() {

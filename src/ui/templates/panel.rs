@@ -250,8 +250,8 @@ fn song(ed: &mut Editor, ui: &mut Ui, p: &Project, c: &Clip) {
 
 /// The fonts these texts want and this computer does not have. Looking takes a while, so it is cached per list.
 fn lost_fonts(ed: &Editor, ui: &Ui, texts: &[&Clip]) -> Arc<Vec<String>> {
-    let fonts = texts.iter().filter_map(|c| if let Kind::Text(s) = &c.kind { Some(s.font.clone()) } else { None });
-    let wanted: BTreeSet<String> = fonts.filter(|f| !f.is_empty() && f != EMOJI).collect();
+    let fonts = texts.iter().filter_map(|c| if let Kind::Text(s) = &c.kind { Some(s.fonts()) } else { None });
+    let wanted: BTreeSet<String> = fonts.flatten().map(String::from).collect();
     if wanted.is_empty() {
         return Arc::default();
     }

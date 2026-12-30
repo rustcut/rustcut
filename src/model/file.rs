@@ -126,8 +126,10 @@ impl Project {
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let shared = |m: &Media| m.credit.as_ref().is_some_and(|c| !c.pack.is_empty() && c.licence != Licence::Zero);
+        let mixed = |c: &Clip| matches!(&c.kind, Kind::Text(s) if s.is_mixed()) || c.moved.iter().any(Moved::had_parts);
+        let mixed = self.kept_tracks().flat_map(|t| &t.clips).any(mixed);
         let needs = match () {
-            _ if self.writes_anew() => WRITES,
+            _ if mixed || self.writes_anew() || text.contains("\"LetterGap\"") || text.contains("\"LineGap\"") => MIXED,
             _ if text.contains("\"shape\":\"Thing\"") => THINGS,
             _ if self.media.iter().any(|m| m.reading.is_some()) => READS,
             _ if self.media.iter().any(shared) => FILED,
@@ -306,6 +308,10 @@ impl Project {
                     s.dress.tidy();
                     s.behind.tidy();
                     s.set(Param::Bend, if s.bend.is_finite() { s.bend.clamp(-1.0, 1.0) } else { 0.0 });
+                    s.letter_gap = Slot::Clip(Param::LetterGap).limit(s.letter_gap);
+                    s.line_gap = Slot::Clip(Param::LineGap).limit(s.line_gap);
+                    s.parts.truncate(PARTS_MOST.most);
+                    s.tidy_parts();
                 }
                 if let Kind::Visual(v) = &mut c.kind {
                     v.tidy();

@@ -192,6 +192,12 @@ fn columns_go_the_way_of_their_language() {
     assert!((m[1][1] - m[0][1] - 100.0).abs() < 2.0 && (m[0][0] - m[1][0]).abs() < 2.0, "{m:?}");
     assert!((m[2][0] - m[0][0] - 120.0).abs() < 2.0, "the second one is on the right: {m:?}");
     // every sign has a picture, also where the font has none for it
+    let m = mids(&mut t, &TextStyle { letter_gap: 0.5, line_gap: 2.0, ..down("HI\nHO") });
+    assert!((m[1][1] - m[0][1] - 150.0).abs() < 2.0 && (m[2][0] - m[0][0] - 240.0).abs() < 2.0, "with more room: {m:?}");
+    let mut s = down("HHH");
+    s.change_part(&(1..2), |o| o.size = Some(2.0));
+    let m = mids(&mut t, &s);
+    assert!((m[2][1] - m[0][1] - 300.0).abs() < 2.0 && (m[1][0] - m[0][0]).abs() < 2.0, "a large one in the middle: {m:?}");
     let m = mids(&mut t, &down("\u{6771}\u{4eac}\n\u{6771}\u{4eac}"));
     assert!((m[0][0] - m[2][0] - 120.0).abs() < 2.0, "and here on the left: {m:?}");
     // nine letters fit into 90 % of the height, words stay whole

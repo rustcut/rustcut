@@ -50,13 +50,13 @@ impl Text {
     }
 
     /// where the ink of each line is, for those that have some
-    pub(super) fn rows(&mut self, runs: &[LayoutRun], flow: Flow) -> Vec<Span> {
+    pub(super) fn rows(&mut self, runs: &[LayoutRun], s: &TextStyle) -> Vec<Span> {
         let mut out = vec![];
         for (line, r) in runs.iter().enumerate() {
             let (mut left, mut right) = (f32::MAX, f32::MIN);
             for g in r.glyphs.iter().filter(|g| !r.text[g.start..g.end].trim().is_empty()) {
                 let (mut from, mut to) = (g.x, g.x + g.w);
-                if flow != Flow::Down
+                if s.flow != Flow::Down
                     && let Some(ink) = self.ink(g)
                 {
                     let at = g.x + g.x_offset * g.font_size;
@@ -65,7 +65,8 @@ impl Text {
                 (left, right) = (left.min(from), right.max(to));
             }
             if left < right {
-                out.push(Span { line, left, right, top: r.line_top, bottom: r.line_top + r.line_height });
+                let (top, bottom) = parts::own_height(r, s);
+                out.push(Span { line, left, right, top, bottom });
             }
         }
         out

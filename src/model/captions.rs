@@ -38,7 +38,7 @@ impl Clip {
     }
     pub fn write(&mut self, text: String) {
         if let Kind::Text(s) = &mut self.kind {
-            s.text = text;
+            s.write(text);
         }
     }
     /// another text that looks and moves like this one
@@ -57,6 +57,9 @@ impl Clip {
             ..self.clone()
         };
         c.forget_cuts();
+        if let Kind::Text(s) = &mut c.kind {
+            s.parts.clear();
+        }
         c.write(text);
         c.off = false;
         c
@@ -228,8 +231,7 @@ impl Project {
                 (f, near.ok_or("One word can't be split. Put the cursor between two letters and press Enter")?.1.0)
             }
         };
-        let (a, b) = (text[..byte].trim().to_string(), text[byte..].trim().to_string());
-        if a.is_empty() || b.is_empty() {
+        if text[..byte].trim().is_empty() || text[byte..].trim().is_empty() {
             return Err("There is nothing to split off");
         }
         if old.len < 2 {
@@ -246,9 +248,14 @@ impl Project {
             clips[i].said = mine(&clips[i], true);
             clips[i + 1].said = mine(&clips[i + 1], false);
         }
-        clips[i].write(a);
+        let mut keep = |i: usize, at| {
+            if let Kind::Text(s) = &mut clips[i].kind {
+                _ = s.keep(at)
+            }
+        };
+        keep(i, 0..byte);
+        keep(i + 1, byte..text.len());
         (clips[i].anim_out, clips[i].fade_out) = (old.anim_out, old.fade_out.min(clips[i].len));
-        clips[i + 1].write(b);
         (clips[i + 1].anim_in, clips[i + 1].fade_in) = (old.anim_in, old.fade_in.min(clips[i + 1].len));
         Ok(new)
     }
@@ -281,19 +288,24 @@ impl Project {
             });
             each.collect()
         };
-        let mut text = String::new();
-        for part in clips[a..=b].iter().filter_map(|c| c.words()).map(str::trim).filter(|s| !s.is_empty()) {
-            if text.chars().next_back().is_some_and(|c| !tight(c)) {
-                text.push(' ');
+        let styles = clips[a..=b].iter().filter_map(|c| if let Kind::Text(s) = &c.kind { Some(s.clone()) } else { None });
+        let mut all: Option<TextStyle> = None;
+        for mut s in styles {
+            let len = s.text.len();
+            match &mut all {
+                _ if !s.keep(0..len) => {}
+                Some(all) => all.append(if all.text.ends_with(tight) { "" } else { " " }, &s),
+                None => all = Some(s),
             }
-            text += part;
         }
         let last = clips.drain(a + 1..=b).next_back().unwrap();
         let id = clips[a].id;
         self.trim_end(id, last.end(), false);
         let c = &mut self.tracks[t].clips[a];
         c.said = said;
-        c.write(text);
+        if let Kind::Text(s) = &mut c.kind {
+            (s.text, s.parts) = all.map_or_else(Default::default, |all| (all.text, all.parts));
+        }
         (c.anim_out, c.fade_out) = (last.anim_out, last.fade_out);
         Ok(id)
     }

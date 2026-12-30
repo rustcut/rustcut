@@ -2,12 +2,13 @@
 use super::handles::{View, corners};
 use crate::model::{Clip, EMOJI, Flow, Id, Kind, TextStyle};
 use crate::render::Caret;
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, inspector, picked, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{
-    self, CursorIcon, Event, Key, Mesh, Painter, PointerButton, Pos2, Rect, Response, Stroke, TextEdit, Ui, UiBuilder, Vec2, vec2,
+    self, CursorIcon, Event, Key, Mesh, Painter, PointerButton, Pos2, Rect, Response, Shape, Stroke, TextEdit, Ui, UiBuilder, Vec2, vec2,
 };
+use std::ops::Range;
 
 pub struct Typing {
     clip: Id,
@@ -186,11 +187,10 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
         select(ui);
     }
     if out.response.changed() {
-        if let Some(Clip { kind: Kind::Text(s), .. }) = ed.edit().clip_mut(t.clip) {
-            s.text = text.clone();
-        }
+        picked::typed(ed, ui.ctx(), id, t.clip, text.clone());
         t.changed = time;
     }
+    picked::see(ed, ui.ctx(), id, t.clip, &text);
     let p = ed.p.clone();
     if let Some(c) = p.clip(t.clip) {
         let style = if let Kind::Text(s) = &c.kind { Some(s.clone()) } else { None };
@@ -203,9 +203,34 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
     over
 }
 
+/// Where these bytes stand on the screen: for each line the cursor on its way from the first to the last.
+fn marked(places: &[Caret], at: Range<usize>, sheet: &Sheet) -> Vec<Vec<[Pos2; 2]>> {
+    let piece = |line: &[Caret]| {
+        let mut mine: Vec<&Caret> = line.iter().filter(|p| (at.start..=at.end).contains(&p.byte)).collect();
+        mine.sort_by(|a, b| a.along.total_cmp(&b.along));
+        let ends: Vec<[Pos2; 2]> = mine.into_iter().map(|p| [sheet.at(p.head), sheet.at(p.foot)]).collect();
+        let ways = ends.windows(2).flat_map(|w| (0..8).map(|i| between(w[0], w[1], i as f32 / 8.0)));
+        (!at.is_empty() && ends.len() > 1).then(|| ways.chain(ends.last().copied()).collect())
+    };
+    places.chunk_by(|a, b| a.line == b.line).filter_map(piece).collect()
+}
+
+/// A frame around the words that are chosen while the keys belong to something else. Their colour has to be seen.
+fn chosen(ed: &mut Editor, v: View, painter: &Painter) {
+    // an animation may have the letters somewhere else
+    let writing = inspector::at(&ed.ctx) == inspector::text::TAB;
+    let Some((clip, at)) = picked::now(ed).filter(|_| writing) else { return };
+    let Some(sheet) = corners(ed, v, clip).map(Sheet::new) else { return };
+    for strip in marked(&picked::places(ed, clip), at, &sheet) {
+        let line: Vec<Pos2> = strip.iter().map(|p| p[0]).chain(strip.iter().rev().map(|p| p[1])).collect();
+        painter.add(Shape::closed_line(line.clone(), theme::edge(1.5)));
+        painter.add(Shape::closed_line(line, Stroke::new(1.5, theme::accent())));
+    }
+}
+
 /// The selection and the cursor, on the picture.
 pub fn paint(ed: &mut Editor, v: View, ui: &Ui, painter: &Painter) {
-    let Some(t) = &ed.typing else { return };
+    let Some(t) = &ed.typing else { return chosen(ed, v, painter) };
     let (clip, places, changed) = (t.clip, t.places.clone(), t.changed);
     let Some(sheet) = corners(ed, v, clip).map(Sheet::new) else { return };
     let id = egui::Id::unique(("typing", clip));
@@ -215,13 +240,9 @@ pub fn paint(ed: &mut Editor, v: View, ui: &Ui, painter: &Painter) {
     let (from, to) = (byte(&words, range.secondary.index.0), byte(&words, range.primary.index.0));
     let (a, b) = (from.min(to), from.max(to));
     let mark = theme::accent().gamma_multiply(0.45);
-    for line in places.chunk_by(|a, b| a.line == b.line) {
-        let mut mine: Vec<&Caret> = line.iter().filter(|p| a < b && (a..=b).contains(&p.byte)).collect();
-        mine.sort_by(|a, b| a.along.total_cmp(&b.along));
+    for strip in marked(&places, a..b, &sheet) {
         let mut mesh = Mesh::default();
-        let ends: Vec<[Pos2; 2]> = mine.into_iter().map(|p| [sheet.at(p.head), sheet.at(p.foot)]).collect();
-        let ways = ends.windows(2).flat_map(|w| (0..8).map(|i| between(w[0], w[1], i as f32 / 8.0)));
-        for (i, ends) in ways.chain(ends.last().copied()).enumerate() {
+        for (i, ends) in strip.into_iter().enumerate() {
             let i = i as u32 * 2;
             ends.into_iter().for_each(|at| mesh.colored_vertex(at, theme::shown(mark)));
             if i > 0 {

@@ -88,6 +88,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | the last and the next beat at a moment | `Project::beat_around(hear, every, t)` |
 | the pieces of a clip that was cut, and the one at a frame | `Project::family(clip.family())`, `Project::lead` |
 | how a text looks, to give it to others | `p.look_of(id)`, `p.put_look(ids, look, place)`, saved ones: `saved::all::<TextLook>`, a new text with it: `p.look_from(look)` |
+| other words in a text | `clip.write(text)` or `style.write(text)`, never `style.text = ..`: words with a colour or size of their own keep it. For a field: `picked::typed`, then `picked::see` |
+| another look for a text, its words stay | `style.look_like(&new)`, one thing for the chosen words or for all: `style.give(part, ..)`, which words are chosen: `picked::now(ed)` |
 | more around the letters of a text, a gradient or a picture in them | `TextStyle::dress`, see model/dress.rs |
 | a font from a file, those a project asks for | `font_files()`, `p.font_names()`, whoever keeps pictures of texts asks `font_files_changed()` |
 | something users save under a name and share | `ui/saved.rs`: a `Saved` with a folder and a check, then `all`, `field`, `menu` |

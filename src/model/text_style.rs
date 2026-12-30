@@ -1,4 +1,4 @@
-use crate::model::{Behind, Dress, Lit, Param, Say};
+use crate::model::{Behind, Dress, Lit, Param, Say, TextPart};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -23,13 +23,22 @@ pub struct TextStyle {
     #[serde(default, skip_serializing_if = "Flow::is_across")]
     pub flow: Flow,
     /// How much of a circle the longest line goes around, below 0 with its middle above. Only `Flow::Across` has it.
-    #[serde(default, skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "nothing")]
     pub bend: f32,
     /// how the word that is being said looks, None: like all others
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub say: Option<Say>,
     #[serde(default, skip_serializing_if = "Dress::is_plain")]
     pub dress: Dress,
+    /// more room between letters, in sizes of the text
+    #[serde(default, skip_serializing_if = "nothing")]
+    pub letter_gap: f32,
+    /// from line to line, so many times as far as usual
+    #[serde(default = "one", skip_serializing_if = "is_one")]
+    pub line_gap: f32,
+    /// what looks different from the rest
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<TextPart>,
     /// which word that is, only filled in by `Clip::style`
     #[serde(skip)]
     pub lit: Option<Lit>,
@@ -52,8 +61,14 @@ impl Flow {
     }
 }
 
-fn is_zero(v: &f32) -> bool {
+fn nothing(v: &f32) -> bool {
     *v == 0.0
+}
+fn one() -> f32 {
+    1.0
+}
+fn is_one(v: &f32) -> bool {
+    *v == 1.0
 }
 
 pub const LINES_FROM: f32 = 0.02;
@@ -79,6 +94,9 @@ impl Default for TextStyle {
             bend: 0.0,
             say: None,
             dress: Dress::default(),
+            letter_gap: 0.0,
+            line_gap: 1.0,
+            parts: vec![],
             lit: None,
         }
     }
@@ -92,6 +110,8 @@ impl TextStyle {
             Param::Outline => self.outline,
             Param::Shadow => self.shadow,
             Param::Bend => self.bend,
+            Param::LetterGap => self.letter_gap,
+            Param::LineGap => self.line_gap,
             p => {
                 let (which, part) = colour_part(p)?;
                 [self.color, self.outline_color, self.back.unwrap_or_default()][which][part] as f32 / 255.0
@@ -115,6 +135,8 @@ impl TextStyle {
             Param::Shadow => self.shadow = v,
             // less than this is no more than a pixel
             Param::Bend => self.bend = if v.abs() < 1e-3 { 0.0 } else { v },
+            Param::LetterGap => self.letter_gap = v,
+            Param::LineGap => self.line_gap = v,
             p => {
                 let colours = [Some(&mut self.color), Some(&mut self.outline_color), self.back.as_mut()];
                 if let Some((which, part)) = colour_part(p)

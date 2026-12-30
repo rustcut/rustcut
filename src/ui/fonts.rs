@@ -5,7 +5,7 @@ use crate::ui::editor::Msg;
 use crate::ui::library::text_texture;
 use crate::ui::settings::config_dir;
 use crate::ui::widgets::{icon_at, icons};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, picked, theme};
 use eframe::egui::{self, Align2, Button, Color32, Rect, ScrollArea, Sense, TextEdit, Ui, pos2, vec2};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -90,9 +90,10 @@ pub fn add(ed: &mut Editor, files: Vec<PathBuf>, on: BTreeSet<Id>) {
 }
 
 pub fn put(ed: &mut Editor, on: &BTreeSet<Id>, name: &str) {
+    let part = picked::now(ed).filter(|n| *on == [n.0].into()).map(|n| n.1);
     for c in ed.edit().tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|c| on.contains(&c.id) && c.is_written()) {
         if let Kind::Text(s) = &mut c.kind {
-            s.font = name.into();
+            s.give(part.as_ref(), |s| s.font = name.into(), |o, mine| o.font = mine.then(|| name.into()));
         }
     }
 }

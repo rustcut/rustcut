@@ -141,9 +141,8 @@ impl FontFile {
 impl Project {
     /// the fonts its texts ask for by name
     pub fn font_names(&self) -> BTreeSet<&str> {
-        let texts =
-            self.kept_tracks().flat_map(|t| &t.clips).filter_map(|c| if let Kind::Text(s) = &c.kind { Some(&s.font[..]) } else { None });
-        texts.filter(|f| !f.is_empty() && *f != EMOJI).collect()
+        let clips = self.kept_tracks().flat_map(|t| &t.clips);
+        clips.filter_map(|c| if let Kind::Text(s) = &c.kind { Some(s.fonts()) } else { None }).flatten().collect()
     }
     /// The files it takes along, for the project file: those of its fonts that are not from the system and may be passed on.
     pub(super) fn needed_fonts(&self) -> Vec<Arc<str>> {
