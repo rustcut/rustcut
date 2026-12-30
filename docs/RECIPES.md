@@ -92,6 +92,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | other words in a text | `clip.write(text)` or `style.write(text)`, never `style.text = ..`: words with a colour or size of their own keep it. For a field: `picked::typed`, then `picked::see` |
 | another look for a text, its words stay | `style.look_like(&new)`, one thing for the chosen words or for all: `style.give(part, ..)`, which words are chosen: `picked::now(ed)` |
 | more around the letters of a text, a gradient or a picture in them | `TextStyle::dress`, see model/dress.rs |
+| a box, a bubble or a stroke behind a text | the colour is `TextStyle::back`, the form `TextStyle::behind`: `Behind::BUBBLE` and others in model/text_back.rs, render/text/back.rs draws them |
+| where a letter of a bent text or a column stands | everything is laid out in lines, `Way` in render/text/way.rs brings places in lines to the picture. How far a letter is turned: `Letters::turns`, `Unit::lies` |
 | a font from a file, those a project asks for | `font_files()`, `p.font_names()`, whoever keeps pictures of texts asks `font_files_changed()` |
 | something users save under a name and share | `ui/saved.rs`: a `Saved` with a folder and a check, then `all`, `field`, `menu` |
 | every sound like one | `Alike::new(pcm)`, then `near` and `exact` for what somebody points at, `find`, and `border` for where to stop |

@@ -331,6 +331,8 @@ New ones go on top of their section. If you want to change one, bring a reason t
 - **Pages keep the player and the library where they are.** A tester was lost for a second when every panel jumped. A page that only adds a panel starts from how Cut looks, only Assemble has a layout of its own. The mixer sits beside the player and moves under the timeline with one click, for many tracks.
 - **No simple mode and full mode.** One interface that unfolds: pages, folded groups, search. Everybody can make it their own.
 - **All transitions are written here,** (December 2026) 56 in eight groups. Packs and gl-transitions gave ideas and no code. One is only added when nobody would take it for another with other values. What shows a background, like a turning cube, takes it from `backdrop`: black behind videos, nothing behind a text.
+- **100 % of Bend is a full circle for the longest line,** (December 2026) whatever its size, and lines further out go around less. Letters stay as they are and are only turned, as in After Effects: letters that are bent themselves look wrong when they are large.
+- **Vertical text breaks its lines itself,** cosmic-text only knows lines from side to side. A letter gets a cell as high as its size. Signs that lie on their side in Chinese and Japanese come from the font (`vert`), and are turned when it has none.
 
 ## Working
 
