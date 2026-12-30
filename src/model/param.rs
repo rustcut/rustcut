@@ -129,8 +129,8 @@ impl Param {
             Param::Time => ("Source time", -1e6, 1e6, 0.0, "s", 1.0),
             Param::Pan => ("Pan", -1.0, 1.0, 0.0, "%", 100.0),
             Param::TextSize => ("Size", 4.0, 2000.0, 96.0, "", 1.0),
-            Param::LetterGap => ("Letter spacing", -0.3, 3.0, 0.0, "%", 100.0),
-            Param::LineGap => ("Line spacing", 0.3, 5.0, 1.0, "%", 100.0),
+            Param::LetterGap => ("Letter gap", -0.3, 3.0, 0.0, "%", 100.0),
+            Param::LineGap => ("Line gap", 0.3, 5.0, 1.0, "%", 100.0),
             Param::Outline => ("Outline", 0.0, 40.0, 0.0, "", 1.0),
             Param::Shadow => ("Shadow", 0.0, 100.0, 0.0, "", 1.0),
             // the names are those of the whole colour, one part is never shown alone

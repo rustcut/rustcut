@@ -191,11 +191,19 @@ impl Walk {
     }
 }
 
+/// high enough to have all of the details in sight
+fn high_window() -> Walk {
+    let mut w = window(|_| {});
+    w.size.y = 1500.0;
+    w.look("high");
+    w
+}
+
 const YELLOW: [u8; 4] = [255, 222, 60, 255];
 
 #[test]
 fn a_word_gets_its_own_colour() {
-    let mut w = window(|_| {});
+    let mut w = high_window();
     let end = w.on(0.97, 0.3);
     w.tap(end);
     assert!(w.find(t!("Select a word to change only that one")).is_some());
@@ -224,7 +232,7 @@ fn a_word_gets_its_own_colour() {
 
 #[test]
 fn a_part_goes_with_its_word_through_the_field() {
-    let mut w = window(|_| {});
+    let mut w = high_window();
     w.app.ed.sel = [1].into();
     w.look("details");
     let field = crate::ui::tutorial::find(&w.ctx, "words").unwrap();

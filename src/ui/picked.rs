@@ -4,7 +4,7 @@ use crate::model::*;
 use crate::render::Caret;
 use crate::ui::Editor;
 use eframe::egui::text_edit::TextEditState;
-use eframe::egui::{self, Context, Key};
+use eframe::egui::{self, Context, Event, Key};
 use std::ops::Range;
 
 #[derive(Default)]
@@ -53,7 +53,8 @@ pub fn now(ed: &mut Editor) -> Option<(Id, Range<usize>)> {
 /// Somebody has typed into a field with the words of a clip.
 pub fn typed(ed: &mut Editor, ctx: &Context, field: egui::Id, clip: Id, new: String) {
     let cursor = selected(ctx, field, &new).map(|s| s.1);
-    let back = ctx.input(|i| i.modifiers.command && (i.key_pressed(Key::Z) || i.key_pressed(Key::Y)));
+    let takes_back = |e: &Event| matches!(e, Event::Key { key: Key::Z | Key::Y, pressed: true, modifiers, .. } if modifiers.command);
+    let back = ctx.input(|i| i.events.iter().any(takes_back));
     let mut before = std::mem::take(&mut ed.picked.before);
     if let Some(Clip { kind: Kind::Text(s), .. }) = ed.edit().clip_mut(clip) {
         let was = (clip, s.text.clone(), s.parts.clone());

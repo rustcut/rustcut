@@ -388,9 +388,9 @@ fn letters(ed: &mut Editor, ui: &mut Ui, all: &Sel, one: &Sel) {
         }
         style(ed, sel, |s| s.give(words.as_ref(), |s| s.dress.fill = Fill::Plain, |o, _| o.color = None));
     }
-    // gold is one colour for all letters
     let on = ui.is_enabled();
-    ui.add_enabled_ui(on && (flat || words.is_none()), |ui| swatches(ed, ui, sel, colour, &words));
+    let colours = ui.add_enabled_ui(on && (flat || words.is_none()), |ui| swatches(ed, ui, sel, colour, &words));
+    colours.response.on_disabled_hover_text(t!("In this style all letters have the same colour"));
     if flat {
         ui.add_enabled_ui(on && words.is_none(), |ui| filling(ed, ui, sel));
     }
@@ -411,8 +411,8 @@ fn lines(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     if let Some(v) = row::plain(ui, "Line length", (wide.map_or(90.0, |w| w as f64 * 100.0), mixed), &all, 90.0) {
         style(ed, sel, |s| s.wide = Some(v as f32 / 100.0));
     }
-    row::show(ed, ui, sel, "Letter spacing", Param::LetterGap);
-    row::show(ed, ui, sel, "Line spacing", Param::LineGap);
+    row::show(ed, ui, sel, "Letter gap", Param::LetterGap);
+    row::show(ed, ui, sel, "Line gap", Param::LineGap);
 }
 
 /// The size of the chosen words in the numbers of the whole text, which they grow with.

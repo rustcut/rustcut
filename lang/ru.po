@@ -3923,10 +3923,10 @@ msgstr "Обрезка снизу"
 msgid "Source time"
 msgstr "Время исходника"
 
-msgid "Letter spacing"
+msgid "Letter gap"
 msgstr "Между буквами"
 
-msgid "Line spacing"
+msgid "Line gap"
 msgstr "Между строками"
 
 msgid "Outline colour"
@@ -9845,6 +9845,9 @@ msgstr "Снова для всего текста"
 
 msgid "Letters"
 msgstr "Буквы"
+
+msgid "In this style all letters have the same colour"
+msgstr "В этом стиле все буквы одного цвета"
 
 msgid "Line length"
 msgstr "Длина строки"
