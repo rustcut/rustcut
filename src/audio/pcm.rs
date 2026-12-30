@@ -60,7 +60,7 @@ impl Pcm {
         &self.path
     }
     /// nobody will ask for this one again
-    pub(super) fn forget(&self) {
+    pub fn forget(&self) {
         let _ = std::fs::remove_file(&self.path);
     }
     pub fn samples(&self) -> &[Frame] {

@@ -14,6 +14,9 @@ pub fn fits(_: &Track, c: &Clip, m: Option<&Media>) -> bool {
 
 pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let Some(sel) = sel.only(fits) else { return };
+    if let [c] = sel.clips().collect::<Vec<_>>()[..] {
+        crate::ui::voice::details(ed, ui, c);
+    }
     let fades = sel.clips().any(|c| c.fade_in > 0 || c.fade_out > 0);
     if group(ui, "Volume and fade", changed(&sel, &[Param::Volume]) || fades || sel.clips().any(|c| c.muted)) {
         sel.change(ed, |c| {

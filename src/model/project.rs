@@ -63,7 +63,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = HEARD;
+pub const VERSION: u32 = READS;
+/// A voice of the computer reads a text in it. An older rustcut would forget which, and could not say it again.
+pub const READS: u32 = 19;
 /// It knows what is said in its files. An older rustcut would forget that.
 pub const HEARD: u32 = 13;
 /// Something goes through the picture as a row of copies. An older rustcut would show one of them, and too fast.

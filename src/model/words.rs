@@ -33,6 +33,11 @@ pub fn step_words(a: &Project, b: &Project, mine: &BTreeSet<Id>) -> String {
     if let Some(words) = timelines(a, b, &old, &new) {
         return words;
     }
+    let read = |p: &Project, not: &Project| p.media.iter().filter(|m| m.reading.is_some() && not.media(m.id).is_none()).cloned().collect();
+    let (read, before): (Vec<Media>, Vec<Media>) = (read(b, a), read(a, b));
+    if !read.is_empty() && !before.is_empty() {
+        return if let [m] = &read[..] { tf!("Said “{}” again", short(&m.name)) } else { tf!("Said {} texts again", read.len()) };
+    }
     let gone: Vec<&Media> = a.media.iter().filter(|m| b.media(m.id).is_none()).collect();
     if !gone.is_empty() {
         return tf!("Removed {} from the project", files(&gone));

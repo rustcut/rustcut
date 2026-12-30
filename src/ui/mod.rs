@@ -55,6 +55,7 @@ mod transport;
 mod trouble;
 mod tutorial;
 mod updating;
+mod voice;
 mod widgets;
 pub(crate) use widgets::clock;
 mod workspace;

@@ -289,6 +289,7 @@ impl Editor {
     /// The timeline is about to use the player. Everything that stops the source goes through `play()`.
     pub(in crate::ui) fn source_halt(&mut self) {
         self.freesound.halt();
+        self.voice.halt();
         self.viewer.at = self.source_head();
         self.viewer.rate = 0.0;
     }

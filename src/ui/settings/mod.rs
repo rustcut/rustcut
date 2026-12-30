@@ -13,7 +13,7 @@ pub use secrets::{FREESOUND, PROXY};
 pub use window::{Section, View, all, go, show};
 
 use crate::ui::shared::{Lists, Was, all_of, both};
-use crate::ui::{Action, export, keys, prompter, record, speech};
+use crate::ui::{Action, export, keys, prompter, record, speech, voice};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
@@ -125,6 +125,7 @@ pub struct Settings {
     pub prompter: prompter::Choice,
     pub tools: Tools,
     pub speech: speech::Choice,
+    pub voice: voice::Choice,
     pub export_presets: BTreeMap<String, export::Choice>,
     /// speed curves the user saved
     pub curves: BTreeMap<String, crate::model::Bend>,
@@ -186,6 +187,7 @@ impl Default for Settings {
             prompter: Default::default(),
             tools: Default::default(),
             speech: Default::default(),
+            voice: Default::default(),
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
             other: Map::new(),

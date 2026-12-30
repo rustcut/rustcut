@@ -291,6 +291,7 @@ impl App {
         prompter::window(ed, &ctx);
         super::record::screen::badge(ed, &ctx);
         speech::show(ed, &ctx);
+        super::voice::show(ed, &ctx);
         super::templates::show(ed, &ctx);
         trouble::no_ffmpeg(ed, &ctx);
         tutorial::show(ed, &ctx);
@@ -452,6 +453,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                         ShowTranscript,
                         Listen,
                         ShowCaptions,
+                        ReadAloud,
                         Record,
                         RecordScreen,
                         ShowPrompter,
