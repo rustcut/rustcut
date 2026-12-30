@@ -308,3 +308,32 @@ fn a_sentence_is_dragged_to_another_place() {
     assert_eq!(said(&w), "Um, now we saw the plank. I like it. Now we saw the plank and, um, paint it.");
     assert_eq!(w.app.ed.p.tracks.iter().filter(|t| !t.clips.is_empty()).count(), 1, "it is no title");
 }
+
+#[test]
+fn a_corrected_word_is_always_written_like_that() {
+    let mut p = film();
+    let cue = Cue { start: 0, end: 2000, text: "we saw\nthe plank, yes".into(), said: vec![] };
+    let like = Clip::new(0, Kind::Text(TextStyle::default()), 0, 1);
+    p.add_captions("Captions", vec![cue], 0, &like);
+    let mut w = Walk::new(p, vec2(1600.0, 900.0));
+    let caption = |w: &Walk| w.app.ed.p.captions("Captions")[0].text.clone();
+    w.hit(Key::T, Modifiers::ALT);
+    let at = w.word("plank");
+    w.time += 1.0;
+    w.click_at(at, PointerButton::Primary);
+    w.click_at(at, PointerButton::Primary);
+    w.look("typing");
+    w.frame(vec![Event::Text("Planck".into())]);
+    w.hit(Key::Enter, Modifiers::NONE);
+    w.look("typed");
+    assert!(said(&w).contains("the plank. Now we saw the Planck and"), "{}", said(&w));
+    w.click(t!("Always write it like this"));
+    w.look("everywhere");
+    assert!(said(&w).contains("the Planck. Now we saw the Planck and"), "{}", said(&w));
+    assert_eq!(caption(&w), "we saw\nthe Planck, yes");
+    assert_eq!(w.app.ed.settings.words, "plank = Planck");
+    assert!(w.find(t!("Always write it like this")).is_none());
+    w.app.ed.undo();
+    assert!(said(&w).contains("the plank. Now we saw the Planck and"), "one step for all of them");
+    assert_eq!(caption(&w), "we saw\nthe plank, yes");
+}

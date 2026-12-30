@@ -192,7 +192,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Choice of model size, from fast to most accurate. *So far: a fast one for 25 languages of Europe and one for 99.*
 - [ ] Automatic language detection and mixed languages. *So far: built in, mixed languages were not tried.*
 - [x] Timing for every word
-- [ ] Custom word list for names and terms
+- [x] Custom word list for names and terms. *In the settings, and "Always write it like this" beside a word that was corrected in the transcript.*
 - [ ] Label who is speaking
 
 **Captions**

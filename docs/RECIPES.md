@@ -56,6 +56,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | captions from anywhere: a file, speech | `p.add_captions(name, cues, frame, like)`, all of them as they are seen: `p.captions(name)`, `ui/captions.rs` has the list |
 | what a text clip says | `clip.words()`, `clip.write(text)` |
 | when each of its words is said | `clip.spoken()`, also after somebody corrected the text |
+| the names and terms somebody has listed | `speech::Known::read(&ed.settings.words)`: `fix` writes them into what was heard, `has` says whether a word is one |
 | what is said on the timeline, with times | `speech::listen(project, bank, order, progress)` |
 | markers, also those of clips | `Project::marks`, `mark_mut`, `remove_mark`, `chapters` |
 | the cameras of a multicam clip, the one it shows, another one | `p.cameras(media)`, `p.camera_of(clip)`, `p.choose_camera(id, track, frame, cut)`, when one was running: `p.filmed(clip, track)` |

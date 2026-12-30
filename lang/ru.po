@@ -12058,6 +12058,9 @@ msgstr "Обновления и интернет"
 msgid "Check this computer"
 msgstr "Проверка компьютера"
 
+msgid "My words"
+msgstr "Мои слова"
+
 msgid "The existing rustcut-cache folder does not belong to rustcut."
 msgstr "Папка rustcut-cache уже существует и не принадлежит rustcut."
 
@@ -12126,6 +12129,12 @@ msgstr "Удалять опустевшие дорожки"
 
 msgid "When their last clip is moved away or deleted. Tracks you add yourself stay"
 msgstr "Когда последний клип перемещён или удалён. Дорожки, добавленные вами, останутся"
+
+msgid "Speech and spelling"
+msgstr "Речь и правописание"
+
+msgid "Names and terms, one on each line. Recognised speech is written like this. A line such as Jon = John always writes John"
+msgstr "Имена и термины, по одному в строке. Распознанная речь пишется так же. Строка «Димон = Дмитрий» всегда заменит первое на второе"
 
 msgid "Saving and undo"
 msgstr "Сохранение и отмена"
@@ -12957,6 +12966,15 @@ msgstr "и 1 другого голоса"
 msgid "and {n} of someone else"
 msgstr "и {n} другого голоса"
 
+msgid "Added to your words"
+msgstr "Добавлено в «Мои слова»"
+
+msgid "Added to your words. 1 more place was corrected"
+msgstr "Добавлено в «Мои слова». Исправлено ещё одно место"
+
+msgid "Added to your words. {n} more places were corrected"
+msgstr "Добавлено в «Мои слова». Исправлено ещё {n} {n|место|места|мест}"
+
 msgid "Create captions"
 msgstr "Сделать субтитры"
 
@@ -12965,6 +12983,9 @@ msgstr "Из этого текста, без нового распознаван
 
 msgid "When the language was the wrong one"
 msgstr "Если язык был выбран неверно"
+
+msgid "Names and terms that speech recognition should write rightly"
+msgstr "Имена и термины, которые распознавание должно писать правильно"
 
 msgid "Copy all of the text"
 msgstr "Скопировать весь текст"
@@ -12986,6 +13007,12 @@ msgstr "Ещё нет текста {n} {n|записи|записей|запис
 
 msgid "Select words, then press Delete or drag them elsewhere"
 msgstr "Выделите слова, чтобы вырезать или перетащить"
+
+msgid "Always write it like this"
+msgstr "Всегда писать так"
+
+msgid "Corrects it in all of the transcript and the captions, and whenever speech is recognised. Your words are in the settings"
+msgstr "Исправит во всей расшифровке и в субтитрах и будет исправлять при распознавании. Список «Мои слова» лежит в настройках"
 
 msgid "Cut out"
 msgstr "Вырезать"

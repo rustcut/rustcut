@@ -10,7 +10,7 @@ mod window;
 #[cfg(test)]
 pub use presets::all as sets;
 pub use secrets::{FREESOUND, PROXY};
-pub use window::{Section, View, all, go, show};
+pub use window::{MY_WORDS, Section, View, all, go, show};
 
 use crate::ui::shared::{Lists, Was, all_of, both};
 use crate::ui::{Action, export, keys, prompter, record, speech};
@@ -125,6 +125,8 @@ pub struct Settings {
     pub prompter: prompter::Choice,
     pub tools: Tools,
     pub speech: speech::Choice,
+    /// names and terms, one on each line, see speech/known.rs
+    pub words: String,
     pub export_presets: BTreeMap<String, export::Choice>,
     /// speed curves the user saved
     pub curves: BTreeMap<String, crate::model::Bend>,
@@ -186,6 +188,7 @@ impl Default for Settings {
             prompter: Default::default(),
             tools: Default::default(),
             speech: Default::default(),
+            words: String::new(),
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
             other: Map::new(),

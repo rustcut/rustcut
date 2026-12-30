@@ -137,6 +137,36 @@ impl Project {
         }
     }
 
+    /// Do this to all that was heard in any file. Gives how many words are others now.
+    pub fn in_all_talks(&mut self, change: &dyn Fn(&mut Vec<Said>)) -> usize {
+        let mut count = 0;
+        for t in self.media.iter_mut().flat_map(|m| &mut m.talks) {
+            let mut words = t.words.to_vec();
+            change(&mut words);
+            if words != *t.words {
+                count += words.iter().zip(t.words.iter()).filter(|w| w.0.text != w.1.text).count();
+                t.words = Arc::new(words);
+            }
+        }
+        count
+    }
+
+    /// The same for each word of the captions, None leaves it. Gives how many are others now.
+    pub fn in_captions(&mut self, change: &dyn Fn(&str) -> Option<String>) -> usize {
+        let mut count = 0;
+        for c in self.tracks.iter_mut().filter(|t| t.captions && !t.lock).flat_map(|t| &mut t.clips) {
+            let Some(mut text) = c.words().map(String::from) else { continue };
+            let new: Vec<_> = words_of(&text).into_iter().filter_map(|r| Some((r.clone(), change(&text[r])?))).collect();
+            if new.is_empty() {
+                continue;
+            }
+            count += new.len();
+            new.into_iter().rev().for_each(|(r, w)| text.replace_range(r, &w));
+            c.write(text);
+        }
+        count
+    }
+
     fn spots(&self, m: &Media, sound: u8, side: Channel, known: &mut Known) -> Rc<Vec<Spot>> {
         // every sound of a timeline is its mix
         let key = if m.is_line() { (m.id, 0, Channel::Both) } else { (m.id, sound, side) };

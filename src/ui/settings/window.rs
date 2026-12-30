@@ -78,6 +78,7 @@ fn rows(section: Section, ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) ->
     true
 }
 
+pub const MY_WORDS: &str = "My words";
 const SPOT: Duration = Duration::from_millis(2500);
 
 /// Open the window at this setting.
@@ -365,6 +366,17 @@ fn editing(ed: &mut Editor, find: Find, ui: &mut Ui) {
     );
     row(ui, find, "Remove tracks that become empty", "When their last clip is moved away or deleted. Tracks you add yourself stay", |ui| {
         ui.checkbox(&mut s.drop_empty_tracks, "");
+    });
+    group(ui, find, "Speech and spelling");
+    let about =
+        t!("Names and terms, one on each line. Recognised speech is written like this. A line such as Jon = John always writes John");
+    row(ui, find, MY_WORDS, about, |ui| {
+        let rect = ui.allocate_exact_size(vec2(200.0, 110.0), egui::Sense::hover()).0;
+        ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+            egui::ScrollArea::vertical().id_salt("my words").show(ui, |ui| {
+                ui.add(TextEdit::multiline(&mut s.words).desired_width(180.0).desired_rows(6));
+            });
+        });
     });
     group(ui, find, "Saving and undo");
     row(
