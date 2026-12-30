@@ -601,6 +601,21 @@ fn words_that_come_back_make_no_picture_longer_than_its_file() {
 }
 
 #[test]
+fn more_can_be_cut_at_another_frame_rate() {
+    // a piece of one frame is the last thing in the bin, and there is no whole frame of it any more
+    let mut p = show(&[]);
+    p.split(p.tracks[0].clips[0].id, 71);
+    p.split(p.tracks[0].clips[1].id, 72);
+    change(&mut p, |p| p.cut_out(&[(60, 72)]));
+    change(&mut p, |p| p.set_fps(Fps { num: 10, den: 1 }));
+    let end = p.end();
+    change(&mut p, |p| p.cut_out(&[(100, 110)]));
+    assert_eq!(p.end(), end - 10);
+    let told = p.transcript();
+    change(&mut p, |p| p.bring_back(&told, &|_| true));
+}
+
+#[test]
 fn nothing_goes_back_to_before_the_first_frame() {
     use super::{cut_bin::NOBODY, cutout::Belongs, make_way::*};
     let step = Back { cut: (0, 60), shut: vec![], at: (0, 0), from: (0, 0), long: (60, 60) };

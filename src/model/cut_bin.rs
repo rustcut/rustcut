@@ -181,10 +181,14 @@ impl Project {
 
     /// the bin, to put something in
     pub(super) fn open_bin(&mut self) -> Timeline {
-        self.bin.take().map_or_else(
-            || Timeline { magnetic: false, linked: false, tracks: vec![], range: None, ..self.blank() },
-            |b| Arc::unwrap_or_clone(b.0),
-        )
+        let Some(b) = self.bin.take() else {
+            return Timeline { magnetic: false, linked: false, tracks: vec![], range: None, ..self.blank() };
+        };
+        let mut b = Arc::unwrap_or_clone(b.0);
+        // another frame rate can make a piece of less than a frame reach past the end
+        let end = b.tracks.iter().flat_map(|t| &t.clips).map(|c| c.end()).max().unwrap_or(0);
+        b.range = b.range.map(|r| (r.0, r.1.max(end)));
+        b
     }
 
     /// Every part of the bin that some clip misses, in order.
