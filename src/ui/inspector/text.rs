@@ -1,3 +1,5 @@
+mod behind;
+
 use super::row::{self, GAP, Row, changed, color, group, line, reset, take};
 use super::{Sel, space};
 use crate::model::*;
@@ -97,12 +99,11 @@ fn around(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
             return;
         }
     }
-    const AROUND: [Param; 4] = [Param::Outline, Param::OutlineR, Param::Shadow, Param::BackR];
-    let (back, _) = look(sel, |s| s.back);
+    const AROUND: [Param; 3] = [Param::Outline, Param::OutlineR, Param::Shadow];
     let some = look(sel, |s| !s.dress.around.is_empty()).0;
-    if group(ui, "Around it", some || back.is_some() || changed(sel, &AROUND[..3])) {
+    if group(ui, "Around it", some || changed(sel, &AROUND)) {
         reset(ed, sel, &AROUND);
-        style(ed, sel, |s| (s.back, s.dress.around) = (None, vec![]));
+        style(ed, sel, |s| s.dress.around = vec![]);
     }
     row::show(ed, ui, sel, "Outline", Param::Outline);
     if row::now(ed, sel, Param::Outline).0 > 0.0 || changed(sel, &[Param::Outline]) {
@@ -112,23 +113,7 @@ fn around(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         row::show(ed, ui, sel, "Shadow", Param::Shadow);
     }
     more_around(ed, ui, sel, solid);
-    let mut row = Row::new(ui, "Box");
-    let on = back.is_some();
-    let switch = row.wide().with_max_x(row.control.left() + 72.0);
-    if toggle(&row.ui, switch, icons::TEXT_T, if on { t!("On") } else { t!("Off") }, on)
-        .on_hover_text(t!("A box behind the words"))
-        .clicked()
-    {
-        style(ed, sel, |s| s.back = if on { None } else { Some([0, 0, 0, 160]) });
-    }
-    if on {
-        let dot = Rect::from_min_size(switch.right_top() + vec2(GAP, 0.0), vec2(24.0, theme::ROW));
-        if let Some(c) = row.color(dot, row::colour(ed, sel, Param::BackR).0) {
-            row::set_colour(ed, sel, Param::BackR, c);
-        }
-        let (rect, all) = (row.keys, row.name.rect.union(row.keys));
-        row::keys(ed, ui, rect, all, sel, &[Param::BackR]);
-    }
+    behind::show(ed, ui, sel);
 }
 
 /// Outlines, shadows and glows besides the first ones, and what adds another. Thick letters only have outlines.

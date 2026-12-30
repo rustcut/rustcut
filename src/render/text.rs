@@ -1,15 +1,21 @@
+mod back;
+#[cfg(test)]
+mod tests;
+
 use crate::media::Frame;
-use crate::model::{Around, AroundKind, EMOJI, Fill, How, Picture, TextStyle, font_files, font_files_changed, varies};
+use crate::model::{Around, AroundKind, BackForm, EMOJI, Fill, How, Picture, TextStyle, font_files, font_files_changed, varies};
 use crate::render::letters::{across, figures, stand_in};
 use cosmic_text::fontdb::{Database, FaceInfo, ID, Query, Source};
 use cosmic_text::{
-    Align, Attrs, Buffer, CacheKey, Color, Command, Fallback, Family, FontSystem, LayoutGlyph, Metrics, PlatformFallback, Shaping, Style,
-    SwashCache, Weight,
+    Align, Attrs, Buffer, CacheKey, Color, Command, Fallback, Family, FontSystem, LayoutGlyph, LayoutRun, Metrics, PlatformFallback,
+    Shaping, Style, SwashCache, Weight,
 };
 use std::collections::BTreeSet;
 use std::sync::{Arc, LazyLock};
 use zeno::Vector;
 
+/// how many bits the number of a letter has, `on_map` in shader.wgsl counts on it
+const LETTER_BITS: u32 = 10;
 /// how much larger a word gets while it is said
 const POP: f32 = 0.14;
 
@@ -25,7 +31,8 @@ pub struct Caret {
 
 /// a text ready to be moved letter by letter
 pub struct Letters {
-    /// after the rgba pixels come two bytes for each pixel: the number of its letter, from 1
+    /// After the rgba pixels come two bytes for each pixel: the number of its letter, from 1, in the lower ten bits. Those above say
+    /// how much of it the form behind the letters covers.
     pub frame: Frame,
     /// where each letter is in the frame, l t r b from 0 to 1. Turned around for a space.
     pub boxes: Vec<[f32; 4]>,
@@ -343,6 +350,11 @@ impl Text {
         if !self.fits(w as f32, h as f32) && s.size * k > 1.0 {
             return Err((w as f32, h as f32));
         }
+        let area = [more as f32, more as f32, (w as i32 - more) as f32, (h as i32 - more) as f32];
+        let form = s
+            .back
+            .filter(|_| !s.behind.is_plain())
+            .map(|c| (c, behind(s, &b, area, [pad, w as i32 - pad].map(|v| v as f32), [pad - x0, pad - y0], size, outline)));
         let mut places = vec![];
         for (line, run) in b.layout_runs().enumerate() {
             let from = starts.get(run.line_i).copied().unwrap_or(0);
@@ -413,7 +425,10 @@ impl Text {
             let whole = rings.last().map_or(&body, |r| &r.1);
 
             let mut out = vec![[0f32; 4]; w * high];
-            if let Some(c) = s.back.filter(|_| !split) {
+            let cover = form.as_ref().map(|(_, path)| back::cover(path, w, top, high));
+            if let Some((cover, (c, _))) = cover.as_ref().zip(form.as_ref()).filter(|_| !split) {
+                out.iter_mut().zip(cover).for_each(|(p, a)| *p = premultiply(*c, *a as f32 / 255.0));
+            } else if let Some(c) = s.back.filter(|_| !split) {
                 let more = more as usize;
                 for (y, row) in out.chunks_exact_mut(w).enumerate() {
                     if (more..h - more).contains(&(top + y)) {
@@ -466,7 +481,8 @@ impl Text {
                 let owner = nearest(owner.into_iter().map(|o| o.0).collect(), w, high);
                 for i in mine {
                     let n = owner[i] / group;
-                    map.extend((n as u16 + 1).to_le_bytes());
+                    let behind = cover.as_ref().map_or(0, |c| c[i] as u16 >> 2);
+                    map.extend((n as u16 + 1 | behind << LETTER_BITS).to_le_bytes());
                     if out[i][3] > 0.0 {
                         let (x, y, b) = ((i % w) as f32, (top + i / w) as f32, &mut boxes[n as usize]);
                         *b = [b[0].min(x), b[1].min(y), b[2].max(x + 1.0), b[3].max(y + 1.0)];
@@ -512,8 +528,24 @@ pub fn room_around(s: &TextStyle, h: f32) -> (i32, i32) {
     let k = h / 1080.0;
     let size = (s.size * k).max(1.0);
     let more = if s.say.is_some() { (size * 0.4).ceil() as i32 } else { 0 } + (s.dress.room() * k).ceil() as i32;
-    let back = if s.back.is_some() { size * 0.3 } else { 0.0 };
+    let back = if s.back.is_some() { size * back::reach(&s.behind) } else { 0.0 };
     ((s.outline * k + s.shadow * k * 2.0 + back).ceil() as i32 + 2 + more, more)
+}
+
+/// The form behind the letters. `area` is the box around all of them with its room, `ink` where they begin and end in the picture,
+/// `by` how far they are moved in it.
+fn behind(s: &TextStyle, b: &Buffer, area: [f32; 4], ink: [f32; 2], by: [i32; 2], size: f32, edge: f32) -> Vec<Command> {
+    let row = |r: LayoutRun| {
+        let seen = r.glyphs.iter().filter(|g| g.w > 0.0 && !r.text[g.start..g.end].trim().is_empty());
+        let (left, right, size) = seen.fold((f32::MAX, f32::MIN, 0f32), |x, g| (x.0.min(g.x), x.1.max(g.x + g.w), x.2.max(g.font_size)));
+        let by = by.map(|v| v as f32);
+        let (left, right) = ((left + by[0]).max(ink[0]), (right + by[0]).min(ink[1]));
+        (left < right).then(|| back::Row { left: left - edge, right: right + edge, base: r.line_y + by[1], size })
+    };
+    back::path(&match s.behind.form {
+        BackForm::Box | BackForm::Bubble => back::whole(&s.behind, area, size),
+        _ => back::lines(&s.behind, &b.layout_runs().filter_map(row).collect::<Vec<_>>()),
+    })
 }
 
 /// One of the shadows and lights below the outlines, of what covers `body`.
@@ -734,7 +766,7 @@ fn blur(src: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
 }
 
 #[cfg(test)]
-mod tests {
+mod letter_tests {
     use super::*;
     use crate::model::{Emoji, emoji};
 

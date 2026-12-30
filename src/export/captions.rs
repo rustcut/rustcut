@@ -292,7 +292,7 @@ fn head((s, y, shape): (&TextStyle, f32, f32)) -> String {
     let on = |b: bool| if b { -1 } else { 0 };
     let font = if s.font.is_empty() { "Arial" } else { &s.font }.replace([',', '\n'], " ");
     let (edge, border, line) = match s.back {
-        Some(back) => (ink(back), 3, s.size * 0.3),
+        Some(back) => (ink(back), 3, s.size * s.behind.room),
         None => (ink(s.outline_color), 1, s.outline),
     };
     let below = ((0.5 - y) * 1080.0 - s.size * 0.6).max(0.0);

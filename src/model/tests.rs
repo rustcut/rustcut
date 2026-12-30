@@ -3086,12 +3086,12 @@ fn new_letter_animations_ask_for_a_rustcut_that_knows_them() {
     };
     let new = |kind| Motion::new(kind, Fps { num: 30, den: 1 });
     let (before, _, text) = with(new(MotionKind::LettersRise));
-    assert!(before != TEXTS && !text.contains("\"each\"") && !text.contains("\"from\""), "whoever does not use them shares with everybody");
+    assert!(before != WRITES && !text.contains("\"each\"") && !text.contains("\"from\""), "whoever does not use them shares with everybody");
     let words = Motion { each: Each::Word, ..new(MotionKind::LettersRise) };
     let count = Motion { from: 9e99, ..new(MotionKind::Counter) };
     for m in [words, count, new(MotionKind::Scramble), new(MotionKind::LettersBounce)] {
         let (now, back, _) = with(m.clone());
-        assert_eq!((now, back), (TEXTS.into(), Motion { from: m.from.min(1e12), ..m }));
+        assert_eq!((now, back), (WRITES.into(), Motion { from: m.from.min(1e12), ..m }));
     }
     p.set_fps(Fps { num: 60, den: 1 });
     assert_eq!(p.clip(id).unwrap().anim_in[0].len, 96, "another frame rate, the same time");
