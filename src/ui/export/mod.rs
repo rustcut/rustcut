@@ -2,6 +2,7 @@
 mod choice;
 mod queue;
 mod replace;
+mod share;
 mod system;
 
 pub use choice::Choice;
@@ -884,7 +885,7 @@ fn running(st: &State, ui: &mut Ui) -> bool {
 }
 
 fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
-    let Some(d) = st.jobs.first().and_then(|j| j.done.as_ref()) else { return };
+    let Some((job, d)) = st.jobs.first().and_then(|j| Some((j, j.done.as_ref()?))) else { return };
     let mut back = false;
     ui.add_space(8.0);
     match &d.result {
@@ -908,6 +909,10 @@ fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                     back = ui.add(big("Export again")).clicked();
                 });
             });
+            if job.set.format.video() && !folder {
+                ui.add_space(10.0);
+                share::row(ed, ui, &job.project, &job.set, path);
+            }
         }
         Err(e) => {
             let (plain, details) = e.split_once("\n\n").unwrap_or((e, ""));

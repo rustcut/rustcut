@@ -96,7 +96,7 @@ src/
     captions  the list of captions, all of it works from the keyboard
     speech    the window "Captions from speech"
     transcript  what is said as text, in transcript/tidy what "Clean up" marks in it
-    export/  the export window, queue: the exports that wait, each with the project as it was
+    export/  the export window, queue: the exports that wait, each with the project as it was, share: the way to the upload pages
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
     alike    "Find sounds like this": the bar above the timeline and the lines on the wave

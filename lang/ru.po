@@ -7644,6 +7644,29 @@ msgstr "1 день назад"
 msgid "{} days ago"
 msgstr "{1} {1|день|дня|дней} назад"
 
+# ---------- ui/export/share.rs ----------
+
+msgid "Upload it to"
+msgstr "Выложить на"
+
+msgid "Opens the upload page in your browser and shows the file in its folder. rustcut itself sends nothing"
+msgstr "Откроет страницу загрузки в браузере и покажет файл в папке. Сам rustcut ничего не отправляет"
+
+msgid "Press Create in Instagram, then drag {name} from the folder into the page"
+msgstr "Нажмите в Instagram «Создать» и перетащите {name} из папки на страницу"
+
+msgid "Drag {name} from the folder into the page"
+msgstr "Перетащите {name} из папки на страницу"
+
+msgid "Copy title"
+msgstr "Скопировать название"
+
+msgid "Copy description"
+msgstr "Скопировать описание"
+
+msgid "Markers become chapters in it, three or more, and sounds that need credit are named"
+msgstr "Сюда попадают главы из маркеров, если их хотя бы три, и авторы звуков, которых нужно указать"
+
 # ---------- ui/export/system.rs ----------
 
 msgid "{:.1} GB"
@@ -11603,17 +11626,17 @@ msgstr "Не надо"
 msgid "Nothing is downloaded"
 msgstr "Ничего не скачается"
 
-msgid "Share yours"
-msgstr "Поделиться"
-
-msgid "How to add something of your own, on github.com"
-msgstr "Как добавить своё, на github.com"
-
 msgid "Back to what was here"
 msgstr "Вернуться к тому, что здесь было"
 
 msgid "Free things that people share. The list comes from github.io when you open this"
 msgstr "Бесплатное, чем делятся люди. Список загрузится с github.io, когда вы это откроете"
+
+msgid "Share yours"
+msgstr "Поделиться"
+
+msgid "How to add something of your own, on github.com"
+msgstr "Как добавить своё, на github.com"
 
 msgid "Search"
 msgstr "Поиск"
@@ -13145,14 +13168,14 @@ msgstr "В этом проекте пока ничего нет"
 msgid "My template"
 msgstr "Мой шаблон"
 
-msgid "Choose one, drop your clips into it, done. Everything in it can be changed."
-msgstr "Выберите шаблон, перетащите в него свои клипы, и видео готово. Изменить можно всё."
-
 msgid "Add from a file"
 msgstr "Добавить из файла"
 
 msgid "A template someone gave you"
 msgstr "Шаблон, который вам прислали"
+
+msgid "Choose one, drop your clips into it, done. Everything in it can be changed."
+msgstr "Выберите шаблон, перетащите в него свои клипы, и видео готово. Изменить можно всё."
 
 msgid "Any project becomes a template: File, Save as a template"
 msgstr "Шаблоном станет любой проект: Файл, Сохранить как шаблон"

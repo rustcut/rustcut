@@ -11,7 +11,7 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime};
 
 pub(super) struct Job {
-    project: Arc<Project>,
+    pub project: Arc<Project>,
     pub set: Settings,
     /// the file it may replace, as it was when somebody said yes to that
     old: Option<SystemTime>,

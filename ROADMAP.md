@@ -373,7 +373,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Record the screen, a window, a game, the webcam and each sound source separately. *So far: all of it on Windows and on Linux with X11, seen working on a virtual X11 screen only. Nobody has tried a real webcam, the sound of the computer or Windows. No Wayland and no Mac.*
 - [ ] Show key presses, highlight the cursor and zoom on clicks
 - [x] Safe zones for TikTok, Reels and Shorts
-- [ ] Optional upload to YouTube, TikTok and other sites, using your own account
+- [ ] Optional upload to YouTube, TikTok and other sites, using your own account. *So far: after an export their upload pages open in the browser, with title, chapters and credits to copy. What a real upload needs is in [docs/UPLOAD.md](docs/UPLOAD.md).*
 - [ ] Thumbnail maker
 
 ## 1.0: ready for production
