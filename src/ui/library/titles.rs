@@ -453,6 +453,36 @@ mod tests {
         assert!((0.0..step).contains(&(step * c.len as f32 - far)), "{far} in {} frames", c.len);
     }
 
+    #[test]
+    fn what_is_typed_makes_room() {
+        let mut ed = editor((1920, 1080), 30);
+        let area = |ed: &mut Editor, id: Id| {
+            let p = ed.p.clone();
+            let c = p.clip(id).unwrap();
+            crate::ui::inspector::place::bounds(c, 0.0, ed.renderer.natural(&p, c).into(), egui::vec2(1920.0, 1080.0))
+        };
+        let write = |ed: &mut Editor, id: Id, text: &str| {
+            let was = ed.p.clone();
+            ed.edit().clip_mut(id).unwrap().write(text.into());
+            super::super::space::keep_edges(ed, &was, &[id].into());
+        };
+        // the first of four messages gets a second line
+        put(&mut ed, TITLES.iter().find(|t| t.name == "Chat").unwrap());
+        let first = *ed.sel.first().unwrap();
+        let ids: Vec<Id> = ed.selected().into_iter().collect();
+        assert_eq!((ids.len(), ids[0]), (4, first));
+        let before: Vec<Rect> = ids.iter().map(|id| area(&mut ed, *id)).collect();
+        write(&mut ed, first, "Are you there?\nSomething happened today");
+        let after: Vec<Rect> = ids.iter().map(|id| area(&mut ed, *id)).collect();
+        assert!((after[0].left() - before[0].left()).abs() < 1.0 && after[0].right() > before[0].right() + 20.0);
+        let gaps = |all: &[Rect]| all.windows(2).map(|w| w[1].top() - w[0].bottom()).collect::<Vec<_>>();
+        assert!(gaps(&before).iter().zip(gaps(&after)).all(|(a, b)| (a - b).abs() < 1.5), "{:?} {:?}", gaps(&before), gaps(&after));
+        // and gives it back
+        write(&mut ed, first, &sample("Are you there?"));
+        let again: Vec<Rect> = ids.iter().map(|id| area(&mut ed, *id)).collect();
+        assert!(again.iter().zip(&before).all(|(a, b)| (a.min - b.min).length() < 1.5), "{again:?} {before:?}");
+    }
+
     /// Not a test: every title large, at four moments. `cargo test title_sheet -- --ignored`, `ONLY=credits` for some, `SIZE=1080x1920`
     #[test]
     #[ignore]

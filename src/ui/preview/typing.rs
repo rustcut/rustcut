@@ -190,7 +190,7 @@ pub fn edit(ed: &mut Editor, r: &Response, v: View, ui: &mut Ui) -> bool {
             s.text = text.clone();
         }
         pasted(ed, ui, &[t.clip].into());
-        crate::ui::library::space::keep_edge(ed, &p, &[t.clip].into());
+        crate::ui::library::space::keep_edges(ed, &p, &[t.clip].into());
         t.changed = time;
     }
     let p = ed.p.clone();

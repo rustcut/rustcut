@@ -196,29 +196,46 @@ pub fn keep_standing(ed: &mut Editor, was: &Arc<Project>, ids: &BTreeSet<Id>) {
     }
 }
 
-/// A text that is set to the left gets longer to the right, and the other way round: after somebody typed since `was`, its edge is
-/// where it has been.
-pub fn keep_edge(ed: &mut Editor, was: &Arc<Project>, ids: &BTreeSet<Id>) {
+/// After somebody typed since `was`: a text that is set to the left has got longer to the right, and the other way round. With another
+/// line it pushes what stands above and below it in its group.
+pub fn keep_edges(ed: &mut Editor, was: &Arc<Project>, ids: &BTreeSet<Id>) {
     let now = ed.p.clone();
     let canvas = vec2(now.w as f32, now.h as f32);
+    let head = ed.head();
+    let area = |ed: &mut Editor, p: &Project, c: &Clip| {
+        let t = (head - c.start).clamp(0, c.len - 1) as f64;
+        bounds(c, t, ed.renderer.natural(p, c).into(), canvas)
+    };
+    let push = |ed: &mut Editor, id: Id, what: Param, by: f32| {
+        if by.abs() > 1e-5
+            && let Some(c) = ed.edit().clip_mut(id)
+        {
+            let a = c.anim(what);
+            a.v += by;
+            a.keys.iter_mut().for_each(|k| k.v += by);
+        }
+    };
     for id in ids {
         let (Some(a), Some(b)) = (was.clip(*id), now.clip(*id)) else { continue };
         let (Kind::Text(s), Kind::Text(new)) = (&a.kind, &b.kind) else { continue };
-        if s.text == new.text || s.align == 0 || s.align != new.align || s.wide.is_some() || new.wide.is_some() || b.space.is_some() {
+        if s.text == new.text || b.space.is_some() {
             continue;
         }
-        let t = (ed.head() - b.start).clamp(0, b.len - 1) as f64;
-        let edge = |ed: &mut Editor, p: &Project, c: &Clip| {
-            let r = bounds(c, t, ed.renderer.natural(p, c).into(), canvas);
-            if s.align < 0 { r.left() } else { r.right() }
-        };
-        let by = (edge(ed, was, a) - edge(ed, &now, b)) / canvas.x;
-        if by.abs() > 1e-5
-            && let Some(c) = ed.edit().clip_mut(*id)
-        {
-            let x = c.anim(Param::X);
-            x.v += by;
-            x.keys.iter_mut().for_each(|k| k.v += by);
+        let (old, new_area) = (area(ed, was, a), area(ed, &now, b));
+        if s.align != 0 && s.align == new.align && s.wide.is_none() && new.wide.is_none() {
+            let by = if s.align < 0 { old.left() - new_area.left() } else { old.right() - new_area.right() };
+            push(ed, *id, Param::X, by / canvas.x);
+        }
+        let grown = (new_area.height() - old.height()) / 2.0;
+        for other in now.with_groups(&[*id].into()).into_iter().filter(|x| x != id && !ids.contains(x)) {
+            let Some(c) = now.clip(other).filter(|c| c.space.is_none() && c.start < b.end() && b.start < c.end()) else { continue };
+            let r = area(ed, &now, c);
+            let far = r.center().y - old.center().y;
+            // a line beside a name is not under it
+            let column = matches!(c.kind, Kind::Text(_)) || matches!(c.kind, Kind::Shape(_)) && r.x_range().intersects(old.x_range());
+            if column && far.abs() > 0.3 * (r.height() + old.height()) {
+                push(ed, other, Param::Y, grown.copysign(grown * far) / canvas.y);
+            }
         }
     }
 }
