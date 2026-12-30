@@ -361,7 +361,10 @@ fn begin(ed: &mut Editor, st: &mut State) {
             let mine = |r: &mut Run| Arc::ptr_eq(&r.prog, &prog);
             let Some(run) = ed.speech.run.take_if(mine) else { return };
             match r {
-                Ok(words) => done(ed, &run.p, words, &c, keep),
+                Ok(mut words) => {
+                    speech::Known::read(&ed.settings.words).fix(&mut words);
+                    done(ed, &run.p, words, &c, keep)
+                }
                 Err(e) => ed.complain(e),
             }
         }))

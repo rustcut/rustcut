@@ -61,6 +61,9 @@ pub mod plane;
 mod plugin;
 mod project;
 mod put;
+mod rearrange;
+#[cfg(test)]
+mod rearrange_tests;
 mod remix;
 mod repair;
 mod replace;

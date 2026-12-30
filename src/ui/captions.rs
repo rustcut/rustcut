@@ -7,7 +7,7 @@ use crate::export::captions::{self as files, ENDINGS, Kind as Ending};
 use crate::model::*;
 use crate::ui::widgets::{self, dropdown, elide, icon_at, icons, under};
 use crate::ui::workspace::Panel;
-use crate::ui::{Editor, Msg, library, theme};
+use crate::ui::{Editor, Msg, library, spelling, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{
@@ -581,22 +581,6 @@ fn check(ed: &mut Editor, ui: &mut Ui, all: &[&Clip]) -> Option<Do> {
     .inner
 }
 
-/// The words as they are written, with a line under those in doubt.
-fn marked(ui: &Ui, text: &str, doubts: &[std::ops::Range<usize>], wide: f32) -> std::sync::Arc<egui::Galley> {
-    let mut job = egui::text::LayoutJob::default();
-    job.wrap.max_width = wide;
-    let plain = egui::TextFormat::simple(theme::BODY, theme::TEXT);
-    let mut at = 0;
-    for d in doubts.iter().filter(|d| text.get((*d).clone()).is_some()) {
-        job.append(&text[at..d.start], 0.0, plain.clone());
-        let line = egui::Stroke::new(1.5, theme::KEY);
-        job.append(&text[d.clone()], 0.0, egui::TextFormat { underline: line, ..plain.clone() });
-        at = d.end;
-    }
-    job.append(&text[at..], 0.0, plain);
-    ui.ctx().fonts_mut(|f| f.layout_job(job))
-}
-
 /// Only what is on screen is drawn, all lines are equally high but the one that is written in.
 fn list(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], focus: Option<Id>) -> Option<Do> {
     if shown.is_empty() {
@@ -713,10 +697,11 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
     }
     let mut text = c.words().unwrap_or("").to_string();
     let doubts: Vec<_> = match doubt(c) {
-        Some(_) => c.spoken().into_iter().filter(|w| w.sure < UNCLEAR).map(|w| w.at).collect(),
+        Some(_) => c.spoken().into_iter().filter(|w| w.sure < UNCLEAR).map(|w| (w.at, theme::KEY)).collect(),
         None => vec![],
     };
-    let mut layout = |ui: &Ui, text: &dyn egui::TextBuffer, wide: f32| marked(ui, text.as_str(), &doubts, wide);
+    let lines = spelling::lines(ed, id, &text, doubts);
+    let mut layout = |ui: &Ui, text: &dyn egui::TextBuffer, wide: f32| spelling::laid(ui, text.as_str(), &lines, wide);
     let edit = TextEdit::multiline(&mut text)
         .layouter(&mut layout)
         .id(id)
@@ -729,9 +714,10 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
         .frame(egui::Frame::new().inner_margin(4).corner_radius(theme::ROUND).fill(if has { theme::BACK } else { Color32::TRANSPARENT }));
     let shown_text = edit.show(&mut ui);
     let r = &shown_text.response.response;
-    if r.changed() && out.is_none() {
+    let corrected = if lock { None } else { spelling::menu(ed, &ui, &shown_text, &text, &lines) };
+    if (r.changed() || corrected.is_some()) && out.is_none() {
         if let Some(c) = ed.edit().clip_mut(c.id) {
-            c.write(text);
+            c.write(corrected.unwrap_or(text));
         }
     }
     if r.gained_focus() && st.grab.is_none_or(|g| g.0 != c.id) {

@@ -151,3 +151,28 @@ fn a_double_click_on_a_selected_text() {
     w.write("you");
     assert_eq!(w.says(), "Hello you");
 }
+
+#[test]
+fn a_wrong_word_is_corrected_with_a_right_click() {
+    let mut w = window(|c| c.write("Hello bazzar and more words".into()));
+    w.app.ed.sel = [1].into();
+    w.look("details");
+    let field = crate::ui::tutorial::find(&w.ctx, "words").unwrap();
+    let on = |x: f32| field.min + vec2(x, 12.0);
+    w.click_at(on(20.0), PointerButton::Secondary);
+    w.look("a right word");
+    assert!(w.find(t!("Add to my words")).is_none(), "no menu where nothing is wrong");
+    w.click_at(on(55.0), PointerButton::Secondary);
+    w.look("suggestions");
+    w.click("bazar");
+    assert_eq!((w.says(), w.app.ed.steps().1), ("Hello bazar and more words".into(), 1));
+    w.app.ed.undo();
+    w.click_at(on(55.0), PointerButton::Secondary);
+    w.look("suggestions");
+    w.click(t!("Add to my words"));
+    w.look("added");
+    assert_eq!((w.says(), &w.app.ed.settings.words[..]), ("Hello bazzar and more words".into(), "bazzar"));
+    w.click_at(on(55.0), PointerButton::Secondary);
+    w.look("a word of mine");
+    assert!(w.find(t!("Add to my words")).is_none());
+}

@@ -192,7 +192,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Choice of model size, from fast to most accurate. *So far: a fast one for 25 languages of Europe and one for 99.*
 - [ ] Automatic language detection and mixed languages. *So far: built in, mixed languages were not tried.*
 - [x] Timing for every word
-- [ ] Custom word list for names and terms
+- [x] Custom word list for names and terms. *In the settings, and "Always write it like this" beside a word that was corrected in the transcript.*
 - [ ] Label who is speaking
 
 **Captions**
@@ -206,7 +206,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Edit by text**
 - [x] Delete words in the transcript to cut the video
-- [ ] Rearrange the video by moving sentences
+- [x] Rearrange the video by moving sentences. *Drag them in the transcript, or Ctrl+X and Ctrl+V.*
 - [x] Remove filler words, silence and repeated takes, with a review step
 - [x] Hide words: a beep in the sound, stars in the captions, and a search for swear words
 
@@ -479,7 +479,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Search footage by describing what is in it
 - [ ] First rough cut from raw footage, fully editable afterwards
 - [ ] Suggest matching sound effects and cutaway shots from your own library
-- [ ] Spelling check for texts and captions
+- [x] Spelling check for texts and captions. *With the dictionaries of the system. On Linux hunspell has to be installed.*
 
 ## Who it has to work for
 

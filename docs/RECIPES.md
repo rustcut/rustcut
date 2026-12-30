@@ -16,7 +16,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a value of a clip at a moment | `clip.get(Param::X, t)`, change it: `clip.anim(p).set(t, v)` which respects keyframes |
 | which moment of its file a clip shows, and back | `clip.source_at(k, fps)`, `clip.moment(t, fps)`, `clip.frame_at(secs, fps)`, the part it uses: `clip.part(fps)` |
 | the picture of its file a frame shows, and every use of one | `p.picture_at(clip, k)`, `p.uses_of(media, n)`, show it: `ed.source_open(media, Some(n))` |
-| what is said, and where on the timeline | `p.transcript()`, the text of a word: `p.word(told.word)`. Cut words out: `without` finds the places, `p.cut_out` does it with all tracks that belong together |
+| what is said, and where on the timeline | `p.transcript()`, the text of a word: `p.word(told.word)`. Cut words out: `without` finds the places, `p.cut_out` does it with all tracks that belong together. Say them elsewhere: `to_move`, `p.change_places` |
 | hide words under a beep, or take that back | `p.hide(&words, on)`, what is hidden of a sound: `media.hidden(sound, side)`. Whoever has to understand the sound calls `hide_nothing` on a copy |
 | how loud a clip is at one of its frames | `audio::level` |
 | what a clip is called | `p.called(clip)`, its own name or that of its file |
@@ -57,6 +57,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | captions from anywhere: a file, speech | `p.add_captions(name, cues, frame, like)`, all of them as they are seen: `p.captions(name)`, `ui/captions.rs` has the list |
 | what a text clip says | `clip.words()`, `clip.write(text)` |
 | when each of its words is said | `clip.spoken()`, also after somebody corrected the text |
+| which words of a text are wrong, a field with lines under them and a menu | `ui/spelling.rs`: `lines`, `laid` as its layouter, then `menu` |
+| the names and terms somebody has listed | `speech::Known::read(&ed.settings.words)`: `fix` writes them into what was heard, `has` says whether a word is one |
 | what is said on the timeline, with times | `speech::listen(project, bank, order, progress)` |
 | markers, also those of clips | `Project::marks`, `mark_mut`, `remove_mark`, `chapters` |
 | the cameras of a multicam clip, the one it shows, another one | `p.cameras(media)`, `p.camera_of(clip)`, `p.choose_camera(id, track, frame, cut)`, when one was running: `p.filmed(clip, track)` |

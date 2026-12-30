@@ -112,7 +112,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
     let ripple = d.yes();
     let near = p.clip(id).map_or(0, |c| if d.yes() { c.start } else { c.end() }) + d.small();
     let edge = if d.yes() { near } else { at };
-    let what = d.below(69);
+    let what = d.below(70);
     let few = d.small();
     let other = d.pick(&clips).and_then(|id| p.clip(id)).map_or(0, |c| c.family());
     let speed = [0.01, 0.1, 0.37, 1.0, 1.5, 8.0, 100.0, 1000.0][d.below(8)];
@@ -244,6 +244,16 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
         68 => {
             let words: Vec<WordId> = p.transcript().words.iter().filter(|_| d.below(4) == 0).map(|w| w.word).collect();
             p.hide(&words, d.yes());
+        }
+        69 => {
+            let told = p.transcript();
+            if !told.words.is_empty() {
+                let (from, to) = (d.below(told.words.len()), d.below(told.words.len()));
+                let chosen = from..from + 1 + d.below(5);
+                if let Ok(Some(parts)) = told.to_move(p, &|i| chosen.contains(&i), (to, d.yes()), &|_, _| None) {
+                    _ = p.change_places(parts);
+                }
+            }
         }
         58 | 59 => {
             let like = Clip::new(0, Kind::Text(TextStyle::default()), 0, 1);

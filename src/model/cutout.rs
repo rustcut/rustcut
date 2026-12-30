@@ -140,7 +140,7 @@ pub(super) struct Belongs {
     /// everything on these tracks
     pub whole: BTreeSet<usize>,
     /// and what is grouped with something on them, wherever it is
-    groups: HashSet<Id>,
+    pub groups: HashSet<Id>,
 }
 
 impl Belongs {
@@ -150,7 +150,7 @@ impl Belongs {
 }
 
 impl Project {
-    fn belongs(&self) -> Belongs {
+    pub(super) fn belongs(&self) -> Belongs {
         let mut whole = self.voices_on();
         whole.extend(self.of_kind(TrackKind::Video).first());
         self.with_grouped(whole)
@@ -163,7 +163,7 @@ impl Project {
 
     /// Cut everything that belongs together at these frames. The right halves of a group become a group of their own, but nothing
     /// loses the clip it goes along with. Gives for each new group the one it was.
-    fn split_at(&mut self, at: &[i64], mut own: Belongs) -> HashMap<Id, Id> {
+    pub(super) fn split_at(&mut self, at: &[i64], mut own: Belongs) -> HashMap<Id, Id> {
         // what the right halves are called, and what those groups were before any of these cuts
         let (mut groups, mut first) = (HashMap::new(), HashMap::new());
         let mut order: Vec<usize> = (0..self.tracks.len()).collect();
@@ -592,16 +592,7 @@ impl Project {
         with_their_pictures(&mut lanes);
         fresh.extend(self.sit_down(lanes, &own));
         self.pack_main();
-        let mut one = HashMap::new();
-        for t in 0..self.tracks.len() {
-            self.mend(t, &fresh, &mut one);
-        }
-        // the halves of a clip had a group each, so all that belonged to one of them belongs to the whole clip
-        for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|_| !one.is_empty()) {
-            while let Some(g) = c.group.and_then(|g| one.get(&g)) {
-                c.group = Some(*g);
-            }
-        }
+        self.mend_all(&fresh);
         if let Some(bin) = self.bin.as_mut().filter(|_| !came.is_empty()) {
             let bin = Arc::make_mut(&mut bin.0);
             for t in bin.tracks.iter_mut().filter(|t| Lies::of(t) == Lies::Guest) {
@@ -613,7 +604,7 @@ impl Project {
 
     /// The main track has no gaps with the magnet on. Where something else than before was cut there, its picture stands still
     /// for as long as the others need, or it would run away from them.
-    fn fill_main(&mut self, t: usize, parts: &[(i64, i64)]) {
+    pub(super) fn fill_main(&mut self, t: usize, parts: &[(i64, i64)]) {
         let mut holes = vec![];
         for &(a, b) in parts {
             let mut at = a;
@@ -735,6 +726,19 @@ impl Project {
             same.then(|| self.part_of(&one, 0, len))
         } else {
             None
+        }
+    }
+
+    pub(super) fn mend_all(&mut self, fresh: &HashSet<Id>) {
+        let mut one = HashMap::new();
+        for t in 0..self.tracks.len() {
+            self.mend(t, fresh, &mut one);
+        }
+        // the halves of a clip had a group each, so all that belonged to one of them belongs to the whole clip
+        for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|_| !one.is_empty()) {
+            while let Some(g) = c.group.and_then(|g| one.get(&g)) {
+                c.group = Some(*g);
+            }
         }
     }
 

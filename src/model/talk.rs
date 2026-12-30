@@ -83,7 +83,7 @@ const LONG: usize = 60;
 /// A cut stays so close to the word, in seconds.
 const NEAR: f64 = 0.3;
 /// The times of words are off by so much.
-const LOOSE: f64 = 0.09;
+pub(super) const LOOSE: f64 = 0.09;
 /// what would be left of a clip and is shorter goes too
 const SLIVER: f64 = 0.15;
 
@@ -121,7 +121,7 @@ impl Media {
 }
 
 impl Told {
-    fn middle(&self) -> f64 {
+    pub(super) fn middle(&self) -> f64 {
         (self.from + self.to) / 2.0
     }
 }
@@ -139,6 +139,36 @@ impl Project {
             let word = &mut Arc::make_mut(&mut t.words)[w.n];
             (word.text, word.sure) = (text, 100);
         }
+    }
+
+    /// Do this to all that was heard in any file. Gives how many words are others now.
+    pub fn in_all_talks(&mut self, change: &dyn Fn(&mut Vec<Said>)) -> usize {
+        let mut count = 0;
+        for t in self.media.iter_mut().flat_map(|m| &mut m.talks) {
+            let mut words = t.words.to_vec();
+            change(&mut words);
+            if words != *t.words {
+                count += words.iter().zip(t.words.iter()).filter(|w| w.0.text != w.1.text).count();
+                t.words = Arc::new(words);
+            }
+        }
+        count
+    }
+
+    /// The same for each word of the captions, None leaves it. Gives how many are others now.
+    pub fn in_captions(&mut self, change: &dyn Fn(&str) -> Option<String>) -> usize {
+        let mut count = 0;
+        for c in self.tracks.iter_mut().filter(|t| t.captions && !t.lock).flat_map(|t| &mut t.clips) {
+            let Some(mut text) = c.words().map(String::from) else { continue };
+            let new: Vec<_> = words_of(&text).into_iter().filter_map(|r| Some((r.clone(), change(&text[r])?))).collect();
+            if new.is_empty() {
+                continue;
+            }
+            count += new.len();
+            new.into_iter().rev().for_each(|(r, w)| text.replace_range(r, &w));
+            c.write(text);
+        }
+        count
     }
 
     fn spots(&self, m: &Media, sound: u8, side: Channel, known: &mut Known) -> Rc<Vec<Spot>> {
@@ -635,7 +665,7 @@ fn shares(words: Vec<(Gone, usize)>, whole: i64) -> Vec<Range<i64>> {
 
 impl Project {
     /// From where to where a recording goes on without a jump around the clips `i` to `k` of a track.
-    fn goes_through(&self, t: usize, mut i: usize, mut k: usize) -> (i64, i64) {
+    pub(super) fn goes_through(&self, t: usize, mut i: usize, mut k: usize) -> (i64, i64) {
         let clips = &self.tracks[t].clips;
         while i > 0 && self.goes_on(&clips[i - 1], &clips[i]) {
             i -= 1;
