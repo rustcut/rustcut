@@ -319,7 +319,8 @@ mod real {
     struct Object(*mut c_void);
     impl Object {
         fn new(p: *mut c_void) -> Option<Object> {
-            (!p.is_null()).then_some(Object(p))
+            // not `then_some`: that would make one of nothing, and let go of it
+            (!p.is_null()).then(|| Object(p))
         }
         /// # Safety
         /// `F` has to be the type of the function with this number.
