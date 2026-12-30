@@ -353,15 +353,15 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     }
 }
 
-/// A tab of the library with the way to what others share at its lower edge, or that instead of the tab.
+/// A tab of the library with the way to what others share at its lower edge, or that instead of the tab. A low panel needs its room
+/// for the cards, there the command "What others share" opens it.
 pub fn over(ed: &mut Editor, ui: &mut Ui, tab: &'static str, inside: impl FnOnce(&mut Editor, &mut Ui)) {
-    let all = ui.available_rect_before_wrap();
-    if kinds(tab).is_none() || all.height() < 200.0 {
+    let (all, open) = (ui.available_rect_before_wrap(), ed.packs.open == Some(tab));
+    if kinds(tab).is_none() || all.height() < 280.0 && !open {
         return inside(ed, ui);
     }
     let strip = all.with_min_y(all.bottom() - theme::BAR);
     let mut inner = ui.new_child(egui::UiBuilder::new().max_rect(all.with_max_y(strip.top() - 4.0)).id_salt("above others"));
-    let open = ed.packs.open == Some(tab);
     if open {
         view(ed, &mut inner, tab);
     } else {
