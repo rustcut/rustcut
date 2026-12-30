@@ -1,8 +1,10 @@
 use crate::model::*;
+use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{CARD_NAME, Card, grid, icons};
 use crate::ui::{Action, Editor, theme};
-use eframe::egui::{self, Color32, Painter, Rect, TextureHandle, Ui, pos2, vec2};
-use std::collections::BTreeMap;
+use eframe::egui::{self, Button, Color32, Painter, Rect, TextureHandle, Ui, pos2, vec2};
+use std::cell::Cell;
+use std::collections::{BTreeMap, BTreeSet};
 
 const WHITE: [u8; 4] = [255; 4];
 const BLACK: [u8; 4] = [0, 0, 0, 255];
@@ -61,7 +63,59 @@ pub fn text_texture(ed: &mut Editor, ui: &Ui, slot: egui::Id, look: &TextStyle) 
     tex
 }
 
-/// ready text styles
+/// The name of a saved style, written the way it looks. The first word is the one that is said.
+pub fn saved_picture(ed: &mut Editor, ui: &Ui, name: &str, look: &Project) -> Option<TextureHandle> {
+    let c = look.look()?;
+    let Kind::Text(s) = &c.kind else { return None };
+    let lit = s.say.map(|_| Lit { at: 0..name.find(' ').unwrap_or(name.len()), grown: 4 });
+    let s = TextStyle { text: name.into(), wide: None, lit, ..s.clone() };
+    let slot = egui::Id::unique(("saved text style", name));
+    if !c.is_solid() {
+        return Some(text_texture(ed, ui, slot, &s));
+    }
+    let mut p = Project { magnetic: false, ..Default::default() };
+    let mut new = Clip { space: c.space, body: c.body.clone(), ..Clip::new(1, Kind::Text(TextStyle { size: 300.0, ..s }), 0, 2) };
+    [Param::TurnX, Param::TurnY].into_iter().for_each(|t| new.anim(t).v = c.get(t, 0.0));
+    p.place_on_top(new);
+    let old: Option<(Project, TextureHandle)> = ui.data(|d| d.get_temp(slot));
+    if let Some((_, tex)) = old.filter(|o| o.0 == p) {
+        return Some(tex);
+    }
+    let f = ed.renderer.project_picture(&p, 0, SOLID_CARD);
+    let image = egui::ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data);
+    let tex = ui.ctx().load_texture("text", image, Default::default());
+    ui.data_mut(|d| d.insert_temp(slot, (p, tex.clone())));
+    Some(tex)
+}
+
+const SOLID_CARD: (u32, u32) = (320, 180);
+
+/// In the middle of `r`, a text of `long` pixels as wide as that. Small ones stay smaller than titles, wide ones have to fit.
+pub fn paint_style(paint: &Painter, r: Rect, t: &TextureHandle, long: f32) {
+    let size = t.resolution_vec2();
+    let k = if t.resolution() == [SOLID_CARD.0 as usize, SOLID_CARD.1 as usize] {
+        r.width() / size.x
+    } else {
+        (r.width() / long).min((r.width() - 12.0) / size.x).min((r.height() - 8.0) / size.y)
+    };
+    paint.image(t.id(), Rect::from_center_size(r.center(), size * k), whole(), Color32::WHITE);
+}
+
+/// a new text that looks like a saved one
+fn like(p: &Project, look: &Project) -> Option<Clip> {
+    let mut c = p.look_from(look)?;
+    c.write(t!("Your text").into());
+    c.len = (p.fps.f64() * 3.0).round() as i64;
+    Some(c)
+}
+
+pub fn put_saved(ed: &mut Editor, look: &Project) {
+    if let Some(c) = like(&ed.p, look) {
+        add_new(ed, c);
+    }
+}
+
+/// ready text styles, those somebody saved first
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
     if super::sound::job(ui, icons::SUBTITLES, "Captions", "From an SRT, VTT or ASS file, or written here") {
         ed.act(Action::ShowCaptions);
@@ -74,19 +128,26 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     if super::choose(ui, "texts", &parts).0 == 1 {
         return super::space::titles(ed, ui);
     }
+    saved::unread::<TextLook>(ui);
+    let mine = saved::all::<TextLook>(ui.ctx());
     let (styles, pictures) = (styles(), pictures(ed, ui));
-    let mut add = None;
-    grid(ui, styles.len(), 104.0, |w| (w * 9.0 / 16.0).round() + CARD_NAME, &mut |ui, i, rect| {
-        let (name, look, x, y) = &styles[i];
-        let card = Card::new(ui, rect, crate::lang::text_in("text style", name));
-        crate::ui::tutorial::spot(ui, name, rect);
-        let draw = |paint: &Painter, r: Rect| {
-            let Some(t) = pictures.get(&i) else { return };
-            let size = t.resolution_vec2();
-            // small texts stay smaller than titles, wide ones have to fit
-            let k = (r.width() / 430.0).min((r.width() - 12.0) / size.x).min((r.height() - 8.0) / size.y);
-            paint.image(t.id(), Rect::from_center_size(r.center(), size * k), whole(), Color32::WHITE);
+    let (mut add, wear) = (None, Cell::new(None));
+    let texts: BTreeSet<Id> = ed.selected().into_iter().filter(|id| ed.p.clip(*id).is_some_and(Clip::is_written)).collect();
+    grid(ui, mine.len() + styles.len(), 104.0, |w| (w * 9.0 / 16.0).round() + CARD_NAME, &mut |ui, i, rect| {
+        let own = mine.get(i);
+        let (name, clip, tex) = match own {
+            Some(item) => {
+                let Some(clip) = like(&ed.p, &item.what.0) else { return };
+                (&item.name[..], clip, saved_picture(ed, ui, &item.name, &item.what.0))
+            }
+            None => {
+                let (name, look, x, y) = &styles[i - mine.len()];
+                crate::ui::tutorial::spot(ui, name, rect);
+                (crate::lang::text_in("text style", name), clip(look, *x, *y, ed.p.fps), pictures.get(&(i - mine.len())).cloned())
+            }
         };
+        let card = ui.push_id(own.is_some(), |ui| Card::new(ui, rect, name)).inner;
+        let draw = |paint: &Painter, r: Rect| tex.iter().for_each(|t| paint_style(paint, r, t, 430.0));
         // dark outlines and shadows would not show on black
         ui.painter().rect_filled(card.pic, theme::ROUND, theme::LINE);
         if card.over {
@@ -94,16 +155,31 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         }
         draw(ui.painter(), card.pic);
         if card.plus(ui, ed.settings.one_click, "Add at the playhead") {
-            add = Some(&styles[i]);
+            add = Some(clip.clone());
         }
-        let clip = clip(look, *x, *y, ed.p.fps);
-        card.drag(ui, (TrackKind::Video, clip), crate::lang::text_in("text style", name), |paint, r| {
+        if let Some(item) = own {
+            let dots = Rect::from_min_max(pos2(rect.right() - 22.0, rect.bottom() - CARD_NAME), rect.max);
+            saved::menu(ui, dots, &card.r, item, |ui| {
+                if ui.add_enabled(!texts.is_empty(), Button::new(t!("Put it on the selected text"))).clicked() {
+                    wear.set(Some(i));
+                    ui.close();
+                }
+            });
+        }
+        card.drag(ui, (TrackKind::Video, clip), name, |paint, r| {
             paint.rect_filled(r, theme::ROUND, theme::LINE);
             draw(paint, r)
         });
     });
-    if let Some(style) = add {
-        put(ed, style);
+    if let Some(i) = wear.get() {
+        ed.edit().put_look(&texts, &mine[i].what.0, false);
+    } else if let Some(c) = add {
+        add_new(ed, c);
+    }
+    if mine.is_empty() {
+        ui.add_space(4.0);
+        let text = t!("Styles of your own come here: the bookmark in the details of a text saves how it looks.");
+        ui.add(egui::Label::new(egui::RichText::new(text).weak()).wrap());
     }
 }
 
@@ -112,7 +188,10 @@ pub type Style<S = &'static str> = (S, TextStyle, f32, f32);
 
 /// a new text at the playhead
 pub fn put(ed: &mut Editor, (_, look, x, y): &Style) {
-    let mut c = clip(look, *x, *y, ed.p.fps);
+    add_new(ed, clip(look, *x, *y, ed.p.fps));
+}
+
+fn add_new(ed: &mut Editor, mut c: Clip) {
     c.start = ed.head();
     let p = ed.edit();
     c.id = p.id();

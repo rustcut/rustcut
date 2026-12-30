@@ -104,7 +104,16 @@ impl Project {
 
     /// The project with the version that an older rustcut has to know to read it, and as text.
     pub fn for_a_file(&self) -> Result<(Project, String), String> {
-        let mut p = self.packed();
+        self.as_file(self.packed())
+    }
+
+    /// Its text for something others get to make their own of. Many licences let a font go along with a document, but not that.
+    pub fn text_without_fonts(&self) -> Result<String, String> {
+        self.as_file(Project { fonts: vec![], ..self.packed() }).map(|(_, text)| text)
+    }
+
+    /// `p` is what `packed` made of it
+    fn as_file(&self, mut p: Project) -> Result<(Project, String), String> {
         let mut text = serde_json::to_string(&p).map_err(|e| e.to_string())?;
         // Older versions can not read these. With the number they say "made with a newer rustcut" and not "no project".
         // A text with one of the words in it costs nothing.
@@ -118,6 +127,7 @@ impl Project {
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
         let needs = match () {
             _ if !self.folders.is_empty() || self.media.iter().any(|m| m.filed != Filed::default()) => FILED,
+            _ if !p.fonts.is_empty() || self.dressed() => DRESSED,
             _ if self.media.iter().any(Media::hides) => HIDES,
             _ if self.media.iter().any(|m| !m.talks.is_empty()) || text.contains("\"bin\":{") => HEARD,
             _ if rows => TICKER_GAP,
@@ -232,6 +242,8 @@ impl Project {
             p.tidy_follow();
         });
         p.unpack();
+        p.unpack_fonts();
+        p.unpack_fills();
         p.plugins.tidy();
         p.unpack_plugins();
         // above are the bits the renderer needs
@@ -285,6 +297,7 @@ impl Project {
                     s.outline = s.outline.clamp(0.0, 40.0);
                     s.wide = s.wide.filter(|w| w.is_finite()).map(|w| w.clamp(LINES_FROM, LINES_TO));
                     s.shadow = s.shadow.clamp(0.0, 100.0);
+                    s.dress.tidy();
                 }
                 if let Kind::Visual(v) = &mut c.kind {
                     v.tidy();

@@ -180,12 +180,12 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Text**
 - [ ] Several styles in one text, with kerning, line spacing, paragraph boxes and alignment. *So far: alignment, one style per text.*
-- [ ] Multiple outlines and shadows, gradients, textures, glow and background shapes. *So far: one outline, one shadow and a background box.*
+- [ ] Multiple outlines and shadows, gradients, textures, glow and background shapes. *So far: all but the background shapes.*
 - [ ] Text on a path, curved text, vertical text and variable fonts
 - [ ] Right-to-left and complex scripts, colour emoji, fallback for missing letters. *So far: built in, not tried yet.*
 - [ ] Animation per letter, word or line: typewriter, wave, scramble, bounce, counter. *So far: typewriter, rise, pop, fly, wave and jitter.*
 - [ ] Title, lower third, credit roll and chat bubble templates. *So far: 12 ready text styles.*
-- [ ] Favourite fonts, fonts straight from a file, and projects that carry their fonts along
+- [x] Favourite fonts, fonts straight from a file, and projects that carry their fonts along
 
 **Speech to text**
 - [ ] Transcribe on your PC with no upload and no limit, using the graphics card when possible †. *So far: works on the processor in Russian and English. The graphics card was only tried with a software driver, Windows only as far as starting it, the Mac not at all.*
@@ -198,7 +198,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 **Captions**
 - [x] Automatic captions in one click †
 - [x] Highlight, pop or colour each word as it is spoken
-- [ ] Caption styles you can save, and one change that restyles them all. *So far: one change for the whole list, with the ready text styles.*
+- [x] Caption styles you can save, and one change that restyles them all
 - [x] Caption list for fast correcting, splitting, merging and shifting
 - [ ] Translate captions, with several languages in one project. *So far: every language has a list of its own and can be a track of its own in the video.*
 - [x] Import and export SRT, VTT and ASS, burned in or as a separate track

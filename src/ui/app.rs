@@ -7,8 +7,8 @@ use crate::ui::preview::Screen;
 use crate::ui::widgets::{self, item};
 use crate::ui::workspace::Workspace;
 use crate::ui::{
-    Action, Drop, Editor, effect_files, export, files, inspector, keys, mark, mixer, music, preview, prompter, search, settings, speech,
-    theme, trouble, tutorial, updating,
+    Action, Drop, Editor, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, search, settings,
+    speech, theme, trouble, tutorial, updating,
 };
 use crate::update::State;
 use eframe::egui::{self, Align2, Color32, RichText, vec2};
@@ -97,6 +97,11 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         let ctx = ed.ctx.clone();
         crate::plugins::on_news(move || ctx.request_repaint());
         effect_files::watch(&ed);
+        let ctx = ed.ctx.clone();
+        std::thread::spawn(move || {
+            fonts::load();
+            ctx.request_repaint();
+        });
         if let Some(path) = open {
             // a project, or a video dropped on the program
             ed.import(vec![path], Some(Drop { row: None, frame: 0 }));
@@ -236,6 +241,7 @@ impl App {
         ed.tick();
         crate::ui::plugins::tick(ed);
         effect_files::tick(ed);
+        fonts::tick(ed);
         presence::set(ed.settings.discord.then(|| {
             let part = ed.export.progress().map(|p| Doing::Exporting((p * 100.0) as u8));
             Now { doing: part.unwrap_or(self.space.doing()), video: ed.p.fps.secs(ed.p.duration()) }

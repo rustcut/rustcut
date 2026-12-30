@@ -296,12 +296,13 @@ impl Clip {
         }
         // a thick letter has no shadow and drops its outline and box, which come back when it is flat
         if let Some(body) = self.body_at(t)
-            && (s.shadow > 0.0 || s.outline > 0.0 || s.back.is_some())
+            && (s.shadow > 0.0 || s.outline > 0.0 || s.back.is_some() || !s.dress.is_plain())
         {
             let s = s.to_mut();
             s.shadow = 0.0;
+            s.dress.around.retain(|a| a.is_outline());
             if body.get("front") >= 1.0 {
-                (s.outline, s.back) = (0.0, None);
+                (s.outline, s.back, s.dress) = (0.0, None, Default::default());
             }
         }
         Some(s)

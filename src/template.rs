@@ -268,7 +268,7 @@ fn pack(mut p: Project, mut bytes: HashMap<Id, (&str, Vec<u8>)>, pictures: [Vec<
         m.path = name.clone().into();
         files.push((name, what));
     }
-    files[0] = (PROJECT.into(), What::Bytes(p.text()?.into_bytes()));
+    files[0] = (PROJECT.into(), What::Bytes(p.text_without_fonts()?.into_bytes()));
     if files.len() > MOST_FILES {
         return Err(tf!("a template can have up to {} files", MOST_FILES));
     }

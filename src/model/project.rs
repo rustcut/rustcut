@@ -63,12 +63,20 @@ pub struct Project {
     /// those of the library
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub folders: Vec<Folder>,
+    /// Only in files: the fonts of its texts that are not from the system, as base64. See font_file.rs
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fonts: Vec<Arc<str>>,
+    /// Only in files: the pictures in letters, see dress.rs
+    #[serde(default, skip_serializing_if = "Vec::is_empty", deserialize_with = "super::dress::good_fills")]
+    pub fills: Vec<Arc<Picture>>,
 }
 
 /// the newest version a file can have
 pub const VERSION: u32 = FILED;
 /// Its files lie in folders, or have stars, colours or notes. An older rustcut would forget them with the first save.
 pub const FILED: u32 = 16;
+/// It brings fonts along, or its texts wear more than one outline and one shadow. An older rustcut would forget both.
+pub const DRESSED: u32 = 15;
 /// Words in it are hidden under a beep. An older rustcut would play them.
 pub const HIDES: u32 = 14;
 /// It knows what is said in its files. An older rustcut would forget that.
@@ -137,6 +145,8 @@ impl Default for Project {
             plugins: Default::default(),
             effect_files: vec![],
             folders: vec![],
+            fonts: vec![],
+            fills: vec![],
         };
         p.add_track(TrackKind::Video);
         p.add_track(TrackKind::Audio);

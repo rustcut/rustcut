@@ -82,6 +82,9 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a value with everything that moves it | `Project::value(clip, slot, t, ears)`, the whole clip: `leads.live(p, clip, t)`, never `clip.get` for what is drawn or heard |
 | the last and the next beat at a moment | `Project::beat_around(hear, every, t)` |
 | the pieces of a clip that was cut, and the one at a frame | `Project::family(clip.family())`, `Project::lead` |
+| how a text looks, to give it to others | `p.look_of(id)`, `p.put_look(ids, look, place)`, saved ones: `saved::all::<TextLook>`, a new text with it: `p.look_from(look)` |
+| more around the letters of a text, a gradient or a picture in them | `TextStyle::dress`, see model/dress.rs |
+| a font from a file, those a project asks for | `font_files()`, `p.font_names()`, whoever keeps pictures of texts asks `font_files_changed()` |
 | something users save under a name and share | `ui/saved.rs`: a `Saved` with a folder and a check, then `all`, `field`, `menu` |
 | every sound like one | `Alike::new(pcm)`, then `near` and `exact` for what somebody points at, `find`, and `border` for where to stop |
 | put many markers at once | `p.put_found(clip, name, colour, seconds of the file)`, those of a search are no chapters. Where they are: `mark_frames(name)` |

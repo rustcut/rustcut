@@ -1,4 +1,4 @@
-use crate::model::{Lit, Param, Say};
+use crate::model::{Dress, Lit, Param, Say};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -21,6 +21,8 @@ pub struct TextStyle {
     /// how the word that is being said looks, None: like all others
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub say: Option<Say>,
+    #[serde(default, skip_serializing_if = "Dress::is_plain")]
+    pub dress: Dress,
     /// which word that is, only filled in by `Clip::style`
     #[serde(skip)]
     pub lit: Option<Lit>,
@@ -45,6 +47,7 @@ impl Default for TextStyle {
             back: None,
             wide: None,
             say: None,
+            dress: Dress::default(),
             lit: None,
         }
     }
@@ -62,6 +65,11 @@ impl TextStyle {
                 [self.color, self.outline_color, self.back.unwrap_or_default()][which][part] as f32 / 255.0
             }
         })
+    }
+    /// every length in it so many times as long
+    pub fn grow(&mut self, k: f32) {
+        [&mut self.size, &mut self.outline, &mut self.shadow].into_iter().for_each(|v| *v *= k);
+        self.dress.grow(k);
     }
     /// a background that is switched off stays off
     pub fn set(&mut self, p: Param, v: f32) {

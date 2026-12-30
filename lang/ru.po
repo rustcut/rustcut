@@ -1330,6 +1330,26 @@ msgstr "Только для видео, которые не приносят д�
 msgid "An old licence: not in advertising, and better not where money is earned. Credit the author in the description"
 msgstr "Старая лицензия: не для рекламы, и лучше не там, где зарабатывают. Укажите автора в описании"
 
+# ---------- model/dress.rs ----------
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Softness"
+msgstr "Мягкость"
+
+msgid "Distance"
+msgstr "Расстояние"
+
+msgid "Angle"
+msgstr "Угол"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Strength"
+msgstr "Сила"
+
 # ---------- model/drives.rs ----------
 
 msgid "its value is gone"
@@ -1542,17 +1562,11 @@ msgstr "направленное скорость смаз шлейф блюр"
 msgid "Length"
 msgstr "Длина"
 
-msgid "Angle"
-msgstr "Угол"
-
 msgid "Radial blur"
 msgstr "Круговое размытие"
 
 msgid "spin rotate turn circular whirl"
 msgstr "вращение поворот круговое блюр"
-
-msgid "Strength"
-msgstr "Сила"
 
 msgid "Sharp area"
 msgstr "Резкая область"
@@ -1744,9 +1758,6 @@ msgstr "Яркость"
 msgid "Show it"
 msgstr "Показать"
 
-msgid "Softness"
-msgstr "Мягкость"
-
 msgid "Darkest"
 msgstr "Самое тёмное"
 
@@ -1772,9 +1783,6 @@ msgstr "Эллипс"
 
 msgid "Rectangle"
 msgstr "Прямоугольник"
-
-msgid "Width"
-msgstr "Ширина"
 
 msgid "Height"
 msgstr "Высота"
@@ -1840,9 +1848,6 @@ msgstr "Деформация"
 
 msgid "turbulence wobble liquid heat haze dream"
 msgstr "турбулентность колыхание жидкость марево жара сон"
-
-msgid "Size"
-msgstr "Размер"
 
 msgid "Speed"
 msgstr "Скорость"
@@ -1916,9 +1921,6 @@ msgstr "RGB-сдвиг"
 
 msgid "chromatic aberration colour fringe shift glitch 3d"
 msgstr "хроматическая аберрация цветная кайма сдвиг глитч 3d"
-
-msgid "Distance"
-msgstr "Расстояние"
 
 msgid "At edges"
 msgstr "По краям"
@@ -2717,6 +2719,17 @@ msgstr "{} не проект rustcut: {e}"
 msgid "is damaged"
 msgstr "повреждён"
 
+# ---------- model/font_file.rs ----------
+
+msgid "the file is too large"
+msgstr "файл слишком большой"
+
+msgid "this is not a font rustcut can read, it takes .ttf, .otf and .ttc"
+msgstr "это не шрифт, который rustcut умеет читать: подходят .ttf, .otf и .ttc"
+
+msgid "fonts with coloured letters can't be used from a file"
+msgstr "цветные шрифты из файла пока не поддерживаются"
+
 # ---------- model/formula.rs ----------
 
 msgid "restless, 3 times a second and up to 20 either way"
@@ -2919,6 +2932,9 @@ msgstr "В проекте может быть до 1000 папок"
 
 msgid "A note can have up to 5000 characters"
 msgstr "Заметка может быть длиной до 5000 знаков"
+
+msgid "A text can have up to 12 more outlines, shadows and glows"
+msgstr "У текста может быть не больше 12 дополнительных обводок, теней и свечений"
 
 msgid "The script can have up to 200000 characters"
 msgstr "В тексте суфлёра может быть до 200000 знаков"
@@ -6684,6 +6700,12 @@ msgstr "нужно до {}, а на диске с кэшем столько ме
 
 # ---------- ui/captions.rs ----------
 
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "Like the captions that are there, or else plain and easy to read"
+msgstr "Как у имеющихся субтитров, а если их нет, то простой и хорошо читаемый"
+
 msgid "These captions would start after the latest point a video can reach"
 msgstr "Эти субтитры начались бы позже, чем кончается самое длинное возможное видео"
 
@@ -7370,9 +7392,6 @@ msgstr "Точное качество"
 msgid "Encoder"
 msgstr "Кодировщик"
 
-msgid "Automatic"
-msgstr "Автоматически"
-
 msgid "Automatic: {}"
 msgstr "Автоматически: {}"
 
@@ -7980,6 +7999,68 @@ msgstr "Файл {name} стал короче, и клип длится доль
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
+
+# ---------- ui/fonts.rs ----------
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "{name} is in the list of fonts now. Projects that use it take it along"
+msgstr "Шрифт {name} теперь есть в списке. Проекты с ним будут хранить его в себе"
+
+msgid "{name} is in the list of fonts now. It may not be passed on, so projects only remember its name"
+msgstr "Шрифт {name} теперь есть в списке. Передавать его другим нельзя, поэтому проекты запомнят только название"
+
+msgid "{n} fonts are in the list now"
+msgstr "В список {n|добавлен|добавлено|добавлено} {n} {n|шрифт|шрифта|шрифтов}"
+
+msgid "The font {name} is not on this computer. Another one stands in for it until you add its file"
+msgstr "На этом компьютере нет шрифта {name}. Пока вы не добавите его файл, вместо него будет другой"
+
+msgid "These fonts are not on this computer: {names}. Others stand in for them until you add their files"
+msgstr "На этом компьютере нет шрифтов: {names}. Пока вы не добавите их файлы, вместо них будут другие"
+
+msgid "Favourites"
+msgstr "Избранное"
+
+msgid "Recently used"
+msgstr "Недавние"
+
+msgid "From files"
+msgstr "Из файлов"
+
+msgid "All fonts"
+msgstr "Все шрифты"
+
+msgid "Search fonts"
+msgstr "Поиск шрифтов"
+
+msgid "No font with that name"
+msgstr "Нет шрифта с таким именем"
+
+msgid "A .ttf, .otf or .ttc file. Dropping it on the window works too"
+msgstr "Файл .ttf, .otf или .ttc. Его можно и просто перетащить в окно"
+
+msgid "Font from a file..."
+msgstr "Шрифт из файла..."
+
+msgid "Fonts"
+msgstr "Шрифты"
+
+msgid "Remove from favourites"
+msgstr "Убрать из избранного"
+
+msgid "Add to favourites"
+msgstr "Добавить в избранное"
+
+msgid "It came with a project"
+msgstr "Пришёл вместе с проектом"
+
+msgid "From a file, projects that use it take it along"
+msgstr "Из файла. Проекты с этим шрифтом хранят его в себе"
+
+msgid "From a file. It may not be passed on, so projects only remember its name"
+msgstr "Из файла. Передавать его другим нельзя, поэтому проекты запоминают только название"
 
 # ---------- ui/history.rs ----------
 
@@ -9183,6 +9264,33 @@ msgstr "Вокруг"
 msgid "A box behind the words"
 msgstr "Плашка за словами"
 
+msgid "More outlines and shadows differ"
+msgstr "Дополнительные обводки и тени отличаются"
+
+msgid "Add another"
+msgstr "Добавить"
+
+msgid "Closer to the letters"
+msgstr "Ближе к буквам"
+
+msgid "Further out"
+msgstr "Дальше от букв"
+
+msgid "From this colour to another"
+msgstr "От этого цвета к другому"
+
+msgid "A picture or a texture in the letters"
+msgstr "Картинка или текстура внутри букв"
+
+msgid "Second colour"
+msgstr "Второй цвет"
+
+msgid "Another picture..."
+msgstr "Другая картинка..."
+
+msgid "The picture is missing, choose one"
+msgstr "Картинки нет, выберите другую"
+
 msgid "Letters"
 msgstr "Буквы"
 
@@ -9213,6 +9321,18 @@ msgstr "На холсте, с обводкой, тенью и плашкой"
 msgid "Thick letters of gold, glass or neon, turned any way"
 msgstr "Объёмные буквы из золота, стекла или неона, под любым углом"
 
+msgid "Save this style to use it again"
+msgstr "Сохранить этот стиль, чтобы использовать снова"
+
+msgid "Keeps the font, size, colours, place and ready-made animations for every project. Not the words."
+msgstr "Запомнит для всех проектов шрифт, размер, цвета, положение и готовые анимации. Сами слова не сохранятся."
+
+msgid "Use it at its place"
+msgstr "Применить вместе с положением"
+
+msgid "Replace it with how this text looks"
+msgstr "Заменить видом этого текста"
+
 msgid "Abc"
 msgstr "Абв"
 
@@ -9231,17 +9351,11 @@ msgstr "Цвет {}, {}, {}"
 msgid "Any other colour"
 msgstr "Любой другой цвет"
 
-msgid "Default"
-msgstr "По умолчанию"
-
 msgid "Font"
 msgstr "Шрифт"
 
-msgid "Search fonts"
-msgstr "Поиск шрифтов"
-
-msgid "No font with that name"
-msgstr "Нет шрифта с таким именем"
+msgid "Not on this computer"
+msgstr "Нет на этом компьютере"
 
 # ---------- ui/inspector/trace.rs ----------
 
@@ -10025,9 +10139,6 @@ msgstr "Свист, щелчок, дождь, аплодисменты: боль
 msgid "Type a word and press Enter"
 msgstr "Введите слово и нажмите Enter"
 
-msgid "Recently used"
-msgstr "Недавние"
-
 msgid "Sounds from freesound.org"
 msgstr "Звуки с freesound.org"
 
@@ -10506,6 +10617,12 @@ msgstr "Титры, субтитры и имена на видео"
 
 msgid "Titles of gold, glass or neon, and one in a room"
 msgstr "Титры из золота, стекла или неона и один в комнате"
+
+msgid "Put it on the selected text"
+msgstr "Применить к выбранному тексту"
+
+msgid "Styles of your own come here: the bookmark in the details of a text saves how it looks."
+msgstr "Здесь появятся ваши стили: сохранить вид текста можно закладкой в его свойствах."
 
 # ---------- ui/library/transitions.rs ----------
 
@@ -11986,8 +12103,11 @@ msgstr "это не сохранённая анимация"
 msgid "nothing moves in it"
 msgstr "в ней ничего не движется"
 
-msgid "the file is too large"
-msgstr "файл слишком большой"
+msgid "this is not a saved text style"
+msgstr "это не сохранённый стиль текста"
+
+msgid "there is no text in it"
+msgstr "внутри нет текста"
 
 msgid "{name} is saved but can't be used: {why}"
 msgstr "Сохранённый файл «{name}» не удаётся прочитать: {why}"
@@ -12006,6 +12126,9 @@ msgstr "Добавить из файла, который вам дали"
 
 msgid "Share or delete {}"
 msgstr "Поделиться или удалить: {}"
+
+msgid "There is one with that name"
+msgstr "Такое название уже есть"
 
 msgid "Save as a file to share"
 msgstr "Сохранить в файл, чтобы поделиться"
@@ -12174,6 +12297,9 @@ msgstr "лут цвет куб грейдинг"
 
 msgid "text title style"
 msgstr "текст титр стиль надпись"
+
+msgid "yours saved text title style"
+msgstr "свой ваш сохранённый стиль текст титр"
 
 msgid "material background"
 msgstr "материал фон"

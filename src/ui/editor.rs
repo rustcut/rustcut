@@ -3,12 +3,12 @@ use crate::media::{Lacks, Proxies, Thumbs, lacks, probe, thumbs};
 use crate::model::*;
 use crate::render::Renderer;
 use crate::ui::captions;
-use crate::ui::effect_files;
 use crate::ui::library::{looks, luts};
 use crate::ui::preview::Overlay;
 use crate::ui::settings::{Settings, UseProxies};
 use crate::ui::source::Viewer;
 use crate::ui::thumbs::Strip;
+use crate::ui::{effect_files, fonts};
 use crate::update::{self, Channel, Offer, State, Update};
 use eframe::egui;
 use std::collections::{BTreeSet, HashMap, VecDeque};
@@ -155,6 +155,8 @@ pub struct Editor {
     pub luts: crate::ui::library::luts::State,
     pub plugins: crate::ui::plugins::State,
     pub effect_files: crate::ui::effect_files::State,
+    /// the project whose missing fonts were named
+    pub fonts_told: Option<usize>,
     pub scopes: crate::ui::scopes::State,
     pub freesound: crate::ui::library::freesound::State,
     /// a text that is typed into in the player
@@ -320,6 +322,7 @@ impl Editor {
             luts: Default::default(),
             plugins: Default::default(),
             effect_files: Default::default(),
+            fonts_told: None,
             scopes: Default::default(),
             freesound: Default::default(),
             typing: None,
@@ -582,7 +585,7 @@ impl Editor {
             opened: _, importing: _, rate: _, held: _, listen: _, at: _, scroll: _, zoom_fit: _,
             // the window
             ctx: _, look: _, elsewhere: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
-            search: _, luts: _, plugins: _, effect_files: _, scopes: _, freesound: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
+            search: _, luts: _, plugins: _, effect_files: _, fonts_told: _, scopes: _, freesound: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
             show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
@@ -1052,6 +1055,10 @@ impl Editor {
         let (files, paths): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| effect_files::is_effect(p));
         if !files.is_empty() {
             effect_files::add(self, files);
+        }
+        let (files, paths): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| fonts::is_font(p));
+        if !files.is_empty() {
+            fonts::add(self, files, Default::default());
         }
         let (texts, paths): (Vec<_>, Vec<_>) = paths.into_iter().partition(|p| crate::export::captions::is_captions(p));
         let frame = at.map_or(0, |d| d.frame);
