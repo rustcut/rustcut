@@ -471,6 +471,9 @@ fn yours(ed: &mut Editor, ui: &mut egui::Ui, ids: &BTreeSet<Id>, first: &Clip) {
     ui.add_space(4.0);
     ui.weak(t!("Save the animation of this clip"));
     saved::field(ui, ed.p.moves_of(first.id).as_ref());
+    if ui.button(t!("From others")).clicked() {
+        ed.show_animations_of_others();
+    }
 }
 
 /// The clip in small. It plays while the mouse is on it, and rests at a moment that shows what it is about.

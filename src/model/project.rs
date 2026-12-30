@@ -73,7 +73,8 @@ pub struct Project {
 
 /// the newest version a file can have
 pub const VERSION: u32 = FILED;
-/// Its files lie in folders, or have stars, colours or notes. An older rustcut would forget them with the first save.
+/// Its files lie in folders, or have stars, colours or notes, or one is out of a pack and its author has to be named. An older
+/// rustcut would forget that with the first save.
 pub const FILED: u32 = 16;
 /// It brings fonts along, or its texts wear more than one outline and one shadow. An older rustcut would forget both.
 pub const DRESSED: u32 = 15;

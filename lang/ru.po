@@ -5258,6 +5258,50 @@ msgstr "Изменён темп"
 msgid "Changed the mix"
 msgstr "Изменён микс"
 
+# ---------- packs.rs ----------
+
+msgid "Templates"
+msgstr "Шаблоны"
+
+msgid "Transitions"
+msgstr "Переходы"
+
+msgid "Animations"
+msgstr "Анимации"
+
+msgid "Text styles"
+msgstr "Стили текста"
+
+msgid "Looks"
+msgstr "Фильтры"
+
+msgid "Stickers"
+msgstr "Стикеры"
+
+msgid "Sounds"
+msgstr "Звуки"
+
+msgid "The list can't be read. There may be a newer version of rustcut"
+msgstr "Список не читается. Возможно, вышла новая версия rustcut"
+
+msgid "This has changed since the list was loaded, so it was not used. Load the list again"
+msgstr "С тех пор как загружен список, файл изменился, поэтому rustcut его не взял. Обновите список"
+
+msgid "GitHub doesn't have this any more. Load the list again"
+msgstr "На GitHub этого больше нет. Обновите список"
+
+msgid "GitHub is having trouble right now. Try again later"
+msgstr "У GitHub сейчас неполадки. Попробуйте позже"
+
+msgid "It could not be written to the disk. Is it full?"
+msgstr "Не получилось записать на диск. Может, он заполнен?"
+
+msgid "GitHub can't be reached. Are you online? If it is blocked where you are, a proxy in the settings helps"
+msgstr "GitHub не отвечает. Интернет работает? Если GitHub у вас заблокирован, поможет прокси в настройках"
+
+msgid "GitHub could not be reached: the program curl did not start"
+msgstr "До GitHub не достучаться: не запустилась программа curl"
+
 # ---------- plugins/clap.rs ----------
 
 msgid "This isn't a CLAP plugin"
@@ -6202,8 +6246,11 @@ msgstr "История всех шагов"
 msgid "Hear the sound while moving the playhead"
 msgstr "Слышать звук при перемещении плейхеда"
 
-msgid "Copy the credits of the sounds"
-msgstr "Скопировать авторов звуков"
+msgid "Copy the credits"
+msgstr "Скопировать авторов"
+
+msgid "What others share"
+msgstr "Чем делятся другие"
 
 msgid "Fill with room tone"
 msgstr "Заполнить тишиной комнаты"
@@ -6433,8 +6480,11 @@ msgstr "шаблон заготовка капкат пресет места"
 msgid "room tone"
 msgstr "фон помещения рум тон"
 
-msgid "freesound attribution licence author description"
-msgstr "freesound авторы лицензия указание описание атрибуция"
+msgid "packs community free download share stickers sounds effects luts templates"
+msgstr "наборы сообщество бесплатно скачать поделиться стикеры звуки эффекты luts шаблоны"
+
+msgid "freesound sounds stickers attribution licence author description"
+msgstr "freesound звуки стикеры авторы лицензия указание описание атрибуция"
 
 msgid "There are no gaps on this track"
 msgstr "На этой дорожке нет промежутков"
@@ -6990,6 +7040,12 @@ msgstr "Это небольшие программы для видеокарты
 msgid "Clips are shown without them, and they stay in the project"
 msgstr "Клипы будут показаны без них, а в проекте эффекты останутся"
 
+msgid "Switch them on"
+msgstr "Включить"
+
+msgid "Leave them off"
+msgstr "Не включать"
+
 msgid "It came with the project and is off until you allow it"
 msgstr "Пришёл вместе с проектом и пока не включён"
 
@@ -7213,11 +7269,11 @@ msgstr "Одно место в шаблоне ещё пустое, в видео
 msgid "{n} slots of the template are still empty, their numbers would show in the video."
 msgstr "Пустых мест в шаблоне: {n}. В видео попадут их номера."
 
-msgid "1 sound needs credit"
-msgstr "У 1 звука нужно указать автора"
+msgid "1 file needs credit"
+msgstr "Для 1 файла нужно указать автора"
 
-msgid "{n} sounds need credit"
-msgstr "У {n} {n|звука|звуков|звуков} нужно указать автора"
+msgid "{n} files need credit"
+msgstr "Для {n} {n|файла|файлов|файлов} нужно указать автора"
 
 msgid ", 1 not for videos that earn money"
 msgstr ", 1 нельзя там, где зарабатывают"
@@ -7897,9 +7953,6 @@ msgstr "Проекты"
 
 msgid "Open a project from a folder"
 msgstr "Открыть проект из папки"
-
-msgid "Templates"
-msgstr "Шаблоны"
 
 msgid "Ready-made videos that only need your clips"
 msgstr "Готовое видео, нужны только ваши клипы"
@@ -9605,6 +9658,9 @@ msgstr "Анимируйте клип ключевыми кадрами или �
 msgid "Save the animation of this clip"
 msgstr "Сохранить анимацию этого клипа"
 
+msgid "From others"
+msgstr "От других"
+
 msgid "Add {name} to what is there"
 msgstr "Добавить «{name}» к тому, что есть"
 
@@ -10169,8 +10225,8 @@ msgstr "Все лицензии"
 msgid "Those in yellow can't be used in videos that earn money, and that includes ads."
 msgstr "Жёлтые нельзя использовать в видео, которые приносят деньги, в том числе от рекламы."
 
-msgid "For the description of your video: who made the sounds on the timeline, and where they are"
-msgstr "Для описания видео: кто сделал звуки на таймлайне и где их найти"
+msgid "For the description of your video: who made the sounds and stickers on the timeline, and where they are"
+msgstr "Для описания видео: кто сделал звуки и стикеры на таймлайне и где их найти"
 
 msgid "Show more"
 msgstr "Показать ещё"
@@ -10383,8 +10439,8 @@ msgstr "Кодек"
 msgid "Transparent"
 msgstr "Прозрачность"
 
-msgid "{} on Freesound, {}"
-msgstr "{} на Freesound, {}"
+msgid "{} on Freesound"
+msgstr "{} на Freesound"
 
 msgid "Its page"
 msgstr "Страница"
@@ -10405,12 +10461,6 @@ msgstr "Заметка, по ней файл легко найти"
 
 msgid "Elements"
 msgstr "Элементы"
-
-msgid "Looks"
-msgstr "Фильтры"
-
-msgid "Transitions"
-msgstr "Переходы"
 
 # ---------- ui/library/shapes.rs ----------
 
@@ -11503,6 +11553,110 @@ msgstr "каждом 2-м"
 msgid "every 4th"
 msgstr "каждом 4-м"
 
+# ---------- ui/packs.rs ----------
+
+msgid "{name} is not what it says it is, so it was not used"
+msgstr "{name}: внутри не то, что обещано, поэтому rustcut это не взял"
+
+msgid "{n} things are yours now"
+msgstr "Теперь у вас: {n} {n|новинка|новинки|новинок}"
+
+msgid "Could not delete {}: {e}"
+msgstr "Не получилось удалить {}: {e}"
+
+msgid "{name} is with your templates now"
+msgstr "{name} теперь среди ваших шаблонов"
+
+msgid "{name} is with the text styles now"
+msgstr "{name} теперь среди стилей текста"
+
+msgid "{name} is in the details of every clip now, under Animation, Yours"
+msgstr "{name} теперь в свойствах любого клипа: Анимация, Свои"
+
+msgid "{name} is in your library now"
+msgstr "{name} теперь в вашей библиотеке"
+
+msgid "{} by {}"
+msgstr "{}, автор {}"
+
+msgid "An effect that someone else wrote"
+msgstr "Чужой эффект"
+
+msgid "It's a small program for your graphics card. It can't read your files or go online, but a bad one can slow your computer down. rustcut tests it before you use it."
+msgstr "Это маленькая программа для видеокарты. Ваши файлы и интернет ей недоступны, но плохая может затормозить компьютер. Сначала rustcut её проверит."
+
+msgid "Take it"
+msgstr "Взять"
+
+msgid "Effects that someone else wrote"
+msgstr "Чужие эффекты"
+
+msgid "They're small programs for your graphics card. They can't read your files or go online, but a bad one can slow your computer down. rustcut tests each one before you use it."
+msgstr "Это маленькие программы для видеокарты. Ваши файлы и интернет им недоступны, но плохая может затормозить компьютер. Сначала rustcut проверит каждую."
+
+msgid "Take them"
+msgstr "Взять"
+
+msgid "No, thanks"
+msgstr "Не надо"
+
+msgid "Nothing is downloaded"
+msgstr "Ничего не скачается"
+
+msgid "Share yours"
+msgstr "Поделиться"
+
+msgid "How to add something of your own, on github.com"
+msgstr "Как добавить своё, на github.com"
+
+msgid "Back to what was here"
+msgstr "Вернуться к тому, что здесь было"
+
+msgid "Free things that people share. The list comes from github.io when you open this"
+msgstr "Бесплатное, чем делятся люди. Список загрузится с github.io, когда вы это откроете"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Already mine"
+msgstr "Уже моё"
+
+msgid "Load the list again"
+msgstr "Обновить список"
+
+msgid "Nobody has shared one yet"
+msgstr "Пока никто ничем не поделился"
+
+msgid "Yours can be the first: Share yours says how"
+msgstr "Станьте первым: как это сделать, покажет кнопка «Поделиться»"
+
+msgid "You haven't taken any yet"
+msgstr "Вы пока ничего не взяли"
+
+msgid "Choose All to see what there is"
+msgstr "Выберите «Все», чтобы посмотреть, что есть"
+
+msgid "There is a newer version, take it"
+msgstr "Есть новая версия, взять её"
+
+msgid "It's yours already, show where it is"
+msgstr "Уже у вас, показать где"
+
+msgid "Take it, it's free"
+msgstr "Взять, это бесплатно"
+
+msgid "by {}, from the pack {}"
+msgstr "автор {}, набор {}"
+
+msgid "Take all {rest} from {}"
+msgstr "Взять все {rest} из набора {}"
+
+msgid "Show its page"
+msgstr "Открыть страницу набора"
+
+msgid "Remove from the library"
+msgstr "Убрать из библиотеки"
+
 # ---------- ui/paste.rs ----------
 
 msgid "There's nothing to paste"
@@ -12178,9 +12332,6 @@ msgstr "На этом компьютере видеоскопы не работ�
 msgid "Files, onto the timeline"
 msgstr "Файлы, на таймлайн"
 
-msgid "Text styles"
-msgstr "Стили текста"
-
 msgid "Voices, for the selected clip"
 msgstr "Голоса, для выбранного клипа"
 
@@ -12429,9 +12580,6 @@ msgstr "Папка rustcut-cache уже существует и не прина�
 
 msgid "Choose a valid folder with no links or unexpected folders inside rustcut-cache."
 msgstr "Выберите подходящую папку без ссылок и посторонних папок внутри rustcut-cache."
-
-msgid "Search"
-msgstr "Поиск"
 
 msgid "Import settings?"
 msgstr "Импортировать настройки?"
@@ -14115,14 +14263,6 @@ msgstr "Загрузка версии {version}, {:.1} из {:.1} МБ"
 
 msgid "Downloading version {version}"
 msgstr "Загрузка версии {version}"
-
-# ---------- ui/widgets/controls.rs ----------
-
-msgid "Switch them on"
-msgstr "Включить"
-
-msgid "Leave them off"
-msgstr "Не включать"
 
 # ---------- ui/workspace.rs ----------
 

@@ -1,0 +1,10 @@
+{
+  "name": "Two transitions",
+  "by": "rustcut",
+  "licence": "CC0-1.0",
+  "about": "Honeycombs that open, and a picture that melts like in an old game",
+  "items": [
+    {"kind": "transition", "name": "Honeycomb", "file": "honeycomb.wgsl", "picture": "honeycomb.png", "words": "hexagon cells"},
+    {"kind": "transition", "name": "Melt", "file": "melt.wgsl", "picture": "melt.png", "words": "drip fall columns retro game"}
+  ]
+}

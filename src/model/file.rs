@@ -125,7 +125,9 @@ impl Project {
         let says = self.kept_tracks().flat_map(|t| &t.clips).any(says);
         let sounds = ["\"Isolate\"", "\"Aged\""].iter().any(|fx| text.contains(&format!("\"fx\":{{{fx}")));
         let rows = self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.anim_loop.iter().any(|m| m.gap < 1.0));
+        let shared = |m: &Media| m.credit.as_ref().is_some_and(|c| !c.pack.is_empty() && c.licence != Licence::Zero);
         let needs = match () {
+            _ if self.media.iter().any(shared) => FILED,
             _ if !self.folders.is_empty() || self.media.iter().any(|m| m.filed != Filed::default()) => FILED,
             _ if !p.fonts.is_empty() || self.dressed() => DRESSED,
             _ if self.media.iter().any(Media::hides) => HIDES,

@@ -442,14 +442,14 @@ fn open_slots(p: &Project, ui: &mut Ui) {
     ui.label(RichText::new(text).color(theme::KEY));
 }
 
-/// one line when somebody has to be named for a sound, or did not allow to earn money with it
+/// one line when somebody has to be named for a file, or did not allow to earn money with it
 fn credits(ed: &mut Editor, p: &Project, ui: &mut Ui) {
     let all = p.credits(p.open);
     if all.is_empty() {
         return;
     }
     let free = all.iter().filter(|c| !c.licence.sells()).count();
-    let mut text = if all.len() == 1 { t!("1 sound needs credit").into() } else { tf!("{n} sounds need credit", n = all.len()) };
+    let mut text = if all.len() == 1 { t!("1 file needs credit").into() } else { tf!("{n} files need credit", n = all.len()) };
     if free == 1 {
         text += t!(", 1 not for videos that earn money");
     } else if free > 1 {

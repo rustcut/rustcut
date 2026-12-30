@@ -31,6 +31,7 @@ mod multicam;
 mod music;
 #[cfg(debug_assertions)]
 mod names;
+mod packs;
 mod paste;
 mod plugins;
 mod preview;

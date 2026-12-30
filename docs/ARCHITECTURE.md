@@ -122,6 +122,8 @@ src/
   update.rs  finds, checks and installs new releases, made by tools/release.sh
   lock.rs    `Mutex` and `Condvar` for everybody: they go on after a panic. `caught` for work that somebody waits for
   fetch.rs   the large files some tools need: a table with address, size and sum, fetched after a click (ui/fetching), kept until somebody deletes them
+  packs.rs   what people share: the list on rustcut.github.io/packs, checked entry by entry, and files that are used only when their sum is right.
+             What is taken goes through the checks of files from friends (ui/packs.rs). packs/ in the main folder is what the repository begins with
   freesound.rs  sounds of freesound.org: asking with the key of the user, reading the answer, one file for each sound. The window is ui/library/freesound.rs, whose sound it is stays in `Media::credit`
 ```
 

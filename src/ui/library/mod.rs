@@ -1,6 +1,6 @@
-use crate::model::EffectKind;
+use crate::model::{EffectKind, Media};
 use crate::ui::widgets::{self, choice, icons, ring};
-use crate::ui::{Editor, theme, tutorial};
+use crate::ui::{Drop, Editor, packs, theme, tutorial};
 use eframe::egui::{self, Sense, Ui, vec2};
 
 pub mod effects;
@@ -23,6 +23,12 @@ pub mod visuals;
 pub use text::{pictures, styles, text_texture};
 
 type Show = fn(&mut Editor, &mut Ui);
+
+/// Something dragged to the timeline that is fetched once it is let go: what it will be, and what puts it there.
+pub struct Far {
+    pub soon: Media,
+    pub add: Box<dyn Fn(&mut Editor, Drop) + Send + Sync>,
+}
 
 /// everything that can be added to the timeline, one line per tab
 const TABS: [(&str, &str, Show); 7] = [
@@ -69,11 +75,14 @@ fn choose(ui: &mut Ui, id: &str, parts: &[(&str, &str, &str)]) -> (usize, bool) 
 
 /// open this part of a tab the next time, by its number
 fn go_to(ctx: &egui::Context, tab_name: &str, parts: &str, part: usize) {
-    let at = TABS.iter().position(|t| t.0 == tab_name).unwrap_or(0);
-    ctx.data_mut(|d| {
-        d.insert_temp(tab(), at);
-        d.insert_temp(egui::Id::unique(parts), part);
-    });
+    show_tab(ctx, tab_name);
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique(parts), part));
+}
+
+/// bring a tab to the front
+pub fn show_tab(ctx: &egui::Context, name: &str) {
+    let at = TABS.iter().position(|t| t.0 == name).unwrap_or(0);
+    ctx.data_mut(|d| d.insert_temp(tab(), at));
 }
 
 fn tab() -> egui::Id {
@@ -122,7 +131,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         at.into_iter().for_each(|a| tutorial::spot(ui, ("tab", name), a.rect));
     }
     ui.add_space(6.0);
-    ui.push_id(open, |ui| TABS[open].2(ed, ui));
+    ui.push_id(open, |ui| packs::over(ed, ui, TABS[open].0, TABS[open].2));
     // let go over the library they only go in there, anywhere else one is also put on a clip
     if ui.rect_contains_pointer(all) && ed.dropped.iter().any(|f| luts::is_lut(f)) {
         let new = ed.dropped.extract_if(.., |f| luts::is_lut(f)).collect();

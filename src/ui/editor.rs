@@ -159,6 +159,7 @@ pub struct Editor {
     pub fonts_told: Option<usize>,
     pub scopes: crate::ui::scopes::State,
     pub freesound: crate::ui::library::freesound::State,
+    pub packs: crate::ui::packs::State,
     /// a text that is typed into in the player
     pub typing: Option<crate::ui::preview::typing::Typing>,
     /// a clip was clicked in the player or on the timeline
@@ -325,6 +326,7 @@ impl Editor {
             fonts_told: None,
             scopes: Default::default(),
             freesound: Default::default(),
+            packs: Default::default(),
             typing: None,
             clicked: false,
             show_panel: None,
@@ -585,7 +587,7 @@ impl Editor {
             opened: _, importing: _, rate: _, held: _, listen: _, at: _, scroll: _, zoom_fit: _,
             // the window
             ctx: _, look: _, elsewhere: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
-            search: _, luts: _, plugins: _, effect_files: _, fonts_told: _, scopes: _, freesound: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
+            search: _, luts: _, plugins: _, effect_files: _, fonts_told: _, scopes: _, freesound: _, packs: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
             show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,

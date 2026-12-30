@@ -376,9 +376,9 @@ pub fn window(ctx: &Context, title: &str, id: &str, open: &mut bool, width: f32,
     ctx.data_mut(|d| d.insert_temp(typing(), field));
 }
 
-/// Asks whether something that came with a project may run here: `names` with what is said over each, `why` it asks, and `without`
-/// what happens after a no. None as long as nobody has answered. Drawn after the keys were read, like every window, or Escape misses it.
-pub fn trust(ctx: &Context, title: &str, id: &str, names: &[(&str, &str)], why: &str, without: &str) -> Option<bool> {
+/// Asks whether something that came with a project may run here: `names` with what is said over each, `why` it asks, the words for
+/// yes and no, and what happens after a no. None as long as nobody has answered. Drawn after the keys were read, like every window, or Escape misses it.
+pub fn trust(ctx: &Context, title: &str, id: &str, names: &[(&str, &str)], why: &str, [yes, no, without]: [&str; 3]) -> Option<bool> {
     let (mut open, mut said) = (true, None);
     window(ctx, title, id, &mut open, 460.0, None, |ui| {
         egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
@@ -393,10 +393,10 @@ pub fn trust(ctx: &Context, title: &str, id: &str, names: &[(&str, &str)], why: 
         ui.label(why);
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if ui.add(main("Switch them on")).clicked() {
+            if ui.add(main(yes)).clicked() {
                 said = Some(true);
             }
-            if ui.add(big("Leave them off")).on_hover_text(without).clicked() {
+            if ui.add(big(no)).on_hover_text(without).clicked() {
                 said = Some(false);
             }
         });

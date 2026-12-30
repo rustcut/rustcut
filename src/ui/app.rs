@@ -282,6 +282,7 @@ impl App {
         }
         files::show(ed, &ctx);
         effect_files::show(ed, &ctx);
+        super::packs::show(ed, &ctx);
         crate::ui::lines::naming(ed);
         inspector::attributes::show(ed, &ctx);
         export::show(ed, &ctx);
@@ -465,6 +466,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                         MakeMulticam,
                         SyncSound,
                         FillRoom,
+                        ShowPacks,
                         CopyCredits,
                     ] {
                         item(ed, ui, a, true);
