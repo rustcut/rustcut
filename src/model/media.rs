@@ -61,13 +61,16 @@ pub struct Media {
     pub credit: Option<Credit>,
     #[serde(default, skip_serializing_if = "super::folder::none")]
     pub filed: Filed,
+    /// a compound clip that plays from a file, see bake.rs. An older rustcut forgets it and loses nothing
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baked: Option<Baked>,
 }
 
 impl Media {
     /// The file was found again, maybe as another version. Takes what the file says from `new`, and keeps what somebody did to it.
     pub fn found_as(self, new: Media) -> Media {
         let Media { path, name, dur, w, h, fps, video, audio, still, loops, alpha, hdr, matrix, vcodec, sounds, .. } = new;
-        let Media { id, globe, parts, traces, talks, beats, line, cams, born, credit, filed, .. } = self;
+        let Media { id, globe, parts, traces, talks, beats, line, cams, born, credit, filed, baked, .. } = self;
         // no `..` here, so a new field has to be put on one of the two sides
         Media {
             id,
@@ -96,6 +99,7 @@ impl Media {
             born,
             credit,
             filed,
+            baked,
         }
     }
 }
