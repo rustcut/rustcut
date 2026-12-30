@@ -29,6 +29,11 @@ pub fn styles() -> Vec<Style<&'static str>> {
     ]
 }
 
+/// the text without a style of its own, and what is pasted or written by a command
+pub fn is_plain(s: &TextStyle) -> bool {
+    [TextStyle::default(), styles()[0].1.clone()].into_iter().any(|one| TextStyle { text: s.text.clone(), ..one } == *s)
+}
+
 fn written(look: &TextStyle) -> TextStyle {
     TextStyle { text: crate::lang::sample(&look.text), ..look.clone() }
 }
@@ -149,7 +154,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         let card = ui.push_id(own.is_some(), |ui| Card::new(ui, rect, name)).inner;
         let draw = |paint: &Painter, r: Rect| tex.iter().for_each(|t| paint_style(paint, r, t, 430.0));
         // dark outlines and shadows would not show on black
-        ui.painter().rect_filled(card.pic, theme::ROUND, theme::LINE);
+        ui.painter().rect_filled(card.pic, theme::ROUND, theme::STAGE);
         if card.over {
             behind(ed, ui.painter(), card.pic);
         }
@@ -167,7 +172,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             });
         }
         card.drag(ui, (TrackKind::Video, clip), name, |paint, r| {
-            paint.rect_filled(r, theme::ROUND, theme::LINE);
+            paint.rect_filled(r, theme::ROUND, theme::STAGE);
             draw(paint, r)
         });
     });
@@ -198,6 +203,7 @@ fn add_new(ed: &mut Editor, mut c: Clip) {
     // ready to type over it, or the letters would be shortcuts
     (ed.sel, ed.focus_text) = ([c.id].into(), true);
     ed.edit().place_above(c);
+    ed.dress_new();
 }
 
 fn whole() -> Rect {

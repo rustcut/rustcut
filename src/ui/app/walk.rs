@@ -373,7 +373,7 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
     }
     w.app.ed.open_tab = Some("Video");
     for kind in TransKind::all() {
-        w.app.ed.edit().clip_mut(clip).unwrap().turn_into(kind.look.key, 30);
+        w.app.ed.edit().clip_mut(clip).unwrap().turn_into(&Trans::new(kind.look.key, 30));
         w.look(&format!("transition {}", kind.look.name));
     }
     for (_, names) in GROUPS {

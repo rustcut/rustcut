@@ -2517,6 +2517,15 @@ msgstr "затухание тёмный уход выход"
 msgid "defocus soft dreamy"
 msgstr "расфокус мягко сон блюр"
 
+msgid "Through a colour"
+msgstr "Через цвет"
+
+msgid "fade dip white red solid"
+msgstr "затемнение белый красный заливка сплошной"
+
+msgid "mosaic squares censor retro blocks 8 bit"
+msgstr "мозаика квадраты цензура ретро блоки 8 бит пиксели"
+
 msgid "Flash"
 msgstr "Вспышка"
 
@@ -2537,6 +2546,36 @@ msgstr "Прогар плёнки"
 
 msgid "fire hole melt paper flame"
 msgstr "огонь дыра плавится бумага пламя"
+
+msgid "additive film dissolve bloom dreamy soft light"
+msgstr "растворение плёнка мечта мягкий свет сияние"
+
+msgid "Light sweep"
+msgstr "Луч света"
+
+msgid "beam ray shine wipe laser scan"
+msgstr "луч блеск шторка лазер сканер полоса"
+
+msgid "Bokeh"
+msgstr "Боке"
+
+msgid "circles lights out of focus party christmas dreamy"
+msgstr "круги огни расфокус праздник новый год вечеринка"
+
+msgid "Strobe"
+msgstr "Стробоскоп"
+
+msgid "flash cut beat music club party fast"
+msgstr "вспышки бит музыка клуб вечеринка быстро"
+
+msgid "Flashes"
+msgstr "Вспышки"
+
+msgid "Fog"
+msgstr "Туман"
+
+msgid "smoke clouds mist steam dream"
+msgstr "дым облака дымка пар сон"
 
 msgid "Push"
 msgstr "Толкание"
@@ -2602,11 +2641,109 @@ msgstr "Конец"
 msgid "Out"
 msgstr "Наружу"
 
+msgid "pull rubber elastic streaks smear fast"
+msgstr "тянуть резина смазывание полосы быстро"
+
+msgid "drop fall ball fun elastic jump"
+msgstr "падение мяч прыжок весело отскок"
+
+msgid "hit impact earthquake camera action beat"
+msgstr "удар землетрясение камера экшен бит"
+
+msgctxt "timeline"
+msgid "Split"
+msgstr "Разрезать"
+
+msgid "Split"
+msgstr "Разделить"
+
+msgid "open halves barn doors curtain part middle"
+msgstr "раскрыть половины занавес шторы середина"
+
+msgctxt "visualiser"
+msgid "Line"
+msgstr "Линия"
+
+msgid "Line"
+msgstr "Линия"
+
+msgid "Line colour"
+msgstr "Цвет линии"
+
+msgid "Strips"
+msgstr "Полосы"
+
+msgid "bars columns rows slide stagger slices"
+msgstr "столбцы ряды сдвиг ломтики"
+
+msgid "Up and down"
+msgstr "Вверх и вниз"
+
+msgid "Sideways"
+msgstr "В стороны"
+
+msgid "One by one"
+msgstr "По очереди"
+
+msgid "rgb slide channels chromatic offset music"
+msgstr "каналы аберрация сдвиг музыка цвета"
+
+msgid "Blink"
+msgstr "Моргание"
+
+msgid "eye eyes close open wake up pov"
+msgstr "глаз глаза веки проснуться от первого лица"
+
+msgid "Blinks"
+msgstr "Сколько раз"
+
+msgid "Off the hook"
+msgstr "Срыв с крючка"
+
+msgid "fall drop hang pendulum photo wall frame swing"
+msgstr "падение висит маятник фото стена рамка качается"
+
+msgid "Hangs on"
+msgstr "Висит"
+
 msgid "Page"
 msgstr "Страница"
 
 msgid "turn curl peel paper book"
 msgstr "перевернуть загнуть бумага книга листать"
+
+msgid "Cube"
+msgstr "Куб"
+
+msgid "box rotate turn sides dice"
+msgstr "коробка вращение грани кубик поворот"
+
+msgid "card turn over back coin"
+msgstr "карта перевернуть оборот монета"
+
+msgid "Doors"
+msgstr "Двери"
+
+msgid "open walk through hall gate enter wings"
+msgstr "открыть войти ворота зал створки пройти"
+
+msgid "Walk"
+msgstr "Проход"
+
+msgid "Cards"
+msgstr "Карточки"
+
+msgid "gallery zoom out over swap photos carousel step back"
+msgstr "галерея отъезд фото карусель лента шаг назад"
+
+msgid "Accordion"
+msgstr "Гармошка"
+
+msgid "fold paper pleats leporello map blinds"
+msgstr "складки бумага сложить карта жалюзи"
+
+msgid "Folds"
+msgstr "Складки"
 
 msgid "linear edge reveal swipe diagonal"
 msgstr "линейный край открыть смахнуть диагональ"
@@ -2634,16 +2771,6 @@ msgstr "Открывается"
 
 msgid "Closes"
 msgstr "Закрывается"
-
-msgctxt "visualiser"
-msgid "Line"
-msgstr "Линия"
-
-msgid "Line"
-msgstr "Линия"
-
-msgid "Line colour"
-msgstr "Цвет линии"
 
 msgid "love wedding valentine shape mask"
 msgstr "любовь свадьба валентин форма маска"
@@ -2690,8 +2817,140 @@ msgstr "Спираль"
 msgid "Bright first"
 msgstr "Сначала светлое"
 
+msgid "Aperture"
+msgstr "Диафрагма"
+
+msgid "camera shutter iris blades lens photo"
+msgstr "камера затвор лепестки объектив фото ирис"
+
+msgid "Blades"
+msgstr "Лепестки"
+
+msgid "Honeycomb"
+msgstr "Соты"
+
+msgid "hexagon cells bee technology game future"
+msgstr "шестиугольники ячейки пчела технологии игра будущее"
+
+msgid "From the middle"
+msgstr "От центра"
+
+msgid "To the middle"
+msgstr "К центру"
+
+msgid "Colour stripes"
+msgstr "Цветные полосы"
+
+msgid "bars motion graphics logo brand diagonal bands"
+msgstr "моушн графика логотип бренд диагональ ленты"
+
+msgid "Colour 1"
+msgstr "Цвет 1"
+
+msgid "Colour 3"
+msgstr "Цвет 3"
+
+msgid "Torn paper"
+msgstr "Рваная бумага"
+
+msgid "rip sheet collage scrapbook edge"
+msgstr "порвать разрыв лист коллаж край"
+
+msgid "Slant"
+msgstr "Наклон"
+
+msgid "Torn edge"
+msgstr "Край"
+
+msgid "Speed lines"
+msgstr "Линии скорости"
+
+msgid "anime manga comic action rays focus"
+msgstr "аниме манга комикс экшен лучи фокус"
+
+msgid "Pieces"
+msgstr "Из частей"
+
+msgid "squares random chess checkerboard grid pop"
+msgstr "квадраты случайно шахматы сетка клетки"
+
+msgid "Order"
+msgstr "Порядок"
+
+msgid "Random"
+msgstr "Случайно"
+
+msgid "Chess"
+msgstr "Шахматы"
+
+msgid "Diagonal"
+msgstr "По диагонали"
+
+msgid "Flip tiles"
+msgstr "Плитки"
+
+msgid "mosaic turn over wave grid billboard"
+msgstr "мозаика перевернуть волна сетка табло"
+
+msgid "Shatter"
+msgstr "Осколки"
+
+msgid "glass break broken explode shards window"
+msgstr "стекло разбить взрыв разлёт окно"
+
+msgid "water drop ring wave pond"
+msgstr "вода капля круги волна пруд"
+
+msgid "Dream"
+msgstr "Сон"
+
+msgid "memory flashback wavy swim heat old film"
+msgstr "воспоминание флешбэк волны жара старое кино сон"
+
+msgid "Waves"
+msgstr "Волны"
+
+msgid "Liquid"
+msgstr "Жидкость"
+
+msgid "flow paint stir oil morph melt fluid"
+msgstr "краска течёт перемешать масло морфинг"
+
+msgid "Swirl"
+msgstr "Водоворот"
+
+msgid "twist whirlpool vortex spiral turn"
+msgstr "закрутить вихрь воронка спираль"
+
+msgid "Melt"
+msgstr "Стекание"
+
+msgid "run down drip doom game columns wipe"
+msgstr "тает капает дум игра столбцы стечь плавится"
+
+msgid "Columns"
+msgstr "Столбцов"
+
+msgid "Uneven"
+msgstr "Неровность"
+
+msgid "mirror star pattern psychedelic trippy"
+msgstr "зеркало звезда узор психоделика"
+
+msgid "Mirrors"
+msgstr "Зеркала"
+
 msgid "digital error broken data tv"
 msgstr "цифровые помехи сбой данные тв"
+
+msgid "tape video recorder tracking noise retro 80s 90s roll"
+msgstr "кассета видик помехи ретро 80-е 90-е плёнка"
+
+msgid "Television"
+msgstr "Телевизор"
+
+msgid "crt switch off on tube line dot retro"
+msgstr "кинескоп выключить включить линия точка ретро"
 
 # ---------- model/file.rs ----------
 
@@ -3078,9 +3337,6 @@ msgstr "Лунный свет"
 
 msgid "night blue silver romantic ghost pale mystery"
 msgstr "ночь синий серебро романтика призрак бледный тайна"
-
-msgid "Dream"
-msgstr "Сон"
 
 msgid "dreamy soft glow haze memory flashback romantic fairy heaven blur"
 msgstr "мечта мягкий свечение дымка память флешбэк романтика сказка блюр"
@@ -3480,9 +3736,6 @@ msgstr "Лучи-взрыв"
 
 msgid "rays comic retro pattern background fon"
 msgstr "лучи комикс ретро узор фон"
-
-msgid "Bokeh"
-msgstr "Боке"
 
 msgid "lights blurry circles night background fon"
 msgstr "огни размытый круги ночь фон"
@@ -4702,11 +4955,6 @@ msgstr "3d пространство"
 msgid "Your title"
 msgstr "Ваш титр"
 
-# ---------- model/stagger.rs ----------
-
-msgid "Random"
-msgstr "Случайно"
-
 # ---------- model/text_style.rs ----------
 
 msgctxt "in the video"
@@ -5895,6 +6143,15 @@ msgstr "Вставить"
 msgid "Paste settings only"
 msgstr "Вставить только настройки"
 
+msgid "Default for new clips"
+msgstr "Настройки новых клипов"
+
+msgid "Change the toolbar"
+msgstr "Настроить панель инструментов"
+
+msgid "Player in a window of its own"
+msgstr "Просмотр в отдельном окне"
+
 msgid "Duplicate"
 msgstr "Дублировать"
 
@@ -6323,6 +6580,15 @@ msgstr "помощь справка научиться обучение как �
 
 msgid "attributes effects copy grade"
 msgstr "атрибуты эффекты копировать цвет"
+
+msgid "second screen monitor float undock detach preview external"
+msgstr "второй экран монитор открепить отдельно вынести превью внешний"
+
+msgid "customise buttons icons order timeline"
+msgstr "настроить кнопки значки порядок панель таймлайн изменить"
+
+msgid "make this the default standard usual preset start values"
+msgstr "по умолчанию сделать стандартным обычные начальные значения настройки новых"
 
 msgid "source media"
 msgstr "исходник медиа"
@@ -6954,13 +7220,6 @@ msgstr "Кончается здесь. Можно перетащить или в
 msgid "What is said"
 msgstr "Что говорят"
 
-msgctxt "timeline"
-msgid "Split"
-msgstr "Разрезать"
-
-msgid "Split"
-msgstr "Разделить"
-
 msgid "At the playhead, or press Enter between two words"
 msgstr "Под плейхедом, или нажмите Enter между двумя словами"
 
@@ -6981,6 +7240,37 @@ msgstr "Проиграть этот субтитр и вернуться"
 
 msgid "{} selected"
 msgstr "{1|Выбран|Выбрано|Выбрано} {1}"
+
+# ---------- ui/defaults.rs ----------
+
+msgid "Transition: {name}"
+msgstr "Переход: {name}"
+
+msgid "Every new one begins with these settings, in all projects. Those that are there already stay as they are"
+msgstr "Все новые будут сразу с этими настройками, в любом проекте. Те, что уже есть, не изменятся"
+
+msgid "Make this the default"
+msgstr "Использовать по умолчанию"
+
+msgid "Back to the usual default"
+msgstr "Вернуть стандартные настройки"
+
+msgid "New ones begin like this from now on"
+msgstr "Теперь новые будут такими же"
+
+msgid "New ones begin as usual again"
+msgstr "Новые снова будут стандартными"
+
+# ---------- ui/drag_out.rs ----------
+
+msgid "Drag it out"
+msgstr "Перетащить"
+
+msgid "Hold it and drag the file into a folder, a chat or another program"
+msgstr "Зажмите и перетащите файл в папку, чат или другую программу"
+
+msgid "Dragging this file out did not work: {e}"
+msgstr "Не удалось перетащить файл: {e}"
 
 # ---------- ui/editor.rs ----------
 
@@ -8175,6 +8465,9 @@ msgstr "Анимация"
 msgid "Text style"
 msgstr "Стиль текста"
 
+msgid "Colours and lines"
+msgstr "Цвета и линии"
+
 msgid "Fades"
 msgstr "Появление и затухание"
 
@@ -8183,6 +8476,60 @@ msgstr "Громкость и панорама"
 
 msgid "Sound effects"
 msgstr "Звуковые эффекты"
+
+msgid "New videos"
+msgstr "Новые видео"
+
+msgid "Every video you add will begin with what is ticked"
+msgstr "Отмеченное получит каждое видео, которое вы добавите"
+
+msgid "New pictures"
+msgstr "Новые картинки"
+
+msgid "Every picture you add will begin with what is ticked"
+msgstr "Отмеченное получит каждая картинка, которую вы добавите"
+
+msgid "New sounds"
+msgstr "Новые звуки"
+
+msgid "Every sound you add will begin with what is ticked"
+msgstr "Отмеченное получит каждый звук, который вы добавите"
+
+msgid "New texts"
+msgstr "Новые тексты"
+
+msgid "Every text you add will begin with what is ticked. A ready style keeps its own look"
+msgstr "Отмеченное получит каждый текст, который вы добавите. Готовые стили сохранят свой вид"
+
+msgid "New emoji"
+msgstr "Новые эмодзи"
+
+msgid "Every emoji you add will begin with what is ticked"
+msgstr "Отмеченное получит каждый эмодзи, который вы добавите"
+
+msgid "New shapes"
+msgstr "Новые фигуры"
+
+msgid "Every shape you add will begin with what is ticked"
+msgstr "Отмеченное получит каждая фигура, которую вы добавите"
+
+msgid "New materials"
+msgstr "Новые фоны"
+
+msgid "Every background and material you add will begin with what is ticked"
+msgstr "Отмеченное получит каждый фон, который вы добавите"
+
+msgid "New visualisers"
+msgstr "Новые визуализации"
+
+msgid "Every visualiser you add will begin with what is ticked"
+msgstr "Отмеченное получит каждая визуализация, которую вы добавите"
+
+msgid "New adjustment layers"
+msgstr "Новые корректирующие слои"
+
+msgid "Every adjustment layer you add will begin with what is ticked"
+msgstr "Отмеченное получит каждый корректирующий слой, который вы добавите"
 
 msgid "Reset everything, except words, cuts and transitions"
 msgstr "Сбросить всё, кроме слов, склеек и переходов"
@@ -8205,6 +8552,21 @@ msgstr "Выберите клипы, которые получат настро�
 msgid "These clips have no settings in common"
 msgstr "У этих клипов нет общих настроек"
 
+msgid "not changed"
+msgstr "не изменено"
+
+msgid "New ones begin with the usual here"
+msgstr "Здесь у новых останутся стандартные значения"
+
+msgid "The copied clip has nothing special here. Tick these to reset them too"
+msgstr "У скопированного клипа здесь обычные значения. С галочкой они сбросятся и у выбранных"
+
+msgid "Make default"
+msgstr "Сохранить"
+
+msgid "Select a video, sound, text or another clip that new ones should be like"
+msgstr "Выберите видео, звук, текст или другой клип, на который должны быть похожи новые"
+
 msgid "Paste settings"
 msgstr "Вставить настройки"
 
@@ -8213,12 +8575,6 @@ msgstr "1 клип"
 
 msgid "From {name} to {to}"
 msgstr "Из {name}: {to}"
-
-msgid "not changed"
-msgstr "не изменено"
-
-msgid "The copied clip has nothing special here. Tick these to reset them too"
-msgstr "У скопированного клипа здесь обычные значения. С галочкой они сбросятся и у выбранных"
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -9560,6 +9916,9 @@ msgstr "Кроссфейд"
 msgid "Remove the transition"
 msgstr "Убрать переход"
 
+msgid "Default for new ones"
+msgstr "Настройки новых"
+
 msgid "Easing"
 msgstr "Плавность"
 
@@ -9609,9 +9968,6 @@ msgstr "От"
 
 msgid "To"
 msgstr "До"
-
-msgid "Columns"
-msgstr "Столбцов"
 
 msgid "A track that no longer exists"
 msgstr "Дорожка, которой нет"
@@ -10726,11 +11082,11 @@ msgstr "{name} на все склейки"
 msgid "Click a transition below to choose another one"
 msgstr "Щёлкните по переходу ниже, чтобы выбрать другой"
 
+msgid "No transitions of your own yet"
+msgstr "Своих переходов пока нет"
+
 msgid "No transition with that name"
 msgstr "Нет перехода с таким именем"
-
-msgid "Try another word"
-msgstr "Попробуйте другое слово"
 
 msgid "Put it before the selected clip, or on the cut closest to the playhead"
 msgstr "Поставить перед выбранным клипом или на склейку, ближайшую к плейхеду"
@@ -12430,6 +12786,24 @@ msgstr "Цвет акцента"
 msgid "theme color"
 msgstr "тема оформление"
 
+msgid "Theme"
+msgstr "Тема"
+
+msgid "light mode dark mode bright white black skin"
+msgstr "светлая тёмная тема белая чёрная оформление скин"
+
+msgid "Density"
+msgstr "Плотность"
+
+msgid "compact spacing rows small dense"
+msgstr "компактно отступы строки мельче плотнее"
+
+msgid "Your defaults"
+msgstr "Свои настройки по умолчанию"
+
+msgid "default values presets start settings of new clips"
+msgstr "по умолчанию пресеты начальные значения новых клипов"
+
 msgid "Preview quality"
 msgstr "Качество просмотра"
 
@@ -12700,6 +13074,12 @@ msgstr "Имена и термины, по одному в строке. Рас�
 msgid "Check spelling"
 msgstr "Проверять правописание"
 
+msgid "What new clips, effects and transitions begin with. Right click one and choose \"Make this the default\". Here you can take each of them back"
+msgstr "С какими настройками появляются новые клипы, эффекты и переходы. Щёлкните правой кнопкой и выберите «Использовать по умолчанию». Здесь можно вернуть стандартные"
+
+msgid "None yet"
+msgstr "Пока нет"
+
 msgid "Saving and undo"
 msgstr "Сохранение и отмена"
 
@@ -12784,11 +13164,23 @@ msgstr "Ключ Freesound"
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "В системе нет связки ключей, поэтому ключ и прокси хранятся в файле настроек, который можете прочитать только вы"
 
+msgid "Greys without any tint, so the colours of your video look right beside them"
+msgstr "Все серые без оттенка, поэтому цвета видео рядом с ними не искажаются"
+
+msgid "How close rows and buttons are. The letters stay as large as they are"
+msgstr "Как близко стоят строки и кнопки. Размер букв не меняется"
+
 msgid "Larger is easier to read, smaller leaves more room for the timeline"
 msgstr "Крупный легче читать, мелкий оставляет больше места таймлайну"
 
 msgid "Playhead, selection and the export button. Dark colours are made lighter so they stay visible"
 msgstr "Плейхед, выделение и кнопка экспорта. Тёмные цвета осветляются, чтобы их было видно"
+
+msgid "Toolbar over the timeline"
+msgstr "Панель инструментов над таймлайном"
+
+msgid "Which buttons it has, and in which order"
+msgstr "Какие на ней кнопки и в каком порядке"
 
 msgid "Pages and panels"
 msgstr "Страницы и панели"
@@ -13304,6 +13696,26 @@ msgstr "Коралловый"
 msgid "Violet"
 msgstr "Лиловый"
 
+msgid "Compact"
+msgstr "Компактно"
+
+msgid "Usual"
+msgstr "Обычно"
+
+msgid "Roomy"
+msgstr "Просторно"
+
+# ---------- ui/theme/look.rs ----------
+
+msgid "Dark theme"
+msgstr "Тёмная"
+
+msgid "Darker theme"
+msgstr "Ещё темнее"
+
+msgid "Light theme"
+msgstr "Светлая"
+
 # ---------- ui/timeline/clips.rs ----------
 
 msgid "Left  "
@@ -13476,6 +13888,29 @@ msgstr " до {}"
 
 msgid "Lasts"
 msgstr "Длится"
+
+# ---------- ui/timeline/toolbar.rs ----------
+
+msgid "A gap"
+msgstr "Промежуток"
+
+msgid "Space between left and right"
+msgstr "Место между левой и правой частью"
+
+msgid "Choose its buttons and drag them where you want them"
+msgstr "Выберите кнопки и перетащите их, куда удобно"
+
+msgid "{name}\nDrag it to another place, or away from the bar to remove it"
+msgstr "{name}\nПеретащите на другое место или прочь с панели, чтобы убрать"
+
+msgid "Add a button"
+msgstr "Добавить кнопку"
+
+msgid "Back to the usual"
+msgstr "Вернуть как было"
+
+msgid "Search commands"
+msgstr "Поиск команд"
 
 # ---------- ui/tracing.rs ----------
 
@@ -14495,6 +14930,9 @@ msgstr "Сбросить все страницы"
 
 msgid "Brings back the pages rustcut comes with and removes your own"
 msgstr "Возвращает страницы, с которыми поставляется rustcut, ваши исчезнут"
+
+msgid "It can stand on another screen and is there on every page. Close the window to put it back"
+msgstr "Его можно поставить на другой экран, и он виден на каждой странице. Закройте окно, чтобы вернуть панель на место"
 
 # ---------- update.rs ----------
 

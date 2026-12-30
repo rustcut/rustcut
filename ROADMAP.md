@@ -16,7 +16,7 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.6 | Colour grading | 4 | 7 | 12 |
 | 0.7 | Large projects and several cameras | 6 | 11 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 2 | 4 | 14 |
-| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 9 | 14 | 35 |
+| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 11 | 13 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
 
 **Until production:** 148 of 270 done, 78 started.
@@ -299,7 +299,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Export without re-encoding where a clip was only cut
 - [x] ProRes, DNxHR, transparent video, image sequences and separate audio stems
 - [ ] Chapters, metadata, cover image and several audio tracks. *So far: chapters from markers.*
-- [ ] Drag clips and finished videos out into other programs
+- [ ] Drag clips and finished videos out into other programs. *So far: files of the library and finished exports, built for Windows and not tried by anybody yet. Linux and the Mac are missing.*
 
 ## 0.8: smart tools
 
@@ -342,11 +342,11 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [x] Command palette to search and run any action. It also finds effects, emoji, clips, markers, files and settings
 
 **Interface**
-- [ ] Panels you can dock, float, stack, hide and move to other screens. *So far: all but floating and other screens.*
+- [ ] Panels you can dock, float, stack, hide and move to other screens. *So far: all of it is built, windows of their own were tried on Linux on one screen. Not tried with two screens and on Windows.*
 - [ ] Saved workspaces for cutting, colour, sound, captions and animation. *So far: cutting, long footage, animation and sound, and pages of your own.*
 - [ ] One interface that unfolds as you need more, instead of a simple and a full mode
-- [ ] Themes, accent colours, font size, density and custom toolbars. *So far: accent colour and size.*
-- [ ] Custom default values for every clip, effect and transition
+- [x] Themes, accent colours, font size, density and custom toolbars
+- [x] Custom default values for every clip, effect and transition
 
 **Languages**
 - [x] Every text of the program in one place, with a test that finds forgotten ones
@@ -359,7 +359,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Guide, templates and release notes in those languages too
 
 **Plugins**
-- [ ] Large transition library, ours and from others
+- [ ] Large transition library, ours and from others. *So far: 56 of ours in eight groups, others can be added as files.*
 - [x] Shader effects and transitions as a single file, reloaded while you edit it. They go along in the project, wait there for a yes on another computer, and a bad one can not hang the program
 - [ ] Saved animations and saved sets of effects bring the files of their effects along, as projects do
 - [ ] VST3, CLAP and VST2 plugins for sound. *So far: CLAP, VST3 and VST2 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*

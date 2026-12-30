@@ -100,9 +100,10 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         let kind = all[i];
         let card = Card::new(ui, rect, t!(kind.name));
         crate::ui::tutorial::spot(ui, kind.name, rect);
-        let what = vec![VisualEffect::new(1, kind)];
+        let what = vec![ed.settings.defaults().effect(kind)];
         // what is only a tool until somebody uses it shows what it can do
-        let shown = example(kind).unwrap_or_else(|| what.clone());
+        let untouched = what[0].values.is_empty();
+        let shown = example(kind).filter(|_| untouched).unwrap_or_else(|| what.clone());
         let own = kind.group == YOURS;
         let mut tex = still(ed, ui, kind.key, &shown, &mut left);
         if own && !card.over {
@@ -125,6 +126,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             if offer(ui) {
                 lay = Some(kind);
             }
+            crate::ui::defaults::usual(ed, ui, &crate::ui::defaults::key("effect", kind.key));
             if own {
                 effect_files::menu(ed, ui, kind.key);
             }
@@ -135,14 +137,16 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         ed.reel.moving = None;
     }
     if let Some(kind) = lay {
-        alone(ed, &[VisualEffect::new(1, kind)]);
+        let new = ed.settings.defaults().effect(kind);
+        alone(ed, &[new]);
     } else if let Some(kind) = add {
         put(ed, kind);
     } else if let Some(kind) = over.filter(|_| !ui.input(|i| i.pointer.any_down())) {
         // the player shows it on the clip itself
         let ids = targets(ed);
         if !ids.is_empty() {
-            ed.try_on(&ids, |c| _ = c.add_effect(kind));
+            let new = [ed.settings.defaults().effect(kind)];
+            ed.try_on(&ids, |c| c.put_effects(&new));
         }
     }
 }
@@ -185,12 +189,13 @@ pub fn offer(ui: &mut Ui) -> bool {
 
 pub fn put(ed: &mut Editor, kind: &'static EffectKind) {
     let ids = targets(ed);
+    let new = [ed.settings.defaults().effect(kind)];
     if ids.is_empty() {
-        return alone(ed, &[VisualEffect::new(1, kind)]);
+        return alone(ed, &new);
     }
     for id in &ids {
         if let Some(c) = ed.edit().clip_mut(*id) {
-            c.add_effect(kind);
+            c.put_effects(&new);
         }
     }
     ed.go_see(&ids);

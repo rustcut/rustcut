@@ -1527,6 +1527,14 @@ fn transitions_1() {
 fn transitions_2() {
     transitions(1);
 }
+#[test]
+fn transitions_3() {
+    transitions(2);
+}
+#[test]
+fn transitions_4() {
+    transitions(3);
+}
 fn transitions(part: usize) {
     let d = dir(&format!("turns{part}"));
     let gpu = Gpu::headless().unwrap();
@@ -1552,7 +1560,7 @@ fn transitions(part: usize) {
     for (what, p, near) in [("a video", &p, 0.35), ("a text", &q, 0.85)] {
         let [old, new] = [30, 90].map(|f| shot(&mut r, p, f, small));
         let own = [(30, &old), (90, &new)].map(|(f, s)| far(&shot(&mut r, p, f, big), s, 640, 3)).into_iter().fold(0.0, f32::max);
-        for kind in TransKind::all().skip(part).step_by(2) {
+        for kind in TransKind::all().skip(part).step_by(4) {
             let key = kind.look.key;
             if let Err(e) = r.chain.load(&gpu, &kind.look) {
                 panic!("{key}: {e}");

@@ -905,6 +905,7 @@ fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                 if second.is_some_and(|s| ui.add(big(s)).clicked()) {
                     open_with_system(path);
                 }
+                crate::ui::drag_out::handle(ui, path);
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     back = ui.add(big("Export again")).clicked();
                 });

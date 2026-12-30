@@ -29,6 +29,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | any value by its address, also one of an effect | `Slot`: `clip.get(slot, t)`, `clip.anim_at(slot)`, `clip.anim_mut(slot)`, all of an effect: `effect.slots()` |
 | the text of a clip at a moment | `clip.style(t)`, never `Kind::Text` alone, its size and colours can have keyframes |
 | the settings of a sound effect, of a strip or a clip | `Whose::effects`, a value of a strip that may have a line: `ed.strip_value`, `ed.set_strip` |
+| a new effect, transition or sound effect somebody asked for | `ed.settings.defaults().effect(kind)`, `ed.new_turn(key)`, `defaults().sound(name)`: with what they have made the default. A clip that was just added and is selected: `ed.dress_new()` |
 | background work | `ed.spawn(\|\| Msg::...)`, the answer arrives in `Editor::receive`. With numbers of clips or files in it: `ed.spawn_here`, it is dropped when another project is open by then |
 | show a change in the player while the mouse is on it | `ed.try_on(&ids, \|clip\| ...)` in every frame, nothing is changed |
 | what an effect does to a small picture | `renderer.effect_picture` |
@@ -95,6 +96,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | beats on the timeline | `Project::beats(clip)`, `beat_frames(ids, every)`, both follow trims and speed |
 | Fourier transform, spectrum, picture of it | `audio/spectrum.rs`: `Fft`, `Looker`, `each` for many at once, `spectrogram` |
 | a background job that changes something at the end | `Msg::Do(Box::new(move \|ed\| ...))`, it waits until a drag is over |
+| another window of the system | `ctx.show_viewport_immediate`, and `workspace::ready_for` right before it, or it ends rustcut when something is rendered meanwhile. A panel in one: `ed.float_panel` |
 | open a panel from a command | `ed.show_panel = Some(Panel::...)` |
 | export something | `export::Settings::new(p, path, format)` and what differs, then `export::run`. The end is in `Progress::end` |
 | tell something about a finished export | `prog.note(..)`, all of them are shown |
@@ -243,7 +245,7 @@ fn wipe(uv: vec2f) -> vec4f {
 }
 ```
 
-- `old_at(uv)` and `new_at(uv)` are the finished pictures of both sides, as large as the canvas and clear where nothing is. `now()` is how far it is with its easing, `clock()` without, `middle()` is 0 at both ends and 1 in the middle. The rest is in `transitions/header.wgsl` and in the header of the effects.
+- `old_at(uv)` and `new_at(uv)` are the finished pictures of both sides, as large as the canvas and clear where nothing is. `now()` is how far it is with its easing, `clock()` without, `middle()` is 0 at both ends and 1 in the middle. For pictures that stand in space `hit` and `sheet`, with `backdrop` behind them. The rest is in `transitions/header.wgsl` and in the header of the effects.
 - It has to begin as the old picture and end as the new one. Mix with `cross`, not `over`: under a text the old one would stay until the last frame and then jump away.
 - `by("name", "radius")` makes the picture smaller for `radius * middle()`, so use that length in the shader too.
 - `picture: true` lets the user choose a file that `src_at` shows in the first pass, `e.solid` is 1 when there is one.

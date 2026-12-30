@@ -258,6 +258,7 @@ fn picture(ed: &mut Editor, ui: &Ui, map: Map, pcm: Option<Arc<Pcm>>) {
         s.job = None;
     }
     let paint = ui.painter_at(map.rect);
+    theme::dark(map.rect);
     paint.rect_filled(map.rect, 0.0, theme::BACK);
     if let Some((tex, look, _)) = &s.tex {
         let old = Rect::from_min_max(pos2(map.x(look.time.0), map.y(look.hz.1 as f64)), pos2(map.x(look.time.1), map.y(look.hz.0 as f64)));

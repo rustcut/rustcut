@@ -106,6 +106,9 @@ src/
     listen   the rows of a loop that listens, with the equaliser
     tracing  things that are followed: jobs, corrections, blur and names. The player marks them in preview/trace, the list is in inspector/trace
     effect_files  the folder with effects of ones own: a thread looks into it and has a second rustcut try what is new, and the question about those of a project
+    defaults what new clips, effects and transitions begin with ("Make this the default")
+    drag_out files dragged into other programs, on Windows
+    theme/look  the light and the darker theme, made of what was painted
     layouts  several pictures on one canvas, clips that change places
     shared   files that all windows write, the settings and the layout: each puts in only what it has changed
     files/   saving, drafts, watch: which files are there and which came back, start: the page with the last projects, their pictures are made in the background

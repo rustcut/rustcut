@@ -177,8 +177,9 @@ fn add(ed: &mut Editor, ui: &mut Ui, whose: Whose) {
     ui.menu_button(RichText::new(t!("+ Effect")).weak(), |ui| {
         ui.set_min_width(170.0);
         let mut new = None;
+        let own = ed.settings.defaults().clone();
         let mut entry = |ui: &mut Ui, name: &str| {
-            let Some(fx) = Fx::by_name(name) else { return };
+            let Some(fx) = own.sound(name) else { return };
             if ui.button(t!(name)).on_hover_text(t!(fx.hint())).clicked() {
                 new = Some(fx);
                 ui.close();

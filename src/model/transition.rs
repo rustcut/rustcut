@@ -105,10 +105,6 @@ impl Trans {
     pub fn at(&self, x: f32) -> f32 {
         self.ease.unwrap_or(self.kind().ease).at(x)
     }
-    /// another kind with the length and the place of this one
-    pub fn into_kind(self, key: &str) -> Trans {
-        Trans { len: self.len, sits: self.sits, ..Trans::new(key, self.len) }
-    }
     /// from a file of a stranger, or of an older version
     pub(super) fn tidy(&mut self) {
         self.len = self.len.clamp(1, FAR);
@@ -144,8 +140,9 @@ pub struct Showing {
 
 impl Clip {
     /// Have the clip before it turn into this one. Another kind keeps the length and place that were set.
-    pub fn turn_into(&mut self, key: &str, usual: i64) {
-        self.trans = Some(self.trans.take().map_or_else(|| Trans::new(key, usual), |t| t.into_kind(key)));
+    pub fn turn_into(&mut self, new: &Trans) {
+        let new = new.clone();
+        self.trans = Some(self.trans.take().map_or(new.clone(), |t| Trans { len: t.len, sits: t.sits, ..new }));
     }
 }
 

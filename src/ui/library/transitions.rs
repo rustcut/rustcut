@@ -3,7 +3,7 @@ use crate::model::*;
 use crate::ui::editor::Msg;
 use crate::ui::library::effects::{RATE, stand_in};
 use crate::ui::library::ready;
-use crate::ui::widgets::{CARD_NAME, Card, empty, grid, ring};
+use crate::ui::widgets::{CARD_NAME, Card, dropdown, empty, grid, icons, ring};
 use crate::ui::{Editor, effect_files, theme};
 use eframe::egui::{self, Color32, ColorImage, DragValue, Painter, Rect, TextEdit, TextureHandle, Ui, pos2};
 use std::collections::HashMap;
@@ -32,14 +32,30 @@ fn asked() -> egui::Id {
 
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
     let id = egui::Id::unique("transition to add");
-    let (mut picked, mut word): (&'static str, String) = ui.data(|d| d.get_temp(id)).unwrap_or(("to_dissolve", String::new()));
+    type Shown = (&'static str, String, &'static str);
+    let (mut picked, mut word, mut group): Shown = ui.data(|d| d.get_temp(id)).unwrap_or(("to_dissolve", String::new(), ""));
     if let Some(new) = ui.data_mut(|d| d.remove_temp::<String>(asked())) {
-        word = new;
+        (word, group) = (new, "");
     }
     let all = cuts(&ed.p);
     ui.horizontal(|ui| {
-        let field = (ui.available_width() - 152.0).max(60.0);
+        let list = (ui.available_width() * 0.36).min(124.0);
+        let field = (ui.available_width() - list - 26.0 - 22.0).max(60.0);
         ui.add_sized([field, theme::ROW], TextEdit::singleline(&mut word).hint_text(t!("Search transitions")));
+        dropdown("groups", list, t!(if group.is_empty() { t!("All") } else { group })).show_ui(ui, |ui| {
+            ui.selectable_value(&mut group, "", t!("All"));
+            ui.selectable_value(&mut group, YOURS, t!(YOURS));
+            let all: Vec<_> = TransKind::all().collect();
+            for of in all.chunk_by(|a, b| a.look.group == b.look.group).map(|c| c[0].look.group) {
+                ui.selectable_value(&mut group, of, t!(of));
+            }
+        });
+        effect_files::button(ed, ui, true);
+    });
+    effect_files::mistakes(ui, true);
+    ui.add_space(2.0);
+    let name = TransKind::find(picked).map_or("", |k| t!(k.look.name));
+    ui.horizontal(|ui| {
         ui.weak(t!("Length"));
         let mut secs = ed.settings.transition;
         let r = ui.add_sized([56.0, theme::ROW], DragValue::new(&mut secs).range(0.04..=10.0).speed(0.01).max_decimals(2).suffix(t!(" s")));
@@ -48,23 +64,28 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         if r.drag_stopped() || r.lost_focus() {
             ed.save_settings();
         }
-        effect_files::button(ed, ui, true);
+        let size = [ui.available_width() - 4.0, theme::ROW];
+        let button = egui::Button::new(tf!("{name} on all cuts")).truncate();
+        let r = ui.add_enabled_ui(!all.is_empty(), |ui| ui.add_sized(size, button)).inner;
+        let r = r.on_disabled_hover_text(t!(NO_CUT));
+        if r.on_hover_text(t!("Click a transition below to choose another one")).clicked() {
+            put(ed, picked, &all.iter().map(|c| c.0).collect::<Vec<_>>());
+        }
     });
-    effect_files::mistakes(ui, true);
-    ui.add_space(2.0);
-    let name = TransKind::find(picked).map_or("", |k| t!(k.look.name));
-    let size = [ui.available_width() - 4.0, theme::BAR];
-    let r = ui.add_enabled_ui(!all.is_empty(), |ui| ui.add_sized(size, egui::Button::new(tf!("{name} on all cuts")))).inner;
-    let r = r.on_disabled_hover_text(t!(NO_CUT));
-    if r.on_hover_text(t!("Click a transition below to choose another one")).clicked() {
-        put(ed, picked, &all.iter().map(|c| c.0).collect::<Vec<_>>());
-    }
     ui.add_space(4.0);
 
-    let kinds: Vec<&'static TransKind> = TransKind::every().filter(|k| k.look.found(&word)).collect();
+    // what the tutorial asks for is there, whatever somebody has chosen before
+    let asked = |k: &TransKind| ed.tutorial.order(k.look.name) < ed.tutorial.order("");
+    let fits = |k: &TransKind| (group.is_empty() || k.look.group == group) && k.look.found(&word);
+    let kinds: Vec<&'static TransKind> = TransKind::every().filter(|k| fits(k) || asked(k)).collect();
     if kinds.is_empty() {
         let area = ui.available_rect_before_wrap();
-        empty(ui, area, "", "No transition with that name", "Try another word");
+        if group == YOURS && word.trim().is_empty() {
+            let how = t!("The + above starts one, a text file you can edit. Or drop .wgsl files here");
+            empty(ui, area, icons::SPARKLE, "No transitions of your own yet", how);
+        } else {
+            empty(ui, area, "", "No transition with that name", "Try another word, or choose All");
+        }
     }
     film(ed);
     let (mut add, mut over) = (None, false);
@@ -97,15 +118,21 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         if card.plus(ui, ed.settings.one_click, "Put it before the selected clip, or on the cut closest to the playhead") {
             add = Some(kind);
         }
-        if own {
-            card.r.context_menu(|ui| effect_files::menu(ed, ui, kind.look.key));
+        let kept = crate::ui::defaults::key("turn", kind.look.key);
+        if own || ed.settings.own_defaults.has(&kept) {
+            card.r.context_menu(|ui| {
+                crate::ui::defaults::usual(ed, ui, &kept);
+                if own {
+                    effect_files::menu(ed, ui, kind.look.key);
+                }
+            });
         }
         card.drag(ui, kind, t!(kind.look.name), draw);
     });
     if !over {
         ed.cut.moving = None;
     }
-    ui.data_mut(|d| d.insert_temp(id, (picked, word)));
+    ui.data_mut(|d| d.insert_temp(id, (picked, word, group)));
 
     if let Some(kind) = add {
         add_one(ed, kind);
@@ -156,11 +183,11 @@ fn tab_of(track: &Track, c: &Clip) -> &'static str {
 }
 
 fn put(ed: &mut Editor, key: &str, clips: &[Id]) {
-    let usual = ed.usual_turn();
+    let new = ed.new_turn(key);
     let p = ed.edit();
     for id in clips {
         if let Some(c) = p.clip_mut(*id) {
-            c.turn_into(key, usual);
+            c.turn_into(&new);
         }
     }
 }
@@ -216,7 +243,7 @@ impl Cut {
 /// how it looks when it is added
 fn picture(ed: &mut Editor, kind: &TransKind, x: f32, frame: usize) -> Option<ColorImage> {
     let [a, b] = [0, 1].map(|i| ed.cut.frames[i].get(frame % ed.cut.frames[i].len().max(1)).cloned());
-    let f = ed.renderer.turn_picture([&a?, &b?], &Trans::new(kind.look.key, 1), x);
+    let f = ed.renderer.turn_picture([&a?, &b?], &ed.settings.defaults().turn(kind.look.key, 1), x);
     Some(ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data))
 }
 

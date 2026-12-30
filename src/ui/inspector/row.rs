@@ -212,6 +212,8 @@ pub fn color(ui: &mut Ui, rect: Rect, c: [u8; 4]) -> Option<[u8; 4]> {
     let area = UiBuilder::new().max_rect(rect).id_salt(("color", rect.left() as i32));
     let mut ui = ui.new_child(area);
     ui.spacing_mut().interact_size = rect.size();
+    let [r, g, b, _] = c;
+    theme::keep(theme::rgb([r, g, b]), rect);
     ui.color_edit_button_srgba_unmultiplied(&mut c).changed().then_some(c)
 }
 
@@ -338,8 +340,16 @@ pub fn changed<S: Into<Slot> + Copy>(sel: &Sel, slots: &[S]) -> bool {
 }
 
 pub fn reset<S: Into<Slot> + Copy>(ed: &mut Editor, sel: &Sel, slots: &[S]) {
+    let own = ed.settings.defaults().clone();
     for s in slots {
-        each(ed, sel, (*s).into(), |c, s, _| c.reset(s));
+        each(ed, sel, (*s).into(), |c, s, _| {
+            c.reset(s);
+            for s in s.parts() {
+                if let Some(v) = own.value(c, s) {
+                    c.anim_mut(s).into_iter().for_each(|a| a.v = v);
+                }
+            }
+        });
     }
 }
 

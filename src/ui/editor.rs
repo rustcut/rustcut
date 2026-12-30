@@ -167,6 +167,8 @@ pub struct Editor {
     pub clicked: bool,
     /// a command wants this panel on screen
     pub show_panel: Option<crate::ui::workspace::Panel>,
+    /// this one shall get a window of its own, or come back from it
+    pub float_panel: Option<crate::ui::workspace::Panel>,
     /// loudness of the whole project, measured again after every change while somebody looks at it
     pub loud: crate::ui::mixer::loud::Loud,
 
@@ -332,6 +334,7 @@ impl Editor {
             typing: None,
             clicked: false,
             show_panel: None,
+            float_panel: None,
             later: vec![],
             loud: Default::default(),
             scale: 4.0,
@@ -589,7 +592,7 @@ impl Editor {
             opened: _, importing: _, rate: _, held: _, listen: _, at: _, scroll: _, zoom_fit: _,
             // the window
             ctx: _, look: _, elsewhere: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
-            search: _, luts: _, plugins: _, effect_files: _, fonts_told: _, scopes: _, freesound: _, packs: _, show_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
+            search: _, luts: _, plugins: _, effect_files: _, fonts_told: _, scopes: _, freesound: _, packs: _, show_panel: _, float_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
             show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
@@ -662,6 +665,10 @@ impl Editor {
 
     /// The playhead. While playing it is where the sound is, at any speed, so the picture keeps to it.
     /// frames of a new transition
+    /// a new transition of this kind
+    pub fn new_turn(&self, key: &str) -> Trans {
+        self.settings.defaults().turn(key, self.usual_turn())
+    }
     pub fn usual_turn(&self) -> i64 {
         (self.settings.transition * self.p.fps.f64()).round().max(1.0) as i64
     }
@@ -758,6 +765,7 @@ impl Editor {
         let id = p.id();
         p.place_on_top(Clip { id, ..c });
         self.sel = [id].into();
+        self.dress_new();
         self.show_layer();
     }
     /// what comes after one was added or dropped, it is what is selected
@@ -1283,6 +1291,7 @@ impl Editor {
                         self.go_see(&sel); // the magnet can put them elsewhere
                     }
                     self.sel = sel;
+                    self.dress_new();
                 }
             }
             Msg::Replaced(what, Ok(m)) => {

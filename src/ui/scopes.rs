@@ -95,6 +95,7 @@ fn chart(ed: &mut Editor, screen: &Screen, ui: &mut Ui, area: Rect, which: usize
 
     ui.interact(area, ui.scope_id().with(name), Sense::hover()).on_hover_text(hint);
     let paint = ui.painter().with_clip_rect(area.intersect(ui.clip_rect()));
+    theme::dark(area);
     paint.rect_filled(area, theme::ROUND, theme::BACK);
     let line = Stroke::new(1.0, theme::RAISED);
     let small = |at: Pos2, side: Align2, text: &str| _ = paint.text(at, side, text, theme::SMALL, theme::DIM);

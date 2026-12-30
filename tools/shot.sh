@@ -8,7 +8,7 @@
 # press NAME [WHICH] [BUTTON] clicks what is called so, also signs that say it to screen readers: the second of them with 2, and
 # with the right button after that 3. point NAME [WHICH] only goes there, names says all there are. A name nobody has ends it.
 # Commands on stdin run once the window is up. Pictures land in shots/.
-# SIZE=1100x650 is the size of the window, SCALE=1.5 the size of the ui, SPEAK=ru its language.
+# SIZE=1100x650 is the size of the window, SCALE=1.5 the size of the ui, SPEAK=ru its language, LOOK=Light and DENSITY=Compact how it looks.
 # BUILT=1 skips the build, LONG=200 gives it more seconds than 90. FIRST=1 is the first start of all, without settings, in the language of the system.
 set -e
 name=$1 project=$2
@@ -19,7 +19,7 @@ if [ -n "$project" ]; then mkdir "$tmp/project"; cp "$project" "$tmp/project/"; 
 steps=$tmp/steps; : > "$steps"; [ -t 0 ] || cat > "$steps"
 size=${SIZE:-1600x900}
 [ -z "$FIRST" ] || export LANG=${SPEAK:-en}_XX.UTF-8
-[ -n "$FIRST" ] || mkdir -p "$tmp/config/rustcut"; [ -n "$FIRST" ] || echo "{\"ui_scale\": ${SCALE:-1}, \"language\": \"${SPEAK:-en}\"}" > "$tmp/config/rustcut/settings.json"
+[ -n "$FIRST" ] || mkdir -p "$tmp/config/rustcut"; [ -n "$FIRST" ] || echo "{\"ui_scale\": ${SCALE:-1}, \"language\": \"${SPEAK:-en}\", \"look\": \"${LOOK:-Dark}\", \"density\": \"${DENSITY:-Usual}\"}" > "$tmp/config/rustcut/settings.json"
 export RUSTCUT_NAMES=$tmp/names
 export project name steps size XDG_CONFIG_HOME=$tmp/config ALSA_CONFIG_PATH=/dev/null
 cat > "$steps.run" <<'R'

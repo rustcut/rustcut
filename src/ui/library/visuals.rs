@@ -70,6 +70,7 @@ pub fn put(ed: &mut Editor, look: &Visual, y: f32) {
     c.id = ed.edit().id();
     ed.sel = [c.id].into();
     ed.edit().place_above(c);
+    ed.dress_new();
 }
 
 /// a small one with an invented sound, the real ones are drawn on the graphics card

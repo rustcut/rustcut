@@ -13,6 +13,7 @@ pub use secrets::{FREESOUND, PROXY};
 pub use window::{MY_WORDS, Section, View, all, go, show};
 
 use crate::ui::shared::{Lists, Was, all_of, both};
+use crate::ui::theme::{Density, Look};
 use crate::ui::{Action, export, keys, prompter, record, speech, voice};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
@@ -79,6 +80,10 @@ pub struct Settings {
     pub transition: f64,
     pub ui_scale: f32,
     pub accent: [u8; 3],
+    pub look: Look,
+    /// the buttons over the timeline, see timeline/toolbar.rs. Empty: those that rustcut comes with
+    pub toolbar: Vec<String>,
+    pub density: Density,
     /// security fixes are announced without it too
     pub ask_update: bool,
     /// keep looking while the program is open, every so many minutes
@@ -137,6 +142,8 @@ pub struct Settings {
     pub export_presets: BTreeMap<String, export::Choice>,
     /// speed curves the user saved
     pub curves: BTreeMap<String, crate::model::Bend>,
+    /// what new clips, effects and transitions begin with, ask `defaults()`
+    pub own_defaults: crate::ui::defaults::Defaults,
     /// written by a newer rustcut, kept for it
     #[serde(flatten)]
     other: Map<String, Value>,
@@ -169,6 +176,9 @@ impl Default for Settings {
             transition: 0.5,
             ui_scale: 1.0,
             accent: crate::ui::theme::ACCENTS[0].0,
+            look: Look::Dark,
+            toolbar: vec![],
+            density: Density::Usual,
             ask_update: true,
             poll_update: true,
             poll_minutes: 10,
@@ -203,6 +213,7 @@ impl Default for Settings {
             voice: Default::default(),
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
+            own_defaults: Default::default(),
             other: Map::new(),
             own: None,
             was: Default::default(),
@@ -251,6 +262,10 @@ impl Settings {
     pub fn lend(&mut self) {
         self.own = Some((self.one_click, self.transition));
         (self.one_click, self.transition) = LENT;
+    }
+    /// has a new person's settings for a while
+    pub fn lent(&self) -> bool {
+        self.own.is_some()
     }
     pub fn take_back(&mut self) {
         let Some(own) = self.own.take() else { return };
@@ -323,6 +338,7 @@ fn read(text: &str) -> (Settings, bool) {
     s.undo_steps = s.undo_steps.clamp(10, 10_000);
     s.transition = s.transition.clamp(0.04, 10.0);
     s.ui_scale = s.ui_scale.clamp(0.5, 3.0);
+    s.own_defaults.tidy();
     s.prompter.speed = s.prompter.speed.clamp(40.0, 320.0);
     s.prompter.size = s.prompter.size.clamp(20.0, 200.0);
     s.poll_minutes = s.poll_minutes.clamp(5, 1440); // GitHub allows 60 looks an hour for everyone behind one address

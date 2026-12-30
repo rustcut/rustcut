@@ -81,11 +81,12 @@ fn graph(ed: &mut Editor, ui: &mut Ui, area: Rect, c: &Course, target: Option<f3
         v[a.min(n - 1)..b.min(n).max(a.min(n - 1) + 1)].iter().fold(f32::NEG_INFINITY, |a, b| a.max(*b))
     };
     let mut fill = Mesh::default();
+    let color = theme::shown(theme::AUDIO_CLIP);
     for x in 0..count {
         let i = fill.vertices.len() as u32;
         let px = area.left() + x as f32;
-        fill.colored_vertex(pos2(px, y(at(&c.short, x))), theme::AUDIO_CLIP);
-        fill.colored_vertex(pos2(px, area.bottom()), theme::AUDIO_CLIP);
+        fill.colored_vertex(pos2(px, y(at(&c.short, x))), color);
+        fill.colored_vertex(pos2(px, area.bottom()), color);
         if i > 0 {
             fill.add_triangle(i - 2, i - 1, i);
             fill.add_triangle(i - 1, i, i + 1);

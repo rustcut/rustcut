@@ -211,10 +211,13 @@ fn timeline(p: &Project) -> Vec<Entry> {
 }
 
 /// what people from other programs call a setting
-const SETTINGS: [(&str, &str); 10] = [
+const SETTINGS: [(&str, &str); 13] = [
     ("Save at least every", "autosave auto-save"),
     ("Size of texts and buttons", "ui interface scale zoom font"),
     ("Accent colour", "theme color"),
+    ("Theme", "light mode dark mode bright white black skin"),
+    ("Density", "compact spacing rows small dense"),
+    ("Your defaults", "default values presets start settings of new clips"),
     ("Preview quality", "playback resolution"),
     ("Smooth before sharp", "playback stutter lag slow adaptive quality"),
     ("Use the graphics card to read videos", "gpu hardware acceleration decoding"),
@@ -663,7 +666,7 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
         }
         What::Effect(k) => {
             effects::film(ed);
-            let what = effects::example(k).unwrap_or_else(|| vec![VisualEffect::new(1, k)]);
+            let what = effects::example(k).unwrap_or_else(|| vec![ed.settings.defaults().effect(k)]);
             show(effects::still(ed, ui, k.key, &what, left));
         }
         What::Look(key, all) => {
@@ -672,7 +675,7 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
         }
         What::Turn(k) => show(transitions::small(ed, ui, k, left)),
         What::Text(i) => {
-            paint.rect_filled(rect, theme::ROUND, theme::LINE);
+            paint.rect_filled(rect, theme::ROUND, theme::STAGE);
             let tex = text::pictures(ed, ui).get(i).cloned();
             show(tex);
         }
@@ -681,7 +684,7 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
             show(text::saved_picture(ed, ui, name, look));
         }
         What::Shape(s) => {
-            paint.rect_filled(rect, theme::ROUND, theme::LINE);
+            paint.rect_filled(rect, theme::ROUND, theme::STAGE);
             show(Some(shapes::picture(ed, ui, s, false)));
         }
         What::Material(m) => show(materials::still(ed, ui, m, left)),
@@ -760,7 +763,7 @@ fn run(ed: &mut Editor, e: &Entry) {
             }
         }
         What::Sound(name) => {
-            if let (Some(sel), Some(fx)) = (heard(ed), Fx::by_name(name)) {
+            if let (Some(sel), Some(fx)) = (heard(ed), ed.settings.defaults().sound(name)) {
                 sel.change(ed, |c| _ = c.add_sound_effect(Effect::new(fx.clone())));
             }
         }

@@ -5,6 +5,8 @@ mod alike;
 mod app;
 pub mod bake;
 mod captions;
+mod defaults;
+mod drag_out;
 mod editor;
 mod effect_files;
 mod export;

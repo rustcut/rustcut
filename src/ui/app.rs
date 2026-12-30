@@ -80,8 +80,9 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         ed.renderer.pool.keep = crate::media::room_for_pictures(crate::media::memory());
         HWACCEL.store(ed.settings.hwaccel, Ordering::Relaxed);
         theme::set_accent(ed.settings.accent);
+        theme::set_look(ed.settings.look);
         let _ = crate::update::set_proxy(&ed.settings.proxy); // the settings say when it is wrong
-        cc.egui_ctx.set_zoom_factor(ed.settings.ui_scale.clamp(0.5, 3.0));
+        theme::set_size(&cc.egui_ctx, ed.settings.ui_scale, ed.settings.density);
         let max = ed.settings.cache_gb << 30;
         if crate::media::cache_at(&ed.settings.cache_folder) != crate::media::cache_dir() {
             ed.complain("The chosen cache folder is unavailable, so rustcut is using the default folder for now.");
@@ -155,7 +156,7 @@ fn mouse(ctx: &egui::Context, raw: &egui::RawInput) -> Option<(egui::Pos2, egui:
 
 impl eframe::App for App {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        Gpu::window_is_done();
+        raw.events.extend(super::drag_out::run(&mut self.ed));
         #[cfg(target_os = "macos")]
         mac::right_click(&mut raw.events);
         if raw.hovered_files.is_empty() && raw.dropped_files.is_empty() {
@@ -222,7 +223,7 @@ impl eframe::App for App {
             }
         }
         trouble::show(&mut self.ed, ui.ctx());
-        // last, whatever we send to the card after it would wait for this very thread
+        // last, the other windows have been drawn by now
         if Gpu::window_missed()
             && let Some(mut c) = frame.wgpu_surface_config()
         {
@@ -254,8 +255,9 @@ impl App {
         ed.dropped = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
 
         let starting = ed.starting();
-        if ed.fullscreen {
+        if ed.fullscreen && !self.space.is_out(crate::ui::workspace::Panel::Player) {
             egui::CentralPanel::no_frame().show(ui, |ui| preview::show(ed, &mut self.screen, ui));
+            self.space.windows(ed, &mut self.screen, &ctx);
         } else {
             egui::Panel::top("bar").show_separator_line(false).show(ui, |ui| bar(ed, &mut self.space, ui));
             ui.painter().rect_filled(ui.available_rect_before_wrap(), 0.0, theme::BACK);
@@ -423,7 +425,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                     item(ed, ui, Action::ShowHistory, true);
                     item(ed, ui, Action::Search, true);
                     use Action::*;
-                    for a in [Cut, Copy, Paste, PasteSettings, Duplicate, Delete, RippleDelete] {
+                    for a in [Cut, Copy, Paste, PasteSettings, MakeDefault, Duplicate, Delete, RippleDelete] {
                         item(ed, ui, a, ed.can(a));
                     }
                     ui.separator();
