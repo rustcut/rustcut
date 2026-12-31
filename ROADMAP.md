@@ -17,9 +17,9 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.7 | Large projects and several cameras | 6 | 12 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 4 | 3 | 14 |
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 12 | 16 | 35 |
-| 1.0 | **Ready for production:** safe, tested, fast, packaged | 5 | 12 | 27 |
+| 1.0 | **Ready for production:** safe, tested, fast, packaged | 6 | 12 | 27 |
 
-**Until production:** 163 of 270 done, 76 started.
+**Until production:** 164 of 270 done, 76 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -397,7 +397,7 @@ rustcut counts as production ready when every box above and below is ticked.
 - [ ] 4K edits smoothly on the same PC with proxies
 - [ ] A two hour project with 1,000 clips stays responsive, and memory use stays level. *So far: 1,000 clips take about 1 ms per picture on the timeline, memory over hours was not measured.*
 - [ ] A low-end mode for laptops with 8 GB of memory and no graphics card
-- [ ] Lowers the preview by itself when a computer can not keep up, and says so
+- [x] Lowers the preview by itself when a computer can not keep up, and says so
 - [x] Next to no power used while nothing happens
 
 **It works on other PCs**
@@ -474,7 +474,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] MIDI controllers, Stream Deck, jog wheels, grading panels, pen tablets and gamepads
 - [ ] Macros: record steps and replay them
 - [ ] Settings per project that override the global ones
-- [ ] Profiles, reset per setting, and export and import of everything
+- [ ] Profiles, reset per setting, and export and import of everything. *So far: export and import of what fits another computer.*
 - [ ] Search everything that was said across all media
 - [ ] Search footage by describing what is in it
 - [ ] First rough cut from raw footage, fully editable afterwards

@@ -27,7 +27,7 @@ What a person hits goes before anything below. These parts are new and were only
 
 ## Then, in this order
 
-1. **It runs on more computers:** Intel graphics, laptops without a graphics card, 8 GB of memory. Lower the preview by itself when it can not keep up.
+1. **It runs on more computers:** Intel graphics, laptops without a graphics card, 8 GB of memory.
 2. **Short videos and gameplay:** show key presses and zoom on clicks in a recording, find highlights.
 3. **Text:** text along a drawn line, voices that sound better than those of the system, translating captions (needs an engine of its own).
 4. **Handing it out:** an installer that Windows does not warn about, crash reports one reads first, files built at GitHub.
