@@ -111,6 +111,7 @@ mod trace;
 mod trace_tests;
 mod track;
 mod transition;
+mod twice;
 mod visual;
 mod words;
 

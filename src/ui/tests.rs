@@ -84,6 +84,7 @@ fn random_commands_can_be_undone() {
         SourceEnd,
         Fullscreen,
         ScrubSound,
+        ShowTwice,
         FillRoom,
     ];
     let acts: Vec<Action> = Action::ALL.iter().copied().filter(|a| !no.contains(a)).collect();

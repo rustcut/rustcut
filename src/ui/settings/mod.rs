@@ -68,6 +68,8 @@ pub struct Settings {
     pub smooth: bool,
     /// moving the playhead by hand plays what is there
     pub scrub_sound: bool,
+    /// the timeline marks shots that come again and cuts that cut nothing
+    pub show_twice: bool,
     pub cache_gb: u64,
     /// Parent of rustcut's cache, empty for the system default.
     pub cache_folder: PathBuf,
@@ -170,6 +172,7 @@ impl Default for Settings {
             proxies: UseProxies::Auto,
             smooth: true,
             scrub_sound: true,
+            show_twice: false,
             cache_gb: 20,
             cache_folder: PathBuf::new(),
             undo_steps: 200,

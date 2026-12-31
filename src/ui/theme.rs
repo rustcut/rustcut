@@ -66,6 +66,8 @@ fn contrast(a: Color32, b: Color32) -> f32 {
 pub const KEY: Color32 = Color32::from_rgb(255, 214, 92);
 pub const BAD: Color32 = Color32::from_rgb(240, 84, 92);
 pub const MUTED: Color32 = Color32::from_rgb(136, 28, 32);
+/// a shot that is there twice, and a cut that cuts nothing
+pub const TWICE: Color32 = Color32::from_rgb(196, 140, 255);
 pub const GOOD: Color32 = Color32::from_rgb(110, 190, 110);
 
 pub const VIDEO_CLIP: Color32 = Color32::from_rgb(36, 72, 98);

@@ -6284,6 +6284,9 @@ msgstr "Закрыть промежутки на этой дорожке"
 msgid "Close the gaps in all tracks"
 msgstr "Закрыть промежутки на всех дорожках"
 
+msgid "Take away cuts that cut nothing"
+msgstr "Убрать лишние склейки"
+
 msgid "Remove the range, leave a gap"
 msgstr "Вырезать отрезок, оставить промежуток"
 
@@ -6599,6 +6602,9 @@ msgstr "История всех шагов"
 msgid "Hear the sound while moving the playhead"
 msgstr "Слышать звук при перемещении плейхеда"
 
+msgid "Mark repeated shots and cuts that cut nothing"
+msgstr "Отмечать повторы кадров и лишние склейки"
+
 msgid "Copy the credits"
 msgstr "Скопировать авторов"
 
@@ -6688,6 +6694,12 @@ msgstr "цвет метка"
 
 msgid "shared effects audio video"
 msgstr "общие эффекты звук видео"
+
+msgid "through edits join clips heal merge unsplit"
+msgstr "склеить соединить объединить клипы сквозные склейки разрез"
+
+msgid "duplicate frame markers through edits twice same"
+msgstr "дубли кадров повторы одинаковые дважды сквозные склейки"
 
 msgid "extract ripple"
 msgstr "извлечь рипл"
@@ -6874,6 +6886,15 @@ msgstr "Сначала выберите видео или фото или пос
 
 msgid "Select a title or a picture that lies above a video"
 msgstr "Выберите титр или картинку, которая лежит над видео"
+
+msgid "Every cut changes something here"
+msgstr "Лишних склеек здесь нет"
+
+msgid "1 cut less"
+msgstr "Убрана 1 склейка"
+
+msgid "{n} cuts less"
+msgstr "{n|Убрана|Убраны|Убрано} {n} {n|склейка|склейки|склеек}"
 
 msgid "Select a clip from a file first"
 msgstr "Сначала выберите клип из файла"

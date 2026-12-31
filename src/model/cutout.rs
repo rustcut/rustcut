@@ -794,7 +794,7 @@ impl Project {
     }
 
     /// One clip of two that were one, when cutting it again gives the same.
-    fn mended(&self, a: &Clip, b: &Clip) -> Option<Clip> {
+    pub(super) fn mended(&self, a: &Clip, b: &Clip) -> Option<Clip> {
         let mut one = a.clone();
         one.set_tail(a.len + b.len, self.fps);
         (one.fade_out, one.anim_out, one.cut_after) = (b.fade_out, b.anim_out.clone(), b.cut_after.clone());

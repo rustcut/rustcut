@@ -37,6 +37,7 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
             }
         }
         item(ed, ui, Action::CloseAllGaps, true);
+        item(ed, ui, Action::JoinCuts, ed.can(Action::JoinCuts));
         ui.separator();
         range(ed, ui);
         item(ed, ui, Action::Paste, ed.can(Action::Paste));
@@ -61,6 +62,11 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
 
     // what nearly everyone needs stands here, the rest is one step further by what it is about
     item(ed, ui, Action::Split, true);
+    let cuts = &ed.p.tracks[t].clips;
+    let needless = |i: usize| cuts.get(i).zip(cuts.get(i + 1)).is_some_and(|(a, b)| ed.p.without_cut(a, b).is_some());
+    if needless(i) || i > 0 && needless(i - 1) {
+        item(ed, ui, Action::JoinCuts, true);
+    }
     for a in [Action::Cut, Action::Copy] {
         item(ed, ui, a, true);
     }

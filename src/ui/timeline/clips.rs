@@ -7,11 +7,12 @@ use crate::ui::bake::Stage;
 use crate::ui::thumbs::Tiles;
 use crate::ui::widgets::{elide, icons};
 use crate::ui::{Editor, theme, tutorial};
-use eframe::egui::{self, Align2, Color32, CornerRadius, Mesh, Painter, Rangef, Rect, Shape, Stroke, StrokeKind, pos2, vec2};
+use eframe::egui::{self, Align2, Color32, CornerRadius, Mesh, Painter, Pos2, Rangef, Rect, Shape, Stroke, StrokeKind, pos2, vec2};
 use std::time::Duration;
 
 /// lanes and the clips that are on screen
 pub(super) fn paint(ed: &Editor, v: &View, l: &Lanes, ui: &egui::Ui) {
+    let twice = if ed.settings.show_twice { ed.p.twice() } else { Default::default() };
     for row in l.rows(&ed.p) {
         if row.bottom < l.rect.top() || row.top > l.rect.bottom() {
             continue;
@@ -42,6 +43,10 @@ pub(super) fn paint(ed: &Editor, v: &View, l: &Lanes, ui: &egui::Ui) {
                 _ => false,
             };
             clip(ed, v, l, &paint, c, track.kind, rect, gone);
+            for (from, to) in twice.get(&c.id).into_iter().flatten() {
+                let x = l.x(c.start + from).max(a + 1.0)..=l.x(c.start + to).min(rect.right() - 1.0);
+                paint.rect_filled(Rect::from_x_y_ranges(x, rect.bottom() - 5.0..=rect.bottom() - 1.0), 0.0, theme::TWICE);
+            }
             // nobody can take hold of a narrow strip of it
             let seen = rect.intersect(l.rect);
             if ed.tutorial.tour.is_some() && seen.height() > rect.height().min(l.rect.height()) * 0.7 {
@@ -53,6 +58,9 @@ pub(super) fn paint(ed: &Editor, v: &View, l: &Lanes, ui: &egui::Ui) {
             let from = l.x(track.clips[i].start - track.lead(i));
             if from > l.rect.right() {
                 break;
+            }
+            if ed.settings.show_twice && i > 0 && ed.p.without_cut(&track.clips[i - 1], &track.clips[i]).is_some() {
+                needless(&paint, pos2(l.x(track.clips[i].start), lane.center().y + BAR * 0.5));
             }
             if track.clips[i].trans.is_some() {
                 turn(ed, l, &paint, track, i, lane);
@@ -267,6 +275,14 @@ fn clip(ed: &Editor, v: &View, l: &Lanes, paint: &Painter, c: &Clip, kind: Track
         paint.rect_stroke(rect, round, Stroke::new(2.0, theme::TEXT), StrokeKind::Inside);
     } else if rect.width() > 3.0 {
         paint.rect_stroke(rect, round, Stroke::new(1.0, theme::BACK), StrokeKind::Inside);
+    }
+}
+
+/// two arrows that meet at a cut that cuts nothing
+fn needless(paint: &Painter, at: Pos2) {
+    for side in [-1.0, 1.0] {
+        let arrow = [vec2(0.0, 0.0), vec2(9.0 * side, -6.0), vec2(9.0 * side, 6.0)].map(|d| at + d);
+        paint.add(Shape::convex_polygon(arrow.to_vec(), theme::TWICE, Stroke::new(1.0, theme::BACK)));
     }
 }
 

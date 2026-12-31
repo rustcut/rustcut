@@ -40,7 +40,7 @@ pub(super) fn export(s: &Settings) -> String {
         "start_page": s.start_page, "ui_scale": s.ui_scale, "accent": s.accent, "look": s.look, "toolbar": s.toolbar, "density": s.density, "snow": s.snow,
         "one_click": s.one_click, "drop_empty_tracks": s.drop_empty_tracks, "transition": s.transition,
         "autosave_secs": s.autosave_secs, "undo_steps": s.undo_steps,
-        "preview_height": s.preview_height, "smooth": s.smooth, "scrub_sound": s.scrub_sound,
+        "preview_height": s.preview_height, "smooth": s.smooth, "scrub_sound": s.scrub_sound, "show_twice": s.show_twice,
         "prompter": {"speed": s.prompter.speed, "size": s.prompter.size, "mirror": s.prompter.mirror, "with_recording": s.prompter.with_recording},
         "tools": {"sync_mute": s.tools.sync_mute, "sync_group": s.tools.sync_group, "sync_clock": s.tools.sync_clock}
     });
@@ -114,6 +114,7 @@ fn apply(s: &mut Settings, file: &Value) -> bool {
     take!(preview_height, |x| (144..=4320).contains(x));
     take!(smooth);
     take!(scrub_sound);
+    take!(show_twice);
     take!(prompter.speed, |x| (40.0..=320.0).contains(x));
     take!(prompter.size, |x| (20.0..=200.0).contains(x));
     take!(prompter.mirror);

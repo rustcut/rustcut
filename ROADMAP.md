@@ -444,7 +444,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Quality check after export: black frames, silence, clipping and flashing
 - [ ] Limits for line length, line count and reading speed
 - [ ] Compare two versions of a timeline
-- [ ] Marks where the same shot is used twice, and where a cut cuts nothing
+- [x] Marks where the same shot is used twice, and where a cut cuts nothing. *In the menu View. One command takes such cuts away.*
 - [ ] Choose which tracks insert, overwrite and paste go to
 - [ ] Several takes in one place, changed with a key
 - [ ] Say how a file is to be read when it says it wrongly: frame rate, shape of its pixels, rotation, sound channels

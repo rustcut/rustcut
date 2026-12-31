@@ -47,6 +47,7 @@ pub enum Action {
     RippleDelete,
     CloseGaps,
     CloseAllGaps,
+    JoinCuts,
     Lift,
     Extract,
     Split,
@@ -154,6 +155,7 @@ pub enum Action {
     ShowScopes,
     ShowHistory,
     ScrubSound,
+    ShowTwice,
     CopyCredits,
     ShowPacks,
     FillRoom,
@@ -211,6 +213,7 @@ impl Action {
             RippleDelete,
             CloseGaps,
             CloseAllGaps,
+            JoinCuts,
             Lift,
             Extract,
             Split,
@@ -318,6 +321,7 @@ impl Action {
             ShowScopes,
             ShowHistory,
             ScrubSound,
+            ShowTwice,
             CopyCredits,
             ShowPacks,
             FillRoom,
@@ -384,6 +388,7 @@ impl Action {
             Action::RippleDelete => ("Delete and close the gap", "Ctrl+Shift+D"),
             Action::CloseGaps => ("Close the gaps on this track", "Alt+G"),
             Action::CloseAllGaps => ("Close the gaps in all tracks", "Shift+G"),
+            Action::JoinCuts => ("Take away cuts that cut nothing", ""),
             Action::Lift => ("Remove the range, leave a gap", "Semicolon"),
             Action::Extract => ("Remove the range and close the gap", "Quote"),
             Action::Split => ("Split at playhead", "Ctrl+B"),
@@ -491,6 +496,7 @@ impl Action {
             Action::ShowScopes => ("Scopes: measure the colours", ""),
             Action::ShowHistory => ("History of all steps", "Ctrl+Alt+Z"),
             Action::ScrubSound => ("Hear the sound while moving the playhead", "Shift+S"),
+            Action::ShowTwice => ("Mark repeated shots and cuts that cut nothing", ""),
             Action::CopyCredits => ("Copy the credits", ""),
             Action::ShowPacks => ("What others share", ""),
             Action::FillRoom => ("Fill with room tone", "Alt+R"),
@@ -529,6 +535,8 @@ impl Action {
             Action::SelectSameFile => "source media",
             Action::SelectSameColor => "color label",
             Action::SelectSameEffect => "shared effects audio video",
+            Action::JoinCuts => "through edits join clips heal merge unsplit",
+            Action::ShowTwice => "duplicate frame markers through edits twice same",
             Action::RippleDelete => "extract ripple",
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
@@ -904,6 +912,23 @@ impl Editor {
                 Ok(h) => self.fill_room(h),
                 Err(e) => self.say(e),
             },
+            Action::ShowTwice => {
+                self.settings.show_twice = !self.settings.show_twice;
+                self.save_settings();
+            }
+            Action::JoinCuts => {
+                let at = self.selected();
+                let places: Vec<_> =
+                    at.iter().filter_map(|id| self.p.find(*id)).map(|(t, i)| (t, self.p.tracks[t].clips[i].start)).collect();
+                let joined = self.edit().join_needless(&at);
+                let now = places.into_iter().filter_map(|(t, at)| self.p.tracks[t].at(at).map(|i| self.p.tracks[t].clips[i].id));
+                self.sel = now.collect();
+                match joined {
+                    0 => self.say("Every cut changes something here"),
+                    1 => self.say("1 cut less"),
+                    n => self.say(tf!("{n} cuts less")),
+                }
+            }
             Action::ScrubSound => {
                 self.settings.scrub_sound = !self.settings.scrub_sound;
                 self.save_settings();
@@ -1019,6 +1044,7 @@ impl Editor {
             | Action::Rename
             | Action::DetachAudio
             | Action::CloseGaps
+            | Action::JoinCuts
             | Action::CloseAllGaps => self.p.tracks.iter().any(|t| !t.clips.is_empty()),
             _ => true,
         }

@@ -493,7 +493,14 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                 })
             });
             tutorial::spot(ui, "Tools", tools.response.rect);
-            ui.menu_button(t!("View"), |ui| space.menu(ui));
+            ui.menu_button(t!("View"), |ui| {
+                space.menu(ui);
+                ui.separator();
+                let mut on = ed.settings.show_twice;
+                if ui.checkbox(&mut on, Action::ShowTwice.name()).clicked() {
+                    ed.act(Action::ShowTwice);
+                }
+            });
             help(ed, ui);
             ui.add_space(20.0);
             space.pages(ui);
