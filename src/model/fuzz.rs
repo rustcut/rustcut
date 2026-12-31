@@ -2,11 +2,15 @@
 //! for a longer run: FUZZ_SECS=60 cargo test random_ -- --nocapture. A failure prints its seed, FUZZ_SEED repeats it.
 use super::*;
 use std::collections::BTreeSet;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::time::{Duration, Instant};
 
 /// The seeds of a random test: the first `few`, or as many as fit into FUZZ_SECS, from FUZZ_SEED on. FUZZ_SEED alone is only that one.
+/// In a long run a seed that takes minutes ends the program and is named, or nobody would know which one hangs.
 pub struct Seeds {
     now: u64,
+    shown: Arc<AtomicU64>,
     left: u64,
     end: Option<Instant>,
 }
@@ -15,7 +19,23 @@ impl Seeds {
         let number = |name: &str| std::env::var(name).ok().and_then(|v| v.parse::<u64>().ok());
         let (first, secs) = (number("FUZZ_SEED"), number("FUZZ_SECS"));
         let left = if secs.is_some() { u64::MAX } else { first.map_or(few, |_| 1) };
-        Seeds { now: first.unwrap_or(1) - 1, left, end: secs.map(|s| Instant::now() + Duration::from_secs(s)) }
+        let shown = Arc::new(AtomicU64::new(0));
+        if secs.is_some() {
+            let shown = Arc::downgrade(&shown);
+            std::thread::spawn(move || {
+                let (mut last, mut since) = (0, Instant::now());
+                while let Some(now) = shown.upgrade().map(|s| s.load(Relaxed)) {
+                    if now != last {
+                        (last, since) = (now, Instant::now());
+                    } else if since.elapsed() > Duration::from_secs(180) {
+                        eprintln!("FUZZ_SEED={now} hangs");
+                        std::process::abort();
+                    }
+                    std::thread::sleep(Duration::from_secs(1));
+                }
+            });
+        }
+        Seeds { now: first.unwrap_or(1) - 1, shown, left, end: secs.map(|s| Instant::now() + Duration::from_secs(s)) }
     }
 }
 impl Iterator for Seeds {
@@ -25,6 +45,7 @@ impl Iterator for Seeds {
             return None;
         }
         (self.now, self.left) = (self.now + 1, self.left - 1);
+        self.shown.store(self.now, Relaxed);
         Some(self.now)
     }
 }
