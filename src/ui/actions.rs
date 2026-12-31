@@ -1140,6 +1140,7 @@ impl Editor {
         let mut new = BTreeSet::new();
         let mut groups = std::collections::BTreeMap::new();
         let (mut copies, mut known) = (vec![], Default::default());
+        let rows: Vec<usize> = clips.iter().map(|c| c.0).filter(|t| !from.tracks[*t].under).collect();
         for (t, kind, old) in clips {
             let p = self.edit();
             let Some(mut c) = p.bring(&from, old, &mut known) else { continue };
@@ -1153,12 +1154,13 @@ impl Editor {
             c.start += at - first;
             c.group = c.group.map(|g| *groups.entry(g).or_insert_with(|| p.id()));
             new.insert(c.id);
+            let to = if from.tracks[t].under { t } else { p.goal_of_copy(&from, &rows, t).unwrap_or(t) };
             if p.tracks
-                .get(t)
+                .get(to)
                 .is_some_and(|o| o.kind == kind && !o.lock && o.captions <= from.tracks[t].captions && o.free(c.start, c.end()))
             {
-                p.tracks[t].clips.push(c);
-                p.tracks[t].sort();
+                p.tracks[to].clips.push(c);
+                p.tracks[to].sort();
             } else if from.tracks[t].under {
                 p.place_under(c);
             } else {

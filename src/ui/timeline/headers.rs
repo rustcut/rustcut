@@ -22,6 +22,9 @@ pub(super) fn show(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &mut egui::Ui, 
             ui.new_child(UiBuilder::new().id_salt(id).max_rect(r.shrink2(vec2(5.0, 2.0))).layout(Layout::right_to_left(Align::Center)));
         ui.set_clip_rect(rect);
         ui.painter().hline(rect.x_range(), row.bottom - 0.5, Stroke::new(1.0, theme::BACK));
+        if t.goal && !t.lock {
+            ui.painter().rect_filled(r.with_max_x(r.left() + 3.0).shrink2(vec2(0.0, 1.0)), 0.0, theme::accent());
+        }
         let head = ui.interact(r, id, Sense::CLICK);
 
         ui.spacing_mut().item_spacing.x = 1.0;
@@ -66,6 +69,11 @@ pub(super) fn show(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &mut egui::Ui, 
                 if (n != 1 || t.kind == TrackKind::Video) && ui.checkbox(&mut now, name).clicked() {
                     change = Some(Box::new(move |p| *of(&mut p.tracks[i]) = now));
                 }
+            }
+            let mut goal = t.goal;
+            let about = t!("Insert, overwrite and paste use this track. Without one they find a place by themselves");
+            if ui.add_enabled(!t.lock, egui::Checkbox::new(&mut goal, t!("New clips go here"))).on_hover_text(about).clicked() {
+                change = Some(Box::new(move |p| p.set_goal(i, goal)));
             }
             ui.menu_button(t!("Line under the track"), |ui| {
                 ui.set_min_width(180.0);

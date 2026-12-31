@@ -36,6 +36,30 @@ impl Project {
         Some((kind, c))
     }
 
+    /// The track somebody chose for what is inserted, overwritten or pasted, unless it is locked.
+    pub fn goal(&self, kind: TrackKind) -> Option<usize> {
+        self.of_kind(kind).into_iter().find(|&t| self.tracks[t].goal && !self.tracks[t].lock)
+    }
+
+    /// One track of each kind can be chosen.
+    pub fn set_goal(&mut self, t: usize, on: bool) {
+        let kind = self.tracks[t].kind;
+        self.tracks.iter_mut().filter(|t| t.kind == kind).for_each(|t| t.goal = false);
+        self.tracks[t].goal = on;
+    }
+
+    /// Where the clips of `from` go that were copied from track `t`, None for their old place. With a chosen track the lowest of them
+    /// goes there and the others stay as far above it.
+    pub fn goal_of_copy(&self, from: &Project, copied: &[usize], t: usize) -> Option<usize> {
+        let kind = from.tracks[t].kind;
+        let all = self.of_kind(kind);
+        let goal = all.iter().position(|x| Some(*x) == self.goal(kind))?;
+        let rows = from.of_kind(kind);
+        let row = |t: usize| rows.iter().position(|x| *x == t);
+        let lowest = copied.iter().filter_map(|t| row(*t)).min()?;
+        all.get(goal + row(t)? - lowest).copied()
+    }
+
     /// Puts a marked part on the timeline. With a range it fills it, from the in point, or backwards from the out point when only that is set.
     /// Without a range it starts at `head`. Returns the new clip.
     pub fn put(&mut self, media: Id, marks: (Option<f64>, Option<f64>), take: Take, how: Put, head: i64) -> Option<Id> {
@@ -56,7 +80,8 @@ impl Project {
         if let Some((_, b)) = range.filter(|_| backwards) {
             c.start = b - c.len;
         }
-        let t = self.of_kind(kind).into_iter().find(|&t| !self.tracks[t].lock).unwrap_or_else(|| self.add_track(kind));
+        let open = self.of_kind(kind).into_iter().find(|&t| !self.tracks[t].lock);
+        let t = self.goal(kind).or(open).unwrap_or_else(|| self.add_track(kind));
         if how == Put::End {
             c.start = self.tracks[t].clips.last().map_or(0, |c| c.end());
         }

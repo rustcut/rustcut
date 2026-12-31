@@ -489,6 +489,34 @@ fn three_point_editing() {
 }
 
 #[test]
+fn new_clips_go_to_the_chosen_track() {
+    let (mut p, _) = setup();
+    p.magnetic = false;
+    let two = p.add_track(TrackKind::Video);
+    let three = p.add_track(TrackKind::Video);
+    let marks = (Some(1.0), Some(3.0));
+    let place = |p: &Project, how, take| {
+        let mut p = p.clone();
+        let c = p.put(100, marks, take, how, 45).unwrap();
+        (p.find(c).unwrap().0, p.clip(c).unwrap().start, starts(&p) == starts(&setup().0))
+    };
+    assert_eq!(place(&p, Put::Overwrite, Take::Both).0, 0);
+    p.set_goal(two, true);
+    assert_eq!(place(&p, Put::Overwrite, Take::Both), (two, 45, true));
+    assert_eq!(place(&p, Put::Insert, Take::Both), (two, 45, true));
+    assert_eq!(place(&p, Put::End, Take::Both), (two, 0, true));
+    assert_eq!(place(&p, Put::Overwrite, Take::Sound).0, 1, "sound has a choice of its own");
+    // copied from the main track and the one above it
+    let from = p.clone();
+    assert_eq!((p.goal_of_copy(&from, &[0, two], 0), p.goal_of_copy(&from, &[0, two], two)), (Some(two), Some(three)));
+    assert_eq!((p.goal_of_copy(&from, &[two], two), p.goal_of_copy(&from, &[1], 1)), (Some(two), None));
+    p.set_goal(three, true);
+    assert_eq!((p.goal(TrackKind::Video), p.tracks[two].goal), (Some(three), false));
+    p.tracks[three].lock = true;
+    assert_eq!(place(&p, Put::Overwrite, Take::Both).0, 0, "a locked one takes nothing");
+}
+
+#[test]
 fn detached_sound_stays_with_its_picture() {
     let (mut p, id) = setup();
     p.magnetic = true;

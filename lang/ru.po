@@ -13380,6 +13380,9 @@ msgstr "У вас уже такие настройки."
 msgid "Settings imported"
 msgstr "Настройки импортированы"
 
+msgid "Back to the usual"
+msgstr "Вернуть как было"
+
 msgid "Own value"
 msgstr "Своё значение"
 
@@ -14184,6 +14187,12 @@ msgstr "Скрыть"
 msgid "Lock"
 msgstr "Заблокировать"
 
+msgid "Insert, overwrite and paste use this track. Without one they find a place by themselves"
+msgstr "Вставка, перезапись и Ctrl+V кладут клипы на эту дорожку. Если не выбрать, место найдётся само"
+
+msgid "New clips go here"
+msgstr "Новые клипы сюда"
+
 msgid "Move down"
 msgstr "Ниже"
 
@@ -14280,9 +14289,6 @@ msgstr "{name}\nПеретащите на другое место или про�
 
 msgid "Add a button"
 msgstr "Добавить кнопку"
-
-msgid "Back to the usual"
-msgstr "Вернуть как было"
 
 msgid "Search commands"
 msgstr "Поиск команд"

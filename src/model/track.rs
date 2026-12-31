@@ -16,6 +16,9 @@ pub struct Track {
     pub lock: bool,
     pub height: f32,
     pub clips: Vec<Clip>,
+    /// inserting, overwriting and pasting go here, see `Project::goal`
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub goal: bool,
     /// 0 until another track refers to this one, see `Project::track_id`
     #[serde(default)]
     pub id: Id,
@@ -66,6 +69,7 @@ impl Track {
             lock: false,
             height: 56.0,
             clips: vec![],
+            goal: false,
             id: 0,
             volume: 1.0,
             pan: 0.0,
