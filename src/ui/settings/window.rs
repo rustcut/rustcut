@@ -3,14 +3,14 @@ use crate::fetch;
 use crate::lang;
 use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_cache, prepare_cache};
 use crate::ui::files::Pick;
-use crate::ui::widgets::{big, dropdown, icons, main, modal, ring, room, scrolls, window};
+use crate::ui::widgets::{big, dropdown, icon_button, icons, main, modal, ring, room, scrolls, window};
 use crate::ui::{Action, Editor, Settings, export, fetching, keys, theme, updating};
 use crate::update::{self, Channel, State};
 use eframe::egui::{self, Align, DragValue, Key, Layout, Modifiers, RichText, TextEdit, Ui, vec2};
 use std::cell::RefCell;
 use std::io::ErrorKind;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, atomic::AtomicBool};
+use std::sync::{Arc, LazyLock, atomic::AtomicBool};
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, PartialEq, Default)]
@@ -293,6 +293,17 @@ fn row(ui: &mut Ui, find: Find, name: &str, about: &str, add: impl FnOnce(&mut U
     ui.add_space(8.0);
 }
 
+static USUAL: LazyLock<Settings> = LazyLock::new(Settings::default);
+
+/// a button beside a setting that is not as rustcut comes with it, to have it so again
+fn usual<T: PartialEq + Clone>(ui: &mut Ui, now: &mut T, usual: &T) {
+    if now != usual
+        && icon_button(ui, icons::ARROW_COUNTER_CLOCKWISE, None, "Back to the usual").on_hover_text(t!("Back to the usual")).clicked()
+    {
+        *now = usual.clone();
+    }
+}
+
 fn pick<T: PartialEq + Copy>(ui: &mut Ui, id: &str, value: &mut T, all: &[(T, &str)]) {
     let name = all.iter().find(|a| a.0 == *value).map_or(t!("Own value"), |a| a.1);
     dropdown(id, 150.0, t!(name)).show_ui(ui, |ui| {
@@ -318,6 +329,7 @@ fn general(ed: &mut Editor, find: Find, ui: &mut Ui) {
         if now != was {
             s.language = now.checked_sub(1).map_or("", |i| lang::ALL[i].code).into();
         }
+        usual(ui, &mut s.language, &USUAL.language);
     });
     row(
         ui,
@@ -326,11 +338,13 @@ fn general(ed: &mut Editor, find: Find, ui: &mut Ui) {
         "When you open rustcut, choose which one to continue. Off: it opens an empty project",
         |ui| {
             ui.checkbox(&mut s.start_page, "");
+            usual(ui, &mut s.start_page, &USUAL.start_page);
         },
     );
     let about = t!("Your profile there says what you are doing, how long the video is, and since when. Never its name or a picture of it");
     row(ui, find, "Show rustcut in Discord", about, |ui| {
         ui.checkbox(&mut s.discord, "");
+        usual(ui, &mut s.discord, &USUAL.discord);
     });
     row(
         ui,
@@ -374,10 +388,12 @@ fn editing(ed: &mut Editor, find: Find, ui: &mut Ui) {
         "Effects, texts, shapes, transitions and all other cards. Off: a click only selects one, a double click or its + adds it",
         |ui| {
             ui.checkbox(&mut s.one_click, "");
+            usual(ui, &mut s.one_click, &USUAL.one_click);
         },
     );
     row(ui, find, "Remove tracks that become empty", "When their last clip is moved away or deleted. Tracks you add yourself stay", |ui| {
         ui.checkbox(&mut s.drop_empty_tracks, "");
+        usual(ui, &mut s.drop_empty_tracks, &USUAL.drop_empty_tracks);
     });
     let own = s.own_defaults.names();
     let about = t!(
@@ -412,6 +428,7 @@ fn editing(ed: &mut Editor, find: Find, ui: &mut Ui) {
     });
     row(ui, find, "Check spelling", &spelling, |ui| {
         ui.checkbox(&mut s.check_spelling, "");
+        usual(ui, &mut s.check_spelling, &USUAL.check_spelling);
     });
     group(ui, find, "Saving and undo");
     row(
@@ -421,10 +438,12 @@ fn editing(ed: &mut Editor, find: Find, ui: &mut Ui) {
         "Every change is saved at once. While you keep dragging something, it is saved this often",
         |ui| {
             ui.add(DragValue::new(&mut s.autosave_secs).range(1..=600).suffix(t!(" s")));
+            usual(ui, &mut s.autosave_secs, &USUAL.autosave_secs);
         },
     );
     row(ui, find, "Steps to undo", "More steps need more memory", |ui| {
         ui.add(DragValue::new(&mut s.undo_steps).range(10..=10_000));
+        usual(ui, &mut s.undo_steps, &USUAL.undo_steps);
     });
     row(ui, find, "Older versions of projects", "The last 10 versions of every project are kept in case something went wrong", |ui| {
         if ui.button(t!("Show folder")).clicked() {
@@ -472,11 +491,15 @@ fn updates(ed: &mut Editor, find: Find, ui: &mut Ui) {
     }
     row(ui, find, "Ask about updates", "When there is a new version. Important security fixes are always announced", |ui| {
         ui.checkbox(&mut ed.settings.ask_update, "");
+        usual(ui, &mut ed.settings.ask_update, &USUAL.ask_update);
     });
     row(ui, find, "Keep looking for updates", "While rustcut is open. Off: only when it starts", |ui| {
         let s = &mut ed.settings;
         ui.add_enabled(s.poll_update, DragValue::new(&mut s.poll_minutes).range(5..=1440).prefix(t!("every ")).suffix(t!(" min")));
         ui.checkbox(&mut s.poll_update, "");
+        let (mut now, was) = ((s.poll_update, s.poll_minutes), (USUAL.poll_update, USUAL.poll_minutes));
+        usual(ui, &mut now, &was);
+        (s.poll_update, s.poll_minutes) = now;
     });
     group(ui, find, "Internet");
     let wrong = update::proxy(&ed.settings.proxy).err();
@@ -505,18 +528,22 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
     let s = &mut ed.settings;
     row(ui, find, "Theme", "Greys without any tint, so the colours of your video look right beside them", |ui| {
         pick(ui, "theme", &mut s.look, &theme::Look::ALL);
+        usual(ui, &mut s.look, &USUAL.look);
     });
     row(ui, find, "Density", "How close rows and buttons are. The letters stay as large as they are", |ui| {
         pick(ui, "density", &mut s.density, &theme::Density::ALL);
+        usual(ui, &mut s.density, &USUAL.density);
     });
     row(ui, find, "Snow around New Year", "It falls from 20 December to 14 January, never over your video and not while it plays", |ui| {
         ui.checkbox(&mut s.snow, "");
+        usual(ui, &mut s.snow, &USUAL.snow);
     });
     row(ui, find, "Size of texts and buttons", "Larger is easier to read, smaller leaves more room for the timeline", |ui| {
         let all = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
         let names = all.map(|x| format!("{:.0}%", x * 100.0));
         let all: Vec<(f32, &str)> = all.into_iter().zip(names.iter().map(|n| n.as_str())).collect();
         pick(ui, "scale", &mut s.ui_scale, &all);
+        usual(ui, &mut s.ui_scale, &USUAL.ui_scale);
     });
     row(ui, find, "Accent colour", "Playhead, selection and the export button. Dark colours are made lighter so they stay visible", |ui| {
         theme::keep(theme::rgb(s.accent), ui.max_rect());
@@ -533,6 +560,7 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
                 s.accent = *c;
             }
         }
+        usual(ui, &mut s.accent, &USUAL.accent);
     });
     let mut change = false;
     row(ui, find, "Toolbar over the timeline", "Which buttons it has, and in which order", |ui| {
@@ -558,20 +586,25 @@ fn playback(ed: &mut Editor, find: Find, ui: &mut Ui) {
         let all =
             [(360, t!("360p, fastest")), (540, "540p"), (720, "720p"), (1080, "1080p"), (1440, "1440p"), (2160, t!("2160p, sharpest"))];
         pick(ui, "preview", &mut s.preview_height, &all);
+        usual(ui, &mut s.preview_height, &USUAL.preview_height);
     });
     row(ui, find, "Smooth before sharp", "The player gets less sharp when your computer can't keep up, until you stop", |ui| {
         ui.checkbox(&mut s.smooth, "");
+        usual(ui, &mut s.smooth, &USUAL.smooth);
     });
     row(ui, find, "Sound while moving the playhead", "A short piece wherever the playhead goes, silence as soon as it rests", |ui| {
         ui.checkbox(&mut s.scrub_sound, "");
+        usual(ui, &mut s.scrub_sound, &USUAL.scrub_sound);
     });
     group(ui, find, "Reading videos");
     row(ui, find, "Proxies", "Small copies of your videos, so scrubbing through them is instant. Exports never use them", |ui| {
         let all = [(UseProxies::Auto, t!("Automatic")), (UseProxies::Always, t!("Always play them")), (UseProxies::Never, t!("Off"))];
         pick(ui, "proxies", &mut s.proxies, &all);
+        usual(ui, &mut s.proxies, &USUAL.proxies);
     });
     row(ui, find, "Use the graphics card to read videos", "Faster. Switch it off when the picture flickers or shows wrong colours", |ui| {
         ui.checkbox(&mut s.hwaccel, "");
+        usual(ui, &mut s.hwaccel, &USUAL.hwaccel);
     });
 }
 
@@ -593,6 +626,7 @@ fn storage(ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) {
     });
     row(ui, find, "Use at most", "Whatever has gone unused the longest is deleted first", |ui| {
         ui.add(DragValue::new(&mut ed.settings.cache_gb).range(1..=2000).suffix(t!(" GB")));
+        usual(ui, &mut ed.settings.cache_gb, &USUAL.cache_gb);
     });
     let dir = cache_dir();
     let next = cache_at(&ed.settings.cache_folder);
