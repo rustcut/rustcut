@@ -250,7 +250,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Correct**
 - [x] Exposure, contrast, highlights, shadows, whites, blacks, saturation, vibrance, temperature and tint
-- [ ] White balance picker, automatic balance and matching one clip to another. *So far: all but matching clips.*
+- [ ] White balance picker, automatic balance and matching one clip to another. *So far: all built, matching was not tried with two real cameras.*
 - [ ] Wheels for lift, gamma, gain and offset, plus log wheels. *So far: all but the log wheels.*
 - [ ] RGB curves, and hue, saturation and brightness curves against each other. *So far: curves for all colours, for red, green and blue, and for the brightness.*
 

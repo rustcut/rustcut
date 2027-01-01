@@ -49,6 +49,7 @@ pub enum Action {
     CloseGaps,
     CloseAllGaps,
     JoinCuts,
+    MatchColour,
     Lift,
     Extract,
     Split,
@@ -220,6 +221,7 @@ impl Action {
             CloseGaps,
             CloseAllGaps,
             JoinCuts,
+            MatchColour,
             Lift,
             Extract,
             Split,
@@ -400,6 +402,7 @@ impl Action {
             Action::CloseGaps => ("Close the gaps on this track", "Alt+G"),
             Action::CloseAllGaps => ("Close the gaps in all tracks", "Shift+G"),
             Action::JoinCuts => ("Take away cuts that cut nothing", ""),
+            Action::MatchColour => ("Match the colours to the clip beside it", ""),
             Action::Lift => ("Remove the range, leave a gap", "Semicolon"),
             Action::Extract => ("Remove the range and close the gap", "Quote"),
             Action::Split => ("Split at playhead", "Ctrl+B"),
@@ -551,6 +554,7 @@ impl Action {
             Action::SelectSameFile => "source media",
             Action::SelectSameColor => "color label",
             Action::SelectSameEffect => "shared effects audio video",
+            Action::MatchColour => "color colour grade same look camera similar copy tone balance",
             Action::JoinCuts => "through edits join clips heal merge unsplit",
             Action::ShowTwice => "duplicate frame markers through edits twice same",
             Action::RippleDelete => "extract ripple",
@@ -938,6 +942,7 @@ impl Editor {
                 self.settings.show_twice = !self.settings.show_twice;
                 self.save_settings();
             }
+            Action::MatchColour => self.match_colour(),
             Action::JoinCuts => {
                 let at = self.selected();
                 let places: Vec<_> =
@@ -1069,6 +1074,7 @@ impl Editor {
             | Action::DetachAudio
             | Action::CloseGaps
             | Action::JoinCuts
+            | Action::MatchColour
             | Action::CloseAllGaps => self.p.tracks.iter().any(|t| !t.clips.is_empty()),
             _ => true,
         }

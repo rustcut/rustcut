@@ -6328,6 +6328,9 @@ msgstr "Закрыть промежутки на всех дорожках"
 msgid "Take away cuts that cut nothing"
 msgstr "Убрать лишние склейки"
 
+msgid "Match the colours to the clip beside it"
+msgstr "Подогнать цвет под соседний клип"
+
 msgid "Remove the range, leave a gap"
 msgstr "Вырезать отрезок, оставить промежуток"
 
@@ -6751,6 +6754,9 @@ msgstr "цвет метка"
 msgid "shared effects audio video"
 msgstr "общие эффекты звук видео"
 
+msgid "color colour grade same look camera similar copy tone balance"
+msgstr "цвет подогнать одинаковый камера похожий скопировать тон баланс"
+
 msgid "through edits join clips heal merge unsplit"
 msgstr "склеить соединить объединить клипы сквозные склейки разрез"
 
@@ -7122,6 +7128,17 @@ msgstr "Убрать их"
 
 msgid "Remove all of them"
 msgstr "Убрать все"
+
+# ---------- ui/alike_colour.rs ----------
+
+msgid "Select a video with another one beside it, or several: the first one is the example"
+msgstr "Выделите видео, рядом с которым есть другое, или несколько: первое будет образцом"
+
+msgid "There is too little to see in these clips to compare their colours"
+msgstr "В этих клипах слишком мало видно, чтобы сравнить цвет"
+
+msgid "The colours are like those of {name} now. Change them under Effects, Curves"
+msgstr "Теперь цвет как у {name}. Поправить можно в эффектах, в кривых"
 
 # ---------- ui/app.rs ----------
 

@@ -1,3 +1,4 @@
+mod alike_colour;
 mod animation;
 mod arrange;
 mod automation;
@@ -120,6 +121,7 @@ mod twice;
 mod visual;
 mod words;
 
+pub use alike_colour::like_that;
 pub use animation::*;
 pub use arrange::Landing;
 pub use automation::*;
