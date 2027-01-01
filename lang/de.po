@@ -620,13 +620,13 @@ msgid "A 360° video is always drawn anew."
 msgstr "Ein 360°-Video wird immer neu gerechnet."
 
 msgid "The rustcut logo is switched on."
-msgstr ""
+msgstr "Das rustcut-Logo ist an."
 
 msgid "Another resolution is chosen."
-msgstr ""
+msgstr "Eine andere Auflösung ist gewählt."
 
 msgid "Another frame rate is chosen."
-msgstr ""
+msgstr "Eine andere Bildrate ist gewählt."
 
 msgid "There is text over the video at {time}."
 msgstr "Bei {time} liegt Text über dem Video."
@@ -830,7 +830,7 @@ msgid "The {name} encoder gave up, so the processor made this video. That is slo
 msgstr "Der Encoder „{name}“ hat aufgegeben, deshalb hat der Prozessor dieses Video erzeugt. Das ist langsamer, sieht aber genauso aus."
 
 msgid "The file came out too large, so it was made once more to fit."
-msgstr ""
+msgstr "Die Datei wurde zu groß und deshalb noch einmal passend erstellt."
 
 msgid "These effects came with the project and aren't allowed on this computer, so the export is missing them: {strange}"
 msgstr "Diese Effekte kamen mit dem Projekt und sind auf diesem Computer nicht erlaubt, deshalb fehlen sie im Export: {strange}"
@@ -872,7 +872,7 @@ msgid "{}: following an object failed: {e}"
 msgstr "{}: Objekt verfolgen fehlgeschlagen: {e}"
 
 msgid "{}: it could not be read to the end. Remove \"Shake reduction\" and \"Flicker removal\" from its clips to export without them"
-msgstr "{}: ließ sich nicht bis zum Ende lesen. Entferne „Stabilisieren“ und „Flimmern entfernen“ von den Clips, um ohne sie zu exportieren"
+msgstr "{}: ließ sich nicht bis zum Ende lesen. Entferne „Verwacklung reduzieren“ und „Flimmern entfernen“ von den Clips, um ohne sie zu exportieren"
 
 msgid "Analysing the camera movement"
 msgstr "Kamerabewegung wird analysiert"
@@ -1099,7 +1099,7 @@ msgstr "Freesound war nicht erreichbar: Das Programm curl ist nicht gestartet"
 # ---------- lang.rs ----------
 
 msgid "Upright"
-msgstr ""
+msgstr "Hochkant"
 
 msgid "Video"
 msgstr "Video"
@@ -5977,6 +5977,85 @@ msgstr "Dein Text"
 msgid "Text"
 msgstr "Text"
 
+# ---------- model/text_styles.rs ----------
+
+msgid "Plain"
+msgstr "Schlicht"
+
+msgid "Your text"
+msgstr "Dein Text"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "TITLE"
+msgstr "TITEL"
+
+msgid "Subtitle"
+msgstr "Untertitel"
+
+msgid "What was said"
+msgstr "Was gesagt wurde"
+
+msgid "Caption"
+msgstr "Caption"
+
+msgid "Say it loud"
+msgstr "Sag es laut"
+
+msgid "Yellow caption"
+msgstr "Gelbe Caption"
+
+msgid "Lower third"
+msgstr "Bauchbinde"
+
+msgid "Name\nWhat they do"
+msgstr "Name\nBeruf"
+
+msgid "Name tag"
+msgstr "Namensschild"
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "Name"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "Name"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Quote"
+msgstr "Zitat"
+
+msgid "“Something\nworth quoting”"
+msgstr "„Etwas,\ndas man zitiert“"
+
+msgid "Meme"
+msgstr "Meme"
+
+msgid "TOP TEXT"
+msgstr "TEXT OBEN"
+
+msgid "Alert"
+msgstr "Achtung"
+
+msgid "WATCH THIS"
+msgstr "SCHAU HIN"
+
+msgid "Comic"
+msgstr "Comic"
+
+msgid "BOOM!"
+msgstr "BUMM!"
+
+msgid "Soft shadow"
+msgstr "Weicher Schatten"
+
+msgid "Good morning"
+msgstr "Guten Morgen"
+
 # ---------- model/timeline.rs ----------
 
 msgid "This timeline is still empty"
@@ -7251,9 +7330,6 @@ msgstr "Bereich entfernen, Lücke lassen"
 
 msgid "Remove the range and close the gap"
 msgstr "Bereich entfernen und Lücke schließen"
-
-msgid "Quote"
-msgstr "Zitat"
 
 msgid "Split at playhead"
 msgstr "Am Abspielkopf teilen"
@@ -8599,17 +8675,6 @@ msgstr "Ein anderes Programm macht mit deinen Schnitten, Spuren, Sounds und Keyf
 msgid "For"
 msgstr "Für"
 
-msgctxt "in the video"
-msgid "Name"
-msgstr "Name"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "Name"
-
-msgid "Name"
-msgstr "Name"
-
 msgid "Folder"
 msgstr "Ordner"
 
@@ -8723,7 +8788,7 @@ msgid "Tells others about rustcut. It stays on for all your videos until you swi
 msgstr "Erzählt anderen von rustcut. Bleibt bei allen deinen Videos an, bis du es ausschaltest."
 
 msgid "Other files"
-msgstr ""
+msgstr "Andere Dateien"
 
 msgid "Also as"
 msgstr "Auch als"
@@ -8735,10 +8800,10 @@ msgid "A small one to send: 480 pixels, 20 pictures a second"
 msgstr "Eine kleine zum Verschicken: 480 Pixel, 20 Bilder pro Sekunde"
 
 msgid "Keep these settings"
-msgstr ""
+msgstr "Einstellungen merken"
 
 msgid "It gets a line of its own among the goals above"
-msgstr ""
+msgstr "Sie bekommen oben bei den Zielen eine eigene Zeile"
 
 msgid "Resolution"
 msgstr "Auflösung"
@@ -8750,25 +8815,25 @@ msgid "Own size, {w} x {h}"
 msgstr "Eigene Größe, {w} x {h}"
 
 msgid "Same as project"
-msgstr ""
+msgstr "Wie im Projekt"
 
 msgid "Own size"
-msgstr ""
+msgstr "Eigene Größe"
 
 msgid "W "
 msgstr "B "
 
 msgid "Exact width"
-msgstr ""
+msgstr "Genaue Breite"
 
 msgid "H "
 msgstr "H "
 
 msgid "Exact height"
-msgstr ""
+msgstr "Genaue Höhe"
 
 msgid "Another shape than the project, so there are bars beside the video. The picture shows them."
-msgstr ""
+msgstr "Anderes Format als das Projekt, daher Balken neben dem Video. Das Bild zeigt sie."
 
 msgid "Frame rate"
 msgstr "Bildrate"
@@ -8813,7 +8878,7 @@ msgid "Set size by"
 msgstr "Größe nach"
 
 msgid "The file gets as large as it takes"
-msgstr ""
+msgstr "Die Datei wird so groß wie nötig"
 
 msgid "Bitrate"
 msgstr "Bitrate"
@@ -8822,13 +8887,13 @@ msgid "A fixed amount of data per second, when a site asks for it"
 msgstr "Eine feste Datenmenge pro Sekunde, wenn eine Seite das verlangt"
 
 msgid "File size"
-msgstr ""
+msgstr "Dateigröße"
 
 msgid "Never larger than this, for chats and mail"
-msgstr ""
+msgstr "Nie größer als das, für Chats und Mail"
 
 msgid " MB"
-msgstr ""
+msgstr " MB"
 
 msgid " Mbit/s"
 msgstr " Mbit/s"
@@ -8911,39 +8976,39 @@ msgstr "Als eigene Spur in der Datei. Player wie VLC zeigen sie, viele Seiten un
 # ---------- ui/export/goal.rs ----------
 
 msgid "Highest quality"
-msgstr ""
+msgstr "Höchste Qualität"
 
 # ---------- ui/export/going.rs ----------
 
 msgid "{n} seconds"
-msgstr ""
+msgstr "{n} Sekunden"
 
 msgid "a minute"
-msgstr ""
+msgstr "eine Minute"
 
 msgid "{n} minutes"
-msgstr ""
+msgstr "{n} Minuten"
 
 msgid "{h} h {m} min"
-msgstr ""
+msgstr "{h} h {m} min"
 
 msgid "Stopping"
 msgstr "Wird gestoppt"
 
 msgid "About {time} left"
-msgstr ""
+msgstr "Noch etwa {time}"
 
 msgid "Starting"
 msgstr "Startet"
 
 msgid "You can close this window and keep editing."
-msgstr ""
+msgstr "Du kannst das Fenster schließen und weiterschneiden."
 
 msgid ", {speed:.0} frames per second"
-msgstr ""
+msgstr ", {speed:.0} Bilder pro Sekunde"
 
 msgid "Encoder: {}"
-msgstr ""
+msgstr "Encoder: {}"
 
 msgid "Worth another look before you send it"
 msgstr "Vor dem Verschicken noch mal ansehen"
@@ -8976,13 +9041,13 @@ msgid "This video was made from another timeline, open that one first"
 msgstr "Dieses Video wurde aus einer anderen Timeline erstellt, öffne erst die"
 
 msgid "Copied. Paste it into a chat, a mail or a folder"
-msgstr ""
+msgstr "Kopiert. Füg sie in einen Chat, eine Mail oder einen Ordner ein"
 
 msgid "The file could not be copied: {e}"
-msgstr ""
+msgstr "Die Datei ließ sich nicht kopieren: {e}"
 
 msgid "Opens it with the player of your system"
-msgstr ""
+msgstr "Öffnet sie mit dem Player deines Systems"
 
 msgid "Your files are ready"
 msgstr "Deine Dateien sind fertig"
@@ -8997,19 +9062,19 @@ msgid "Open folder"
 msgstr "Ordner öffnen"
 
 msgid "Play"
-msgstr ""
+msgstr "Abspielen"
 
 msgid "Then paste it into a chat, a mail or a folder"
-msgstr ""
+msgstr "Dann füg sie in einen Chat, eine Mail oder einen Ordner ein"
 
 msgid "Copy the file"
-msgstr ""
+msgstr "Datei kopieren"
 
 msgid "Export again"
 msgstr "Erneut exportieren"
 
 msgid "Back to the settings, they are as you left them"
-msgstr ""
+msgstr "Zurück zu den Einstellungen, sie sind noch wie vorher"
 
 msgid "The export did not work"
 msgstr "Der Export hat nicht geklappt"
@@ -9018,7 +9083,7 @@ msgid "Nothing was left behind, and an older file with this name is untouched."
 msgstr "Es wurde nichts zurückgelassen, und eine ältere Datei mit diesem Namen ist unberührt."
 
 msgid "Back to the settings"
-msgstr ""
+msgstr "Zu den Einstellungen"
 
 msgid "Copy the message"
 msgstr "Meldung kopieren"
@@ -9032,73 +9097,73 @@ msgstr "Details für einen Fehlerbericht"
 # ---------- ui/export/list.rs ----------
 
 msgid "{w} x {h} at {fps} fps"
-msgstr ""
+msgstr "{w} x {h} bei {fps} fps"
 
 msgid "Full detail, {shape}"
-msgstr ""
+msgstr "Volle Details, {shape}"
 
 msgid "Upright, {shape}"
-msgstr ""
+msgstr "Hochkant, {shape}"
 
 msgid "Never more than {limit}, {shape}"
-msgstr ""
+msgstr "Nie mehr als {limit}, {shape}"
 
 msgid "{} MB"
-msgstr ""
+msgstr "{} MB"
 
 msgid "Copies your clips as they are, without loss and fast"
-msgstr ""
+msgstr "Kopiert deine Clips, wie sie sind, ohne Verlust und schnell"
 
 msgid "Hard to tell from the original, {shape}"
-msgstr ""
+msgstr "Kaum vom Original zu unterscheiden, {shape}"
 
 msgid "Your own settings"
-msgstr ""
+msgstr "Deine Einstellungen"
 
 msgid "{name}, changed"
-msgstr ""
+msgstr "{name}, geändert"
 
 msgid "Reset"
 msgstr "Zurücksetzen"
 
 msgid "Changed under All settings."
-msgstr ""
+msgstr "Unter Alle Einstellungen geändert."
 
 msgid "What Discord takes from you. For another limit type it under All settings"
-msgstr ""
+msgstr "So viel nimmt Discord von dir an. Für ein anderes Limit tipp es unter Alle Einstellungen ein"
 
 msgid "This video is long for so few bytes, so it will look blurred. A marked part of it looks better."
-msgstr ""
+msgstr "Für so wenige Bytes ist das Video lang, es wird unscharf aussehen. Ein markierter Teil davon sieht besser aus."
 
 msgid "Takes this line away. The settings stay as they are now"
-msgstr ""
+msgstr "Entfernt diese Zeile. Die Einstellungen bleiben, wie sie jetzt sind"
 
 msgid "Fill the screen"
-msgstr ""
+msgstr "Bild füllen"
 
 msgid "What reaches past the sides is cut off, the picture shows it dark"
-msgstr ""
+msgstr "Was seitlich übersteht, wird abgeschnitten, das Bild zeigt es dunkel"
 
 msgid "Show all of it"
-msgstr ""
+msgstr "Alles zeigen"
 
 msgid "The whole picture in the middle, blurred above and below"
-msgstr ""
+msgstr "Das ganze Bild in der Mitte, oben und unten unscharf"
 
 msgid "Upright already:"
-msgstr ""
+msgstr "Schon hochkant:"
 
 msgid "Export this timeline instead"
-msgstr ""
+msgstr "Diese Timeline exportieren"
 
 msgid "Makes an upright timeline out of this one and opens it, so you can move what is not in the picture"
-msgstr ""
+msgstr "Macht aus dieser eine Hochkant-Timeline und öffnet sie, damit du verschieben kannst, was nicht im Bild ist"
 
 msgid "Adjust it by hand"
-msgstr ""
+msgstr "Von Hand anpassen"
 
 msgid "This is an upright timeline of its own. Move what isn't in the picture, then press Export"
-msgstr ""
+msgstr "Das ist eine eigene Hochkant-Timeline. Verschieb, was nicht im Bild ist, und drück dann Exportieren"
 
 # ---------- ui/export/mod.rs ----------
 
@@ -9145,7 +9210,7 @@ msgid ", {} long"
 msgstr ", {} lang"
 
 msgid "All settings"
-msgstr ""
+msgstr "Alle Einstellungen"
 
 msgid "Everything, {}"
 msgstr "Alles, {}"
@@ -9175,13 +9240,13 @@ msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
 msgstr "DNxHR braucht mindestens 256 x 120. ProRes kann kleiner sein."
 
 msgid "This computer can't write this format. Choose another one under All settings."
-msgstr ""
+msgstr "Dieser Computer kann dieses Format nicht schreiben. Wähle unter Alle Einstellungen ein anderes."
 
 msgid "The marked range is empty."
 msgstr "Der markierte Bereich ist leer."
 
 msgid "The video is too long for such a small file. Mark a part of it, or allow a larger file."
-msgstr ""
+msgstr "Das Video ist zu lang für so eine kleine Datei. Markiere einen Teil davon oder erlaube eine größere Datei."
 
 msgid ", marked range only"
 msgstr ", nur markierter Bereich"
@@ -9193,7 +9258,7 @@ msgid ", also as {}"
 msgstr ", auch als {}"
 
 msgid ", takes about {time}"
-msgstr ""
+msgstr ", dauert etwa {time}"
 
 msgid "{what}, about {}"
 msgstr "{what}, etwa {}"
@@ -9202,7 +9267,7 @@ msgid "This name is taken, so this export becomes {}."
 msgstr "Dieser Name ist vergeben, deshalb wird aus diesem Export {}."
 
 msgid "Only {} are free in this folder, that may not be enough."
-msgstr ""
+msgstr "In diesem Ordner sind nur {} frei, das reicht vielleicht nicht."
 
 msgid "{} is already there. You will be asked what to do with it."
 msgstr "{} gibt es schon. Du wirst gefragt, was damit passieren soll."
@@ -9214,7 +9279,7 @@ msgid "The folder will be called {}."
 msgstr "Der Ordner wird {} heißen."
 
 msgid "It never gets larger than you allow."
-msgstr ""
+msgstr "Sie wird nie größer, als du erlaubst."
 
 msgid "Copied pictures are as large as in their files."
 msgstr "Kopierte Bilder sind so groß wie in ihren Dateien."
@@ -9288,7 +9353,7 @@ msgid "Up to {:.1} s, where a key frame is."
 msgstr "Bis zu {:.1} s, wo ein Keyframe liegt."
 
 msgid "The clips can't be copied as they are. {why} So the video is encoded in the best quality."
-msgstr ""
+msgstr "Die Clips lassen sich nicht so kopieren, wie sie sind. {why} Daher wird das Video in bester Qualität kodiert."
 
 msgid "Copy it and let clips begin up to {off:.1} s earlier"
 msgstr "Kopieren und Clips bis zu {off:.1} s früher beginnen lassen"
@@ -9302,7 +9367,7 @@ msgstr "Stelle zeigen"
 # ---------- ui/export/picture.rs ----------
 
 msgid "Look through the video"
-msgstr ""
+msgstr "Video durchsehen"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9584,6 +9649,9 @@ msgstr "Es werden noch Dateien kopiert. Warte darauf oder stopp das erst"
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
 msgstr "Die Timeline wird noch geschrieben. Warte darauf oder stoppe das zuerst"
+
+msgid "The AI is still exporting. Wait for it, or end it with the button at the top"
+msgstr "Die KI exportiert noch. Warte darauf oder beende sie mit dem Knopf oben"
 
 msgid "An export is still running"
 msgstr "Es läuft noch ein Export"
@@ -12275,9 +12343,6 @@ msgstr "Entfernt alles, was der Edit hinzugefügt hat, und sonst nichts"
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
 msgstr "Er besteht aus dem, was du unten und in den Tabs Animation und Tempo siehst. Alles davon kannst du von Hand ändern"
 
-msgid "Your text"
-msgstr "Dein Text"
-
 # ---------- ui/library/effects.rs ----------
 
 msgid "Search effects"
@@ -12929,66 +12994,6 @@ msgstr "Leg zwei oder mehr Bilder oder Videos auf die Timeline und wähl sie, da
 
 # ---------- ui/library/text.rs ----------
 
-msgid "Plain"
-msgstr "Schlicht"
-
-msgid "Title"
-msgstr "Titel"
-
-msgid "TITLE"
-msgstr "TITEL"
-
-msgid "Subtitle"
-msgstr "Untertitel"
-
-msgid "What was said"
-msgstr "Was gesagt wurde"
-
-msgid "Caption"
-msgstr "Caption"
-
-msgid "Say it loud"
-msgstr "Sag es laut"
-
-msgid "Yellow caption"
-msgstr "Gelbe Caption"
-
-msgid "Lower third"
-msgstr "Bauchbinde"
-
-msgid "Name\nWhat they do"
-msgstr "Name\nBeruf"
-
-msgid "Name tag"
-msgstr "Namensschild"
-
-msgid "“Something\nworth quoting”"
-msgstr "„Etwas,\ndas man zitiert“"
-
-msgid "Meme"
-msgstr "Meme"
-
-msgid "TOP TEXT"
-msgstr "TEXT OBEN"
-
-msgid "Alert"
-msgstr "Achtung"
-
-msgid "WATCH THIS"
-msgstr "SCHAU HIN"
-
-msgid "Comic"
-msgstr "Comic"
-
-msgid "BOOM!"
-msgstr "BUMM!"
-
-msgid "Soft shadow"
-msgstr "Weicher Schatten"
-
-msgid "Good morning"
-msgstr "Guten Morgen"
-
 msgid "From an SRT, VTT or ASS file, or written here"
 msgstr "Aus SRT-, VTT- oder ASS-Datei oder hier geschrieben"
 
@@ -13398,6 +13403,65 @@ msgstr "gesamt bisher"
 
 msgid "{}  {:.1} LUFS, peak {:.1} dB"
 msgstr "{}  {:.1} LUFS, Spitze {:.1} dB"
+
+# ---------- ui/mcp.rs ----------
+
+msgid "Control by an AI"
+msgstr "Steuerung durch eine KI"
+
+msgid "Let it see and edit the open project"
+msgstr "Sie darf das offene Projekt sehen und bearbeiten"
+
+msgid "Programs can't reach rustcut: {e}"
+msgstr "Programme können rustcut nicht erreichen: {e}"
+
+msgid "An AI"
+msgstr "Eine KI"
+
+msgid "End the connection to {name}"
+msgstr "Verbindung zu {name} beenden"
+
+msgid "End the connection"
+msgstr "Verbindung beenden"
+
+msgid "This AI sees the open project and can edit it. {key} takes back what it does"
+msgstr "Diese KI sieht das offene Projekt und kann es bearbeiten. {key} nimmt zurück, was sie tut"
+
+msgid "{name} has no access any more"
+msgstr "{name} hat keinen Zugriff mehr"
+
+msgid "Listening"
+msgstr "Hört zu"
+
+msgid "Looking through the video"
+msgstr "Sieht das Video durch"
+
+msgid "May {name} edit this project?"
+msgstr "Darf {name} dieses Projekt bearbeiten?"
+
+msgid "It cuts, adds and exports until it's done or you end it with the button at the top. You see every change, and {key} takes it back. It can't delete or replace files."
+msgstr "Es schneidet, fügt hinzu und exportiert, bis es fertig ist oder du es mit dem Knopf oben beendest. Du siehst jede Änderung, und {key} nimmt sie zurück. Dateien löschen oder ersetzen kann es nicht."
+
+msgid "The name is what the program calls itself."
+msgstr "Den Namen gibt sich das Programm selbst."
+
+msgid "Allow"
+msgstr "Erlauben"
+
+msgid "Only let it read"
+msgstr "Nur lesen lassen"
+
+msgid "Claude Code: run this once in a terminal, then start Claude Code again"
+msgstr "Claude Code: führ das einmal in einem Terminal aus und starte Claude Code dann neu"
+
+msgid "Claude Desktop and other programs: put this into their file for MCP servers"
+msgstr "Claude Desktop und andere Programme: trag das in ihre Datei für MCP-Server ein"
+
+msgid "Then open your project here and ask it for something, for example: \"Take out the pauses and put captions on it\". Leave rustcut open while it works."
+msgstr "Öffne dann hier dein Projekt und bitte es um etwas, zum Beispiel: „Nimm die Pausen raus und setz Untertitel drauf“. Lass rustcut offen, während es arbeitet."
+
+msgid "Add a folder"
+msgstr "Ordner hinzufügen"
 
 # ---------- ui/mixer/effects.rs ----------
 
@@ -14362,7 +14426,7 @@ msgstr "Dateien auf diesem Computer wählen"
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
-msgstr "Das ist fast grau. „Schwarzer Grund“ ist für schwarze und weiße Hintergründe gemacht."
+msgstr "Das ist fast grau. „Schwarzer Hintergrund“ ist für schwarze und weiße Hintergründe gemacht."
 
 # ---------- ui/preview/space.rs ----------
 
@@ -14589,9 +14653,6 @@ msgstr "Wie viel später als das Video deine Stimme in der Aufnahme ankommt"
 
 msgid "Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone"
 msgstr "Pfeift über die Lautsprecher und hört, wann es ankommt. Braucht Lautsprecher oder Kopfhörer ans Mikrofon gehalten"
-
-msgid "Listening"
-msgstr "Hört zu"
 
 msgid "Measure"
 msgstr "Messen"
@@ -15386,6 +15447,18 @@ msgstr "Freesound-Schlüssel"
 
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "Dein System hat dafür keinen Schlüsselbund, deshalb stehen sie in der Einstellungsdatei, die nur du lesen kannst"
+
+msgid "An assistant such as Claude works on it while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing can connect"
+msgstr "Ein Assistent wie Claude arbeitet daran, während du zusiehst. Was er anfragt, Wörter und Bilder deines Videos, geht an die Firma dahinter. Sonst nichts, und solange das aus ist, kann sich nichts verbinden"
+
+msgid "It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others"
+msgstr "Er darf Videos, Bilder und Sounds aus den Ordnern des Projekts und seiner Dateien hinzufügen. Hier erlaubst du ihm weitere"
+
+msgid "Folders for the AI"
+msgstr "Ordner für die KI"
+
+msgid "Connect a program"
+msgstr "Programm verbinden"
 
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "Grautöne ganz ohne Farbstich, damit die Farben deines Videos daneben richtig wirken"

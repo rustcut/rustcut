@@ -119,7 +119,7 @@ impl Shot {
         if let Some(t) = &self.tex[1] {
             let [w, h] = t.resolution();
             let around = Rect::from_center_size(at.center(), vec2(at.height() * w as f32 / h as f32, at.height()));
-            paint.image(t.id(), around, whole(), Color32::from_gray(45));
+            paint.image(t.id(), around, whole(), theme::BEHIND);
         }
         if let Some(t) = &self.tex[0] {
             paint.image(t.id(), at, whole(), Color32::WHITE);
@@ -137,9 +137,9 @@ impl Shot {
             let bar = rect.shrink2(vec2(5.0, 0.0));
             let x = |f: i64| bar.left() + bar.width() * f as f32 / all as f32;
             let strip = |a: f32, b: f32| Rect::from_x_y_ranges(a..=b, rect.center().y - 2.0..=rect.center().y + 2.0);
-            ui.painter().rect_filled(strip(bar.left(), bar.right()), CornerRadius::same(2), theme::RAISED);
+            ui.painter().rect_filled(strip(bar.left(), bar.right()), theme::ROUND, theme::RAISED);
             let (from, to) = p.range.filter(|_| c.marked).unwrap_or((0, p.duration()));
-            ui.painter().rect_filled(strip(x(from), x(to.min(all))), CornerRadius::same(2), theme::DIM);
+            ui.painter().rect_filled(strip(x(from), x(to.min(all))), theme::ROUND, theme::DIM);
             let hand = Rect::from_center_size(pos2(x(frame), rect.center().y), vec2(6.0, 16.0));
             ui.painter().rect_filled(hand, theme::ROUND, theme::TEXT);
             let r = r.on_hover_cursor(CursorIcon::ResizeHorizontal);

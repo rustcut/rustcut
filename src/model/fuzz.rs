@@ -413,6 +413,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             _ => _ = p.choose_take(id, d.below(4)),
         },
         37 => p.drop_take(id, d.below(4)),
+        74 => _ = p.move_cuts_to_beats(&some, 1 + d.below(8)),
         73 => match d.below(3) {
             0 => _ = p.take_edit_off(&some),
             1 => p.change_edit(&some, |w| (w.strength, w.every) = (2.0 - w.strength * 0.7, w.every * 2)),

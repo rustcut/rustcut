@@ -144,6 +144,10 @@ pub struct Settings {
     pub knows_magnet: bool,
     /// say in the Discord profile that rustcut is open
     pub discord: bool,
+    /// an AI may see and edit the open project, see ui/mcp.rs
+    pub ai: bool,
+    /// folders it may take files from, besides those of the project
+    pub ai_folders: Vec<PathBuf>,
     /// every video gets the small mark of rustcut. Not a part of `export`: choosing a preset would switch it off
     pub mark: bool,
     /// what the last export used
@@ -230,6 +234,8 @@ impl Default for Settings {
             start_page: true,
             knows_magnet: false,
             discord: false,
+            ai: false,
+            ai_folders: vec![],
             mark: false,
             export: Default::default(),
             exchange: Default::default(),

@@ -1,5 +1,5 @@
 use crate::export;
-use crate::model::{Fps, Project, TrackKind};
+use crate::model::{Fps, Project, TrackKind, reshape};
 use crate::ui::editor::Msg;
 use crate::ui::preview::zones::App;
 use crate::ui::settings::UseProxies;
@@ -239,14 +239,6 @@ pub(super) fn save_picture(
 }
 
 const SHAPES: [(u32, u32); 5] = [(16, 9), (9, 16), (1, 1), (4, 5), (21, 9)];
-
-/// another shape with the same short side
-fn reshape(w: u32, h: u32, a: u32, b: u32) -> (u32, u32) {
-    // 7680 is as big as import goes, and even numbers are what encoders take
-    let short = w.min(h).min(7680 * a.min(b) / a.max(b));
-    let even = |x: u32| (x / 2 * 2).max(16);
-    (even(short * a / a.min(b)), even(short * b / a.min(b)))
-}
 
 fn shape(p: &Project) -> String {
     if p.globe {
