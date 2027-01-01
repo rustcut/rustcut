@@ -144,11 +144,16 @@ fn meant(ed: &Editor) -> BTreeSet<Id> {
     if ed.sel.iter().all(key) { ed.sel.clone() } else { ed.sel.iter().copied().filter(|id| !key(id)).collect() }
 }
 
+/// the clips whose values the panel shows
+pub fn chosen(ed: &Editor) -> Sel {
+    Sel::new(&ed.p, &meant(ed), |_, _, _| true)
+}
+
 /// What is selected and everything that can be changed about it.
 pub fn show(ed: &mut Editor, ui: &mut egui::Ui) {
     ui.spacing_mut().item_spacing.y = 4.0;
     ed.points.clear();
-    let sel = Sel::new(&ed.p, &meant(ed), |_, _, _| true);
+    let sel = chosen(ed);
     // a click somewhere else ends the typing, and selects other clips at the same time
     if ui.data(|d| d.get_temp::<Typed>(typed())).is_some_and(|t| t.0 != sel.ids) {
         give_name(ed, ui);

@@ -12,12 +12,12 @@ pub use light::{light_hint, light_off};
 #[cfg(test)]
 pub use presets::all as sets;
 pub use secrets::{FREESOUND, PROXY};
-pub use window::{MY_WORDS, Section, View, all, go, show};
+pub use window::{GROUPS, MY_WORDS, Section, View, all, go, show};
 
 use crate::light::{Light, now};
 use crate::ui::shared::{Lists, Was, all_of, both};
 use crate::ui::theme::{Density, Look};
-use crate::ui::{Action, export, keys, prompter, record, speech, split, voice};
+use crate::ui::{Action, devices, export, keys, prompter, record, speech, split, voice};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
@@ -60,6 +60,11 @@ pub struct Settings {
     /// what older versions can not read, and what is not for the whole window
     #[serde(deserialize_with = "known_more")]
     pub more_keys: Vec<keys::More>,
+    /// gamepads, MIDI controllers and jog wheels do something
+    pub devices: bool,
+    /// what somebody has set on them, see devices/bind.rs for what is there without
+    #[serde(deserialize_with = "devices::bind::known")]
+    pub controls: Vec<devices::Bind>,
     /// code of a language, empty: that of the system
     pub language: String,
     /// a crash costs at most this much work
@@ -188,6 +193,8 @@ impl Default for Settings {
         Settings {
             keys: BTreeMap::new(),
             more_keys: vec![],
+            devices: true,
+            controls: vec![],
             language: String::new(),
             autosave_secs: 5,
             hwaccel: true,

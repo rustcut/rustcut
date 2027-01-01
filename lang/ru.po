@@ -8601,6 +8601,221 @@ msgstr "Теперь новые будут такими же"
 msgid "New ones begin as usual again"
 msgstr "Новые снова будут стандартными"
 
+# ---------- ui/devices/bind.rs ----------
+
+msgid "Playhead"
+msgstr "Плейхед"
+
+msgid "Playing speed"
+msgstr "Скорость воспроизведения"
+
+msgid "Zoom of the timeline"
+msgstr "Масштаб таймлайна"
+
+msgid "Value chosen in the details"
+msgstr "Значение, выбранное в свойствах"
+
+msgid "Master volume"
+msgstr "Общая громкость"
+
+msgid "Volume of mixer track {n}"
+msgstr "Громкость дорожки {n} в микшере"
+
+msgid "An endless knob goes frame by frame, a stick runs through the video, a fader is the whole video"
+msgstr "Ручка без упора листает по кадру, стик перематывает видео, фейдер охватывает его целиком"
+
+msgid "For a stick or the ring of a jog wheel: the further, the faster, in both directions"
+msgstr "Для стика или кольца джога: чем дальше, тем быстрее, в обе стороны"
+
+msgid "Click a value in the details, and the knob turns that one"
+msgstr "Щёлкните значение в свойствах, и ручка будет менять именно его"
+
+msgid "That turns. A command wants a button, a key or a pedal"
+msgstr "Это крутится. Команде нужна кнопка, клавиша или педаль"
+
+msgid "That is a button. This wants a knob, a fader or a stick"
+msgstr "Это кнопка. Здесь нужна ручка, фейдер или стик"
+
+msgid "{text}, channel {c}"
+msgstr "{text}, канал {c}"
+
+msgid "Button {n}"
+msgstr "Кнопка {n}"
+
+msgid "Knob {n}"
+msgstr "Ручка {n}"
+
+msgid "Note {n}"
+msgstr "Нота {n}"
+
+msgid "Program {n}"
+msgstr "Программа {n}"
+
+msgid "Pitch wheel"
+msgstr "Колесо высоты тона"
+
+msgid "Fader {c}"
+msgstr "Фейдер {c}"
+
+msgid "Jog wheel"
+msgstr "Колесо джога"
+
+msgid "Shuttle ring"
+msgstr "Кольцо джога"
+
+msgid "Square"
+msgstr "Квадрат"
+
+msgid "Left stick pressed"
+msgstr "Нажатие левого стика"
+
+msgid "Right stick pressed"
+msgstr "Нажатие правого стика"
+
+msgid "View button"
+msgstr "Кнопка «Вид»"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Menu button"
+msgstr "Кнопка «Меню»"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "D-pad up"
+msgstr "Крестовина вверх"
+
+msgid "D-pad down"
+msgstr "Крестовина вниз"
+
+msgid "D-pad left"
+msgstr "Крестовина влево"
+
+msgid "D-pad right"
+msgstr "Крестовина вправо"
+
+msgid "Left stick sideways"
+msgstr "Левый стик вбок"
+
+msgid "Left stick up and down"
+msgstr "Левый стик вверх и вниз"
+
+msgid "Right stick sideways"
+msgstr "Правый стик вбок"
+
+msgid "Right stick up and down"
+msgstr "Правый стик вверх и вниз"
+
+msgid "Stick {n}"
+msgstr "Стик {n}"
+
+# ---------- ui/devices/mod.rs ----------
+
+msgid "{control} did this before: {before}"
+msgstr "{control}: раньше здесь было «{before}»"
+
+msgid "Move it to the white mark, there it takes hold"
+msgstr "Доведите до белой метки, оттуда значение пойдёт следом"
+
+# ---------- ui/devices/page.rs ----------
+
+msgid "Use gamepads, MIDI controllers and jog wheels"
+msgstr "Геймпады, MIDI-контроллеры и джоги"
+
+msgid "Connected"
+msgstr "Подключено"
+
+msgid "Stream Deck and other devices"
+msgstr "Stream Deck и другие устройства"
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr "Подойдёт любое устройство, программа которого умеет нажимать клавиши. Назначьте команде сочетание, а в программе устройства укажите те же клавиши. F13–F24 нет на клавиатурах, поэтому они всегда свободны."
+
+msgid "Shortcuts"
+msgstr "Сочетания клавиш"
+
+msgid "Knobs, faders and sticks"
+msgstr "Ручки, фейдеры и стики"
+
+msgid "Buttons"
+msgstr "Кнопки"
+
+msgid "Search a command"
+msgstr "Найти команду"
+
+msgid "Reset all"
+msgstr "Сбросить все"
+
+msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
+msgstr "Пока ничего. Подключите геймпад, MIDI-контроллер или джог, и он появится здесь под своим именем"
+
+msgid "Switched off, so rustcut does not look for any"
+msgstr "Выключено, устройства не ищутся"
+
+msgid "Another program is using it. Close that one, then come back to this window"
+msgstr "Устройство занято другой программой. Закройте её и вернитесь в это окно"
+
+msgid "Linux does not let programs read it. Run this command once in a terminal, then unplug it and plug it in again"
+msgstr "Linux не даёт программам доступ к устройству. Выполните эту команду один раз в терминале, затем переподключите его"
+
+msgid "Copy the command"
+msgstr "Скопировать команду"
+
+msgid "Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"
+msgstr "Пока ничего не назначено. Нажмите «Назначить» рядом с нужным действием, затем покрутите ручку или нажмите кнопку"
+
+msgid "What it does"
+msgstr "Что назначено"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Learn"
+msgstr "Назначить"
+
+msgid "Plug a device in first"
+msgstr "Сначала подключите устройство"
+
+msgid "Press a button, a key or a pedal"
+msgstr "Нажмите кнопку, клавишу или педаль"
+
+msgid "Turn a knob a little to the right, move a fader or push a stick"
+msgstr "Поверните ручку немного вправо, сдвиньте фейдер или отклоните стик"
+
+msgid "Knob with ends, or a fader"
+msgstr "Ручка с упором или фейдер"
+
+msgid "Endless knob"
+msgstr "Ручка без упора"
+
+msgid "Endless knob that counts from 64"
+msgstr "Ручка без упора, отсчёт от 64"
+
+msgid "Springs back"
+msgstr "Возвращается в середину"
+
+msgid "The other way round"
+msgstr "В обратную сторону"
+
+# ---------- ui/devices/turn.rs ----------
+
+msgid "The mixer has no such track yet"
+msgstr "В микшере пока нет такой дорожки"
+
+msgid "Click a value in the details first"
+msgstr "Сначала щёлкните значение в свойствах"
+
+msgid "{:.1} dB"
+msgstr "{:.1} дБ"
+
+msgid "On"
+msgstr "Вкл."
+
+msgid "Off"
+msgstr "Выкл."
+
 # ---------- ui/drag_out.rs ----------
 
 msgid "Drag it out"
@@ -8839,9 +9054,6 @@ msgstr "Такой папки нет. «Изменить» покажет те, 
 
 msgid "Save timeline"
 msgstr "Сохранить таймлайн"
-
-msgid "Cancel"
-msgstr "Отмена"
 
 msgid "Everything on the timeline goes along."
 msgstr "Перенесётся всё, что есть на таймлайне."
@@ -10676,9 +10888,6 @@ msgstr "{e}. Пока действует собственное значение
 msgid "What it can use"
 msgstr "Что можно писать"
 
-msgid "On"
-msgstr "Вкл."
-
 msgid "Listens to"
 msgstr "Слушает"
 
@@ -10978,9 +11187,6 @@ msgstr "Розовый"
 
 msgid "Skin"
 msgstr "Кожа"
-
-msgid "Off"
-msgstr "Выкл."
 
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "Всё невыбранное становится серым, только здесь, в плеере"
@@ -11288,9 +11494,6 @@ msgstr "Широкий, для YouTube и телевизора"
 
 msgid "Tall, for phones"
 msgstr "Вертикальный, для телефонов"
-
-msgid "Square"
-msgstr "Квадрат"
 
 msgid "A little taller than wide, for posts"
 msgstr "Чуть выше, чем шире, для постов"
@@ -13843,9 +14046,6 @@ msgstr "Левый {}, правый {}. Двойной щелчок: назад 
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "{:.1} dB"
-msgstr "{:.1} дБ"
-
 msgid "Click to type, drag to change"
 msgstr "Щёлкните, чтобы ввести, тяните, чтобы изменить"
 
@@ -15038,9 +15238,6 @@ msgstr "В Wayland программы не видят кликов и клави
 msgid "On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is."
 msgstr "В Wayland программы не видят кликов и клавиш, а этот рабочий стол не сообщает и где мышь."
 
-msgid "Shortcuts"
-msgstr "Сочетания клавиш"
-
 msgid "Everything you type ends up in the video and in the project file, passwords too."
 msgstr "Всё, что вы печатаете, попадёт в видео и в файл проекта. Пароли тоже."
 
@@ -15563,6 +15760,9 @@ msgstr "Показывать rustcut в Discord"
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence статус активность дискорд профиль"
 
+msgid "stream deck control surface joystick joypad xbox playstation midi knob fader pedal foot switch shuttle hardware learn"
+msgstr "стрим дек контроллер джойстик пульт панель ручка фейдер педаль шаттл миди железо"
+
 msgid "keyboard keys hotkeys keymap"
 msgstr "горячие клавиши хоткеи раскладка"
 
@@ -15760,6 +15960,9 @@ msgstr "Хранение"
 msgid "Updates and internet"
 msgstr "Обновления и интернет"
 
+msgid "Gamepads and MIDI"
+msgstr "Геймпады и MIDI"
+
 msgid "Check this computer"
 msgstr "Проверка компьютера"
 
@@ -15808,8 +16011,8 @@ msgstr "В вашем профиле видно, что вы делаете, к�
 msgid "Export or import settings"
 msgstr "Экспорт и импорт настроек"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука и сочетания клавиш. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука, сочетания клавиш и назначения на геймпадах, MIDI-устройствах и джогах. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
 
 msgid "Printable key map"
 msgstr "Сочетания клавиш для печати"
@@ -15964,6 +16167,9 @@ msgstr "Папки для ИИ"
 msgid "Connect a program"
 msgstr "Подключить программу"
 
+msgid "While the window of rustcut is in front, and never behind a question. Nothing runs while none is connected"
+msgstr "Работают, пока окно rustcut на переднем плане и не ждёт ответа. Без подключённых устройств ничего не запущено"
+
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "Все серые без оттенка, поэтому цвета видео рядом с ними не искажаются"
 
@@ -16083,9 +16289,6 @@ msgstr "Клавиши как в"
 
 msgid "My own"
 msgstr "Свои"
-
-msgid "Reset all"
-msgstr "Сбросить все"
 
 msgid "or"
 msgstr "или"

@@ -678,6 +678,9 @@ impl Action {
 impl Editor {
     pub fn act(&mut self, a: Action) {
         crate::crash::doing(a.info().0);
+        if self.devices.end_turn() {
+            self.commit();
+        }
         if a == Action::Paste {
             return self.paste_latest();
         }

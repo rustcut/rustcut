@@ -284,7 +284,7 @@ pub fn late(wait: &mut Option<Wait>, now: Instant) -> Vec<Action> {
 }
 
 /// Holding the key does these again and again. The others would flicker, or race up to 8x.
-fn repeats(a: Action) -> bool {
+pub fn repeats(a: Action) -> bool {
     use Action::*;
     matches!(a, StepBack | StepForward | JumpBack | JumpForward | PrevCut | NextCut | Undo | Redo | ZoomIn | ZoomOut)
 }

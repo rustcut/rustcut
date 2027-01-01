@@ -97,7 +97,7 @@ msgid "The computer's sound has stopped"
 msgstr "电脑的声音中断了"
 
 msgid "To record the computer's sound, rustcut needs macOS 14.6 or newer."
-msgstr ""
+msgstr "要录制电脑声音，rustcut 需要 macOS 14.6 或更高版本。"
 
 msgid "No speakers or headphones were found."
 msgstr "没有找到扬声器或耳机。"
@@ -109,7 +109,7 @@ msgid "No microphone was found. Plug one in and look again."
 msgstr "没有找到麦克风。插上一个再找找。"
 
 msgid "macOS does not let rustcut record the computer's sound. Open System Settings, Privacy & Security, Screen & System Audio Recording, and switch rustcut on."
-msgstr ""
+msgstr "macOS 不允许 rustcut 录制电脑声音。打开“系统设置”，“隐私与安全性”，“录屏与系统录音”，开启 rustcut。"
 
 msgid "The computer's sound can't be recorded: {e}"
 msgstr "无法录制电脑的声音：{e}"
@@ -216,44 +216,44 @@ msgstr "无法录屏：没有收到画面"
 # ---------- capture/cast/mac.rs ----------
 
 msgid "macOS has ended it: {}"
-msgstr ""
+msgstr "macOS 结束了录制：{}"
 
 msgid "To record the screen of a Mac, rustcut needs macOS 12.3 or newer."
-msgstr ""
+msgstr "要录制 Mac 屏幕，rustcut 需要 macOS 12.3 或更高版本。"
 
 msgid "macOS did not answer."
-msgstr ""
+msgstr "macOS 没有响应。"
 
 msgid "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
-msgstr ""
+msgstr "macOS 还不允许 rustcut 录屏。打开“系统设置”，“隐私与安全性”，“屏幕录制”，在那里开启 rustcut 并重新启动它。如果已经开启，请用减号将它从列表移除再重新添加：macOS 会把每个新版本当成另一个程序。"
 
 msgid "What you chose is not there any more. Look for screens and windows again."
-msgstr ""
+msgstr "你选的内容已经不在了。请重新查找屏幕和窗口。"
 
 # ---------- capture/cast/pipewire.rs ----------
 
 msgid "To record the screen on Wayland, rustcut needs PipeWire. Install the package pipewire, then log in again."
-msgstr ""
+msgstr "要在 Wayland 上录屏，rustcut 需要 PipeWire。请安装 pipewire 软件包，然后重新登录。"
 
 msgid "PipeWire could not be opened: {what}"
-msgstr ""
+msgstr "无法打开 PipeWire：{what}"
 
 # ---------- capture/cast/portal.rs ----------
 
 msgid "Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more."
-msgstr ""
+msgstr "rustcut 请求录屏时，桌面环境没有响应。请重新登录后再试一次。"
 
 msgid "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
-msgstr ""
+msgstr "这个桌面环境没有让程序录屏的功能。请安装 xdg-desktop-portal 及对应你桌面的部分，例如 xdg-desktop-portal-gnome、xdg-desktop-portal-kde 或 xdg-desktop-portal-wlr，然后重新登录。"
 
 msgid "Your desktop did not allow the recording of the screen."
-msgstr ""
+msgstr "你的桌面环境没有允许录屏。"
 
 msgid "Nothing was chosen."
-msgstr ""
+msgstr "没有选择任何内容。"
 
 msgid "The window was closed or the sharing was stopped, so the recording ended there. Everything up to then is saved."
-msgstr ""
+msgstr "窗口已关闭或共享已停止，录制到此结束。之前的内容都已保存。"
 
 # ---------- capture/film.rs ----------
 
@@ -286,7 +286,7 @@ msgid "Does not work"
 msgstr "不可用"
 
 msgid "Your desktop asks what to record when a recording begins"
-msgstr ""
+msgstr "开始录制时，桌面环境会询问要录什么"
 
 msgid "The screen"
 msgstr "屏幕"
@@ -8598,6 +8598,221 @@ msgstr "以后新建的都按这样开始"
 msgid "New ones begin as usual again"
 msgstr "新建的又恢复原样"
 
+# ---------- ui/devices/bind.rs ----------
+
+msgid "Playhead"
+msgstr "播放头"
+
+msgid "Playing speed"
+msgstr "播放速度"
+
+msgid "Zoom of the timeline"
+msgstr "时间线缩放"
+
+msgid "Value chosen in the details"
+msgstr "属性中选中的数值"
+
+msgid "Master volume"
+msgstr "总音量"
+
+msgid "Volume of mixer track {n}"
+msgstr "调音台轨道 {n} 音量"
+
+msgid "An endless knob goes frame by frame, a stick runs through the video, a fader is the whole video"
+msgstr "无限旋钮逐帧移动，摇杆在视频中前后移动，推子对应整段视频"
+
+msgid "For a stick or the ring of a jog wheel: the further, the faster, in both directions"
+msgstr "用于摇杆或飞梭轮的外环：推得越远越快，两个方向都行"
+
+msgid "Click a value in the details, and the knob turns that one"
+msgstr "点击属性里的一个数值，旋钮就调节它"
+
+msgid "That turns. A command wants a button, a key or a pedal"
+msgstr "这个是旋转控件。命令需要按钮、按键或踏板"
+
+msgid "That is a button. This wants a knob, a fader or a stick"
+msgstr "这个是按钮。这里需要旋钮、推子或摇杆"
+
+msgid "{text}, channel {c}"
+msgstr "{text}，通道 {c}"
+
+msgid "Button {n}"
+msgstr "按钮 {n}"
+
+msgid "Knob {n}"
+msgstr "旋钮 {n}"
+
+msgid "Note {n}"
+msgstr "音符 {n}"
+
+msgid "Program {n}"
+msgstr "音色 {n}"
+
+msgid "Pitch wheel"
+msgstr "弯音轮"
+
+msgid "Fader {c}"
+msgstr "推子 {c}"
+
+msgid "Jog wheel"
+msgstr "飞梭轮"
+
+msgid "Shuttle ring"
+msgstr "飞梭外环"
+
+msgid "Square"
+msgstr "方形"
+
+msgid "Left stick pressed"
+msgstr "按下左摇杆"
+
+msgid "Right stick pressed"
+msgstr "按下右摇杆"
+
+msgid "View button"
+msgstr "视图按钮"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Menu button"
+msgstr "菜单按钮"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "D-pad up"
+msgstr "方向键上"
+
+msgid "D-pad down"
+msgstr "方向键下"
+
+msgid "D-pad left"
+msgstr "方向键左"
+
+msgid "D-pad right"
+msgstr "方向键右"
+
+msgid "Left stick sideways"
+msgstr "左摇杆左右"
+
+msgid "Left stick up and down"
+msgstr "左摇杆上下"
+
+msgid "Right stick sideways"
+msgstr "右摇杆左右"
+
+msgid "Right stick up and down"
+msgstr "右摇杆上下"
+
+msgid "Stick {n}"
+msgstr "摇杆 {n}"
+
+# ---------- ui/devices/mod.rs ----------
+
+msgid "{control} did this before: {before}"
+msgstr "{control} 之前的功能是：{before}"
+
+msgid "Move it to the white mark, there it takes hold"
+msgstr "移到白色标记处，从那里开始生效"
+
+# ---------- ui/devices/page.rs ----------
+
+msgid "Use gamepads, MIDI controllers and jog wheels"
+msgstr "使用游戏手柄、MIDI 控制器和飞梭轮"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Stream Deck and other devices"
+msgstr "Stream Deck 及其他设备"
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr "只要设备自带的程序能模拟按键，也都能用。给命令设一个快捷键，让设备按同样的键。F13 到 F24 任何键盘上都没有，不会和别的冲突。"
+
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgid "Knobs, faders and sticks"
+msgstr "旋钮、推子和摇杆"
+
+msgid "Buttons"
+msgstr "按钮"
+
+msgid "Search a command"
+msgstr "搜索命令"
+
+msgid "Reset all"
+msgstr "全部重置"
+
+msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
+msgstr "还没有设备。插上游戏手柄、MIDI 控制器或飞梭轮，它就会带名称显示在这里"
+
+msgid "Switched off, so rustcut does not look for any"
+msgstr "已关闭，rustcut 不会查找设备"
+
+msgid "Another program is using it. Close that one, then come back to this window"
+msgstr "另一个程序正在使用它。请关掉那个程序，再回到这个窗口"
+
+msgid "Linux does not let programs read it. Run this command once in a terminal, then unplug it and plug it in again"
+msgstr "Linux 不允许程序读取它。在终端里运行一次这条命令，然后拔掉再插上"
+
+msgid "Copy the command"
+msgstr "复制命令"
+
+msgid "Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"
+msgstr "还没有任何设置。点击功能旁的“学习”，然后转动旋钮或按一个按钮"
+
+msgid "What it does"
+msgstr "功能"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Learn"
+msgstr "学习"
+
+msgid "Plug a device in first"
+msgstr "请先插入设备"
+
+msgid "Press a button, a key or a pedal"
+msgstr "按一个按钮、按键或踏板"
+
+msgid "Turn a knob a little to the right, move a fader or push a stick"
+msgstr "把旋钮向右转一点、移动推子或推动摇杆"
+
+msgid "Knob with ends, or a fader"
+msgstr "有限位的旋钮或推子"
+
+msgid "Endless knob"
+msgstr "无限旋钮"
+
+msgid "Endless knob that counts from 64"
+msgstr "从 64 起计数的无限旋钮"
+
+msgid "Springs back"
+msgstr "自动回中"
+
+msgid "The other way round"
+msgstr "反向"
+
+# ---------- ui/devices/turn.rs ----------
+
+msgid "The mixer has no such track yet"
+msgstr "调音台还没有这条轨道"
+
+msgid "Click a value in the details first"
+msgstr "请先点击属性里的一个数值"
+
+msgid "{:.1} dB"
+msgstr "{:.1} dB"
+
+msgid "On"
+msgstr "开"
+
+msgid "Off"
+msgstr "关"
+
 # ---------- ui/drag_out.rs ----------
 
 msgid "Drag it out"
@@ -8836,9 +9051,6 @@ msgstr "没有这个名称的文件夹。点击“更改”选一个。"
 
 msgid "Save timeline"
 msgstr "保存时间线"
-
-msgid "Cancel"
-msgstr "取消"
 
 msgid "Everything on the timeline goes along."
 msgstr "时间线上的内容全部带过去。"
@@ -10673,9 +10885,6 @@ msgstr "{e}。在此之前使用它自己的数值"
 msgid "What it can use"
 msgstr "可以使用的内容"
 
-msgid "On"
-msgstr "开"
-
 msgid "Listens to"
 msgstr "监听"
 
@@ -10975,9 +11184,6 @@ msgstr "粉色"
 
 msgid "Skin"
 msgstr "肤色"
-
-msgid "Off"
-msgstr "关"
 
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "未选中的部分全部变灰，仅在播放器里这样显示"
@@ -11285,9 +11491,6 @@ msgstr "横屏，用于 YouTube 和电视"
 
 msgid "Tall, for phones"
 msgstr "竖屏，用于手机"
-
-msgid "Square"
-msgstr "方形"
 
 msgid "A little taller than wide, for posts"
 msgstr "略高于宽，用于发帖"
@@ -13840,9 +14043,6 @@ msgstr "左 {}，右 {}。双击回到中间"
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "{:.1} dB"
-msgstr "{:.1} dB"
-
 msgid "Click to type, drag to change"
 msgstr "点击输入，拖动调节"
 
@@ -14988,7 +15188,7 @@ msgid "Looking for screens"
 msgstr "正在查找屏幕"
 
 msgid "Open the settings"
-msgstr ""
+msgstr "打开设置"
 
 msgid "Look for screens and windows again"
 msgstr "重新查找屏幕和窗口"
@@ -15000,43 +15200,40 @@ msgid "All of it"
 msgstr "整个屏幕"
 
 msgid "Your desktop is asking"
-msgstr ""
+msgstr "桌面环境正在询问"
 
 msgid "A window, {w} x {h}"
-msgstr ""
+msgstr "窗口，{w} x {h}"
 
 msgid "A screen, {w} x {h}"
-msgstr ""
+msgstr "屏幕，{w} x {h}"
 
 msgid "The same as the last time"
-msgstr ""
+msgstr "和上次一样"
 
 msgid "Nothing chosen yet"
-msgstr ""
+msgstr "尚未选择"
 
 msgid "Choose another"
-msgstr ""
+msgstr "重新选择"
 
 msgid "Only a part of it"
-msgstr ""
+msgstr "只录一部分"
 
 msgid "Your desktop does not remember this, so it asks again when the recording begins."
-msgstr ""
+msgstr "你的桌面环境不会记住这个选择，开始录制时会再问一次。"
 
 msgid "For a tutorial"
 msgstr "录教程"
 
 msgid "A Mac shows keys only to programs that may watch everything you type. rustcut does not ask for that, so there are none in the video."
-msgstr ""
+msgstr "Mac 只把按键交给可以监视你全部输入的程序。rustcut 不申请这个权限，所以视频里没有按键。"
 
 msgid "On Wayland no program sees clicks and keys. The spot works, without rings on clicks."
-msgstr ""
+msgstr "Wayland 上任何程序都看不到点击和按键。光点可用，点击时没有圆环。"
 
 msgid "On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is."
-msgstr ""
-
-msgid "Shortcuts"
-msgstr "快捷键"
+msgstr "Wayland 上任何程序都看不到点击和按键，这个桌面环境也不提供鼠标位置。"
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
 msgstr "你输入的所有内容都会进入视频和项目文件，密码也一样。"
@@ -15060,10 +15257,10 @@ msgid "Only sound"
 msgstr "仅声音"
 
 msgid "Choose a screen or a window"
-msgstr ""
+msgstr "选择屏幕或窗口"
 
 msgid "Your desktop shows what there is"
-msgstr ""
+msgstr "桌面环境会列出可选内容"
 
 msgid "Drag over the picture to record only part of the screen, double click to take all of it"
 msgstr "在画面上拖动只录屏幕的一部分，双击录全部"
@@ -15150,7 +15347,7 @@ msgid "Show the time on the screen"
 msgstr "在屏幕上显示时间"
 
 msgid "On a Mac it is visible in the video, drag it to where it does not matter."
-msgstr ""
+msgstr "在 Mac 上它会出现在视频里，请拖到不碍事的地方。"
 
 msgid "On Linux it is visible in the video, drag it to where it does not matter."
 msgstr "在 Linux 上它会出现在视频里，请拖到不碍事的地方。"
@@ -15560,6 +15757,9 @@ msgstr "在 Discord 上显示 rustcut"
 msgid "rpc rich presence status activity"
 msgstr "rpc 状态 活动 正在使用"
 
+msgid "stream deck control surface joystick joypad xbox playstation midi knob fader pedal foot switch shuttle hardware learn"
+msgstr "stream deck 控制台 操控台 摇杆 手柄 xbox playstation midi 旋钮 推子 踏板 脚踏开关 飞梭 硬件 学习 绑定"
+
 msgid "keyboard keys hotkeys keymap"
 msgstr "键盘 按键 热键 键位"
 
@@ -15757,6 +15957,9 @@ msgstr "存储"
 msgid "Updates and internet"
 msgstr "更新与网络"
 
+msgid "Gamepads and MIDI"
+msgstr "手柄与 MIDI"
+
 msgid "Check this computer"
 msgstr "检查这台电脑"
 
@@ -15805,8 +16008,8 @@ msgstr "你在那里的个人资料会显示你在做什么、视频多长、从
 msgid "Export or import settings"
 msgstr "导出或导入设置"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "语言、外观、剪辑、播放、提词器、音频同步和快捷键。账号凭据、网络设置、历史记录、文件夹和硬件设置留在本机。"
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr "语言、外观、编辑、播放、提词器、音频同步、快捷键，以及手柄、MIDI 设备和飞梭轮上的设置。账号凭据、网络设置、历史记录、文件夹和硬件设置留在本机。"
 
 msgid "Printable key map"
 msgstr "可打印的键位表"
@@ -15961,6 +16164,9 @@ msgstr "AI 可用的文件夹"
 msgid "Connect a program"
 msgstr "连接程序"
 
+msgid "While the window of rustcut is in front, and never behind a question. Nothing runs while none is connected"
+msgstr "仅当 rustcut 窗口在最前且没有弹出询问时生效。未连接设备时什么都不运行"
+
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "不带任何偏色的灰，旁边的视频颜色看起来才准"
 
@@ -16080,9 +16286,6 @@ msgstr "沿用键位"
 
 msgid "My own"
 msgstr "自定义"
-
-msgid "Reset all"
-msgstr "全部重置"
 
 msgid "or"
 msgstr "或"

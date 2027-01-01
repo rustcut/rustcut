@@ -6,8 +6,9 @@ use crate::ui::widgets::{choice, dropdown, elide, fold, icon_at, icons};
 use crate::ui::{Action, Editor, theme};
 use eframe::egui::{self, Rect, RichText, SetOpenCommand, TextEdit, Ui, UiBuilder};
 
-/// a right click on the place of a value opens the menu for it
+/// A right click on the place of a value opens the menu for it. Any other gives it to the knob of a device, if there is one.
 pub fn right_click(ed: &mut Editor, ui: &mut Ui, sel: &Sel, rect: Rect, s: Slot) {
+    crate::ui::devices::mark(ed, ui, rect, sel, s);
     if s.address().is_none() {
         return;
     }

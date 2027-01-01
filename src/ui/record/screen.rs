@@ -565,8 +565,8 @@ fn film(ed: &mut Editor, ui: &mut Ui, pictures: [Option<Arc<Vec<u8>>>; 2], on: b
         if asks() && blank && ed.record.screen.screens.as_ref().is_some_and(|s| s.is_ok()) {
             // nothing is opened just to show it, there could be a question
             let again = !ed.settings.record.screen.is_empty();
-            let text = if again { "The same as the last time" } else { "Choose a screen or a window" };
-            empty(ui, rect, icons::MONITOR, text, if again { "Choose another" } else { "Your desktop shows what there is" });
+            let text = if again { t!("The same as the last time") } else { t!("Choose a screen or a window") };
+            empty(ui, rect, icons::MONITOR, text, if again { t!("Choose another") } else { t!("Your desktop shows what there is") });
             if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 ed.let_choose();
             }

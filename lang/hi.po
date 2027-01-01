@@ -97,7 +97,7 @@ msgid "The computer's sound has stopped"
 msgstr "कंप्यूटर की आवाज़ आनी बंद हो गई है"
 
 msgid "To record the computer's sound, rustcut needs macOS 14.6 or newer."
-msgstr ""
+msgstr "कंप्यूटर की आवाज़ रिकॉर्ड करने के लिए rustcut को macOS 14.6 या नया चाहिए।"
 
 msgid "No speakers or headphones were found."
 msgstr "कोई स्पीकर या हेडफ़ोन नहीं मिला।"
@@ -109,7 +109,7 @@ msgid "No microphone was found. Plug one in and look again."
 msgstr "कोई माइक्रोफ़ोन नहीं मिला। एक लगाकर दोबारा देखें।"
 
 msgid "macOS does not let rustcut record the computer's sound. Open System Settings, Privacy & Security, Screen & System Audio Recording, and switch rustcut on."
-msgstr ""
+msgstr "macOS rustcut को कंप्यूटर की आवाज़ रिकॉर्ड नहीं करने दे रहा। System Settings, Privacy & Security, Screen & System Audio Recording खोलें और rustcut को चालू करें।"
 
 msgid "The computer's sound can't be recorded: {e}"
 msgstr "कंप्यूटर की आवाज़ रिकॉर्ड नहीं हो सकती: {e}"
@@ -216,44 +216,44 @@ msgstr "स्क्रीन रिकॉर्ड नहीं हो सक�
 # ---------- capture/cast/mac.rs ----------
 
 msgid "macOS has ended it: {}"
-msgstr ""
+msgstr "macOS ने इसे बंद कर दिया: {}"
 
 msgid "To record the screen of a Mac, rustcut needs macOS 12.3 or newer."
-msgstr ""
+msgstr "Mac की स्क्रीन रिकॉर्ड करने के लिए rustcut को macOS 12.3 या नया चाहिए।"
 
 msgid "macOS did not answer."
-msgstr ""
+msgstr "macOS ने जवाब नहीं दिया।"
 
 msgid "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
-msgstr ""
+msgstr "macOS अभी rustcut को स्क्रीन रिकॉर्ड नहीं करने दे रहा। System Settings, Privacy & Security, Screen Recording खोलें, वहाँ rustcut को चालू करें और इसे दोबारा शुरू करें। अगर यह पहले से चालू है, तो माइनस से इसे लिस्ट से हटाएँ और फिर जोड़ें: macOS हर नए वर्ज़न को अलग प्रोग्राम मानता है।"
 
 msgid "What you chose is not there any more. Look for screens and windows again."
-msgstr ""
+msgstr "आपने जो चुना था वह अब नहीं है। स्क्रीन और विंडो दोबारा खोजें।"
 
 # ---------- capture/cast/pipewire.rs ----------
 
 msgid "To record the screen on Wayland, rustcut needs PipeWire. Install the package pipewire, then log in again."
-msgstr ""
+msgstr "Wayland पर स्क्रीन रिकॉर्ड करने के लिए rustcut को PipeWire चाहिए। pipewire पैकेज इंस्टॉल करें, फिर दोबारा लॉग इन करें।"
 
 msgid "PipeWire could not be opened: {what}"
-msgstr ""
+msgstr "PipeWire नहीं खुल सका: {what}"
 
 # ---------- capture/cast/portal.rs ----------
 
 msgid "Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more."
-msgstr ""
+msgstr "rustcut ने स्क्रीन माँगी तो आपके डेस्कटॉप ने जवाब नहीं दिया। दोबारा लॉग इन करके फिर कोशिश करें।"
 
 msgid "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
-msgstr ""
+msgstr "इस डेस्कटॉप में ऐसा कुछ नहीं जो प्रोग्रामों को स्क्रीन रिकॉर्ड करने दे। xdg-desktop-portal और अपने डेस्कटॉप वाला उसका हिस्सा, जैसे xdg-desktop-portal-gnome, xdg-desktop-portal-kde या xdg-desktop-portal-wlr, इंस्टॉल करें, फिर दोबारा लॉग इन करें।"
 
 msgid "Your desktop did not allow the recording of the screen."
-msgstr ""
+msgstr "आपके डेस्कटॉप ने स्क्रीन रिकॉर्डिंग की इजाज़त नहीं दी।"
 
 msgid "Nothing was chosen."
-msgstr ""
+msgstr "कुछ नहीं चुना गया।"
 
 msgid "The window was closed or the sharing was stopped, so the recording ended there. Everything up to then is saved."
-msgstr ""
+msgstr "विंडो बंद कर दी गई या शेयरिंग रोक दी गई, इसलिए रिकॉर्डिंग वहीं ख़त्म हो गई। तब तक का सब सेव है।"
 
 # ---------- capture/film.rs ----------
 
@@ -286,7 +286,7 @@ msgid "Does not work"
 msgstr "काम नहीं करता"
 
 msgid "Your desktop asks what to record when a recording begins"
-msgstr ""
+msgstr "रिकॉर्डिंग शुरू होने पर आपका डेस्कटॉप पूछता है कि क्या रिकॉर्ड करें"
 
 msgid "The screen"
 msgstr "स्क्रीन"
@@ -8598,6 +8598,221 @@ msgstr "अब से नए ऐसे ही शुरू होंगे"
 msgid "New ones begin as usual again"
 msgstr "नए फिर से पहले जैसे शुरू होंगे"
 
+# ---------- ui/devices/bind.rs ----------
+
+msgid "Playhead"
+msgstr "प्लेहेड"
+
+msgid "Playing speed"
+msgstr "प्लेबैक स्पीड"
+
+msgid "Zoom of the timeline"
+msgstr "टाइमलाइन का ज़ूम"
+
+msgid "Value chosen in the details"
+msgstr "डिटेल्स में चुनी वैल्यू"
+
+msgid "Master volume"
+msgstr "मास्टर वॉल्यूम"
+
+msgid "Volume of mixer track {n}"
+msgstr "मिक्सर ट्रैक {n} का वॉल्यूम"
+
+msgid "An endless knob goes frame by frame, a stick runs through the video, a fader is the whole video"
+msgstr "बिना सिरे वाली नॉब फ़्रेम-दर-फ़्रेम चलती है, स्टिक वीडियो में आगे-पीछे, फ़ेडर पूरा वीडियो है"
+
+msgid "For a stick or the ring of a jog wheel: the further, the faster, in both directions"
+msgstr "स्टिक या जॉग व्हील के रिंग के लिए: जितना आगे, उतना तेज़, दोनों दिशाओं में"
+
+msgid "Click a value in the details, and the knob turns that one"
+msgstr "डिटेल्स में किसी वैल्यू पर क्लिक करें, और नॉब उसी को घुमाती है"
+
+msgid "That turns. A command wants a button, a key or a pedal"
+msgstr "यह घूमता है। कमांड को बटन, की या पैडल चाहिए"
+
+msgid "That is a button. This wants a knob, a fader or a stick"
+msgstr "यह बटन है। यहाँ नॉब, फ़ेडर या स्टिक चाहिए"
+
+msgid "{text}, channel {c}"
+msgstr "{text}, चैनल {c}"
+
+msgid "Button {n}"
+msgstr "बटन {n}"
+
+msgid "Knob {n}"
+msgstr "नॉब {n}"
+
+msgid "Note {n}"
+msgstr "नोट {n}"
+
+msgid "Program {n}"
+msgstr "प्रोग्राम {n}"
+
+msgid "Pitch wheel"
+msgstr "पिच व्हील"
+
+msgid "Fader {c}"
+msgstr "फ़ेडर {c}"
+
+msgid "Jog wheel"
+msgstr "जॉग व्हील"
+
+msgid "Shuttle ring"
+msgstr "शटल रिंग"
+
+msgid "Square"
+msgstr "चौकोर"
+
+msgid "Left stick pressed"
+msgstr "बाईं स्टिक दबाना"
+
+msgid "Right stick pressed"
+msgstr "दाईं स्टिक दबाना"
+
+msgid "View button"
+msgstr "View बटन"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Menu button"
+msgstr "Menu बटन"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "D-pad up"
+msgstr "D-pad ऊपर"
+
+msgid "D-pad down"
+msgstr "D-pad नीचे"
+
+msgid "D-pad left"
+msgstr "D-pad बाएँ"
+
+msgid "D-pad right"
+msgstr "D-pad दाएँ"
+
+msgid "Left stick sideways"
+msgstr "बाईं स्टिक दाएँ-बाएँ"
+
+msgid "Left stick up and down"
+msgstr "बाईं स्टिक ऊपर-नीचे"
+
+msgid "Right stick sideways"
+msgstr "दाईं स्टिक दाएँ-बाएँ"
+
+msgid "Right stick up and down"
+msgstr "दाईं स्टिक ऊपर-नीचे"
+
+msgid "Stick {n}"
+msgstr "स्टिक {n}"
+
+# ---------- ui/devices/mod.rs ----------
+
+msgid "{control} did this before: {before}"
+msgstr "{control} पहले यह करता था: {before}"
+
+msgid "Move it to the white mark, there it takes hold"
+msgstr "इसे सफ़ेद निशान तक ले जाएँ, वहीं से यह पकड़ लेगा"
+
+# ---------- ui/devices/page.rs ----------
+
+msgid "Use gamepads, MIDI controllers and jog wheels"
+msgstr "गेमपैड, MIDI कंट्रोलर और जॉग व्हील इस्तेमाल करें"
+
+msgid "Connected"
+msgstr "जुड़े हुए"
+
+msgid "Stream Deck and other devices"
+msgstr "Stream Deck और दूसरे डिवाइस"
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr "हर वह डिवाइस भी चलता है जिसका प्रोग्राम कीज़ दबा सकता है। किसी कमांड को शॉर्टकट दें और डिवाइस से वही कीज़ दबवाएँ। F13 से F24 किसी कीबोर्ड पर नहीं होतीं, इसलिए इन्हें और कुछ इस्तेमाल नहीं करता।"
+
+msgid "Shortcuts"
+msgstr "शॉर्टकट"
+
+msgid "Knobs, faders and sticks"
+msgstr "नॉब, फ़ेडर और स्टिक"
+
+msgid "Buttons"
+msgstr "बटन"
+
+msgid "Search a command"
+msgstr "कमांड खोजें"
+
+msgid "Reset all"
+msgstr "सब रीसेट करें"
+
+msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
+msgstr "अभी कुछ नहीं। गेमपैड, MIDI कंट्रोलर या जॉग व्हील लगाएँ, वह नाम के साथ यहाँ दिखेगा"
+
+msgid "Switched off, so rustcut does not look for any"
+msgstr "बंद है, इसलिए rustcut कोई डिवाइस नहीं खोजता"
+
+msgid "Another program is using it. Close that one, then come back to this window"
+msgstr "कोई दूसरा प्रोग्राम इसे इस्तेमाल कर रहा है। उसे बंद करें, फिर इस विंडो पर लौटें"
+
+msgid "Linux does not let programs read it. Run this command once in a terminal, then unplug it and plug it in again"
+msgstr "Linux प्रोग्रामों को इसे पढ़ने नहीं देता। टर्मिनल में यह कमांड एक बार चलाएँ, फिर इसे निकालकर दोबारा लगाएँ"
+
+msgid "Copy the command"
+msgstr "कमांड कॉपी करें"
+
+msgid "Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"
+msgstr "इस पर अभी कुछ सेट नहीं है। जो काम चाहिए उसके बगल में “सिखाएँ” पर क्लिक करें, फिर नॉब घुमाएँ या बटन दबाएँ"
+
+msgid "What it does"
+msgstr "क्या करता है"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Learn"
+msgstr "सिखाएँ"
+
+msgid "Plug a device in first"
+msgstr "पहले कोई डिवाइस लगाएँ"
+
+msgid "Press a button, a key or a pedal"
+msgstr "कोई बटन, की या पैडल दबाएँ"
+
+msgid "Turn a knob a little to the right, move a fader or push a stick"
+msgstr "नॉब को थोड़ा दाईं ओर घुमाएँ, फ़ेडर खिसकाएँ या स्टिक धकेलें"
+
+msgid "Knob with ends, or a fader"
+msgstr "सिरे वाली नॉब, या फ़ेडर"
+
+msgid "Endless knob"
+msgstr "बिना सिरे वाली नॉब"
+
+msgid "Endless knob that counts from 64"
+msgstr "64 से गिनने वाली बिना सिरे की नॉब"
+
+msgid "Springs back"
+msgstr "वापस बीच में आती है"
+
+msgid "The other way round"
+msgstr "उलटी दिशा"
+
+# ---------- ui/devices/turn.rs ----------
+
+msgid "The mixer has no such track yet"
+msgstr "मिक्सर में अभी ऐसा कोई ट्रैक नहीं है"
+
+msgid "Click a value in the details first"
+msgstr "पहले डिटेल्स में किसी वैल्यू पर क्लिक करें"
+
+msgid "{:.1} dB"
+msgstr "{:.1} dB"
+
+msgid "On"
+msgstr "चालू"
+
+msgid "Off"
+msgstr "बंद"
+
 # ---------- ui/drag_out.rs ----------
 
 msgid "Drag it out"
@@ -8836,9 +9051,6 @@ msgstr "इस नाम का कोई फ़ोल्डर नहीं ह
 
 msgid "Save timeline"
 msgstr "टाइमलाइन सेव करें"
-
-msgid "Cancel"
-msgstr "रद्द करें"
 
 msgid "Everything on the timeline goes along."
 msgstr "टाइमलाइन का सब कुछ साथ जाता है।"
@@ -10673,9 +10885,6 @@ msgstr "{e}। तब तक इसकी अपनी वैल्यू इस
 msgid "What it can use"
 msgstr "क्या-क्या इस्तेमाल हो सकता है"
 
-msgid "On"
-msgstr "चालू"
-
 msgid "Listens to"
 msgstr "क्या सुनता है"
 
@@ -10975,9 +11184,6 @@ msgstr "गुलाबी"
 
 msgid "Skin"
 msgstr "स्किन"
-
-msgid "Off"
-msgstr "बंद"
 
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "जो चुना नहीं है वह सब ग्रे हो जाता है, पर सिर्फ़ यहाँ प्लेयर में"
@@ -11285,9 +11491,6 @@ msgstr "चौड़ा, YouTube और टीवी के लिए"
 
 msgid "Tall, for phones"
 msgstr "लंबा, फ़ोन के लिए"
-
-msgid "Square"
-msgstr "चौकोर"
 
 msgid "A little taller than wide, for posts"
 msgstr "चौड़ाई से थोड़ा लंबा, पोस्ट के लिए"
@@ -13840,9 +14043,6 @@ msgstr "बायाँ {}, दायाँ {}। डबल क्लिक: ब
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "{:.1} dB"
-msgstr "{:.1} dB"
-
 msgid "Click to type, drag to change"
 msgstr "टाइप करने के लिए क्लिक करें, बदलने के लिए खींचें"
 
@@ -14988,7 +15188,7 @@ msgid "Looking for screens"
 msgstr "स्क्रीन खोज रहे हैं"
 
 msgid "Open the settings"
-msgstr ""
+msgstr "सेटिंग्स खोलें"
 
 msgid "Look for screens and windows again"
 msgstr "स्क्रीन और विंडो फिर खोजें"
@@ -15000,43 +15200,40 @@ msgid "All of it"
 msgstr "पूरी"
 
 msgid "Your desktop is asking"
-msgstr ""
+msgstr "आपका डेस्कटॉप पूछ रहा है"
 
 msgid "A window, {w} x {h}"
-msgstr ""
+msgstr "विंडो, {w} x {h}"
 
 msgid "A screen, {w} x {h}"
-msgstr ""
+msgstr "स्क्रीन, {w} x {h}"
 
 msgid "The same as the last time"
-msgstr ""
+msgstr "पिछली बार वाला ही"
 
 msgid "Nothing chosen yet"
-msgstr ""
+msgstr "अभी कुछ नहीं चुना"
 
 msgid "Choose another"
-msgstr ""
+msgstr "दूसरा चुनें"
 
 msgid "Only a part of it"
-msgstr ""
+msgstr "सिर्फ़ एक हिस्सा"
 
 msgid "Your desktop does not remember this, so it asks again when the recording begins."
-msgstr ""
+msgstr "आपका डेस्कटॉप इसे याद नहीं रखता, इसलिए रिकॉर्डिंग शुरू होने पर फिर पूछेगा।"
 
 msgid "For a tutorial"
 msgstr "ट्यूटोरियल के लिए"
 
 msgid "A Mac shows keys only to programs that may watch everything you type. rustcut does not ask for that, so there are none in the video."
-msgstr ""
+msgstr "Mac कीज़ सिर्फ़ उन प्रोग्रामों को दिखाता है जो आपका टाइप किया सब कुछ देख सकते हैं। rustcut यह इजाज़त नहीं माँगता, इसलिए वीडियो में कीज़ नहीं होतीं।"
 
 msgid "On Wayland no program sees clicks and keys. The spot works, without rings on clicks."
-msgstr ""
+msgstr "Wayland पर कोई प्रोग्राम क्लिक और कीज़ नहीं देख सकता। स्पॉट चलता है, क्लिक पर रिंग के बिना।"
 
 msgid "On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is."
-msgstr ""
-
-msgid "Shortcuts"
-msgstr "शॉर्टकट"
+msgstr "Wayland पर कोई प्रोग्राम क्लिक और कीज़ नहीं देख सकता, और यह डेस्कटॉप माउस की जगह भी नहीं बताता।"
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
 msgstr "आप जो भी टाइप करेंगे वह वीडियो और प्रोजेक्ट फ़ाइल में आ जाएगा, पासवर्ड भी।"
@@ -15060,10 +15257,10 @@ msgid "Only sound"
 msgstr "सिर्फ़ आवाज़"
 
 msgid "Choose a screen or a window"
-msgstr ""
+msgstr "स्क्रीन या विंडो चुनें"
 
 msgid "Your desktop shows what there is"
-msgstr ""
+msgstr "जो मौजूद है वह आपका डेस्कटॉप दिखाता है"
 
 msgid "Drag over the picture to record only part of the screen, double click to take all of it"
 msgstr "स्क्रीन का सिर्फ़ एक हिस्सा रिकॉर्ड करने के लिए तस्वीर पर खींचें, पूरा लेने के लिए डबल क्लिक करें"
@@ -15150,7 +15347,7 @@ msgid "Show the time on the screen"
 msgstr "स्क्रीन पर समय दिखाएँ"
 
 msgid "On a Mac it is visible in the video, drag it to where it does not matter."
-msgstr ""
+msgstr "Mac पर यह वीडियो में दिखता है, इसे ऐसी जगह खींच दें जहाँ फ़र्क न पड़े।"
 
 msgid "On Linux it is visible in the video, drag it to where it does not matter."
 msgstr "Linux पर यह वीडियो में दिखती है, इसे ऐसी जगह खींच दें जहाँ फ़र्क न पड़े।"
@@ -15560,6 +15757,9 @@ msgstr "Discord में rustcut दिखाएँ"
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence स्टेटस एक्टिविटी"
 
+msgid "stream deck control surface joystick joypad xbox playstation midi knob fader pedal foot switch shuttle hardware learn"
+msgstr "stream deck कंट्रोल सर्फ़ेस जॉयस्टिक जॉयपैड गेमपैड xbox playstation midi नॉब फ़ेडर पैडल फ़ुट स्विच शटल हार्डवेयर सीखना learn"
+
 msgid "keyboard keys hotkeys keymap"
 msgstr "कीबोर्ड की हॉटकी कीमैप शॉर्टकट"
 
@@ -15757,6 +15957,9 @@ msgstr "स्टोरेज"
 msgid "Updates and internet"
 msgstr "अपडेट और इंटरनेट"
 
+msgid "Gamepads and MIDI"
+msgstr "गेमपैड और MIDI"
+
 msgid "Check this computer"
 msgstr "इस कंप्यूटर की जाँच"
 
@@ -15805,8 +16008,8 @@ msgstr "वहाँ आपकी प्रोफ़ाइल बताती �
 msgid "Export or import settings"
 msgstr "सेटिंग्स एक्सपोर्ट या इम्पोर्ट करें"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "भाषा, रूप, एडिटिंग, प्लेबैक, प्रॉम्प्टर, ऑडियो सिंक और शॉर्टकट। लॉगिन जानकारी, नेटवर्क सेटिंग्स, हिस्ट्री, फ़ोल्डर और हार्डवेयर यहीं रहते हैं।"
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr "भाषा, रूप, एडिटिंग, प्लेबैक, प्रॉम्प्टर, ऑडियो सिंक, शॉर्टकट और गेमपैड, MIDI डिवाइस व जॉग व्हील पर सेट की गई चीज़ें। लॉगिन जानकारी, नेटवर्क सेटिंग्स, हिस्ट्री, फ़ोल्डर और हार्डवेयर यहीं रहते हैं।"
 
 msgid "Printable key map"
 msgstr "प्रिंट करने लायक की मैप"
@@ -15961,6 +16164,9 @@ msgstr "AI के लिए फ़ोल्डर"
 msgid "Connect a program"
 msgstr "प्रोग्राम कनेक्ट करें"
 
+msgid "While the window of rustcut is in front, and never behind a question. Nothing runs while none is connected"
+msgstr "तभी जब rustcut की विंडो सामने हो, और किसी सवाल के पीछे कभी नहीं। कोई डिवाइस न जुड़ा हो तो कुछ नहीं चलता"
+
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "बिना किसी टिंट के ग्रे, ताकि आपके वीडियो के रंग इनके बगल में सही दिखें"
 
@@ -16080,9 +16286,6 @@ msgstr "की इनके जैसी"
 
 msgid "My own"
 msgstr "अपनी"
-
-msgid "Reset all"
-msgstr "सब रीसेट करें"
 
 msgid "or"
 msgstr "या"

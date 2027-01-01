@@ -97,7 +97,7 @@ msgid "The computer's sound has stopped"
 msgstr "Suara komputer berhenti"
 
 msgid "To record the computer's sound, rustcut needs macOS 14.6 or newer."
-msgstr ""
+msgstr "Untuk merekam suara komputer, rustcut perlu macOS 14.6 atau lebih baru."
 
 msgid "No speakers or headphones were found."
 msgstr "Speaker atau headphone tidak ditemukan."
@@ -109,7 +109,7 @@ msgid "No microphone was found. Plug one in and look again."
 msgstr "Mikrofon tidak ditemukan. Colokkan satu lalu cari lagi."
 
 msgid "macOS does not let rustcut record the computer's sound. Open System Settings, Privacy & Security, Screen & System Audio Recording, and switch rustcut on."
-msgstr ""
+msgstr "macOS tidak mengizinkan rustcut merekam suara komputer. Buka Pengaturan Sistem, Privasi & Keamanan, Perekaman Layar & Audio Sistem, lalu nyalakan rustcut."
 
 msgid "The computer's sound can't be recorded: {e}"
 msgstr "Suara komputer tidak bisa direkam: {e}"
@@ -216,44 +216,44 @@ msgstr "Layar tidak bisa direkam: tidak ada gambar yang masuk"
 # ---------- capture/cast/mac.rs ----------
 
 msgid "macOS has ended it: {}"
-msgstr ""
+msgstr "macOS mengakhirinya: {}"
 
 msgid "To record the screen of a Mac, rustcut needs macOS 12.3 or newer."
-msgstr ""
+msgstr "Untuk merekam layar Mac, rustcut perlu macOS 12.3 atau lebih baru."
 
 msgid "macOS did not answer."
-msgstr ""
+msgstr "macOS tidak menjawab."
 
 msgid "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
-msgstr ""
+msgstr "macOS belum mengizinkan rustcut merekam layar. Buka Pengaturan Sistem, Privasi & Keamanan, Perekaman Layar, nyalakan rustcut di sana, lalu jalankan lagi. Kalau sudah menyala, keluarkan dari daftar dengan tombol minus dan tambahkan lagi: macOS menganggap tiap versi baru sebagai program lain."
 
 msgid "What you chose is not there any more. Look for screens and windows again."
-msgstr ""
+msgstr "Yang kamu pilih sudah tidak ada. Cari layar dan jendela lagi."
 
 # ---------- capture/cast/pipewire.rs ----------
 
 msgid "To record the screen on Wayland, rustcut needs PipeWire. Install the package pipewire, then log in again."
-msgstr ""
+msgstr "Untuk merekam layar di Wayland, rustcut perlu PipeWire. Pasang paket pipewire, lalu login lagi."
 
 msgid "PipeWire could not be opened: {what}"
-msgstr ""
+msgstr "PipeWire tidak bisa dibuka: {what}"
 
 # ---------- capture/cast/portal.rs ----------
 
 msgid "Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more."
-msgstr ""
+msgstr "Desktopmu tidak menjawab saat rustcut meminta layar. Login lagi dan coba sekali lagi."
 
 msgid "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
-msgstr ""
+msgstr "Desktop ini tidak punya apa pun yang memungkinkan program merekam layar. Pasang xdg-desktop-portal dan bagiannya untuk desktopmu, seperti xdg-desktop-portal-gnome, xdg-desktop-portal-kde, atau xdg-desktop-portal-wlr, lalu login lagi."
 
 msgid "Your desktop did not allow the recording of the screen."
-msgstr ""
+msgstr "Desktopmu tidak mengizinkan perekaman layar."
 
 msgid "Nothing was chosen."
-msgstr ""
+msgstr "Tidak ada yang dipilih."
 
 msgid "The window was closed or the sharing was stopped, so the recording ended there. Everything up to then is saved."
-msgstr ""
+msgstr "Jendelanya ditutup atau berbagi dihentikan, jadi rekaman berakhir di situ. Semua sampai saat itu tersimpan."
 
 # ---------- capture/film.rs ----------
 
@@ -286,7 +286,7 @@ msgid "Does not work"
 msgstr "Tidak berfungsi"
 
 msgid "Your desktop asks what to record when a recording begins"
-msgstr ""
+msgstr "Desktopmu menanyakan apa yang direkam saat rekaman dimulai"
 
 msgid "The screen"
 msgstr "Layar"
@@ -8598,6 +8598,221 @@ msgstr "Mulai sekarang yang baru dimulai seperti ini"
 msgid "New ones begin as usual again"
 msgstr "Yang baru dimulai seperti biasa lagi"
 
+# ---------- ui/devices/bind.rs ----------
+
+msgid "Playhead"
+msgstr "Playhead"
+
+msgid "Playing speed"
+msgstr "Kecepatan putar"
+
+msgid "Zoom of the timeline"
+msgstr "Zoom timeline"
+
+msgid "Value chosen in the details"
+msgstr "Nilai yang dipilih di detail"
+
+msgid "Master volume"
+msgstr "Volume master"
+
+msgid "Volume of mixer track {n}"
+msgstr "Volume track mixer {n}"
+
+msgid "An endless knob goes frame by frame, a stick runs through the video, a fader is the whole video"
+msgstr "Knob tanpa ujung jalan frame per frame, stick menyusuri video, fader mewakili seluruh video"
+
+msgid "For a stick or the ring of a jog wheel: the further, the faster, in both directions"
+msgstr "Untuk stick atau ring jog wheel: makin jauh, makin cepat, ke dua arah"
+
+msgid "Click a value in the details, and the knob turns that one"
+msgstr "Klik sebuah nilai di detail, dan knob memutar nilai itu"
+
+msgid "That turns. A command wants a button, a key or a pedal"
+msgstr "Itu berputar. Perintah butuh tombol, tuts, atau pedal"
+
+msgid "That is a button. This wants a knob, a fader or a stick"
+msgstr "Itu tombol. Ini butuh knob, fader, atau stick"
+
+msgid "{text}, channel {c}"
+msgstr "{text}, channel {c}"
+
+msgid "Button {n}"
+msgstr "Tombol {n}"
+
+msgid "Knob {n}"
+msgstr "Knob {n}"
+
+msgid "Note {n}"
+msgstr "Nada {n}"
+
+msgid "Program {n}"
+msgstr "Program {n}"
+
+msgid "Pitch wheel"
+msgstr "Pitch wheel"
+
+msgid "Fader {c}"
+msgstr "Fader {c}"
+
+msgid "Jog wheel"
+msgstr "Jog wheel"
+
+msgid "Shuttle ring"
+msgstr "Ring shuttle"
+
+msgid "Square"
+msgstr "Persegi"
+
+msgid "Left stick pressed"
+msgstr "Stick kiri ditekan"
+
+msgid "Right stick pressed"
+msgstr "Stick kanan ditekan"
+
+msgid "View button"
+msgstr "Tombol View"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Menu button"
+msgstr "Tombol Menu"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "D-pad up"
+msgstr "D-pad atas"
+
+msgid "D-pad down"
+msgstr "D-pad bawah"
+
+msgid "D-pad left"
+msgstr "D-pad kiri"
+
+msgid "D-pad right"
+msgstr "D-pad kanan"
+
+msgid "Left stick sideways"
+msgstr "Stick kiri ke samping"
+
+msgid "Left stick up and down"
+msgstr "Stick kiri naik turun"
+
+msgid "Right stick sideways"
+msgstr "Stick kanan ke samping"
+
+msgid "Right stick up and down"
+msgstr "Stick kanan naik turun"
+
+msgid "Stick {n}"
+msgstr "Stick {n}"
+
+# ---------- ui/devices/mod.rs ----------
+
+msgid "{control} did this before: {before}"
+msgstr "Sebelumnya {control} dipakai untuk: {before}"
+
+msgid "Move it to the white mark, there it takes hold"
+msgstr "Gerakkan ke tanda putih, di situ baru tersambung"
+
+# ---------- ui/devices/page.rs ----------
+
+msgid "Use gamepads, MIDI controllers and jog wheels"
+msgstr "Pakai gamepad, kontroler MIDI, dan jog wheel"
+
+msgid "Connected"
+msgstr "Terhubung"
+
+msgid "Stream Deck and other devices"
+msgstr "Stream Deck dan perangkat lain"
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr "Semua perangkat yang programnya bisa menekan tombol juga jalan. Beri perintah sebuah shortcut, lalu atur perangkat menekan tombol yang sama. F13 sampai F24 tidak ada di keyboard mana pun, jadi tidak dipakai yang lain."
+
+msgid "Shortcuts"
+msgstr "Shortcut"
+
+msgid "Knobs, faders and sticks"
+msgstr "Knob, fader, dan stick"
+
+msgid "Buttons"
+msgstr "Tombol"
+
+msgid "Search a command"
+msgstr "Cari perintah"
+
+msgid "Reset all"
+msgstr "Reset semua"
+
+msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
+msgstr "Belum ada. Colok gamepad, kontroler MIDI, atau jog wheel, nanti muncul di sini dengan namanya"
+
+msgid "Switched off, so rustcut does not look for any"
+msgstr "Dimatikan, jadi rustcut tidak mencarinya"
+
+msgid "Another program is using it. Close that one, then come back to this window"
+msgstr "Program lain sedang memakainya. Tutup itu, lalu kembali ke jendela ini"
+
+msgid "Linux does not let programs read it. Run this command once in a terminal, then unplug it and plug it in again"
+msgstr "Linux tidak mengizinkan program membacanya. Jalankan perintah ini sekali di terminal, lalu cabut dan colok lagi"
+
+msgid "Copy the command"
+msgstr "Salin perintah"
+
+msgid "Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"
+msgstr "Belum ada yang dipasang. Klik Pelajari di samping fungsi yang diinginkan, lalu putar knob atau tekan tombol"
+
+msgid "What it does"
+msgstr "Fungsinya"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Learn"
+msgstr "Pelajari"
+
+msgid "Plug a device in first"
+msgstr "Colok perangkat dulu"
+
+msgid "Press a button, a key or a pedal"
+msgstr "Tekan tombol, tuts, atau pedal"
+
+msgid "Turn a knob a little to the right, move a fader or push a stick"
+msgstr "Putar knob sedikit ke kanan, geser fader, atau dorong stick"
+
+msgid "Knob with ends, or a fader"
+msgstr "Knob berujung, atau fader"
+
+msgid "Endless knob"
+msgstr "Knob tanpa ujung"
+
+msgid "Endless knob that counts from 64"
+msgstr "Knob tanpa ujung yang hitungnya dari 64"
+
+msgid "Springs back"
+msgstr "Balik sendiri"
+
+msgid "The other way round"
+msgstr "Arah terbalik"
+
+# ---------- ui/devices/turn.rs ----------
+
+msgid "The mixer has no such track yet"
+msgstr "Mixer belum punya track itu"
+
+msgid "Click a value in the details first"
+msgstr "Klik dulu sebuah nilai di detail"
+
+msgid "{:.1} dB"
+msgstr "{:.1} dB"
+
+msgid "On"
+msgstr "Nyala"
+
+msgid "Off"
+msgstr "Mati"
+
 # ---------- ui/drag_out.rs ----------
 
 msgid "Drag it out"
@@ -8836,9 +9051,6 @@ msgstr "Tidak ada folder bernama ini. Klik Ubah untuk memilih satu."
 
 msgid "Save timeline"
 msgstr "Simpan timeline"
-
-msgid "Cancel"
-msgstr "Batal"
 
 msgid "Everything on the timeline goes along."
 msgstr "Semua yang ada di timeline ikut."
@@ -10673,9 +10885,6 @@ msgstr "{e}. Sampai itu beres, nilainya sendiri yang dipakai"
 msgid "What it can use"
 msgstr "Yang bisa dipakai"
 
-msgid "On"
-msgstr "Nyala"
-
 msgid "Listens to"
 msgstr "Mendengarkan"
 
@@ -10975,9 +11184,6 @@ msgstr "Pink"
 
 msgid "Skin"
 msgstr "Kulit"
-
-msgid "Off"
-msgstr "Mati"
 
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "Semua yang tidak dipilih jadi abu-abu, tapi hanya di player ini"
@@ -11285,9 +11491,6 @@ msgstr "Lebar, untuk YouTube dan televisi"
 
 msgid "Tall, for phones"
 msgstr "Tegak, untuk ponsel"
-
-msgid "Square"
-msgstr "Persegi"
 
 msgid "A little taller than wide, for posts"
 msgstr "Sedikit lebih tinggi dari lebarnya, untuk postingan"
@@ -13840,9 +14043,6 @@ msgstr "Kiri {}, kanan {}. Klik dua kali: kembali ke tengah"
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "{:.1} dB"
-msgstr "{:.1} dB"
-
 msgid "Click to type, drag to change"
 msgstr "Klik untuk mengetik, seret untuk mengubah"
 
@@ -14988,7 +15188,7 @@ msgid "Looking for screens"
 msgstr "Mencari layar"
 
 msgid "Open the settings"
-msgstr ""
+msgstr "Buka pengaturan"
 
 msgid "Look for screens and windows again"
 msgstr "Cari layar dan jendela lagi"
@@ -15000,43 +15200,40 @@ msgid "All of it"
 msgstr "Semuanya"
 
 msgid "Your desktop is asking"
-msgstr ""
+msgstr "Desktopmu sedang bertanya"
 
 msgid "A window, {w} x {h}"
-msgstr ""
+msgstr "Jendela, {w} x {h}"
 
 msgid "A screen, {w} x {h}"
-msgstr ""
+msgstr "Layar, {w} x {h}"
 
 msgid "The same as the last time"
-msgstr ""
+msgstr "Sama seperti terakhir kali"
 
 msgid "Nothing chosen yet"
-msgstr ""
+msgstr "Belum ada yang dipilih"
 
 msgid "Choose another"
-msgstr ""
+msgstr "Pilih yang lain"
 
 msgid "Only a part of it"
-msgstr ""
+msgstr "Sebagian saja"
 
 msgid "Your desktop does not remember this, so it asks again when the recording begins."
-msgstr ""
+msgstr "Desktopmu tidak mengingat ini, jadi akan bertanya lagi saat rekaman dimulai."
 
 msgid "For a tutorial"
 msgstr "Untuk tutorial"
 
 msgid "A Mac shows keys only to programs that may watch everything you type. rustcut does not ask for that, so there are none in the video."
-msgstr ""
+msgstr "Mac hanya memperlihatkan tombol ke program yang boleh memantau semua ketikanmu. rustcut tidak memintanya, jadi tombol tidak ada di video."
 
 msgid "On Wayland no program sees clicks and keys. The spot works, without rings on clicks."
-msgstr ""
+msgstr "Di Wayland tidak ada program yang melihat klik dan tombol. Sorotan tetap jalan, tanpa cincin saat klik."
 
 msgid "On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is."
-msgstr ""
-
-msgid "Shortcuts"
-msgstr "Shortcut"
+msgstr "Di Wayland tidak ada program yang melihat klik dan tombol, dan desktop ini tidak memberi tahu posisi mouse."
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
 msgstr "Semua yang kamu ketik masuk ke video dan file proyek, termasuk kata sandi."
@@ -15060,10 +15257,10 @@ msgid "Only sound"
 msgstr "Suara saja"
 
 msgid "Choose a screen or a window"
-msgstr ""
+msgstr "Pilih layar atau jendela"
 
 msgid "Your desktop shows what there is"
-msgstr ""
+msgstr "Desktopmu menampilkan yang tersedia"
 
 msgid "Drag over the picture to record only part of the screen, double click to take all of it"
 msgstr "Seret di gambar untuk merekam sebagian layar saja, klik dua kali untuk ambil semua"
@@ -15150,7 +15347,7 @@ msgid "Show the time on the screen"
 msgstr "Tampilkan waktu di layar"
 
 msgid "On a Mac it is visible in the video, drag it to where it does not matter."
-msgstr ""
+msgstr "Di Mac ini terlihat di video, seret ke tempat yang tidak mengganggu."
 
 msgid "On Linux it is visible in the video, drag it to where it does not matter."
 msgstr "Di Linux kelihatan di video, geser ke tempat yang tidak mengganggu."
@@ -15560,6 +15757,9 @@ msgstr "Tampilkan rustcut di Discord"
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence status aktivitas"
 
+msgid "stream deck control surface joystick joypad xbox playstation midi knob fader pedal foot switch shuttle hardware learn"
+msgstr "stream deck control surface joystick joypad xbox playstation midi knob tombol fader pedal injakan kaki shuttle hardware perangkat learn pelajari"
+
 msgid "keyboard keys hotkeys keymap"
 msgstr "keyboard tombol hotkey keymap pintasan"
 
@@ -15757,6 +15957,9 @@ msgstr "Penyimpanan"
 msgid "Updates and internet"
 msgstr "Update dan internet"
 
+msgid "Gamepads and MIDI"
+msgstr "Gamepad dan MIDI"
+
 msgid "Check this computer"
 msgstr "Periksa komputer ini"
 
@@ -15805,8 +16008,8 @@ msgstr "Profilmu di sana menampilkan apa yang kamu kerjakan, sepanjang apa video
 msgid "Export or import settings"
 msgstr "Ekspor atau impor pengaturan"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "Bahasa, tampilan, editing, pemutaran, prompter, sinkron audio, dan shortcut. Kredensial, pengaturan jaringan, riwayat, folder, dan hardware tetap di sini."
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr "Bahasa, tampilan, editing, pemutaran, prompter, sinkron audio, shortcut, dan pasangan tombol di gamepad, perangkat MIDI, dan jog wheel. Kredensial, pengaturan jaringan, riwayat, folder, dan hardware tetap di sini."
 
 msgid "Printable key map"
 msgstr "Peta tombol untuk dicetak"
@@ -15961,6 +16164,9 @@ msgstr "Folder untuk AI"
 msgid "Connect a program"
 msgstr "Hubungkan program"
 
+msgid "While the window of rustcut is in front, and never behind a question. Nothing runs while none is connected"
+msgstr "Selama jendela rustcut ada di depan, dan tidak pernah di balik pertanyaan. Tidak ada yang jalan selama tidak ada yang terhubung"
+
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "Abu-abu tanpa tint, supaya warna videomu tampak benar di sebelahnya"
 
@@ -16080,9 +16286,6 @@ msgstr "Tombol seperti di"
 
 msgid "My own"
 msgstr "Punyaku"
-
-msgid "Reset all"
-msgstr "Reset semua"
 
 msgid "or"
 msgstr "atau"

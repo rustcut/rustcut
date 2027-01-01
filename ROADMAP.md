@@ -473,7 +473,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [x] Morph cut that hides a jump in an interview
 - [ ] Depth maps for relighting, fog and background blur
 - [ ] 360° video: view, reframe and export. *So far: files are recognised or get a hint, a flat view, small planet and tunnel with keys on everything, looking around with the mouse, 360° timelines with flat titles in them, and exports that say what they are. Tried with made-up footage and a software renderer, no camera file and no upload yet.*
-- [ ] MIDI controllers, Stream Deck, jog wheels, grading panels, pen tablets and gamepads
+- [ ] MIDI controllers, Stream Deck, jog wheels, grading panels, pen tablets and gamepads. *So far: gamepads, MIDI controllers and jog wheels, tried with pretended ones only, and a Stream Deck through its own program. Not grading panels and pen tablets.*
 - [ ] Macros: record steps and replay them
 - [ ] Settings per project that override the global ones
 - [ ] Profiles, reset per setting, and export and import of everything. *So far: all but profiles, and an import brings only what fits another computer.*

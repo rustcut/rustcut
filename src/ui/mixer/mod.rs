@@ -97,6 +97,12 @@ fn audible(p: &Project, t: &Track) -> bool {
     t.kind == TrackKind::Audio || t.clips.iter().any(|c| p.media_of(c).is_some_and(|m| m.audio))
 }
 
+/// the strips that have a fader, from left to right
+pub fn faders(p: &Project) -> Vec<usize> {
+    let n = p.tracks.len();
+    (0..n + p.buses.len()).filter(|&t| t >= n || audible(p, &p.tracks[t])).collect()
+}
+
 /// Faders, pan, meters and effects of every track.
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
     let view = ui.data_mut(|d| d.get_temp_mut_or_default::<Arc<Mutex<View>>>(Id::unique("mixer")).clone());
@@ -108,8 +114,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     ui.allocate_rect(area, egui::Sense::hover());
     let master = area.with_min_x(area.right() - STRIP.max(area.width().min(700.0) * 0.18));
     let tracks = area.with_max_x(master.left() - 8.0);
-    let n = ed.p.tracks.len();
-    let shown: Vec<usize> = (0..n + ed.p.buses.len()).filter(|&t| t >= n || audible(&ed.p, &ed.p.tracks[t])).collect();
+    let shown = faders(&ed.p);
     let count = shown.len();
     let mut left = ui.new_child(place(tracks).id_salt("tracks"));
     left.style_mut().always_scroll_the_only_direction = true;

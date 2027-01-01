@@ -119,6 +119,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a background job that changes something at the end | `Msg::Do(Box::new(move \|ed\| ...))`, it waits until a drag is over |
 | another window of the system | `ctx.show_viewport_immediate`, and `workspace::ready_for` right before it, or it ends rustcut when something is rendered meanwhile. A panel in one: `ed.float_panel` |
 | open a panel from a command | `ed.show_panel = Some(Panel::...)` |
+| something a knob or a fader of a device can turn | a variant of `Value` in ui/devices/bind.rs, and its place from 0 to 1 in turn.rs. Commands need nothing, every `Action` can be learnt |
 | export something | `export::Settings::new(p, path, format)` and what differs, then `export::run`. The end is in `Progress::end` |
 | start an export as the window does, after those that are on their way | `begin(ed, &mut st, &project, files)` in ui/export/queue.rs |
 | what a goal sets for a project, and another goal | `Goal::set` in ui/export/goal.rs, its line `line` in list.rs |
@@ -427,6 +428,20 @@ Nobody here has a Windows. `the_screen_of_windows` records two seconds on the ma
 There is none here, so a machine at GitHub stands in (`.github/workflows/mac.yml`, `gh workflow run mac.yml`). It builds our ffmpeg once and keeps it, makes the package with `tools/package-mac.sh`, runs all tests with that ffmpeg, and then `tools/try-mac.sh` uses the package with the mouse. Its pictures are the artifact `shots`, the package is the artifact `package`.
 
 Mistakes in the types show up without it: `tools/remote.sh "cargo check --tests --target aarch64-apple-darwin --target-dir target/mac"`. What only a Mac needs is in `ui/mac.rs`. In texts for people use `keys::CTRL` and `keys::ALT`, there they are called Cmd and Option.
+
+## Gamepads and MIDI without any
+
+A debug build reads pretended devices from a file or pipe, one line for each thing that happens, see src/devices/pretend.rs:
+
+```
+tools/remote.sh "mkfifo /tmp/rustcut-<yours>-dev; RUSTCUT_DEVICES=/tmp/rustcut-<yours>-dev tools/shot.sh name project <<'X'
+exec 7> /tmp/rustcut-<yours>-dev
+echo 'came 1 pad Xbox' >&7; echo 'came 2 midi nanoKONTROL2' >&7; sleep 0.3
+echo 'pad 1 west 1' >&7; echo 'midi 2 b0 07 40' >&7; sleep 0.3
+X"
+```
+
+In tests `ed.devices.said` takes the same as `News`, see ui/devices/tests.rs. Real devices are never listened to there.
 
 ## Freesound without a key
 

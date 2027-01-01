@@ -5,11 +5,13 @@ set -e
 from=$(realpath "$1") version=$2 out=$(realpath -m "$3")
 cd "$(dirname "$0")/.."
 d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-mkdir -p "$d"/DEBIAN "$d"/usr/{bin,lib,share/applications,share/mime/packages,share/icons/hicolor/256x256/apps,share/doc/rustcut}
+mkdir -p "$d"/DEBIAN "$d"/usr/{bin,lib/udev/rules.d,share/applications,share/mime/packages,share/icons/hicolor/256x256/apps,share/doc/rustcut}
 cp -r "$from" "$d/usr/lib/rustcut"
 ln -s ../lib/rustcut/rustcut "$d/usr/bin/rustcut"
 sed 's,EXE,/usr/bin/rustcut,' assets/linux/rustcut.desktop > "$d/usr/share/applications/rustcut.desktop"
 cp assets/linux/rustcut.xml "$d/usr/share/mime/packages/"
+# after 69 and before 73, where systemd gives the devices with this mark to whoever sits at the computer
+cp assets/linux/70-rustcut-wheels.rules "$d/usr/lib/udev/rules.d/"
 cp assets/icon/rustcut.png "$d/usr/share/icons/hicolor/256x256/apps/"
 echo "rustcut is under the GPL version 3, the licences of what it brings along are in /usr/lib/rustcut" > "$d/usr/share/doc/rustcut/copyright"
 # ~ sorts before the finished version: 0.5.0~beta.1 is older than 0.5.0

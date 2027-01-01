@@ -16,6 +16,7 @@ pub mod capture;
 pub mod checkup;
 pub mod collect;
 pub mod crash;
+pub mod devices;
 pub mod exchange;
 pub mod export;
 pub mod fetch;

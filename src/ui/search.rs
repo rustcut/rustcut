@@ -234,7 +234,7 @@ fn timeline(p: &Project) -> Vec<Entry> {
 }
 
 /// what people from other programs call a setting
-const SETTINGS: [(&str, &str); 15] = [
+const SETTINGS: [(&str, &str); 16] = [
     ("Save at least every", "autosave auto-save"),
     ("Size of texts and buttons", "ui interface scale zoom font"),
     ("Accent colour", "theme color"),
@@ -249,6 +249,10 @@ const SETTINGS: [(&str, &str); 15] = [
     ("Sound while moving the playhead", "audio scrubbing"),
     ("Use at most", "cache disk space"),
     ("Show rustcut in Discord", "rpc rich presence status activity"),
+    (
+        crate::ui::devices::SWITCH,
+        "stream deck control surface joystick joypad xbox playstation midi knob fader pedal foot switch shuttle hardware learn",
+    ),
     ("Shortcuts", "keyboard keys hotkeys keymap"),
 ];
 

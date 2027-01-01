@@ -97,7 +97,7 @@ msgid "The computer's sound has stopped"
 msgstr "El sonido del equipo se ha detenido"
 
 msgid "To record the computer's sound, rustcut needs macOS 14.6 or newer."
-msgstr ""
+msgstr "Para grabar el sonido del equipo, rustcut necesita macOS 14.6 o posterior."
 
 msgid "No speakers or headphones were found."
 msgstr "No se encontraron altavoces ni auriculares."
@@ -109,7 +109,7 @@ msgid "No microphone was found. Plug one in and look again."
 msgstr "No se encontró ningún micrófono. Conecta uno y vuelve a buscar."
 
 msgid "macOS does not let rustcut record the computer's sound. Open System Settings, Privacy & Security, Screen & System Audio Recording, and switch rustcut on."
-msgstr ""
+msgstr "macOS no deja que rustcut grabe el sonido del equipo. Abre Ajustes del Sistema, Privacidad y seguridad, Grabación de pantalla y audio del sistema, y activa rustcut."
 
 msgid "The computer's sound can't be recorded: {e}"
 msgstr "No se puede grabar el sonido del equipo: {e}"
@@ -216,44 +216,44 @@ msgstr "No se pudo grabar la pantalla: no llegó ninguna imagen"
 # ---------- capture/cast/mac.rs ----------
 
 msgid "macOS has ended it: {}"
-msgstr ""
+msgstr "macOS la ha terminado: {}"
 
 msgid "To record the screen of a Mac, rustcut needs macOS 12.3 or newer."
-msgstr ""
+msgstr "Para grabar la pantalla de un Mac, rustcut necesita macOS 12.3 o posterior."
 
 msgid "macOS did not answer."
-msgstr ""
+msgstr "macOS no respondió."
 
 msgid "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
-msgstr ""
+msgstr "macOS aún no deja que rustcut grabe la pantalla. Abre Ajustes del Sistema, Privacidad y seguridad, Grabación de pantalla, activa ahí rustcut y vuelve a abrirlo. Si ya está activado, quítalo de la lista con el menos y añádelo otra vez: macOS toma cada versión nueva por otro programa."
 
 msgid "What you chose is not there any more. Look for screens and windows again."
-msgstr ""
+msgstr "Lo que elegiste ya no está. Vuelve a buscar pantallas y ventanas."
 
 # ---------- capture/cast/pipewire.rs ----------
 
 msgid "To record the screen on Wayland, rustcut needs PipeWire. Install the package pipewire, then log in again."
-msgstr ""
+msgstr "Para grabar la pantalla en Wayland, rustcut necesita PipeWire. Instala el paquete pipewire y vuelve a iniciar sesión."
 
 msgid "PipeWire could not be opened: {what}"
-msgstr ""
+msgstr "No se pudo abrir PipeWire: {what}"
 
 # ---------- capture/cast/portal.rs ----------
 
 msgid "Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more."
-msgstr ""
+msgstr "Tu escritorio no respondió cuando rustcut pidió la pantalla. Vuelve a iniciar sesión e inténtalo otra vez."
 
 msgid "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
-msgstr ""
+msgstr "Este escritorio no tiene nada que permita a los programas grabar la pantalla. Instala xdg-desktop-portal y su parte para tu escritorio, como xdg-desktop-portal-gnome, xdg-desktop-portal-kde o xdg-desktop-portal-wlr, y vuelve a iniciar sesión."
 
 msgid "Your desktop did not allow the recording of the screen."
-msgstr ""
+msgstr "Tu escritorio no permitió grabar la pantalla."
 
 msgid "Nothing was chosen."
-msgstr ""
+msgstr "No se eligió nada."
 
 msgid "The window was closed or the sharing was stopped, so the recording ended there. Everything up to then is saved."
-msgstr ""
+msgstr "Se cerró la ventana o se dejó de compartir, así que la grabación terminó ahí. Todo lo anterior está guardado."
 
 # ---------- capture/film.rs ----------
 
@@ -286,7 +286,7 @@ msgid "Does not work"
 msgstr "No funciona"
 
 msgid "Your desktop asks what to record when a recording begins"
-msgstr ""
+msgstr "Tu escritorio pregunta qué grabar cuando empieza una grabación"
 
 msgid "The screen"
 msgstr "La pantalla"
@@ -8598,6 +8598,221 @@ msgstr "A partir de ahora los nuevos empiezan así"
 msgid "New ones begin as usual again"
 msgstr "Los nuevos vuelven a empezar como siempre"
 
+# ---------- ui/devices/bind.rs ----------
+
+msgid "Playhead"
+msgstr "Cabezal"
+
+msgid "Playing speed"
+msgstr "Velocidad de reproducción"
+
+msgid "Zoom of the timeline"
+msgstr "Zoom de la línea de tiempo"
+
+msgid "Value chosen in the details"
+msgstr "Valor elegido en los detalles"
+
+msgid "Master volume"
+msgstr "Volumen del máster"
+
+msgid "Volume of mixer track {n}"
+msgstr "Volumen de la pista {n} del mezclador"
+
+msgid "An endless knob goes frame by frame, a stick runs through the video, a fader is the whole video"
+msgstr "Una perilla sin fin va fotograma a fotograma, un stick recorre el video, un fader es el video entero"
+
+msgid "For a stick or the ring of a jog wheel: the further, the faster, in both directions"
+msgstr "Para un stick o el anillo de una rueda jog: cuanto más lejos, más rápido, en ambos sentidos"
+
+msgid "Click a value in the details, and the knob turns that one"
+msgstr "Haz clic en un valor de los detalles y la perilla girará ese"
+
+msgid "That turns. A command wants a button, a key or a pedal"
+msgstr "Eso gira. Una orden necesita un botón, una tecla o un pedal"
+
+msgid "That is a button. This wants a knob, a fader or a stick"
+msgstr "Eso es un botón. Aquí hace falta una perilla, un fader o un stick"
+
+msgid "{text}, channel {c}"
+msgstr "{text}, canal {c}"
+
+msgid "Button {n}"
+msgstr "Botón {n}"
+
+msgid "Knob {n}"
+msgstr "Perilla {n}"
+
+msgid "Note {n}"
+msgstr "Nota {n}"
+
+msgid "Program {n}"
+msgstr "Programa {n}"
+
+msgid "Pitch wheel"
+msgstr "Rueda de tono"
+
+msgid "Fader {c}"
+msgstr "Fader {c}"
+
+msgid "Jog wheel"
+msgstr "Rueda jog"
+
+msgid "Shuttle ring"
+msgstr "Anillo shuttle"
+
+msgid "Square"
+msgstr "Cuadrado"
+
+msgid "Left stick pressed"
+msgstr "Stick izquierdo pulsado"
+
+msgid "Right stick pressed"
+msgstr "Stick derecho pulsado"
+
+msgid "View button"
+msgstr "Botón Vista"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Menu button"
+msgstr "Botón Menú"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "D-pad up"
+msgstr "Cruceta arriba"
+
+msgid "D-pad down"
+msgstr "Cruceta abajo"
+
+msgid "D-pad left"
+msgstr "Cruceta izquierda"
+
+msgid "D-pad right"
+msgstr "Cruceta derecha"
+
+msgid "Left stick sideways"
+msgstr "Stick izquierdo a los lados"
+
+msgid "Left stick up and down"
+msgstr "Stick izquierdo arriba y abajo"
+
+msgid "Right stick sideways"
+msgstr "Stick derecho a los lados"
+
+msgid "Right stick up and down"
+msgstr "Stick derecho arriba y abajo"
+
+msgid "Stick {n}"
+msgstr "Stick {n}"
+
+# ---------- ui/devices/mod.rs ----------
+
+msgid "{control} did this before: {before}"
+msgstr "{control} hacía antes: {before}"
+
+msgid "Move it to the white mark, there it takes hold"
+msgstr "Muévelo hasta la marca blanca, ahí engancha"
+
+# ---------- ui/devices/page.rs ----------
+
+msgid "Use gamepads, MIDI controllers and jog wheels"
+msgstr "Usar gamepads, controladores MIDI y ruedas jog"
+
+msgid "Connected"
+msgstr "Conectados"
+
+msgid "Stream Deck and other devices"
+msgstr "Stream Deck y otros aparatos"
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr "También sirve cualquier aparato cuyo programa pueda pulsar teclas. Pon un atajo a una orden y haz que el aparato pulse las mismas teclas. F13 a F24 no están en ningún teclado, así que nada más las usa."
+
+msgid "Shortcuts"
+msgstr "Atajos"
+
+msgid "Knobs, faders and sticks"
+msgstr "Perillas, faders y sticks"
+
+msgid "Buttons"
+msgstr "Botones"
+
+msgid "Search a command"
+msgstr "Buscar una orden"
+
+msgid "Reset all"
+msgstr "Restablecer todo"
+
+msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
+msgstr "Aún nada. Conecta un gamepad, un controlador MIDI o una rueda jog y aparecerá aquí con su nombre"
+
+msgid "Switched off, so rustcut does not look for any"
+msgstr "Desactivado, así que rustcut no busca ninguno"
+
+msgid "Another program is using it. Close that one, then come back to this window"
+msgstr "Otro programa lo está usando. Cierra ese y vuelve a esta ventana"
+
+msgid "Linux does not let programs read it. Run this command once in a terminal, then unplug it and plug it in again"
+msgstr "Linux no deja que los programas lo lean. Ejecuta esta orden una vez en un terminal, luego desenchúfalo y vuelve a enchufarlo"
+
+msgid "Copy the command"
+msgstr "Copiar la orden"
+
+msgid "Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"
+msgstr "Aún no tiene nada asignado. Haz clic en Asignar junto a lo que deba hacer y luego mueve una perilla o pulsa un botón"
+
+msgid "What it does"
+msgstr "Qué hace"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Learn"
+msgstr "Asignar"
+
+msgid "Plug a device in first"
+msgstr "Primero conecta un aparato"
+
+msgid "Press a button, a key or a pedal"
+msgstr "Pulsa un botón, una tecla o un pedal"
+
+msgid "Turn a knob a little to the right, move a fader or push a stick"
+msgstr "Gira un poco una perilla a la derecha, mueve un fader o empuja un stick"
+
+msgid "Knob with ends, or a fader"
+msgstr "Perilla con tope o fader"
+
+msgid "Endless knob"
+msgstr "Perilla sin fin"
+
+msgid "Endless knob that counts from 64"
+msgstr "Perilla sin fin que cuenta desde 64"
+
+msgid "Springs back"
+msgstr "Vuelve sola"
+
+msgid "The other way round"
+msgstr "Al revés"
+
+# ---------- ui/devices/turn.rs ----------
+
+msgid "The mixer has no such track yet"
+msgstr "El mezclador aún no tiene esa pista"
+
+msgid "Click a value in the details first"
+msgstr "Primero haz clic en un valor de los detalles"
+
+msgid "{:.1} dB"
+msgstr "{:.1} dB"
+
+msgid "On"
+msgstr "Sí"
+
+msgid "Off"
+msgstr "No"
+
 # ---------- ui/drag_out.rs ----------
 
 msgid "Drag it out"
@@ -8836,9 +9051,6 @@ msgstr "No hay ninguna carpeta con este nombre. Haz clic en Cambiar para elegir 
 
 msgid "Save timeline"
 msgstr "Guardar línea de tiempo"
-
-msgid "Cancel"
-msgstr "Cancelar"
 
 msgid "Everything on the timeline goes along."
 msgstr "Va todo lo que hay en la línea de tiempo."
@@ -10673,9 +10885,6 @@ msgstr "{e}. Hasta entonces se usa su propio valor"
 msgid "What it can use"
 msgstr "Qué puede usar"
 
-msgid "On"
-msgstr "Sí"
-
 msgid "Listens to"
 msgstr "Escucha"
 
@@ -10975,9 +11184,6 @@ msgstr "Rosa"
 
 msgid "Skin"
 msgstr "Piel"
-
-msgid "Off"
-msgstr "No"
 
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "Todo lo no elegido se vuelve gris, pero solo aquí en el reproductor"
@@ -11285,9 +11491,6 @@ msgstr "Ancho, para YouTube y televisión"
 
 msgid "Tall, for phones"
 msgstr "Vertical, para teléfonos"
-
-msgid "Square"
-msgstr "Cuadrado"
 
 msgid "A little taller than wide, for posts"
 msgstr "Algo más alto que ancho, para publicaciones"
@@ -13840,9 +14043,6 @@ msgstr "Izquierda {}, derecha {}. Doble clic: volver al centro"
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "{:.1} dB"
-msgstr "{:.1} dB"
-
 msgid "Click to type, drag to change"
 msgstr "Clic para escribir, arrastra para cambiar"
 
@@ -14988,7 +15188,7 @@ msgid "Looking for screens"
 msgstr "Buscando pantallas"
 
 msgid "Open the settings"
-msgstr ""
+msgstr "Abrir los ajustes"
 
 msgid "Look for screens and windows again"
 msgstr "Buscar pantallas y ventanas otra vez"
@@ -15000,43 +15200,40 @@ msgid "All of it"
 msgstr "Toda"
 
 msgid "Your desktop is asking"
-msgstr ""
+msgstr "Tu escritorio pregunta"
 
 msgid "A window, {w} x {h}"
-msgstr ""
+msgstr "Una ventana, {w} x {h}"
 
 msgid "A screen, {w} x {h}"
-msgstr ""
+msgstr "Una pantalla, {w} x {h}"
 
 msgid "The same as the last time"
-msgstr ""
+msgstr "Lo mismo que la última vez"
 
 msgid "Nothing chosen yet"
-msgstr ""
+msgstr "Aún no hay nada elegido"
 
 msgid "Choose another"
-msgstr ""
+msgstr "Elegir otra cosa"
 
 msgid "Only a part of it"
-msgstr ""
+msgstr "Solo una parte"
 
 msgid "Your desktop does not remember this, so it asks again when the recording begins."
-msgstr ""
+msgstr "Tu escritorio no recuerda esto, así que vuelve a preguntar cuando empieza la grabación."
 
 msgid "For a tutorial"
 msgstr "Para un tutorial"
 
 msgid "A Mac shows keys only to programs that may watch everything you type. rustcut does not ask for that, so there are none in the video."
-msgstr ""
+msgstr "Un Mac solo muestra las teclas a programas que pueden ver todo lo que escribes. rustcut no pide eso, así que no salen en el video."
 
 msgid "On Wayland no program sees clicks and keys. The spot works, without rings on clicks."
-msgstr ""
+msgstr "En Wayland ningún programa ve los clics ni las teclas. El foco funciona, sin anillos en los clics."
 
 msgid "On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is."
-msgstr ""
-
-msgid "Shortcuts"
-msgstr "Atajos"
+msgstr "En Wayland ningún programa ve los clics ni las teclas, y este escritorio no dice dónde está el ratón."
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
 msgstr "Todo lo que escribas acaba en el video y en el archivo del proyecto, contraseñas incluidas."
@@ -15060,10 +15257,10 @@ msgid "Only sound"
 msgstr "Solo sonido"
 
 msgid "Choose a screen or a window"
-msgstr ""
+msgstr "Elegir una pantalla o ventana"
 
 msgid "Your desktop shows what there is"
-msgstr ""
+msgstr "Tu escritorio muestra lo que hay"
 
 msgid "Drag over the picture to record only part of the screen, double click to take all of it"
 msgstr "Arrastra sobre la imagen para grabar solo una parte de la pantalla, doble clic para toda"
@@ -15150,7 +15347,7 @@ msgid "Show the time on the screen"
 msgstr "Mostrar el tiempo en pantalla"
 
 msgid "On a Mac it is visible in the video, drag it to where it does not matter."
-msgstr ""
+msgstr "En un Mac se ve en el video, arrástralo a donde no moleste."
 
 msgid "On Linux it is visible in the video, drag it to where it does not matter."
 msgstr "En Linux se ve en el video, arrástrala donde no moleste."
@@ -15560,6 +15757,9 @@ msgstr "Mostrar rustcut en Discord"
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence estado actividad"
 
+msgid "stream deck control surface joystick joypad xbox playstation midi knob fader pedal foot switch shuttle hardware learn"
+msgstr "stream deck superficie de control joystick joypad mando xbox playstation midi perilla rueda fader pedal interruptor de pie shuttle hardware asignar aprender"
+
 msgid "keyboard keys hotkeys keymap"
 msgstr "teclado teclas atajos mapa de teclas"
 
@@ -15757,6 +15957,9 @@ msgstr "Almacenamiento"
 msgid "Updates and internet"
 msgstr "Actualizaciones e internet"
 
+msgid "Gamepads and MIDI"
+msgstr "Gamepads y MIDI"
+
 msgid "Check this computer"
 msgstr "Revisar este equipo"
 
@@ -15805,8 +16008,8 @@ msgstr "Tu perfil allí dice qué estás haciendo, cuánto dura el video y desde
 msgid "Export or import settings"
 msgstr "Exportar o importar ajustes"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "Idioma, apariencia, edición, reproducción, teleprompter, sincronía de audio y atajos. Credenciales, red, historial, carpetas y hardware se quedan aquí."
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr "Idioma, apariencia, edición, reproducción, teleprompter, sincronización de audio, atajos y lo asignado en gamepads, aparatos MIDI y ruedas jog. Las credenciales, los ajustes de red, el historial, las carpetas y el hardware se quedan aquí."
 
 msgid "Printable key map"
 msgstr "Mapa de teclas imprimible"
@@ -15961,6 +16164,9 @@ msgstr "Carpetas para la IA"
 msgid "Connect a program"
 msgstr "Conectar un programa"
 
+msgid "While the window of rustcut is in front, and never behind a question. Nothing runs while none is connected"
+msgstr "Mientras la ventana de rustcut está delante, y nunca detrás de una pregunta. Nada funciona si no hay ninguno conectado"
+
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "Grises sin ningún tinte, para que los colores de tu video se vean bien al lado"
 
@@ -16080,9 +16286,6 @@ msgstr "Mismas teclas que en"
 
 msgid "My own"
 msgstr "Las mías"
-
-msgid "Reset all"
-msgstr "Restablecer todo"
 
 msgid "or"
 msgstr "o"

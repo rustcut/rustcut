@@ -159,6 +159,8 @@ pub struct Editor {
     pub transcript: crate::ui::transcript::State,
     pub spell: crate::spell::Spell,
     pub mcp: crate::ui::mcp::State,
+    /// gamepads, MIDI controllers and jog wheels
+    pub devices: crate::ui::devices::State,
     pub spectrum: crate::ui::spectrum::State,
     pub luts: crate::ui::library::luts::State,
     pub plugins: crate::ui::plugins::State,
@@ -349,6 +351,7 @@ impl Editor {
             transcript: Default::default(),
             spell: Default::default(),
             mcp: Default::default(),
+            devices: Default::default(),
             spectrum: Default::default(),
             luts: Default::default(),
             plugins: Default::default(),
@@ -430,7 +433,7 @@ impl Editor {
 
     // changing the project
 
-    /// Any change goes through here. Undo needs nothing else: once the mouse is up and no text field is
+    /// Any change goes through here. Undo needs nothing else: once the mouse is up, no knob of a device turns and no text field is
     /// active, `settle()` turns all changes since the last time into one undo step.
     pub fn edit(&mut self) -> &mut Project {
         Arc::make_mut(&mut self.p)
@@ -493,7 +496,7 @@ impl Editor {
     pub fn settle(&mut self) {
         // going from one text field to the next ends a step too
         let field = self.ctx.memory(|m| m.focused()).filter(|_| self.ctx.text_edit_focused());
-        let busy = self.ctx.input(|i| i.pointer.any_down()) || (field.is_some() && field == self.field);
+        let busy = self.ctx.input(|i| i.pointer.any_down()) || self.devices.turning() || (field.is_some() && field == self.field);
         self.field = field;
         if !busy {
             self.commit();
@@ -623,7 +626,7 @@ impl Editor {
             // the project
             trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, exchange, music, record, lines, bake, jumps, prompter, captions, speech, split, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
-            multicam, quoted, around, highlights, footage, rough, fitting,
+            multicam, quoted, around, highlights, footage, rough, fitting, devices,
         } = self;
         (*typing, *picked) = Default::default();
         (*writing, *at_rest) = (None, None);
@@ -651,6 +654,7 @@ impl Editor {
         footage.forget();
         rough.forget();
         fitting.forget();
+        devices.forget();
     }
 
     /// load another project, with a clean history

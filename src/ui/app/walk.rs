@@ -41,7 +41,7 @@ struct Walk {
 /// Latin words that are not the same in every language. `known` are those, names of keys and what the project has.
 fn foreign(text: &str, known: &BTreeSet<&str>) -> bool {
     let signs = |c: char| !(c.is_alphanumeric() || "-./_+".contains(c));
-    let text = &text.replace("RGB-", "").replace("libx264", "");
+    let text = &text.replace("RGB-", "").replace("MIDI-", "").replace("libx264", "");
     // folders, on Windows they begin with a letter and on a server with two strokes
     if text.starts_with(['/', '~']) || text.starts_with(r"\\") || text.get(1..3) == Some(r":\") {
         return false;
@@ -219,8 +219,16 @@ impl Walk {
     }
 }
 
-/// names of keys, and what the project of the test has
-const OURS: [&str; 26] = [
+/// names of keys, what stands on a gamepad, and what the project of the test has
+const OURS: [&str; 34] = [
+    "MIDI",
+    "Xbox",
+    "Stream",
+    "Deck",
+    "LB",
+    "RB",
+    "LT",
+    "RT",
     "English",
     "Ctrl",
     "Cmd",
@@ -425,7 +433,8 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
     sweep(&mut w, whole);
     w.app.space = Workspace::default();
     w.app.ed.act(Action::Settings);
-    for section in ["General", "Look", "Playback", "Storage", "Shortcuts", "Check this computer"] {
+    crate::ui::devices::pretend(&mut w.app.ed);
+    for section in ["General", "Look", "Playback", "Storage", "Shortcuts", "Gamepads and MIDI", "Check this computer"] {
         w.look("settings");
         let at = w.now.iter().rfind(|n| n.0 == t!(section)).unwrap().1.center();
         w.click_at(at, PointerButton::Primary);

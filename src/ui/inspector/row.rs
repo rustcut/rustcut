@@ -314,7 +314,9 @@ pub fn now(ed: &Editor, sel: &Sel, s: impl Into<Slot>) -> (f64, bool) {
 
 /// give every selected clip this value at the playhead
 pub fn set(ed: &mut Editor, sel: &Sel, s: impl Into<Slot>, v: f32) {
-    each(ed, sel, s.into(), |c, s, t| {
+    let s = s.into();
+    ed.devices.choose(sel, s);
+    each(ed, sel, s, |c, s, t| {
         if let Some(a) = c.anim_mut(s) {
             a.set(t, v);
         }

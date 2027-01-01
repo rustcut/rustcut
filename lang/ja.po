@@ -97,7 +97,7 @@ msgid "The computer's sound has stopped"
 msgstr "パソコンの音声が止まりました"
 
 msgid "To record the computer's sound, rustcut needs macOS 14.6 or newer."
-msgstr ""
+msgstr "パソコンの音を録音するには、macOS 14.6以降が必要です。"
 
 msgid "No speakers or headphones were found."
 msgstr "スピーカーもヘッドホンも見つかりませんでした。"
@@ -109,7 +109,7 @@ msgid "No microphone was found. Plug one in and look again."
 msgstr "マイクが見つかりません。接続してから、もう一度探してください。"
 
 msgid "macOS does not let rustcut record the computer's sound. Open System Settings, Privacy & Security, Screen & System Audio Recording, and switch rustcut on."
-msgstr ""
+msgstr "macOSがrustcutによるパソコンの音の録音を許可していません。「システム設定」の「プライバシーとセキュリティ」の「画面収録とシステムオーディオ録音」で、rustcutをオンにしてください。"
 
 msgid "The computer's sound can't be recorded: {e}"
 msgstr "パソコンの音を録音できません: {e}"
@@ -216,44 +216,44 @@ msgstr "画面を録画できませんでした: 映像が届きませんでし�
 # ---------- capture/cast/mac.rs ----------
 
 msgid "macOS has ended it: {}"
-msgstr ""
+msgstr "macOSが終了しました：{}"
 
 msgid "To record the screen of a Mac, rustcut needs macOS 12.3 or newer."
-msgstr ""
+msgstr "Macの画面を録画するには、macOS 12.3以降が必要です。"
 
 msgid "macOS did not answer."
-msgstr ""
+msgstr "macOSから応答がありません。"
 
 msgid "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
-msgstr ""
+msgstr "macOSがまだrustcutの画面収録を許可していません。「システム設定」の「プライバシーとセキュリティ」の「画面収録」でrustcutをオンにして、起動し直してください。すでにオンの場合は、マイナスボタンで一覧から削除して追加し直してください。macOSは新しいバージョンを別のアプリとみなします。"
 
 msgid "What you chose is not there any more. Look for screens and windows again."
-msgstr ""
+msgstr "選んだものはもうありません。画面とウィンドウをもう一度探してください。"
 
 # ---------- capture/cast/pipewire.rs ----------
 
 msgid "To record the screen on Wayland, rustcut needs PipeWire. Install the package pipewire, then log in again."
-msgstr ""
+msgstr "Waylandで画面を録画するにはPipeWireが必要です。pipewireパッケージをインストールして、ログインし直してください。"
 
 msgid "PipeWire could not be opened: {what}"
-msgstr ""
+msgstr "PipeWireを開けませんでした：{what}"
 
 # ---------- capture/cast/portal.rs ----------
 
 msgid "Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more."
-msgstr ""
+msgstr "rustcutが画面を要求しましたが、デスクトップから応答がありません。ログインし直して、もう一度お試しください。"
 
 msgid "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
-msgstr ""
+msgstr "このデスクトップには、プログラムに画面を録画させる仕組みがありません。xdg-desktop-portalと、xdg-desktop-portal-gnome、xdg-desktop-portal-kde、xdg-desktop-portal-wlrなどお使いのデスクトップ用のものをインストールして、ログインし直してください。"
 
 msgid "Your desktop did not allow the recording of the screen."
-msgstr ""
+msgstr "デスクトップが画面の録画を許可しませんでした。"
 
 msgid "Nothing was chosen."
-msgstr ""
+msgstr "何も選ばれませんでした。"
 
 msgid "The window was closed or the sharing was stopped, so the recording ended there. Everything up to then is saved."
-msgstr ""
+msgstr "ウィンドウが閉じたか共有が停止されたため、録画はそこで終了しました。それまでの分は保存されています。"
 
 # ---------- capture/film.rs ----------
 
@@ -286,7 +286,7 @@ msgid "Does not work"
 msgstr "動作しません"
 
 msgid "Your desktop asks what to record when a recording begins"
-msgstr ""
+msgstr "録画開始時にデスクトップが録画対象を尋ねます"
 
 msgid "The screen"
 msgstr "画面"
@@ -8598,6 +8598,221 @@ msgstr "今後はこの設定で作成されます"
 msgid "New ones begin as usual again"
 msgstr "今後は標準の設定で作成されます"
 
+# ---------- ui/devices/bind.rs ----------
+
+msgid "Playhead"
+msgstr "再生ヘッド"
+
+msgid "Playing speed"
+msgstr "再生速度"
+
+msgid "Zoom of the timeline"
+msgstr "タイムラインのズーム"
+
+msgid "Value chosen in the details"
+msgstr "詳細で選んだ値"
+
+msgid "Master volume"
+msgstr "マスター音量"
+
+msgid "Volume of mixer track {n}"
+msgstr "ミキサーのトラック{n}の音量"
+
+msgid "An endless knob goes frame by frame, a stick runs through the video, a fader is the whole video"
+msgstr "無限ノブはコマ送り、スティックは動画内を移動、フェーダーは動画全体に対応します"
+
+msgid "For a stick or the ring of a jog wheel: the further, the faster, in both directions"
+msgstr "スティックやジョグのリング用：大きく倒すほど速く、両方向に動きます"
+
+msgid "Click a value in the details, and the knob turns that one"
+msgstr "詳細で値をクリックすると、ノブでその値を回せます"
+
+msgid "That turns. A command wants a button, a key or a pedal"
+msgstr "これは回すものです。コマンドにはボタン、キー、ペダルが必要です"
+
+msgid "That is a button. This wants a knob, a fader or a stick"
+msgstr "これはボタンです。ここにはノブ、フェーダー、スティックが必要です"
+
+msgid "{text}, channel {c}"
+msgstr "{text}、チャンネル{c}"
+
+msgid "Button {n}"
+msgstr "ボタン{n}"
+
+msgid "Knob {n}"
+msgstr "ノブ{n}"
+
+msgid "Note {n}"
+msgstr "ノート{n}"
+
+msgid "Program {n}"
+msgstr "プログラム{n}"
+
+msgid "Pitch wheel"
+msgstr "ピッチホイール"
+
+msgid "Fader {c}"
+msgstr "フェーダー{c}"
+
+msgid "Jog wheel"
+msgstr "ジョグホイール"
+
+msgid "Shuttle ring"
+msgstr "シャトルリング"
+
+msgid "Square"
+msgstr "正方形"
+
+msgid "Left stick pressed"
+msgstr "左スティック押し込み"
+
+msgid "Right stick pressed"
+msgstr "右スティック押し込み"
+
+msgid "View button"
+msgstr "ビューボタン"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Menu button"
+msgstr "メニューボタン"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "D-pad up"
+msgstr "十字キー上"
+
+msgid "D-pad down"
+msgstr "十字キー下"
+
+msgid "D-pad left"
+msgstr "十字キー左"
+
+msgid "D-pad right"
+msgstr "十字キー右"
+
+msgid "Left stick sideways"
+msgstr "左スティック左右"
+
+msgid "Left stick up and down"
+msgstr "左スティック上下"
+
+msgid "Right stick sideways"
+msgstr "右スティック左右"
+
+msgid "Right stick up and down"
+msgstr "右スティック上下"
+
+msgid "Stick {n}"
+msgstr "スティック{n}"
+
+# ---------- ui/devices/mod.rs ----------
+
+msgid "{control} did this before: {before}"
+msgstr "{control}の以前の割り当て：{before}"
+
+msgid "Move it to the white mark, there it takes hold"
+msgstr "白い目印まで動かすと、そこから効きます"
+
+# ---------- ui/devices/page.rs ----------
+
+msgid "Use gamepads, MIDI controllers and jog wheels"
+msgstr "ゲームパッド、MIDIコントローラー、ジョグホイールを使う"
+
+msgid "Connected"
+msgstr "接続中"
+
+msgid "Stream Deck and other devices"
+msgstr "Stream Deckなどの機器"
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr "専用ソフトでキー入力を送れる機器なら、どれでも使えます。コマンドにショートカットを割り当て、機器から同じキーを送ってください。F13〜F24はキーボードにないので、他とぶつかりません。"
+
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+msgid "Knobs, faders and sticks"
+msgstr "ノブ、フェーダー、スティック"
+
+msgid "Buttons"
+msgstr "ボタン"
+
+msgid "Search a command"
+msgstr "コマンドを検索"
+
+msgid "Reset all"
+msgstr "すべてリセット"
+
+msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
+msgstr "まだ何もありません。ゲームパッド、MIDIコントローラー、ジョグホイールをつなぐと、名前がここに表示されます"
+
+msgid "Switched off, so rustcut does not look for any"
+msgstr "オフのため、rustcutは機器を探しません"
+
+msgid "Another program is using it. Close that one, then come back to this window"
+msgstr "別のプログラムが使用中です。そのプログラムを閉じてから、このウィンドウに戻ってください"
+
+msgid "Linux does not let programs read it. Run this command once in a terminal, then unplug it and plug it in again"
+msgstr "Linuxがプログラムからの読み取りを許可していません。ターミナルでこのコマンドを一度実行してから、抜き差ししてください"
+
+msgid "Copy the command"
+msgstr "コマンドをコピー"
+
+msgid "Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"
+msgstr "まだ何も割り当てていません。させたい操作の横の「学習」をクリックしてから、ノブを回すかボタンを押してください"
+
+msgid "What it does"
+msgstr "割り当て"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Learn"
+msgstr "学習"
+
+msgid "Plug a device in first"
+msgstr "先に機器をつないでください"
+
+msgid "Press a button, a key or a pedal"
+msgstr "ボタン、キー、ペダルのどれかを押してください"
+
+msgid "Turn a knob a little to the right, move a fader or push a stick"
+msgstr "ノブを少し右に回すか、フェーダーを動かすか、スティックを倒してください"
+
+msgid "Knob with ends, or a fader"
+msgstr "端のあるノブ、フェーダー"
+
+msgid "Endless knob"
+msgstr "無限ノブ"
+
+msgid "Endless knob that counts from 64"
+msgstr "64を基準に数える無限ノブ"
+
+msgid "Springs back"
+msgstr "中央に戻る"
+
+msgid "The other way round"
+msgstr "逆向き"
+
+# ---------- ui/devices/turn.rs ----------
+
+msgid "The mixer has no such track yet"
+msgstr "ミキサーにそのトラックはまだありません"
+
+msgid "Click a value in the details first"
+msgstr "先に詳細で値をクリックしてください"
+
+msgid "{:.1} dB"
+msgstr "{:.1} dB"
+
+msgid "On"
+msgstr "オン"
+
+msgid "Off"
+msgstr "オフ"
+
 # ---------- ui/drag_out.rs ----------
 
 msgid "Drag it out"
@@ -8836,9 +9051,6 @@ msgstr "この名前のフォルダーはありません。「変更」を押し
 
 msgid "Save timeline"
 msgstr "タイムラインを保存"
-
-msgid "Cancel"
-msgstr "キャンセル"
 
 msgid "Everything on the timeline goes along."
 msgstr "タイムラインの内容はすべて引き継がれます。"
@@ -10673,9 +10885,6 @@ msgstr "{e}。それまでは元の値を使います"
 msgid "What it can use"
 msgstr "使えるもの"
 
-msgid "On"
-msgstr "オン"
-
 msgid "Listens to"
 msgstr "参照する音"
 
@@ -10975,9 +11184,6 @@ msgstr "ピンク"
 
 msgid "Skin"
 msgstr "肌"
-
-msgid "Off"
-msgstr "オフ"
 
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "選んでいない部分をすべてグレーにします。プレーヤー内だけの表示です"
@@ -11285,9 +11491,6 @@ msgstr "横長、YouTubeやテレビ向け"
 
 msgid "Tall, for phones"
 msgstr "縦長、スマホ向け"
-
-msgid "Square"
-msgstr "正方形"
 
 msgid "A little taller than wide, for posts"
 msgstr "少し縦長、投稿向け"
@@ -13840,9 +14043,6 @@ msgstr "左{}、右{}。ダブルクリックで中央に戻します"
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "{:.1} dB"
-msgstr "{:.1} dB"
-
 msgid "Click to type, drag to change"
 msgstr "クリックで入力、ドラッグで調整"
 
@@ -14988,7 +15188,7 @@ msgid "Looking for screens"
 msgstr "画面を検索中"
 
 msgid "Open the settings"
-msgstr ""
+msgstr "設定を開く"
 
 msgid "Look for screens and windows again"
 msgstr "画面とウィンドウをもう一度探す"
@@ -15000,43 +15200,40 @@ msgid "All of it"
 msgstr "全体"
 
 msgid "Your desktop is asking"
-msgstr ""
+msgstr "デスクトップが確認中です"
 
 msgid "A window, {w} x {h}"
-msgstr ""
+msgstr "ウィンドウ、{w} x {h}"
 
 msgid "A screen, {w} x {h}"
-msgstr ""
+msgstr "画面、{w} x {h}"
 
 msgid "The same as the last time"
-msgstr ""
+msgstr "前回と同じ"
 
 msgid "Nothing chosen yet"
-msgstr ""
+msgstr "まだ選ばれていません"
 
 msgid "Choose another"
-msgstr ""
+msgstr "選び直す"
 
 msgid "Only a part of it"
-msgstr ""
+msgstr "一部だけ"
 
 msgid "Your desktop does not remember this, so it asks again when the recording begins."
-msgstr ""
+msgstr "このデスクトップは選択を記憶しないため、録画開始時にもう一度尋ねます。"
 
 msgid "For a tutorial"
 msgstr "チュートリアル向け"
 
 msgid "A Mac shows keys only to programs that may watch everything you type. rustcut does not ask for that, so there are none in the video."
-msgstr ""
+msgstr "Macは、入力をすべて監視できるプログラムにだけキーを渡します。rustcutはその権限を求めないため、動画にキーは表示されません。"
 
 msgid "On Wayland no program sees clicks and keys. The spot works, without rings on clicks."
-msgstr ""
+msgstr "Waylandでは、どのプログラムもクリックやキーを検出できません。スポットは使えますが、クリックの輪は出ません。"
 
 msgid "On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is."
-msgstr ""
-
-msgid "Shortcuts"
-msgstr "ショートカット"
+msgstr "Waylandではどのプログラムもクリックやキーを検出できず、このデスクトップはマウスの位置も教えません。"
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
 msgstr "入力した内容はすべて動画とプロジェクトファイルに残ります。パスワードもです。"
@@ -15060,10 +15257,10 @@ msgid "Only sound"
 msgstr "音声のみ"
 
 msgid "Choose a screen or a window"
-msgstr ""
+msgstr "画面かウィンドウを選ぶ"
 
 msgid "Your desktop shows what there is"
-msgstr ""
+msgstr "選べるものはデスクトップが表示します"
 
 msgid "Drag over the picture to record only part of the screen, double click to take all of it"
 msgstr "画面の一部だけを録画するには画像の上をドラッグ、全体に戻すにはダブルクリック"
@@ -15150,7 +15347,7 @@ msgid "Show the time on the screen"
 msgstr "画面に時間を表示"
 
 msgid "On a Mac it is visible in the video, drag it to where it does not matter."
-msgstr ""
+msgstr "Macでは動画に映るので、邪魔にならない場所へドラッグしてください。"
 
 msgid "On Linux it is visible in the video, drag it to where it does not matter."
 msgstr "Linuxでは動画に映るので、邪魔にならない場所にドラッグしてください。"
@@ -15560,6 +15757,9 @@ msgstr "Discordにrustcutを表示"
 msgid "rpc rich presence status activity"
 msgstr "rpc リッチプレゼンス ステータス アクティビティ"
 
+msgid "stream deck control surface joystick joypad xbox playstation midi knob fader pedal foot switch shuttle hardware learn"
+msgstr "stream deck コントロールサーフェス ジョイスティック ゲームパッド コントローラー xbox playstation midi ノブ フェーダー ペダル フットスイッチ シャトル ハードウェア 学習 割り当て"
+
 msgid "keyboard keys hotkeys keymap"
 msgstr "キーボード キー ホットキー キー割り当て"
 
@@ -15757,6 +15957,9 @@ msgstr "保存領域"
 msgid "Updates and internet"
 msgstr "更新とインターネット"
 
+msgid "Gamepads and MIDI"
+msgstr "ゲームパッドとMIDI"
+
 msgid "Check this computer"
 msgstr "パソコンの診断"
 
@@ -15805,8 +16008,8 @@ msgstr "プロフィールには、何をしているか、動画の長さ、開
 msgid "Export or import settings"
 msgstr "設定の書き出し・読み込み"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "言語、外観、編集、再生、プロンプター、音声同期、ショートカット。認証情報、ネットワーク設定、履歴、フォルダー、ハードウェアはここに残ります。"
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr "言語、外観、編集、再生、プロンプター、音声同期、ショートカット、ゲームパッド、MIDI機器、ジョグホイールの割り当てです。認証情報、ネットワーク設定、履歴、フォルダー、ハードウェアの設定はここに残ります。"
 
 msgid "Printable key map"
 msgstr "印刷用ショートカット一覧"
@@ -15961,6 +16164,9 @@ msgstr "AI用フォルダー"
 msgid "Connect a program"
 msgstr "プログラムを接続"
 
+msgid "While the window of rustcut is in front, and never behind a question. Nothing runs while none is connected"
+msgstr "rustcutのウィンドウが最前面にあり、確認画面が出ていない間だけ働きます。機器がつながっていなければ何も動きません"
+
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "色味のないグレー。横にある動画の色が正しく見えます"
 
@@ -16080,9 +16286,6 @@ msgstr "キー割り当ての基準"
 
 msgid "My own"
 msgstr "自分の設定"
-
-msgid "Reset all"
-msgstr "すべてリセット"
 
 msgid "or"
 msgstr "または"
