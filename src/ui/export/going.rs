@@ -218,7 +218,7 @@ pub(super) fn finished(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) 
                 let r = ui.interact(rect, Id::unique("play the export"), Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
                 if !folder && job.set.format.video() {
                     let c = rect.center();
-                    ui.painter().circle_filled(c, 30.0, if r.hovered() { Color32::from_black_alpha(220) } else { theme::SHADE });
+                    ui.painter().circle_filled(c, 30.0, if r.hovered() { theme::SHADE.gamma_multiply(1.3) } else { theme::SHADE });
                     icons::paint(ui.painter(), c + vec2(1.0, 0.0), icons::PLAY, 28.0, theme::TEXT, true);
                 }
                 open.set(r.on_hover_text(t!("Opens it with the player of your system")).clicked());
