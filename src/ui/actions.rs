@@ -57,6 +57,7 @@ pub enum Action {
     Extract,
     Split,
     SplitScenes,
+    FindHighlights,
     TrimStart,
     TrimEnd,
     Freeze,
@@ -232,6 +233,7 @@ impl Action {
             Extract,
             Split,
             SplitScenes,
+            FindHighlights,
             TrimStart,
             TrimEnd,
             Freeze,
@@ -416,6 +418,7 @@ impl Action {
             Action::Extract => ("Remove the range and close the gap", "Quote"),
             Action::Split => ("Split at playhead", "Ctrl+B"),
             Action::SplitScenes => ("Split at scene changes", ""),
+            Action::FindHighlights => ("Find highlights", ""),
             Action::TrimStart => ("Trim start to playhead", "Q"),
             Action::TrimEnd => ("Trim end to playhead", "W"),
             Action::Freeze => ("Freeze frame", "Shift+F"),
@@ -573,6 +576,9 @@ impl Action {
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
             Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
+            Action::FindHighlights => {
+                "best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+            }
             Action::Blade => "razor knife scissors tool",
             Action::Select => "selection pointer tool",
             Action::TrimStart => "ripple top head previous edit",
@@ -643,7 +649,7 @@ impl Editor {
         if a == Action::Paste {
             return self.paste_latest();
         }
-        if self.source_focus && self.source_act(a) || self.keys_act(a) || self.mask_act(a) {
+        if self.highlights_act(a) || self.source_focus && self.source_act(a) || self.keys_act(a) || self.mask_act(a) {
             return;
         }
         let head = self.head();
@@ -742,6 +748,7 @@ impl Editor {
                 }
             }
             Action::SplitScenes => self.split_scenes(),
+            Action::FindHighlights => self.find_highlights(),
             Action::TrimStart | Action::TrimEnd => {
                 for id in self.under_head(head) {
                     let ripple = self.ripple;

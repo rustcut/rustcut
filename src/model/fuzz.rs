@@ -147,7 +147,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
     let ripple = d.yes();
     let near = p.clip(id).map_or(0, |c| if d.yes() { c.start } else { c.end() }) + d.small();
     let edge = if d.yes() { near } else { at };
-    let what = d.below(71);
+    let what = d.below(72);
     let few = d.small();
     let other = d.pick(&clips).and_then(|id| p.clip(id)).map_or(0, |c| c.family());
     let speed = [0.01, 0.1, 0.37, 1.0, 1.5, 8.0, 100.0, 1000.0][d.below(8)];
@@ -386,6 +386,18 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
                 1 => p.remove_folder(f),
                 2 if p.folder_fits(f, into) => p.folders.iter_mut().filter(|x| x.id == f).for_each(|x| x.inside = into),
                 _ => p.media.iter_mut().filter(|x| x.id == m).for_each(|m| (m.filed.folder, m.filed.stars) = (f, 3)),
+            }
+        }
+        71 => {
+            let from = d.below(70) as f64 / 7.0;
+            let part = |from: f64, long: f64| Highlight { from, to: from + long, peak: from + long / 2.0, why: vec![] };
+            let all = [part(from, 1.0 + few.abs() as f64 / 20.0), part(from + 7.0, 2.0)];
+            let of = if d.yes() { Of::File(m) } else { Of::Clip(id) };
+            let halved = |p: &Project, c: &mut Clip| c.anim(Param::Scale).v = p.h as f32 / 2160.0;
+            match d.below(3) {
+                0 => _ = p.mark_highlights(of, &all.map(|h| (h, String::new())), [1, 2, 3]),
+                1 => _ = p.highlights_in_a_row(of, &all, &halved),
+                _ => _ = p.highlights_apart(of, &all, d.yes(), if d.yes() { (1080, 1920) } else { (p.w, p.h) }, &halved),
             }
         }
         36 => match d.below(4) {

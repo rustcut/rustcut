@@ -4,6 +4,7 @@ mod formats;
 mod frame;
 mod hardware;
 mod hdr;
+mod highlights;
 mod inside;
 mod lacks;
 mod lottie;
@@ -30,6 +31,9 @@ mod tracker;
 pub use cache::*;
 pub use frame::*;
 pub use hardware::*;
+#[cfg(test)]
+pub use highlights::tests as made_up;
+pub use highlights::{liveliness, sound_part};
 pub use inside::*;
 pub use lacks::*;
 pub use lottie::*;

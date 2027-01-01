@@ -14,6 +14,7 @@ mod export;
 mod fetching;
 mod files;
 mod fonts;
+mod highlights;
 mod history;
 mod inspector;
 mod inspector_animation;
