@@ -118,6 +118,7 @@ fn running(ed: &Editor, ui: &mut Ui, st: &mut State) {
     let hint = t!("You can close this window and keep editing. The search finds the words of each file as soon as it is done.");
     if how_far(ui, r.prog.as_deref().unwrap_or(&idle), hint) {
         st.stop();
+        st.voices = speech::unheard_files(&ed.p);
     }
 }
 
@@ -141,6 +142,7 @@ fn go_on(ed: &mut Editor) {
     }
     let Some(&(voice, _)) = r.left.first() else {
         let Run { spoke, failed, why, .. } = ed.speech.files.run.take().unwrap();
+        ed.speech.files.open = false;
         if failed > 0 {
             ed.complain(tf!("Files that could not be listened to: {failed}. {why}"));
         }

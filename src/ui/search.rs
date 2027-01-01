@@ -62,6 +62,7 @@ enum Group {
     Clips,
     Markers,
     Files,
+    Said,
     Effects,
     Looks,
     Transitions,
@@ -75,7 +76,6 @@ enum Group {
     Sounds,
     Emoji,
     Settings,
-    Said,
     Elsewhere,
 }
 
@@ -388,15 +388,19 @@ enum Line {
 /// as many of a group are shown until somebody wants to see the others
 const FEW: usize = 5;
 
-/// How well a sentence fits. Somebody who types one word more likely means a thing of the program, with several in a row that
-/// were said like that only a name that has all of them is before it.
-fn said_fits(whole: &str) -> u32 {
-    if whole.split_whitespace().count() > 1 { 3 } else { 6 }
+/// How well a sentence fits. Who types one word more likely means a thing that is called so, and a sentence comes before those
+/// that only have to do with it. Several words that were said in a row are rarely anything else.
+fn said_fits(whole: &str, first: &Quote) -> u32 {
+    match (whole.contains(' '), first.whole) {
+        (true, _) => 3,
+        (_, true) => 4,
+        _ => 6,
+    }
 }
 
 /// The lines for what was typed. `said` are the sentences with it, and whether there are files nobody has listened to. `last` are
 /// the ones used last, `open` the groups that show everything.
-fn find(all: &[Entry], typed: &str, said: (usize, bool), last: &[String], open: &BTreeSet<Group>) -> Vec<Line> {
+fn find(all: &[Entry], typed: &str, said: (&[Quote], bool), last: &[String], open: &BTreeSet<Group>) -> Vec<Line> {
     let whole = lang::low(typed.trim());
     let mut out = vec![];
     // the later it was used the smaller, so the last one comes first
@@ -427,7 +431,7 @@ fn find(all: &[Entry], typed: &str, said: (usize, bool), last: &[String], open: 
         hits
     };
     let mut hits = rate(fit);
-    if hits.is_empty() && said.0 == 0 {
+    if hits.is_empty() && said.0.is_empty() {
         hits = rate(nearly);
         // the closest ones only, or a slip of the finger finds half of the emoji
         let best = hits.first().map_or(0, |h| h.0);
@@ -440,15 +444,15 @@ fn find(all: &[Entry], typed: &str, said: (usize, bool), last: &[String], open: 
             groups.push((*n, g));
         }
     }
-    groups.extend((said.0 > 0).then(|| (said_fits(&whole), Group::Said)));
+    groups.extend(said.0.first().map(|q| (said_fits(&whole, q), Group::Said)));
     groups.sort();
     for (_, g) in &groups {
         let mine: Vec<Line> = match g {
-            Group::Said => (0..said.0).map(Line::Quote).collect(),
+            Group::Said => (0..said.0.len()).map(Line::Quote).collect(),
             _ => hits.iter().map(|h| h.2).filter(|i| all[*i].what.group() == *g).map(Line::Hit).collect(),
         };
-        // one more line that says "1 more" would be no shorter
-        let few = if groups.len() == 1 || open.contains(g) || mine.len() == FEW + 1 { mine.len() } else { FEW };
+        // one more line that says "1 more" would be no shorter. Nobody would scroll down to find that files can be listened to
+        let few = if groups.len() == 1 && !said.1 || open.contains(g) || mine.len() == FEW + 1 { mine.len() } else { FEW };
         out.push(Line::Head(g.name()));
         out.extend(mine.iter().take(few));
         if mine.len() > few {
@@ -458,7 +462,7 @@ fn find(all: &[Entry], typed: &str, said: (usize, bool), last: &[String], open: 
             out.push(Line::Unheard);
         }
     }
-    if said.1 && said.0 == 0 {
+    if said.1 && said.0.is_empty() {
         out.extend([Line::Head(Group::Said.name()), Line::Unheard]);
     }
     if let Some(i) = sounds {
@@ -500,7 +504,7 @@ impl Search {
     fn again(&mut self, last: &[String]) {
         let talks = self.talks.as_ref();
         self.quotes = talks.map_or(vec![], |t| t.places.once(t.all.find(&self.typed)));
-        let said = (self.quotes.len(), talks.is_some_and(|t| t.unheard > 0));
+        let said = (&self.quotes[..], talks.is_some_and(|t| t.unheard > 0));
         self.lines = find(&self.all, &self.typed, said, last, &self.open);
     }
     /// The project is another one. What was said in it comes a moment later.
@@ -1003,7 +1007,7 @@ mod tests {
                 None
             }
         };
-        find(all, typed, (0, false), &[], &Default::default()).into_iter().filter_map(hit).collect()
+        find(all, typed, (&[], false), &[], &Default::default()).into_iter().filter_map(hit).collect()
     }
 
     #[test]
@@ -1073,7 +1077,7 @@ mod tests {
         let mut ed = editor(film());
         let all = all_of(&mut ed);
         for a in Action::ALL.iter().filter(|a| **a != Action::Search) {
-            let hits = find(&all, a.info().0, (0, false), &[], &Default::default());
+            let hits = find(&all, a.info().0, (&[], false), &[], &Default::default());
             let first = hits.iter().find_map(|l| if let Line::Hit(i) = l { Some(&all[*i].what) } else { None });
             assert!(matches!(first, Some(What::Run(b)) if b == a), "{a:?}");
         }
@@ -1094,7 +1098,7 @@ mod tests {
         let all = all_of(&mut ed);
         let find = |typed: &str, last: &[&str], open: &[Group]| {
             let last: Vec<String> = last.iter().map(|s| s.to_string()).collect();
-            super::find(&all, typed, (0, false), &last, &open.iter().copied().collect())
+            super::find(&all, typed, (&[], false), &last, &open.iter().copied().collect())
         };
         let name = |l: Line| if let Line::Hit(i) = l { all[i].name.as_str() } else { "" };
         let lines = find("", &["Emoji Fire", "Run Split", "Look Gone"], &[]);
@@ -1131,7 +1135,7 @@ mod tests {
         let mut worst = std::time::Duration::ZERO;
         for typed in ["e", "ev", "evening take 4", "heart", "gausian", "qwertyuiop", ""] {
             let start = std::time::Instant::now();
-            find(&all, typed, (0, false), &[], &Default::default());
+            find(&all, typed, (&[], false), &[], &Default::default());
             worst = worst.max(start.elapsed());
             println!("{typed}: {:?}", start.elapsed());
         }
