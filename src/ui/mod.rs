@@ -10,6 +10,7 @@ mod defaults;
 mod drag_out;
 mod editor;
 mod effect_files;
+mod exchange;
 mod export;
 mod fetching;
 mod files;

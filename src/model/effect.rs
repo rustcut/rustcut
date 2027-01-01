@@ -328,7 +328,7 @@ impl EffectNow {
             "bloom" => self.get("radius"),
             "chroma_key" => 0.08 + self.get("shrink").abs() + self.get("soft"),
             "blur" | "lens_blur" | "glow" | "pixelate" | "rgb_split" | "shadow" | "outline" | "long_shadow" => self.room(false),
-            "luma_key" | "deflicker" | "vignette" | "grain" | "posterise" | "rounded" | "flare" | "leaks" => 0.0,
+            "luma_key" | "deflicker" | "vignette" | "grain" | "posterise" | "rounded" | "flare" | "leaks" | "mouse" => 0.0,
             "snow" | "rain" | "sparks" | "smoke" | "confetti" | "dust" => 0.0,
             "flash" | "speed_lines" | "film_burn" | "colour_wave" => 0.0,
             "neon" => self.get("glow") + 0.02,

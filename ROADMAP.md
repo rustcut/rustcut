@@ -371,7 +371,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 
 **Capture and sharing**
 - [ ] Record the screen, a window, a game, the webcam and each sound source separately. *So far: all of it on Windows and on Linux with X11, seen working on a virtual X11 screen only. Nobody has tried a real webcam, the sound of the computer or Windows. No Wayland and no Mac.*
-- [ ] Show key presses, highlight the cursor and zoom on clicks
+- [ ] Show key presses, highlight the cursor and zoom on clicks *So far: all three, as things one can change afterwards, seen working on a virtual X11 screen. Nobody has tried Windows, and there is none for the Mac and Wayland.*
 - [x] Safe zones for TikTok, Reels and Shorts
 - [ ] Optional upload to YouTube, TikTok and other sites, using your own account. *So far: after an export their upload pages open in the browser, with title, chapters and credits to copy. What a real upload needs is in [docs/UPLOAD.md](docs/UPLOAD.md).*
 - [ ] Thumbnail maker
@@ -440,7 +440,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Copy from camera cards with checksums
 - [ ] Timecode, drop frame, reel names and burned-in information
 - [ ] Old camera, DVD and television footage without comb lines. *So far: smoothed out by itself when the file says it has them, or in Note and details of a file. Only tried with a computed film.*
-- [ ] EDL, FCPXML, AAF and OpenTimelineIO, and projects of Premiere and Resolve
+- [ ] EDL, FCPXML, AAF and OpenTimelineIO, and projects of Premiere and Resolve. *So far: a timeline goes out to Premiere Pro, DaVinci Resolve and Final Cut Pro, and as EDL. Checked with readers of others, nobody has opened one in those programs yet. Nothing comes in.*
 - [ ] Quality check after export: black frames, silence, clipping and flashing. *So far: all but flashing, each place is a button that leads there.*
 - [ ] Limits for line length, line count and reading speed. *So far: the list of captions marks those that are too fast to read.*
 - [ ] Compare two versions of a timeline

@@ -160,6 +160,11 @@ msgstr "No se pudo grabar la pantalla: no llegó ninguna imagen"
 msgid "The screen could not be recorded: {said}"
 msgstr "No se pudo grabar la pantalla: {said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -416,6 +421,148 @@ msgstr "no se pudo abrir {}: {}"
 msgid "{} got shorter while it was copied"
 msgstr "{} se acortó mientras se copiaba"
 
+# ---------- exchange/mod.rs ----------
+
+msgid "Premiere Pro"
+msgstr ""
+
+msgid "DaVinci Resolve"
+msgstr ""
+
+msgid "Final Cut Pro"
+msgstr ""
+
+msgid "Another one (EDL)"
+msgstr ""
+
+msgid "In Premiere Pro, choose File, Import and open the new sequence."
+msgstr ""
+
+msgid "In DaVinci Resolve, choose File, Import, Timeline."
+msgstr ""
+
+msgid "In Final Cut Pro, choose File, Import, XML."
+msgstr ""
+
+msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
+msgstr ""
+
+msgid "Words under a beep. They can be heard again there"
+msgstr ""
+
+msgid "Files that aren't there"
+msgstr ""
+
+msgid "Effects"
+msgstr "Efectos"
+
+msgid "Masks"
+msgstr "Máscaras"
+
+msgid "Cutouts by another track"
+msgstr ""
+
+msgid "Shapes, colours and other pictures made in rustcut"
+msgstr ""
+
+msgid "Adjustment layers"
+msgstr ""
+
+msgid "360° views"
+msgstr ""
+
+msgid "Animations that do more than move, turn, scale or fade"
+msgstr ""
+
+msgid "Stretching in one direction"
+msgstr ""
+
+msgid "Mirroring"
+msgstr ""
+
+msgid "Blend modes"
+msgstr ""
+
+msgid "Files that other programs read differently"
+msgstr ""
+
+msgid "Changing speed. The clip gets its average speed"
+msgstr ""
+
+msgid "Long freeze frames. They move very slowly there"
+msgstr ""
+
+msgid "Titles"
+msgstr ""
+
+msgid "The look of titles. Words, font, size and colour stay"
+msgstr ""
+
+msgid "Special transitions. They become crossfades"
+msgstr ""
+
+msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
+msgstr ""
+
+msgid "Generated frames in slow motion"
+msgstr ""
+
+msgid "Motion blur"
+msgstr "Desenf. movimiento"
+
+msgid "Position, size, rotation, crop and opacity"
+msgstr ""
+
+msgid "Compound clips"
+msgstr ""
+
+msgid "Clips that are switched off, and hidden tracks"
+msgstr ""
+
+msgid "Sound effects and repairs"
+msgstr ""
+
+msgid "Panning and changed channels"
+msgstr ""
+
+msgid "Volume and fades"
+msgstr ""
+
+msgid "Volume above +12 dB. That's the most there"
+msgstr ""
+
+msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
+msgstr ""
+
+msgid "Switching cameras. Every cut keeps the camera it shows"
+msgstr ""
+
+msgid "Other takes"
+msgstr ""
+
+msgid "Colours of clips and markers"
+msgstr ""
+
+msgid "Music ends with the last frame, as in an export"
+msgstr ""
+
+msgid "Captions are saved as SRT files next to it"
+msgstr ""
+
+msgid "Master"
+msgstr "Máster"
+
+# ---------- exchange/send.rs ----------
+
+msgid "Clips"
+msgstr "Clips"
+
+msgid "There is not enough room in this folder. It takes about {:.1} GB"
+msgstr ""
+
+msgid "The timeline is empty, there is nothing to export yet."
+msgstr "La línea de tiempo está vacía, todavía no hay nada que exportar."
+
 # ---------- export/captions.rs ----------
 
 msgid "Could not open {name}: {e}"
@@ -588,7 +735,7 @@ msgid "{}: following an object failed: {e}"
 msgstr "{}: falló el seguimiento de un objeto: {e}"
 
 msgid "{}: it could not be read to the end. Remove \"Shake reduction\" and \"Flicker removal\" from its clips to export without them"
-msgstr "{}: no se pudo leer hasta el final. Quita «Reducción de temblor» y «Quitar parpadeo» de sus clips para exportar sin ellos"
+msgstr "{}: no se pudo leer hasta el final. Quita «Estabilizar» y «Quitar parpadeo» de sus clips para exportar sin ellos"
 
 msgid "Analysing the camera movement"
 msgstr "Analizando el movimiento de cámara"
@@ -739,9 +886,6 @@ msgstr "Más de 1 min"
 
 msgid "All kinds"
 msgstr "De todo tipo"
-
-msgid "Effects"
-msgstr "Efectos"
 
 msgid "Places"
 msgstr "Ambientes"
@@ -895,6 +1039,9 @@ msgstr "Cámara web"
 
 msgid "Computer"
 msgstr "Equipo"
+
+msgid "Keys"
+msgstr ""
 
 msgid "Slot"
 msgstr "Espacio"
@@ -1623,7 +1770,7 @@ msgstr "El margen es «soft» u «open», después una longitud y cuántas veces
 # ---------- model/effects/blur.rs ----------
 
 msgid "Gaussian blur"
-msgstr "Desenfoque gaussiano"
+msgstr "Desenf. gaussiano"
 
 msgid "soft defocus smooth unsharp"
 msgstr "desenfoque suave difuminar borroso gaussiano blur suavizar"
@@ -1632,7 +1779,7 @@ msgid "Radius"
 msgstr "Radio"
 
 msgid "Directional blur"
-msgstr "Desenfoque de movimiento"
+msgstr "Desenf. direccional"
 
 msgid "motion speed smear linear streak"
 msgstr "movimiento velocidad estela barrido lineal blur direccional rastro"
@@ -1653,7 +1800,7 @@ msgid "Centre"
 msgstr "Centro"
 
 msgid "Zoom blur"
-msgstr "Desenfoque de zoom"
+msgstr "Desenf. de zoom"
 
 msgid "speed rush radial burst focus"
 msgstr "velocidad zoom radial estallido foco acelerar"
@@ -2012,9 +2159,6 @@ msgstr "Golpes"
 msgid "Zoom"
 msgstr "Zoom"
 
-msgid "Motion blur"
-msgstr "Desenfoque de movimiento"
-
 msgid "Lens zoom"
 msgstr ""
 
@@ -2162,7 +2306,7 @@ msgstr "Sombra"
 msgid "Zoom tunnel"
 msgstr ""
 
-msgid "endless infinite zoom droste picture in picture feedback loop recursion hypnotic trippy edit"
+msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
 msgstr ""
 
 msgid "Next size"
@@ -2410,8 +2554,20 @@ msgstr ""
 msgid "Film burn"
 msgstr "Película quemada"
 
-msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage transition edit"
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
 msgstr ""
+
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "Anillo"
 
 # ---------- model/effects/particles.rs ----------
 
@@ -2505,7 +2661,7 @@ msgid "Corners"
 msgstr "Esquinas"
 
 msgid "Shake reduction"
-msgstr "Reducción de temblor"
+msgstr "Estabilizar"
 
 msgid "stabilise stabilize steady warp shaky handheld camera smooth gimbal"
 msgstr "estabilizar estabilización firme temblorosa en mano cámara suave gimbal"
@@ -2641,7 +2797,7 @@ msgid "Middle"
 msgstr "Centrado"
 
 msgid "Rounded corners"
-msgstr "Esquinas redondeadas"
+msgstr "Esquinas curvas"
 
 msgid "round border radius circle pill crop"
 msgstr "redondo borde radio círculo píldora recortar"
@@ -3526,6 +3682,12 @@ msgstr "Un texto puede tener hasta 12 contornos, sombras y resplandores más"
 msgid "A text can have up to 2000 parts that look different"
 msgstr "Un texto puede tener hasta 2000 partes con distinto aspecto"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "El guion puede tener hasta 200000 caracteres"
 
@@ -3913,9 +4075,6 @@ msgstr "Hecho"
 
 msgid "Bar"
 msgstr "Barra"
-
-msgid "Ring"
-msgstr "Anillo"
 
 msgid "Rest"
 msgstr "Resto"
@@ -4365,7 +4524,7 @@ msgid "both ends distance between"
 msgstr "ambos extremos distancia entre"
 
 msgid "Dashed arrow"
-msgstr "Flecha discontinua"
+msgstr "Flecha de trazos"
 
 msgid "dotted line point way route"
 msgstr "línea de puntos señalar camino ruta"
@@ -4440,7 +4599,7 @@ msgid "polygon six"
 msgstr "polígono seis"
 
 msgid "Focus corners"
-msgstr "Esquinas de enfoque"
+msgstr "Visor"
 
 msgid "camera viewfinder frame target"
 msgstr "cámara visor marco objetivo"
@@ -6461,6 +6620,9 @@ msgstr "Guardar como"
 msgid "Collect files"
 msgstr "Reunir archivos"
 
+msgid "Timeline for another editor"
+msgstr ""
+
 msgid "Import media"
 msgstr "Importar medios"
 
@@ -6950,6 +7112,9 @@ msgstr "censurar pitido bip groserías tacos palabrotas ocultar silenciar transc
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "auto automático subtítulos transcribir transcripción reconocimiento reconocer whisper voz texto"
+
+msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
+msgstr ""
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "archivar copiar reunir empaquetar consolidar respaldo copia de seguridad medios otro equipo otra computadora"
@@ -7870,6 +8035,106 @@ msgstr "Los proyectos que lo usan conservan su copia"
 msgid "Could not delete {name}: {}"
 msgstr "No se pudo borrar {name}: {}"
 
+# ---------- ui/exchange.rs ----------
+
+msgid "My video"
+msgstr "Mi video"
+
+msgid "Or"
+msgstr ""
+
+msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
+msgstr ""
+
+msgid "Making files of clips: {} of {}"
+msgstr ""
+
+msgid "{} of {} copied"
+msgstr "{} de {} copiados"
+
+msgid "Looking at the files..."
+msgstr "Revisando los archivos..."
+
+msgid "You can go on working. What you change now is not in it."
+msgstr ""
+
+msgid "The timeline is ready."
+msgstr ""
+
+msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
+msgstr ""
+
+msgid "For"
+msgstr ""
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid "Copy the media too, into one folder with the timeline"
+msgstr ""
+
+msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
+msgstr ""
+
+msgid "Make video files of clips that would look different"
+msgstr ""
+
+msgid "They look and sound as they do here, but their effects can't be changed there any more"
+msgstr ""
+
+msgid "1 clip, about {size}"
+msgstr ""
+
+msgid "{n} clips, about {size}"
+msgstr ""
+
+msgid "Titles too"
+msgstr ""
+
+msgid "Without this they are text you can still edit, in a plainer look"
+msgstr ""
+
+msgid "Looking at the timeline..."
+msgstr ""
+
+msgid "Give it a name."
+msgstr ""
+
+msgid "There is no folder with this name. Click Change to choose one."
+msgstr "No hay ninguna carpeta con este nombre. Haz clic en Cambiar para elegir una."
+
+msgid "Save timeline"
+msgstr ""
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Everything on the timeline goes along."
+msgstr ""
+
+msgid "Not everything goes along:"
+msgstr ""
+
+msgid "{first} and {more} more"
+msgstr "{first} y {more} más"
+
+msgid "Stopped, nothing was left behind"
+msgstr "Detenido, no quedó nada a medias"
+
 # ---------- ui/export/choice.rs ----------
 
 msgid "blocky, tiny file"
@@ -7897,9 +8162,6 @@ msgid "{name} stems"
 msgstr "{name} pistas"
 
 # ---------- ui/export/mod.rs ----------
-
-msgid "My video"
-msgstr "Mi video"
 
 msgid "PNG pictures in a new folder"
 msgstr "Imágenes PNG en una carpeta nueva"
@@ -7943,14 +8205,8 @@ msgstr "Imagen de este fotograma"
 msgid ", {} long"
 msgstr ", duración {}"
 
-msgid "The timeline is empty, there is nothing to export yet."
-msgstr "La línea de tiempo está vacía, todavía no hay nada que exportar."
-
 msgid "Give the video a name."
 msgstr "Ponle un nombre al video."
-
-msgid "There is no folder with this name. Click Change to choose one."
-msgstr "No hay ninguna carpeta con este nombre. Haz clic en Cambiar para elegir una."
 
 msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
 msgstr "DNxHR necesita al menos 256 x 120. ProRes puede ser más pequeño."
@@ -8041,23 +8297,6 @@ msgstr "Copiar créditos"
 
 msgid "Copied, paste it into the description of your video"
 msgstr "Copiado, pégalo en la descripción de tu video"
-
-msgctxt "in the video"
-msgid "Name"
-msgstr "Nombre"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "Nombre"
-
-msgid "Name"
-msgstr "Nombre"
-
-msgid "Folder"
-msgstr "Carpeta"
-
-msgid "Change"
-msgstr "Cambiar"
 
 msgid "Resolution"
 msgstr "Resolución"
@@ -8271,9 +8510,6 @@ msgstr "Codificador: {}. "
 
 msgid "{by}You can close this window and keep editing."
 msgstr "{by}Puedes cerrar esta ventana y seguir editando."
-
-msgid "Cancel"
-msgstr "Cancelar"
 
 msgid "Worth another look before you send it"
 msgstr "Conviene revisarlo antes de enviarlo"
@@ -8518,9 +8754,6 @@ msgstr "{} de {}"
 msgid "My project"
 msgstr "Mi proyecto"
 
-msgid "{} of {} copied"
-msgstr "{} de {} copiados"
-
 msgid "You can go on working. What you change now is not in the copy."
 msgstr "Puedes seguir trabajando. Lo que cambies ahora no entra en la copia."
 
@@ -8532,9 +8765,6 @@ msgstr "Copia este proyecto y sus videos, sonidos e imágenes en una carpeta nue
 
 msgid "Also files that are not on a timeline"
 msgstr "También archivos que no están en una línea de tiempo"
-
-msgid "Looking at the files..."
-msgstr "Revisando los archivos..."
 
 msgid "1 file, {size}"
 msgstr "1 archivo, {size}"
@@ -8553,12 +8783,6 @@ msgstr "Las fuentes y los plugins no se copian, el otro equipo necesita: {}"
 
 msgid "Collect"
 msgstr "Reunir"
-
-msgid "{first} and {more} more"
-msgstr "{first} y {more} más"
-
-msgid "Stopped, nothing was left behind"
-msgstr "Detenido, no quedó nada a medias"
 
 # ---------- ui/files/drafts.rs ----------
 
@@ -8624,6 +8848,9 @@ msgstr "{e}. Se abrió sin nombre, así que su archivo queda como estaba"
 
 msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "Aún se están copiando archivos. Espera a que terminen, o detenlo primero"
+
+msgid "The timeline is still being written. Wait for it, or stop that first"
+msgstr ""
 
 msgid "An export is still running"
 msgstr "Todavía hay una exportación en marcha"
@@ -8963,9 +9190,6 @@ msgstr "Posición, tamaño y rotación"
 msgid "Crop"
 msgstr "Reencuadre"
 
-msgid "Masks"
-msgstr "Máscaras"
-
 msgid "Opacity and blending"
 msgstr "Opacidad y fusión"
 
@@ -9085,6 +9309,41 @@ msgstr "1 clip"
 
 msgid "From {name} to {to}"
 msgstr "De {name} a {to}"
+
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -9581,6 +9840,10 @@ msgstr "A las siguientes"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "Todas las claves después de esta toman la forma que ves ahora"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "Todas las claves"
@@ -12208,9 +12471,6 @@ msgstr "Aquí cada pista con sonido tiene un fader."
 msgid "Solo: hear only this one. {}+click: switch off all other solos"
 msgstr "Solo: oír solo esta. {}+clic: apaga todos los demás solos"
 
-msgid "Master"
-msgstr "Máster"
-
 msgid "Move the mixer: beside the player for long faders, under the timeline for many tracks"
 msgstr "Mover el mezclador: junto al reproductor para faders largos, bajo la línea de tiempo para muchas pistas"
 
@@ -13417,6 +13677,18 @@ msgstr "Solo {w} x {h}"
 msgid "All of it"
 msgstr "Toda"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "Atajos"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "Buscando webcams"
 
@@ -13750,9 +14022,6 @@ msgstr "Mostrar rustcut en Discord"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence estado actividad"
-
-msgid "Shortcuts"
-msgstr "Atajos"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "teclado teclas atajos mapa de teclas"
@@ -14200,9 +14469,6 @@ msgstr "Archivos descargados"
 
 msgid "Models"
 msgstr "Modelos"
-
-msgid "Clips"
-msgstr "Clips"
 
 msgid "Playing"
 msgstr "Reproducción"

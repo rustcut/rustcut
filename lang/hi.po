@@ -160,6 +160,11 @@ msgstr "स्क्रीन रिकॉर्ड नहीं हो सक�
 msgid "The screen could not be recorded: {said}"
 msgstr "स्क्रीन रिकॉर्ड नहीं हो सकी: {said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -415,6 +420,148 @@ msgstr "{} नहीं खुल सका: {}"
 
 msgid "{} got shorter while it was copied"
 msgstr "कॉपी होते समय {} छोटी हो गई"
+
+# ---------- exchange/mod.rs ----------
+
+msgid "Premiere Pro"
+msgstr ""
+
+msgid "DaVinci Resolve"
+msgstr ""
+
+msgid "Final Cut Pro"
+msgstr ""
+
+msgid "Another one (EDL)"
+msgstr ""
+
+msgid "In Premiere Pro, choose File, Import and open the new sequence."
+msgstr ""
+
+msgid "In DaVinci Resolve, choose File, Import, Timeline."
+msgstr ""
+
+msgid "In Final Cut Pro, choose File, Import, XML."
+msgstr ""
+
+msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
+msgstr ""
+
+msgid "Words under a beep. They can be heard again there"
+msgstr ""
+
+msgid "Files that aren't there"
+msgstr ""
+
+msgid "Effects"
+msgstr "इफ़ेक्ट"
+
+msgid "Masks"
+msgstr "मास्क"
+
+msgid "Cutouts by another track"
+msgstr ""
+
+msgid "Shapes, colours and other pictures made in rustcut"
+msgstr ""
+
+msgid "Adjustment layers"
+msgstr ""
+
+msgid "360° views"
+msgstr ""
+
+msgid "Animations that do more than move, turn, scale or fade"
+msgstr ""
+
+msgid "Stretching in one direction"
+msgstr ""
+
+msgid "Mirroring"
+msgstr ""
+
+msgid "Blend modes"
+msgstr ""
+
+msgid "Files that other programs read differently"
+msgstr ""
+
+msgid "Changing speed. The clip gets its average speed"
+msgstr ""
+
+msgid "Long freeze frames. They move very slowly there"
+msgstr ""
+
+msgid "Titles"
+msgstr ""
+
+msgid "The look of titles. Words, font, size and colour stay"
+msgstr ""
+
+msgid "Special transitions. They become crossfades"
+msgstr ""
+
+msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
+msgstr ""
+
+msgid "Generated frames in slow motion"
+msgstr ""
+
+msgid "Motion blur"
+msgstr "मोशन ब्लर"
+
+msgid "Position, size, rotation, crop and opacity"
+msgstr ""
+
+msgid "Compound clips"
+msgstr ""
+
+msgid "Clips that are switched off, and hidden tracks"
+msgstr ""
+
+msgid "Sound effects and repairs"
+msgstr ""
+
+msgid "Panning and changed channels"
+msgstr ""
+
+msgid "Volume and fades"
+msgstr ""
+
+msgid "Volume above +12 dB. That's the most there"
+msgstr ""
+
+msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
+msgstr ""
+
+msgid "Switching cameras. Every cut keeps the camera it shows"
+msgstr ""
+
+msgid "Other takes"
+msgstr ""
+
+msgid "Colours of clips and markers"
+msgstr ""
+
+msgid "Music ends with the last frame, as in an export"
+msgstr ""
+
+msgid "Captions are saved as SRT files next to it"
+msgstr ""
+
+msgid "Master"
+msgstr "मास्टर"
+
+# ---------- exchange/send.rs ----------
+
+msgid "Clips"
+msgstr "क्लिप"
+
+msgid "There is not enough room in this folder. It takes about {:.1} GB"
+msgstr ""
+
+msgid "The timeline is empty, there is nothing to export yet."
+msgstr "टाइमलाइन खाली है, अभी एक्सपोर्ट करने को कुछ नहीं है।"
 
 # ---------- export/captions.rs ----------
 
@@ -740,9 +887,6 @@ msgstr "1 min से ज़्यादा"
 msgid "All kinds"
 msgstr "सभी तरह के"
 
-msgid "Effects"
-msgstr "इफ़ेक्ट"
-
 msgid "Places"
 msgstr "जगहें"
 
@@ -895,6 +1039,9 @@ msgstr "वेबकैम"
 
 msgid "Computer"
 msgstr "कंप्यूटर"
+
+msgid "Keys"
+msgstr ""
 
 msgid "Slot"
 msgstr "स्लॉट"
@@ -2012,9 +2159,6 @@ msgstr "हिट"
 msgid "Zoom"
 msgstr "ज़ूम"
 
-msgid "Motion blur"
-msgstr "मोशन ब्लर"
-
 msgid "Lens zoom"
 msgstr ""
 
@@ -2162,7 +2306,7 @@ msgstr "शैडो"
 msgid "Zoom tunnel"
 msgstr ""
 
-msgid "endless infinite zoom droste picture in picture feedback loop recursion hypnotic trippy edit"
+msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
 msgstr ""
 
 msgid "Next size"
@@ -2410,8 +2554,20 @@ msgstr ""
 msgid "Film burn"
 msgstr "फ़िल्म बर्न"
 
-msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage transition edit"
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
 msgstr ""
+
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "रिंग"
 
 # ---------- model/effects/particles.rs ----------
 
@@ -3526,6 +3682,12 @@ msgstr "एक टेक्स्ट में ज़्यादा से ज�
 msgid "A text can have up to 2000 parts that look different"
 msgstr "एक टेक्स्ट में अलग दिखने वाले ज़्यादा से ज़्यादा 2000 हिस्से हो सकते हैं"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "स्क्रिप्ट में ज़्यादा से ज़्यादा 200000 अक्षर हो सकते हैं"
 
@@ -3913,9 +4075,6 @@ msgstr "पूरा"
 
 msgid "Bar"
 msgstr "बार"
-
-msgid "Ring"
-msgstr "रिंग"
 
 msgid "Rest"
 msgstr "बाकी"
@@ -6461,6 +6620,9 @@ msgstr "नए नाम से सेव करें"
 msgid "Collect files"
 msgstr "फ़ाइलें इकट्ठा करें"
 
+msgid "Timeline for another editor"
+msgstr ""
+
 msgid "Import media"
 msgstr "मीडिया इम्पोर्ट करें"
 
@@ -6950,6 +7112,9 @@ msgstr "सेंसर बीप गाली छिपाना म्यू�
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "ऑटो ऑटोमैटिक कैप्शन सबटाइटल ट्रांसक्राइब ट्रांसक्रिप्ट रिकग्निशन whisper आवाज़ टेक्स्ट"
+
+msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
+msgstr ""
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "आर्काइव कॉपी इकट्ठा पैकेज बैकअप मीडिया दूसरा कंप्यूटर"
@@ -7870,6 +8035,106 @@ msgstr "इसे इस्तेमाल करने वाले प्र�
 msgid "Could not delete {name}: {}"
 msgstr "{name} डिलीट नहीं हो सका: {}"
 
+# ---------- ui/exchange.rs ----------
+
+msgid "My video"
+msgstr "मेरा वीडियो"
+
+msgid "Or"
+msgstr ""
+
+msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
+msgstr ""
+
+msgid "Making files of clips: {} of {}"
+msgstr ""
+
+msgid "{} of {} copied"
+msgstr "{2} में से {1} कॉपी हुईं"
+
+msgid "Looking at the files..."
+msgstr "फ़ाइलें देख रहे हैं..."
+
+msgid "You can go on working. What you change now is not in it."
+msgstr ""
+
+msgid "The timeline is ready."
+msgstr ""
+
+msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
+msgstr ""
+
+msgid "For"
+msgstr ""
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "नाम"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "नाम"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Folder"
+msgstr "फ़ोल्डर"
+
+msgid "Change"
+msgstr "बदलें"
+
+msgid "Copy the media too, into one folder with the timeline"
+msgstr ""
+
+msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
+msgstr ""
+
+msgid "Make video files of clips that would look different"
+msgstr ""
+
+msgid "They look and sound as they do here, but their effects can't be changed there any more"
+msgstr ""
+
+msgid "1 clip, about {size}"
+msgstr ""
+
+msgid "{n} clips, about {size}"
+msgstr ""
+
+msgid "Titles too"
+msgstr ""
+
+msgid "Without this they are text you can still edit, in a plainer look"
+msgstr ""
+
+msgid "Looking at the timeline..."
+msgstr ""
+
+msgid "Give it a name."
+msgstr ""
+
+msgid "There is no folder with this name. Click Change to choose one."
+msgstr "इस नाम का कोई फ़ोल्डर नहीं है। चुनने के लिए “बदलें” पर क्लिक करें।"
+
+msgid "Save timeline"
+msgstr ""
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Everything on the timeline goes along."
+msgstr ""
+
+msgid "Not everything goes along:"
+msgstr ""
+
+msgid "{first} and {more} more"
+msgstr "{first} और {more} और"
+
+msgid "Stopped, nothing was left behind"
+msgstr "रोक दिया, पीछे कुछ नहीं छूटा"
+
 # ---------- ui/export/choice.rs ----------
 
 msgid "blocky, tiny file"
@@ -7897,9 +8162,6 @@ msgid "{name} stems"
 msgstr "{name} स्टेम"
 
 # ---------- ui/export/mod.rs ----------
-
-msgid "My video"
-msgstr "मेरा वीडियो"
 
 msgid "PNG pictures in a new folder"
 msgstr "नए फ़ोल्डर में PNG तस्वीरें"
@@ -7943,14 +8205,8 @@ msgstr "इस फ़्रेम की तस्वीर"
 msgid ", {} long"
 msgstr ", लंबाई {}"
 
-msgid "The timeline is empty, there is nothing to export yet."
-msgstr "टाइमलाइन खाली है, अभी एक्सपोर्ट करने को कुछ नहीं है।"
-
 msgid "Give the video a name."
 msgstr "वीडियो को कोई नाम दें।"
-
-msgid "There is no folder with this name. Click Change to choose one."
-msgstr "इस नाम का कोई फ़ोल्डर नहीं है। चुनने के लिए “बदलें” पर क्लिक करें।"
 
 msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
 msgstr "DNxHR कम से कम 256 x 120 होना चाहिए। ProRes इससे छोटा हो सकता है।"
@@ -8041,23 +8297,6 @@ msgstr "क्रेडिट कॉपी करें"
 
 msgid "Copied, paste it into the description of your video"
 msgstr "कॉपी हो गया, इसे अपने वीडियो के डिस्क्रिप्शन में पेस्ट करें"
-
-msgctxt "in the video"
-msgid "Name"
-msgstr "नाम"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "नाम"
-
-msgid "Name"
-msgstr "नाम"
-
-msgid "Folder"
-msgstr "फ़ोल्डर"
-
-msgid "Change"
-msgstr "बदलें"
 
 msgid "Resolution"
 msgstr "रिज़ॉल्यूशन"
@@ -8271,9 +8510,6 @@ msgstr "एन्कोडर: {}। "
 
 msgid "{by}You can close this window and keep editing."
 msgstr "{by}आप यह विंडो बंद करके एडिटिंग जारी रख सकते हैं।"
-
-msgid "Cancel"
-msgstr "रद्द करें"
 
 msgid "Worth another look before you send it"
 msgstr "भेजने से पहले एक बार और देख लें"
@@ -8518,9 +8754,6 @@ msgstr "{2} में से {1}"
 msgid "My project"
 msgstr "मेरा प्रोजेक्ट"
 
-msgid "{} of {} copied"
-msgstr "{2} में से {1} कॉपी हुईं"
-
 msgid "You can go on working. What you change now is not in the copy."
 msgstr "आप काम करते रह सकते हैं। अभी जो बदलेंगे वह कॉपी में नहीं होगा।"
 
@@ -8532,9 +8765,6 @@ msgstr "इस प्रोजेक्ट और उसके वीडिय�
 
 msgid "Also files that are not on a timeline"
 msgstr "वे फ़ाइलें भी जो किसी टाइमलाइन पर नहीं हैं"
-
-msgid "Looking at the files..."
-msgstr "फ़ाइलें देख रहे हैं..."
 
 msgid "1 file, {size}"
 msgstr "1 फ़ाइल, {size}"
@@ -8553,12 +8783,6 @@ msgstr "फ़ॉन्ट और प्लगइन कॉपी नहीं �
 
 msgid "Collect"
 msgstr "इकट्ठा करें"
-
-msgid "{first} and {more} more"
-msgstr "{first} और {more} और"
-
-msgid "Stopped, nothing was left behind"
-msgstr "रोक दिया, पीछे कुछ नहीं छूटा"
 
 # ---------- ui/files/drafts.rs ----------
 
@@ -8624,6 +8848,9 @@ msgstr "{e}। इसे बिना नाम के खोला गया, �
 
 msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "फ़ाइलें अभी कॉपी हो रही हैं। रुकें, या पहले इसे रोकें"
+
+msgid "The timeline is still being written. Wait for it, or stop that first"
+msgstr ""
 
 msgid "An export is still running"
 msgstr "एक एक्सपोर्ट अभी चल रहा है"
@@ -8963,9 +9190,6 @@ msgstr "पोज़िशन, साइज़ और रोटेशन"
 msgid "Crop"
 msgstr "क्रॉप"
 
-msgid "Masks"
-msgstr "मास्क"
-
 msgid "Opacity and blending"
 msgstr "ओपेसिटी और ब्लेंडिंग"
 
@@ -9085,6 +9309,41 @@ msgstr "1 क्लिप"
 
 msgid "From {name} to {to}"
 msgstr "{name} से: {to}"
+
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -9581,6 +9840,10 @@ msgstr "बाद की सभी पर"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "इसके बाद की सभी की को अभी दिख रहा शेप मिलता है"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "सभी की"
@@ -12208,9 +12471,6 @@ msgstr "आवाज़ वाले हर ट्रैक का फ़ेड�
 msgid "Solo: hear only this one. {}+click: switch off all other solos"
 msgstr "सोलो: सिर्फ़ यही सुनें। {}+क्लिक: बाकी सारे सोलो बंद करें"
 
-msgid "Master"
-msgstr "मास्टर"
-
 msgid "Move the mixer: beside the player for long faders, under the timeline for many tracks"
 msgstr "मिक्सर खिसकाएँ: लंबे फ़ेडर के लिए प्लेयर के बगल में, कई ट्रैक के लिए टाइमलाइन के नीचे"
 
@@ -13417,6 +13677,18 @@ msgstr "इसका सिर्फ़ {w} x {h}"
 msgid "All of it"
 msgstr "पूरी"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "शॉर्टकट"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "वेबकैम खोज रहे हैं"
 
@@ -13750,9 +14022,6 @@ msgstr "Discord में rustcut दिखाएँ"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence स्टेटस एक्टिविटी"
-
-msgid "Shortcuts"
-msgstr "शॉर्टकट"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "कीबोर्ड की हॉटकी कीमैप शॉर्टकट"
@@ -14200,9 +14469,6 @@ msgstr "डाउनलोड की हुई फ़ाइलें"
 
 msgid "Models"
 msgstr "मॉडल"
-
-msgid "Clips"
-msgstr "क्लिप"
 
 msgid "Playing"
 msgstr "प्लेबैक"

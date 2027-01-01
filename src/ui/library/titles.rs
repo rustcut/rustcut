@@ -429,6 +429,8 @@ mod tests {
 
     #[test]
     fn titles_fit_every_shape_of_a_video() {
+        // all of them at once, for whoever translates
+        let mut broken = vec![];
         for lang in &crate::lang::ALL {
             crate::lang::speak(lang.code);
             for size in [(1920, 1080), (1080, 1920), (1080, 1080), (2560, 1080)] {
@@ -452,7 +454,9 @@ mod tests {
                             && s.wide.is_none()
                         {
                             let last = ed.renderer.places(&p, c).last().map_or(0, |l| l.line);
-                            assert_eq!(last + 1, s.text.lines().count(), "{what}: {}", s.text);
+                            if last + 1 != s.text.lines().count() {
+                                broken.push(format!("{what}: {}", s.text));
+                            }
                         }
                         assert!(a[0] > 0.0 && a[1] > 0.0 && b[1] < canvas.1 && b[0] < canvas.0, "{what}: {a:?} {b:?}");
                     }
@@ -463,6 +467,7 @@ mod tests {
             }
         }
         crate::lang::speak("en");
+        assert!(broken.is_empty(), "these do not fit into their lines: {broken:#?}");
     }
 
     #[test]

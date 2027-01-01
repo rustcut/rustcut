@@ -15,7 +15,8 @@ impl Project {
             let mut gone = 0;
             t.clips.retain_mut(|c| {
                 if ids.contains(&c.id) {
-                    gone += c.len;
+                    // the keys over a recording go by that and not by each other
+                    gone += if c.pressed { 0 } else { c.len };
                     return false;
                 }
                 if ripple {
@@ -26,11 +27,14 @@ impl Project {
         }
     }
 
-    /// adds everything grouped with the clips
+    /// adds everything grouped with the clips, and the keys that are shown over a recording
     pub fn with_groups(&self, ids: &BTreeSet<Id>) -> BTreeSet<Id> {
         let all = || self.tracks.iter().flat_map(|t| &t.clips);
         let groups: BTreeSet<Id> = all().filter(|c| ids.contains(&c.id)).filter_map(|c| c.group).collect();
-        all().filter(|c| ids.contains(&c.id) || c.group.is_some_and(|g| groups.contains(&g))).map(|c| c.id).collect()
+        let grouped: Vec<&Clip> = all().filter(|c| ids.contains(&c.id) || c.group.is_some_and(|g| groups.contains(&g))).collect();
+        let films: Vec<&Clip> = grouped.iter().copied().filter(|c| self.hands(c).is_some()).collect();
+        let keys = all().filter(|o| o.pressed && films.iter().any(|c| o.labels(c)));
+        grouped.iter().copied().chain(keys).map(|c| c.id).collect()
     }
 
     /// Moves clips by time, and by `dtrack` tracks, to the closest free spot. Past the last track makes a new one.
@@ -348,7 +352,7 @@ impl Project {
         }
         let place = before.tracks.iter().enumerate().flat_map(|(t, tr)| tr.clips.iter().enumerate().map(move |(i, c)| (c.id, (t, i))));
         let place: HashMap<Id, (usize, usize)> = place.collect();
-        let mut moves: HashMap<Id, i64> = HashMap::new();
+        let (mut moves, mut lens, mut lost): (HashMap<Id, i64>, HashMap<Id, i64>, BTreeSet<Id>) = Default::default();
         for (t, track) in self.tracks.iter().enumerate().filter(|(t, tr)| *t != main && !tr.lock) {
             for c in &track.clips {
                 let Some(&(was_t, i)) = place.get(&c.id) else { continue };
@@ -361,12 +365,28 @@ impl Project {
                 let Some(now) = self.tracks[main].clips.iter().find(|n| n.id == host.id) else { continue };
                 // keep the same moment of the picture, also when the main clip's front is cut
                 let to = was.start + own + now.start - host.start - now.cut_since(host, self.fps);
-                let to = to.max(now.start.min(was.start + own));
+                let mut to = to.max(now.start.min(was.start + own));
+                if c.pressed && self.hands(host).is_some() {
+                    // it stays on its moment of the recording, at any speed, and goes when that is cut away
+                    let moment = host.source_at((was.start + own - host.start) as f64, self.fps);
+                    let pieces = self.tracks[main].clips.iter().filter(|n| n.kind == host.kind && n.family() == host.family());
+                    let inside = |n: &Clip| n.frame_at(moment, self.fps).map(|k| k.round() as i64).filter(|k| (0..n.len).contains(k));
+                    let Some((n, k)) = pieces.filter_map(|n| Some((n, inside(n)?))).next() else {
+                        lost.insert(c.id);
+                        continue;
+                    };
+                    to = n.start + k;
+                    if n.speed != host.speed {
+                        lens.insert(c.id, ((c.len as f64 * host.speed / n.speed).round() as i64).max(1));
+                    }
+                }
                 if to != c.start {
                     moves.insert(c.id, to - c.start);
                 }
             }
         }
+        self.delete(&lost, false);
+        self.tracks.iter_mut().flat_map(|t| &mut t.clips).for_each(|c| c.len = lens.get(&c.id).copied().unwrap_or(c.len));
         // lift all of them first, so two clips can trade places
         let mut lifted: Vec<(usize, Clip)> = vec![];
         for (t, track) in self.tracks.iter_mut().enumerate().filter(|_| !moves.is_empty()) {

@@ -16,6 +16,7 @@ pub enum Action {
     Save,
     SaveAs,
     Collect,
+    SendTimeline,
     SaveTemplate,
     Import,
     ImportCaptions,
@@ -191,6 +192,7 @@ impl Action {
             Save,
             SaveAs,
             Collect,
+            SendTimeline,
             SaveTemplate,
             Import,
             ImportCaptions,
@@ -376,6 +378,7 @@ impl Action {
             Action::Save => ("Save", "Ctrl+S"),
             Action::SaveAs => ("Save as", "Ctrl+Alt+S"),
             Action::Collect => ("Collect files", ""),
+            Action::SendTimeline => ("Timeline for another editor", ""),
             Action::Import => ("Import media", "Ctrl+I"),
             Action::ImportCaptions => ("Import captions", ""),
             Action::Export => ("Export", "Ctrl+E"),
@@ -547,6 +550,9 @@ impl Action {
             Action::ShowTranscript => "text words speech edit cut by text transcribe filler um silence pauses clean swear",
             Action::Beep => "censor bleep swear profanity hide mute transcript",
             Action::Listen => "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text",
+            Action::SendTimeline => {
+                "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
+            }
             Action::Collect => "archive copy gather package consolidate backup media another computer",
             Action::Bake | Action::Unbake => "render cache in place replace flatten prerender freeze lag slow heavy smooth",
             Action::ReadAloud => "tts read aloud voice over voiceover narrator say speak robot ai",
@@ -658,6 +664,7 @@ impl Editor {
             Action::Save => self.save(),
             Action::SaveAs => self.ask(Ask::SaveAs),
             Action::Collect => self.collect_files(),
+            Action::SendTimeline => self.send_timeline(),
             Action::Import => self.ask(Ask::Import),
             Action::ImportCaptions => self.ask(Ask::Captions),
             Action::Export => self.show_export = true,

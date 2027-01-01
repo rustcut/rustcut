@@ -72,6 +72,7 @@ fn random_commands_can_be_undone() {
         Save,
         SaveAs,
         Collect,
+        SendTimeline,
         Import,
         ImportCaptions,
         Export,

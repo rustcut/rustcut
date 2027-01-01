@@ -1,6 +1,7 @@
 use crate::model::*;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 pub const MOST_PIXELS: u32 = 32768;
 /// what older projects may hold
@@ -69,6 +70,9 @@ pub struct Media {
     pub reading: Option<Box<Reading>>,
     #[serde(default, skip_serializing_if = "Treat::none")]
     pub treat: Treat,
+    /// what the mouse and the keyboard did while this was recorded, see clicks.rs
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hands: Option<Arc<Hands>>,
 }
 
 /// How to read a file that says it wrongly. `w` and `h` of its `Media` follow from it.
@@ -105,7 +109,7 @@ impl Media {
     /// The file was found again, maybe as another version. Takes what the file says from `new`, and keeps what somebody did to it.
     pub fn found_as(self, new: Media) -> Media {
         let Media { path, name, dur, w, h, fps, video, audio, still, loops, alpha, hdr, matrix, vcodec, sounds, treat, .. } = new;
-        let Media { id, globe, parts, traces, talks, beats, line, cams, born, credit, filed, baked, reading, .. } = self;
+        let Media { id, globe, parts, traces, talks, beats, line, cams, born, credit, filed, baked, reading, hands, .. } = self;
         // no `..` here, so a new field has to be put on one of the two sides
         Media {
             id,
@@ -137,6 +141,7 @@ impl Media {
             baked,
             reading,
             treat,
+            hands,
         }
     }
 }

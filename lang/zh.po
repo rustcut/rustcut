@@ -160,6 +160,11 @@ msgstr "无法录屏：没有收到画面"
 msgid "The screen could not be recorded: {said}"
 msgstr "无法录屏：{said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -415,6 +420,148 @@ msgstr "无法打开 {}：{}"
 
 msgid "{} got shorter while it was copied"
 msgstr "{} 在复制过程中变短了"
+
+# ---------- exchange/mod.rs ----------
+
+msgid "Premiere Pro"
+msgstr ""
+
+msgid "DaVinci Resolve"
+msgstr ""
+
+msgid "Final Cut Pro"
+msgstr ""
+
+msgid "Another one (EDL)"
+msgstr ""
+
+msgid "In Premiere Pro, choose File, Import and open the new sequence."
+msgstr ""
+
+msgid "In DaVinci Resolve, choose File, Import, Timeline."
+msgstr ""
+
+msgid "In Final Cut Pro, choose File, Import, XML."
+msgstr ""
+
+msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
+msgstr ""
+
+msgid "Words under a beep. They can be heard again there"
+msgstr ""
+
+msgid "Files that aren't there"
+msgstr ""
+
+msgid "Effects"
+msgstr "特效"
+
+msgid "Masks"
+msgstr "蒙版"
+
+msgid "Cutouts by another track"
+msgstr ""
+
+msgid "Shapes, colours and other pictures made in rustcut"
+msgstr ""
+
+msgid "Adjustment layers"
+msgstr ""
+
+msgid "360° views"
+msgstr ""
+
+msgid "Animations that do more than move, turn, scale or fade"
+msgstr ""
+
+msgid "Stretching in one direction"
+msgstr ""
+
+msgid "Mirroring"
+msgstr ""
+
+msgid "Blend modes"
+msgstr ""
+
+msgid "Files that other programs read differently"
+msgstr ""
+
+msgid "Changing speed. The clip gets its average speed"
+msgstr ""
+
+msgid "Long freeze frames. They move very slowly there"
+msgstr ""
+
+msgid "Titles"
+msgstr ""
+
+msgid "The look of titles. Words, font, size and colour stay"
+msgstr ""
+
+msgid "Special transitions. They become crossfades"
+msgstr ""
+
+msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
+msgstr ""
+
+msgid "Generated frames in slow motion"
+msgstr ""
+
+msgid "Motion blur"
+msgstr "运动模糊"
+
+msgid "Position, size, rotation, crop and opacity"
+msgstr ""
+
+msgid "Compound clips"
+msgstr ""
+
+msgid "Clips that are switched off, and hidden tracks"
+msgstr ""
+
+msgid "Sound effects and repairs"
+msgstr ""
+
+msgid "Panning and changed channels"
+msgstr ""
+
+msgid "Volume and fades"
+msgstr ""
+
+msgid "Volume above +12 dB. That's the most there"
+msgstr ""
+
+msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
+msgstr ""
+
+msgid "Switching cameras. Every cut keeps the camera it shows"
+msgstr ""
+
+msgid "Other takes"
+msgstr ""
+
+msgid "Colours of clips and markers"
+msgstr ""
+
+msgid "Music ends with the last frame, as in an export"
+msgstr ""
+
+msgid "Captions are saved as SRT files next to it"
+msgstr ""
+
+msgid "Master"
+msgstr "总输出"
+
+# ---------- exchange/send.rs ----------
+
+msgid "Clips"
+msgstr "片段"
+
+msgid "There is not enough room in this folder. It takes about {:.1} GB"
+msgstr ""
+
+msgid "The timeline is empty, there is nothing to export yet."
+msgstr "时间线是空的，还没有可导出的内容。"
 
 # ---------- export/captions.rs ----------
 
@@ -740,9 +887,6 @@ msgstr "超过 1 分钟"
 msgid "All kinds"
 msgstr "全部种类"
 
-msgid "Effects"
-msgstr "特效"
-
 msgid "Places"
 msgstr "环境声"
 
@@ -895,6 +1039,9 @@ msgstr "摄像头"
 
 msgid "Computer"
 msgstr "电脑"
+
+msgid "Keys"
+msgstr ""
 
 msgid "Slot"
 msgstr "空位"
@@ -2012,9 +2159,6 @@ msgstr "打击声"
 msgid "Zoom"
 msgstr "缩放"
 
-msgid "Motion blur"
-msgstr "运动模糊"
-
 msgid "Lens zoom"
 msgstr ""
 
@@ -2162,7 +2306,7 @@ msgstr "阴影"
 msgid "Zoom tunnel"
 msgstr ""
 
-msgid "endless infinite zoom droste picture in picture feedback loop recursion hypnotic trippy edit"
+msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
 msgstr ""
 
 msgid "Next size"
@@ -2410,8 +2554,20 @@ msgstr ""
 msgid "Film burn"
 msgstr "胶片灼烧"
 
-msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage transition edit"
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
 msgstr ""
+
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "环形"
 
 # ---------- model/effects/particles.rs ----------
 
@@ -3526,6 +3682,12 @@ msgstr "一段文字最多另加 12 层描边、阴影和发光"
 msgid "A text can have up to 2000 parts that look different"
 msgstr "一段文字最多 2000 处不同样式"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "脚本最多 200000 个字符"
 
@@ -3913,9 +4075,6 @@ msgstr "已完成"
 
 msgid "Bar"
 msgstr "条形"
-
-msgid "Ring"
-msgstr "环形"
 
 msgid "Rest"
 msgstr "剩余部分"
@@ -6461,6 +6620,9 @@ msgstr "另存为"
 msgid "Collect files"
 msgstr "收集文件"
 
+msgid "Timeline for another editor"
+msgstr ""
+
 msgid "Import media"
 msgstr "导入素材"
 
@@ -6950,6 +7112,9 @@ msgstr "消音 哔声 脏话 隐藏 静音 转写"
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "自动 字幕 转写 识别 语音 whisper 文字 识别字幕"
+
+msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
+msgstr ""
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "归档 复制 收集 打包 整合 备份 素材 另一台电脑"
@@ -7870,6 +8035,106 @@ msgstr "用到它的项目会保留自己的副本"
 msgid "Could not delete {name}: {}"
 msgstr "无法删除 {name}：{}"
 
+# ---------- ui/exchange.rs ----------
+
+msgid "My video"
+msgstr "我的视频"
+
+msgid "Or"
+msgstr ""
+
+msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
+msgstr ""
+
+msgid "Making files of clips: {} of {}"
+msgstr ""
+
+msgid "{} of {} copied"
+msgstr "已复制 {} / {}"
+
+msgid "Looking at the files..."
+msgstr "正在查看文件..."
+
+msgid "You can go on working. What you change now is not in it."
+msgstr ""
+
+msgid "The timeline is ready."
+msgstr ""
+
+msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
+msgstr ""
+
+msgid "For"
+msgstr ""
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "名字"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "人名"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Change"
+msgstr "更改"
+
+msgid "Copy the media too, into one folder with the timeline"
+msgstr ""
+
+msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
+msgstr ""
+
+msgid "Make video files of clips that would look different"
+msgstr ""
+
+msgid "They look and sound as they do here, but their effects can't be changed there any more"
+msgstr ""
+
+msgid "1 clip, about {size}"
+msgstr ""
+
+msgid "{n} clips, about {size}"
+msgstr ""
+
+msgid "Titles too"
+msgstr ""
+
+msgid "Without this they are text you can still edit, in a plainer look"
+msgstr ""
+
+msgid "Looking at the timeline..."
+msgstr ""
+
+msgid "Give it a name."
+msgstr ""
+
+msgid "There is no folder with this name. Click Change to choose one."
+msgstr "没有这个名称的文件夹。点击“更改”选一个。"
+
+msgid "Save timeline"
+msgstr ""
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Everything on the timeline goes along."
+msgstr ""
+
+msgid "Not everything goes along:"
+msgstr ""
+
+msgid "{first} and {more} more"
+msgstr "{first} 和另外 {more} 个"
+
+msgid "Stopped, nothing was left behind"
+msgstr "已停止，没有留下任何文件"
+
 # ---------- ui/export/choice.rs ----------
 
 msgid "blocky, tiny file"
@@ -7897,9 +8162,6 @@ msgid "{name} stems"
 msgstr "{name} 分轨"
 
 # ---------- ui/export/mod.rs ----------
-
-msgid "My video"
-msgstr "我的视频"
 
 msgid "PNG pictures in a new folder"
 msgstr "新文件夹里的 PNG 图片"
@@ -7943,14 +8205,8 @@ msgstr "当前帧图片"
 msgid ", {} long"
 msgstr "，时长 {}"
 
-msgid "The timeline is empty, there is nothing to export yet."
-msgstr "时间线是空的，还没有可导出的内容。"
-
 msgid "Give the video a name."
 msgstr "给视频起个名字。"
-
-msgid "There is no folder with this name. Click Change to choose one."
-msgstr "没有这个名称的文件夹。点击“更改”选一个。"
 
 msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
 msgstr "DNxHR 至少要 256 x 120。ProRes 可以更小。"
@@ -8041,23 +8297,6 @@ msgstr "复制署名"
 
 msgid "Copied, paste it into the description of your video"
 msgstr "已复制，粘贴到视频简介里即可"
-
-msgctxt "in the video"
-msgid "Name"
-msgstr "名字"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "人名"
-
-msgid "Name"
-msgstr "名称"
-
-msgid "Folder"
-msgstr "文件夹"
-
-msgid "Change"
-msgstr "更改"
 
 msgid "Resolution"
 msgstr "分辨率"
@@ -8271,9 +8510,6 @@ msgstr "编码器：{}。 "
 
 msgid "{by}You can close this window and keep editing."
 msgstr "{by}可以关闭这个窗口继续剪辑。"
-
-msgid "Cancel"
-msgstr "取消"
 
 msgid "Worth another look before you send it"
 msgstr "发出去之前值得再看一眼"
@@ -8518,9 +8754,6 @@ msgstr "{} / {}"
 msgid "My project"
 msgstr "我的项目"
 
-msgid "{} of {} copied"
-msgstr "已复制 {} / {}"
-
 msgid "You can go on working. What you change now is not in the copy."
 msgstr "可以继续工作。现在做的改动不会进入这个副本。"
 
@@ -8532,9 +8765,6 @@ msgstr "把这个项目及其视频、声音和图片复制到一个新文件夹
 
 msgid "Also files that are not on a timeline"
 msgstr "也包含没有放在时间线上的文件"
-
-msgid "Looking at the files..."
-msgstr "正在查看文件..."
 
 msgid "1 file, {size}"
 msgstr "1 个文件，{size}"
@@ -8553,12 +8783,6 @@ msgstr "字体和插件不会复制，另一台电脑上需要：{}"
 
 msgid "Collect"
 msgstr "收集"
-
-msgid "{first} and {more} more"
-msgstr "{first} 和另外 {more} 个"
-
-msgid "Stopped, nothing was left behind"
-msgstr "已停止，没有留下任何文件"
 
 # ---------- ui/files/drafts.rs ----------
 
@@ -8624,6 +8848,9 @@ msgstr "{e}。它以未命名方式打开，所以原文件保持原样"
 
 msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "文件还在复制。请等它完成，或先停止"
+
+msgid "The timeline is still being written. Wait for it, or stop that first"
+msgstr ""
 
 msgid "An export is still running"
 msgstr "还有一个导出正在进行"
@@ -8963,9 +9190,6 @@ msgstr "位置、大小和旋转"
 msgid "Crop"
 msgstr "裁剪"
 
-msgid "Masks"
-msgstr "蒙版"
-
 msgid "Opacity and blending"
 msgstr "不透明度与混合"
 
@@ -9085,6 +9309,41 @@ msgstr "1 个片段"
 
 msgid "From {name} to {to}"
 msgstr "从 {name} 到 {to}"
+
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -9581,6 +9840,10 @@ msgstr "到之后全部"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "这之后的所有关键帧都采用你现在看到的形状"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "所有关键帧"
@@ -12208,9 +12471,6 @@ msgstr "每条有声音的轨道在这里都有一个推子。"
 msgid "Solo: hear only this one. {}+click: switch off all other solos"
 msgstr "独奏：只听这一条。{}+单击：关闭其他所有独奏"
 
-msgid "Master"
-msgstr "总输出"
-
 msgid "Move the mixer: beside the player for long faders, under the timeline for many tracks"
 msgstr "移动混音器：放播放器旁推子更长，放时间线下能容纳更多轨道"
 
@@ -13417,6 +13677,18 @@ msgstr "仅其中 {w} x {h}"
 msgid "All of it"
 msgstr "整个屏幕"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "正在查找摄像头"
 
@@ -13750,9 +14022,6 @@ msgstr "在 Discord 上显示 rustcut"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc 状态 活动 正在使用"
-
-msgid "Shortcuts"
-msgstr "快捷键"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "键盘 按键 热键 键位"
@@ -14200,9 +14469,6 @@ msgstr "已下载的文件"
 
 msgid "Models"
 msgstr "模型"
-
-msgid "Clips"
-msgstr "片段"
 
 msgid "Playing"
 msgstr "播放"
