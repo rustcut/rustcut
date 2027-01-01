@@ -13,8 +13,7 @@ const LONGEST_NAME: usize = 60;
 
 /// Something a person or a file wrote: on one line, in quotes, and not longer than this.
 pub(super) fn quote(words: &str, most: usize) -> String {
-    let mut s: String =
-        words.chars().map(|c| if c.is_control() || ('\u{2028}'..='\u{202e}').contains(&c) { ' ' } else { c }).take(most).collect();
+    let mut s: String = words.chars().map(|c| if super::misleads(c) { ' ' } else { c }).take(most).collect();
     if words.chars().nth(most).is_some() {
         s.push('…');
     }

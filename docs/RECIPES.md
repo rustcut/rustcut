@@ -342,6 +342,10 @@ One entry in `SOLID_PRESETS` (model/solid.rs), only what differs from the defaul
 
 Add it to `Action` (ui/actions.rs): the enum, `ALL`, `info()` with name and key, `act()`. It then has a key (empty for rare commands that have a menu entry), can be rebound, is found by the search, and `keys` tests that no two share one. What people from other editors call it goes into `words()`. Buttons and menus call `ed.act(...)`, tooltips use `ed.key(a)`, the key that does it in the panel in use. If a panel needs keys for itself, look how `source_focus` and the keyframes panel take them first.
 
+## A new tool for assistants
+
+First ask whether a step of `edit` does it: every tool makes the others harder to choose. A step is a variant of `Step` in mcp/edit.rs with its branch in `one`, its name in `STEPS` and a line in `ABOUT`, and `random_steps_leave_a_sound_project` should throw it too. What it can not do it says in a sentence one can act on: what is there instead, and from where to where. Names of clips, files and everything else that somebody wrote go through `quote`. `tools/mcp.py target/debug/rustcut mcp FILE` calls tools by hand, and then let a small model do it: what it gets wrong twice is a fault of the description.
+
 ## A new panel
 
 Add it to `Panel` in ui/workspace.rs, and to the pages where it belongs. `pub fn show(ed: &mut Editor, ui: &mut Ui)`, view state in a struct on `Editor` with `Default`. It has to work from 240 x 160 up. When empty it says in one sentence what to do.

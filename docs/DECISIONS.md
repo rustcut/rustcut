@@ -375,6 +375,9 @@ New ones go on top of their section. If you want to change one, bring a reason t
 - **All transitions are written here,** (December 2026) 56 in eight groups. Packs and gl-transitions gave ideas and no code. One is only added when nobody would take it for another with other values. What shows a background, like a turning cube, takes it from `backdrop`: black behind videos, nothing behind a text.
 - **100 % of Bend is a full circle for the longest line,** (December 2026) whatever its size, and lines further out go around less. Letters stay as they are and are only turned, as in After Effects: letters that are bent themselves look wrong when they are large.
 - **Vertical text breaks its lines itself,** cosmic-text only knows lines from side to side. A letter gets a cell as high as its size. Signs that lie on their side in Chinese and Japanese come from the font (`vert`), and are turned when it has none.
+- **An assistant gets few strong tools, and they call what the buttons call,** (January 2027) see [MCP.md](MCP.md). Thirteen, and `edit` takes a list of steps of which all happen or none. With a small model ten ordinary tasks took two to eight calls each. `rustcut mcp` speaks the protocol itself and hands only calls on, so it also answers while no window is open and finds the window again after a restart.
+- **The port of the window proves itself and asks for a proof,** the secret never goes over it. After a crash its file is still there, and whoever takes that port next must neither learn the secret nor be believed. HTTP was left out: every web page could knock there.
+- **What an assistant finds out about files is no new state of the project,** or its next edit would be refused because of what it did itself.
 
 ## Working
 

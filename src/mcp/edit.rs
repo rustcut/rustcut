@@ -22,8 +22,8 @@ speed: clips, speed (2 is twice as fast), reverse\n\
 freeze: clips, at, length\n\
 volume: clips, db (0 is as recorded, -6 is half), fade_in, fade_out, mute\n\
 duck: clips (the music), db (how much it goes down while anything else is heard, -12 is usual, 0 to end that)\n\
-place: clips, x, y (percent from the middle, 50 is the right or lower edge), scale, opacity (percent), rotation (degrees), fill (true: fill the picture, false: see all of it)\n\
-text: words, at, length, style, color, size, x, y, in, out (names of animations). With clips instead of at and length it changes texts that are there\n\
+place: clips, x, y (percent from the middle of the picture: 0 is the middle, y 35 is low in it, y -35 high, 50 is the very edge), scale, opacity (percent), rotation (degrees), fill (true: fill the picture, false: see all of it)\n\
+text: words, at, length, style, color, size, x, y (as in place, each style has its own), in, out (names of animations). With clips instead of at and length it changes texts that are there\n\
 ready_edit: clips, name, strength (percent), every (beats). Finds the beat of the music by itself. \"none\" takes it off\n\
 effect: clips, name, values ({name: value}), remove\n\
 look: clips, name, strength (percent). \"none\" takes it off\n\

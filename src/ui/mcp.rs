@@ -64,6 +64,9 @@ pub struct State {
     door: Option<Door>,
     kit: Option<Kit>,
     window: Option<Arc<Window>>,
+    /// the window has the keyboard, and how many programs are connected, both as they were last
+    front: bool,
+    guests: usize,
     /// it could not listen
     trouble: Option<String>,
     /// the project after each change of an assistant, for its own undo
@@ -121,6 +124,8 @@ impl Desk for Window {
                 None => {
                     self.known.lock().unwrap().entry(c.run.clone()).or_default().1 = Some(Said::Asked);
                     self.ctx.request_repaint();
+                    let look = egui::UserAttentionType::Informational;
+                    self.ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(look));
                 }
             }
             if self.shut.load(SeqCst) || begin.elapsed() > PATIENCE || c.stop.load(SeqCst) {
@@ -232,14 +237,22 @@ impl Editor {
         }
         let Some(w) = self.mcp.window.clone() else { return };
         self.publish();
-        if self
-            .mcp
-            .door
-            .as_ref()
-            .is_some_and(|_| self.ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::WindowFocused(true)))))
+        // of several windows the one that is used is the one a new program comes to
+        let front = self.ctx.input(|i| i.focused);
+        if front
+            && !std::mem::replace(&mut self.mcp.front, front)
             && let Some(Err(e)) = self.mcp.door.as_ref().map(|d| d.announce())
         {
             self.complain(crate::model::plain(&e));
+        }
+        self.mcp.front = front;
+        let guests = self.mcp.door.as_ref().map_or(0, |d| d.guests().len());
+        if std::mem::replace(&mut self.mcp.guests, guests) > guests
+            && guests == 0
+            && let Some(kit) = self.mcp.kit.clone()
+        {
+            // its memory on the graphics card, and it may still be drawing
+            std::thread::spawn(move || *kit.renderer.lock().unwrap() = None);
         }
         if w.tasks.lock().unwrap().is_empty() {
             return;
@@ -249,7 +262,8 @@ impl Editor {
         if holds || self.recording() {
             return self.ctx.request_repaint_after(Duration::from_millis(200));
         }
-        for t in std::mem::take(&mut *w.tasks.lock().unwrap()) {
+        let tasks = std::mem::take(&mut *w.tasks.lock().unwrap());
+        for t in tasks {
             if t.at.compare_exchange(0, 1, SeqCst, SeqCst).is_ok() {
                 (t.work)(self);
             }
@@ -304,7 +318,12 @@ impl Editor {
 /// what a program calls itself, with a word for one that does not say
 fn called(w: &Window, run: &str) -> String {
     let name = w.known.lock().unwrap().get(run).map_or(String::new(), |k| k.0.clone());
-    if name.is_empty() { t!("An AI").into() } else { name }
+    let short: String = name.chars().take(24).collect();
+    match name.len() > short.len() {
+        _ if name.is_empty() => t!("An AI").into(),
+        true => short + "…",
+        false => name,
+    }
 }
 
 /// The sign at the top while somebody is connected: who it is, what it does, and a click that ends it.

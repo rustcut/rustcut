@@ -130,10 +130,15 @@ fn me() -> Value {
     json!({ "name": "rustcut", "title": "rustcut", "version": env!("CARGO_PKG_VERSION") })
 }
 
+/// Signs that nobody sees: they end a line, or make words stand in another order than they are written.
+fn misleads(c: char) -> bool {
+    c.is_control() || matches!(c, '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+}
+
 /// the name a program gives itself, as one short line
 fn named(info: &Value) -> Option<String> {
     let name = ["title", "name"].iter().find_map(|k| info[k].as_str().filter(|n| !n.trim().is_empty()))?;
-    Some(name.chars().filter(|c| !c.is_control()).take(40).collect::<String>().trim().into())
+    Some(name.chars().filter(|c| !misleads(*c)).take(40).collect::<String>().trim().into())
 }
 
 /// A call that is under way, by the number it came with.

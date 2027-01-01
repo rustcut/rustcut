@@ -286,6 +286,27 @@ fn strangers_do_not_get_in() {
 }
 
 #[test]
+fn only_so_many_at_once() {
+    let d = dir("mcp-many");
+    let door = door(&d);
+    let to = ("127.0.0.1", port(&d));
+    // somebody who only opens connections and says nothing
+    let mut all: Vec<TcpStream> = (0..30).map(|_| TcpStream::connect(to).unwrap()).collect();
+    let waits = |s: &mut TcpStream| {
+        s.set_read_timeout(Some(Duration::from_millis(300))).unwrap();
+        s.read(&mut [0]).is_err_and(|e| matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut))
+    };
+    assert_eq!(all.iter_mut().map(waits).filter(|w| *w).count(), 8);
+    // they are shown out after a while, and then there is room
+    let begin = Instant::now();
+    while Client::new(&d).call("echo", json!({})).1 {
+        assert!(begin.elapsed() < Duration::from_secs(60));
+    }
+    drop(door);
+    clear(&d);
+}
+
+#[test]
 fn who_was_shown_out_stays_out() {
     let d = dir("mcp-out");
     let door = door(&d);
