@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/**", "tests/**", "assets/**", "Cargo.*", "tools/ffmpeg.sh", "tools/speech.sh", "tools/speech/**", "tools/package-mac.sh", "tools/try-mac.sh", ".github/workflows/mac.yml"]
+    paths: ["src/**", "crates/**", "tests/**", "assets/**", "Cargo.*", "tools/ffmpeg.sh", "tools/speech.sh", "tools/speech/**", "tools/package-mac.sh", "tools/try-mac.sh", ".github/workflows/mac.yml"]
 concurrency: # not "tests", a release waits for that one
   group: mac-${{ github.ref }}
   cancel-in-progress: true

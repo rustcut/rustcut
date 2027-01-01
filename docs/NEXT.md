@@ -53,10 +53,6 @@ What a person hits goes before anything below. These parts are new and were only
 
 The rest is in [ROADMAP.md](../ROADMAP.md). What only film studios and teams need stands under "After 1.0" there. Smaller things for one or two evenings are in [issue 4](https://github.com/rustcut/rustcut/issues/4).
 
-## Right after 0.5.0-beta.1: several crates
-
-Every change builds all of 176,000 lines again, 19 s on the busy machine, 60 to 70 from nothing. Counted on 1 January 2027: model, media, audio, plugins, fetch, update, opens, lang and lock (75,000 lines) use nothing of ui, render, export and the rest (100,000). That seam is free, cut there first and measure. Then render and export away from ui: render asks export twice, export asks render once, capture asks export once. In the way: helpers under `#[cfg(test)]` are not seen from another crate, and `t!` names `$crate`. Not while branches are open, it changes the paths in nearly every file.
-
 ## Known and left
 
 - Overlapping cuts in the text that are taken back in a mixed order can leave a picture or a caption a little beside its place. Film and voices never. Undo is exact.

@@ -7,6 +7,10 @@ edition = "2024"
 license = "GPL-3.0-only"
 publish = false
 
+# never on, the files of rustcut ask for it
+[features]
+testing = []
+
 [dependencies]
 libloading = "0.8"
 memmap2 = "0.9"
