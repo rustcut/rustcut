@@ -60,6 +60,11 @@ fn place(path: &Path) -> Where {
     lies(&shown(path).to_string_lossy(), cfg!(windows))
 }
 
+/// A device, or a path that is written so that nobody can say where it leads.
+pub fn odd(path: &Path) -> bool {
+    place(path) == Where::Odd
+}
+
 /// The computer this file lies on, when that is another one.
 pub fn computer(path: &Path) -> Option<String> {
     match place(path) {

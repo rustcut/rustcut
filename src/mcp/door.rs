@@ -124,8 +124,8 @@ pub struct Door {
     waits: Option<JoinHandle<()>>,
 }
 
-/// answers a call, with the program it comes from
-pub type Take = Arc<dyn Fn(&str, Call) -> Answer + Send + Sync>;
+/// answers a call
+pub type Take = Arc<dyn Fn(Call) -> Answer + Send + Sync>;
 
 impl Door {
     pub fn open(dir: &Path, tools: Value, take: Take) -> std::io::Result<Door> {
@@ -201,7 +201,7 @@ fn welcome(i: &Inside, s: TcpStream, secret: &str, tools: &Value, take: &Take) -
     if i.shut.load(Relaxed) || i.ended.lock().unwrap().contains(&run) {
         let _ = s.shutdown(Shutdown::Both);
     }
-    serve(&s, out, tools, |c| take(&run, c));
+    serve(&s, out, tools, |c| take(Call { run: run.clone(), ..c }));
     i.guests.lock().unwrap().retain(|g| g.stream.peer_addr().is_ok_and(|a| a != me));
     Ok(())
 }

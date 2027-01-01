@@ -32,6 +32,7 @@ mod loudness;
 #[cfg(target_os = "macos")]
 mod mac;
 mod mark;
+mod mcp;
 mod mixer;
 mod multicam;
 mod music;
@@ -81,6 +82,8 @@ pub use actions::Action;
 pub use app::start;
 pub use editor::{Ask, Drop, Editor, Msg, Swap};
 pub use effect_files::now as effect_files_now;
+pub use files::{backup, claim};
 pub use fonts::load as load_fonts;
+pub use mcp::wishes;
 pub use plugins::load as load_plugins;
 pub use settings::{Settings, config_dir};

@@ -1208,6 +1208,11 @@ msgstr "Highlight"
 msgid "Highlights"
 msgstr "Altas luces"
 
+# ---------- lib.rs ----------
+
+msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
+msgstr ""
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -5873,6 +5878,85 @@ msgstr "Tu texto"
 msgid "Text"
 msgstr "Texto"
 
+# ---------- model/text_styles.rs ----------
+
+msgid "Plain"
+msgstr "Simple"
+
+msgid "Your text"
+msgstr "Tu texto"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "TITLE"
+msgstr "TÍTULO"
+
+msgid "Subtitle"
+msgstr "Subtítulo"
+
+msgid "What was said"
+msgstr "Lo que se dijo"
+
+msgid "Caption"
+msgstr "Subtítulo"
+
+msgid "Say it loud"
+msgstr "Dilo fuerte"
+
+msgid "Yellow caption"
+msgstr "Subtítulo amarillo"
+
+msgid "Lower third"
+msgstr "Rótulo inferior"
+
+msgid "Name\nWhat they do"
+msgstr "Nombre\nA qué se dedica"
+
+msgid "Name tag"
+msgstr "Etiqueta de nombre"
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Quote"
+msgstr "Cita"
+
+msgid "“Something\nworth quoting”"
+msgstr "«Algo\ndigno de citar»"
+
+msgid "Meme"
+msgstr "Meme"
+
+msgid "TOP TEXT"
+msgstr "TEXTO ARRIBA"
+
+msgid "Alert"
+msgstr "Alerta"
+
+msgid "WATCH THIS"
+msgstr "MIRA ESTO"
+
+msgid "Comic"
+msgstr "Cómic"
+
+msgid "BOOM!"
+msgstr "BUM!"
+
+msgid "Soft shadow"
+msgstr "Sombra suave"
+
+msgid "Good morning"
+msgstr "Buenos días"
+
 # ---------- model/timeline.rs ----------
 
 msgid "This timeline is still empty"
@@ -7147,9 +7231,6 @@ msgstr "Quitar el rango y dejar hueco"
 
 msgid "Remove the range and close the gap"
 msgstr "Quitar el rango y cerrar el hueco"
-
-msgid "Quote"
-msgstr "Cita"
 
 msgid "Split at playhead"
 msgstr "Dividir en el cabezal"
@@ -8495,17 +8576,6 @@ msgstr "Otro programa sigue con tus cortes, pistas, sonidos y fotogramas clave. 
 msgid "For"
 msgstr "Para"
 
-msgctxt "in the video"
-msgid "Name"
-msgstr "Nombre"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "Nombre"
-
-msgid "Name"
-msgstr "Nombre"
-
 msgid "Folder"
 msgstr "Carpeta"
 
@@ -9326,6 +9396,9 @@ msgstr "Aún se están copiando archivos. Espera a que terminen, o detenlo prime
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
 msgstr "La línea de tiempo aún se está escribiendo. Espera a que termine o detenla primero"
+
+msgid "The AI is still exporting. Wait for it, or end it with the button at the top"
+msgstr ""
 
 msgid "An export is still running"
 msgstr "Todavía hay una exportación en marcha"
@@ -11994,9 +12067,6 @@ msgstr "Quita todo lo que añadió el edit, y nada más"
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
 msgstr "Está hecho de lo que ves abajo y en las pestañas Animación y Velocidad. Puedes cambiarlo todo a mano"
 
-msgid "Your text"
-msgstr "Tu texto"
-
 # ---------- ui/library/effects.rs ----------
 
 msgid "Search effects"
@@ -12651,66 +12721,6 @@ msgstr "Pon dos o más imágenes o videos en la línea de tiempo y selecciónalo
 
 # ---------- ui/library/text.rs ----------
 
-msgid "Plain"
-msgstr "Simple"
-
-msgid "Title"
-msgstr "Título"
-
-msgid "TITLE"
-msgstr "TÍTULO"
-
-msgid "Subtitle"
-msgstr "Subtítulo"
-
-msgid "What was said"
-msgstr "Lo que se dijo"
-
-msgid "Caption"
-msgstr "Subtítulo"
-
-msgid "Say it loud"
-msgstr "Dilo fuerte"
-
-msgid "Yellow caption"
-msgstr "Subtítulo amarillo"
-
-msgid "Lower third"
-msgstr "Rótulo inferior"
-
-msgid "Name\nWhat they do"
-msgstr "Nombre\nA qué se dedica"
-
-msgid "Name tag"
-msgstr "Etiqueta de nombre"
-
-msgid "“Something\nworth quoting”"
-msgstr "«Algo\ndigno de citar»"
-
-msgid "Meme"
-msgstr "Meme"
-
-msgid "TOP TEXT"
-msgstr "TEXTO ARRIBA"
-
-msgid "Alert"
-msgstr "Alerta"
-
-msgid "WATCH THIS"
-msgstr "MIRA ESTO"
-
-msgid "Comic"
-msgstr "Cómic"
-
-msgid "BOOM!"
-msgstr "BUM!"
-
-msgid "Soft shadow"
-msgstr "Sombra suave"
-
-msgid "Good morning"
-msgstr "Buenos días"
-
 msgid "From an SRT, VTT or ASS file, or written here"
 msgstr "De un archivo SRT, VTT o ASS, o escritos aquí"
 
@@ -13120,6 +13130,77 @@ msgstr "total hasta aquí"
 
 msgid "{}  {:.1} LUFS, peak {:.1} dB"
 msgstr "{}  {:.1} LUFS, pico {:.1} dB"
+
+# ---------- ui/mcp.rs ----------
+
+msgid "Control by an AI"
+msgstr ""
+
+msgid "rustcut has asked the person whether you may edit, and there is no answer yet. Nothing was done. Tell them to answer in the window of rustcut, then try again."
+msgstr ""
+
+msgid "The person does not want you to edit this project. You may still read it. Do not try again until they ask you to."
+msgstr ""
+
+msgid "There is nothing of yours to take back, or the person has changed something since. They can undo with Ctrl+Z"
+msgstr ""
+
+msgid "Programs can't reach rustcut: {e}"
+msgstr ""
+
+msgid "An AI"
+msgstr ""
+
+msgid "End the connection to {name}"
+msgstr ""
+
+msgid "End the connection"
+msgstr ""
+
+msgid "This AI sees the open project and can edit it. {key} takes back what it does"
+msgstr ""
+
+msgid "{name} has no access any more"
+msgstr ""
+
+msgid "Listening"
+msgstr "Escuchando"
+
+msgid "Looking through the video"
+msgstr ""
+
+msgid "May {name} edit this project?"
+msgstr ""
+
+msgid "It cuts, adds and exports until it's done or you end it with the button at the top. You see every change, and {key} takes it back. It can't delete or replace files."
+msgstr ""
+
+msgid "The name is what the program calls itself."
+msgstr ""
+
+msgid "Allow"
+msgstr ""
+
+msgid "Only let it read"
+msgstr ""
+
+msgid "claude mcp add rustcut -- {} mcp"
+msgstr ""
+
+msgid "Connect a program"
+msgstr ""
+
+msgid "Claude Code: run this once in a terminal, then start Claude Code again"
+msgstr ""
+
+msgid "Claude Desktop and other programs: put this into their file for MCP servers"
+msgstr ""
+
+msgid "Then open your project here and ask it for something, for example: \"Take out the pauses and put captions on it\". Leave rustcut open while it works."
+msgstr ""
+
+msgid "Add a folder"
+msgstr ""
 
 # ---------- ui/mixer/effects.rs ----------
 
@@ -14315,9 +14396,6 @@ msgstr "Cuánto más tarde que el video llega tu voz a la grabación"
 msgid "Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone"
 msgstr "Silba por los altavoces y escucha cuándo llega. Necesita altavoces, o auriculares pegados al micrófono"
 
-msgid "Listening"
-msgstr "Escuchando"
-
 msgid "Measure"
 msgstr "Medir"
 
@@ -15111,6 +15189,15 @@ msgstr "Clave de Freesound"
 
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "Tu sistema no tiene llavero para esto, así que está en el archivo de ajustes, que solo tú puedes leer"
+
+msgid "An assistant such as Claude can see and edit the open project while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing listens. The technology is called MCP"
+msgstr ""
+
+msgid "It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others"
+msgstr ""
+
+msgid "Folders for the AI"
+msgstr ""
 
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "Grises sin ningún tinte, para que los colores de tu video se vean bien al lado"

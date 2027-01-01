@@ -1208,6 +1208,11 @@ msgstr "हाइलाइट"
 msgid "Highlights"
 msgstr "हाइलाइट"
 
+# ---------- lib.rs ----------
+
+msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
+msgstr ""
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -5873,6 +5878,85 @@ msgstr "आपका टेक्स्ट"
 msgid "Text"
 msgstr "टेक्स्ट"
 
+# ---------- model/text_styles.rs ----------
+
+msgid "Plain"
+msgstr "सादा"
+
+msgid "Your text"
+msgstr "आपका टेक्स्ट"
+
+msgid "Title"
+msgstr "टाइटल"
+
+msgid "TITLE"
+msgstr "टाइटल"
+
+msgid "Subtitle"
+msgstr "सबटाइटल"
+
+msgid "What was said"
+msgstr "जो कहा गया"
+
+msgid "Caption"
+msgstr "कैप्शन"
+
+msgid "Say it loud"
+msgstr "ज़ोर से बोलो"
+
+msgid "Yellow caption"
+msgstr "पीला कैप्शन"
+
+msgid "Lower third"
+msgstr "लोअर थर्ड"
+
+msgid "Name\nWhat they do"
+msgstr "नाम\nक्या करते हैं"
+
+msgid "Name tag"
+msgstr "नेम टैग"
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "नाम"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "नाम"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Quote"
+msgstr "कोट"
+
+msgid "“Something\nworth quoting”"
+msgstr "“कुछ ऐसा\nजो याद रह जाए”"
+
+msgid "Meme"
+msgstr "मीम"
+
+msgid "TOP TEXT"
+msgstr "ऊपर वाला टेक्स्ट"
+
+msgid "Alert"
+msgstr "अलर्ट"
+
+msgid "WATCH THIS"
+msgstr "ये देखो"
+
+msgid "Comic"
+msgstr "कॉमिक"
+
+msgid "BOOM!"
+msgstr "धड़ाम!"
+
+msgid "Soft shadow"
+msgstr "सॉफ़्ट शैडो"
+
+msgid "Good morning"
+msgstr "गुड मॉर्निंग"
+
 # ---------- model/timeline.rs ----------
 
 msgid "This timeline is still empty"
@@ -7147,9 +7231,6 @@ msgstr "रेंज हटाएँ, गैप छोड़ें"
 
 msgid "Remove the range and close the gap"
 msgstr "रेंज हटाएँ और गैप बंद करें"
-
-msgid "Quote"
-msgstr "कोट"
 
 msgid "Split at playhead"
 msgstr "प्लेहेड पर स्प्लिट करें"
@@ -8495,17 +8576,6 @@ msgstr "दूसरा प्रोग्राम आपके कट, ट्�
 msgid "For"
 msgstr "किसके लिए"
 
-msgctxt "in the video"
-msgid "Name"
-msgstr "नाम"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "नाम"
-
-msgid "Name"
-msgstr "नाम"
-
 msgid "Folder"
 msgstr "फ़ोल्डर"
 
@@ -9326,6 +9396,9 @@ msgstr "फ़ाइलें अभी कॉपी हो रही हैं�
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
 msgstr "टाइमलाइन अभी लिखी जा रही है। इंतज़ार करें, या पहले उसे रोकें"
+
+msgid "The AI is still exporting. Wait for it, or end it with the button at the top"
+msgstr ""
 
 msgid "An export is still running"
 msgstr "एक एक्सपोर्ट अभी चल रहा है"
@@ -11994,9 +12067,6 @@ msgstr "एडिट ने जो जोड़ा था वह सब हट�
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
 msgstr "यह नीचे दिखी चीज़ों और “एनिमेशन” व “स्पीड” टैब की चीज़ों से बना है। सब कुछ हाथ से बदल सकते हैं"
 
-msgid "Your text"
-msgstr "आपका टेक्स्ट"
-
 # ---------- ui/library/effects.rs ----------
 
 msgid "Search effects"
@@ -12651,66 +12721,6 @@ msgstr "टाइमलाइन पर दो या ज़्यादा त�
 
 # ---------- ui/library/text.rs ----------
 
-msgid "Plain"
-msgstr "सादा"
-
-msgid "Title"
-msgstr "टाइटल"
-
-msgid "TITLE"
-msgstr "टाइटल"
-
-msgid "Subtitle"
-msgstr "सबटाइटल"
-
-msgid "What was said"
-msgstr "जो कहा गया"
-
-msgid "Caption"
-msgstr "कैप्शन"
-
-msgid "Say it loud"
-msgstr "ज़ोर से बोलो"
-
-msgid "Yellow caption"
-msgstr "पीला कैप्शन"
-
-msgid "Lower third"
-msgstr "लोअर थर्ड"
-
-msgid "Name\nWhat they do"
-msgstr "नाम\nक्या करते हैं"
-
-msgid "Name tag"
-msgstr "नेम टैग"
-
-msgid "“Something\nworth quoting”"
-msgstr "“कुछ ऐसा\nजो याद रह जाए”"
-
-msgid "Meme"
-msgstr "मीम"
-
-msgid "TOP TEXT"
-msgstr "ऊपर वाला टेक्स्ट"
-
-msgid "Alert"
-msgstr "अलर्ट"
-
-msgid "WATCH THIS"
-msgstr "ये देखो"
-
-msgid "Comic"
-msgstr "कॉमिक"
-
-msgid "BOOM!"
-msgstr "धड़ाम!"
-
-msgid "Soft shadow"
-msgstr "सॉफ़्ट शैडो"
-
-msgid "Good morning"
-msgstr "गुड मॉर्निंग"
-
 msgid "From an SRT, VTT or ASS file, or written here"
 msgstr "SRT, VTT या ASS फ़ाइल से, या यहाँ लिखे हुए"
 
@@ -13120,6 +13130,77 @@ msgstr "अब तक पूरा"
 
 msgid "{}  {:.1} LUFS, peak {:.1} dB"
 msgstr "{}  {:.1} LUFS, पीक {:.1} dB"
+
+# ---------- ui/mcp.rs ----------
+
+msgid "Control by an AI"
+msgstr ""
+
+msgid "rustcut has asked the person whether you may edit, and there is no answer yet. Nothing was done. Tell them to answer in the window of rustcut, then try again."
+msgstr ""
+
+msgid "The person does not want you to edit this project. You may still read it. Do not try again until they ask you to."
+msgstr ""
+
+msgid "There is nothing of yours to take back, or the person has changed something since. They can undo with Ctrl+Z"
+msgstr ""
+
+msgid "Programs can't reach rustcut: {e}"
+msgstr ""
+
+msgid "An AI"
+msgstr ""
+
+msgid "End the connection to {name}"
+msgstr ""
+
+msgid "End the connection"
+msgstr ""
+
+msgid "This AI sees the open project and can edit it. {key} takes back what it does"
+msgstr ""
+
+msgid "{name} has no access any more"
+msgstr ""
+
+msgid "Listening"
+msgstr "सुन रहे हैं"
+
+msgid "Looking through the video"
+msgstr ""
+
+msgid "May {name} edit this project?"
+msgstr ""
+
+msgid "It cuts, adds and exports until it's done or you end it with the button at the top. You see every change, and {key} takes it back. It can't delete or replace files."
+msgstr ""
+
+msgid "The name is what the program calls itself."
+msgstr ""
+
+msgid "Allow"
+msgstr ""
+
+msgid "Only let it read"
+msgstr ""
+
+msgid "claude mcp add rustcut -- {} mcp"
+msgstr ""
+
+msgid "Connect a program"
+msgstr ""
+
+msgid "Claude Code: run this once in a terminal, then start Claude Code again"
+msgstr ""
+
+msgid "Claude Desktop and other programs: put this into their file for MCP servers"
+msgstr ""
+
+msgid "Then open your project here and ask it for something, for example: \"Take out the pauses and put captions on it\". Leave rustcut open while it works."
+msgstr ""
+
+msgid "Add a folder"
+msgstr ""
 
 # ---------- ui/mixer/effects.rs ----------
 
@@ -14315,9 +14396,6 @@ msgstr "आपकी आवाज़ रिकॉर्डिंग में �
 msgid "Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone"
 msgstr "स्पीकर से सीटी बजाता है और सुनता है कि वह कब पहुँची। स्पीकर चाहिए, या माइक्रोफ़ोन के पास रखे हेडफ़ोन"
 
-msgid "Listening"
-msgstr "सुन रहे हैं"
-
 msgid "Measure"
 msgstr "नापें"
 
@@ -15111,6 +15189,15 @@ msgstr "Freesound की"
 
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "आपके सिस्टम में इनके लिए कीरिंग नहीं है, इसलिए ये सेटिंग्स फ़ाइल में हैं, जिसे सिर्फ़ आप पढ़ सकते हैं"
+
+msgid "An assistant such as Claude can see and edit the open project while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing listens. The technology is called MCP"
+msgstr ""
+
+msgid "It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others"
+msgstr ""
+
+msgid "Folders for the AI"
+msgstr ""
 
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "बिना किसी टिंट के ग्रे, ताकि आपके वीडियो के रंग इनके बगल में सही दिखें"

@@ -7,7 +7,7 @@ use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_
 use crate::ui::files::Pick;
 use crate::ui::widgets::{big, dropdown, icon_button, icons, main, modal, ring, room, scrolls, window};
 use crate::ui::workspace::Panel;
-use crate::ui::{Action, Editor, Settings, export, fetching, keys, theme, updating};
+use crate::ui::{Action, Editor, Settings, export, fetching, keys, mcp, theme, updating};
 use crate::update::{self, Channel, State};
 use eframe::egui::{self, Align, DragValue, Layout, RichText, TextEdit, Ui, vec2};
 use std::cell::RefCell;
@@ -25,18 +25,20 @@ pub enum Section {
     Playback,
     Storage,
     Updates,
+    Ai,
     Shortcuts,
     Check,
 }
 
 impl Section {
-    const ALL: [(Section, &'static str); 8] = [
+    const ALL: [(Section, &'static str); 9] = [
         (Section::General, "General"),
         (Section::Editing, "Editing"),
         (Section::Look, "Look"),
         (Section::Playback, "Playback"),
         (Section::Storage, "Storage"),
         (Section::Updates, "Updates and internet"),
+        (Section::Ai, mcp::NAME),
         (Section::Shortcuts, "Shortcuts"),
         (Section::Check, "Check this computer"),
     ];
@@ -76,6 +78,7 @@ fn rows(section: Section, ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) ->
         Section::Playback => playback(ed, find, ui),
         Section::Storage => storage(ed, v, find, ui),
         Section::Updates => updates(ed, find, ui),
+        Section::Ai => ai(ed, find, ui),
         Section::Shortcuts | Section::Check => return false,
     }
     true
@@ -535,6 +538,21 @@ fn updates(ed: &mut Editor, find: Find, ui: &mut Ui) {
     });
     if find.list.is_none() && ed.settings.in_the_file() {
         ui.weak(t!("Your system has no keyring for these, so they are in the settings file, which only you can read"));
+    }
+}
+
+fn ai(ed: &mut Editor, find: Find, ui: &mut Ui) {
+    let about = t!(
+        "An assistant such as Claude can see and edit the open project while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing listens. The technology is called MCP"
+    );
+    row(ui, find, mcp::NAME, about, |ui| {
+        ui.checkbox(&mut ed.settings.ai, "");
+        usual(ui, &mut ed.settings.ai, &USUAL.ai);
+    });
+    let about = t!("It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others");
+    row(ui, find, "Folders for the AI", about, |ui| mcp::folders(ed, ui));
+    if find.list.is_none() && find.words.is_empty() {
+        mcp::help(ed, ui);
     }
 }
 

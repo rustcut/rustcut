@@ -8,7 +8,7 @@ use crate::model::*;
 use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, dropdown, elide, icon_at, icons, under};
 use crate::ui::workspace::Panel;
-use crate::ui::{Editor, Msg, library, picked, spelling, theme};
+use crate::ui::{Editor, Msg, picked, spelling, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{

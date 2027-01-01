@@ -1,9 +1,20 @@
 //! Assistants like Claude see and edit a project through the Model Context Protocol, see docs/MCP.md. This file is the protocol:
 //! a line of JSON in, a line of JSON out. What the tools do is in tools.rs and below, how they get to an open window in door.rs.
 //! Written after github.com/modelcontextprotocol/modelcontextprotocol, docs/specification/2026-07-28 and 2025-11-25.
+pub mod alone;
+mod choices;
 pub mod door;
+mod edit;
+mod files;
+mod jobs;
+mod look;
+mod report;
+mod speech;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tool_tests;
+pub mod tools;
 
 use crate::lock::Mutex;
 use serde_json::{Value, json};
@@ -32,6 +43,8 @@ pub struct Call {
     pub args: Value,
     /// what the program calls itself, it can say anything
     pub client: String,
+    /// which connection it came over, empty when there is only one
+    pub run: String,
     /// nobody waits for the answer any more
     pub stop: Arc<AtomicBool>,
 }
@@ -246,7 +259,7 @@ pub fn serve(input: impl Read, output: impl Write + Send, tools: &Value, call: i
                         say(fault(Some(id), -32600, "A request with this id is still under way", Value::Null));
                         continue;
                     }
-                    let c = Call { tool: tool.into(), args, client: client.unwrap_or_default(), stop };
+                    let c = Call { tool: tool.into(), args, client: client.unwrap_or_default(), run: String::new(), stop };
                     if let Err(TrySendError::Full(_)) = todo.try_send((id.clone(), modern, c)) {
                         open.lock().unwrap().remove(&id.to_string());
                         say(fault(Some(id), -32603, "Too many calls at once, wait for the answers of those before", Value::Null));

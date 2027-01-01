@@ -177,7 +177,7 @@ fn a_cancelled_call_is_silent_and_too_many_are_refused() {
 }
 
 fn door(d: &Path) -> Door {
-    Door::open(d, tools(), Arc::new(|_, c| answer(c))).unwrap()
+    Door::open(d, tools(), Arc::new(answer)).unwrap()
 }
 fn port(d: &Path) -> u16 {
     let v: Value = serde_json::from_slice(&std::fs::read(door::file(d)).unwrap()).unwrap();
