@@ -15,7 +15,14 @@ pub const ALIKE: f32 = 0.6;
 
 impl Passes {
     /// The picture `x` of the way from `a` to `b` in `out`, all as large as the canvas, and one pixel that says how well they fit.
-    pub fn morph(&self, gpu: &Gpu, enc: &mut wgpu::CommandEncoder, [a, b]: [&wgpu::Texture; 2], x: f32, out: &wgpu::Texture) -> [wgpu::Texture; 2] {
+    pub fn morph(
+        &self,
+        gpu: &Gpu,
+        enc: &mut wgpu::CommandEncoder,
+        [a, b]: [&wgpu::Texture; 2],
+        x: f32,
+        out: &wgpu::Texture,
+    ) -> [wgpu::Texture; 2] {
         let (d, size) = (&gpu.device, (a.width(), a.height()));
         let ([there, back], [small_a, small_b]) = self.flow(d, enc, [a, b], size, (2.0, LINES));
         let k = PIECES / size.0.max(size.1) as f32;

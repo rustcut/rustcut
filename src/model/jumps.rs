@@ -47,7 +47,8 @@ fn only_one_recording_jumps() {
         p.media.push(Media { id, dur: 60.0, video: true, ..Default::default() });
     }
     // a piece left out, straight on, another file, back again after a gap in the time, and the same after a hole
-    for (id, media, start, from) in [(10, 1, 0, 0), (11, 1, 30, 40), (12, 1, 60, 70), (13, 2, 90, 0), (14, 1, 120, 300), (15, 1, 160, 400)] {
+    for (id, media, start, from) in [(10, 1, 0, 0), (11, 1, 30, 40), (12, 1, 60, 70), (13, 2, 90, 0), (14, 1, 120, 300), (15, 1, 160, 400)]
+    {
         p.tracks[0].clips.push(Clip { src_in: p.fps.secs(from), seam: Seam::Torn, ..Clip::new(id, Kind::Media(media), start, 30) });
     }
     assert_eq!(p.word_jumps(), [11]);

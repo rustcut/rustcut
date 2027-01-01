@@ -62,6 +62,9 @@ fn measure(at: vec2f, v: vec2f) -> f32 {
     // the middle is `ALIKE` in morph.rs
     let good = textureSampleLevel(t1, smp, uv, 0.0).x * smoothstep(0.5, 0.7, textureSampleLevel(t3, smp, vec2f(0.5), 0.0).x);
     var c = mix(seen(false, uv), seen(true, uv), smoothstep(0.25, 0.75, job.x));
+    // the movement is known more roughly than in `mix_f`, and edges would be ragged
+    spread = max(2.0 / job.size, 0.7 / vec2f(textureDimensions(there)));
+    sure = 35.0;
     if good > 0.0 {
         c = mix(c, between(uv, job.x, 2), good);
     }

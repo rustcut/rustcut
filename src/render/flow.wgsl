@@ -180,6 +180,9 @@ fn bright(second: bool, uv: vec2f) -> f32 {
 // All guesses about what is here and how likely each is. Mixing the likely ones leaves no hard edges between them.
 var<private> sum: vec4f;
 var<private> all: f32;
+// how far around a place both pictures are compared, and how much a better guess counts for more
+var<private> spread: vec2f;
+var<private> sure: f32;
 
 // could what is here come from moving by v?
 fn guess(uv: vec2f, v: vec2f, rest: bool) {
@@ -187,7 +190,7 @@ fn guess(uv: vec2f, v: vec2f, rest: bool) {
     let pb = uv + v * (1.0 - job.x);
     var off = 0.0;
     for (var i = 0; i < 9; i++) {
-        let o = vec2f(f32(i % 3 - 1), f32(i / 3 - 1)) * 2.0 / job.size;
+        let o = vec2f(f32(i % 3 - 1), f32(i / 3 - 1)) * spread;
         off += abs(bright(false, pa + o) - bright(true, pb + o)) / 9.0;
     }
     // does each picture say the same about that place
@@ -201,7 +204,7 @@ fn guess(uv: vec2f, v: vec2f, rest: bool) {
     }
     // something that is only in one of them can not look the same in both
     let score = min(off, 0.15) + 0.02 * min(min(da, db), 4.0) + 0.007 * min(max(da, db), 4.0);
-    let likely = exp(-score * 60.0);
+    let likely = exp(-score * sure);
     let w = vec2f(1.0 - job.x, job.x) * (exp(-vec2f(da * da, db * db) / 2.0) + 0.02);
     sum += likely * (seen(false, pa) * w.x + seen(true, pb) * w.y) / (w.x + w.y);
     all += likely;
@@ -210,8 +213,8 @@ fn guess(uv: vec2f, v: vec2f, rest: bool) {
 // The picture `x` of the way, colour times opacity. `least` leaves out that many of the four places around.
 fn between(uv: vec2f, x: f32, least: i32) -> vec4f {
     // where nothing fits the plain mix is the least wrong
-    sum = mix(seen(false, uv), seen(true, uv), x) * exp(-0.12 * 60.0);
-    all = exp(-0.12 * 60.0);
+    sum = mix(seen(false, uv), seen(true, uv), x) * exp(-0.12 * sure);
+    all = exp(-0.12 * sure);
     // no movement at all is the first guess, then what both pictures say about this place and those around it
     guess(uv, vec2f(0.0), true);
     let step = 1.5 / vec2f(textureDimensions(there));
@@ -234,6 +237,8 @@ fn between(uv: vec2f, x: f32, least: i32) -> vec4f {
     let uv = p.xy / job.size;
     var c = mix(seen(false, uv), seen(true, uv), job.x);
     if job.flow > 0.5 {
+        spread = 2.0 / job.size;
+        sure = 60.0;
         c = between(uv, job.x, 0);
     }
     return vec4f(c.rgb / max(c.a, 1e-4), c.a);

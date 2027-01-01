@@ -71,7 +71,7 @@ impl Editor {
             };
             Msg::Do(Box::new(move |ed| {
                 ed.jumps.looking = false;
-                for ((id, strict), fit) in some.into_iter().zip(found.unwrap_or_default()) {
+                for ((id, strict), fit) in some.into_iter().zip(found.into_iter().flatten().chain(std::iter::repeat(None))) {
                     // what can not be looked at is no reason to complain
                     let fits = fit.is_none_or(|f| f >= ALIKE);
                     let Some(look) = look_of(&p, id) else { continue };
@@ -128,7 +128,8 @@ impl Editor {
     pub(super) fn hide_selected_jumps(&mut self) {
         let (sel, head, p) = (self.selected(), self.head(), self.p.clone());
         let film = p.tracks.iter().filter(|t| t.kind == TrackKind::Video && !t.lock);
-        let cuts: Vec<(&Track, usize)> = film.flat_map(|t| (0..t.clips.len()).map(move |i| (t, i))).filter(|(t, i)| t.touching(*i).is_some()).collect();
+        let cuts: Vec<(&Track, usize)> =
+            film.flat_map(|t| (0..t.clips.len()).map(move |i| (t, i))).filter(|(t, i)| t.touching(*i).is_some()).collect();
         let has = |t: &Track, i: usize| sel.contains(&t.clips[i].id);
         let mut some: Vec<_> = cuts.iter().filter(|(t, i)| has(t, *i) && has(t, i - 1)).collect();
         if some.is_empty() {
@@ -156,4 +157,41 @@ impl Editor {
             self.show_turn(one);
         }
     }
+}
+
+#[test]
+fn another_shot_of_the_same_file_keeps_its_cut() {
+    use crate::export::tests::put;
+    use crate::media::tests::{clear, dir, make};
+    use crate::render::{Gpu, Renderer};
+    use std::time::{Duration, Instant};
+    let d = dir("jumps");
+    let f = d.join("shots.mp4");
+    // one that comes closer slowly, and from second 4 on something else
+    let scenes = "mandelbrot=s=320x180:r=30:start_scale=1:end_scale=0.7[a];testsrc2=s=320x180:r=30:d=7,format=yuv420p[b];\
+        [a][b]overlay=enable='gte(t,4)':shortest=1,format=yuv420p";
+    make(&["-filter_complex", scenes, "-pix_fmt", "yuv420p"], &f);
+    let mut p = Project { w: 320, h: 180, magnetic: false, fps: Fps { num: 30, den: 1 }, ..Default::default() };
+    put(&mut p, 0, &f, 0, 30, 0);
+    let [same, other] = [(30, 50), (60, 150)].map(|(at, from)| put(&mut p, 0, &f, at, 30, from));
+    p.tracks[0].clips.iter_mut().for_each(|c| c.seam = Seam::Torn);
+    let mut ed = Editor::new(Default::default(), Renderer::new(Gpu::headless().unwrap()));
+    ed.replace_project(p, None);
+    ed.hide_word_jumps(true);
+    ed.settle();
+    let morphs = |ed: &Editor| [same, other].map(|id| ed.p.clip(id).unwrap().trans.is_some());
+    assert_eq!(morphs(&ed), [true; 2], "at once, and looked at later");
+    let begin = Instant::now();
+    while ed.jumps.looking || ed.jumps.known.len() < 2 {
+        assert!(begin.elapsed() < Duration::from_secs(200));
+        ed.tick();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(morphs(&ed), [true, false]);
+    assert_eq!((ed.pictures_fit(same), ed.steps().1), (Some(true), 1), "and that is no step of its own");
+    ed.undo();
+    assert_eq!(morphs(&ed), [false; 2]);
+    ed.redo();
+    assert_eq!(morphs(&ed), [true, false], "it does not come back");
+    clear(&d);
 }

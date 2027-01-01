@@ -49,7 +49,8 @@ pub(super) struct Tween {
 impl Passes {
     pub fn new(d: &wgpu::Device) -> Passes {
         let source = concat!(include_str!("flow.wgsl"), include_str!("morph.wgsl"));
-        let shader = d.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("flow"), source: wgpu::ShaderSource::Wgsl(source.into()) });
+        let shader =
+            d.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("flow"), source: wgpu::ShaderSource::Wgsl(source.into()) });
         let pipe = |f: &str, format: wgpu::TextureFormat| {
             d.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some(f),

@@ -110,13 +110,6 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     if kind == TrackKind::Video && !c.freeze && ed.p.media_of(&c).is_some_and(|m| m.video && !m.still && !m.is_line() && !m.is_lottie()) {
         item(ed, ui, Action::SplitScenes, ed.scenes.is_none());
     }
-    if ed
-        .p
-        .find(c.id)
-        .is_some_and(|(t, i)| [i, i + 1].into_iter().any(|i| i < ed.p.tracks[t].clips.len() && ed.p.jumps_at(&ed.p.tracks[t], i)))
-    {
-        item(ed, ui, Action::HideJump, true);
-    }
     if ed.p.film_of(&c).is_some() {
         item(ed, ui, Action::CutOut, true);
         item(ed, ui, Action::MatchColour, true);
@@ -149,6 +142,11 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
         }
         for group in all.chunk_by(|a, b| a.group == b.group) {
             ui.menu_button(t!(group[0].group), |ui| group.iter().for_each(|k| entry(ui, k, t!(k.name))));
+        }
+        let place = ed.p.find(c.id).map(|(t, i)| (&ed.p.tracks[t], i));
+        if place.is_some_and(|(t, i)| [i, i + 1].into_iter().any(|i| i < t.clips.len() && ed.p.jumps_at(t, i))) {
+            ui.separator();
+            item(ed, ui, Action::HideJump, true);
         }
     });
     ui.menu_button(t!("Sound"), |ui| sounds(ed, ui, &c, kind));
