@@ -1,6 +1,6 @@
 # Where to go on
 
-Written on 27 December 2026, when work paused, and brought up to 0.5.0-beta.3 on 1 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
+Written on 27 December 2026, when work paused, and brought up to 0.5.0-beta.4 on 1 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
 
 ## First: what people report
 
@@ -40,6 +40,9 @@ What a person hits goes before anything below. These parts are new and were only
 | Morph cut | A real graphics card, more than one interview |
 | A song taken apart | A real graphics card, the Mac |
 | For weak computers | A real weak laptop |
+| Gamepads, MIDI controllers, jog wheels | Any real one |
+| Recording on Wayland and the Mac | KDE, sway, a graphics card, two screens. On the Mac only the first picture was seen, at GitHub |
+| Screen readers | Narrator, NVDA, VoiceOver, Orca |
 | Rough cut, search by description | Phone footage, 4K, HDR, hours of it, a real song, Windows and the Mac |
 | The eleven sounds made by rustcut | Ears |
 | Datamosh, displacement | A real graphics card, Windows and the Mac |

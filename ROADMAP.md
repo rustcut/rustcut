@@ -17,9 +17,9 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.7 | Large projects and several cameras | 9 | 11 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 5 | 4 | 14 |
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 15 | 15 | 35 |
-| 1.0 | **Ready for production:** safe, tested, fast, packaged | 7 | 13 | 27 |
+| 1.0 | **Ready for production:** safe, tested, fast, packaged | 7 | 14 | 27 |
 
-**Until production:** 176 of 271 done, 73 started.
+**Until production:** 176 of 271 done, 74 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -407,7 +407,7 @@ rustcut counts as production ready when every box above and below is ticked.
 - [ ] Correct on high-DPI screens, on mixed screens and with file names in any language. *So far: file names in any language.*
 
 **Everyone can use it**
-- [ ] Full keyboard control, screen reader support, high contrast, reduced motion and colour-blind safe scopes
+- [ ] Full keyboard control, screen reader support, high contrast, reduced motion and colour-blind safe scopes. *So far: all of it in the main window. Curves, points of masks, transitions on the timeline and arranging panels still need a mouse, and no real screen reader was tried.*
 - [ ] First-start tour, help inside the app, user guide and video tutorials. *So far: the tour, in the real window on an example film.*
 - [ ] Double click on a project opens it, and videos offer "Open with rustcut". *So far: built for all three, nobody has tried it by hand on Windows, and on Linux only what it writes was looked at.*
 
