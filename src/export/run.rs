@@ -39,10 +39,13 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
     };
     let sound = part.with_extension("sound");
     let job = |set: &Settings| {
-        let job = std::panic::AssertUnwindSafe(|| work(project, set, gpu.clone(), bank, prog, &part, &sound));
+        let job = std::panic::AssertUnwindSafe(|| work((project, None), set, gpu.clone(), bank, prog, &part, &sound));
         std::panic::catch_unwind(job).unwrap_or_else(|_| Err(t!("rustcut hit a bug while exporting").into()))
     };
-    let mut r = job(set);
+    let copy = std::panic::AssertUnwindSafe(|| copied(project, set, gpu.clone(), bank, prog, &part, &sound));
+    let taken = std::panic::catch_unwind(copy).unwrap_or(None).filter(|r| r.is_ok() || !prog.stop.load(Ordering::Relaxed));
+    let taken = taken.or(prog.stop.load(Ordering::Relaxed).then(|| Err(CANCELLED.into())));
+    let mut r = taken.unwrap_or_else(|| job(set));
     // Graphics cards say yes to a short test and give up on the real thing: too many exports at a time, a size
     // they do not take, a driver that crashes. The processor can always do it.
     let (enc, said) = (prog.encoder.lock().unwrap().clone(), std::mem::take(&mut *prog.said.lock().unwrap()));
@@ -68,6 +71,7 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
     }
     let _ = std::fs::remove_file(&sound);
     let _ = std::fs::remove_file(sound.with_extension("chapters"));
+    let _ = std::fs::remove_file(sound.with_extension("film"));
     (0..set.captions.len()).for_each(|n| _ = std::fs::remove_file(text_file(&sound, n)));
     // whatever went wrong after that is no news
     let r = if prog.stop.load(Ordering::Relaxed) { r.map_err(|_| CANCELLED.into()) } else { r };
@@ -80,6 +84,47 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
     };
     prog.left.store(part.exists(), Ordering::Relaxed);
     *prog.end.lock().unwrap() = Some(r);
+}
+
+/// The export with the pictures of the files as they are. None when that does not work, the notes say why then.
+fn copied(
+    project: &Project,
+    set: &Settings,
+    gpu: Gpu,
+    bank: &Bank,
+    prog: &Progress,
+    part: &Path,
+    sound: &Path,
+) -> Option<Result<(), String>> {
+    if set.copy == Copy::No || !set.format.video() {
+        return None;
+    }
+    *prog.stage.lock().unwrap() = "Looking at the files";
+    let moved = (set.copy == Copy::Keys).then(|| copy::on_keys(project, set, &prog.stop)).flatten();
+    let (p, range) = moved.as_ref().map_or((project, set.range), |m| (&m.0, m.0.range));
+    let set = Settings { range, ..set.clone() };
+    let why = match copy::plan(p, &set, &prog.stop) {
+        Ok(plan) => match work((p, Some(&plan)), &set, gpu, bank, prog, part, sound) {
+            Err(e) if is_disk(&e) => return Some(Err(explain(&e))),
+            Err(e) if is_disk(&prog.said.lock().unwrap()) => return Some(Err(e)),
+            // for a bug report, it says nothing to others
+            Err(e) => {
+                eprintln!("not copied: {e}");
+                t!("The copy of the pictures was not exact.").to_string()
+            }
+            Ok(()) => {
+                if let Some(off) = moved.as_ref().map(|m| m.1).filter(|off| *off > 0.0) {
+                    prog.note(tf!("Clips begin or end up to {off:.1} s away from where they were cut, so that they could be copied."));
+                }
+                return Some(Ok(()));
+            }
+        },
+        Err(why) => why.text,
+    };
+    *prog.notes.lock().unwrap() = vec![tf!("The pictures were encoded and not copied. {why}")];
+    prog.done.store(0, Ordering::Relaxed);
+    *prog.stage.lock().unwrap() = "";
+    None
 }
 
 /// What has to be looked for in the footage.
@@ -255,7 +300,16 @@ fn text_file(sound: &Path, n: usize) -> PathBuf {
     sound.with_extension(format!("{n}.srt"))
 }
 
-fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progress, part: &Path, sound: &Path) -> Result<(), String> {
+/// With a plan the pictures are taken from the files and not drawn.
+fn work(
+    (project, plan): (&Project, Option<&copy::Plan>),
+    set: &Settings,
+    gpu: Gpu,
+    bank: &Bank,
+    prog: &Progress,
+    part: &Path,
+    sound: &Path,
+) -> Result<(), String> {
     prog.finds.lock().unwrap().clear();
     let mut p = project.clone();
     // what is marked but not exported says nothing about the end
@@ -362,13 +416,20 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     }
     *prog.stage.lock().unwrap() = "";
 
+    let film = sound.with_extension("film");
+    if let Some(plan) = plan {
+        prog.total.store(plan.pictures as i64, Ordering::Relaxed);
+        plan.write(&film, prog)?;
+    }
     let rate = SR.to_string();
     let mut c = ffmpeg();
     let (w, h) = (set.w / 2 * 2, set.h / 2 * 2);
     let nv12 = set.format.video() && !set.format.editing();
     // the only ones that can be seen through
     let clear = set.format == Format::Frames || profile.is_some_and(|p| p.clear());
-    if picture {
+    if plan.is_some() {
+        c.arg("-i").arg(input(&film));
+    } else if picture {
         let fmt = if nv12 { "nv12" } else { "rgba" };
         c.args(["-f", "rawvideo", "-pix_fmt", fmt, "-s", &format!("{w}x{h}"), "-framerate", &format!("{}/{}", set.fps.num, set.fps.den)]);
         if nv12 {
@@ -415,6 +476,13 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     }
     let mut lean = false;
     match set.format {
+        _ if let Some(plan) = plan => {
+            c.args(["-c:v", "copy"]);
+            if plan.codec == "hevc" && !mkv {
+                c.args(["-tag:v", "hvc1"]);
+            }
+            c.args(["-c:a", "aac", "-b:a", &format!("{}k", set.sound_bitrate as usize * channels.max(2) / 2), "-movflags", "+faststart"]);
+        }
         Format::H264 | Format::Hevc | Format::Av1 => {
             let enc = if set.encoder.is_empty() {
                 let good = working(set.format);
@@ -485,7 +553,7 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     });
 
     let mut failed = None;
-    if picture {
+    if picture && plan.is_none() {
         let mut pipe = child.stdin.take().unwrap();
         let mut r = Renderer::new(gpu.clone());
         r.sound = bank.clone();
@@ -599,6 +667,10 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
     if !status.success() {
         *prog.said.lock().unwrap() = if errors.is_empty() { t!("no message").into() } else { errors.clone() };
         return Err(explain(&errors));
+    }
+    if let Some(plan) = plan {
+        *prog.stage.lock().unwrap() = "Checking the file";
+        plan.check(part, prog)?;
     }
     if set.format == Format::Frames {
         frames::check(part, to - from)?;

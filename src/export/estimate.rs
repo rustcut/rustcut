@@ -1,10 +1,15 @@
 use crate::export::*;
 
+/// The sound beside a picture, in bytes.
+pub fn sound_size(set: &Settings, secs: f64) -> u64 {
+    (set.sound_bitrate as f64 * 1000.0 / 8.0 * secs) as u64
+}
+
 /// Rough size of the finished file in bytes. With a quality instead of a bitrate, the real size can be half or double.
 pub fn estimate(set: &Settings, frames: i64) -> u64 {
     let secs = set.fps.secs(frames);
     let pixels = set.w as f64 * set.h as f64 * frames as f64;
-    let sound = set.sound_bitrate as f64 * 1000.0 / 8.0 * secs;
+    let sound = sound_size(set, secs) as f64;
     let q = set.quality.min(100) as f64 / 100.0;
     let bits = match set.format {
         // one of them, when there are several

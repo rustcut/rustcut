@@ -1,0 +1,268 @@
+//! Writes the film of a plan, and looks at the finished file before anybody gets it.
+use super::film::{self, Film, Sample};
+use super::nal::{Codec, Mix, Sets};
+use super::packets::{COLOURS, Listed, Packet, asked, packets, ticks};
+use super::{Part, Plan};
+use crate::export::encoders::{rate_args, short_of_memory};
+use crate::export::{CANCELLED, Format, Progress};
+use crate::lock::Mutex;
+use crate::media::{ffmpeg, free_memory, inside, open, within};
+use crate::model::Fps;
+use std::collections::HashMap;
+use std::ops::Range;
+use std::path::Path;
+use std::sync::LazyLock;
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+use std::sync::mpsc::sync_channel;
+use std::time::Duration;
+
+// stays English
+/// Arguments for pieces that stand beside copied ones: nobody should see which are which, and nothing is shown out of order.
+fn args(encoder: &str, l: &Listed) -> Option<Vec<String>> {
+    let pixels = match (encoder.starts_with("lib"), l.pixels.as_str()) {
+        // a plus keeps ffmpeg from taking another one when the encoder does not know it
+        (true, p) => format!("+{p}"),
+        (false, "yuv420p") => "nv12".into(),
+        (false, "yuv420p10le") => "p010le".into(),
+        _ => return None,
+    };
+    let mut a = rate_args(encoder, 100, None);
+    a.extend(["-c:v", encoder, "-pix_fmt", &pixels, "-bf", "0", "-g", "600"].map(String::from));
+    match encoder {
+        "libx264" => {
+            let kinds = [("Baseline", "baseline"), ("Main", "main"), ("High 10", "high10"), ("High 4:2:2", "high422"), ("High", "high")];
+            if let Some((_, kind)) = kinds.into_iter().find(|k| l.profile.contains(k.0)) {
+                a.extend(["-profile:v", kind].map(String::from));
+            }
+            // a player may throw away pictures it has not shown yet when the next ones need more or less room
+            a.extend(["-refs", &l.refs.clamp(1, 6).to_string(), "-x264-params", "stitchable=1:scenecut=0"].map(String::from));
+        }
+        "libx265" => a.extend(["-x265-params", "log-level=error:bframes=0:scenecut=0:open-gop=0:info=0"].map(String::from)),
+        _ => {}
+    }
+    for (what, option) in COLOURS {
+        let v = l.says(what);
+        if !["", "unknown", "reserved", "gbr"].contains(&v) {
+            a.extend([option, v].map(String::from));
+        }
+    }
+    Some(a)
+}
+
+/// The first encoder here that can make pictures of this kind. Tries it once.
+pub fn encoder(l: &Listed) -> Option<&'static str> {
+    static FOUND: LazyLock<Mutex<HashMap<(String, String), Option<&'static str>>>> = LazyLock::new(Default::default);
+    let of = (l.codec.clone(), l.pixels.clone());
+    if let Some(e) = FOUND.lock().unwrap().get(&of) {
+        return *e;
+    }
+    let all = if l.codec == "h264" { Format::H264 } else { Format::Hevc }.encoders();
+    // the processor makes the same every time, and these are few pictures
+    let all = all.iter().rev().filter(|e| !e.ends_with("_vaapi"));
+    let found = all.copied().find(|e| {
+        let Some(a) = args(e, l) else { return false };
+        let mut c = ffmpeg();
+        c.args(["-f", "lavfi", "-i", &format!("testsrc2=s=640x360:r=30,format={}", l.pixels), "-frames:v", "3"]).args(a);
+        c.args(["-f", "null", "-"]);
+        within(c, Duration::from_secs(60)).is_ok_and(|o| o.status.success())
+    });
+    FOUND.lock().unwrap().insert(of, found);
+    found
+}
+
+/// one that was encoded
+struct Made {
+    data: Vec<u8>,
+    packets: Vec<Packet>,
+    sets: Sets,
+}
+
+fn encode(plan: &Plan, file: usize, part: &Range<usize>, to: &Path, prog: &Progress) -> Result<Made, String> {
+    let (path, l) = &plan.files[file];
+    let clock = inside(path);
+    let (from, until) = (l.time(part.start) + l.zero, l.time(part.end - 1) + l.zero);
+    let mut c = ffmpeg();
+    c.arg("-copyts");
+    let seek = from - clock.start - clock.early;
+    if seek > 0.1 {
+        c.args(["-noaccurate_seek", "-ss", &format!("{seek:.6}")]);
+    }
+    c.arg("-noautorotate");
+    open(&mut c, path);
+    // evenly here, whenever they are shown: an encoder drops what comes too soon after another
+    let Fps { num, den } = plan.fps;
+    let pick = format!("select='between(t,{:.6},{:.6})',settb={den}/{num},setpts=N", from - 0.0003, until + 0.0003);
+    c.args(["-map", "0:V:0", "-vf", &pick, "-fps_mode", "passthrough", "-frames:v", &part.len().to_string()]);
+    c.args(["-enc_time_base", &format!("{den}:{num}")]).args(args(plan.encoder, l).unwrap_or_default()).args(["-f", "mp4"]).arg(to);
+    let out = within(c, Duration::from_secs(600)).map_err(|e| crate::media::no_start("ffmpeg", e))?;
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+    }
+    let packets = packets(to, &prog.stop)?;
+    let data = std::fs::read(to).map_err(|e| e.to_string())?;
+    if packets.len() != part.len() {
+        // stays English
+        let said = format!("{} pictures instead of {}", packets.len(), part.len());
+        return Err(said);
+    }
+    let sets = Codec::of(&l.codec).and_then(|c| Some(Sets::read(c, film::settings(film::atom(&data, &[b"moov"])?, c.atom())?)));
+    // stays English
+    let sets = sets.ok_or("no settings")?.map_err(|e| e.to_string())?;
+    Ok(Made { data, packets, sets })
+}
+
+// stays English, what goes wrong here is for a bug report
+impl Plan {
+    /// Makes an MP4 with the picture alone. What went wrong is for the log, mostly in the words of ffmpeg.
+    pub fn write(&self, to: &Path, prog: &Progress) -> Result<(), String> {
+        let io = |e: std::io::Error| e.to_string();
+        let mut film = Film::new(to).map_err(io)?;
+        let first = &self.files[0].1;
+        let mut mix = Codec::of(&first.codec).filter(|_| first.sets.is_some()).map(Mix::new);
+        let mut runs = vec![];
+        for (_, l) in &self.files {
+            runs.push(match (&mut mix, &l.sets) {
+                (Some(m), Some(s)) => m.add(s)?,
+                _ => 0,
+            });
+        }
+        let parts: Vec<(&super::Piece, &Part)> = self.pieces.iter().flat_map(|p| p.parts.iter().map(move |x| (p, x))).collect();
+        let anew: Vec<_> = (0..parts.len()).filter(|i| matches!(parts[*i].1, Part::Anew(_))).collect();
+        let mut samples: Vec<Vec<Sample>> = parts.iter().map(|_| vec![]).collect();
+        let small = short_of_memory(self.encoder, first.size, free_memory());
+        let next = AtomicUsize::new(0);
+        std::thread::scope(|s| -> Result<(), String> {
+            let (next, (tx, rx)) = (&next, sync_channel(1));
+            for _ in 0..anew.len().min(if small { 1 } else { 4 }) {
+                let (tx, parts, anew) = (tx.clone(), &parts, &anew);
+                s.spawn(move || {
+                    while let Some(i) = anew.get(next.fetch_add(1, Relaxed)).filter(|_| !prog.stop.load(Relaxed)) {
+                        let (piece, Part::Anew(r)) = parts[*i] else { continue };
+                        let file = to.with_extension(format!("{i}.anew"));
+                        let made = encode(self, piece.file, r, &file, prog);
+                        let _ = std::fs::remove_file(file);
+                        let bad = made.is_err();
+                        if tx.send((*i, made)).is_err() || bad {
+                            break;
+                        }
+                    }
+                });
+            }
+            drop(tx);
+            // one error ends it: the channel is gone then, and with it the others
+            for (i, made) in rx {
+                let (made, mix) = (made?, mix.as_mut().ok_or("no settings")?);
+                let (piece, Part::Anew(r)) = parts[i] else { continue };
+                let n = mix.add(&made.sets)?;
+                for (k, p) in made.packets.iter().enumerate() {
+                    let data = p.of(&made.data).ok_or("a piece is damaged")?;
+                    let data = mix.fit(data, n, k == 0)?;
+                    samples[i].push(film.put(&data, p.key, piece.times[r.start + k - piece.first]).map_err(io)?);
+                    prog.done.fetch_add(1, Relaxed);
+                }
+            }
+            Ok(())
+        })?;
+        for (i, (piece, part)) in parts.iter().enumerate() {
+            let Part::As(r) = part else { continue };
+            let l = &self.files[piece.file].1;
+            let mut f = l.open()?;
+            let start = l.nth[r.start];
+            for k in r.clone().filter(|k| l.nth[*k] >= start) {
+                if prog.stop.load(Relaxed) {
+                    return Err(CANCELLED.into());
+                }
+                let mut data = l.read(&mut f, k)?;
+                if let Some(m) = &mix {
+                    data = m.fit(&data, runs[piece.file], k == r.start)?;
+                }
+                let at = piece.times[l.nth[k] as usize - piece.first];
+                samples[i].push(film.put(&data, l.packets[k].key, at).map_err(io)?);
+                prog.done.fetch_add(1, Relaxed);
+            }
+        }
+        if prog.stop.load(Relaxed) {
+            return Err(CANCELLED.into());
+        }
+        let sets = match (&mix, Codec::of(&first.codec)) {
+            (Some(m), Some(c)) => Some((c.atom(), m.atom()?)),
+            _ => None,
+        };
+        film.end(&samples.concat(), (self.rate, self.end), &first.moov, sets).map_err(io)
+    }
+
+    /// Is every picture there, at its time, and can the places be played where something was put together?
+    pub fn check(&self, file: &Path, prog: &Progress) -> Result<(), String> {
+        let want: Vec<i64> = self.pieces.iter().flat_map(|p| &p.times).copied().collect();
+        let all = packets(file, &prog.stop)?;
+        let tick = ticks(asked(file)?["streams"][0]["time_base"].as_str().unwrap_or("")).ok_or("no clock")?;
+        let mut got: Vec<(f64, bool)> = all.iter().filter_map(|p| Some((p.at? as f64 * tick, p.key))).collect();
+        got.sort_by(|a, b| a.0.total_cmp(&b.0));
+        if got.len() != want.len() {
+            return Err(format!("{} pictures instead of {}", got.len(), want.len()));
+        }
+        let zero = got[0].0;
+        // MKV counts in milliseconds
+        if let Some(n) = (0..want.len()).find(|n| (got[*n].0 - zero - want[*n] as f64 / self.rate as f64).abs() > 0.0015) {
+            return Err(format!("picture {n} is shown at {}", got[n].0 - zero));
+        }
+        // from a key frame over each seam, a few pictures on
+        const ON: usize = 12;
+        let mut seams = vec![0, want.len()];
+        let mut at = 0;
+        for p in &self.pieces {
+            for part in &p.parts {
+                seams.push(at);
+                at += match part {
+                    Part::Anew(r) => r.len(),
+                    Part::As(r) => r.clone().filter(|k| self.files[p.file].1.nth[*k] >= self.files[p.file].1.nth[r.start]).count(),
+                };
+            }
+        }
+        seams.sort();
+        seams.dedup();
+        let mut looks: Vec<Range<usize>> = vec![];
+        for n in seams {
+            let from = (0..n).rev().find(|k| got[*k].1).unwrap_or(0);
+            let to = (n + ON).min(got.len());
+            match looks.last_mut().filter(|l| l.end >= from) {
+                Some(l) => l.end = l.end.max(to),
+                None => looks.push(from..to),
+            }
+        }
+        let (next, bad) = (AtomicUsize::new(0), Mutex::new(None));
+        std::thread::scope(|s| {
+            for _ in 0..4 {
+                s.spawn(|| {
+                    while let Some(r) = looks.get(next.fetch_add(1, Relaxed)).filter(|_| !prog.stop.load(Relaxed)) {
+                        if let Err(e) = plays(file, (got[r.start].0, got[r.end - 1].0), r.len()) {
+                            *bad.lock().unwrap() = Some(e);
+                            next.store(looks.len(), Relaxed);
+                        }
+                    }
+                });
+            }
+        });
+        bad.lock().unwrap().take().map_or(Ok(()), Err)
+    }
+}
+
+/// Decodes what is shown from one second to the other, and counts it.
+fn plays(file: &Path, (from, to): (f64, f64), count: usize) -> Result<(), String> {
+    let mut c = ffmpeg();
+    c.args(["-xerror", "-copyts"]);
+    if from > 0.1 {
+        c.args(["-noaccurate_seek", "-ss", &format!("{from:.6}")]);
+    }
+    open(&mut c, file);
+    let pick = format!("select='between(t,{:.6},{:.6})',scale=16:16,format=gray,settb=1,setpts=N", from - 0.0006, to + 0.0006);
+    c.args(["-map", "0:V:0", "-vf", &pick, "-fps_mode", "passthrough", "-frames:v", &count.to_string(), "-f", "rawvideo", "pipe:1"]);
+    let out = within(c, Duration::from_secs(600)).map_err(|e| crate::media::no_start("ffmpeg", e))?;
+    let said = String::from_utf8_lossy(&out.stderr).trim().to_string();
+    if !out.status.success() || !said.is_empty() || out.stdout.len() != count * 256 {
+        // stays English
+        let said = format!("{} of {count} pictures from {from:.3} s can be played. {said}", out.stdout.len() / 256);
+        return Err(said);
+    }
+    Ok(())
+}

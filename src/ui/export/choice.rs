@@ -1,6 +1,6 @@
 //! What the export window shows and remembers between runs: format, size, rate, sound and where the file goes.
 use crate::audio::{By, stems};
-use crate::export::{Format, Settings};
+use crate::export::{Copy, Format, Settings};
 use crate::model::{Fps, Project};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -24,6 +24,10 @@ pub struct Choice {
     /// None: as the project
     pub fps: Option<Fps>,
     pub quality: u32,
+    /// the pictures as they are in the files, when that works, and not encoded
+    pub original: bool,
+    /// for that clips may begin at a key frame before their cut
+    pub keys: bool,
     pub kbit: u32,
     /// use `kbit` and not `quality`
     pub by_rate: bool,
@@ -52,6 +56,8 @@ impl Default for Choice {
             size: Size::Project,
             fps: None,
             quality: GOOD,
+            original: false,
+            keys: false,
             kbit: 12_000,
             by_rate: false,
             sound_kbit: 256,
@@ -119,7 +125,16 @@ impl Choice {
     /// The other files that are wanted from the same press of the button. A GIF gets a size that one can send.
     pub fn others(&self, shape: (u32, u32)) -> Vec<Choice> {
         let of = |format| {
-            let mut c = Choice { format, also: vec![], encoder: String::new(), by_rate: false, mkv: false, stems: None, ..self.clone() };
+            let mut c = Choice {
+                format,
+                also: vec![],
+                encoder: String::new(),
+                by_rate: false,
+                mkv: false,
+                stems: None,
+                original: false,
+                ..self.clone()
+            };
             if format == Format::Gif {
                 let (w, h) = self.size_of(shape);
                 let k = (480.0 / w.min(h).max(1) as f64).min(1.0);
@@ -148,6 +163,11 @@ impl Choice {
         folder.join(format!("{}.{ext}", name.strip_suffix(&format!(".{ext}")).unwrap_or(name)))
     }
 
+    /// Are the pictures to be taken over? Formats for editing have qualities of their own.
+    pub fn copies(&self) -> bool {
+        self.original && self.format.video() && !self.format.editing()
+    }
+
     pub fn settings(&self, p: &Project, head: i64, path: PathBuf) -> Settings {
         let (w, h) = self.size_of((p.w, p.h));
         let range = if self.format == Format::Png { Some((head, head + 1)) } else { p.range.filter(|_| self.marked) };
@@ -156,8 +176,16 @@ impl Choice {
             h,
             fps: self.fps.unwrap_or(p.fps),
             encoder: self.encoder.clone(),
-            quality: self.quality,
-            bitrate: self.by_rate.then_some(self.kbit),
+            // what can not be copied should at least look like it
+            quality: if self.copies() { BEST } else { self.quality },
+            bitrate: (self.by_rate && !self.copies()).then_some(self.kbit),
+            copy: if !self.copies() {
+                Copy::No
+            } else if self.keys {
+                Copy::Keys
+            } else {
+                Copy::Exact
+            },
             sound_bitrate: self.sound_kbit,
             stereo: self.stereo,
             range,
@@ -178,6 +206,18 @@ fn one_press_and_several_files() {
     assert_eq!(all.iter().map(|s| s.path.clone()).collect::<Vec<_>>(), [Path::new("a/b.gif"), Path::new("a/b.mp3")]);
     assert_eq!((all[0].w, all[0].h, all[0].fps.num, all[0].bitrate, &all[0].encoder[..]), (480, 852, 20, None, ""));
     assert!(Choice { format: Format::Frames, ..c }.can_also().all(|f| f != Format::Png));
+}
+
+#[test]
+fn the_original_is_only_for_the_video_itself() {
+    let p = Project::default();
+    let c = Choice { original: true, by_rate: true, also: vec![Format::Gif, Format::ProRes], quality: SMALL, ..Default::default() };
+    let s = c.settings(&p, 0, PathBuf::new());
+    assert_eq!((s.copy, s.quality, s.bitrate), (Copy::Exact, BEST, None));
+    assert_eq!(Choice { keys: true, ..c.clone() }.settings(&p, 0, PathBuf::new()).copy, Copy::Keys);
+    assert!(c.others((1920, 1080)).iter().all(|o| o.settings(&p, 0, PathBuf::new()).copy == Copy::No));
+    let c = Choice { format: Format::ProRes, ..c };
+    assert_eq!(c.settings(&p, 0, PathBuf::new()).copy, Copy::No);
 }
 
 #[test]

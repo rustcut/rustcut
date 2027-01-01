@@ -1,5 +1,6 @@
 //! The export window: the settings, the picture of the frame, and what is running or finished.
 mod choice;
+mod original;
 mod queue;
 mod replace;
 mod share;
@@ -9,7 +10,7 @@ pub use choice::Choice;
 pub use system::*;
 
 use crate::audio::{By, stems};
-use crate::export::{self, Format, PROFILES, Progress, encoder_name, estimate};
+use crate::export::{self, Format, PROFILES, Progress, encoder_name, estimate, sound_size};
 use crate::lock::Mutex;
 use crate::model::{Fps, Project, credit_text};
 use crate::render::Renderer;
@@ -68,6 +69,8 @@ pub struct State {
     preset: String,
     presets: usize,
     shot: Shot,
+    /// whether the pictures can be taken over as they are
+    original: Option<original::Look>,
     /// captions that become a track to switch on and off instead of a part of the picture
     apart: BTreeSet<String>,
     /// the project without them and with the mark or not, for which project and which of them
@@ -304,6 +307,7 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     let mut set = c.settings(&p, head, path.clone());
     set.mark = marked(ed, c.format);
     set.captions = p.caption_names().into_iter().map(|n| n.0).filter(|n| st.apart.contains(n)).collect();
+    st.look(&p, &set, ui.ctx());
     let (from, to) = p.part(set.range);
     let others: Vec<export::Settings> = c
         .others((p.w, p.h))
@@ -338,7 +342,8 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
         ui.set_min_height(40.0);
         ui.vertical(|ui| {
             ui.set_width(ui.available_width() - 180.0);
-            let what = what(&p, &set);
+            let copied = st.copied_as();
+            let what = what(&p, &export::Settings { format: copied.unwrap_or(set.format), ..set.clone() });
             let long = if c.format == Format::Png { String::new() } else { tf!(", {} long", clock(secs)) };
             let part = if c.marked && set.range.is_some() { t!(", marked range only") } else { "" };
             let deep = set.sound_bits().map_or(String::new(), |bits| tf!(", {bits} bit"));
@@ -347,7 +352,9 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
             let what = format!("{what}{deep}{long}{part}{also}");
             let frames_of = |s: &export::Settings| if s.format == Format::Png { 1 } else { (secs * s.fps.f64()).round() as i64 };
             let more: u64 = others.iter().map(|s| estimate(s, frames_of(s))).sum();
-            ui.label(tf!("{what}, about {}", size_name(estimate(&set, frames) * files(&p, &set) as u64 + more)));
+            let size = st.copied_size().map(|b| b + sound_size(&set, secs));
+            let size = size.unwrap_or_else(|| estimate(&set, frames) * files(&p, &set) as u64);
+            ui.label(tf!("{what}, about {}", size_name(size + more)));
             let note = if let Some(t) = trouble {
                 RichText::new(t).color(theme::BAD)
             } else if let Some(free) = (st.waits_for(&path) || exists && set.folder()).then(|| st.free(&set)).flatten() {
@@ -363,7 +370,12 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
             } else if set.folder() {
                 RichText::new(tf!("The folder will be called {}.", queue::name(&path))).color(theme::DIM)
             } else {
-                RichText::new(t!("The actual size depends on what is in the video.")).color(theme::DIM)
+                let text = if st.copied_size().is_some() {
+                    t!("As large as its pieces of the files.")
+                } else {
+                    t!("The actual size depends on what is in the video.")
+                };
+                RichText::new(text).color(theme::DIM)
             };
             ui.label(note);
             if trouble.is_none() && set.range.is_none() {
@@ -578,15 +590,20 @@ fn simple(ed: &mut Editor, st: &mut State, p: &Project, ui: &mut Ui) {
         return;
     }
     let all = [
-        (SMALL, t!("Smaller file"), t!("For sending in a chat")),
-        (GOOD, t!("Recommended"), t!("Looks very good everywhere")),
-        (BEST, t!("Best"), t!("Hard to tell from the original, large file")),
+        (Some(SMALL), t!("Smaller file"), t!("For sending in a chat")),
+        (Some(GOOD), t!("Recommended"), t!("Looks very good everywhere")),
+        (Some(BEST), t!("Best"), t!("Hard to tell from the original, large file")),
+        (None, t!("Original"), t!("Copies the pictures of clips that were only cut: no loss, and many times faster")),
     ];
     let (rect, _) = ui.allocate_exact_size(vec2(WIDE, theme::ROW), egui::Sense::hover());
-    if let Some(i) = widgets::choice(ui, rect, &all.map(|(q, name, hint)| (name, hint, !c.by_rate && c.quality == q))) {
-        (c.quality, c.by_rate) = (all[i].0, false);
+    let now = if c.original { None } else { Some(c.quality) };
+    if let Some(i) = widgets::choice(ui, rect, &all.map(|(q, name, hint)| (name, hint, (c.original || !c.by_rate) && now == q))) {
+        (c.quality, c.by_rate, c.original) = (all[i].0.unwrap_or(c.quality), false, all[i].0.is_none());
     }
     ui.end_row();
+    let mut c = c.clone();
+    original::row(ed, st, &mut c, p, ui);
+    ed.settings.export.keys = c.keys;
     captions(st, p, ui);
 }
 
@@ -755,7 +772,7 @@ fn expert(ed: &mut Editor, st: &mut State, p: &Project, known: Option<&[&'static
         }
         ui.end_row();
     }
-    if coded {
+    if coded && !c.original {
         ui.weak(t!("Set size by"));
         ui.horizontal(|ui| {
             ui.radio_value(&mut c.by_rate, false, t!("Quality"));

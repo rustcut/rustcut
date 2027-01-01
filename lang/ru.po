@@ -449,6 +449,109 @@ msgstr "время не читается"
 msgid "it is a drawing"
 msgstr "это рисунок"
 
+# ---------- export/copy/mod.rs ----------
+
+msgid "A 360° video is always drawn anew."
+msgstr "Видео 360° всегда кодируется заново."
+
+msgid "The rustcut logo is switched on, see More."
+msgstr "Включён логотип rustcut, он в разделе «Ещё»."
+
+msgid "Another resolution is chosen above."
+msgstr "Выше выбрано другое разрешение."
+
+msgid "Another frame rate is chosen above."
+msgstr "Выше выбрана другая частота кадров."
+
+msgid "There is text over the video at {time}."
+msgstr "На {time} поверх видео лежит текст."
+
+msgid "Something lies over the video at {time}."
+msgstr "На {time} поверх видео что-то лежит."
+
+msgid "There is a gap at {time}."
+msgstr "На {time} есть промежуток."
+
+msgid "The picture at {time} doesn't come from a video file."
+msgstr "Картинка на {time} взята не из видеофайла."
+
+msgid "There is a transition beside the clip at {time}."
+msgstr "Рядом с клипом на {time} есть переход."
+
+msgid "The clip at {time} has an effect."
+msgstr "На клипе на {time} есть эффект."
+
+msgid "The clip at {time} doesn't play at its usual speed."
+msgstr "Клип на {time} идёт не с обычной скоростью."
+
+msgid "The clip at {time} is animated."
+msgstr "Клип на {time} анимирован."
+
+msgid "The clip at {time} fades or is see-through."
+msgstr "У клипа на {time} есть появление, затухание или прозрачность."
+
+msgid "The clip at {time} has a mask, a blend mode or empty areas."
+msgstr "У клипа на {time} есть маска, наложение или пустые области."
+
+msgid "The clip at {time} was moved, scaled, turned or cropped."
+msgstr "Клип на {time} сдвинут, повёрнут, кадрирован или изменён в размере."
+
+msgid "The clip at {time} has comb lines, and rustcut removes them."
+msgstr "В клипе на {time} есть чересстрочные полосы, rustcut их убирает."
+
+msgid "The file of the clip at {time} says something wrong about itself, and a copy would say it too."
+msgstr "В файле клипа на {time} записаны неверные данные о нём самом, в копии они остались бы такими же."
+
+msgid "The clip at {time} is {} x {} and the video {} x {}."
+msgstr "Клип на {time} размером {} x {}, а видео {} x {}."
+
+msgid "there is nothing to export"
+msgstr "экспортировать нечего"
+
+msgid "The clip at {time} has {} frames per second and the video {}."
+msgstr "В клипе на {time} частота {} кадр/с, а в видео {}."
+
+msgid "This computer can't encode {name} of this kind, so clips can only begin at its key frames, and some begin elsewhere."
+msgstr "Этот компьютер не умеет кодировать такой {name}, поэтому клипы могут начинаться только с опорных кадров, а некоторые начинаются не с них."
+
+msgid "{name} can only be cut at its key frames without loss, and some clips begin elsewhere."
+msgstr "{name} режется без потерь только по опорным кадрам, а некоторые клипы начинаются не с них."
+
+msgid "The pieces are so short that nearly everything would be encoded anyway."
+msgstr "Куски такие короткие, что почти всё пришлось бы кодировать заново."
+
+msgid "{codec} can't be copied into this kind of file."
+msgstr "{codec} нельзя скопировать в файл такого типа."
+
+msgid "The pixels of the clip at {time} are not square."
+msgstr "У клипа на {time} не квадратные пиксели."
+
+msgid "The clip at {time} is {codec} and the first one {}."
+msgstr "Клип на {time} в формате {codec}, а первый в {}."
+
+msgid "The clip at {time} was filmed with the camera turned another way than the first one."
+msgstr "Клип на {time} снят с другим поворотом камеры, чем первый."
+
+msgid "The clip at {time} has other colours than the first one: {} and not {}."
+msgstr "У клипа на {time} другой формат цвета, чем у первого: {}, а не {}."
+
+msgid "The clip at {time} was encoded in another way than the first one."
+msgstr "Клип на {time} закодирован иначе, чем первый."
+
+# ---------- export/copy/packets.rs ----------
+
+msgid "This kind of file can't be taken apart. MP4, MOV, MKV and TS can."
+msgstr "Файл такого типа нельзя скопировать по частям. Можно MP4, MOV, MKV и TS."
+
+msgid "Its pictures don't say when they are shown."
+msgstr "В файле не записано время кадров."
+
+msgid "It could not be read to the end."
+msgstr "Файл не удалось прочитать до конца."
+
+msgid "{codec} can't be copied."
+msgstr "{codec} нельзя скопировать."
+
 # ---------- export/encoders.rs ----------
 
 msgid "NVIDIA graphics card"
@@ -567,6 +670,18 @@ msgstr "Эти эффекты пришли вместе с проектом, и 
 msgid "These effects don't work here, so the export is missing them: {lost}"
 msgstr "Эти эффекты здесь не работают, поэтому в файле их нет: {lost}"
 
+msgid "Looking at the files"
+msgstr "Просматриваю файлы"
+
+msgid "The copy of the pictures was not exact."
+msgstr "Копия кадров получилась неточной."
+
+msgid "Clips begin or end up to {off:.1} s away from where they were cut, so that they could be copied."
+msgstr "Чтобы клипы можно было скопировать, их края сдвинуты не больше чем на {off:.1} с."
+
+msgid "The pictures were encoded and not copied. {why}"
+msgstr "Видео закодировано заново, а не скопировано. {why}"
+
 msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "Для эффекта «Без фона» нужно сначала загрузить модель, которая находит людей. Кнопка в свойствах клипа, на вкладке «Эффекты»"
 
@@ -599,9 +714,6 @@ msgstr "слишком много файлов с таким именем"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "всё записано, но переименовать не удалось: {why}. Результат лежит здесь: {}"
-
-msgid "there is nothing to export"
-msgstr "экспортировать нечего"
 
 msgid "This part of the video has no captions, or not in every language."
 msgstr "В этой части видео нет субтитров или они есть не на всех языках."
@@ -650,6 +762,9 @@ msgstr "Завершение файла"
 
 msgid "no message"
 msgstr "без сообщения"
+
+msgid "Checking the file"
+msgstr "Проверка готового файла"
 
 msgid "Pictures don't store a speed: open them at {fps} frames per second. They have no sound."
 msgstr "У картинок нет скорости: открывайте их по {fps} в секунду. Звука в них нет."
@@ -7755,6 +7870,9 @@ msgstr "Длинные GIF получаются огромными и требу
 msgid "The folder will be called {}."
 msgstr "Папка будет называться {}."
 
+msgid "As large as its pieces of the files."
+msgstr "Столько же, сколько эти куски занимают в исходных файлах."
+
 msgid "The actual size depends on what is in the video."
 msgstr "Настоящий размер зависит от того, что в видео."
 
@@ -7867,6 +7985,12 @@ msgstr "Лучшее"
 
 msgid "Hard to tell from the original, large file"
 msgstr "Трудно отличить от оригинала, большой файл"
+
+msgid "Original"
+msgstr "Оригинал"
+
+msgid "Copies the pictures of clips that were only cut: no loss, and many times faster"
+msgstr "Копирует кадры клипов, которые только резали: без потерь и во много раз быстрее"
 
 msgid "Format"
 msgstr "Формат"
@@ -8107,6 +8231,38 @@ msgstr "Копировать сообщение"
 
 msgid "Copied"
 msgstr "Скопировано"
+
+# ---------- ui/export/original.rs ----------
+
+msgid "Your clips are only cut. \"Original\" copies them: no loss, and many times faster."
+msgstr "Клипы только нарезаны. «Оригинал» скопирует их без потерь и во много раз быстрее."
+
+msgid "No loss, and many times faster: every picture is copied as it is."
+msgstr "Без потерь и во много раз быстрее: все кадры копируются как есть."
+
+msgid "No loss, and many times faster: the pictures are copied as they are, only {} of {} next to the cuts are encoded."
+msgstr "Без потерь и во много раз быстрее: кадры копируются как есть, заново кодируются только {} из {}, рядом со склейками."
+
+msgid "The video stays HDR."
+msgstr "Видео останется в HDR."
+
+msgid "Clips may begin a little earlier"
+msgstr "Клипы могут начинаться чуть раньше"
+
+msgid "Up to {:.1} s, where a key frame is."
+msgstr "Не больше чем на {:.1} с, там, где есть опорный кадр."
+
+msgid "Let clips begin up to {off:.1} s earlier instead"
+msgstr "Пусть клипы начинаются раньше, максимум на {off:.1} с"
+
+msgid "What comes after them makes room, so nothing is lost. Music under them stays where it is"
+msgstr "Всё, что дальше, сдвинется, и ничего не потеряется. Музыка под ними останется на месте"
+
+msgid "As it is, the video is encoded in the best quality."
+msgstr "Поэтому видео будет закодировано заново в лучшем качестве."
+
+msgid "Show the place"
+msgstr "Показать место"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -12338,9 +12494,6 @@ msgstr "Клипы уже лежат друг над другом как над�
 
 msgid "Listening to {n} of {all}"
 msgstr "Слушаю {n} из {all}"
-
-msgid "Looking at the files"
-msgstr "Просматриваю файлы"
 
 msgid "Sync"
 msgstr "Синхронизировать"

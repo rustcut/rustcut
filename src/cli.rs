@@ -24,6 +24,9 @@ render options:
   --bitrate KBIT                   instead of --quality
   --end picture|sound              music longer than the video: end with the last picture, or go on in black until it is over,
                                    default: as in the project
+  --copy exact|keys                take over the pictures of clips that were only cut, without loss and much faster. Few around the
+                                   cuts are encoded anew, with keys none are and clips may begin a little earlier.
+                                   The codec stays that of the files, and what can not be copied is encoded as usual
   --captions NAME                  these captions can be switched on and off, and are not in the picture
   --software-decode                do not decode on the graphics card
 gif, mp3, wav, flac and png are picked by the file name
@@ -187,6 +190,14 @@ fn settings(p: &Project, out: &str, rest: &[&str]) -> Result<Settings, String> {
                     return Err(format!("there are no captions called {v}, but these: {}", names.join(", ")));
                 }
                 set.captions.push(v.into());
+            }
+            "--copy" if !set.format.video() => return Err(format!("only videos can be copied, not .{ext}")),
+            "--copy" => {
+                set.copy = match v {
+                    "exact" => export::Copy::Exact,
+                    "keys" => export::Copy::Keys,
+                    _ => return Err(bad()),
+                }
             }
             "--end" if !["picture", "sound"].contains(&v) => return Err(bad()),
             "--end" => {} // `render` tells the project

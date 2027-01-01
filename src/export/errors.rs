@@ -25,6 +25,11 @@ pub(super) fn is_encoder(ffmpeg: &str) -> bool {
     !KNOWN.iter().any(|k| k.2 && k.0.iter().any(|w| ffmpeg.contains(w)))
 }
 
+/// Is it about the place where the file goes? No other way of making it would help.
+pub(super) fn is_disk(ffmpeg: &str) -> bool {
+    KNOWN[..3].iter().any(|k| k.0.iter().any(|w| ffmpeg.contains(w)))
+}
+
 /// What ffmpeg said, in words for people. Its own text follows after an empty line.
 pub fn explain(ffmpeg: &str) -> String {
     let plain = KNOWN.iter().find(|k| k.0.iter().any(|w| ffmpeg.contains(w))).map_or(t!("ffmpeg could not write the file."), |k| t!(k.1));
