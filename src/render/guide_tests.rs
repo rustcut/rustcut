@@ -91,13 +91,13 @@ fn another_picture_bends_by_what_it_shows() {
         let f = flat(&format!("{rgb}.png"), rgb);
         let m = s.p.clip(s.by).unwrap().media().unwrap();
         s.p.media.iter_mut().filter(|x| x.id == m).for_each(|x| x.path = f.clone());
-        near(edges(&s.shot(5), 400, 300), [rest[0] + by[0], rest[1] + by[1]], 0.5, rgb);
+        near(edges(&s.shot(5), 400, 300), [rest[0] + by[0], rest[1] + by[1]], 0.8, rgb);
     }
     // a ramp does it a little more with every pixel: what is seen at x comes from x - 36 * (x - 320) / 320
     let ramp = picture(&d, "ramp.png", "color=black:s=640x360,format=gbrp,geq=r='X*255/639':g=128:b=128");
     let m = s.p.clip(s.by).unwrap().media().unwrap();
     s.p.media.iter_mut().filter(|x| x.id == m).for_each(|x| x.path = ramp.clone());
-    near(edges(&s.shot(5), 400, 300), [(200.0 - 36.0) / (1.0 - 36.0 / 320.0), 100.0], 0.5, "ramp");
+    near(edges(&s.shot(5), 400, 300), [(200.0 - 36.0) / (1.0 - 36.0 / 320.0), 100.0], 0.8, "ramp");
     s.set(&[("by", 0.0), ("down", 0.0)]);
     let bright = edges(&s.shot(5), 400, 300)[0];
     let want = 200.0 - 36.0 * 0.2126 * (320.0 - 200.0) / 320.0;

@@ -771,7 +771,7 @@ msgid "AMD or Intel graphics"
 msgstr "gráficos AMD ou Intel"
 
 msgid "Apple video chip"
-msgstr "chip de vídeo da Apple"
+msgstr "chip da Apple"
 
 msgid "Processor"
 msgstr "Processador"
@@ -8978,7 +8978,7 @@ msgid "Encoder"
 msgstr "Codificador"
 
 msgid "Automatic: {}"
-msgstr "Automático: {}"
+msgstr "Auto: {}"
 
 msgid "Finding out what this computer can do"
 msgstr "Descobrindo o que este computador consegue fazer"
