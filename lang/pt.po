@@ -416,6 +416,148 @@ msgstr "não foi possível abrir {}: {}"
 msgid "{} got shorter while it was copied"
 msgstr "{} ficou menor enquanto era copiado"
 
+# ---------- exchange/mod.rs ----------
+
+msgid "Premiere Pro"
+msgstr ""
+
+msgid "DaVinci Resolve"
+msgstr ""
+
+msgid "Final Cut Pro"
+msgstr ""
+
+msgid "Another one (EDL)"
+msgstr ""
+
+msgid "In Premiere Pro, choose File, Import and open the new sequence."
+msgstr ""
+
+msgid "In DaVinci Resolve, choose File, Import, Timeline."
+msgstr ""
+
+msgid "In Final Cut Pro, choose File, Import, XML."
+msgstr ""
+
+msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
+msgstr ""
+
+msgid "Words under a beep. They can be heard again there"
+msgstr ""
+
+msgid "Files that aren't there"
+msgstr ""
+
+msgid "Effects"
+msgstr "Efeitos"
+
+msgid "Masks"
+msgstr "Máscaras"
+
+msgid "Cutouts by another track"
+msgstr ""
+
+msgid "Shapes, colours and other pictures made in rustcut"
+msgstr ""
+
+msgid "Adjustment layers"
+msgstr ""
+
+msgid "360° views"
+msgstr ""
+
+msgid "Animations that do more than move, turn, scale or fade"
+msgstr ""
+
+msgid "Stretching in one direction"
+msgstr ""
+
+msgid "Mirroring"
+msgstr ""
+
+msgid "Blend modes"
+msgstr ""
+
+msgid "Files that other programs read differently"
+msgstr ""
+
+msgid "Changing speed. The clip gets its average speed"
+msgstr ""
+
+msgid "Long freeze frames. They move very slowly there"
+msgstr ""
+
+msgid "Titles"
+msgstr ""
+
+msgid "The look of titles. Words, font, size and colour stay"
+msgstr ""
+
+msgid "Special transitions. They become crossfades"
+msgstr ""
+
+msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
+msgstr ""
+
+msgid "Generated frames in slow motion"
+msgstr ""
+
+msgid "Motion blur"
+msgstr "Desf. movimento"
+
+msgid "Position, size, rotation, crop and opacity"
+msgstr ""
+
+msgid "Compound clips"
+msgstr ""
+
+msgid "Clips that are switched off, and hidden tracks"
+msgstr ""
+
+msgid "Sound effects and repairs"
+msgstr ""
+
+msgid "Panning and changed channels"
+msgstr ""
+
+msgid "Volume and fades"
+msgstr ""
+
+msgid "Volume above +12 dB. That's the most there"
+msgstr ""
+
+msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
+msgstr ""
+
+msgid "Switching cameras. Every cut keeps the camera it shows"
+msgstr ""
+
+msgid "Other takes"
+msgstr ""
+
+msgid "Colours of clips and markers"
+msgstr ""
+
+msgid "Music ends with the last frame, as in an export"
+msgstr ""
+
+msgid "Captions are saved as SRT files next to it"
+msgstr ""
+
+msgid "Master"
+msgstr "Master"
+
+# ---------- exchange/send.rs ----------
+
+msgid "Clips"
+msgstr "Clipes"
+
+msgid "There is not enough room in this folder. It takes about {:.1} GB"
+msgstr ""
+
+msgid "The timeline is empty, there is nothing to export yet."
+msgstr "A linha do tempo está vazia, ainda não há nada para exportar."
+
 # ---------- export/captions.rs ----------
 
 msgid "Could not open {name}: {e}"
@@ -739,9 +881,6 @@ msgstr "Mais de 1 min"
 
 msgid "All kinds"
 msgstr "Todos os tipos"
-
-msgid "Effects"
-msgstr "Efeitos"
 
 msgid "Places"
 msgstr "Ambientes"
@@ -2660,9 +2799,6 @@ msgstr "Movimento"
 
 msgid "move shove scroll"
 msgstr "deslizar empurrão rolar mover"
-
-msgid "Motion blur"
-msgstr "Desf. movimento"
 
 msgid "cover over move in"
 msgstr "cobrir por cima entrar deslizando"
@@ -6229,6 +6365,9 @@ msgstr "Salvar como"
 msgid "Collect files"
 msgstr "Reunir arquivos"
 
+msgid "Timeline for another editor"
+msgstr ""
+
 msgid "Import media"
 msgstr "Importar mídia"
 
@@ -6718,6 +6857,9 @@ msgstr "censurar bipe palavrão xingamento esconder mutar transcrição"
 
 msgid "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text"
 msgstr "auto automático legendas subtítulos transcrever transcrição reconhecimento reconhecer whisper voz texto legendar"
+
+msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
+msgstr ""
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "arquivar copiar juntar empacotar consolidar backup mídia outro computador"
@@ -7641,6 +7783,106 @@ msgstr "Os projetos que o usam ficam com a própria cópia"
 msgid "Could not delete {name}: {}"
 msgstr "Não foi possível excluir {name}: {}"
 
+# ---------- ui/exchange.rs ----------
+
+msgid "My video"
+msgstr "Meu vídeo"
+
+msgid "Or"
+msgstr ""
+
+msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
+msgstr ""
+
+msgid "Making files of clips: {} of {}"
+msgstr ""
+
+msgid "{} of {} copied"
+msgstr "{} de {} copiados"
+
+msgid "Looking at the files..."
+msgstr "Olhando os arquivos..."
+
+msgid "You can go on working. What you change now is not in it."
+msgstr ""
+
+msgid "The timeline is ready."
+msgstr ""
+
+msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
+msgstr ""
+
+msgid "For"
+msgstr ""
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "Nome"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Folder"
+msgstr "Pasta"
+
+msgid "Change"
+msgstr "Alterar"
+
+msgid "Copy the media too, into one folder with the timeline"
+msgstr ""
+
+msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
+msgstr ""
+
+msgid "Make video files of clips that would look different"
+msgstr ""
+
+msgid "They look and sound as they do here, but their effects can't be changed there any more"
+msgstr ""
+
+msgid "1 clip, about {size}"
+msgstr ""
+
+msgid "{n} clips, about {size}"
+msgstr ""
+
+msgid "Titles too"
+msgstr ""
+
+msgid "Without this they are text you can still edit, in a plainer look"
+msgstr ""
+
+msgid "Looking at the timeline..."
+msgstr ""
+
+msgid "Give it a name."
+msgstr ""
+
+msgid "There is no folder with this name. Click Change to choose one."
+msgstr "Não há pasta com esse nome. Clique em Alterar para escolher uma."
+
+msgid "Save timeline"
+msgstr ""
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Everything on the timeline goes along."
+msgstr ""
+
+msgid "Not everything goes along:"
+msgstr ""
+
+msgid "{first} and {more} more"
+msgstr "{first} e mais {more}"
+
+msgid "Stopped, nothing was left behind"
+msgstr "Interrompido, nada ficou para trás"
+
 # ---------- ui/export/choice.rs ----------
 
 msgid "blocky, tiny file"
@@ -7668,9 +7910,6 @@ msgid "{name} stems"
 msgstr "Stems de {name}"
 
 # ---------- ui/export/mod.rs ----------
-
-msgid "My video"
-msgstr "Meu vídeo"
 
 msgid "PNG pictures in a new folder"
 msgstr "Imagens PNG em uma pasta nova"
@@ -7714,14 +7953,8 @@ msgstr "Imagem deste quadro"
 msgid ", {} long"
 msgstr ", {} de duração"
 
-msgid "The timeline is empty, there is nothing to export yet."
-msgstr "A linha do tempo está vazia, ainda não há nada para exportar."
-
 msgid "Give the video a name."
 msgstr "Dê um nome ao vídeo."
-
-msgid "There is no folder with this name. Click Change to choose one."
-msgstr "Não há pasta com esse nome. Clique em Alterar para escolher uma."
 
 msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
 msgstr "DNxHR precisa ter pelo menos 256 x 120. ProRes pode ser menor."
@@ -7812,23 +8045,6 @@ msgstr "Copiar créditos"
 
 msgid "Copied, paste it into the description of your video"
 msgstr "Copiado, cole na descrição do seu vídeo"
-
-msgctxt "in the video"
-msgid "Name"
-msgstr "Nome"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "Nome"
-
-msgid "Name"
-msgstr "Nome"
-
-msgid "Folder"
-msgstr "Pasta"
-
-msgid "Change"
-msgstr "Alterar"
 
 msgid "Resolution"
 msgstr "Resolução"
@@ -8042,9 +8258,6 @@ msgstr "Codificador: {}. "
 
 msgid "{by}You can close this window and keep editing."
 msgstr "{by}Você pode fechar esta janela e continuar editando."
-
-msgid "Cancel"
-msgstr "Cancelar"
 
 msgid "Worth another look before you send it"
 msgstr "Vale conferir antes de enviar"
@@ -8289,9 +8502,6 @@ msgstr "{} de {}"
 msgid "My project"
 msgstr "Meu projeto"
 
-msgid "{} of {} copied"
-msgstr "{} de {} copiados"
-
 msgid "You can go on working. What you change now is not in the copy."
 msgstr "Você pode continuar trabalhando. O que mudar agora não entra na cópia."
 
@@ -8303,9 +8513,6 @@ msgstr "Copia este projeto e seus vídeos, sons e imagens para uma pasta nova, p
 
 msgid "Also files that are not on a timeline"
 msgstr "Também arquivos que não estão em nenhuma linha do tempo"
-
-msgid "Looking at the files..."
-msgstr "Olhando os arquivos..."
 
 msgid "1 file, {size}"
 msgstr "1 arquivo, {size}"
@@ -8324,12 +8531,6 @@ msgstr "Fontes e plugins não são copiados, o outro computador precisa de: {}"
 
 msgid "Collect"
 msgstr "Reunir"
-
-msgid "{first} and {more} more"
-msgstr "{first} e mais {more}"
-
-msgid "Stopped, nothing was left behind"
-msgstr "Interrompido, nada ficou para trás"
 
 # ---------- ui/files/drafts.rs ----------
 
@@ -8395,6 +8596,9 @@ msgstr "{e}. Ele foi aberto sem nome, então o arquivo continua como estava"
 
 msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "Os arquivos ainda estão sendo copiados. Espere terminar ou interrompa primeiro"
+
+msgid "The timeline is still being written. Wait for it, or stop that first"
+msgstr ""
 
 msgid "An export is still running"
 msgstr "Uma exportação ainda está rodando"
@@ -8733,9 +8937,6 @@ msgstr "Posição, tamanho e rotação"
 
 msgid "Crop"
 msgstr "Recorte"
-
-msgid "Masks"
-msgstr "Máscaras"
 
 msgid "Opacity and blending"
 msgstr "Opacidade e mesclagem"
@@ -11988,9 +12189,6 @@ msgstr "Cada faixa com som ganha um fader aqui."
 msgid "Solo: hear only this one. {}+click: switch off all other solos"
 msgstr "Solo: ouvir só esta. {}+clique: desligar todos os outros solos"
 
-msgid "Master"
-msgstr "Master"
-
 msgid "Move the mixer: beside the player for long faders, under the timeline for many tracks"
 msgstr "Mover o mixer: ao lado do player para faders longos, embaixo da linha do tempo para muitas faixas"
 
@@ -13980,9 +14178,6 @@ msgstr "Arquivos baixados"
 
 msgid "Models"
 msgstr "Modelos"
-
-msgid "Clips"
-msgstr "Clipes"
 
 msgid "Playing"
 msgstr "Reprodução"

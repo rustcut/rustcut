@@ -520,6 +520,8 @@ fn simple(ed: &mut Editor, st: &mut State, p: &Project, ui: &mut Ui) {
     ending(ed, p, ui);
     let c = &mut ed.settings.export;
     formats(c, ui);
+    crate::ui::exchange::offer(ed, ui);
+    let c = &mut ed.settings.export;
     if c.format.sound_only() {
         if c.format != Format::Mp3 {
             parts(c, p, ui);

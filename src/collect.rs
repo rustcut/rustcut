@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 
 /// where the files lie in it
-const MEDIA: &str = "Media";
+pub const MEDIA: &str = "Media";
 /// so much is copied before anybody looks whether to stop
 const PIECE: u64 = 32 << 20;
 
