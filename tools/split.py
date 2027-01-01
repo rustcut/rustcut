@@ -14,7 +14,7 @@ from stem_fission.models import MODELS, load_pretrained
 from stem_fission.separator import Separator, SeparatorConfig
 
 torch.manual_seed(7)
-RATE, CHUNK, FADE = 44100, 8 * 44100, 8 * 4410
+RATE, CHUNK, STEP, FADE = 44100, 8 * 44100, 6 * 44100, 8 * 4410
 if len(sys.argv) > 3:
     of = MODELS["v1-Small"]
     (weights,) = of.separator_weights.values()
@@ -36,12 +36,12 @@ climbs = np.sin(2 * np.pi * (220 * t + 30 * t**2))
 song = np.stack([0.3 * beat + 0.2 * climbs, 0.3 * beat + 0.1 * climbs + 0.1 * np.sin(2 * np.pi * 110 * t)], 1).astype("<f4")
 song.tofile(out + "/song.f32")
 
-# piece after piece with a fade between two, as on the processor. Beyond the ends stands a mirror
+# piece after piece as on the processor, where two overlap by two seconds. Beyond the ends stands a mirror
 n = len(song)
 total, weight = np.zeros((8, n)), np.zeros(n)
 fade = np.minimum(1, np.minimum(np.arange(CHUNK), np.arange(CHUNK)[::-1]) / (FADE - 1))
 with torch.inference_mode():
-    for start in range(-(CHUNK - FADE), n, CHUNK - FADE):
+    for start in range(STEP - CHUNK, n, STEP):
         at = np.arange(start, start + CHUNK)
         round_ = np.abs(at) % (2 * (n - 1))
         x = torch.from_numpy(song[np.where(round_ < n, round_, 2 * (n - 1) - round_)].T[None].copy())

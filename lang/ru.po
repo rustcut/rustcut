@@ -926,12 +926,12 @@ msgstr "Барабаны"
 msgid "Bass"
 msgstr "Бас"
 
-msgid "Rest"
-msgstr "Остаток"
-
 msgctxt "name"
 msgid "Rest"
 msgstr "Остальное"
+
+msgid "Rest"
+msgstr "Остаток"
 
 # ---------- media/hardware.rs ----------
 
@@ -14458,6 +14458,9 @@ msgstr "Части песни лежат в таймлайне {name}, он от
 
 msgid "The clip with the song has changed, so its parts are only in your files"
 msgstr "Клип с песней изменился, поэтому её части добавлены только к файлам"
+
+msgid "The song is split, its parts are under the clip"
+msgstr "Песня разделена, её части лежат под клипом"
 
 # ---------- ui/strokes.rs ----------
 

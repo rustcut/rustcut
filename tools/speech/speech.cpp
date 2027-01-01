@@ -311,10 +311,10 @@ struct Speech {
     }
 };
 
-int split(FILE * encoder, FILE * separator, int threads, bool gpu);
+int split(FILE * encoder, FILE * separator, int threads, int64_t length, bool gpu);
 
 static int start(int n, char ** args, FILE * (*file)(int)) {
-    if (n >= 5 && !strcmp(args[1], "split")) return split(file(2), file(3), std::max(1, atoi(args[4])), n < 6);
+    if (n >= 6 && !strcmp(args[1], "split")) return split(file(2), file(3), std::max(1, atoi(args[4])), atoll(args[5]), n < 7);
     FILE * model = n > 1 ? file(1) : nullptr;
     if (n < 4 || !model) fail("rustcut-speech MODEL LANGUAGE THREADS [no-gpu], and the sound as input");
     const bool gpu = n < 5;

@@ -114,9 +114,11 @@ fn once(
 ) -> Result<(), String> {
     // a card that is silent for so long hangs. A slow processor may need minutes for the first piece
     const HANGS: Duration = Duration::from_secs(180);
-    let threads = engine::threads().to_string();
-    let args: [&OsStr; 5] = ["split".as_ref(), models[0].as_ref(), models[1].as_ref(), threads.as_ref(), "no-gpu".as_ref()];
-    let Pipes { id, mut input, output, errors } = engine::start(program, &args[..if card { 4 } else { 5 }])?;
+    let many = (to - from + 2 * AROUND) * RATE / SR + 1;
+    let [threads, length] = [engine::threads() as i64, many].map(|n| n.to_string());
+    let args: [&OsStr; 6] =
+        ["split".as_ref(), models[0].as_ref(), models[1].as_ref(), threads.as_ref(), length.as_ref(), "no-gpu".as_ref()];
+    let Pipes { id, mut input, output, errors } = engine::start(program, &args[..if card { 5 } else { 6 }])?;
     prog.done.store(0, Ordering::Relaxed);
     *prog.first.lock().unwrap() = None;
     let mut file = BufWriter::new(std::fs::File::create(part).map_err(|e| plain(&e))?);
@@ -124,7 +126,6 @@ fn once(
     std::thread::scope(|s| {
         s.spawn(move || {
             let (rate, old) = (Rate::new(SR, RATE), |i: i64| usize::try_from(i).ok().and_then(|i| song.get(i)).copied().unwrap_or_default());
-            let many = (to - from + 2 * AROUND) * RATE / SR + 1;
             for begin in (0..many).step_by(RATE as usize) {
                 let block: Vec<Frame> = (begin..(begin + RATE).min(many)).map(|n| rate.at(n, |i| old(from - AROUND + i))).collect();
                 if input.write_all(bytemuck::cast_slice(&block)).is_err() {
@@ -132,20 +133,26 @@ fn once(
                 }
             }
         });
+        let (tx, blocks) = sync_channel::<Vec<u8>>(4);
+        let heart = tx.clone();
         let words = s.spawn(move || {
-            let mut errors = BufReader::new(errors);
-            let (mut on, mut rest) = (String::new(), String::new());
-            // libraries of drivers may say something before
-            while !on.starts_with("on ") {
-                on.clear();
-                if errors.read_line(&mut on).unwrap_or(0) == 0 {
-                    return String::new();
+            let mut last = String::new();
+            for line in BufReader::new(errors).lines().map_while(Result::ok) {
+                match line.strip_prefix("done ").map(|share| share.parse::<f64>().unwrap_or(0.0)) {
+                    Some(share) => {
+                        let done = (share.clamp(0.0, 1.0) * prog.all.load(Ordering::Relaxed) as f64) as i64;
+                        prog.done.store(done, Ordering::Relaxed);
+                        // the time left is reckoned from here, before that it has read the model
+                        prog.first.lock().unwrap().get_or_insert((Instant::now(), done));
+                        // an empty block only says that it lives
+                        let _ = heart.try_send(vec![]);
+                    }
+                    None if line.trim().is_empty() || line.starts_with("on ") => {}
+                    None => last = line.trim().to_string(),
                 }
             }
-            let _ = errors.read_to_string(&mut rest);
-            rest.trim().lines().last().unwrap_or_default().to_string()
+            last
         });
-        let (tx, blocks) = sync_channel::<Vec<u8>>(4);
         s.spawn(move || {
             let mut output = BufReader::with_capacity(1 << 20, output);
             loop {
@@ -180,12 +187,6 @@ fn once(
                     let gone = (back.needs(at + AROUND).0 - base).clamp(0, got.len() as i64);
                     got.drain(..gone as usize);
                     base += gone;
-                    let done = at * 1000 / SR;
-                    prog.done.store(done, Ordering::Relaxed);
-                    let first = &mut *prog.first.lock().unwrap();
-                    if done > 0 && first.is_none() {
-                        *first = Some((Instant::now(), done));
-                    }
                     if at == to - from {
                         break file.flush().map_err(|e| plain(&e));
                     }
@@ -257,7 +258,8 @@ pub fn write_parts(
             true => ("flac", &["-c:a", "flac", "-sample_fmt", "s32", "-bits_per_raw_sample", "24"][..]),
             false => ("wav", &["-c:a", "pcm_f32le", "-rf64", "auto"][..]),
         };
-        let called = format!("{name} - {}", crate::lang::text_in("name", part.name()));
+        // the part comes first, a card in the library only has room for some letters
+        let called = format!("{} - {name}", crate::lang::text_in("name", part.name()));
         let free = |n: u32| folder.join(if n < 2 { format!("{called}.{ext}") } else { format!("{called} ({n}).{ext}") });
         let to = (1..).map(free).find(|p| !p.exists()).unwrap();
         let written = encode(all(), how, &to, stop).and_then(|()| probe(&to));
@@ -335,7 +337,7 @@ mod tests {
         let parts = "pan=7.1|c0=0.5*c0|c1=0.5*c1|c2=0.25*c0|c3=0.25*c1|c4=0.125*c0|c5=0.125*c1|c6=0*c0|c7=0*c0";
         let run = format!("ffmpeg -v quiet -f f32le -ar 44100 -ac 2 -i pipe:0 -af '{parts}' -f f32le pipe:1");
         let script = format!(
-            "#!/bin/sh\necho x >> {0}/runs\necho 'some driver says hello' >&2\necho 'on It' >&2\n[ \"$5\" ] || {{ head -c 999999 | {run} | head -c 640000; echo broken >&2; exit 1; }}\n{run}\n",
+            "#!/bin/sh\necho x >> {0}/runs\necho 'some driver says hello' >&2\necho 'on It' >&2\necho 'done 0.25' >&2\n[ \"$6\" ] || {{ head -c 999999 | {run} | head -c 640000; echo broken >&2; exit 1; }}\n{run}\n",
             d.display()
         );
         std::fs::write(&p, script).unwrap();
@@ -355,6 +357,7 @@ mod tests {
         let three = apart(&program, [Path::new("a"), Path::new("b")], &pcm, span, &prog).unwrap();
         let runs = || std::fs::read_to_string(d.join("runs")).unwrap().lines().count();
         assert_eq!((three.all().len() as i64, runs()), ((span.1 - span.0) * 6, 2), "the processor did it after the card");
+        assert_eq!(prog.part(), 0.25, "as far as it has said");
         let song = || pcm.samples()[span.0 as usize..span.1 as usize].iter().flatten().copied();
         for (part, share) in [(SongPart::Voice, 0.5), (SongPart::Drums, 0.25), (SongPart::Bass, 0.125), (SongPart::Rest, 0.125)] {
             let db = off(song().map(|v| v * share), sound(&pcm, &three, span, part).flatten());
@@ -373,7 +376,7 @@ mod tests {
         assert!(db > 120.0, "the sum is {db} dB close to the song");
         // names are never taken twice, and nothing is left of what was stopped
         let again = write_parts(&pcm, &three, span, &four[..1], &[(2000, 2500)], (&d.join("Songs"), "A song"), &go).unwrap();
-        assert!(again[0].1.path.ends_with("A song - Voice (2).flac"), "{:?}", again[0].1.path);
+        assert!(again[0].1.path.ends_with("Voice - A song (2).flac"), "{:?}", again[0].1.path);
         let (said, before) = (read(&again[0].1), &all[0]);
         let quiet = SR as usize / 2..SR as usize;
         assert!(said.samples()[quiet.clone()].iter().all(|s| *s == [0.0; 2]), "a hidden word stays hidden");
@@ -414,8 +417,9 @@ mod tests {
         let read = |n: &str| bytemuck::pod_collect_to_vec::<u8, f32>(&std::fs::read(d.join(n)).unwrap());
         let (song, want) = (std::fs::read(d.join("song.f32")).unwrap(), read("parts.f32"));
         let (a, b) = (d.join("encoder.pt"), d.join("separator.pt"));
-        let args: [&OsStr; 5] = ["split".as_ref(), a.as_ref(), b.as_ref(), "4".as_ref(), "no-gpu".as_ref()];
-        let Pipes { id, mut input, mut output, .. } = engine::start(&engine::program().unwrap(), &args).unwrap();
+        let args: [&OsStr; 6] = ["split".as_ref(), a.as_ref(), b.as_ref(), "4".as_ref(), "441000".as_ref(), "no-gpu".as_ref()];
+        let Pipes { id, mut input, mut output, mut errors } = engine::start(&engine::program().unwrap(), &args).unwrap();
+        std::thread::spawn(move || std::io::copy(&mut errors, &mut std::io::sink()));
         let begin = Instant::now();
         std::thread::spawn(move || input.write_all(&song));
         let mut got = vec![];

@@ -151,6 +151,9 @@ fn running(ui: &mut Ui, prog: &Progress) -> bool {
 
 /// How long a second of sound takes where nobody has tried it yet, for the processor: the time of one core that counts.
 const CORE: f32 = 20.0;
+/// Before it begins it reads 1.8 GB from the disk, and it listens to some seconds around the part.
+const BEFORE: f32 = 10.0;
+const AROUND: f32 = 4.0;
 
 fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     let found = st.of.clone().and_then(|of| Some((ed.p.media_of(&of.clip)?.clone(), of)));
@@ -197,7 +200,7 @@ fn ask(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     } else {
         fetching::show_all(ed, ui, &SONGS);
     }
-    let time = clock((secs as f32 * pace).max(1.0) as f64);
+    let time = clock(((secs as f32 + AROUND) * pace + BEFORE) as f64);
     ui.weak(if known {
         tf!("It takes about {time} on this computer. You can keep editing meanwhile.")
     } else {
@@ -284,7 +287,47 @@ impl Editor {
         if new.is_empty() {
             return self.say("The clip with the song has changed, so its parts are only in your files");
         }
-        self.sel = new.into_iter().collect();
-        self.go_see(&self.sel.clone());
+        self.say(t!("The song is split, its parts are under the clip"));
+        // somebody may be at work elsewhere by now
+        if self.sel.is_empty() || self.sel.iter().any(|id| self.p.clip(*id).is_some_and(|c| c.family() == of.clip.family())) {
+            self.sel = new.into_iter().collect();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::render::{Gpu, Renderer};
+
+    fn apart(all: &[SongPart]) -> Apart {
+        let m = |s: &SongPart| (*s, Media { name: format!("{s:?}"), dur: 60.0, audio: true, ..Default::default() });
+        Apart { from: 0.0, to: 60.0, files: all.iter().map(m).collect() }
+    }
+
+    #[test]
+    fn one_undo_takes_the_parts_away() {
+        let mut ed = Editor::new(Default::default(), Renderer::new(Gpu::headless().unwrap()));
+        let mut p = Project::default();
+        p.media.push(Media { id: 100, name: "A song".into(), dur: 60.0, audio: true, ..Default::default() });
+        p.next_id = 101;
+        let t = p.add_track(TrackKind::Audio);
+        let (_, clip) = p.clip_from(100, 30).unwrap();
+        p.tracks[t].clips.push(clip.clone());
+        ed.replace_project(p, None);
+        let (was, head) = (ed.p.clone(), ed.head());
+        let of = Of { clip: clip.clone(), file: false };
+        ed.came_apart(&was, &of, apart(Into::Four.parts()));
+        ed.settle();
+        assert_eq!((ed.p.tracks.len(), ed.p.media.len(), ed.sel.len(), ed.head()), (was.tracks.len() + 4, 5, 4, head));
+        assert!(ed.p.clip(clip.id).unwrap().muted);
+        assert_eq!(ed.steps().0[1..], ["Added 4 clips"], "one step");
+        ed.undo();
+        assert!(ed.p.tracks == was.tracks && ed.p.media == was.media);
+        // a file of the library gives files, and whoever selected something else keeps it
+        ed.sel.clear();
+        ed.came_apart(&was, &Of { file: true, ..of }, apart(Into::Two.parts()));
+        ed.settle();
+        assert!(ed.p.tracks == was.tracks && ed.p.media.len() == 3 && ed.sel.is_empty());
     }
 }

@@ -1,10 +1,13 @@
 // Takes a song apart into voice, drums, bass and the rest: Stem Fission v1-Small by Meta (MIT, code and weights), with the audio
 // encoder PupuM2D (MIT). Only its sums are here, written for ggml after the code of its authors. src/audio/split.rs is the other side.
 //
-//   rustcut-speech split ENCODER SEPARATOR THREADS [no-gpu]  < sound > parts
+//   rustcut-speech split ENCODER SEPARATOR THREADS LENGTH [no-gpu]  < sound > parts
 //
 // The sound is stereo, 44100 samples a second, 32 bit floating point, without a header. Out come as many frames of eight: voice,
-// drums, bass and rest, left and right each. They come while it works. The first line of the errors says where it runs: "on NAME".
+// drums, bass and rest, left and right each. They come while it works. What it says about itself goes to the errors, a line each:
+//
+//   on NAME                   where it runs: a graphics card, or CPU
+//   done SHARE                how far it is, 0 to 1. For that it has to know LENGTH, the frames that will come
 //
 // SPDX-License-Identifier: GPL-3.0-only
 #include "ggml-alloc.h"
@@ -176,6 +179,9 @@ struct Model {
     std::vector<Floats> kept; // lists of numbers for the graph that is being built
     std::vector<std::vector<int32_t>> places;
     static const int NODES = 32768;
+    // How far all of it is before and after this graph. A piece can take a minute, so it is told within one too
+    double from = 0, to = 0;
+    int seen = 0;
 
     void load(const File & encoder, const File & separator) {
         const auto side = [](const File & f, const char * name, int i) {
@@ -254,6 +260,15 @@ struct Model {
     void run() {
         ggml_backend_sched_reset(sched);
         if (!ggml_backend_sched_alloc_graph(sched, graph)) fail("there is not enough memory");
+        seen = 0;
+        ggml_backend_sched_set_eval_callback(sched, [](ggml_tensor *, bool ask, void * me) {
+            Model & m = *(Model *) me;
+            const int all = ggml_graph_n_nodes(m.graph), every = all / 16 + 1;
+            if (ask) return ++m.seen % every == 0;
+            fprintf(stderr, "done %.4f\n", m.from + (m.to - m.from) * m.seen / all);
+            fflush(stderr);
+            return true;
+        }, this);
         for (const Given & g : given) if (g.t->buffer) ggml_backend_tensor_set(g.t, g.data, 0, ggml_nbytes(g.t));
         if (ggml_backend_sched_graph_compute(sched, graph) != GGML_STATUS_SUCCESS) fail("the model failed");
     }
@@ -654,7 +669,7 @@ struct Input {
 };
 } // namespace
 
-int split(FILE * encoder, FILE * separator, int threads, bool gpu) {
+int split(FILE * encoder, FILE * separator, int threads, int64_t length, bool gpu) {
     Model m;
     ggml_backend_load_all();
     const char * on = "CPU";
@@ -683,15 +698,22 @@ int split(FILE * encoder, FILE * separator, int threads, bool gpu) {
     Separator part{ m };
     // the model knows them as drums, bass, rest, voice
     const int ORDER[STEMS] = { 3, 0, 1, 2 };
-    // Its authors look at every moment in two pieces. On a processor one has to do, it is nearly twice as quick and 0.1 to 0.6 dB worse
-    const int step = gpu && m.where.size() > 1 ? CHUNK / 2 : CHUNK - FADE;
+    // Its authors look at every moment in two pieces. On a processor most have to do with one: two thirds of the time, and less
+    // than 0.1 dB worse
+    const int step = m.where.size() > 1 ? CHUNK / 2 : CHUNK * 3 / 4;
+    const double pieces = std::max<double>(1, (double) ((length + CHUNK - 1) / step));
+    int piece = 0;
     Input in;
     std::vector<Floats> made(STEMS);
     Floats sum((size_t) 8 * CHUNK, 0.0f), weight(CHUNK, 0.0f);
     // the first begins before the sound does
     for (int64_t from = step - CHUNK; in.until(from + CHUNK), from < in.n; from += step) {
         const Floats sound = in.piece(from);
-        part.run(sound, hear.run(sound), made);
+        // the encoder is a fifth of it
+        m.from = std::min(1.0, piece / pieces), m.to = std::min(1.0, (piece + 0.2) / pieces);
+        const std::vector<Floats> known = hear.run(sound);
+        m.from = m.to, m.to = std::min(1.0, ++piece / pieces);
+        part.run(sound, known, made);
         for (int i = 0; i < CHUNK; i++) {
             const float w = std::min({ 1.0f, (float) i / (FADE - 1), (float) (CHUNK - 1 - i) / (FADE - 1) });
             weight[i] += w;
