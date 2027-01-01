@@ -86,19 +86,22 @@ pub fn pan(ui: &mut Ui, rect: Rect, now: f32) -> Option<f32> {
     r.on_hover_text(super::pan_text(now));
     let mut v = now as f64 * 100.0;
     let number = DragValue::new(&mut v).range(-100.0..=100.0).speed(0.5).custom_formatter(|v, _| side_name(v)).custom_parser(side);
-    if small_number(ui, text, number).changed() {
+    let r = small_number(ui, text, number);
+    reach::named(&r, t!("Pan"));
+    if r.changed() {
         new = Some(v as f32 / 100.0);
     }
     new.map(|v| v.clamp(-1.0, 1.0)).filter(|v| *v != now)
 }
 
-pub fn decibels(ui: &mut Ui, rect: Rect, now: f32) -> Option<f32> {
+pub fn decibels(ui: &mut Ui, rect: Rect, now: f32, name: &str) -> Option<f32> {
     let mut v = to_db(now).max(FLOOR) as f64;
     let show = |v: f64, _: std::ops::RangeInclusive<usize>| if v <= FLOOR as f64 { "-inf dB".into() } else { tf!("{:.1} dB", v + 0.0) };
     let read = |s: &str| if s.to_lowercase().contains("inf") { Some(FLOOR as f64) } else { math(s) };
     let number = DragValue::new(&mut v).range(FLOOR as f64..=12.0).speed(0.1).custom_formatter(show).custom_parser(read);
-    small_number(ui, rect, number)
-        .on_hover_text(t!("Click to type, drag to change"))
+    let r = small_number(ui, rect, number);
+    reach::named(&r, &tf!("Volume of {name}"));
+    r.on_hover_text(t!("Click to type, drag to change"))
         .changed()
         .then_some(fader_gain(v as f32))
         .filter(|v| *v != now)

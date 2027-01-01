@@ -226,7 +226,7 @@ fn recolour(s: &mut Shape, kept: &[(Color32, Rect)]) {
 /// a button, a field or a switch, by its ground and its size
 fn is_control(fill: Color32, rect: Rect) -> bool {
     let (w, h) = (rect.width(), rect.height());
-    [RAISED, HOVER, ON, BACK].contains(&fill) && (14.0..40.0).contains(&h) && (14.0..700.0).contains(&w)
+    [RAISED, HOVER, ON, BACK].contains(&fill) && (14.0..90.0).contains(&h) && (14.0..700.0).contains(&w)
 }
 
 pub struct Recolour;

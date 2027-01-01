@@ -192,6 +192,7 @@ pub fn tabs(ui: &mut Ui, all: &[(&str, Option<&str>)], open: usize) -> Option<us
     let hit = tabs_in(ui, all, open);
     let on = all.get(open).map(|t| ui.scope_id().with(("tab", t.0)));
     reach::together(ui, from, on);
+    on.into_iter().for_each(|id| reach::heart(ui.ctx(), id));
     hit
 }
 

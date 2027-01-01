@@ -185,7 +185,58 @@ fn a_menu_is_used_with_arrows_and_the_playhead_stays() {
     let first = w.said();
     w.stroke(Key::ArrowDown, Modifiers::NONE);
     assert!(!first.is_empty() && w.said() != first, "{first} and {}", w.said());
+    while w.said() != "Select" {
+        w.stroke(Key::ArrowDown, Modifiers::NONE);
+    }
+    w.look("a menu in the menu");
+    assert_eq!(w.said(), "Select", "one goes past it");
+    w.stroke(Key::ArrowRight, Modifiers::NONE);
+    w.look("inside");
+    assert!(w.said().starts_with("Select all"));
+    w.stroke(Key::ArrowLeft, Modifiers::NONE);
+    assert_eq!(w.said(), "Select");
     w.stroke(Key::Escape, Modifiers::NONE);
     assert!(!egui::Popup::is_any_open(&w.ctx));
     assert_eq!((w.said(), w.app.ed.head()), ("Edit".into(), 30));
+}
+
+#[test]
+fn tab_goes_on_in_the_window_that_was_clicked() {
+    let mut w = window();
+    w.stroke(Key::Tab, Modifiers::NONE);
+    w.stroke(Key::Escape, Modifiers::NONE);
+    w.stroke(Key::Comma, CTRL);
+    w.look("settings");
+    w.click("Playback");
+    w.stroke(Key::Tab, Modifiers::NONE);
+    let layer = |w: &Walk| w.ctx.memory(|m| m.focused()).and_then(|f| w.ctx.viewport(|v| v.prev_pass.widgets.order(f))).unwrap().0;
+    assert_eq!(layer(&w).order, egui::Order::Middle, "{}", w.said());
+}
+
+#[test]
+fn what_one_pulls_takes_arrows_and_one_undo_takes_them_back() {
+    let mut w = window();
+    // the page, its name stands above that of the library
+    w.click("Sound");
+    w.look("mixer");
+    for _ in 0..90 {
+        w.stroke(Key::Tab, Modifiers::NONE);
+        // the field below the fader has the same name
+        if w.said() == "Volume of Audio 1" && !w.ctx.text_edit_focused() {
+            break;
+        }
+    }
+    assert_eq!(w.said(), "Volume of Audio 1");
+    let track = w.app.ed.p.of_kind(TrackKind::Audio)[0];
+    let db = |w: &Walk| (w.app.ed.p.tracks[track].volume.log10() * 200.0).round() / 10.0;
+    w.app.ed.seek(50);
+    for key in [Key::ArrowUp, Key::ArrowUp, Key::ArrowDown] {
+        w.stroke(key, Modifiers::NONE);
+    }
+    w.stroke(Key::ArrowDown, Modifiers::SHIFT);
+    assert_eq!((db(&w), w.app.ed.head(), w.app.ed.can_undo()), (-4.5, 50, false));
+    // the Walk counts 50 ms for each picture
+    (0..20).for_each(|_| w.frame(vec![]));
+    w.app.ed.undo();
+    assert_eq!((db(&w), w.app.ed.can_undo()), (0.0, false));
 }

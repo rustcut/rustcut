@@ -226,7 +226,7 @@ fn strip(ed: &mut Editor, view: &mut View, ui: &mut Ui, t: usize) {
 
 /// fader, meter and the number under it, fills what is left of the strip
 fn fader(ui: &mut Ui, mut rows: Rows, needle: Option<&mut Needle>, volume: f32, name: &str) -> Option<f32> {
-    let typed = parts::decibels(ui, rows.bottom(theme::ROW), volume);
+    let typed = parts::decibels(ui, rows.bottom(theme::ROW), volume, name);
     typed.or(parts::fader(ui, rows.0, needle, volume, name))
 }
 

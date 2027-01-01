@@ -148,6 +148,11 @@ pub fn called(ui: &Ui, place: Rect, name: &str) {
     }
 }
 
+/// The name of this, where the words that come up under the mouse are none.
+pub fn named(r: &Response, name: &str) {
+    r.ctx.accesskit_node_builder(r.id, |n| n.set_label(name));
+}
+
 /// It shows only a sign, so its name stands beside it while the keyboard is on it.
 pub fn says(r: &Response, name: &str) {
     if r.has_focus() {
@@ -288,12 +293,28 @@ pub fn only_frame(w: &WidgetRect, all: &[WidgetRect]) -> bool {
     thin || ground || w.rect.height() < 32.0 && w.rect.width() > 60.0 && others().any(holds)
 }
 
-/// what can have the keyboard in one layer, in the order it was drawn
+/// Where a row is laid out from its right end, Tab still goes from left to right.
+fn in_reading_order(all: &mut [WidgetRect]) {
+    let goes_left = |w: &[WidgetRect]| {
+        let (a, b) = (w[0].rect, w[1].rect);
+        b.right() <= a.left() + 1.0 && a.y_range().contains(b.center().y)
+    };
+    let mut i = 0;
+    while i < all.len() {
+        let more = all[i..].windows(2).take_while(|w| goes_left(w)).count();
+        all[i..=i + more].reverse();
+        i += more + 1;
+    }
+}
+
+/// what can have the keyboard in one layer, in the order it is read
 fn stops(ctx: &Context, layer: LayerId) -> Vec<WidgetRect> {
     ctx.viewport(|v| {
         let all = v.prev_pass.widgets.layers().find(|l| *l.0 == layer).map_or(&[][..], |l| l.1);
         let can = |w: &&WidgetRect| w.enabled && w.sense.is_focusable() && w.rect.is_positive() && !only_frame(w, all);
-        all.iter().filter(can).copied().collect()
+        let mut out: Vec<WidgetRect> = all.iter().filter(can).copied().collect();
+        in_reading_order(&mut out);
+        out
     })
 }
 
@@ -366,7 +387,7 @@ impl Reach {
 
 fn go(ctx: &Context, r: &mut Reach, to: Option<Id>) {
     let Some(id) = to else { return };
-    r.on = true;
+    (r.on, r.pressed) = (true, None);
     r.bring = Some(id);
     r.further = None;
     ctx.memory_mut(|m| m.request_focus(id));
@@ -422,8 +443,9 @@ pub fn keys(ed: &Editor, ctx: &Context) {
     let used = focused.and_then(|f| ctx.viewport(|v| v.prev_pass.widgets.order(f))).map(|o| o.0);
     let modal = front.filter(|f| f.order == Order::Foreground);
     let gone = r.last.is_some_and(|l| stops(ctx, l.layer).is_empty());
-    let last = r.last.filter(|_| !gone).map(|l| l.layer);
-    let layer = modal.or(used).or(last).or(front).unwrap_or(ground);
+    let last = r.last.filter(|_| r.on && !gone).map(|l| l.layer);
+    let under = r.pressed.and_then(|p| ctx.layer_id_at(p)).filter(|l| !stops(ctx, *l).is_empty());
+    let layer = modal.or(used).or(last).or(under).or(front).unwrap_or(ground);
     let all = stops(ctx, layer);
 
     if r.on && focused.is_none() && escape && !down {
@@ -440,7 +462,8 @@ pub fn keys(ed: &Editor, ctx: &Context) {
         let to = r.last.filter(|l| l.layer == layer && there(&l.id)).map(|l| l.id);
         let to = to.or_else(|| r.been.iter().rev().find(|id| there(id)).copied()).or_else(|| r.last.and_then(near));
         if typed { r.on = false } else { go(ctx, r, to) }
-    } else if let Some(f) = new.filter(|f| r.on && used != Some(*f)) {
+    } else if let Some(f) = new.filter(|f| r.on && used.is_none_or(|u| u != *f && u.order != Order::Foreground)) {
+        // a menu inside of a menu is entered with the arrow to the right, egui does that
         let all = stops(ctx, f);
         let to = r.hearts(&all).or_else(|| r.stations(&all).first().copied());
         go(ctx, r, to);
@@ -564,7 +587,7 @@ pub fn go_to_part(ctx: &Context, back: bool) {
         let on = ground.iter().filter(|w| w.interact_rect.is_positive());
         on.min_by(|a, b| a.interact_rect.distance_sq_to_pos(p).total_cmp(&b.interact_rect.distance_sq_to_pos(p))).map(|w| w.id)
     });
-    let at = focused.or(r.last.map(|l| l.id)).or(pressed).and_then(place);
+    let at = focused.or(pressed).or(r.last.map(|l| l.id)).and_then(place);
     let count = all.len();
     for n in 1..=count {
         let i = match at {
@@ -683,6 +706,20 @@ mod tests {
         assert_eq!([0, 1, 2, 5].map(|i| go(i, Dir::Left)), [None, Some(0), Some(1), Some(4)]);
         assert_eq!([0, 2, 4, 6].map(|i| go(i, Dir::Down)), [Some(3), Some(5), Some(6), None]);
         assert_eq!([0, 5, 6].map(|i| go(i, Dir::Up)), [None, Some(2), Some(4)]);
+    }
+
+    #[test]
+    fn a_row_that_is_laid_out_from_its_end_is_read_from_its_beginning() {
+        let w = |x: f32, y: f32| {
+            let rect = Rect::from_min_size(pos2(x, y), vec2(20.0, 20.0));
+            let (layer_id, id) = (LayerId::background(), Id::unique((x as i32, y as i32)));
+            let sense = eframe::egui::Sense::click();
+            WidgetRect { id, parent_id: layer_id.id, layer_id, rect, interact_rect: rect, sense, enabled: true, visible: true }
+        };
+        // three buttons, two from the right end, and the next row
+        let mut all = [w(0.0, 0.0), w(30.0, 0.0), w(60.0, 0.0), w(200.0, 0.0), w(170.0, 0.0), w(0.0, 30.0), w(30.0, 30.0)];
+        in_reading_order(&mut all);
+        assert_eq!(all.map(|w| w.rect.left()), [0.0, 30.0, 60.0, 170.0, 200.0, 0.0, 30.0]);
     }
 
     #[test]
