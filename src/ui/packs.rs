@@ -6,10 +6,11 @@ use crate::model::*;
 use crate::packs::{Item, Kind, Shop, image, put_into};
 use crate::ui::export::{open_page, size_name};
 use crate::ui::files::name_trouble;
+use crate::ui::library::yours::{self, Kept, number};
 use crate::ui::library::{Far, freesound, luts};
 use crate::ui::saved::{self, TextLook};
 use crate::ui::settings::config_dir;
-use crate::ui::widgets::{CARD_NAME, Card, big, chip, dropdown, elide, elided, empty, grid, icon_at, icons, main, seen, toggle, trust};
+use crate::ui::widgets::{CARD_NAME, Card, big, dropdown, elide, elided, empty, grid, icon_at, icons, main, seen, toggle, trust};
 use crate::ui::{Drop, Editor, Msg, effect_files, theme};
 use eframe::egui::{self, Color32, ColorImage, Painter, Rect, Sense, Spinner, TextEdit, TextureHandle, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};
@@ -20,8 +21,6 @@ use std::time::{Duration, Instant};
 
 /// GitHub keeps its pages about as long, asking sooner brings the same
 const FRESH: Duration = Duration::from_secs(600);
-/// how high a new sticker is in the video
-const STICKER: f32 = 0.4;
 
 #[derive(Default)]
 pub struct State {
@@ -41,26 +40,37 @@ pub struct State {
     word: String,
     kind: Option<Kind>,
     mine: bool,
+    pub yours: yours::State,
     #[cfg(test)]
     shop: Option<Shop>,
 }
 
+impl State {
+    /// back to what was there before
+    pub fn close(&mut self) {
+        self.open = None;
+    }
+    pub fn looked_again(&mut self) {
+        self.looked = None;
+    }
+}
+
 /// something that was taken from there, and its file below the folder with everything of one's own
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-struct Own {
-    item: Item,
-    file: PathBuf,
+pub(in crate::ui) struct Own {
+    pub item: Item,
+    pub file: PathBuf,
 }
 
 /// where what one has made or taken lies
-fn home() -> PathBuf {
+pub(in crate::ui) fn home() -> PathBuf {
     config_dir().join("presets")
 }
 fn record(home: &Path) -> PathBuf {
     home.join("others.json")
 }
 /// those whose file is still there, it can be deleted in its own place too
-fn owned(home: &Path) -> Vec<Own> {
+pub(in crate::ui) fn owned(home: &Path) -> Vec<Own> {
     let all: Vec<Own> = std::fs::read(record(home)).ok().and_then(|t| serde_json::from_slice(&t).ok()).unwrap_or_default();
     all.into_iter().filter(|o| home.join(&o.file).is_file()).collect()
 }
@@ -163,7 +173,7 @@ fn take(kind: Kind, from: &Path, home: &Path) -> Result<PathBuf, String> {
     }
 }
 
-fn remove(own: &Own, home: &Path) -> Result<(), String> {
+pub(in crate::ui) fn remove(own: &Own, home: &Path) -> Result<(), String> {
     let at = home.join(&own.file);
     std::fs::remove_file(&at).map_err(|e| plain(&e))?;
     if own.item.kind.runs() {
@@ -172,19 +182,7 @@ fn remove(own: &Own, home: &Path) -> Result<(), String> {
     note(home, &own.item.key(), None)
 }
 
-/// A sticker or a sound for a project: a copy next to it, so nothing is missing when the one of the library goes.
-fn bring(own: &Own, home: &Path, dir: &Path) -> Result<Media, String> {
-    let from = home.join(&own.file);
-    let name = from.file_stem().unwrap_or_default().to_string_lossy();
-    let at = put_into(&from, dir, &name, own.item.ending()).map_err(|e| tf!("Could not write to {}: {}", dir.display(), plain(&e)))?;
-    Ok(Media { name: own.item.name.clone(), credit: own.item.credit(), ..probe(&at)? })
-}
-
 impl Item {
-    /// a number for the player, none that Freesound would give
-    fn number(&self) -> u64 {
-        u64::from_str_radix(&self.sha256[..15], 16).unwrap_or(0) | 1 << 63
-    }
     fn fits(&self, word: &str) -> bool {
         let all = [&self.name, &self.by, &self.pack_name, &self.words, t!(self.kind.name())].map(|s: &str| s.to_lowercase()).join(" ");
         word.to_lowercase().split_whitespace().all(|w| all.contains(w))
@@ -236,7 +234,7 @@ impl Editor {
             let all: Vec<_> = items.iter().map(|i| install(&shop, i, &home())).collect();
             Msg::Do(Box::new(move |ed| {
                 items.iter().for_each(|i| _ = ed.packs.coming.remove(&i.key()));
-                ed.packs.looked = None;
+                (ed.packs.looked, ed.packs.yours.looked) = (None, None);
                 all.iter().filter_map(|r| r.as_ref().err()).take(3).for_each(|e| ed.complain(e.clone()));
                 let good: Vec<&Own> = all.iter().flatten().collect();
                 match (&good[..], at) {
@@ -250,41 +248,14 @@ impl Editor {
     }
 
     fn put_shared(&mut self, own: Own, at: Drop) {
-        let sticker = own.item.kind == Kind::Sticker;
-        // stays English
-        let dir = self.beside(if sticker { "Stickers" } else { "Sounds" });
-        self.spawn_here(move || {
-            let m = bring(&own, &home(), &dir);
-            Msg::Do(Box::new(move |ed| match m {
-                Ok(m) if sticker => ed.put_sticker(m, at),
-                m => ed.receive(Msg::Imported(vec![m], Some(at))),
-            }))
-        });
-    }
-    fn put_sticker(&mut self, m: Media, at: Drop) {
-        let loops = m.loops;
-        let id = self.adopt(m);
-        let p = self.edit();
-        let Some((kind, mut c)) = p.clip_from(id, at.frame) else { return };
-        if loops {
-            // one round of it is over in a moment
-            c.len = c.len.max((p.fps.f64() * 5.0).round() as i64);
-        }
-        c.anim(Param::Scale).v = STICKER;
-        let new = c.id;
-        match at.row {
-            Some((_, row)) => _ = p.drop_in(kind, c, row, at.frame, Landing::Fit),
-            None => p.place_on_top(c),
-        }
-        self.sel = [new].into();
-        self.go_see(&[new].into());
+        yours::put(self, &Kept::taken(&own, &home()), Some(at));
     }
 
     fn forget_shared(&mut self, own: &Own) {
         if let Err(e) = remove(own, &home()) {
             self.complain(tf!("Could not delete {}: {e}", own.item.name));
         }
-        self.packs.looked = None;
+        (self.packs.looked, self.packs.yours.looked) = (None, None);
     }
 
     fn load_packs(&mut self) {
@@ -321,6 +292,7 @@ fn arrived(i: &Item) -> String {
 
 /// Asks before an effect of somebody else is used for the first time.
 pub fn show(ed: &mut Editor, ctx: &egui::Context) {
+    yours::windows(ed, ctx);
     if ed.packs.ask.is_empty() {
         return;
     }
@@ -521,11 +493,11 @@ fn act(ed: &mut Editor, i: Item, what: Do) {
                 Kind::Transition => crate::ui::library::transitions::look_for(&ed.ctx, &i.name),
                 _ => {}
             }
-            ed.packs.open = None;
+            ed.packs.close();
         }
         (Do::Main, _) => ed.take_shared(vec![i], None),
         (Do::Listen, own) => {
-            let (shop, id) = (ed.packs_shop(), i.number());
+            let (shop, id) = (ed.packs_shop(), number(&i.sha256));
             freesound::hear(ed, id, move || probe(&own.map_or_else(|| shop.fetch(&i), |o| Ok(home().join(o.file)))?));
         }
         (Do::Remove, Some(o)) => ed.forget_shared(&o),
@@ -572,7 +544,7 @@ fn card(ed: &mut Editor, ui: &mut Ui, i: &Item, rect: Rect, line: f32) -> Option
 
     let tex = picture(ed, i);
     let sound = i.kind == Kind::Sound;
-    let wave = ed.freesound.wave(i.number()).cloned();
+    let wave = ed.freesound.wave(number(&i.sha256)).cloned();
     let draw = |paint: &Painter, r: Rect| match &tex {
         Some(t) => {
             let own = t.resolution_vec2();
@@ -603,21 +575,8 @@ fn card(ed: &mut Editor, ui: &mut Ui, i: &Item, rect: Rect, line: f32) -> Option
         paint.circle_filled(at, 9.0, theme::BACK.gamma_multiply(0.85));
         icons::paint(&paint, at, icons::CHECK, 12.0, theme::TEXT, false);
     }
-    if sound {
-        let id = i.number();
-        let now = ed.player.frame();
-        let heard = ed.freesound.heard(id, now);
-        let corner = Rect::from_min_size(card.pic.left_bottom() + vec2(4.0, -26.0), vec2(22.0, 22.0));
-        let (sign, word) = if heard.is_some() { (icons::STOP, t!("Stop")) } else { (icons::PLAY, t!("Listen")) };
-        let r = chip(ui, &paint, corner, card.r.id.with("listen"), sign).on_hover_text(word);
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, word));
-        if r.clicked() {
-            run = Some(Do::Listen);
-        }
-        if let Some(at) = heard {
-            let done = Rect::from_min_size(card.pic.left_bottom() - vec2(0.0, 2.0), vec2(card.pic.width() * at.min(1.0), 2.0));
-            paint.rect_filled(done, 0.0, theme::TEXT);
-        }
+    if sound && yours::listen(ed, ui, &card, number(&i.sha256)) {
+        run = Some(Do::Listen);
     }
     if i.kind.is_media() {
         let (item, soon) = (i.clone(), soon(i));

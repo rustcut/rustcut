@@ -1,6 +1,6 @@
 //! Everything about sound in one place: the files, the own voice, what can be done with music, and pictures that move with
 //! it. rustcut has no music to give away and says so, but it can look for sounds at freesound.org.
-use super::{choose, freesound, go_to, media, visuals};
+use super::{begin, choose, freesound, go_to, media, visuals, yours};
 use crate::ui::inspector::{Sel, sound};
 use crate::ui::widgets::{CARD_NAME, elide, grid, icons, under};
 use crate::ui::workspace::Panel;
@@ -9,7 +9,8 @@ use eframe::egui::{Context, Role, ScrollArea, Sense, Ui, WidgetInfo, vec2};
 
 type Show = fn(&mut Editor, &mut Ui);
 
-const PARTS: [(&str, &str, &str, Show); 5] = [
+const PARTS: [(&str, &str, &str, Show); 6] = [
+    ("Yours", icons::BOOKMARK_SIMPLE, "Your own music and sounds, in every project", |ed, ui| yours::show(ed, ui, true)),
     ("Files", icons::MUSIC_NOTES, "The music and sounds of this project", |ed, ui| media::bin(ed, ui, true)),
     ("Freesound", icons::MAGNIFYING_GLASS, "Search sounds and effects at freesound.org", freesound::show),
     ("Voice", icons::MICROPHONE, "Record yourself, and change how a voice sounds", voice),
@@ -18,6 +19,7 @@ const PARTS: [(&str, &str, &str, Show); 5] = [
 ];
 
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
+    begin(ui, "sound", if yours::any(ed, true) { 0 } else { 1 });
     let (open, _) = choose(ui, "sound", &PARTS.map(|p| (p.0, p.1, p.2)));
     ui.push_id(open, |ui| PARTS[open].3(ed, ui));
 }

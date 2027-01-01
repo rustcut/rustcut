@@ -5,7 +5,7 @@ use crate::model::*;
 use crate::ui::inspector::{Sel, sound};
 use crate::ui::layouts::{self, LAYOUTS, Layout};
 use crate::ui::library::{
-    effects, emoji, folders, freesound, looks, luts, materials, media, shapes, space, text, titles, transitions, visuals,
+    effects, emoji, folders, freesound, looks, luts, materials, media, shapes, space, text, titles, transitions, visuals, yours,
 };
 use crate::ui::settings::{self, Section};
 use crate::ui::widgets::{self, icons};
@@ -35,6 +35,8 @@ enum What {
     Effect(&'static EffectKind),
     Look(String, Vec<VisualEffect>),
     Lut(String, PathBuf),
+    /// out of the library
+    Yours(Arc<yours::Kept>),
     Turn(&'static TransKind),
     Text(usize),
     Title(&'static titles::Title),
@@ -111,7 +113,7 @@ impl What {
             What::Panel(_) | What::Run(_) => Group::Commands,
             What::Clip(..) => Group::Clips,
             What::Marker(..) => Group::Markers,
-            What::File(_) => Group::Files,
+            What::File(_) | What::Yours(_) => Group::Files,
             What::Effect(_) => Group::Effects,
             What::Look(..) | What::Lut(..) => Group::Looks,
             What::Turn(_) => Group::Transitions,
@@ -248,6 +250,14 @@ fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<
         let (kind, long) = (t!(media::kind(m)), if m.still { String::new() } else { format!(", {}", widgets::length(m.dur)) });
         let more = format!("{} {} {}", lang::both(media::kind(m)), m.filed.note, folders::path(&ed.p, m.filed.folder));
         out.push(Entry::own(What::File(m.id), m.shown().into(), &more, format!("{kind}{long}")));
+    }
+    for k in yours::list(ed).iter() {
+        out.push(Entry::own(
+            What::Yours(k.clone().into()),
+            k.media.name.clone(),
+            &[lang::both("yours library"), lang::both(k.kind())].join(" "),
+            t!("Yours").into(),
+        ));
     }
     out.extend(EffectKind::every().map(|k| Entry::new(What::Effect(k), k.name, &[k.group, k.search, "effect"], k.group)));
     for l in Look::ALL {
@@ -832,6 +842,7 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
             let p = ed.p.clone();
             p.media(*id).into_iter().for_each(|m| media::picture(ed, paint, rect, m, None));
         }
+        What::Yours(k) => yours::picture(ed, paint, rect, k, 0.0),
         What::Effect(k) => {
             effects::film(ed);
             let what = effects::example(k).unwrap_or_else(|| vec![ed.settings.defaults().effect(k)]);
@@ -906,6 +917,7 @@ fn run(ed: &mut Editor, e: &Entry) {
         What::Marker(at, clip) => go(ed, *at, *clip),
         What::File(id) if ed.p.media(*id).is_some_and(|m| m.is_line()) => ed.open_line(*id),
         What::File(id) => media::add(ed, *id),
+        What::Yours(k) => yours::put(ed, k, None),
         What::Effect(k) => effects::put(ed, k),
         What::Look(_, all) => {
             let ids = looks::clips(ed);

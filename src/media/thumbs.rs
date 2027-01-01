@@ -12,7 +12,11 @@ pub struct Thumbs {
 }
 
 pub fn thumbs(m: &Media) -> Option<Thumbs> {
-    let every = (m.dur / 150.0).max(1.0);
+    film(m, (m.dur / 150.0).max(1.0))
+}
+
+/// The same with a picture every so many seconds. Below one second they are exact, and that is slow with a long file.
+pub fn film(m: &Media, every: f64) -> Option<Thumbs> {
     let h = 54;
     let w = ((m.w as f64 / m.h as f64 * h as f64) as u32).clamp(8, 400);
     if m.is_lottie() {
@@ -20,7 +24,7 @@ pub fn thumbs(m: &Media) -> Option<Thumbs> {
         return (!frames.is_empty()).then_some(Thumbs { every, w, h, frames });
     }
     let mut c = ffmpeg();
-    if !m.still {
+    if !m.still && every >= 1.0 {
         c.args(["-skip_frame", "nokey"]);
     }
     open(&mut c, &m.path);

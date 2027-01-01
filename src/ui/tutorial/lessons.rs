@@ -304,7 +304,7 @@ impl Editor {
             }
             Person => library::effects::look_for(&self.ctx, t!("No background")),
             Still => self.seek(20),
-            FindBeat | CutBeat => library::open_part(&self.ctx, "Sound", "sound", 3),
+            FindBeat | CutBeat => library::open_part(&self.ctx, "Sound", "sound", 4),
             KeyOn | KeyPlay => {
                 self.seek(start(self, balloon) - 15);
                 self.sel = [balloon].into();
