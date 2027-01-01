@@ -11,15 +11,11 @@ msgstr ""
 "Language: zh\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-# ---------- audio/bank.rs ----------
-
 msgid "rustcut hit a bug with this file"
 msgstr "rustcut 处理这个文件时遇到了程序错误"
 
 msgid "sound of {}: {e}"
 msgstr "{} 的声音：{e}"
-
-# ---------- audio/learn.rs ----------
 
 msgid "the effect is gone"
 msgstr "这个效果已经不在了"
@@ -33,8 +29,6 @@ msgstr "片段已经不在了"
 msgid "these clips are silent, or too short to measure"
 msgstr "这些片段没有声音，或者太短，无法测量"
 
-# ---------- audio/pcm.rs ----------
-
 msgid "this timeline is longer than a day"
 msgstr "这条时间线超过了一天"
 
@@ -44,12 +38,8 @@ msgstr "磁盘空间不够，这段声音需要 {} MB"
 msgid "ffmpeg stopped responding, the file may be on a drive that is gone"
 msgstr "ffmpeg 停止响应，文件所在的磁盘可能已经断开"
 
-# ---------- audio/plugin.rs ----------
-
 msgid "The plugin {} changed its delay during the export, so its sound would no longer be in sync. It helps to keep the values that change its delay the same"
 msgstr "插件 {} 在导出过程中改变了延迟，声音会对不上。请让那些影响延迟的数值保持不变"
-
-# ---------- audio/record.rs ----------
 
 msgid "To record the computer's sound, rustcut needs the program parec. It is in the package pulseaudio-utils, or libpulse."
 msgstr "录制电脑声音需要 parec 程序。它在 pulseaudio-utils 或 libpulse 软件包里。"
@@ -132,8 +122,6 @@ msgstr "麦克风没有听到哨声。调大扬声器音量，或者把耳机凑
 msgid "The delay could not be measured, try again."
 msgstr "无法测量延迟，请再试一次。"
 
-# ---------- audio/room.rs ----------
-
 msgid "The clip is gone."
 msgstr "片段已经不在了。"
 
@@ -149,8 +137,6 @@ msgstr "无法写入 {}：{}"
 msgid "This folder has too many files in it."
 msgstr "这个文件夹里的文件太多了。"
 
-# ---------- capture/film.rs ----------
-
 msgid "Windows Graphics Capture"
 msgstr "Windows Graphics Capture"
 
@@ -159,8 +145,6 @@ msgstr "无法录屏：没有收到画面"
 
 msgid "The screen could not be recorded: {said}"
 msgstr "无法录屏：{said}"
-
-# ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
 msgstr "摄像头画面中断了。"
@@ -198,8 +182,6 @@ msgstr "可用"
 msgid "The computer's sound"
 msgstr "电脑声音"
 
-# ---------- capture/screens.rs ----------
-
 msgid "No screen was found."
 msgstr "没有找到屏幕。"
 
@@ -212,8 +194,6 @@ msgstr "找不到屏幕：{e}"
 msgid "rustcut can't record the screen on a Mac yet. Record it with Cmd+Shift+5 and drop the video here."
 msgstr "rustcut 暂时还不能在 Mac 上录屏。请用 Cmd+Shift+5 录制，再把视频拖到这里。"
 
-# ---------- capture/webcams.rs ----------
-
 msgid "Another program uses this webcam. Close it and look again."
 msgstr "另一个程序正在使用这个摄像头。关掉它再找找。"
 
@@ -222,8 +202,6 @@ msgstr "摄像头没有画面。插好了吗？也可能是在 Windows 设置的
 
 msgid "There is no picture from the webcam. Is it plugged in?"
 msgstr "摄像头没有画面。插好了吗？"
-
-# ---------- checkup.rs ----------
 
 msgid "Checking this computer"
 msgstr "检查这台电脑"
@@ -399,8 +377,6 @@ msgstr "视频时长不对"
 msgid "no ffmpeg"
 msgstr "没有 ffmpeg"
 
-# ---------- collect.rs ----------
-
 msgid "Media"
 msgstr "素材"
 
@@ -415,8 +391,6 @@ msgstr "无法打开 {}：{}"
 
 msgid "{} got shorter while it was copied"
 msgstr "{} 在复制过程中变短了"
-
-# ---------- export/captions.rs ----------
 
 msgid "Could not open {name}: {e}"
 msgstr "无法打开 {name}：{e}"
@@ -448,8 +422,6 @@ msgstr "时间读不出来"
 msgid "it is a drawing"
 msgstr "这是一幅图形"
 
-# ---------- export/encoders.rs ----------
-
 msgid "NVIDIA graphics card"
 msgstr "NVIDIA 显卡"
 
@@ -468,8 +440,6 @@ msgstr "Apple 视频芯片"
 msgid "Processor"
 msgstr "处理器"
 
-# ---------- export/errors.rs ----------
-
 msgid "The disk is full. Make some room or choose another folder."
 msgstr "磁盘已满。请清理出空间，或换一个文件夹。"
 
@@ -487,8 +457,6 @@ msgstr "项目里有一个文件损坏了。"
 
 msgid "ffmpeg could not write the file."
 msgstr "ffmpeg 无法写入文件。"
-
-# ---------- export/format.rs ----------
 
 msgid "H.264, plays everywhere"
 msgstr "H.264，到处都能播放"
@@ -544,12 +512,8 @@ msgstr "不错，大小是 HQ 的三分之二"
 msgid "As large as HQ. The file is 10-bit, the picture in it is made with 8"
 msgstr "和 HQ 一样大。文件是 10-bit 的，里面的画面按 8-bit 生成"
 
-# ---------- export/frames.rs ----------
-
 msgid "only {good} of {count} frames could be written. Is the disk full?"
 msgstr "{count} 帧中只写入了 {good} 帧。磁盘满了吗？"
-
-# ---------- export/run.rs ----------
 
 msgid "could not write to {folder}: {}"
 msgstr "无法写入 {folder}：{}"
@@ -656,8 +620,6 @@ msgstr "图片不保存帧率：请以每秒 {fps} 帧打开。图片没有声�
 msgid "The video is finished, but players won't recognise it as a 360° video. Export it as mp4 for that"
 msgstr "视频已完成，但播放器不会把它识别为 360° 视频。要做到这点请导出为 mp4"
 
-# ---------- export/stems.rs ----------
-
 msgid "there is no sound in this part"
 msgstr "这一段里没有声音"
 
@@ -681,8 +643,6 @@ msgstr " 这里听不到 {} 的任何声音，所以没有生成文件。"
 
 msgid " Too loud for FLAC, so the peaks are cut off: {}. WAV has room for them."
 msgstr " 对 FLAC 来说音量过大，峰值会被削掉：{}。WAV 能容纳它们。"
-
-# ---------- fetch.rs ----------
 
 msgid "Parakeet, by NVIDIA"
 msgstr "Parakeet，NVIDIA 出品"
@@ -720,8 +680,6 @@ msgstr "{} 还在下载，请先停止"
 msgid "{} can't be deleted: {}"
 msgstr "无法删除 {}：{}"
 
-# ---------- freesound.rs ----------
-
 msgid "Any length"
 msgstr "任意时长"
 
@@ -741,7 +699,7 @@ msgid "All kinds"
 msgstr "全部种类"
 
 msgid "Effects"
-msgstr "音效"
+msgstr "特效"
 
 msgid "Places"
 msgstr "环境声"
@@ -805,8 +763,6 @@ msgstr "连不上 Freesound（curl {n}）"
 
 msgid "Freesound could not be reached: the program curl did not start"
 msgstr "连不上 Freesound：curl 程序没有启动"
-
-# ---------- lang.rs ----------
 
 msgid "Video"
 msgstr "视频"
@@ -899,8 +855,6 @@ msgstr "电脑"
 msgid "Slot"
 msgstr "空位"
 
-# ---------- media/hardware.rs ----------
-
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
 msgstr "你的显卡处理 {name} 视频时颜色或画面有误，现在改由处理器读取。详情见“设置 > 检查这台电脑”"
 
@@ -909,8 +863,6 @@ msgstr "你的显卡读不了一个视频，现在改由处理器处理。详情
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "你的显卡读不了一个 {name} 视频，现在改由处理器处理。详情见“设置 > 检查这台电脑”"
-
-# ---------- media/lacks.rs ----------
 
 msgid "{name} is missing. It is the program that reads and writes videos and sounds for rustcut."
 msgstr "缺少 {name}。rustcut 靠这个程序读写视频和声音。"
@@ -930,12 +882,8 @@ msgstr "请像安装本系统上的其他程序那样安装 ffmpeg 软件包。"
 msgid "It belongs next to rustcut.exe. Unpack the whole download into a folder of its own and start rustcut there. If it disappears again after that, a virus scanner removed it."
 msgstr "它应该和 rustcut.exe 放在一起。把下载的内容完整解压到单独的文件夹里，再从那里启动 rustcut。如果之后它又消失了，那是杀毒软件把它删了。"
 
-# ---------- media/lottie/mod.rs ----------
-
 msgid "{name}: this is not a Lottie animation, or it is damaged"
 msgstr "{name}：这不是 Lottie 动画，或者已经损坏"
-
-# ---------- media/lottie/read.rs ----------
 
 msgid "Texts"
 msgstr "文字"
@@ -958,15 +906,11 @@ msgstr "互相挖空的形状"
 msgid "Bent outlines"
 msgstr "弯曲的轮廓"
 
-# ---------- media/people.rs ----------
-
 msgid "The part of rustcut that finds people does not work here"
 msgstr "rustcut 识别人物的组件在这里无法运行"
 
 msgid "it has no frames that can be read"
 msgstr "它没有可读取的帧"
-
-# ---------- media/probe.rs ----------
 
 msgid "{name}: file not found"
 msgstr "{name}：找不到文件"
@@ -1007,17 +951,11 @@ msgstr "WebP 动图需要更新版本的 ffmpeg"
 msgid "this is not a video, sound or picture, or it is damaged"
 msgstr "这不是视频、声音或图片，或者已经损坏"
 
-# ---------- media/scenes.rs ----------
-
 msgid "{} could not be read"
 msgstr "无法读取 {}"
 
-# ---------- media/things/mod.rs ----------
-
 msgid "The part of rustcut that finds things does not work here"
 msgstr "rustcut 识别物体的组件在这里无法运行"
-
-# ---------- model/animation.rs ----------
 
 msgctxt "animation"
 msgid "Fade"
@@ -1194,8 +1132,6 @@ msgstr "数字滚动"
 msgid "Credits"
 msgstr "片尾字幕"
 
-# ---------- model/automation.rs ----------
-
 msgid "Volume"
 msgstr "音量"
 
@@ -1246,8 +1182,6 @@ msgstr "写入"
 msgid "Record everything from the start of playback until you stop, over what was there"
 msgstr "从开始播放到停止全部录制，覆盖原有内容"
 
-# ---------- model/bake.rs ----------
-
 msgid "A multicam clip can't be baked. Make a compound clip of it first"
 msgstr "多机位片段无法烘焙。请先把它做成复合片段"
 
@@ -1256,8 +1190,6 @@ msgstr "360° 视频无法烘焙"
 
 msgid "There is no picture in it, sound needs no baking"
 msgstr "里面没有画面，声音不需要烘焙"
-
-# ---------- model/blend.rs ----------
 
 msgctxt "blend"
 msgid "Normal"
@@ -1344,8 +1276,6 @@ msgstr "颜色"
 msgid "Luminosity"
 msgstr "明度"
 
-# ---------- model/captions.rs ----------
-
 msgid "The track is locked"
 msgstr "轨道已锁定"
 
@@ -1366,8 +1296,6 @@ msgstr "无法分割"
 
 msgid "Only captions that follow each other can become one"
 msgstr "只有相邻的字幕才能合并"
-
-# ---------- model/credit.rs ----------
 
 msgid "No credit needed"
 msgstr "无需署名"
@@ -1393,8 +1321,6 @@ msgstr "只能用于不赚钱的视频，也不能带广告。需在简介中注
 msgid "An old licence: not in advertising, and better not where money is earned. Credit the author in the description"
 msgstr "旧版许可：不能用于广告，最好也别用于盈利场合。需在简介中注明作者"
 
-# ---------- model/dress.rs ----------
-
 msgid "Width"
 msgstr "宽度"
 
@@ -1413,8 +1339,6 @@ msgstr "大小"
 msgid "Strength"
 msgstr "强度"
 
-# ---------- model/drives.rs ----------
-
 msgid "its value is gone"
 msgstr "它的数值已经不在了"
 
@@ -1430,8 +1354,6 @@ msgstr "它跟随的数值已经不在了"
 msgid "the result is too large"
 msgstr "结果太大"
 
-# ---------- model/each.rs ----------
-
 msgid "Letters"
 msgstr "字"
 
@@ -1444,8 +1366,6 @@ msgstr "行"
 
 msgid "Lines"
 msgstr "线条"
-
-# ---------- model/ease.rs ----------
 
 msgid "Sine"
 msgstr "正弦"
@@ -1520,15 +1440,11 @@ msgstr "阶梯"
 msgid "Spring"
 msgstr "弹簧"
 
-# ---------- model/effect.rs ----------
-
 msgid "Mix"
 msgstr "混合"
 
 msgid "Yours"
 msgstr "自定义"
-
-# ---------- model/effect_file.rs ----------
 
 msgid "Line {line}: {}"
 msgstr "第 {line} 行：{}"
@@ -1620,8 +1536,6 @@ msgstr "每个长度后面要说明需要几次"
 msgid "Room is “soft” or “open”, then a length and how many times it's needed"
 msgstr "余量写作“soft”或“open”，然后是一个长度和需要的次数"
 
-# ---------- model/effects/blur.rs ----------
-
 msgid "Gaussian blur"
 msgstr "高斯模糊"
 
@@ -1693,8 +1607,6 @@ msgstr "转场"
 
 msgid "Colours"
 msgstr "颜色"
-
-# ---------- model/effects/colour.rs ----------
 
 msgid "Light and colour"
 msgstr "光与色"
@@ -1842,8 +1754,6 @@ msgstr "最暗"
 msgid "Brightest"
 msgstr "最亮"
 
-# ---------- model/effects/cover.rs ----------
-
 msgid "Cover"
 msgstr "遮挡"
 
@@ -1885,8 +1795,6 @@ msgstr "模糊背景 填充 黑边 竖屏 9:16 画布 背景"
 
 msgid "Darker"
 msgstr "压暗"
-
-# ---------- model/effects/distort.rs ----------
 
 msgid "Distort"
 msgstr "扭曲"
@@ -1992,8 +1900,6 @@ msgstr "右下"
 msgid "Bottom left"
 msgstr "左下"
 
-# ---------- model/effects/glitch.rs ----------
-
 msgid "RGB split"
 msgstr "RGB 分离"
 
@@ -2047,8 +1953,6 @@ msgstr "色块"
 
 msgid "Colour split"
 msgstr "颜色分离"
-
-# ---------- model/effects/key.rs ----------
 
 msgid "Remove background"
 msgstr "去除背景"
@@ -2119,8 +2023,6 @@ msgstr "亮部"
 
 msgid "Up to"
 msgstr "上限"
-
-# ---------- model/effects/light.rs ----------
 
 msgid "Glow"
 msgstr "辉光"
@@ -2220,8 +2122,6 @@ msgstr "两者"
 msgid "Colour 2"
 msgstr "颜色 2"
 
-# ---------- model/effects/particles.rs ----------
-
 msgid "Particles"
 msgstr "粒子"
 
@@ -2272,8 +2172,6 @@ msgstr "灰尘"
 
 msgid "particles floating bokeh specks magic sparkle light"
 msgstr "粒子 漂浮 光斑 微粒 魔法 闪光 光"
-
-# ---------- model/effects/repair.rs ----------
 
 msgid "Improve"
 msgstr "画质修复"
@@ -2328,8 +2226,6 @@ msgstr "去闪烁"
 
 msgid "deflicker flickering light lamp timelapse exposure pumping"
 msgstr "消除频闪 闪烁 灯光 灯 延时摄影 曝光 呼吸效应"
-
-# ---------- model/effects/shadow.rs ----------
 
 msgid "Shadow and edge"
 msgstr "阴影与边缘"
@@ -2388,8 +2284,6 @@ msgstr "长阴影"
 
 msgid "flat design extrude 45 depth"
 msgstr "扁平设计 挤出 45 度 立体"
-
-# ---------- model/effects/stylise.rs ----------
 
 msgid "Stylise"
 msgstr "风格化"
@@ -2487,8 +2381,6 @@ msgstr "简化"
 msgid "Shades"
 msgstr "色阶数"
 
-# ---------- model/effects/time.rs ----------
-
 msgid "Time"
 msgstr "时间"
 
@@ -2539,8 +2431,6 @@ msgstr "底部"
 
 msgid "Clouds"
 msgstr "云"
-
-# ---------- model/effects/transition.rs ----------
 
 msgctxt "key"
 msgid "Up"
@@ -3027,8 +2917,6 @@ msgstr "电视"
 msgid "crt switch off on tube line dot retro"
 msgstr "crt 开机 关机 显像管 线 亮点 复古"
 
-# ---------- model/file.rs ----------
-
 msgid "this folder can't be written to"
 msgstr "这个文件夹无法写入"
 
@@ -3053,8 +2941,6 @@ msgstr "{} 不是 rustcut 项目：{e}"
 msgid "is damaged"
 msgstr "已损坏"
 
-# ---------- model/font_file.rs ----------
-
 msgid "the file is too large"
 msgstr "文件太大"
 
@@ -3063,8 +2949,6 @@ msgstr "rustcut 读不了这个字体，支持 .ttf、.otf 和 .ttc"
 
 msgid "fonts with coloured letters can't be used from a file"
 msgstr "彩色字形的字体不能从文件使用"
-
-# ---------- model/formula.rs ----------
 
 msgid "restless, 3 times a second and up to 20 either way"
 msgstr "不安分地晃动，每秒 3 次，幅度上下最多 20"
@@ -3144,8 +3028,6 @@ msgstr "{n} 的用法是 {}，而不是带 {} 个数"
 msgid "there is no {n}( )"
 msgstr "没有 {n}( ) 这个函数"
 
-# ---------- model/globe.rs ----------
-
 msgid "As a camera"
 msgstr "相机视角"
 
@@ -3167,8 +3049,6 @@ msgstr "水平"
 msgid "Lens"
 msgstr "镜头"
 
-# ---------- model/inner.rs ----------
-
 msgid "All of its sound now goes through the volume and the effects of this track, including what was on others"
 msgstr "现在它的全部声音都经过这条轨道的音量和效果，包括原先在其他轨道上的声音"
 
@@ -3180,8 +3060,6 @@ msgstr "它的声音原本会在一段人声下压低，但那段人声留在了
 
 msgid "All of its sound is now lowered under the voice, before it was only a part"
 msgstr "现在它的全部声音都会在人声下压低，之前只有一部分"
-
-# ---------- model/keyframe.rs ----------
 
 msgid "Back to the start value"
 msgstr "回到起始值"
@@ -3201,8 +3079,6 @@ msgstr "重复"
 
 msgid "Continue"
 msgstr "延续"
-
-# ---------- model/limits.rs ----------
 
 msgid "A clip can have up to 64 effects"
 msgstr "一个片段最多 64 个特效"
@@ -3287,8 +3163,6 @@ msgstr "{}。这个项目超出了上限，多余部分已略去"
 
 msgid "A part of this project is damaged and was left out"
 msgstr "这个项目有一部分已损坏，已略去"
-
-# ---------- model/looks.rs ----------
 
 msgid "Black and white"
 msgstr "黑白"
@@ -3455,8 +3329,6 @@ msgstr "老游戏"
 msgid "8 bit pixel retro arcade console video game gaming mosaic"
 msgstr "8 位 像素 复古 街机 主机 电子游戏 游戏 马赛克"
 
-# ---------- model/lut.rs ----------
-
 msgid "this colour table is damaged"
 msgstr "这个颜色表已损坏"
 
@@ -3484,15 +3356,11 @@ msgstr "这个 LUT 不完整：{2} 个颜色中只有 {1} 个"
 msgid "this LUT ends before it begins (DOMAIN_MIN, DOMAIN_MAX)"
 msgstr "这个 LUT 的结束值小于起始值（DOMAIN_MIN、DOMAIN_MAX）"
 
-# ---------- model/marker.rs ----------
-
 msgid "YouTube only shows chapters when there are at least three"
 msgstr "YouTube 只有在章节不少于三个时才显示章节"
 
 msgid "YouTube wants every chapter to be at least 10 seconds long"
 msgstr "YouTube 要求每个章节至少 10 秒"
-
-# ---------- model/mask.rs ----------
 
 msgid "What is inside is shown too"
 msgstr "里面的内容也显示"
@@ -3551,8 +3419,6 @@ msgstr "多边形"
 
 msgid "Speech bubble"
 msgstr "对话气泡"
-
-# ---------- model/material.rs ----------
 
 msgctxt "tab"
 msgid "Material"
@@ -3865,8 +3731,6 @@ msgstr "线 剩余时间 手表 叠加"
 msgid "clock stopwatch seconds minutes count time overlay"
 msgstr "时钟 秒表 秒 分钟 计数 时间 叠加"
 
-# ---------- model/multicam.rs ----------
-
 msgid "This camera has no picture here"
 msgstr "这个机位在这里没有画面"
 
@@ -3875,8 +3739,6 @@ msgstr "请先把各机位叠放到轨道上，让同一时刻对齐在同一位
 
 msgid "There is no camera with this number"
 msgstr "没有这个编号的机位"
-
-# ---------- model/pace.rs ----------
 
 msgid "Montage"
 msgstr "蒙太奇"
@@ -3904,8 +3766,6 @@ msgstr "渐快"
 
 msgid "Ramp down"
 msgstr "渐慢"
-
-# ---------- model/param.rs ----------
 
 msgid "Position X"
 msgstr "位置 X"
@@ -3961,23 +3821,17 @@ msgstr "弯曲"
 msgid "Outline colour"
 msgstr "描边颜色"
 
-# ---------- model/project.rs ----------
-
 msgid "Controller"
 msgstr "控制器"
 
 msgid "Adjustment layer"
 msgstr "调整图层"
 
-# ---------- model/rearrange.rs ----------
-
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
 msgstr "那个位置正有别人在说话，放过去会切断对方的话。什么都没有移动"
 
 msgid "Part of this is on a locked track. Unlock it to move the words"
 msgstr "其中一部分在锁定的轨道上。解锁后才能移动这些文字"
-
-# ---------- model/replace.rs ----------
 
 msgid "this file is not in the project"
 msgstr "这个文件不在项目里"
@@ -3996,8 +3850,6 @@ msgstr "新文件没有声音"
 
 msgid "a compound clip can't be a take"
 msgstr "复合片段不能作为备选版本"
-
-# ---------- model/shape.rs ----------
 
 msgid "Drawn from"
 msgstr "画线起点"
@@ -4213,8 +4065,6 @@ msgstr "闪电"
 msgid "bolt flash energy power"
 msgstr "雷电 闪光 能量 力量"
 
-# ---------- model/solid.rs ----------
-
 msgid "Plastic"
 msgstr "塑料"
 
@@ -4329,8 +4179,6 @@ msgstr "厚 照片 表情符号 标志 图片 手机"
 msgid "3d solid thick title text material"
 msgstr "3d 立体 厚 标题 文字 材质"
 
-# ---------- model/sound.rs ----------
-
 msgid "By"
 msgstr "幅度"
 
@@ -4360,8 +4208,6 @@ msgstr "左侧环绕"
 
 msgid "Side right"
 msgstr "右侧环绕"
-
-# ---------- model/sound_effect.rs ----------
 
 msgid " Hz"
 msgstr " Hz"
@@ -4915,8 +4761,6 @@ msgstr "洞穴"
 msgid "Stadium"
 msgstr "体育场"
 
-# ---------- model/space.rs ----------
-
 msgid "Elsewhere"
 msgstr "其他"
 
@@ -5049,8 +4893,6 @@ msgstr "3d 空间"
 msgid "Your title"
 msgstr "你的标题"
 
-# ---------- model/take.rs ----------
-
 msgid "This clip, or its sound, is on a locked track"
 msgstr "这个片段或它的声音在锁定的轨道上"
 
@@ -5078,16 +4920,12 @@ msgstr "图片和声音不能互为备选版本"
 msgid "Some of these clips have their sound beside them and others don't. Detach it from all of them, or from none"
 msgstr "这些片段有的旁边带着声音，有的没有。请全部分离声音，或全都不分离"
 
-# ---------- model/text_style.rs ----------
-
 msgctxt "in the video"
 msgid "Text"
 msgstr "你的文字"
 
 msgid "Text"
 msgstr "文字"
-
-# ---------- model/timeline.rs ----------
 
 msgid "This timeline is still empty"
 msgstr "这条时间线还是空的"
@@ -5113,13 +4951,9 @@ msgstr "已损坏：有时间线包含了它自己"
 msgid "is damaged: its timelines are nested too deep"
 msgstr "已损坏：时间线嵌套层数过多"
 
-# ---------- model/trace.rs ----------
-
 msgid "this trail is damaged"
 msgstr "这条轨迹已损坏"
 
-# ---------- model/transition.rs ----------
-
 msgctxt "place"
 msgid "Before cut"
 msgstr "切点前"
@@ -5140,8 +4974,6 @@ msgstr "切点后"
 
 msgid "After cut"
 msgstr "切点后"
-
-# ---------- model/words.rs ----------
 
 msgid "Frame rate from {} to {}"
 msgstr "帧率从 {} 改为 {}"
@@ -5641,8 +5473,6 @@ msgstr "更改了速度节拍"
 msgid "Changed the mix"
 msgstr "更改了混音"
 
-# ---------- packs.rs ----------
-
 msgid "Templates"
 msgstr "模板"
 
@@ -5685,8 +5515,6 @@ msgstr "连不上 GitHub。联网了吗？如果它在你所在地区被屏蔽�
 msgid "GitHub could not be reached: the program curl did not start"
 msgstr "连不上 GitHub：curl 程序没有启动"
 
-# ---------- plugins/clap.rs ----------
-
 msgid "This isn't a CLAP plugin"
 msgstr "这不是 CLAP 插件"
 
@@ -5698,8 +5526,6 @@ msgstr "这个文件里没有插件"
 
 msgid "The plugin can't load settings any more"
 msgstr "插件无法再载入设置"
-
-# ---------- plugins/mod.rs ----------
 
 msgid "The plugin {name} has stopped responding"
 msgstr "插件 {name} 停止响应"
@@ -5773,8 +5599,6 @@ msgstr "插件 {name} 三次跟不上，所以播放时保持关闭。导出结�
 msgid "{why}. Switch the effect off to export without it"
 msgstr "{why}。关掉这个效果即可不带它导出"
 
-# ---------- plugins/parts.rs ----------
-
 msgid "The plugin didn't start"
 msgstr "插件没有启动"
 
@@ -5786,8 +5610,6 @@ msgstr "插件不接受它保存的设置"
 
 msgid "Its saved settings are damaged"
 msgstr "它保存的设置已损坏"
-
-# ---------- plugins/vst2.rs ----------
 
 msgid "This isn't a VST2 plugin"
 msgstr "这不是 VST2 插件"
@@ -5801,20 +5623,14 @@ msgstr "它的设置是由另一个版本的插件保存的"
 msgid "The plugin has too many channels for rustcut"
 msgstr "插件的声道数太多，rustcut 不支持"
 
-# ---------- plugins/vst3.rs ----------
-
 msgid "This isn't a VST3 plugin"
 msgstr "这不是 VST3 插件"
-
-# ---------- plugins/window.rs ----------
 
 msgid "It has no window of its own"
 msgstr "它没有自己的窗口"
 
 msgid "Its window didn't open"
 msgstr "它的窗口没有打开"
-
-# ---------- render/effect_file.rs ----------
 
 msgid "Words with rustcut_ are taken, choose others"
 msgstr "带 rustcut_ 的词已被占用，请换别的"
@@ -5843,17 +5659,11 @@ msgstr "它需要的内存太多"
 msgid "It has loops that are too long for one pixel, so parts of the picture would stay as they are"
 msgstr "它的循环对单个像素来说太长，画面有些部分会保持原样"
 
-# ---------- render/gpu.rs ----------
-
 msgid "no usable graphics driver{why}"
 msgstr "没有可用的显卡驱动{why}"
 
-# ---------- render/grab.rs ----------
-
 msgid "the graphics driver stopped responding"
 msgstr "显卡驱动停止响应"
-
-# ---------- render/scopes.rs ----------
 
 msgid "Waveform"
 msgstr "波形图"
@@ -5882,8 +5692,6 @@ msgstr "画面中各亮度各占多少，左暗右亮"
 msgid "This graphics card can't measure pictures"
 msgstr "这块显卡无法测量画面"
 
-# ---------- speech/engine.rs ----------
-
 msgid "rustcut was closed"
 msgstr "rustcut 已关闭"
 
@@ -5892,8 +5700,6 @@ msgstr "语音识别已停止：{e}"
 
 msgid "the graphics card is not responding"
 msgstr "显卡没有响应"
-
-# ---------- speech/mod.rs ----------
 
 msgid "Afrikaans"
 msgstr "南非荷兰语"
@@ -6120,8 +5926,6 @@ msgstr "这个版本的 rustcut 不带语音识别"
 msgid "There is nothing to hear on these tracks"
 msgstr "这些轨道上没有可听的内容"
 
-# ---------- template.rs ----------
-
 msgid "this template is damaged"
 msgstr "这个模板已损坏"
 
@@ -6136,8 +5940,6 @@ msgstr "{} 不能放进模板，rustcut 不认识这种文件"
 
 msgid "a template can have up to {} files"
 msgstr "一个模板最多 {} 个文件"
-
-# ---------- template/ready.rs ----------
 
 msgid "Photo dump"
 msgstr "照片合集"
@@ -6199,8 +6001,6 @@ msgstr "先完成，再完美"
 
 msgid "Ask, most people like to help"
 msgstr "开口问吧，多数人乐意帮忙"
-
-# ---------- ui/actions.rs ----------
 
 msgid "New project"
 msgstr "新建项目"
@@ -6992,8 +6792,6 @@ msgstr "请先选择一个带特效的片段"
 msgid "Not pasted: {}"
 msgstr "未粘贴：{}"
 
-# ---------- ui/alike.rs ----------
-
 msgid "Select the music first, or move the playhead over it"
 msgstr "请先选择音乐，或把播放头移到它上面"
 
@@ -7148,8 +6946,6 @@ msgstr "移除这些"
 msgid "Remove all of them"
 msgstr "全部移除"
 
-# ---------- ui/alike_colour.rs ----------
-
 msgid "Select a video with another one beside it, or several: the first one is the example"
 msgstr "请选择旁边还有另一个视频的视频，或选多个：第一个作为参照"
 
@@ -7158,8 +6954,6 @@ msgstr "这些片段里可看的内容太少，无法比较颜色"
 
 msgid "The colours are like those of {name} now. Change them under Effects, Curves"
 msgstr "现在颜色和 {name} 相近了。可在“特效”的“曲线”里调整"
-
-# ---------- ui/app.rs ----------
 
 msgid "no graphics"
 msgstr "无图形"
@@ -7224,15 +7018,11 @@ msgstr "更新"
 msgid "rustcut {} is out"
 msgstr "rustcut {} 已发布"
 
-# ---------- ui/bake.rs ----------
-
 msgid "This clip could not be baked, so it plays as before: {e}"
 msgstr "这个片段无法烘焙，仍按原来的方式播放：{e}"
 
 msgid "it needs up to {}, and there is not enough room for that where the cache is"
 msgstr "需要最多 {}，缓存所在位置的空间不够"
-
-# ---------- ui/captions.rs ----------
 
 msgid "Automatic"
 msgstr "自动"
@@ -7456,8 +7246,6 @@ msgstr "播放这条字幕，然后返回"
 msgid "{} selected"
 msgstr "已选 {} 条"
 
-# ---------- ui/defaults.rs ----------
-
 msgid "Transition: {name}"
 msgstr "转场：{name}"
 
@@ -7476,8 +7264,6 @@ msgstr "以后新建的都按这样开始"
 msgid "New ones begin as usual again"
 msgstr "新建的又恢复原样"
 
-# ---------- ui/drag_out.rs ----------
-
 msgid "Drag it out"
 msgstr "拖出去"
 
@@ -7486,8 +7272,6 @@ msgstr "按住它，把文件拖到文件夹、聊天窗口或其他程序里"
 
 msgid "Dragging this file out did not work: {e}"
 msgstr "拖出这个文件失败：{e}"
-
-# ---------- ui/editor.rs ----------
 
 msgid "That change was in {name}, which is open now"
 msgstr "那项改动在 {name} 里，现在已打开它"
@@ -7536,8 +7320,6 @@ msgstr "在同一文件夹里又找到 {n} 个"
 
 msgid "Another project is open now, so nothing was done with the file you chose"
 msgstr "现在打开的是另一个项目，所以没有对你选的文件做任何操作"
-
-# ---------- ui/effect_files.rs ----------
 
 msgid "The file can't be read. Another program may have it open"
 msgstr "文件读不了。可能另一个程序正开着它"
@@ -7641,8 +7423,6 @@ msgstr "用到它的项目会保留自己的副本"
 msgid "Could not delete {name}: {}"
 msgstr "无法删除 {name}：{}"
 
-# ---------- ui/export/choice.rs ----------
-
 msgid "blocky, tiny file"
 msgstr "马赛克严重，文件极小"
 
@@ -7666,8 +7446,6 @@ msgstr "{name} 图片"
 
 msgid "{name} stems"
 msgstr "{name} 分轨"
-
-# ---------- ui/export/mod.rs ----------
 
 msgid "My video"
 msgstr "我的视频"
@@ -8109,8 +7887,6 @@ msgstr "复制信息"
 msgid "Copied"
 msgstr "已复制"
 
-# ---------- ui/export/queue.rs ----------
-
 msgid ", {} more"
 msgstr "，另有 {} 个"
 
@@ -8171,8 +7947,6 @@ msgstr "用同一项目重试"
 msgid "Did not work"
 msgstr "失败"
 
-# ---------- ui/export/replace.rs ----------
-
 msgid "Replace {} files?"
 msgstr "替换 {} 个文件？"
 
@@ -8221,8 +7995,6 @@ msgstr "1 天前"
 msgid "{} days ago"
 msgstr "{} 天前"
 
-# ---------- ui/export/share.rs ----------
-
 msgid "Upload it to"
 msgstr "上传到"
 
@@ -8244,8 +8016,6 @@ msgstr "复制简介"
 msgid "Markers become chapters in it, three or more, and sounds that need credit are named"
 msgstr "标记会成为其中的章节（三个或更多），并列出需要署名的声音"
 
-# ---------- ui/export/system.rs ----------
-
 msgid "{:.1} GB"
 msgstr "{:.1} GB"
 
@@ -8257,8 +8027,6 @@ msgstr "{:.1} MB"
 
 msgid "{:.0} KB"
 msgstr "{:.0} KB"
-
-# ---------- ui/fetching.rs ----------
 
 msgid "{here} of {whole}, {} left"
 msgstr "{here} / {whole}，剩余 {}"
@@ -8283,8 +8051,6 @@ msgstr "从 {} 下载，仅需一次。之后无需联网即可使用"
 
 msgid "{} of {}"
 msgstr "{} / {}"
-
-# ---------- ui/files/collect.rs ----------
 
 msgid "My project"
 msgstr "我的项目"
@@ -8331,8 +8097,6 @@ msgstr "{first} 和另外 {more} 个"
 msgid "Stopped, nothing was left behind"
 msgstr "已停止，没有留下任何文件"
 
-# ---------- ui/files/drafts.rs ----------
-
 msgid "could not write to {}: {e}"
 msgstr "无法写入 {}：{e}"
 
@@ -8347,8 +8111,6 @@ msgstr "需要更新版本的 rustcut"
 
 msgid "it is damaged"
 msgstr "它已损坏"
-
-# ---------- ui/files/mod.rs ----------
 
 msgid "There is an invisible character in this name."
 msgstr "这个名称里有一个看不见的字符。"
@@ -8538,15 +8300,11 @@ msgstr "找到 1 个文件"
 msgid "Found {n} files"
 msgstr "找到 {n} 个文件"
 
-# ---------- ui/files/saver.rs ----------
-
 msgid "This project was changed by someone else"
 msgstr "这个项目被别人改过"
 
 msgid "rustcut hit a bug while saving"
 msgstr "rustcut 保存时遇到了程序错误"
-
-# ---------- ui/files/start.rs ----------
 
 msgid "Projects"
 msgstr "项目"
@@ -8574,8 +8332,6 @@ msgstr "{}，{}。rustcut 关闭时尚未保存"
 
 msgid "Delete this draft"
 msgstr "删除这个草稿"
-
-# ---------- ui/files/thumbnail.rs ----------
 
 msgid "Picture at the playhead"
 msgstr "播放头处的画面"
@@ -8606,8 +8362,6 @@ msgstr "添加文字或形状，然后在播放器的“视图”里选“将此
 
 msgid "Saving the picture…"
 msgstr "正在保存图片…"
-
-# ---------- ui/files/title.rs ----------
 
 msgid "Not saved"
 msgstr "未保存"
@@ -8642,8 +8396,6 @@ msgstr "点击重命名"
 msgid "Click to name this project"
 msgstr "点击给项目命名"
 
-# ---------- ui/files/watch.rs ----------
-
 msgid "{} has no sound: {e}"
 msgstr "{} 没有声音：{e}"
 
@@ -8652,8 +8404,6 @@ msgstr "{name} 现在变短了，有一个片段超出了它的结尾"
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name} 现在变短了，有 {n} 个片段超出了它的结尾"
-
-# ---------- ui/fonts.rs ----------
 
 msgid "Default"
 msgstr "默认"
@@ -8715,15 +8465,11 @@ msgstr "来自文件，用到它的项目会一并带上"
 msgid "From a file. It may not be passed on, so projects only remember its name"
 msgstr "来自文件。它不允许转发，所以项目只记录名称"
 
-# ---------- ui/history.rs ----------
-
 msgid "Nothing has been changed yet"
 msgstr "还没有任何改动"
 
 msgid "Every step shows up here, click one to go back to it"
 msgstr "每一步都会显示在这里，点击即可回到那一步"
-
-# ---------- ui/inspector/attributes.rs ----------
 
 msgid "Speed, changes the length"
 msgstr "速度，会改变时长"
@@ -8856,8 +8602,6 @@ msgstr "1 个片段"
 
 msgid "From {name} to {to}"
 msgstr "从 {name} 到 {to}"
-
-# ---------- ui/inspector/drive.rs ----------
 
 msgid "Follow the music"
 msgstr "跟随音乐"
@@ -9015,8 +8759,6 @@ msgstr "另一个片段的数值，按名称引用"
 msgid "{}\nClick to add it"
 msgstr "{}\n点击添加"
 
-# ---------- ui/inspector/effects.rs ----------
-
 msgid "Click an effect or a look in the library. It changes everything below this clip"
 msgstr "在素材库里点击一个特效或滤镜。它对本片段下方的全部内容生效"
 
@@ -9095,8 +8837,6 @@ msgstr "已保存的特效"
 msgid "Save the effects of a clip here to use them again on others."
 msgstr "在这里保存一个片段的特效，以便用到其他片段上。"
 
-# ---------- ui/inspector/follow.rs ----------
-
 msgid "Follow"
 msgstr "跟随"
 
@@ -9130,8 +8870,6 @@ msgstr "钉在它的四个角上，像屏幕上的画面。大小和位置以此
 msgid "Covers it"
 msgstr "盖住它"
 
-# ---------- ui/inspector/globe.rs ----------
-
 msgid "The file has everything around the camera, and you choose which part is seen"
 msgstr "文件包含相机周围的全部画面，由你选择看哪一部分"
 
@@ -9140,8 +8878,6 @@ msgstr "环顾四周"
 
 msgid "Twice as wide as it is high: this may be a 360° video."
 msgstr "宽是高的两倍：这可能是 360° 视频。"
-
-# ---------- ui/inspector/grading.rs ----------
 
 msgid "Without a name"
 msgstr "无名称"
@@ -9264,8 +9000,6 @@ msgstr "关"
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "未选中的部分全部变灰，仅在播放器里这样显示"
 
-# ---------- ui/inspector/mask.rs ----------
-
 msgid "Mask"
 msgstr "蒙版"
 
@@ -9371,8 +9105,6 @@ msgstr "宽 "
 msgid "H "
 msgstr "高 "
 
-# ---------- ui/inspector/material.rs ----------
-
 msgid "This version does not know this material. It stays in the project for one that does."
 msgstr "这个版本不认识这个材质。它会保留在项目里，留给认识它的版本。"
 
@@ -9387,8 +9119,6 @@ msgstr "把片段设为 {} 长"
 
 msgid "mixed"
 msgstr "不一致"
-
-# ---------- ui/inspector/mod.rs ----------
 
 msgid "Emoji"
 msgstr "表情符号"
@@ -9435,8 +9165,6 @@ msgstr "改动对全部生效"
 msgid "Colour on the timeline"
 msgstr "时间线上的颜色"
 
-# ---------- ui/inspector/picture.rs ----------
-
 msgid "Opacity and fade"
 msgstr "不透明度与淡化"
 
@@ -9460,8 +9188,6 @@ msgstr "轴心点"
 
 msgid "Blend"
 msgstr "混合"
-
-# ---------- ui/inspector/place.rs ----------
 
 msgid "Fit"
 msgstr "适应"
@@ -9550,8 +9276,6 @@ msgstr "在播放器里拖动边缘"
 msgid "Dragging the edges works with one clip, the shapes with several"
 msgstr "拖动边缘只能用于单个片段，固定比例可用于多个"
 
-# ---------- ui/inspector/project.rs ----------
-
 msgid "Project"
 msgstr "项目"
 
@@ -9611,8 +9335,6 @@ msgstr "已复制，粘贴到简介里即可"
 
 msgid "Copied. {t}"
 msgstr "已复制。{t}"
-
-# ---------- ui/inspector/ramp.rs ----------
 
 msgid "Curve"
 msgstr "曲线"
@@ -9677,8 +9399,6 @@ msgstr "关键帧或动画让片段移动时，沿运动方向模糊，就像相
 msgid "Shutter"
 msgstr "快门"
 
-# ---------- ui/inspector/row.rs ----------
-
 msgid "Reset {}"
 msgstr "重置{}"
 
@@ -9709,8 +9429,6 @@ msgstr "如何过渡到下一个关键帧"
 msgid "Remove all keys"
 msgstr "删除全部关键帧"
 
-# ---------- ui/inspector/shape.rs ----------
-
 msgid "This version does not know this shape. It stays in the project for one that does."
 msgstr "这个版本不认识这个形状。它会保留在项目里，留给认识它的版本。"
 
@@ -9740,8 +9458,6 @@ msgstr "自动描画"
 
 msgid "It is not there at the start of the clip, then it gets drawn"
 msgstr "片段开头时还看不到，随后逐渐画出来"
-
-# ---------- ui/inspector/sound.rs ----------
 
 msgid "Volume and fade"
 msgstr "音量与淡化"
@@ -9817,8 +9533,6 @@ msgstr "声道 {c}"
 
 msgid "As in the file"
 msgstr "按文件原样"
-
-# ---------- ui/inspector/space.rs ----------
 
 msgid "It stands in space: with depth, turned any way, seen by a camera and lit by lights"
 msgstr "它立在空间里：有纵深，可任意转向，由摄像机观看、由灯光照亮"
@@ -9916,8 +9630,6 @@ msgstr "光从哪里来"
 msgid "Across"
 msgstr "横向"
 
-# ---------- ui/inspector/speed.rs ----------
-
 msgid "Slower and deeper, 0.8x, pitch included"
 msgstr "更慢更低沉，0.8x，音调一起变"
 
@@ -9979,8 +9691,6 @@ msgstr "开：音调随速度升降，像磁带。关：人声保持原音调"
 msgid "Type how long it should be, like 1:30. The speed follows"
 msgstr "输入想要的时长，例如 1:30。速度会随之调整"
 
-# ---------- ui/inspector/strip.rs ----------
-
 msgid "Fade in"
 msgstr "淡入"
 
@@ -9995,8 +9705,6 @@ msgstr "音量线"
 
 msgid "Drag it to change the volume. {}+click adds or removes a key"
 msgstr "拖动以改变音量。{}+单击可添加或删除关键帧"
-
-# ---------- ui/inspector/text.rs ----------
 
 msgid "Read it aloud"
 msgstr "朗读"
@@ -10136,8 +9844,6 @@ msgstr "字体"
 msgid "Not on this computer"
 msgstr "这台电脑上没有"
 
-# ---------- ui/inspector/text/behind.rs ----------
-
 msgid "Rounded box"
 msgstr "圆角底框"
 
@@ -10158,8 +9864,6 @@ msgstr "文字示例\n文字"
 
 msgid "Space around"
 msgstr "内边距"
-
-# ---------- ui/inspector/trace.rs ----------
 
 msgid "Follow a thing"
 msgstr "跟踪物体"
@@ -10263,8 +9967,6 @@ msgstr "在整个视频中跟踪它现在盖住的东西"
 msgid "What it covers now"
 msgstr "它现在盖住的东西"
 
-# ---------- ui/inspector/transition.rs ----------
-
 msgid "Type"
 msgstr "类型"
 
@@ -10304,8 +10006,6 @@ msgstr "依据"
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "项目里的图片或视频：新片段先从它暗的地方显现。视频只播放一次"
 
-# ---------- ui/inspector/visual.rs ----------
-
 msgid "The low tones in the middle, the same on both sides"
 msgstr "低音在中间，两侧对称"
 
@@ -10335,8 +10035,6 @@ msgstr "一个已不存在的片段"
 
 msgid "Even when the track is muted"
 msgstr "即使轨道静音"
-
-# ---------- ui/inspector_animation.rs ----------
 
 msgid "Unlock the track, or select a clip with a picture, to animate it."
 msgstr "请解锁轨道，或选择带画面的片段，才能添加动画。"
@@ -10482,8 +10180,6 @@ msgstr "阻尼"
 msgid "Mass"
 msgstr "质量"
 
-# ---------- ui/keyframes/list.rs ----------
-
 msgid "Show {n} more"
 msgstr "再显示 {n} 个"
 
@@ -10520,8 +10216,6 @@ msgstr "{full}：点击选中它的全部关键帧"
 msgid "This animation does more than keyframes can, such as a mask, blur or perspective"
 msgstr "这个动画包含关键帧做不到的效果，例如蒙版、模糊或透视"
 
-# ---------- ui/keyframes/mod.rs ----------
-
 msgid "Mask: {}"
 msgstr "蒙版：{}"
 
@@ -10531,8 +10225,6 @@ msgstr "选择一个片段以查看和修改它的关键帧。"
 msgid "Select a clip to paste the keyframes into"
 msgstr "请选择要粘贴关键帧的片段"
 
-# ---------- ui/keyframes/ops.rs ----------
-
 msgid "{}s"
 msgstr "{}秒"
 
@@ -10541,8 +10233,6 @@ msgstr "{}帧"
 
 msgid "{secs}s {}f"
 msgstr "{secs}秒 {}帧"
-
-# ---------- ui/keyframes/plot.rs ----------
 
 msgid "{}   {len} frames long"
 msgstr "{}   长 {len} 帧"
@@ -10555,8 +10245,6 @@ msgstr "所有曲线都已隐藏。"
 
 msgid "Press the stopwatch of a value to give it keys and a curve."
 msgstr "点某个数值的秒表，为它添加关键帧和曲线。"
-
-# ---------- ui/keyframes/timing.rs ----------
 
 msgid "Keys stay"
 msgstr "关键帧不动"
@@ -10596,8 +10284,6 @@ msgstr "此处之前的关键帧与开头的距离不变"
 
 msgid "Keys from here on keep their distance from the end"
 msgstr "此处之后的关键帧与结尾的距离不变"
-
-# ---------- ui/keyframes/tools.rs ----------
 
 msgid "Linear: same speed all the way"
 msgstr "线性：全程匀速"
@@ -10685,8 +10371,6 @@ msgstr "最后一个关键帧之后"
 
 msgid " times"
 msgstr " 次"
-
-# ---------- ui/layouts.rs ----------
 
 msgid "Side by side"
 msgstr "左右分屏"
@@ -10787,8 +10471,6 @@ msgstr "选中两个视频或图片即可互换位置"
 msgid "They overlap and can't swap tracks. Give both the same start and length first."
 msgstr "它们时间上重叠，无法互换轨道。请先让两者起点和时长一致。"
 
-# ---------- ui/library/effects.rs ----------
-
 msgid "Search effects"
 msgstr "搜索特效"
 
@@ -10818,8 +10500,6 @@ msgstr "在播放头处作为单独片段添加，对下方全部生效。也可
 
 msgid "Put it on the timeline"
 msgstr "放到时间线上"
-
-# ---------- ui/library/elements.rs ----------
 
 msgid "Your own logos, stickers and animations, in every project"
 msgstr "自己的标志、贴纸和动画，所有项目都能用"
@@ -10853,8 +10533,6 @@ msgstr "布局"
 
 msgid "Several videos at once: side by side, one in a corner, a webcam with a game"
 msgstr "多个视频同屏：左右分屏、画中画、游戏配摄像头"
-
-# ---------- ui/library/emoji.rs ----------
 
 msgctxt "skin"
 msgid "Medium light"
@@ -10894,8 +10572,6 @@ msgstr "点击添加，或拖到视频上"
 
 msgid "Double click to add it, or drag it onto the video"
 msgstr "双击添加，或拖到视频上"
-
-# ---------- ui/library/folders.rs ----------
 
 msgid "Filter"
 msgstr "筛选"
@@ -10956,8 +10632,6 @@ msgstr "没有符合搜索的文件"
 
 msgid "This folder is empty. Drop files here, or drag some in from the list"
 msgstr "这个文件夹是空的。把文件拖到这里，或从列表里拖进来"
-
-# ---------- ui/library/freesound.rs ----------
 
 msgid "Search freesound.org"
 msgstr "搜索 freesound.org"
@@ -11052,15 +10726,11 @@ msgstr "{} 属于另一个项目，所以没有加进来"
 msgid "Nothing on the timeline needs credit"
 msgstr "时间线上没有需要署名的内容"
 
-# ---------- ui/library/layouts.rs ----------
-
 msgid "Border"
 msgstr "边框"
 
 msgid "Small pictures: {}"
 msgstr "小画面：{}"
-
-# ---------- ui/library/looks.rs ----------
 
 msgid "Search looks"
 msgstr "搜索滤镜"
@@ -11086,8 +10756,6 @@ msgstr "应用到所选片段，或播放头处的片段"
 msgid "Select a clip to remove its look"
 msgstr "选择一个片段以移除它的滤镜"
 
-# ---------- ui/library/luts.rs ----------
-
 msgid "{name} is on the clip. It is in Looks too, under LUTs"
 msgstr "{name} 已用到片段上。它也在“滤镜”的 LUT 分类里"
 
@@ -11102,8 +10770,6 @@ msgstr "添加 LUT（.cube 文件）。拖到窗口上也可以"
 
 msgid "Delete {name}"
 msgstr "删除 {name}"
-
-# ---------- ui/library/materials.rs ----------
 
 msgid "Search backgrounds, patterns, countdown"
 msgstr "搜索背景、图案、倒计时"
@@ -11128,8 +10794,6 @@ msgstr "盖在所有内容之上添加，它的特效作用于下面的一切"
 
 msgid "It lies behind the video. Make the video smaller to see it."
 msgstr "它位于视频后面。把视频缩小就能看到。"
-
-# ---------- ui/library/media.rs ----------
 
 msgid "This timeline is open. Switch to another one to remove it"
 msgstr "这条时间线正打开着。切换到另一条才能移除它"
@@ -11305,12 +10969,8 @@ msgstr "拉丝横纹"
 msgid "Fine lines at the edges of what moves, in films of old cameras, DVDs and television"
 msgstr "运动物体边缘的细横纹，常见于老式摄像机拍摄的影像、DVD 和电视"
 
-# ---------- ui/library/mod.rs ----------
-
 msgid "Elements"
 msgstr "元素"
-
-# ---------- ui/library/shapes.rs ----------
 
 msgid "Search arrow, circle, bubble, star"
 msgstr "搜索箭头、圆、气泡、星星"
@@ -11347,8 +11007,6 @@ msgstr "马克笔"
 
 msgid "Eraser"
 msgstr "橡皮擦"
-
-# ---------- ui/library/sound.rs ----------
 
 msgid "Your own music and sounds, in every project"
 msgstr "自己的音乐和声音，所有项目都能用"
@@ -11422,8 +11080,6 @@ msgstr "混音器"
 msgid "Volume and effects of every track"
 msgstr "每条轨道的音量和效果"
 
-# ---------- ui/library/space.rs ----------
-
 msgid "Search camera, light, gold, neon"
 msgstr "搜索摄像机、灯光、金色、霓虹"
 
@@ -11447,8 +11103,6 @@ msgstr "用于所选的文字、形状、表情符号或标志，或新建标题
 
 msgid "Put two or more pictures or videos on the timeline and select them, then they fly past the camera"
 msgstr "在时间线上放两个或更多图片或视频并选中，它们就会从摄像机旁飞过"
-
-# ---------- ui/library/text.rs ----------
 
 msgid "Plain"
 msgstr "朴素"
@@ -11533,8 +11187,6 @@ msgstr "应用到所选文字"
 
 msgid "Styles of your own come here: the bookmark in the details of a text saves how it looks."
 msgstr "自定义样式会出现在这里：文字属性里的书签按钮可保存它的外观。"
-
-# ---------- ui/library/titles.rs ----------
 
 msgid "Name with a line"
 msgstr "带线条的人名"
@@ -11671,8 +11323,6 @@ msgstr "在这里说点\n让人记住的话"
 msgid "Director\nAnn Lee\n\nCamera\nBen Ford\n\nMusic\nCleo Park\n\nThank you for watching"
 msgstr "导演\n李安\n\n摄影\n王本\n\n音乐\n朴乐\n\n感谢观看"
 
-# ---------- ui/library/transitions.rs ----------
-
 msgid "Search transitions"
 msgstr "搜索转场"
 
@@ -11697,8 +11347,6 @@ msgstr "放到所选片段之前，或离播放头最近的剪辑点上"
 msgid "A transition goes between two clips that touch. Split a clip or add another one."
 msgstr "转场要放在两个相接的片段之间。分割一个片段或再添加一个。"
 
-# ---------- ui/library/visuals.rs ----------
-
 msgid "Mirrored bars"
 msgstr "镜像柱状"
 
@@ -11710,8 +11358,6 @@ msgstr "霓虹环"
 
 msgid "Rising dots"
 msgstr "上升圆点"
-
-# ---------- ui/library/yours.rs ----------
 
 msgid "Sticker"
 msgstr "贴纸"
@@ -11782,8 +11428,6 @@ msgstr "从素材库移除 {}？"
 msgid "Projects that use it have a copy of their own and stay as they are."
 msgstr "用到它的项目有自己的副本，不受影响。"
 
-# ---------- ui/lines.rs ----------
-
 msgid "This is already the main timeline"
 msgstr "这已经是主时间线"
 
@@ -11807,8 +11451,6 @@ msgstr "文件夹名称"
 
 msgid "Name of the timeline"
 msgstr "时间线名称"
-
-# ---------- ui/listen.rs ----------
 
 msgid "Kick or bass"
 msgstr "底鼓或贝斯"
@@ -11882,8 +11524,6 @@ msgstr "{hz:.0} Hz"
 msgid "{:.1} kHz"
 msgstr "{:.1} kHz"
 
-# ---------- ui/loudness.rs ----------
-
 msgid "This shows how loud the video is over time."
 msgstr "这里显示视频响度随时间的变化。"
 
@@ -11929,8 +11569,6 @@ msgstr "目前整体"
 msgid "{}  {:.1} LUFS, peak {:.1} dB"
 msgstr "{}  {:.1} LUFS，峰值 {:.1} dB"
 
-# ---------- ui/mixer/effects.rs ----------
-
 msgid "Lower under others"
 msgstr "被其他声音压低"
 
@@ -11958,12 +11596,8 @@ msgstr "请先把音乐放到声音轨道上并选中"
 msgid "Put the music on the timeline first"
 msgstr "请先把音乐放到时间线上"
 
-# ---------- ui/mixer/learning.rs ----------
-
 msgid "Could not listen to it: {e}"
 msgstr "无法分析：{e}"
-
-# ---------- ui/mixer/loud.rs ----------
 
 msgid "Peak -"
 msgstr "峰值 -"
@@ -11979,8 +11613,6 @@ msgstr "{hint}。导出时会 {:+.1} dB 以达到 {t}"
 
 msgid "measuring"
 msgstr "测量中"
-
-# ---------- ui/mixer/mod.rs ----------
 
 msgid "Every track with sound gets a fader here."
 msgstr "每条有声音的轨道在这里都有一个推子。"
@@ -12033,8 +11665,6 @@ msgstr "{v:+.1} dB"
 msgid "Left {}, right {}. Double click: back to the middle"
 msgstr "左 {}，右 {}。双击回到中间"
 
-# ---------- ui/mixer/parts.rs ----------
-
 msgid "{:.1} dB"
 msgstr "{:.1} dB"
 
@@ -12052,8 +11682,6 @@ msgstr "超过了 0 dB。点击复位"
 
 msgid "Lights up over 0 dB"
 msgstr "超过 0 dB 时亮起"
-
-# ---------- ui/mixer/pictures.rs ----------
 
 msgid "{:.1} s"
 msgstr "{:.1} 秒"
@@ -12075,8 +11703,6 @@ msgstr "{}。滚轮调尖锐度。双击开关"
 
 msgid "Reduces by {cut:.1} dB"
 msgstr "降低 {cut:.1} dB"
-
-# ---------- ui/mixer/settings.rs ----------
 
 msgid "clip"
 msgstr "片段"
@@ -12198,8 +11824,6 @@ msgstr "{:+.1} dB"
 msgid "Lower this track while these sound:"
 msgstr "这些发声时压低本轨道："
 
-# ---------- ui/mixer/ways.rs ----------
-
 msgid "Where it goes"
 msgstr "输出去向"
 
@@ -12280,8 +11904,6 @@ msgstr "左右两边共有的声音从中置音箱发出，适合人声"
 
 msgid "Send the bass below 120 Hz to the subwoofer too"
 msgstr "120 Hz 以下的低音也送到低音炮"
-
-# ---------- ui/multicam.rs ----------
 
 msgid "There is only 1 camera here"
 msgstr "这里只有 1 个机位"
@@ -12444,8 +12066,6 @@ msgstr "每个机位在那里都有一条轨道。移动不同步的、给某个
 
 msgid "Open to correct the cameras"
 msgstr "打开以校正机位"
-
-# ---------- ui/music.rs ----------
 
 msgid "No beat falls on these clips. Put the music under them first"
 msgstr "没有节拍落在这些片段上。请先把音乐放到它们下面"
@@ -12621,8 +12241,6 @@ msgstr "每 2 拍"
 msgid "every 4th"
 msgstr "每 4 拍"
 
-# ---------- ui/packs.rs ----------
-
 msgid "{name} is not what it says it is, so it was not used"
 msgstr "{name} 的内容与它声称的不符，所以没有使用"
 
@@ -12719,8 +12337,6 @@ msgstr "收下 {} 的全部 {rest} 项"
 msgid "Show its page"
 msgstr "显示它的页面"
 
-# ---------- ui/paste.rs ----------
-
 msgid "There's nothing to paste"
 msgstr "没有可粘贴的内容"
 
@@ -12735,8 +12351,6 @@ msgstr "这段文字对一个片段来说太长，最多 {} 个字符"
 
 msgid "The copied picture can't be read"
 msgstr "复制的图片读不了"
-
-# ---------- ui/plugins.rs ----------
 
 msgid "No plugins found. Add the folder yours are in"
 msgstr "没有找到插件。请添加插件所在的文件夹"
@@ -12813,8 +12427,6 @@ msgstr "它崩溃了两次，所以在你重试之前保持关闭。"
 msgid "Switch them on..."
 msgstr "启用..."
 
-# ---------- ui/preview/draw.rs ----------
-
 msgid "There is no drawing here to erase"
 msgstr "这里没有可擦的笔画"
 
@@ -12833,8 +12445,6 @@ msgstr "擦掉画过的内容。按 Escape 结束"
 msgid "Draw on the picture. Escape to stop"
 msgstr "在画面上画。按 Escape 结束"
 
-# ---------- ui/preview/globe.rs ----------
-
 msgid "Drag to look around, wheel for the lens. The export has all of it"
 msgstr "拖动环顾，滚轮调镜头。导出结果包含全部画面"
 
@@ -12843,8 +12453,6 @@ msgstr "拖动环顾，滚轮拉近"
 
 msgid "See this 360° video the way viewers will"
 msgstr "按观众看到的方式查看这个 360° 视频"
-
-# ---------- ui/preview/mask.rs ----------
 
 msgid "Enter or a double click ends the line, a click on the first point closes it"
 msgstr "按 Enter 或双击结束线条，点击第一个点则闭合"
@@ -12855,8 +12463,6 @@ msgstr "点击第一个点或按 Enter 闭合形状"
 msgid "Click the line for a new point, double click a point to bend it"
 msgstr "点击线条添加新点，双击某个点使它变弯"
 
-# ---------- ui/preview/meter.rs ----------
-
 msgid "Too loud: the sound is cut off at the top. Turn a clip down."
 msgstr "太响：声音波峰被削掉。请调低某个片段。"
 
@@ -12865,8 +12471,6 @@ msgstr "音量电平，峰值 {peak:.1} dB"
 
 msgid "Sound level"
 msgstr "音量电平"
-
-# ---------- ui/preview/mod.rs ----------
 
 msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
 msgstr "这对你的电脑来说有点吃力，停止前播放器会降低清晰度。烘焙耗性能的片段会有帮助，导出不受影响"
@@ -12898,17 +12502,11 @@ msgstr "第一个视频决定尺寸和帧率"
 msgid "Choose files on this computer"
 msgstr "选择电脑上的文件"
 
-# ---------- ui/preview/pipette.rs ----------
-
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
 msgstr "这个颜色几乎是灰色。黑色和白色背景请用“黑幕”。"
 
-# ---------- ui/preview/space.rs ----------
-
 msgid "Drag to go around, right button or Shift to go sideways, wheel to go closer"
 msgstr "拖动环绕，右键或 Shift 横移，滚轮拉近"
-
-# ---------- ui/preview/thing.rs ----------
 
 msgid "Finding objects needs a download first, its button is in the details of the clip"
 msgstr "识别物体需要先下载组件，下载按钮在片段属性里"
@@ -12921,8 +12519,6 @@ msgstr "点击一个物体"
 
 msgid "Click adds, {alt}+click takes away, Enter shows the result"
 msgstr "单击添加，{alt}+单击减去，按 Enter 显示结果"
-
-# ---------- ui/preview/trace.rs ----------
 
 msgid "That is too small to follow. Draw the box around all of it"
 msgstr "太小，无法跟踪。请把它整个框住"
@@ -12947,8 +12543,6 @@ msgstr "{name}：这里看不到"
 
 msgid "{name}: not sure"
 msgstr "{name}：不确定"
-
-# ---------- ui/prompter.rs ----------
 
 msgid "Write or paste what you want to say into the teleprompter"
 msgstr "在提词器里写下或粘贴要说的话"
@@ -13003,8 +12597,6 @@ msgstr "在这里写下或粘贴要说的话。然后按“读取”，录制时
 
 msgid "The end. Press Play to start again"
 msgstr "结束。按播放重新开始"
-
-# ---------- ui/record.rs ----------
 
 msgid "The screen is being recorded, stop that first"
 msgstr "正在录屏，请先停止"
@@ -13149,8 +12741,6 @@ msgstr "丢弃这个版本。文件仍留在文件夹里"
 
 msgid "Forget this take"
 msgstr "丢弃这个版本"
-
-# ---------- ui/record/screen.rs ----------
 
 msgid "Your voice is being recorded, stop that first"
 msgstr "正在录音，请先停止"
@@ -13311,8 +12901,6 @@ msgstr "麦克风已停"
 msgid "Sound stopped"
 msgstr "声音已停"
 
-# ---------- ui/room.rs ----------
-
 msgid "Several tracks have sound in the marked range. Select the clip with the voice first"
 msgstr "选区内有多条轨道有声音。请先选中带人声的片段"
 
@@ -13321,8 +12909,6 @@ msgstr "这里没有空隙。右键点击两个片段之间的空隙，或标记
 
 msgid "The clips have changed in the meantime, try again"
 msgstr "片段在此期间有改动，请再试一次"
-
-# ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
 msgstr "这不是保存的效果组合"
@@ -13369,8 +12955,6 @@ msgstr "存为文件以便分享"
 msgid "Delete {} for good"
 msgstr "永久删除 {}"
 
-# ---------- ui/scenes.rs ----------
-
 msgid "rustcut is already looking for scene changes"
 msgstr "rustcut 已经在查找场景切换了"
 
@@ -13389,8 +12973,6 @@ msgstr "停止查找场景切换"
 msgid "Looking for scenes {percent}%"
 msgstr "正在查找场景 {percent}%"
 
-# ---------- ui/scopes.rs ----------
-
 msgid "All four at once"
 msgstr "四个一起显示"
 
@@ -13402,8 +12984,6 @@ msgstr "请在时间线上放一个视频"
 
 msgid "No scopes on this computer"
 msgstr "这台电脑上无法使用示波器"
-
-# ---------- ui/search.rs ----------
 
 msgid "Files, onto the timeline"
 msgstr "文件，添加到时间线"
@@ -13624,8 +13204,6 @@ msgstr "请先为它选择一个片段"
 msgid "This is for a clip with sound. Select one, or move the playhead over it."
 msgstr "这个用于带声音的片段。请选中一个，或把播放头移到上面。"
 
-# ---------- ui/settings/check.rs ----------
-
 msgid "Tries every way to read and write videos on your graphics card, plays one and exports one."
 msgstr "在你的显卡上尝试读写视频的每种方式，并播放和导出一个。"
 
@@ -13644,17 +13222,11 @@ msgstr "已复制，粘贴到你反馈问题的地方"
 msgid "Not in this computer: {}"
 msgstr "这台电脑没有：{}"
 
-# ---------- ui/settings/keymap.rs ----------
-
 msgid "no key"
 msgstr "无按键"
 
-# ---------- ui/settings/mod.rs ----------
-
 msgid "could not save the settings: {e}"
 msgstr "无法保存设置：{e}"
-
-# ---------- ui/settings/portable.rs ----------
 
 msgid "No usable settings in this file."
 msgstr "这个文件里没有可用的设置。"
@@ -13671,15 +13243,11 @@ msgstr "请选择以 .{extension} 结尾的文件名"
 msgid "That file already exists. Choose a new name."
 msgstr "那个文件已经存在。请换个新名称。"
 
-# ---------- ui/settings/secrets.rs ----------
-
 msgid "It was saved on another computer or by another user and can't be opened here. Please enter it again"
 msgstr "它是在另一台电脑上或由另一个用户保存的，这里打不开。请重新输入"
 
 msgid "The keyring of your system did not open. Restart rustcut and allow it, or enter it again"
 msgstr "系统的密钥环没有打开。请重启 rustcut 并允许访问，或重新输入"
-
-# ---------- ui/settings/window.rs ----------
 
 msgid "General"
 msgstr "常规"
@@ -14068,8 +13636,6 @@ msgstr "在这里使用"
 msgid "The other action is left without a key"
 msgstr "另一个操作将没有按键"
 
-# ---------- ui/source/panel.rs ----------
-
 msgid "Then mark the good part and put it on the timeline."
 msgstr "然后标出好的部分，放到时间线上。"
 
@@ -14142,8 +13708,6 @@ msgstr "其他文件"
 msgid "Click to mark this part again, right click to rename or remove it"
 msgstr "点击重新标记这一段，右键点击重命名或删除"
 
-# ---------- ui/source/viewer.rs ----------
-
 msgid "There is no clip with a file at the playhead"
 msgstr "播放头处没有带文件的片段"
 
@@ -14152,8 +13716,6 @@ msgstr "请先在“源素材”面板中打开一个文件"
 
 msgid "This frame is not used on the timeline"
 msgstr "这一帧没有在时间线上使用"
-
-# ---------- ui/spectrum.rs ----------
 
 msgid "Select a clip with sound to see its tones."
 msgstr "选择一个带声音的片段查看它的频谱。"
@@ -14199,8 +13761,6 @@ msgstr "撤销这处修复"
 
 msgid "Wheel: zoom. {} and wheel: zoom in on the tones. Middle button: move"
 msgstr "滚轮：缩放。{} 加滚轮：缩放频率。中键：移动"
-
-# ---------- ui/speech.rs ----------
 
 msgid "Writes captions from speech. Click to see more"
 msgstr "把语音写成字幕。点击查看更多"
@@ -14307,8 +13867,6 @@ msgstr "那里没有听到有人说话"
 msgid "You changed the video while it was listening. Captions after that point may be too early or too late"
 msgstr "听写过程中你改动了视频。该处之后的字幕可能偏早或偏晚"
 
-# ---------- ui/speech_files.rs ----------
-
 msgid "Recognise speech in your files"
 msgstr "识别文件中的语音"
 
@@ -14336,8 +13894,6 @@ msgstr "语音已识别。现在可以搜索到这些文件里说过的话"
 msgid "No speech was recognised"
 msgstr "没有识别到语音"
 
-# ---------- ui/spelling.rs ----------
-
 msgid "No suggestions"
 msgstr "没有建议"
 
@@ -14346,8 +13902,6 @@ msgstr "添加到“我的词汇”"
 
 msgid "Names and terms, the list is in the settings"
 msgstr "名称和术语，列表在设置里"
-
-# ---------- ui/strokes.rs ----------
 
 msgid "Middle click"
 msgstr "中键单击"
@@ -14366,8 +13920,6 @@ msgstr "{key}，然后"
 
 msgid "nothing"
 msgstr "无"
-
-# ---------- ui/templates.rs ----------
 
 msgid "All slots are taken. 1 file is left over, it is in Media"
 msgstr "空位已满。剩下 1 个文件，在“素材”里"
@@ -14428,8 +13980,6 @@ msgstr "包含以下文件，{}：{}"
 
 msgid "There is music or sound among them. Only pass it on if it is yours, or if its licence allows it."
 msgstr "其中有音乐或声音。只有它们属于你，或许可允许时才能转发。"
-
-# ---------- ui/templates/panel.rs ----------
 
 msgid "Choose a template"
 msgstr "选择模板"
@@ -14497,8 +14047,6 @@ msgstr "显示 {} 到 {}，共 {}"
 msgid "Drag the frame to choose what is shown"
 msgstr "拖动画面选择显示的部分"
 
-# ---------- ui/theme.rs ----------
-
 msgid "Coral"
 msgstr "珊瑚色"
 
@@ -14514,8 +14062,6 @@ msgstr "标准"
 msgid "Roomy"
 msgstr "宽松"
 
-# ---------- ui/theme/look.rs ----------
-
 msgid "Dark theme"
 msgstr "深色主题"
 
@@ -14524,8 +14070,6 @@ msgstr "更深色主题"
 
 msgid "Light theme"
 msgstr "浅色主题"
-
-# ---------- ui/timeline/clips.rs ----------
 
 msgid "Left  "
 msgstr "左  "
@@ -14560,8 +14104,6 @@ msgstr "  静音"
 msgid "  group"
 msgstr "  编组"
 
-# ---------- ui/timeline/drag.rs ----------
-
 msgid "The magnet keeps clips on the main track at the beginning and close together. P switches it on and off"
 msgstr "磁性吸附让主轨道上的片段从开头起紧挨排列。按 P 开关"
 
@@ -14591,8 +14133,6 @@ msgstr "这里改为显示 {name}，特效保留，片段变短"
 
 msgid "Not possible: {e}"
 msgstr "无法操作：{e}"
-
-# ---------- ui/timeline/headers.rs ----------
 
 msgid "Lock track"
 msgstr "锁定轨道"
@@ -14636,15 +14176,11 @@ msgstr "添加音频轨道"
 msgid "Delete track"
 msgstr "删除轨道"
 
-# ---------- ui/timeline/line.rs ----------
-
 msgid "Drag it. A double click or {}+click adds or removes a key"
 msgstr "拖动它。双击或 {}+单击添加或删除关键帧"
 
 msgid "{name}. Click to show another line"
 msgstr "{name}。点击显示另一条线"
-
-# ---------- ui/timeline/menu.rs ----------
 
 msgid "Close this gap"
 msgstr "合上这个空隙"
@@ -14679,8 +14215,6 @@ msgstr "无单独颜色"
 msgid "Preview under the mouse"
 msgstr "鼠标悬停预览"
 
-# ---------- ui/timeline/mod.rs ----------
-
 msgid "1 more track above"
 msgstr "上方还有 1 条轨道"
 
@@ -14696,15 +14230,11 @@ msgstr "下方还有 {n} 条轨道"
 msgid "Drag media here to start"
 msgstr "把素材拖到这里开始"
 
-# ---------- ui/timeline/ruler.rs ----------
-
 msgid " to {}"
 msgstr " 到 {}"
 
 msgid "Lasts"
 msgstr "时长"
-
-# ---------- ui/timeline/toolbar.rs ----------
 
 msgid "A gap"
 msgstr "间隔"
@@ -14724,15 +14254,11 @@ msgstr "添加按钮"
 msgid "Search commands"
 msgstr "搜索命令"
 
-# ---------- ui/tracing.rs ----------
-
 msgid "{name} was lost on the way. Go there, correct it in the player, and it goes on from there"
 msgstr "{name} 中途跟丢了。移到那里，在播放器里修正，它会从那里继续"
 
 msgid "The whole video is upright now. Choose Fill for the other clips, or follow something in them too"
 msgstr "整个视频现在是竖屏了。其他片段请选“填满”，或在它们里面也跟踪某个东西"
-
-# ---------- ui/transcript.rs ----------
 
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "可以继续剪辑。完成后文字会出现在这里。"
@@ -14890,12 +14416,8 @@ msgstr "粘贴到它前面"
 msgid "What you cut out last, with its video"
 msgstr "你最后剪掉的内容及其视频"
 
-# ---------- ui/transcript/carry.rs ----------
-
 msgid "These words are back already. Drag them to move them again"
 msgstr "这些词已经恢复了。拖动它们可再次移动"
-
-# ---------- ui/transcript/tidy.rs ----------
 
 msgid "Filler sounds"
 msgstr "语气声"
@@ -14959,8 +14481,6 @@ msgstr "给 {n} 个词消音"
 
 msgid "Cut {n} and beep {beeps}"
 msgstr "剪掉 {n} 处并消音 {beeps} 处"
-
-# ---------- ui/transport.rs ----------
 
 msgid "Shape of the video"
 msgstr "视频画幅"
@@ -15058,8 +14578,6 @@ msgstr "{text} 不是有效时间"
 msgid "Length of the project"
 msgstr "项目时长"
 
-# ---------- ui/trouble.rs ----------
-
 msgid "rustcut crashed last time"
 msgstr "rustcut 上次崩溃了"
 
@@ -15096,8 +14614,6 @@ msgstr "如果现在可以了，会关闭这个窗口"
 msgid "Copy the line"
 msgstr "复制这行"
 
-# ---------- ui/tutorial.rs ----------
-
 msgid "Something's gone that we still need. Undo brings it back, like anything else you change."
 msgstr "少了一样我们还要用的东西。撤销可以找回，和你改的其他东西一样。"
 
@@ -15118,8 +14634,6 @@ msgstr "改为从头开始"
 
 msgid "Skip this step"
 msgstr "跳过这一步"
-
-# ---------- ui/tutorial/cards.rs ----------
 
 msgid "Let's cut a short film together. It takes about ten minutes. You can stop anytime and pick up where you left off."
 msgstr "我们一起来剪一部短片。大约十分钟。随时可以停下，下次接着来。"
@@ -15172,15 +14686,11 @@ msgstr "都讲清楚了吗？哪里没看懂，或者有什么想法，告诉我
 msgid "Tell us on Discord"
 msgstr "到 Discord 告诉我们"
 
-# ---------- ui/tutorial/course.rs ----------
-
 msgid "My film"
 msgstr "我的影片"
 
 msgid "That was one step too far. This arrow brings it back."
 msgstr "多走了一步。用这个箭头退回去。"
-
-# ---------- ui/tutorial/first.rs ----------
 
 msgid "The window"
 msgstr "界面"
@@ -15371,8 +14881,6 @@ msgstr "成片"
 msgid "Right, let's watch what we made."
 msgstr "好，看看我们做的东西。"
 
-# ---------- ui/tutorial/lessons.rs ----------
-
 msgid "The first steps"
 msgstr "入门第一步"
 
@@ -15496,8 +15004,6 @@ msgstr "打开“位置”。"
 msgid "This diamond remembers where the balloon is right now. Press it."
 msgstr "这个菱形按钮记住气球现在的位置。按一下。"
 
-# ---------- ui/updating.rs ----------
-
 msgid "Important update"
 msgstr "重要更新"
 
@@ -15551,8 +15057,6 @@ msgstr "正在下载版本 {version}，{:.1} / {:.1} MB"
 
 msgid "Downloading version {version}"
 msgstr "正在下载版本 {version}"
-
-# ---------- ui/voice.rs ----------
 
 msgid "Reading the text"
 msgstr "正在朗读文字"
@@ -15650,8 +15154,6 @@ msgstr "换个语音"
 msgid "Its speed and pitch too"
 msgstr "它的语速和音调也换"
 
-# ---------- ui/workspace.rs ----------
-
 msgid "Library"
 msgstr "素材库"
 
@@ -15741,8 +15243,6 @@ msgstr "恢复 rustcut 自带的页面，并删除你自己的页面"
 msgid "It can stand on another screen and is there on every page. Close the window to put it back"
 msgstr "它可以放到另一个屏幕上，在每个页面都在。关闭窗口即放回"
 
-# ---------- update.rs ----------
-
 msgid "Staging"
 msgstr "预发布"
 
@@ -15806,23 +15306,17 @@ msgstr "无法准备更新：{e}"
 msgid "The update could not be installed: {}"
 msgstr "无法安装更新：{}"
 
-# ---------- voices/mod.rs ----------
-
 msgid "There is nothing to read in this text"
 msgstr "这段文字里没有可读的内容"
 
 msgid "{} did not say anything. It may not know the language of this text"
 msgstr "{} 什么都没说出来。它可能不认识这段文字的语言"
 
-# ---------- voices/system.rs ----------
-
 msgid "The voice {name} is not on this computer. Choose another one"
 msgstr "这台电脑上没有语音 {name}。请换一个"
 
 msgid "{} can't read this: {why}"
 msgstr "{} 读不了这个：{why}"
-
-# ---------- model/sound_effect.rs ----------
 
 msgid "“{name}”"
 msgstr "“{name}”"
@@ -15889,8 +15383,6 @@ msgstr " 半音"
 
 msgid "in "
 msgstr "用时 "
-
-# ---------- model/emoji.rs ----------
 
 msgid "Smileys & Emotion"
 msgstr "笑脸与情感"

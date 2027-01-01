@@ -1,5 +1,5 @@
 #!/bin/bash
-# Make assets/FiraSans-*.ttf from the original fonts, needs python with fonttools:
+# Make assets/FiraSans-*.ttf and assets/NotoSansDevanagari.ttf from the original fonts, needs python with fonttools:
 #   pip install fonttools; tools/fonts.sh
 # Latin, Cyrillic, Greek and punctuation stay, and the figures of one width take the place of the normal ones:
 # egui can not switch font features on, and numbers in a video editor stand under each other or move.
@@ -36,5 +36,21 @@ for name in ["FiraSans-Regular.ttf", "FiraSans-Medium.ttf"]:
     f.save(f"assets/{name}")
     cmap = f.getBestCmap()
     assert len({f["hmtx"][cmap[ord(d)]][0] for d in "0123456789"}) == 1
+P
+# Hindi: every Windows and Mac has a font for it, but many a Linux has not, and then the window is empty. Chinese and Japanese
+# would be too large, who uses those has one
+noto=https://raw.githubusercontent.com/google/fonts/main/ofl/notosansdevanagari
+curl -sfL -o "$tmp/hindi.ttf" "$noto/NotoSansDevanagari%5Bwdth,wght%5D.ttf"; curl -sfL -o assets/NotoSansDevanagari-OFL.txt "$noto/OFL.txt"
+"${PYTHON:-python3}" -I - "$tmp/hindi.ttf" <<'P'
+import sys
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+f = instantiateVariableFont(TTFont(sys.argv[1]), {"wght": 450, "wdth": 100})
+o = subset.Options(layout_features=["*"], hinting=False, name_IDs=[0, 1, 2, 13, 14])
+s = subset.Subsetter(o)
+s.populate(unicodes=subset.parse_unicodes("900-97F,200C,200D,25CC,20B9,A830-A839"))
+s.subset(f)
+f.save("assets/NotoSansDevanagari.ttf")
 P
 ls -l assets

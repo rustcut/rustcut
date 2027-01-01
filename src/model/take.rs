@@ -125,6 +125,15 @@ impl Clip {
         self.src_in = from;
     }
 
+    /// Not longer than what its file has from here on. Only a take of one moment may be, it is silent at the end.
+    fn within(&mut self, m: &Media, fps: Fps) {
+        let free = m.still || m.loops || self.freeze || self.remapped() || self.ramp.as_ref().is_some_and(|r| r.keep);
+        let has = ((self.run_to(m.dur) * fps.f64() + 0.01).floor() as i64).max(1);
+        if !free && has < self.len {
+            self.set_end(has, fps);
+        }
+    }
+
     /// Goes back in its file when it shows what comes after the end. Returns how many frames it can have from there.
     pub(super) fn back_into(&mut self, dur: f64, fps: Fps) -> i64 {
         let over = if self.remapped() { 0.0 } else { self.part(fps).1.max(self.src_in + fps.secs(1)) - dur };
@@ -302,6 +311,7 @@ impl Project {
                     out.insert(new.id);
                     if part.is_none() {
                         let Some((t, _)) = self.find(c.id) else { continue };
+                        self.media_of(&new).cloned().into_iter().for_each(|m| new.within(&m, fps));
                         self.place(self.tracks[t].kind, new);
                         continue;
                     }
@@ -334,7 +344,10 @@ impl Project {
             }
             for id in all {
                 out.insert(id);
-                self.clip_mut(id).into_iter().for_each(|c| c.takes.clear());
+                let media = self.clip(id).and_then(|c| self.media_of(c)).cloned();
+                let Some(c) = self.clip_mut(id) else { continue };
+                let had = !std::mem::take(&mut c.takes).is_empty();
+                media.into_iter().filter(|_| had).for_each(|m| c.within(&m, fps));
             }
         }
         out
