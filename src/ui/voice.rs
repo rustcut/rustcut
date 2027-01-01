@@ -72,7 +72,7 @@ const ROWS: usize = 5;
 
 /// what a voice says when there is no text in its language to try it with
 // stays English
-const HELLO: [(&str, &str); 8] = [
+const HELLO: [(&str, &str); 13] = [
     ("en", "Hello, this is how I sound."),
     ("ru", "Привет, вот так я звучу."),
     ("uk", "Привіт, ось так я звучу."),
@@ -81,6 +81,11 @@ const HELLO: [(&str, &str); 8] = [
     ("es", "Hola, así suena mi voz."),
     ("it", "Ciao, questa è la mia voce."),
     ("pl", "Cześć, tak brzmi mój głos."),
+    ("pt", "Olá, é assim que eu falo."),
+    ("id", "Halo, seperti inilah suara saya."),
+    ("zh", "你好，这就是我的声音。"),
+    ("ja", "こんにちは、私の声はこんな感じです。"),
+    ("hi", "नमस्ते, मेरी आवाज़ ऐसी है।"),
 ];
 
 /// Open the window, for the selected texts when there are some.

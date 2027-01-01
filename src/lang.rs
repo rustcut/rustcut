@@ -27,7 +27,7 @@ pub struct Lang {
 
 /// A new language is a file in lang/ and a line here.
 // stays English
-pub static ALL: [Lang; 2] = [
+pub static ALL: [Lang; 10] = [
     Lang { code: "en", name: "English", file: None, emoji: "", form: two, point: ".", room: 1.0 },
     Lang {
         code: "ru",
@@ -38,11 +38,91 @@ pub static ALL: [Lang; 2] = [
         point: ",",
         room: 1.4,
     },
+    Lang {
+        code: "zh",
+        name: "简体中文",
+        file: Some(include_str!("../lang/zh.po")),
+        emoji: include_str!("../lang/zh.emoji.txt"),
+        form: no_forms,
+        point: ".",
+        room: 1.0,
+    },
+    Lang {
+        code: "hi",
+        name: "हिन्दी",
+        file: Some(include_str!("../lang/hi.po")),
+        emoji: include_str!("../lang/hi.emoji.txt"),
+        form: from_two,
+        point: ".",
+        room: 1.2,
+    },
+    Lang {
+        code: "es",
+        name: "Español",
+        file: Some(include_str!("../lang/es.po")),
+        emoji: include_str!("../lang/es.emoji.txt"),
+        form: two,
+        point: ",",
+        room: 1.4,
+    },
+    Lang {
+        code: "fr",
+        name: "Français",
+        file: Some(include_str!("../lang/fr.po")),
+        emoji: include_str!("../lang/fr.emoji.txt"),
+        form: from_two,
+        point: ",",
+        room: 1.4,
+    },
+    Lang {
+        code: "pt",
+        name: "Português (Brasil)",
+        file: Some(include_str!("../lang/pt.po")),
+        emoji: include_str!("../lang/pt.emoji.txt"),
+        form: from_two,
+        point: ",",
+        room: 1.4,
+    },
+    Lang {
+        code: "id",
+        name: "Bahasa Indonesia",
+        file: Some(include_str!("../lang/id.po")),
+        emoji: include_str!("../lang/id.emoji.txt"),
+        form: no_forms,
+        point: ",",
+        room: 1.3,
+    },
+    Lang {
+        code: "de",
+        name: "Deutsch",
+        file: Some(include_str!("../lang/de.po")),
+        emoji: include_str!("../lang/de.emoji.txt"),
+        form: two,
+        point: ",",
+        room: 1.4,
+    },
+    Lang {
+        code: "ja",
+        name: "日本語",
+        file: Some(include_str!("../lang/ja.po")),
+        emoji: include_str!("../lang/ja.emoji.txt"),
+        form: no_forms,
+        point: ".",
+        room: 1.2,
+    },
 ];
 
 /// 1 clip, 2 clips
 fn two(n: u64) -> usize {
     (n != 1) as usize
+}
+/// 0 clip, 1 clip, 2 clips: French, Brazilian Portuguese, Hindi
+fn from_two(n: u64) -> usize {
+    (n > 1) as usize
+}
+/// Chinese, Japanese, Indonesian
+fn no_forms(_: u64) -> usize {
+    0
 }
 /// 1 клип, 2 клипа, 5 клипов, 21 клип: Russian, Ukrainian, Belarusian
 fn slavic(n: u64) -> usize {

@@ -3,6 +3,7 @@
 
   tools/lang.py wrap    put t!( ) and tf!( ) around the texts in src/, so they are shown in the language of the window
   tools/lang.py add     put texts without a translation into lang/*.po, empty
+  tools/lang.py merge   when git could not merge lang/*.po: take the translations of both sides
   tools/lang.py check   say what is not wrapped, not translated, or translated and not used any more
 
 It reads the source as text and goes by where a string stands: see HIDDEN, INSIDE and the lists after them.
@@ -12,7 +13,9 @@ import collections
 import glob
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -306,8 +309,12 @@ def wanted():
 
 def add():
     want = wanted()
+    # what one language tells apart others may want to as well, left empty it is as without the context
+    apart = {k for path in glob.glob("lang/*.po") for k in read(path)[0] if k[0]}
     for path in glob.glob("lang/*.po"):
         have, head = read(path)
+        for k in sorted(apart):
+            have.setdefault(k, ("", []))
         code = os.path.basename(path)[:-3]
         lines, section = head + ['msgid ""', 'msgstr ""', f'"Language: {code}\\n"', '"Content-Type: text/plain; charset=UTF-8\\n"'], None
         for key, where in want.items():
@@ -321,10 +328,42 @@ def add():
                 contexts.append(("", key))
             for context, text in contexts:
                 text, notes = have.pop((context, key), ("", []))
-                lines += ["", *notes] + [f"msgctxt {quote(context)}"] * bool(context) + [f"msgid {quote(key)}", f"msgstr {quote(text)}"]
+                lines += entry(context, key, text, notes)
         open(path, "w", encoding="utf8").write("\n".join(lines).strip() + "\n")
         for (context, key), (text, _) in have.items():
             print(f"{path}: nobody uses {quote(key)} any more, it was {quote(text)}")
+
+
+def merge():
+    """every conflict in lang/*.po: what both sides have, ours where they differ"""
+    git = lambda *a: subprocess.run(("git",) + a, capture_output=True, encoding="utf8", check=True).stdout
+    for path in git("diff", "--name-only", "--diff-filter=U", "--", "lang/*.po").split():
+        # 1 is what both began with, 2 ours, 3 theirs
+        sides = []
+        for n in "123":
+            with tempfile.NamedTemporaryFile("w", suffix=".po", encoding="utf8") as f:
+                f.write(git("show", f":{n}:{path}"))
+                f.flush()
+                sides.append(read(f.name))
+        (base, _), (ours, head), (theirs, _) = sides
+        for key, new in theirs.items():
+            if key not in ours or not ours[key][0] or ours[key] == base.get(key):
+                ours[key] = new
+        write(path, head, [(k, t) for k, t in ours.items()])
+        print(f"{path}: {len(ours)} texts of both sides, now look at it and git add")
+    add()
+
+
+def entry(context, key, text, notes):
+    return ["", *notes] + [f"msgctxt {quote(context)}"] * bool(context) + [f"msgid {quote(key)}", f"msgstr {quote(text)}"]
+
+
+def write(path, head, entries):
+    code = os.path.basename(path)[:-3]
+    lines = head + ['msgid ""', 'msgstr ""', f'"Language: {code}\\n"', '"Content-Type: text/plain; charset=UTF-8\\n"']
+    for (context, key), (text, notes) in entries:
+        lines += entry(context, key, text, notes)
+    open(path, "w", encoding="utf8").write("\n".join(lines).strip() + "\n")
 
 
 def values(pattern):
@@ -380,9 +419,14 @@ if __name__ == "__main__":
         wrap()
     elif what == "add":
         add()
+    elif what == "merge":
+        merge()
     elif what == "check":
         bad = check()
-        print("\n".join(bad))
+        # a new text lacks in every language: all of them are only listed for Russian, which we write ourselves
+        missing = collections.Counter(b.split(":")[0] for b in bad if ": no translation of" in b and "ru.po" not in b)
+        print("\n".join([b for b in bad if b.split(":")[0] not in missing or ": no translation of" not in b]))
+        print("\n".join(f"{path}: {n} texts have no translation" for path, n in missing.items()))
         # a text without a translation is shown in English, that stops nobody
         if any(": no translation of" not in b for b in bad):
             sys.exit(f"{len(bad)} texts to look at, docs/RECIPES.md says how: A text on the screen")
