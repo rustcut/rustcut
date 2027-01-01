@@ -2605,6 +2605,70 @@ msgstr "镜面 三角 图案 对称 迷幻 万花筒 曼陀罗 视觉 vj 循环"
 msgid "Edges"
 msgstr "边缘"
 
+msgid "Displacement"
+msgstr "置换"
+
+msgid "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric"
+msgstr "置换 贴图 用另一画面扭曲 片段 轨道 纹理 扭曲 折射 热浪 水 烟 玻璃 液体 布料"
+
+msgid "Pattern"
+msgstr "图案"
+
+msgid "Smoke"
+msgstr "烟雾"
+
+msgid "Heat"
+msgstr "热浪"
+
+msgid "Rings"
+msgstr "圆环"
+
+msgid "Shards"
+msgstr "碎片"
+
+msgid "Fabric"
+msgstr "布料"
+
+msgid "Blocks"
+msgstr "色块"
+
+msgid "Goes by"
+msgstr "依据"
+
+msgid "Red and green"
+msgstr "红与绿"
+
+msgid "Slopes"
+msgstr "坡度"
+
+msgid "Across"
+msgstr "横向"
+
+msgctxt "key"
+msgid "Down"
+msgstr "向下"
+
+msgid "Down"
+msgstr "向下"
+
+msgid "Moves"
+msgstr "运动"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Colour split"
+msgstr "颜色分离"
+
+msgid "Mirrored"
+msgstr "镜像"
+
+msgid "Repeated"
+msgstr "重复"
+
+msgid "Empty"
+msgstr "空"
+
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
@@ -2682,22 +2746,12 @@ msgstr "动态拼贴"
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
 msgstr "镜像 平铺 重复 滚动 滑动 甩动 偏移 环绕 网格 卡点 amv 混剪"
 
-msgid "Direction"
-msgstr "方向"
-
 msgctxt "key"
 msgid "Up"
 msgstr "向上"
 
 msgid "Up"
 msgstr "向上"
-
-msgctxt "key"
-msgid "Down"
-msgstr "向下"
-
-msgid "Down"
-msgstr "向下"
 
 msgctxt "Direction"
 msgid "Left"
@@ -2732,9 +2786,6 @@ msgstr "右方向键"
 
 msgid "Right"
 msgstr "右侧"
-
-msgid "Mirrored"
-msgstr "镜像"
 
 msgid "Panels"
 msgstr "分格"
@@ -2816,12 +2867,6 @@ msgstr "故障 数据破坏 信号损坏 色块 压缩 错误 花屏"
 msgid "How often"
 msgstr "出现频率"
 
-msgid "Blocks"
-msgstr "色块"
-
-msgid "Colour split"
-msgstr "颜色分离"
-
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "故障 损坏 错误 条带 撕裂 rgb 分离 赛博朋克 黑客 跳动 卡点 amv phonk"
 
@@ -2842,6 +2887,36 @@ msgstr "亮的部分"
 
 msgid "What is dark"
 msgstr "暗的部分"
+
+msgid "Datamosh"
+msgstr "Datamosh"
+
+msgid "data mosh bloom smear pixel drag missing key frames p-frame i-frame compression broken video melt glitch art"
+msgstr "数据错位 datamosh 花屏 拖影 像素 拖拽 缺失关键帧 p帧 i帧 压缩 坏视频 融化 故障艺术"
+
+msgid "Smear"
+msgstr "涂抹"
+
+msgid "Held picture"
+msgstr "保留画面"
+
+msgid "Movement"
+msgstr "运动"
+
+msgid "Holds"
+msgstr "持续"
+
+msgid "Heals"
+msgstr "恢复时间"
+
+msgid "Again every"
+msgstr "每隔重来"
+
+msgid "Begins at"
+msgstr "起始于"
+
+msgid "New picture"
+msgstr "新画面"
 
 # ---------- model/effects/key.rs ----------
 
@@ -3052,9 +3127,6 @@ msgstr "火花"
 msgid "embers fire flying glow ash campfire"
 msgstr "余烬 火 飞舞 发光 灰烬 篝火 火星"
 
-msgid "Smoke"
-msgstr "烟雾"
-
 msgid "fog mist haze steam cloud"
 msgstr "雾 薄雾 蒸汽 云 烟"
 
@@ -3214,9 +3286,6 @@ msgstr "组成字符"
 
 msgid "0 and 1"
 msgstr "0 和 1"
-
-msgid "Movement"
-msgstr "运动"
 
 # ---------- model/effects/shadow.rs ----------
 
@@ -3746,9 +3815,6 @@ msgstr "亮度擦除"
 msgid "ink brush blinds dots spiral picture matte pattern gradient"
 msgstr "水墨 笔刷 百叶窗 圆点 螺旋 图片 遮罩 图案 渐变"
 
-msgid "Pattern"
-msgstr "图案"
-
 msgid "Brush"
 msgstr "笔刷"
 
@@ -3871,6 +3937,9 @@ msgstr "镜面数"
 
 msgid "digital error broken data tv"
 msgstr "数字 错误 数据损坏 电视"
+
+msgid "data mosh smear pixel drag missing key frame compression broken video melt"
+msgstr "datamosh 花屏 拖影 像素 拖拽 缺失关键帧 压缩 坏视频 融化"
 
 msgid "tape video recorder tracking noise retro 80s 90s roll"
 msgstr "录像带 录像机 磁迹 噪点 复古 80 年代 90 年代 滚动"
@@ -4811,6 +4880,41 @@ msgstr "控制器"
 msgid "Adjustment layer"
 msgstr "调整图层"
 
+# ---------- model/ready.rs ----------
+
+msgid "Heat haze"
+msgstr "热浪扭曲"
+
+msgid "hot air desert fire asphalt shimmer mirage flimmer"
+msgstr "热空气 沙漠 火 柏油路 晃动 海市蜃楼 闪烁"
+
+msgid "Under water"
+msgstr "水下"
+
+msgid "sea pool underwater waves caustics dive"
+msgstr "海 泳池 水下 波浪 焦散 潜水"
+
+msgid "Through smoke"
+msgstr "穿过烟雾"
+
+msgid "fog steam ghost dream melt swirl"
+msgstr "雾 蒸汽 幽灵 梦幻 融化 旋涡"
+
+msgid "Broken glass"
+msgstr "碎玻璃"
+
+msgid "shattered shards cracked mirror window splinter"
+msgstr "破碎 碎片 裂开 镜子 窗户 裂片"
+
+msgid "Liquid beat"
+msgstr "液态节拍"
+
+msgid "music bass pulse wobble jelly amv edit phonk drop"
+msgstr "音乐 低音 脉冲 晃动 果冻 amv 卡点 phonk drop"
+
+msgid "cloth curtain flag silk folds textile wind"
+msgstr "布 窗帘 旗帜 丝绸 褶皱 织物 风"
+
 # ---------- model/rearrange.rs ----------
 
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
@@ -4915,9 +5019,6 @@ msgstr "打开"
 
 msgid "Head size"
 msgstr "箭头大小"
-
-msgid "Begins at"
-msgstr "起始于"
 
 msgid "Drawing"
 msgstr "图画"
@@ -5746,9 +5847,6 @@ msgstr "扩音喇叭"
 
 msgid "Heard from"
 msgstr "听音位置"
-
-msgid "Under water"
-msgstr "水下"
 
 msgid "Next room"
 msgstr "隔壁房间"
@@ -10837,6 +10935,41 @@ msgstr "关"
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "未选中的部分全部变灰，仅在播放器里这样显示"
 
+# ---------- ui/inspector/guide.rs ----------
+
+msgid "Ready-made"
+msgstr "预设"
+
+msgid "Own"
+msgstr "自身"
+
+msgid "A pattern"
+msgstr "图案"
+
+msgid "It is gone"
+msgstr "已不存在"
+
+msgid "Bent by"
+msgstr "扭曲来源"
+
+msgid "Another track"
+msgstr "另一条轨道"
+
+msgid "A file of the project"
+msgstr "项目里的文件"
+
+msgid "Bright and dark of this picture push the clip aside. Grey leaves it where it is"
+msgstr "这个画面的明暗会把片段推开。灰色处保持原位"
+
+msgid "Show it too"
+msgstr "同时显示"
+
+msgid "Nothing moves in this clip by itself, so there is nothing to drag along. Of several clips, make a compound clip first."
+msgstr "这个片段自身没有任何运动，所以没有可拖带的东西。如果是多个片段，请先做成复合片段。"
+
+msgid "Finding out how everything moves. What is ready already shows."
+msgstr "正在分析画面如何运动。已完成的部分会直接显示。"
+
 # ---------- ui/inspector/mask.rs ----------
 
 msgid "Mask"
@@ -11481,9 +11614,6 @@ msgstr "它所在位置"
 msgid "Where it comes from"
 msgstr "光从哪里来"
 
-msgid "Across"
-msgstr "横向"
-
 # ---------- ui/inspector/speed.rs ----------
 
 msgid "Slower and deeper, 0.8x, pitch included"
@@ -11871,9 +12001,6 @@ msgstr "这个片段的文件从这里开始，所以第一帧会定住 {secs:.2
 
 msgid "The pattern"
 msgstr "图案"
-
-msgid "Goes by"
-msgstr "依据"
 
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "项目里的图片或视频：新片段先从它暗的地方显现。视频只播放一次"
@@ -12589,9 +12716,6 @@ msgstr "返回文件夹 {}"
 msgid "Back to all files"
 msgstr "返回全部文件"
 
-msgid "Empty"
-msgstr "空"
-
 msgid "1 file"
 msgstr "1 个文件"
 
@@ -12793,8 +12917,8 @@ msgstr "这条时间线正打开着。切换到另一条才能移除它"
 msgid "{name} was removed. Undo brings it back"
 msgstr "已移除 {name}。撤销可找回"
 
-msgid "A transition has lost its picture. Undo brings it back"
-msgstr "有一个转场丢了它的图片。撤销可找回"
+msgid "A transition or an effect has lost its picture. Undo brings it back"
+msgstr "有个转场或特效丢失了它的画面。撤销可以找回"
 
 msgid "Import"
 msgstr "导入"
@@ -13714,9 +13838,6 @@ msgstr "降低 {cut:.1} dB"
 
 msgid "clip"
 msgstr "片段"
-
-msgid "Ready-made"
-msgstr "预设"
 
 msgid "Open its window"
 msgstr "打开它的窗口"

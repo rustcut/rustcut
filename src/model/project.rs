@@ -75,7 +75,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = EDITS;
+pub const VERSION: u32 = GUIDES;
+/// An effect goes by another track or a file. An older rustcut would forget which with the first save.
+pub const GUIDES: u32 = 24;
 /// A clip has an edit on, or an animation that an older rustcut does not know and can not read.
 pub const EDITS: u32 = 23;
 /// It knows what the mouse and the keyboard did in a recording. An older rustcut would forget that with the first save.

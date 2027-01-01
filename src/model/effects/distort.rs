@@ -1,7 +1,11 @@
-use super::full;
+use super::{full, half};
 use crate::model::*;
 
 const GROUP: &str = "Distort";
+
+const fn small(run: &'static str) -> Pass {
+    Pass { run, size: PassSize::HalfBy("soft") }
+}
 
 pub static ALL: &[EffectKind] = &[
     EffectKind {
@@ -133,5 +137,28 @@ pub static ALL: &[EffectKind] = &[
         passes: &[full("tube")],
         room: Room::Soft(&[("size", 0.5)]),
         shader: include_str!("../../render/effects/kaleidoscope.wgsl"),
+    },
+    EffectKind {
+        key: DISPLACE,
+        name: "Displacement",
+        group: GROUP,
+        search: "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric",
+        values: &[
+            Value::choice("pattern", "Pattern", &["Smoke", "Heat", "Water", "Rings", "Shards", "Fabric", "Blocks"]),
+            Value { default: [2.0; 4], ..Value::choice("by", "Goes by", &["Brightness", "Red and green", "Slopes"]) },
+            Value { min: -0.5, ..Value::length("across", "Across", 0.5, 0.05) },
+            Value { min: -0.5, ..Value::length("down", "Down", 0.5, 0.05) },
+            Value::number("size", "Size", 0.1, 4.0, 1.0).percent(4.0),
+            Value::length("soft", "Softness", 0.2, 0.01).more(),
+            Value::number("speed", "Changes", 0.0, 5.0, 1.0).percent(5.0),
+            Value::length("drift", "Moves", 1.0, 0.0).more(),
+            Value::angle("way", "Direction", 270.0).more(),
+            Value::share("fringe", "Colour split", 0.15).more(),
+            Value::share("light", "Light", 0.2),
+            Value::choice("edges", "Edges", &["Mirrored", "Repeated", "Empty"]).more(),
+        ],
+        passes: &[half("taken"), small("across_it"), small("down_it"), full("bent")],
+        room: Room::Soft(&[("across", 1.0), ("down", 1.0)]),
+        shader: include_str!("../../render/effects/displace.wgsl"),
     },
 ];

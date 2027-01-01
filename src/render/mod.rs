@@ -17,6 +17,8 @@ mod grab;
 #[cfg(test)]
 mod grade_tests;
 #[cfg(test)]
+mod guide_tests;
+#[cfg(test)]
 mod key_tests;
 mod layout;
 mod letters;
@@ -35,6 +37,8 @@ mod matte_tests;
 mod morph;
 #[cfg(test)]
 mod morph_tests;
+#[cfg(test)]
+mod mosh_tests;
 #[cfg(test)]
 mod nested_tests;
 mod people;

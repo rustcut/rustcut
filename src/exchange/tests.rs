@@ -383,7 +383,8 @@ fn random_projects_arrive_as_they_are() {
             for (c, sound) in clips.filter(|(c, _)| !c.unseen()) {
                 let media = q.media_of(c);
                 let silent = c.muted || c.freeze;
-                if media.is_some_and(|m| !m.video && !m.still && silent) && !sound || sound && media.is_none_or(|m| !m.audio) {
+                if media.is_some_and(|m| !m.video && !m.still && (silent || !m.audio)) && !sound || sound && media.is_none_or(|m| !m.audio)
+                {
                     continue;
                 }
                 let off = c.off || sound && silent;

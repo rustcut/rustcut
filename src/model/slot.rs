@@ -197,7 +197,7 @@ impl Clip {
             _ => self.effects.iter().find(|e| e.id == id),
         }
     }
-    fn effect_mut(&mut self, id: Id) -> Option<&mut VisualEffect> {
+    pub(super) fn effect_mut(&mut self, id: Id) -> Option<&mut VisualEffect> {
         match &mut self.kind {
             _ if id == TRANS => self.trans.as_mut().map(|t| &mut t.look),
             _ if id == BODY => self.body.as_mut(),

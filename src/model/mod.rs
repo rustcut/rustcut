@@ -50,6 +50,7 @@ pub mod fuzz;
 mod gaps;
 mod gesture;
 mod globe;
+mod guide;
 #[cfg(test)]
 mod highlight_tests;
 mod highlights;
@@ -69,6 +70,7 @@ mod mask;
 mod match_frame;
 mod material;
 mod media;
+mod mosh;
 mod moves;
 mod multicam;
 #[cfg(test)]
@@ -84,6 +86,7 @@ mod quote;
 #[cfg(test)]
 mod quote_tests;
 mod reading;
+mod ready;
 mod rearrange;
 #[cfg(test)]
 mod rearrange_tests;
@@ -174,6 +177,7 @@ pub use font_file::*;
 pub use formula::*;
 pub use gesture::*;
 pub use globe::*;
+pub use guide::*;
 pub use highlights::*;
 pub use jumps::*;
 pub use keyframe::*;
@@ -186,6 +190,7 @@ pub use marker::*;
 pub use mask::*;
 pub use material::*;
 pub use media::*;
+pub use mosh::*;
 pub use multicam::*;
 pub use pace::*;
 pub use param::*;
@@ -195,6 +200,7 @@ pub use project::*;
 pub use put::*;
 pub use quote::*;
 pub use reading::*;
+pub use ready::*;
 pub use repair::*;
 pub use room::*;
 pub use rough::*;

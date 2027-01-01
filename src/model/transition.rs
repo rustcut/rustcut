@@ -94,8 +94,11 @@ impl Trans {
             stick: None,
             lut: None,
             edit: false,
+            guide: None,
         };
-        Trans { len: len.max(1), sits: Sits::Middle, ease: None, picture: None, look }
+        // what drags the old picture is the new clip, and before the cut it may have nothing
+        let sits = if key == TO_MOSH { Sits::After } else { Sits::Middle };
+        Trans { len: len.max(1), sits, ease: None, picture: None, look }
     }
     /// what is heard when two sounds overlap, and the plainest thing to see
     pub fn dissolve(len: i64) -> Trans {
@@ -211,7 +214,8 @@ impl Project {
     /// Frames of the transition into a clip without footage, so a picture stands still, for the clip that comes and the one that goes.
     pub fn missing(&self, track: &Track, i: usize) -> (i64, i64) {
         let (before, after) = track.around(i);
-        let goes = track.touching(i).map_or(0, |b| after - self.room(b).1);
+        let stands = track.clips[i].trans.as_ref().is_some_and(|t| t.moshes());
+        let goes = track.touching(i).filter(|_| !stands).map_or(0, |b| after - self.room(b).1);
         ((before - self.room(&track.clips[i]).0).max(0), goes.max(0))
     }
 }

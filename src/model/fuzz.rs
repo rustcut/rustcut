@@ -152,7 +152,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
     let ripple = d.yes();
     let near = p.clip(id).map_or(0, |c| if d.yes() { c.start } else { c.end() }) + d.small();
     let edge = if d.yes() { near } else { at };
-    let what = d.below(77);
+    let what = d.below(78);
     let few = d.small();
     let other = d.pick(&clips).and_then(|id| p.clip(id)).map_or(0, |c| c.family());
     let speed = [0.01, 0.1, 0.37, 1.0, 1.5, 8.0, 100.0, 1000.0][d.below(8)];
@@ -427,6 +427,14 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
                 p.put_edit(&some, e, d.below(21) as f32 / 10.0, 1 + d.below(8) as u8);
             }
         },
+        77 => {
+            let guide = if d.yes() { Guide::Track { track: d.below(9) as Id, seen: d.yes() } } else { Guide::File(m) };
+            let key = if d.yes() { DISPLACE } else { MOSH };
+            if let Some(c) = p.clip_mut(id) {
+                c.add_effect(EffectKind::find(key).unwrap());
+                c.effects.iter_mut().last().unwrap().guide = Some(guide).filter(|_| d.yes());
+            }
+        }
         _ => {
             if let Some(c) = p.clip_mut(id) {
                 match d.below(11) {
