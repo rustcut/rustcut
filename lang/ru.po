@@ -13660,15 +13660,15 @@ msgstr "нет клавиши"
 # ---------- ui/settings/light.rs ----------
 
 msgid "Light mode is on, this computer has no graphics card that helps. Exports stay the same"
-msgstr "Включён лёгкий режим: у компьютера нет подходящей видеокарты. На экспорт это не влияет"
+msgstr "Включён лёгкий режим: нет подходящей видеокарты. На экспорт не влияет"
 
 msgid "Light mode is on, this computer has {gb:.0} GB of memory. Exports stay the same"
-msgstr "Включён лёгкий режим: у компьютера {gb:.0} ГБ памяти. На экспорт это не влияет"
+msgstr "Включён лёгкий режим: всего {gb:.0} ГБ памяти. На экспорт не влияет"
 
 msgid "Light mode is off. You find it in the settings, under Playback"
 msgstr "Лёгкий режим выключен. Он есть в настройках, в разделе «Просмотр»"
 
-msgid "For weak computers: keeps less in memory, plays small copies of your videos and shows them smaller. What you choose yourself stays"
+msgid "For weak computers: keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
 msgstr "Для слабых компьютеров: меньше держит в памяти, играет прокси и показывает видео не так чётко. То, что выбрано вручную, не меняется"
 
 msgid "It is off, this computer does not need it"

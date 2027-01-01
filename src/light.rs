@@ -86,3 +86,17 @@ fn what_counts_as_weak() {
     assert_eq!(of(7.7, true), (true, true, true));
     assert_eq!(of(64.0, true), (false, true, true), "a virtual machine");
 }
+
+#[test]
+fn nothing_that_ends_in_a_file_asks_for_it() {
+    let mut dirs = ["export", "render", "audio", "model"].map(|d| std::path::Path::new("src").join(d)).to_vec();
+    while let Some(d) = dirs.pop() {
+        for f in std::fs::read_dir(d).unwrap().map(|f| f.unwrap().path()) {
+            if f.is_dir() {
+                dirs.push(f);
+            } else if f.extension().is_some_and(|e| e == "rs") {
+                assert!(!std::fs::read_to_string(&f).unwrap().contains("crate::light"), "{}", f.display());
+            }
+        }
+    }
+}

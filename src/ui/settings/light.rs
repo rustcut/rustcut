@@ -31,7 +31,7 @@ pub fn light_off(ed: &mut Editor) {
 /// The words below its name in the settings.
 pub(super) fn about(ed: &Editor) -> String {
     let what = t!(
-        "For weak computers: keeps less in memory, plays small copies of your videos and shows them smaller. What you choose yourself stays"
+        "For weak computers: keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
     );
     match (ed.settings.light, light_hint(ed)) {
         (Light::Auto, Some(hint)) => format!("{what}\n{hint}"),
