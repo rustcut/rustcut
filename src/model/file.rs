@@ -129,6 +129,7 @@ impl Project {
         let mixed = |c: &Clip| matches!(&c.kind, Kind::Text(s) if s.is_mixed()) || c.moved.iter().any(Moved::had_parts);
         let mixed = self.kept_tracks().flat_map(|t| &t.clips).any(mixed);
         let needs = match () {
+            _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.takes.iter().any(Recorded::is_new)) => TAKES,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| When::ALL.iter().any(|w| c.moves(*w).iter().any(Motion::is_new))) => {
                 WRITES
             }

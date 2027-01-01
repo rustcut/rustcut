@@ -1950,12 +1950,12 @@ fn takes_stay_stacked() {
     let (c, _) = p.add_take(Some(t), 102, 1.0, (90, 120), true).unwrap();
     assert_eq!(shown(&p), [(30, 60, 3.0, Kind::Media(101), 2), (90, 120, 1.0, Kind::Media(102), 3), (210, 150, 9.0, Kind::Media(101), 2),]);
     // every take shows the same moment
-    p.choose_take(c, 0);
+    p.choose_take(c, 0).unwrap();
     assert_eq!(shown(&p)[1], (90, 120, 4.0, Kind::Media(100), 3));
     p.trim_start(c, 120, false);
-    p.choose_take(c, 2);
+    p.choose_take(c, 2).unwrap();
     assert_eq!(shown(&p)[1], (120, 90, 2.0, Kind::Media(102), 3));
-    p.choose_take(c, 99);
+    assert!(p.choose_take(c, 99).is_err());
     p.drop_take(c, 2);
     assert_eq!(shown(&p)[1], (120, 90, 6.0, Kind::Media(101), 2));
     p.drop_take(c, 0);
@@ -2185,9 +2185,9 @@ fn beats_and_recordings_follow_a_ramp() {
     // another take of a clip with a curve: the curve stays on its place in time
     let (_, mut p, id) = paces().remove(3);
     p.media.push(Media { id: 101, dur: 60.0, audio: true, video: true, w: 10, h: 10, ..Default::default() });
-    p.clip_mut(id).unwrap().takes = vec![Recorded { media: 100, at: 0.0 }, Recorded { media: 101, at: 3.0 }];
+    p.clip_mut(id).unwrap().takes = vec![Recorded::of(100, 0.0), Recorded::of(101, 3.0)];
     let old = p.clip(id).unwrap().clone();
-    p.choose_take(id, 1);
+    p.choose_take(id, 1).unwrap();
     let new = p.clip(id).unwrap();
     assert_eq!(new.kind, Kind::Media(101));
     assert!((0..old.len).all(|k| (new.moment(k as f64, p.fps) - old.moment(k as f64, p.fps) - 3.0).abs() < 1e-6));

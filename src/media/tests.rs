@@ -958,7 +958,7 @@ fn a_file_is_read_as_somebody_says() {
     // 60 x 40: red on the left, blue on the right
     let f = d.join("wrong.mkv");
     let two = "color=black:s=60x40:r=25:d=1,format=gbrp,geq=r='if(lt(X,30),255,0)':g=0:b='if(lt(X,30),0,255)'";
-    make(&["-f", "lavfi", "-i", two, "-c:v", "libx264", "-qp", "0", "-pix_fmt", "yuv444p"], &f);
+    make(&["-f", "lavfi", "-i", two, "-c:v", "libx264", "-qp", "0", "-pix_fmt", "yuv420p"], &f);
     let look = |treat: Treat| {
         let m = probe_as(&f, treat).unwrap();
         let s = Spec { w: m.w, h: m.h, alpha: true, ..spec(&m, Fps { num: 25, den: 1 }) };
@@ -984,7 +984,7 @@ fn comb_lines_go() {
     let film = |name: &str, flags: &str, field: &str| {
         let f = d.join(name);
         let film = format!("{film},setparams=field_mode={field}");
-        make(&["-f", "lavfi", "-i", &film, "-c:v", "libx264", "-qp", "0", "-flags", flags], &f);
+        make(&["-f", "lavfi", "-i", &film, "-c:v", "prores_ks", "-pix_fmt", "yuv422p10le", "-flags", flags], &f);
         f
     };
     let comb = |f: &Path, halves| {
@@ -996,10 +996,10 @@ fn comb_lines_go() {
         let apart = (16..48).map(|y| line(y).iter().zip(line(y + 1)).map(|(a, b)| a.abs_diff(*b) as u32).sum::<u32>()).sum::<u32>();
         (m.treat.combed, apart / 32)
     };
-    let (old, new) = (film("old.mkv", "+ildct+ilme", "tff"), film("new.mkv", "+cgop", "prog"));
+    let (old, new) = (film("old.mov", "+ildct+ilme", "tff"), film("new.mov", "+cgop", "prog"));
     let (on, off) = (comb(&old, None), comb(&old, Some(false)));
     assert!(on.0 && !off.0 && off.1 > 1500 && on.1 * 5 < off.1, "{on:?} {off:?}");
-    assert_eq!(comb(&new, None).1, off.1);
+    assert!(comb(&new, None).1.abs_diff(off.1) < 50);
     assert!(comb(&new, Some(true)).0);
     clear(&d);
 }

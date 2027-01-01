@@ -3992,6 +3992,9 @@ msgstr "звук не может встать на место картинки"
 msgid "the new file has no sound"
 msgstr "в новом файле нет звука"
 
+msgid "a compound clip can't be a take"
+msgstr "составной клип не может быть дублем"
+
 # ---------- model/shape.rs ----------
 
 msgid "Drawn from"
@@ -5045,6 +5048,35 @@ msgstr "3d пространство"
 msgid "Your title"
 msgstr "Ваш титр"
 
+# ---------- model/take.rs ----------
+
+msgid "This clip, or its sound, is on a locked track"
+msgstr "Этот клип или его звук на заблокированной дорожке"
+
+msgid "There is no such take"
+msgstr "Такого дубля нет"
+
+msgid "This take has no sound, and here the sound is a clip of its own"
+msgstr "В этом дубле нет звука, а звук здесь лежит отдельным клипом"
+
+msgid "Put several clips together as takes first"
+msgstr "Сначала сложите несколько клипов в дубли"
+
+msgid "One of these clips is on a locked track"
+msgstr "Один из этих клипов на заблокированной дорожке"
+
+msgid "Only videos, pictures and sounds can be takes, no texts and no compound clips"
+msgstr "Дублями могут быть только видео, картинки и звуки, но не тексты и не составные клипы"
+
+msgid "Select two or more clips first, they become takes of one place"
+msgstr "Сначала выберите два клипа или больше, они станут дублями одного места"
+
+msgid "A picture and a sound can't be takes of each other"
+msgstr "Картинка и звук не могут быть дублями друг друга"
+
+msgid "Some of these clips have their sound beside them and others don't. Detach it from all of them, or from none"
+msgstr "У одних клипов звук отделён, у других нет. Отделите его у всех или ни у одного"
+
 # ---------- model/text_style.rs ----------
 
 msgctxt "in the video"
@@ -5221,6 +5253,9 @@ msgstr "Закрыты промежутки на всех дорожках"
 msgid "Closed the gaps on {}"
 msgstr "Закрыты промежутки: {}"
 
+msgid "Put {} takes together"
+msgstr "Сложено вместе: {1} {1|дубль|дубля|дублей}"
+
 msgid "Deleted {}"
 msgstr "Удалено: {}"
 
@@ -5235,6 +5270,9 @@ msgstr "Пробел заполнен тишиной комнаты"
 
 msgid "Filled {n} gaps with room tone"
 msgstr "Тишиной комнаты {n|заполнен|заполнены|заполнено} {n} {n|пробел|пробела|пробелов}"
+
+msgid "Took the takes of {} apart"
+msgstr "Дубли снова стали клипами: {}"
 
 msgid "Split {}"
 msgstr "Разрезано: {}"
@@ -5287,14 +5325,14 @@ msgstr "форма{=ж}"
 msgid "look"
 msgstr "вид{=м}"
 
+msgid "Chose another take for {}"
+msgstr "Выбран другой дубль: {}"
+
 msgid "Wrote {}"
 msgstr "Написано: {}"
 
 msgid "text style"
 msgstr "стиль текста{=м}"
-
-msgid "Chose another take for {}"
-msgstr "Выбран другой дубль: {}"
 
 msgid "camera"
 msgstr "камера{=ж}"
@@ -6335,6 +6373,18 @@ msgstr "Разделить левый и правый"
 msgid "Ungroup"
 msgstr "Разгруппировать"
 
+msgid "Put together as takes"
+msgstr "Сложить в дубли"
+
+msgid "Next take"
+msgstr "Следующий дубль"
+
+msgid "Previous take"
+msgstr "Предыдущий дубль"
+
+msgid "Make the takes clips again"
+msgstr "Разложить дубли на клипы"
+
 msgid "Make a compound clip"
 msgstr "Создать составной клип"
 
@@ -6748,6 +6798,9 @@ msgstr "открепить извлечь аудио звук"
 
 msgid "audio channels unlink"
 msgstr "аудио каналы открепить"
+
+msgid "audition take selector alternative versions stack best try"
+msgstr "дубли тейки варианты версии попытки стопка лучший прослушивание"
 
 msgid "nest nested sequence precompose merge"
 msgstr "вложить вложенная последовательность прекомпозиция объединить"
@@ -11033,6 +11086,9 @@ msgstr "Убрать из проекта"
 msgid "Remove {}?"
 msgstr "Убрать {}?"
 
+msgid "Clips that show it show another take then."
+msgstr "Клипы с этим файлом покажут другой дубль."
+
 msgid "1 clip on the timeline will be removed with it."
 msgstr "Вместе с ним уйдёт 1 клип на таймлайне."
 
@@ -14286,8 +14342,8 @@ msgstr "Левый  "
 msgid "Right  "
 msgstr "Правый  "
 
-msgid "  take {} of {}"
-msgstr "  дубль {} из {}"
+msgid "Take {} of {}  "
+msgstr "Дубль {} из {}  "
 
 msgid "Off: "
 msgstr "Выкл.: "
