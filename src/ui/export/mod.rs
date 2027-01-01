@@ -1,6 +1,12 @@
-//! The export window: the settings, the picture of the frame, and what is running or finished.
+//! The export window: where the video goes, the picture of it, and then how far it is and what came out.
+//! Somebody who just wants a video presses Export twice. Everything that can be said about a file is in `details`.
 mod choice;
+mod details;
+mod goal;
+mod going;
+mod list;
 mod original;
+mod picture;
 mod queue;
 mod replace;
 mod share;
@@ -9,22 +15,22 @@ mod system;
 pub use choice::Choice;
 pub use system::*;
 
-use crate::audio::{By, stems};
-use crate::export::{self, Format, PROFILES, Progress, encoder_name, estimate, sound_size};
+use crate::audio::stems;
+use crate::export::{self, Format, Progress, estimate, sound_size};
 use crate::lock::Mutex;
-use crate::model::{Fps, Project, credit_text};
-use crate::render::Renderer;
+use crate::media::free_space;
+use crate::model::{Fps, Id, Project, credit_text};
 use crate::ui::files::{Pick, clock, name_trouble, videos};
-use crate::ui::widgets::{self, big, dropdown, fold, main, slider};
+use crate::ui::widgets::{self, big, dropdown, fold, main};
 use crate::ui::{Editor, theme};
-use choice::{BEST, GOOD, SMALL, Size, exact_fps, quality_words};
-use eframe::egui::{self, Align, Color32, ColorImage, DragValue, Layout, RichText, TextEdit, Ui, vec2};
+use eframe::egui::{self, Align, Label, Layout, RichText, TextEdit, TextureHandle, Ui, vec2};
+use going::{Left, beside, finished, go_to, places, roughly, running};
+use picture::Shot;
 use queue::{Job, begin, follow};
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 /// Encoders that work, by format. None while they are being tried out.
@@ -33,8 +39,10 @@ type Found = Arc<Mutex<HashMap<Format, Option<Vec<&'static str>>>>>;
 struct Run {
     prog: Arc<Progress>,
     start: Instant,
-    /// when the first pictures were done, the time left is reckoned from there
-    first: Option<(Instant, i64)>,
+    left: Left,
+    /// the picture that was made last, and when it was taken
+    seen: Option<TextureHandle>,
+    taken: Option<Instant>,
 }
 
 /// how an export ended
@@ -62,8 +70,8 @@ pub struct State {
     more: bool,
     then_close: bool,
     pick: Pick,
-    /// whether there is a file with this name, and a folder for it, looked up now and then
-    exists: Option<(PathBuf, Instant, bool, bool)>,
+    /// whether there is a file with this name, a folder for it and how many bytes are free there, looked up now and then
+    exists: Option<(PathBuf, Instant, bool, bool, Option<u64>)>,
     /// waits for an answer about the file it would replace
     ask: Option<Vec<export::Settings>>,
     preset: String,
@@ -73,21 +81,14 @@ pub struct State {
     original: Option<original::Look>,
     /// captions that become a track to switch on and off instead of a part of the picture
     apart: BTreeSet<String>,
-    /// the project without them and with the mark or not, for which project and which of them
-    bare: Option<(Arc<Project>, BTreeSet<String>, bool, Arc<Project>)>,
-    /// only the timeline that is open and not the main one around it
-    inner: bool,
-    /// the project it was, how that looks from the main timeline, and where the playhead was there
-    main: Option<(Arc<Project>, Arc<Project>, i64)>,
-}
-
-/// the picture in the window, drawn apart from the player's
-#[derive(Default)]
-struct Shot {
-    of: Option<(Arc<Project>, i64)>,
-    tex: Option<egui::TextureHandle>,
-    renderer: Option<Renderer>,
-    job: Option<Receiver<(Renderer, Option<ColorImage>)>>,
+    /// what the goals say, worked out for one project
+    lines: Option<list::Lines>,
+    /// the timeline that is exported, 0 in a project that has only one
+    line: Id,
+    /// how the project looks from there when another one is open, and where the playhead was: for which project and timeline
+    seen: Option<(Arc<Project>, Id, Arc<Project>, i64)>,
+    /// that standing upright, whole or not
+    turned: Option<(Arc<Project>, bool, Arc<Project>)>,
 }
 
 impl State {
@@ -120,28 +121,24 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             opened(ed, &mut st);
         }
         let on = st.run.is_some() && !st.more;
-        widgets::window(
-            ctx,
-            &if on { st.heading() } else { t!("Export").into() },
-            "export",
-            &mut open,
-            720.0 + 80.0 * (crate::lang::now().room - 1.0),
-            None,
-            |ui| {
-                if on {
-                    if running(&st, ui) {
-                        st.cancel();
-                    }
-                    queue::below(ed, &mut st, ui);
-                } else if st.jobs.is_empty() || st.more {
-                    choose(ed, &mut st, ui);
-                } else if st.jobs.len() > 1 {
-                    queue::finished(ed, &mut st, ui);
-                } else {
-                    finished(ed, &mut st, ui);
+        let high = (widgets::room(ctx) - 158.0).clamp(200.0, 400.0);
+        widgets::window(ctx, &if on { st.heading() } else { t!("Export").into() }, "export", &mut open, WINDOW, None, |ui| {
+            // from the settings to the finished file the window and its picture stay where they are
+            ui.set_min_height(high + 110.0);
+            let picture = high - theme::ROW - 6.0;
+            if on {
+                if running(ed, &mut st, picture, ui) {
+                    st.cancel();
                 }
-            },
-        );
+                queue::below(ed, &mut st, ui);
+            } else if st.jobs.is_empty() || st.more {
+                choose(ed, &mut st, high, ui);
+            } else if st.jobs.len() > 1 {
+                queue::finished(ed, &mut st, picture, ui);
+            } else {
+                finished(ed, &mut st, picture, ui);
+            }
+        });
         replace::show(ed, &mut st, ctx);
         ed.show_export &= open;
         // presets at once, the rest when the window closes
@@ -151,7 +148,13 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         }
         st.presets = presets;
     }
+    if let Some(r) = &st.run {
+        r.prog.watched.store(ed.show_export && !st.more, Ordering::Relaxed);
+    }
     if st.was_open && !ed.show_export {
+        // its decoders and textures
+        st.forget_picture();
+        (st.seen, st.turned, st.lines) = (None, None, None);
         st.original = None;
         if st.run.is_none() {
             st.jobs.clear();
@@ -167,7 +170,9 @@ fn opened(ed: &mut Editor, st: &mut State) {
         st.named = ed.path.clone();
         st.apart.clear();
     }
+    let presets = &ed.settings.export_presets;
     let c = &mut ed.settings.export;
+    c.recall(presets);
     if !c.folder.is_dir() {
         c.folder = videos();
     }
@@ -176,8 +181,45 @@ fn opened(ed: &mut Editor, st: &mut State) {
     st.more = false;
     st.presets = ed.settings.export_presets.len();
     // whoever is inside of a compound clip still means the video, a timeline that lies nowhere is one of its own
-    st.inner = ed.p.uses(ed.p.open) == 0;
-    st.main = None;
+    st.line = ed.way().first().copied().filter(|_| ed.p.uses(ed.p.open) > 0).unwrap_or(ed.p.open);
+}
+
+/// The timelines one can export: the open one, and all that lie in no other. With their names and sizes.
+fn timelines(p: &Project) -> Vec<(Id, String, (u32, u32))> {
+    let all = p.media.iter().filter(|m| m.is_line() && (m.id == p.open || p.uses(m.id) == 0));
+    all.map(|m| (m.id, m.shown().into_owned(), if m.id == p.open { (p.w, p.h) } else { (m.w, m.h) })).collect()
+}
+
+/// The project from the timeline that is exported, where the playhead is in it, and the same standing upright when it has to.
+fn project(ed: &Editor, st: &mut State, c: &Choice) -> (Arc<Project>, i64, Option<Arc<Project>>) {
+    let (mut p, mut head) = (ed.p.clone(), ed.head());
+    if st.line != p.open && p.media(st.line).is_some_and(|m| m.is_line()) {
+        let (now, line, q, at) = st.seen.take().filter(|s| Arc::ptr_eq(&s.0, &p) && s.1 == st.line).unwrap_or_else(|| {
+            let (q, at) = ed.seen_from(st.line);
+            (p.clone(), st.line, Arc::new(q), at)
+        });
+        st.seen = Some((now, line, q.clone(), at));
+        (p, head) = (q, at);
+    } else {
+        st.line = p.open;
+    }
+    let old = st.turned.take().filter(|t| Arc::ptr_eq(&t.0, &p) && t.1 == c.whole && c.tall);
+    st.turned = old.or_else(|| Some((p.clone(), c.whole, Arc::new(c.turned(&p)?))));
+    let turned = st.turned.as_ref().map(|t| t.2.clone());
+    (p, head, turned)
+}
+
+/// Make these files out of what is in the window.
+fn start(ed: &mut Editor, st: &mut State, all: Vec<export::Settings>) {
+    crate::ui::plugins::catch_up(ed);
+    let c = ed.settings.export.clone();
+    let (p, _, turned) = project(ed, st, &c);
+    begin(ed, st, &turned.unwrap_or(p), all);
+}
+
+/// How wide the picture is, None when the window is too small for one.
+fn left_side(ui: &Ui) -> Option<f32> {
+    Some(ui.available_width() * 0.48).filter(|w| *w > 330.0)
 }
 
 fn encoders(st: &State, ctx: &egui::Context, format: Format) -> Option<Vec<&'static str>> {
@@ -194,6 +236,9 @@ fn encoders(st: &State, ctx: &egui::Context, format: Format) -> Option<Vec<&'sta
     });
     None
 }
+
+/// how wide it is, where there is room
+const WINDOW: f32 = 940.0;
 
 fn target(st: &State, c: &Choice, p: &Project) -> PathBuf {
     c.target(p, Path::new(st.folder.trim()), st.name.trim())
@@ -252,16 +297,7 @@ fn marked(ed: &Editor, format: Format) -> bool {
     ed.settings.mark && (format.video() || format == Format::Gif)
 }
 
-fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
-    let (mut p, mut head) = (ed.p.clone(), ed.head());
-    if let Some(main) = ed.way().first().filter(|m| !st.inner && **m != p.open) {
-        let (now, around, at) = st.main.take().filter(|m| Arc::ptr_eq(&m.0, &p)).unwrap_or_else(|| {
-            let (q, at) = ed.seen_from(*main);
-            (p.clone(), Arc::new(q), at)
-        });
-        st.main = Some((now, around.clone(), at));
-        (p, head) = (around, at);
-    }
+fn choose(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) {
     if let Some(path) = st.pick.poll() {
         let folder = path.is_dir();
         if let Some(d) = if folder { Some(&*path) } else { path.parent() } {
@@ -271,61 +307,183 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
             st.name = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
         }
     }
+    let mut c = ed.settings.export.clone();
+    let (flat, head, turned) = project(ed, st, &c);
+    c.follow(&flat, &ed.settings.export_presets);
+    let p = turned.clone().unwrap_or(flat.clone());
     queue::above(st, ui);
-    let known = ed.settings.export.format.video().then(|| encoders(st, ui.ctx(), ed.settings.export.format)).flatten();
+    let known = c.format.video().then(|| encoders(st, ui.ctx(), c.format)).flatten();
+    let exact = c.format == Format::Png || c.also.contains(&Format::Png);
+    let frame = st.shot.frame(&p, head, exact);
 
     ui.add_space(4.0);
     ui.horizontal_top(|ui| {
-        if ui.available_width() > 700.0 {
-            let mark = marked(ed, ed.settings.export.format);
-            let bare = st.bare.take().filter(|b| Arc::ptr_eq(&b.0, &p) && b.1 == st.apart && b.2 == mark).unwrap_or_else(|| {
-                let mut q = (*p).clone();
-                q.hide_captions(&st.apart.iter().cloned().collect::<Vec<_>>());
-                if mark {
-                    let _ = export::mark::put(&mut q);
-                }
-                (p.clone(), st.apart.clone(), mark, Arc::new(q))
+        if let Some(wide) = left_side(ui) {
+            ui.allocate_ui(vec2(wide, high), |ui| {
+                ui.set_width(wide);
+                ui.vertical(|ui| left(ed, st, &mut c, (&p, turned.is_some().then_some(&flat)), frame, high, ui));
             });
-            picture(ed, &mut st.shot, if st.apart.is_empty() && !mark { &p } else { &bare.3 }, head, ui);
-            st.bare = Some(bare);
-            ui.add_space(10.0);
+            ui.add_space(12.0);
         }
         ui.vertical(|ui| {
-            egui::Grid::new("export").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| simple(ed, st, &p, ui));
+            // the bar has a place of its own
+            ui.spacing_mut().scroll.floating_allocated_width = 8.0;
+            let area = egui::ScrollArea::vertical().id_salt("goals").auto_shrink(false).max_height(high).min_scrolled_height(high);
+            area.show(ui, |ui| {
+                let open = ui.data(|d| d.get_temp(egui::Id::unique(("fold", "export")))).unwrap_or(false);
+                list::show(ed, st, &mut c, &flat, !open, ui);
+                fold(ui, "All settings", "export", |ui| {
+                    // the goal at the top tells at once when it is not what it says any more
+                    details::show(ed, st, &mut c, &p, known.as_deref(), ui);
+                });
+            });
         });
     });
-    ui.add_space(6.0);
-    fold(ui, "More", "export", |ui| {
-        // the button below has to stay on screen in a small window
-        let room = (ui.ctx().content_rect().height() - 460.0).max(120.0);
-        egui::ScrollArea::vertical().max_height(room).show(ui, |ui| {
-            let grid = egui::Grid::new("export more").num_columns(2).spacing(vec2(12.0, 8.0));
-            grid.show(ui, |ui| expert(ed, st, &p, known.as_deref(), ui));
-        });
-    });
+    c.compare(&flat, &ed.settings.export_presets);
+    ed.settings.export = c.clone();
+    ui.add_space(8.0);
+    place(ed, st, &p, ui);
+    ui.add_space(4.0);
     ui.separator();
+    if let Some(all) = footer(ed, st, &c, (&p, frame, known.as_deref()), ui) {
+        if all.iter().any(|s| s.path.exists()) {
+            st.ask = Some(all);
+        } else {
+            start(ed, st, all);
+        }
+    }
+}
 
-    let c = ed.settings.export.clone();
-    let path = target(st, &c, &p);
-    let mut set = c.settings(&p, head, path.clone());
+/// The picture, the line to look through it, and which part of all there is gets exported.
+fn left(
+    ed: &mut Editor,
+    st: &mut State,
+    c: &mut Choice,
+    (p, wide): (&Arc<Project>, Option<&Arc<Project>>),
+    frame: i64,
+    high: f32,
+    ui: &mut Ui,
+) {
+    let lines = timelines(&ed.p);
+    let (range, lines) = (p.range.filter(|_| c.format != Format::Png), Some(lines).filter(|l| l.len() > 1));
+    let ending = ends(c, p);
+    let rows = range.is_some() as usize + lines.is_some() as usize + ending as usize;
+    ui.spacing_mut().item_spacing.y = 6.0;
+    let rest = (theme::ROW + 6.0) * (1 + rows) as f32;
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), high - rest), egui::Sense::hover());
+    let mut set = c.settings(p, frame, PathBuf::new());
+    (set.mark, set.captions) = (marked(ed, c.format), apart(st, p));
+    st.shot.show(ed, (p, &set), wide.filter(|_| !c.whole), frame, ui, rect);
+    st.shot.line(p, c, frame, ui);
+    let pick = |ui: &mut Ui, all: &[(&str, &str, bool)]| {
+        let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), theme::ROW), egui::Sense::hover());
+        widgets::choice(ui, rect, all)
+    };
+    if let Some((a, b)) = range {
+        let long = |f: i64| clock(p.fps.secs(f));
+        let all = tf!("Everything, {}", long(p.duration()));
+        let part = tf!("Marked range, {} to {}", long(a), long(b.min(p.length())));
+        if let Some(i) = pick(ui, &[(&all, "", !c.marked), (&part, "", c.marked)]) {
+            (c.marked, st.shot.at) = (i == 1, Some(if i == 1 { a } else { frame }));
+        }
+    }
+    if ending {
+        ui.horizontal(|ui| {
+            ui.weak(t!("Ends with"));
+            let all = [
+                (t!("The last picture"), t!("Music that is longer fades out in the last second"), !p.sound_end),
+                (t!("The last sound"), t!("All of the music, the picture stays black until it ends"), p.sound_end),
+            ];
+            if let Some(i) = pick(ui, &all) {
+                ed.edit().sound_end = i == 1;
+            }
+        });
+    }
+    if let Some(lines) = lines {
+        ui.horizontal(|ui| {
+            ui.weak(t!("Timeline"));
+            let name = |l: &(Id, String, (u32, u32))| tf!("{name}, {w} x {h}", name = widgets::seen(&l.1), w = l.2.0, h = l.2.1);
+            let now = lines.iter().find(|l| l.0 == st.line).map_or(String::new(), name);
+            dropdown("timeline", ui.available_width(), now).show_ui(ui, |ui| {
+                for l in &lines {
+                    if ui.selectable_label(l.0 == st.line, name(l)).clicked() {
+                        (st.line, st.shot.at) = (l.0, None);
+                    }
+                }
+            });
+        });
+    }
+}
+
+/// The captions that get a track of their own.
+fn apart(st: &State, p: &Project) -> Vec<String> {
+    p.caption_names().into_iter().map(|n| n.0).filter(|n| st.apart.contains(n)).collect()
+}
+
+/// What it is called and where it goes, in one line.
+fn place(ed: &mut Editor, st: &mut State, p: &Project, ui: &mut Ui) {
+    ui.horizontal(|ui| {
+        ui.weak(t!("Name"));
+        let name = TextEdit::singleline(&mut st.name).desired_width(ui.available_width() * 0.34);
+        ui.add(name);
+        ui.add_space(8.0);
+        ui.weak(t!("Folder"));
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if ui.button(t!("Change")).clicked() {
+                let ext = ed.settings.export.ext();
+                let at = target(st, &ed.settings.export, p);
+                st.pick.start(ui.ctx(), move |d| {
+                    let d = d.set_directory(at.parent().unwrap_or(&at));
+                    if at.extension().is_none_or(|e| e != ext) {
+                        return d.pick_folder();
+                    }
+                    let d = d.add_filter(ext, &[ext]);
+                    d.set_file_name(at.file_name().unwrap_or_default().to_string_lossy()).save_file()
+                });
+            }
+            ui.add(TextEdit::singleline(&mut st.folder).desired_width(f32::INFINITY));
+        });
+    });
+}
+
+/// What it will be, what is in the way, and the button. Gives the files to make once it was pressed.
+fn footer(
+    ed: &mut Editor,
+    st: &mut State,
+    c: &Choice,
+    (p, frame, known): (&Arc<Project>, i64, Option<&[&'static str]>),
+    ui: &mut Ui,
+) -> Option<Vec<export::Settings>> {
+    let path = target(st, c, p);
+    let mut set = c.settings(p, frame, path.clone());
     set.mark = marked(ed, c.format);
-    set.captions = p.caption_names().into_iter().map(|n| n.0).filter(|n| st.apart.contains(n)).collect();
-    st.look(&p, &set, ui.ctx());
+    set.captions = apart(st, p);
+    st.look(p, &set, ui.ctx());
     let (from, to) = p.part(set.range);
     let others: Vec<export::Settings> = c
         .others((p.w, p.h))
         .iter()
-        .map(|o| export::Settings { mark: marked(ed, o.format), captions: set.captions.clone(), ..o.settings(&p, head, target(st, o, &p)) })
+        .map(|o| export::Settings { mark: marked(ed, o.format), captions: set.captions.clone(), ..o.settings(p, frame, target(st, o, p)) })
         .collect();
     let secs = p.fps.secs(if c.format == Format::Png { 1 } else { to - from }).max(0.0);
     let frames = (secs * set.fps.f64()).round() as i64;
     if st.exists.as_ref().is_none_or(|e| e.0 != path || e.1.elapsed() > Duration::from_secs(2)) {
-        st.exists = Some((path.clone(), Instant::now(), path.exists(), path.parent().is_some_and(|d| d.is_dir())));
+        st.exists = Some((
+            path.clone(),
+            Instant::now(),
+            path.exists(),
+            path.parent().is_some_and(|d| d.is_dir()),
+            path.parent().and_then(free_space),
+        ));
     }
-    let (exists, folder) = st.exists.as_ref().map_or((false, true), |e| (e.2, e.3));
-    let none = c.format.video() && known.as_ref().is_some_and(|k| k.is_empty());
+    let (exists, folder, free) = st.exists.as_ref().map_or((false, true, None), |e| (e.2, e.3, e.4));
+    let none = c.format.video() && known.is_some_and(|k| k.is_empty());
+    let gone;
     let trouble = if p.duration() == 0 {
         Some(t!("The timeline is empty, there is nothing to export yet."))
+    } else if let Some(m) = p.needs().into_iter().find(|m| ed.is_gone(m)) {
+        gone = tf!("{} is missing. File > Find missing files helps you find it again", m.name);
+        Some(&*gone)
     } else if st.name.trim().is_empty() {
         Some(t!("Give the video a name."))
     } else if let Some(e) = name_trouble(st.name.trim()) {
@@ -335,18 +493,22 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     } else if c.format == Format::Dnxhr && (set.w < 256 || set.h < 120) {
         Some(t!("DNxHR has to be at least 256 x 120. ProRes can be smaller."))
     } else if none {
-        Some(t!("This computer can't write this format. Choose another one under More."))
+        Some(t!("This computer can't write this format. Choose another one under All settings."))
     } else if secs <= 0.0 {
         Some(t!("The marked range is empty."))
+    } else if set.most.is_some() && set.bitrate.is_some_and(|b| b < choice::LEAST) {
+        Some(t!("The video is too long for such a small file. Mark a part of it, or allow a larger file."))
     } else {
         None
     };
+    let mut go = None;
     ui.horizontal(|ui| {
         ui.set_min_height(40.0);
         ui.vertical(|ui| {
             ui.set_width(ui.available_width() - 180.0);
+            ui.spacing_mut().item_spacing.y = 2.0;
             let copied = st.copied_as();
-            let what = what(&p, &export::Settings { format: copied.unwrap_or(set.format), ..set.clone() });
+            let what = what(p, &export::Settings { format: copied.unwrap_or(set.format), ..set.clone() });
             let long = if c.format == Format::Png { String::new() } else { tf!(", {} long", clock(secs)) };
             let part = if c.marked && set.range.is_some() { t!(", marked range only") } else { "" };
             let deep = set.sound_bits().map_or(String::new(), |bits| tf!(", {bits} bit"));
@@ -356,12 +518,20 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
             let frames_of = |s: &export::Settings| if s.format == Format::Png { 1 } else { (secs * s.fps.f64()).round() as i64 };
             let more: u64 = others.iter().map(|s| estimate(s, frames_of(s))).sum();
             let size = st.copied_size().map(|b| b + sound_size(&set, secs));
-            let size = size.unwrap_or_else(|| estimate(&set, frames) * files(&p, &set) as u64);
-            ui.label(tf!("{what}, about {}", size_name(size + more)));
+            let size = size.unwrap_or_else(|| estimate(&set, frames) * files(p, &set) as u64);
+            let pixels = frames as f64 * set.w as f64 * set.h as f64;
+            let takes = (c.speed > 0.0 && c.format.video() && copied.is_none() && secs > 0.0).then(|| roughly(pixels / c.speed));
+            let takes = takes.map_or(String::new(), |time| tf!(", takes about {time}"));
+            let text = tf!("{what}, about {}", size_name(size + more)) + &takes;
+            if p.duration() > 0 {
+                ui.add(Label::new(text).wrap());
+            }
             let note = if let Some(t) = trouble {
                 RichText::new(t).color(theme::BAD)
             } else if let Some(free) = (st.waits_for(&path) || exists && set.folder()).then(|| st.free(&set)).flatten() {
                 RichText::new(tf!("This name is taken, so this export becomes {}.", queue::name(&free))).color(theme::KEY)
+            } else if let Some(free) = free.filter(|free| size + more > *free) {
+                RichText::new(tf!("Only {} are free in this folder, that may not be enough.", size_name(free))).color(theme::KEY)
             } else if exists {
                 RichText::new(tf!(
                     "{} is already there. You will be asked what to do with it.",
@@ -373,20 +543,22 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
             } else if set.folder() {
                 RichText::new(tf!("The folder will be called {}.", queue::name(&path))).color(theme::DIM)
             } else {
-                let text = if st.copied_size().is_some() {
+                let text = if set.most.is_some() {
+                    t!("It never gets larger than you allow.")
+                } else if st.copied_size().is_some() {
                     t!("Copied pictures are as large as in their files.")
                 } else {
                     t!("The actual size depends on what is in the video.")
                 };
                 RichText::new(text).color(theme::DIM)
             };
-            ui.label(note);
+            ui.add(Label::new(note).wrap());
             if trouble.is_none() && set.range.is_none() {
-                open_slots(&p, ui);
-                rest_of_the_sound(ed, &p, ui);
+                open_slots(p, ui);
+                rest_of_the_sound(ed, p, ui);
             }
             if !matches!(c.format, Format::Gif | Format::Frames | Format::Png) {
-                credits(ed, &p, ui);
+                credits(ed, p, ui);
             }
         });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -401,14 +573,11 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                         s.path = st.free(s).unwrap_or(std::mem::take(&mut s.path));
                     }
                 }
-                if all.iter().any(|s| s.path.exists()) {
-                    st.ask = Some(all);
-                } else {
-                    begin(ed, st, &p, all);
-                }
+                go = Some(all);
             }
         });
     });
+    go
 }
 
 /// How much longer the sound is than the pictures, when there is a difference that one would notice.
@@ -417,23 +586,9 @@ fn sound_left(p: &Project) -> Option<i64> {
     (picture > 0 && p.fps.secs(sound - picture) > 0.1).then_some(sound - picture)
 }
 
-/// Where the video ends when the music is longer. Nobody is asked when it is not, or when an end is marked.
-fn ending(ed: &mut Editor, p: &Project, ui: &mut Ui) {
-    let c = &ed.settings.export;
-    let marked = c.format == Format::Png || c.marked && p.range.is_some();
-    if marked || sound_left(p).is_none() || p.lies_inside() {
-        return;
-    }
-    ui.weak(t!("Ends with"));
-    let (rect, _) = ui.allocate_exact_size(vec2(WIDE, theme::ROW), egui::Sense::hover());
-    let all = [
-        (t!("The last picture"), t!("Music that is longer fades out in the last second"), !p.sound_end),
-        (t!("The last sound"), t!("All of the music, the picture stays black until it ends"), p.sound_end),
-    ];
-    if let Some(i) = widgets::choice(ui, rect, &all) {
-        ed.edit().sound_end = i == 1;
-    }
-    ui.end_row();
+/// Is it a question where the video ends? Not when the music is no longer than that, or when an end is marked.
+fn ends(c: &Choice, p: &Project) -> bool {
+    !(c.format == Format::Png || c.marked && p.range.is_some()) && sound_left(p).is_some() && !p.lies_inside()
 }
 
 fn rest_of_the_sound(ed: &mut Editor, p: &Project, ui: &mut Ui) {
@@ -492,570 +647,4 @@ fn credits(ed: &mut Editor, p: &Project, ui: &mut Ui) {
             ed.say("Copied, paste it into the description of your video");
         }
     });
-}
-
-/// from the names to the edge of the window
-const WIDE: f32 = 329.0;
-
-fn simple(ed: &mut Editor, st: &mut State, p: &Project, ui: &mut Ui) {
-    ui.weak(t!("Name"));
-    ui.add(TextEdit::singleline(&mut st.name).desired_width(WIDE));
-    ui.end_row();
-
-    let way = ed.way();
-    if let [main, .., here] = way[..] {
-        ui.weak(t!("Timeline"));
-        ui.horizontal(|ui| {
-            for (id, inner) in [(main, false), (here, true)] {
-                let name = ed.p.media(id).map_or("".into(), |m| m.shown());
-                ui.selectable_value(&mut st.inner, inner, name);
-            }
-        });
-        ui.end_row();
-    }
-
-    ui.weak(t!("Folder"));
-    ui.allocate_ui_with_layout(vec2(WIDE, theme::ROW), Layout::right_to_left(Align::Center), |ui| {
-        if ui.button(t!("Change")).clicked() {
-            let ext = ed.settings.export.ext();
-            let at = target(st, &ed.settings.export, p);
-            st.pick.start(ui.ctx(), move |d| {
-                let d = d.set_directory(at.parent().unwrap_or(&at));
-                if at.extension().is_none_or(|e| e != ext) {
-                    return d.pick_folder();
-                }
-                let d = d.add_filter(ext, &[ext]);
-                d.set_file_name(at.file_name().unwrap_or_default().to_string_lossy()).save_file()
-            });
-        }
-        ui.add(TextEdit::singleline(&mut st.folder).desired_width(f32::INFINITY));
-    });
-    ui.end_row();
-
-    ending(ed, p, ui);
-    let c = &mut ed.settings.export;
-    formats(c, ui);
-    crate::ui::exchange::offer(ed, ui);
-    let c = &mut ed.settings.export;
-    if c.format.sound_only() {
-        if c.format != Format::Mp3 {
-            parts(c, p, ui);
-        }
-        return;
-    }
-    let shape = (p.w, p.h);
-    ui.weak(t!("Resolution"));
-    let name = |s: Size| {
-        let (w, h) = Choice { size: s, ..Default::default() }.size_of(shape);
-        match s {
-            Size::Project => tf!("Same as project, {w} x {h}"),
-            Size::Short(2160) => tf!("4K, {w} x {h}"),
-            Size::Short(s) => tf!("{s}p, {w} x {h}"),
-            Size::Exact(..) => tf!("Own size, {w} x {h}"),
-        }
-    };
-    dropdown("size", WIDE, name(c.size)).show_ui(ui, |ui| {
-        for s in [Size::Project, Size::Short(720), Size::Short(1080), Size::Short(1440), Size::Short(2160)] {
-            ui.selectable_value(&mut c.size, s, name(s));
-        }
-    });
-    ui.end_row();
-    if c.format == Format::Png {
-        return;
-    }
-
-    ui.weak(t!("Frame rate"));
-    let name = |f: Option<Fps>| match f {
-        None => tf!("Same as project, {}", fps_name(p.fps)),
-        Some(f) => tf!("{} frames per second", fps_name(f)),
-    };
-    dropdown("fps", WIDE, name(c.fps)).show_ui(ui, |ui| {
-        ui.selectable_value(&mut c.fps, None, name(None));
-        for f in [24.0, 25.0, 30.0, 50.0, 60.0].map(exact_fps) {
-            ui.selectable_value(&mut c.fps, Some(f), name(Some(f)));
-        }
-    });
-    ui.end_row();
-    if !c.format.video() {
-        return;
-    }
-
-    ui.weak(t!("Quality"));
-    if let Some(now) = c.format.profile(&c.profile) {
-        let all: Vec<_> = PROFILES.iter().filter(|q| q.format == c.format).collect();
-        let (rect, _) = ui.allocate_exact_size(vec2(WIDE, theme::ROW), egui::Sense::hover());
-        if let Some(i) = widgets::choice(ui, rect, &all.iter().map(|q| (q.name, q.hint, q.key == now.key)).collect::<Vec<_>>()) {
-            c.profile = all[i].key.into();
-        }
-        ui.end_row();
-        ui.label("");
-        ui.add(egui::Label::new(RichText::new(format!("{}.", t!(now.hint))).weak()).wrap());
-        ui.end_row();
-        captions(st, p, ui);
-        return;
-    }
-    let all = [
-        (Some(SMALL), t!("Smaller file"), t!("For sending in a chat")),
-        (Some(GOOD), t!("Recommended"), t!("Looks very good everywhere")),
-        (Some(BEST), t!("Best"), t!("Hard to tell from the original, large file")),
-        (None, t!("Original"), t!("Copies the pictures of clips that were only cut, without loss and much faster")),
-    ];
-    let (rect, _) = ui.allocate_exact_size(vec2(WIDE, theme::ROW), egui::Sense::hover());
-    let now = if c.original { None } else { Some(c.quality) };
-    if let Some(i) = widgets::choice(ui, rect, &all.map(|(q, name, hint)| (name, hint, (c.original || !c.by_rate) && now == q))) {
-        (c.quality, c.by_rate, c.original) = (all[i].0.unwrap_or(c.quality), false, all[i].0.is_none());
-    }
-    ui.end_row();
-    let mut c = c.clone();
-    original::row(ed, st, &mut c, p, ui);
-    ed.settings.export.keys = c.keys;
-    captions(st, p, ui);
-}
-
-/// what it is written as, and what else comes with it
-fn formats(c: &mut Choice, ui: &mut Ui) {
-    ui.weak(t!("Format"));
-    let name = Format::ALL.iter().find(|f| f.0 == c.format).unwrap().1;
-    dropdown("format", WIDE, t!(name)).show_ui(ui, |ui| {
-        for (f, name, _) in Format::ALL {
-            ui.selectable_value(&mut c.format, f, t!(name));
-        }
-    });
-    ui.end_row();
-    ui.weak(t!("Also as")).on_hover_text(t!("One press of the button makes all of these files, one after the other"));
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
-        for f in c.can_also().collect::<Vec<_>>() {
-            let on = c.also.contains(&f);
-            let hint = match f {
-                Format::Gif => t!("A small one to send: 480 pixels, 20 pictures a second"),
-                f => t!(Format::ALL.iter().find(|x| x.0 == f).unwrap().1),
-            };
-            if ui.selectable_label(on, f.ext().to_uppercase()).on_hover_text(hint).clicked() {
-                if on { c.also.retain(|x| *x != f) } else { c.also.push(f) }
-            }
-        }
-    });
-    ui.end_row();
-}
-
-fn parts(c: &mut Choice, p: &Project, ui: &mut Ui) {
-    let some = |by| stems(p, by).len() > 1;
-    let (tracks, groups) = (some(By::Track), some(By::Group) && !p.buses.is_empty());
-    if !tracks && !groups {
-        return;
-    }
-    let all = [
-        (None, true, t!("One mix"), t!("The sound as you hear it")),
-        (Some(By::Track), tracks, t!("Each track"), t!("A file for every track that can be heard, also through its group")),
-        (Some(By::Group), groups, t!("Each group"), t!("A file for every group and shared effect, and for tracks that are in no group")),
-    ];
-    let all: Vec<_> = all.into_iter().filter(|a| a.1).collect();
-    ui.weak(t!("Files"));
-    let (rect, _) = ui.allocate_exact_size(vec2(WIDE, theme::ROW), egui::Sense::hover());
-    let now = c.stems.filter(|by| if *by == By::Track { tracks } else { groups });
-    if let Some(i) = widgets::choice(ui, rect, &all.iter().map(|a| (a.2, a.3, now == a.0)).collect::<Vec<_>>()) {
-        c.stems = all[i].0;
-    }
-    ui.end_row();
-    if now.is_some() {
-        ui.label("");
-        let text = t!("All start together. They include effects, faders, ducking and the volume of the master, but not its limiter.");
-        ui.add(egui::Label::new(RichText::new(text).weak()).wrap());
-        ui.end_row();
-    }
-}
-
-/// A row for every list of captions, most videos have one or none.
-fn captions(st: &mut State, p: &Project, ui: &mut Ui) {
-    for (n, (name, _, hidden)) in p.caption_names().into_iter().enumerate() {
-        ui.weak(if n == 0 { t!("Captions") } else { "" });
-        let on = st.apart.contains(&name);
-        let burnt = if hidden {
-            (t!("Not included"), t!("Their track is hidden"))
-        } else {
-            (t!("In the picture"), t!("Always visible, on every phone and site"))
-        };
-        let track =
-            (t!("Can be turned off"), t!("As a track of its own in the file. Players like VLC show it, many sites and phones do not"));
-        let now = if on { track.0 } else { burnt.0 }.to_lowercase();
-        let text = format!("{}: {now}", widgets::seen(&crate::lang::given(&name)));
-        dropdown(("captions", n), WIDE, text).show_ui(ui, |ui| {
-            for (is, (word, hint)) in [(false, burnt), (true, track)] {
-                if ui.selectable_label(on == is, word).on_hover_text(hint).clicked() {
-                    if is {
-                        st.apart.insert(name.clone())
-                    } else {
-                        st.apart.remove(&name)
-                    };
-                }
-            }
-        });
-        ui.end_row();
-    }
-}
-
-fn expert(ed: &mut Editor, st: &mut State, p: &Project, known: Option<&[&'static str]>, ui: &mut Ui) {
-    let most = ed.renderer.gpu.device.limits().max_texture_dimension_2d;
-    let presets = &mut ed.settings.export_presets;
-    let c = &mut ed.settings.export;
-    ui.weak(t!("My presets"));
-    ui.horizontal(|ui| {
-        let same = |a: &Choice, b: &Choice| Choice { folder: PathBuf::new(), marked: false, ..a.clone() } == *b;
-        let now = presets.iter().find(|x| same(c, x.1)).map(|x| x.0.clone());
-        dropdown("preset", 180.0, now.as_deref().unwrap_or(t!("None"))).show_ui(ui, |ui| {
-            if presets.is_empty() {
-                ui.weak(t!("Type a name and save one"));
-            }
-            for (name, x) in presets.iter() {
-                if ui.selectable_label(now.as_ref() == Some(name), name).clicked() {
-                    *c = Choice { folder: c.folder.clone(), marked: c.marked, ..x.clone() };
-                }
-            }
-        });
-        if let Some(name) = now
-            && ui.button(t!("Delete")).clicked()
-        {
-            presets.remove(&name);
-        }
-        ui.add(TextEdit::singleline(&mut st.preset).hint_text(t!("name for a new preset")).desired_width(160.0));
-        let name = st.preset.trim().to_string();
-        if ui.add_enabled(!name.is_empty(), egui::Button::new(t!("Save these settings"))).clicked() {
-            presets.insert(name, Choice { folder: PathBuf::new(), marked: false, ..c.clone() });
-            st.preset.clear();
-        }
-    });
-    ui.end_row();
-
-    let coded = c.format.video() && !c.format.editing();
-    if coded {
-        ui.weak(t!("File"));
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut c.mkv, false, "MP4").on_hover_text(t!("Plays everywhere"));
-            ui.radio_value(&mut c.mkv, true, "MKV").on_hover_text(t!("For players on a computer. A file that was cut off still plays"));
-        });
-        ui.end_row();
-    }
-
-    if c.format != Format::Png {
-        ui.weak(t!("Part"));
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut c.marked, false, tf!("Everything, {}", clock(p.fps.secs(p.duration()))));
-            let range = p.range;
-            let text = range.map_or(t!("Marked range").into(), |(a, b)| {
-                tf!("Marked range, {} to {}", clock(p.fps.secs(a)), clock(p.fps.secs(b.min(p.length()))))
-            });
-            let r = ui.add_enabled(range.is_some(), egui::RadioButton::new(c.marked && range.is_some(), text));
-            if r.on_disabled_hover_text(t!("Mark a start and an end on the timeline first")).clicked() {
-                c.marked = true;
-            }
-        });
-        ui.end_row();
-    }
-
-    if !c.format.sound_only() {
-        ui.weak(t!("Exact size"));
-        ui.horizontal(|ui| {
-            let (mut w, mut h) = c.size_of((p.w, p.h));
-            let a = ui.add(DragValue::new(&mut w).range(16..=most).speed(2)).changed();
-            ui.label(t!("x"));
-            let b = ui.add(DragValue::new(&mut h).range(16..=most).speed(2)).changed();
-            if a || b {
-                c.size = Size::Exact(w, h);
-            }
-            if matches!(c.size, Size::Exact(..)) && w * p.h != h * p.w {
-                ui.weak(t!("different shape from the project"));
-            }
-        });
-        ui.end_row();
-    }
-    if c.format.video() || matches!(c.format, Format::Gif | Format::Frames) {
-        ui.weak(t!("Exact frame rate"));
-        let mut x = c.fps.unwrap_or(p.fps).f64();
-        if ui.add(DragValue::new(&mut x).range(1.0..=480.0).speed(0.1).max_decimals(3)).changed() {
-            c.fps = Some(exact_fps(x));
-        }
-        ui.end_row();
-    }
-    if coded && !c.original {
-        ui.weak(t!("Set size by"));
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut c.by_rate, false, t!("Quality"));
-            ui.radio_value(&mut c.by_rate, true, t!("Bitrate"))
-                .on_hover_text(t!("A fixed amount of data per second, when a site asks for it"));
-        });
-        ui.end_row();
-        if c.by_rate {
-            ui.weak(t!("Bitrate"));
-            ui.horizontal(|ui| {
-                let mut m = c.kbit as f64 / 1000.0;
-                if ui.add(DragValue::new(&mut m).range(0.1..=800.0).speed(0.1).suffix(t!(" Mbit/s"))).changed() {
-                    c.kbit = (m * 1000.0).round() as u32;
-                }
-                ui.weak(t!("YouTube suggests 8 for 1080p and 45 for 4K"));
-            });
-        } else {
-            ui.weak(t!("Exact quality"));
-            ui.horizontal(|ui| {
-                slider(ui, egui::Slider::new(&mut c.quality, 0..=100));
-                ui.weak(t!(quality_words(c.quality)));
-            });
-        }
-        ui.end_row();
-        ui.weak(t!("Encoder"));
-        let first = known.and_then(|k| k.first());
-        // one from another format or another PC does not count
-        if known.is_some_and(|k| !k.contains(&c.encoder.as_str())) {
-            c.encoder.clear();
-        }
-        let full = |e: &str| format!("{} ({e})", t!(encoder_name(e)));
-        let auto = first.map_or(t!("Automatic").into(), |e| tf!("Automatic: {}", full(e)));
-        let text = if c.encoder.is_empty() { auto.clone() } else { full(&c.encoder) };
-        ui.horizontal(|ui| {
-            dropdown("encoder", 320.0, text).show_ui(ui, |ui| {
-                ui.selectable_value(&mut c.encoder, String::new(), auto);
-                for e in known.unwrap_or_default() {
-                    ui.selectable_value(&mut c.encoder, e.to_string(), full(e));
-                }
-            });
-            if known.is_none() {
-                ui.spinner();
-                ui.weak(t!("Finding out what this computer can do"));
-            }
-        });
-        ui.end_row();
-    }
-    if (c.format.video() || c.format == Format::Gif) && !p.globe {
-        ui.weak(t!("Watermark"));
-        ui.checkbox(&mut ed.settings.mark, t!("Small rustcut logo in the corner"))
-            .on_hover_text(t!("Tells others about rustcut. It stays on for all your videos until you switch it off."));
-        ui.end_row();
-    }
-    let marks = p.marks().iter().filter(|m| !m.2.found).count() + p.marks_inside().len();
-    if c.format.video() && marks > 0 {
-        ui.weak(t!("Chapters"));
-        ui.checkbox(&mut c.chapters, tf!("Make chapters of the {marks} markers"))
-            .on_hover_text(t!("Players show them as places to jump to"));
-        ui.end_row();
-    }
-    if p.speakers.wide() && (c.format.video() || c.format.sound_only()) && c.format != Format::Mp3 {
-        ui.weak(t!("Speakers"));
-        let wide = p.speakers.names().len();
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut c.stereo, false, tf!("All {wide} of the project"));
-            ui.radio_value(&mut c.stereo, true, t!("Two")).on_hover_text(t!("Everything mixed down to left and right, plays everywhere"));
-        });
-        ui.end_row();
-    }
-    if coded || c.format == Format::Mp3 {
-        ui.weak(t!("Sound quality"));
-        dropdown("sound", 140.0, tf!("{} kbit/s", c.sound_kbit)).show_ui(ui, |ui| {
-            for k in [96, 128, 192, 256, 320] {
-                ui.selectable_value(&mut c.sound_kbit, k, tf!("{k} kbit/s"));
-            }
-        });
-        ui.end_row();
-    }
-}
-
-/// the frame at the playhead, as large as fits into 300 x 220
-fn picture(ed: &Editor, shot: &mut Shot, p: &Arc<Project>, head: i64, ui: &mut Ui) {
-    if let Some((r, img)) = shot.job.as_ref().and_then(|j| j.try_recv().ok()) {
-        (shot.renderer, shot.job) = (Some(r), None);
-        shot.tex = img.map(|i| ui.ctx().load_texture("export picture", i, Default::default()));
-    }
-    // many videos start black
-    let head = if head == 0 { (p.fps.f64() as i64).min(p.duration() / 3) } else { head };
-    let head = head.min(p.duration() - 1).max(0);
-    let new = shot.of.as_ref().is_none_or(|(q, h)| !Arc::ptr_eq(q, p) || *h != head);
-    let k = (300.0 / p.w as f32).min(220.0 / p.h as f32);
-    let size = vec2(p.w as f32, p.h as f32) * k;
-    if new && shot.job.is_none() && ed.rate == 0.0 {
-        let px = ((size.x as u32).max(2) * 2, (size.y as u32).max(2) * 2);
-        let (tx, rx) = channel();
-        let (old, gpu, p, ctx) = (shot.renderer.take(), ed.renderer.gpu.clone(), p.clone(), ui.ctx().clone());
-        let bank = ed.bank.clone();
-        shot.of = Some((p.clone(), head));
-        std::thread::spawn(move || {
-            let mut r = old.unwrap_or_else(|| Renderer::new(gpu.clone()));
-            r.sound = bank;
-            r.draw(&p, head, px, true);
-            let data = r.grab(false).read(&gpu).ok();
-            r.pool.close_unused(Duration::ZERO);
-            let img = data.map(|d| ColorImage::from_rgba_unmultiplied([px.0 as usize, px.1 as usize], &d));
-            let _ = tx.send((r, img));
-            ctx.request_repaint();
-        });
-        shot.job = Some(rx);
-    }
-    let (rect, _) = ui.allocate_exact_size(vec2(300.0, 220.0), egui::Sense::hover());
-    ui.painter().rect_filled(rect, theme::ROUND, theme::BACK);
-    if let Some(t) = &shot.tex {
-        let uv = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
-        ui.painter().image(t.id(), egui::Rect::from_center_size(rect.center(), size), uv, Color32::WHITE);
-    }
-}
-
-/// says whether they want to cancel it
-fn running(st: &State, ui: &mut Ui) -> bool {
-    let Some(r) = &st.run else { return false };
-    let mut cancel = false;
-    let load = |a: &std::sync::atomic::AtomicI64| a.load(Ordering::Relaxed);
-    let (done, total) = (load(&r.prog.done), load(&r.prog.total));
-    let stage = *r.prog.stage.lock().unwrap();
-    let part = st.progress().unwrap_or(0.0);
-    ui.add_space(10.0);
-    ui.label(RichText::new(format!("{:.0}%", (part * 100.0).floor())).font(theme::strong(theme::BIG)));
-    ui.add(egui::ProgressBar::new(part).desired_height(8.0).corner_radius(theme::ROUND).fill(theme::accent()));
-    ui.add_space(4.0);
-    let text = if r.prog.stop.load(Ordering::Relaxed) {
-        t!("Stopping").to_string()
-    } else if !stage.is_empty() {
-        t!(stage).to_string()
-    } else if let Some((since, first)) = r.first.filter(|f| done > f.1 && f.0.elapsed().as_secs_f64() > 1.0) {
-        let speed = (done - first) as f64 / since.elapsed().as_secs_f64();
-        tf!("{} left, {speed:.0} frames per second", clock((total - done) as f64 / speed))
-    } else {
-        t!("Starting").to_string()
-    };
-    ui.horizontal(|ui| {
-        ui.set_min_height(40.0);
-        ui.vertical(|ui| {
-            ui.set_width(ui.available_width() - 160.0);
-            ui.label(text);
-            let enc = r.prog.encoder.lock().unwrap().clone();
-            let by = if enc.is_empty() { String::new() } else { tf!("Encoder: {}. ", t!(encoder_name(&enc))) };
-            ui.weak(tf!("{by}You can close this window and keep editing."));
-        });
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ui.add(big("Cancel").min_size(vec2(120.0, theme::BAR))).clicked() {
-                cancel = true;
-            }
-        });
-    });
-    cancel
-}
-
-/// What the export came across, each a button. Gives the second of the one that was clicked.
-fn places(ui: &mut Ui, finds: &[export::Flaw]) -> Option<f64> {
-    use export::What;
-    const MOST: usize = 6;
-    if finds.is_empty() {
-        return None;
-    }
-    let mut go = None;
-    ui.add_space(6.0);
-    ui.label(RichText::new(t!("Worth another look before you send it")).color(theme::KEY));
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
-        for f in finds.iter().take(MOST) {
-            let (name, hint) = match f.what {
-                What::Black => (t!("black"), t!("Nothing but black, and no fade around it. Often a gap between two clips")),
-                What::Silence => (t!("silence"), t!("No sound at all for more than three seconds")),
-                What::Loud => {
-                    (t!("too loud"), t!("The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"))
-                }
-            };
-            let long = if f.len >= 1.0 { tf!(", {:.0} s", f.len) } else { String::new() };
-            if ui.button(format!("{} {name}{long}", clock(f.at.floor()))).on_hover_text(hint).clicked() {
-                go = Some(f.at);
-            }
-        }
-        if finds.len() > MOST {
-            ui.weak(tf!("and {} more", finds.len() - MOST));
-        }
-    });
-    go
-}
-
-/// Shows that moment in the editor, with the window out of the way.
-fn go_to(ed: &mut Editor, p: &Project, at: f64) {
-    if ed.p.open != p.open {
-        return ed.say("This video was made from another timeline, open that one first");
-    }
-    // the first frame of it and not the last one before
-    let frame = (at * ed.p.fps.f64() - 1e-6).ceil() as i64;
-    ed.seek(frame);
-    ed.show_export = false;
-}
-
-fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
-    let Some((job, d)) = st.jobs.first().and_then(|j| Some((j, j.done.as_ref()?))) else { return };
-    let mut back = false;
-    ui.add_space(8.0);
-    match &d.result {
-        Ok(path) => {
-            let folder = path.is_dir();
-            let what = if folder { t!("Your files are ready") } else { t!("Your export is ready") };
-            ui.label(RichText::new(what).font(theme::strong(theme::BIG)));
-            ui.label(path.display().to_string());
-            ui.weak(tf!("{}, finished in {}", size_name(d.bytes), clock(d.took.as_secs_f64())));
-            d.notes.iter().for_each(|n| _ = ui.label(n));
-            if let Some(at) = places(ui, &d.finds) {
-                go_to(ed, &job.project, at);
-            }
-            ui.add_space(14.0);
-            ui.horizontal(|ui| {
-                let (first, second) = if folder { (t!("Open folder"), None) } else { (t!("Show in folder"), Some(t!("Open file"))) };
-                if ui.add(main(first).min_size(vec2(160.0, theme::BAR))).clicked() {
-                    if folder { open_with_system(path) } else { show_in_folder(path) }
-                }
-                if second.is_some_and(|s| ui.add(big(s)).clicked()) {
-                    open_with_system(path);
-                }
-                crate::ui::drag_out::handle(ui, path);
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    back = ui.add(big("Export again")).clicked();
-                });
-            });
-            if job.set.format.video() && !folder {
-                ui.add_space(10.0);
-                share::row(ed, ui, &job.project, &job.set, path);
-            }
-        }
-        Err(e) => {
-            let (plain, details) = e.split_once("\n\n").unwrap_or((e, ""));
-            ui.label(RichText::new(t!("The export did not work")).font(theme::strong(theme::BIG)));
-            ui.label(RichText::new(plain).color(theme::BAD));
-            if !d.left {
-                ui.weak(t!("Nothing was left behind, and an older file with this name is untouched."));
-            }
-            if !details.is_empty() {
-                fold(ui, "Details for a bug report", "bug", |ui| {
-                    egui::ScrollArea::both().max_height(160.0).show(ui, |ui| ui.label(details));
-                });
-            }
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                back = ui.add(main("Back").min_size(vec2(140.0, theme::BAR))).clicked();
-                if ui.add(big("Copy the message").min_size(vec2(140.0, theme::BAR))).clicked() {
-                    ui.ctx().copy_text(e.clone());
-                    ed.toasts.push((t!("Copied").into(), false, Instant::now()));
-                }
-            });
-        }
-    }
-    if back {
-        st.jobs.clear();
-        st.exists = None;
-    }
-}
-
-/// egui stops the program when a widget is infinitely wide, and every export showed one.
-#[test]
-fn a_running_export_can_be_looked_at() {
-    let ctx = egui::Context::default();
-    theme::apply(&ctx);
-    let prog = Arc::new(Progress::default());
-    prog.done.store(30, Ordering::Relaxed);
-    prog.total.store(120, Ordering::Relaxed);
-    let st = State { run: Some(Run { prog, start: Instant::now(), first: None }), ..Default::default() };
-    let mut open = true;
-    let mut out = ctx.run_ui(Default::default(), |ui| {
-        widgets::window(ui.ctx(), "Export", "export", &mut open, 700.0, None, |ui| {
-            running(&st, ui);
-            assert!(ui.min_rect().width().is_finite() && ui.min_rect().width() < 720.0, "{:?}", ui.min_rect());
-        });
-    });
-    out.textures_delta.clear();
 }

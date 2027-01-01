@@ -1892,6 +1892,10 @@ fn cuts_on_the_beat() {
     let mut q = p.clone();
     assert_eq!(q.place_on_beats(&set(&id), 4), 3);
     assert_eq!(starts(&q), [(0, 83), (83, 60), (143, 60)]);
+    // or each goes to the beat that is closest to its end, those are 15 apart from 8 on
+    let mut q = p.clone();
+    assert_eq!(q.move_cuts_to_beats(&set(&id), 1), 3);
+    assert_eq!(starts(&q), [(0, 83), (83, 90), (173, 90)]);
     // one that is too short for the gap ends on an earlier beat
     let mut q = p.clone();
     q.clip_mut(id[1]).unwrap().src_in = 8.5; // 45 frames left

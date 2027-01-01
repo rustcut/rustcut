@@ -95,6 +95,7 @@ mod rough;
 #[cfg(feature = "testing")]
 pub mod rough_tests;
 mod scramble;
+mod settle;
 mod shape;
 #[cfg(test)]
 mod shape_tests;
@@ -121,6 +122,7 @@ mod text_back;
 mod text_look;
 mod text_parts;
 mod text_style;
+mod text_styles;
 mod thing;
 mod time;
 mod timeline;
@@ -133,6 +135,7 @@ mod trace_tests;
 mod track;
 mod transition;
 mod twice;
+mod upright;
 mod visual;
 mod words;
 
@@ -213,6 +216,7 @@ pub use text_back::*;
 pub use text_look::*;
 pub use text_parts::*;
 pub use text_style::*;
+pub use text_styles::*;
 pub use thing::*;
 pub use time::*;
 pub use timeline::*;

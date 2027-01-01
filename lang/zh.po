@@ -658,14 +658,14 @@ msgstr "正在复制画面"
 msgid "A 360° video is always drawn anew."
 msgstr "360° 视频总是要重新渲染。"
 
-msgid "The rustcut logo is switched on, see More."
-msgstr "rustcut 标志已开启，见“更多”。"
+msgid "The rustcut logo is switched on."
+msgstr "rustcut 标志已开启。"
 
-msgid "Another resolution is chosen above."
-msgstr "上面选了其他分辨率。"
+msgid "Another resolution is chosen."
+msgstr "选了其他分辨率。"
 
-msgid "Another frame rate is chosen above."
-msgstr "上面选了其他帧率。"
+msgid "Another frame rate is chosen."
+msgstr "选了其他帧率。"
 
 msgid "There is text over the video at {time}."
 msgstr "{time} 处视频上有文字。"
@@ -867,6 +867,9 @@ msgstr "rustcut 导出时遇到了程序错误"
 
 msgid "The {name} encoder gave up, so the processor made this video. That is slower, but looks the same."
 msgstr "{name} 编码器中途放弃，视频改由处理器生成。速度较慢，画面一样。"
+
+msgid "The file came out too large, so it was made once more to fit."
+msgstr "文件太大了，所以重新做了一次让它符合大小。"
 
 msgid "These effects came with the project and aren't allowed on this computer, so the export is missing them: {strange}"
 msgstr "这些特效是随项目带来的，在这台电脑上未获允许，所以导出结果里没有它们：{strange}"
@@ -1134,6 +1137,9 @@ msgstr "连不上 Freesound：curl 程序没有启动"
 
 # ---------- lang.rs ----------
 
+msgid "Upright"
+msgstr "竖屏"
+
 msgid "Video"
 msgstr "视频"
 
@@ -1246,6 +1252,9 @@ msgstr "高光"
 
 msgid "Highlights"
 msgstr "高光"
+
+msgid "Rough cut"
+msgstr ""
 
 # ---------- media/hardware.rs ----------
 
@@ -5910,6 +5919,85 @@ msgstr "你的文字"
 msgid "Text"
 msgstr "文字"
 
+# ---------- model/text_styles.rs ----------
+
+msgid "Plain"
+msgstr "朴素"
+
+msgid "Your text"
+msgstr "你的文字"
+
+msgid "Title"
+msgstr "标题"
+
+msgid "TITLE"
+msgstr "标题"
+
+msgid "Subtitle"
+msgstr "副标题"
+
+msgid "What was said"
+msgstr "说话内容"
+
+msgid "Caption"
+msgstr "字幕"
+
+msgid "Say it loud"
+msgstr "大声说出来"
+
+msgid "Yellow caption"
+msgstr "黄色字幕"
+
+msgid "Lower third"
+msgstr "人名条"
+
+msgid "Name\nWhat they do"
+msgstr "姓名\n职业身份"
+
+msgid "Name tag"
+msgstr "名牌"
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "名字"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "人名"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Quote"
+msgstr "引用"
+
+msgid "“Something\nworth quoting”"
+msgstr "“值得引用的\n一句话”"
+
+msgid "Meme"
+msgstr "表情包"
+
+msgid "TOP TEXT"
+msgstr "上方文字"
+
+msgid "Alert"
+msgstr "警示"
+
+msgid "WATCH THIS"
+msgstr "快看这里"
+
+msgid "Comic"
+msgstr "漫画"
+
+msgid "BOOM!"
+msgstr "轰！"
+
+msgid "Soft shadow"
+msgstr "柔和阴影"
+
+msgid "Good morning"
+msgstr "早上好"
+
 # ---------- model/timeline.rs ----------
 
 msgid "This timeline is still empty"
@@ -7184,9 +7272,6 @@ msgstr "移除选区，保留空隙"
 
 msgid "Remove the range and close the gap"
 msgstr "移除选区并合上空隙"
-
-msgid "Quote"
-msgstr "引用"
 
 msgid "Split at playhead"
 msgstr "在播放头处分割"
@@ -8544,17 +8629,6 @@ msgstr "另一个软件接着用你的剪辑点、轨道、声音和关键帧继
 msgid "For"
 msgstr "目标"
 
-msgctxt "in the video"
-msgid "Name"
-msgstr "名字"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "人名"
-
-msgid "Name"
-msgstr "名称"
-
 msgid "Folder"
 msgstr "文件夹"
 
@@ -8638,6 +8712,413 @@ msgstr "{name} 图片"
 msgid "{name} stems"
 msgstr "{name} 分轨"
 
+# ---------- ui/export/details.rs ----------
+
+msgid "Format"
+msgstr "格式"
+
+msgid "Plays everywhere"
+msgstr "到处都能播放"
+
+msgid "For players on a computer. A file that was cut off still plays"
+msgstr "用于电脑上的播放器。中途中断的文件也能播放"
+
+msgid "Chapters"
+msgstr "章节"
+
+msgid "Make chapters of the {marks} markers"
+msgstr "用这 {marks} 个标记生成章节"
+
+msgid "Players show them as places to jump to"
+msgstr "播放器把它们显示为可跳转的位置"
+
+msgid "Watermark"
+msgstr "水印"
+
+msgid "Small rustcut logo in the corner"
+msgstr "角落里的小号 rustcut 标志"
+
+msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
+msgstr "让别人知道 rustcut。在你关闭之前，你的所有视频都会带上它。"
+
+msgid "Other files"
+msgstr "其他文件"
+
+msgid "Also as"
+msgstr "另存为"
+
+msgid "One press of the button makes all of these files, one after the other"
+msgstr "按一次按钮，依次生成所有这些文件"
+
+msgid "A small one to send: 480 pixels, 20 pictures a second"
+msgstr "一个便于发送的小文件：480 像素，每秒 20 帧"
+
+msgid "Keep these settings"
+msgstr "保留这些设置"
+
+msgid "It gets a line of its own among the goals above"
+msgstr "它会在上面的目标里单独占一行"
+
+msgid "Resolution"
+msgstr "分辨率"
+
+msgid "Same as project, {w} x {h}"
+msgstr "与项目相同，{w} x {h}"
+
+msgid "Own size, {w} x {h}"
+msgstr "自定义尺寸，{w} x {h}"
+
+msgid "Same as project"
+msgstr "跟随项目"
+
+msgid "Own size"
+msgstr "自定义尺寸"
+
+msgid "W "
+msgstr "宽 "
+
+msgid "Exact width"
+msgstr "精确宽度"
+
+msgid "H "
+msgstr "高 "
+
+msgid "Exact height"
+msgstr "精确高度"
+
+msgid "Another shape than the project, so there are bars beside the video. The picture shows them."
+msgstr "画幅与项目不同，所以视频两侧会有黑边。预览图里能看到。"
+
+msgid "Frame rate"
+msgstr "帧率"
+
+msgid "Same as project, {}"
+msgstr "与项目相同，{}"
+
+msgid "{} frames per second"
+msgstr "每秒 {} 帧"
+
+msgid "Exact frame rate"
+msgstr "精确帧率"
+
+msgid "Quality"
+msgstr "质量"
+
+msgid "Smaller file"
+msgstr "文件更小"
+
+msgid "For sending in a chat"
+msgstr "用于聊天发送"
+
+msgid "Recommended"
+msgstr "推荐"
+
+msgid "Looks very good everywhere"
+msgstr "在哪里看都很清晰"
+
+msgid "Best"
+msgstr "最佳"
+
+msgid "Hard to tell from the original, large file"
+msgstr "与原片难分辨，文件大"
+
+msgid "Original"
+msgstr "原画"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "只做过剪切的片段直接复制画面，无损且快得多"
+
+msgid "Set size by"
+msgstr "大小控制方式"
+
+msgid "The file gets as large as it takes"
+msgstr "文件需要多大就多大"
+
+msgid "Bitrate"
+msgstr "码率"
+
+msgid "A fixed amount of data per second, when a site asks for it"
+msgstr "每秒固定的数据量，网站有要求时使用"
+
+msgid "File size"
+msgstr "文件大小"
+
+msgid "Never larger than this, for chats and mail"
+msgstr "绝不超过这个大小，方便发聊天和邮件"
+
+msgid " MB"
+msgstr " MB"
+
+msgid " Mbit/s"
+msgstr " Mbit/s"
+
+msgid "YouTube suggests 8 for 1080p and 45 for 4K"
+msgstr "YouTube 建议 1080p 用 8，4K 用 45"
+
+msgid "Encoder"
+msgstr "编码器"
+
+msgid "Automatic: {}"
+msgstr "自动：{}"
+
+msgid "Finding out what this computer can do"
+msgstr "正在检测这台电脑的能力"
+
+msgid "Sound quality"
+msgstr "音质"
+
+msgid "{} kbit/s"
+msgstr "{} kbit/s"
+
+msgid "{k} kbit/s"
+msgstr "{k} kbit/s"
+
+msgid "Speakers"
+msgstr "声道"
+
+msgid "All {wide} of the project"
+msgstr "项目的全部 {wide}"
+
+msgid "Two"
+msgstr "双声道"
+
+msgid "Everything mixed down to left and right, plays everywhere"
+msgstr "全部混合到左右声道，到处都能播放"
+
+msgid "One mix"
+msgstr "单个混音"
+
+msgid "The sound as you hear it"
+msgstr "就是你听到的声音"
+
+msgid "Each track"
+msgstr "每条轨道"
+
+msgid "A file for every track that can be heard, also through its group"
+msgstr "每条听得到的轨道各一个文件，经编组发声的也算"
+
+msgid "Each group"
+msgstr "每个编组"
+
+msgid "A file for every group and shared effect, and for tracks that are in no group"
+msgstr "每个编组和共享效果各一个文件，未编组的轨道也各一个"
+
+msgid "Files"
+msgstr "文件"
+
+msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
+msgstr "全部从同一时刻开始。包含效果、推子、闪避和主音量，但不含主限幅器。"
+
+msgid "Not included"
+msgstr "不包含"
+
+msgid "Their track is hidden"
+msgstr "它们的轨道已隐藏"
+
+msgid "In the picture"
+msgstr "嵌在画面里"
+
+msgid "Always visible, on every phone and site"
+msgstr "在任何手机和网站上都始终可见"
+
+msgid "Can be turned off"
+msgstr "可以关闭"
+
+msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
+msgstr "作为文件里单独的轨道。VLC 这类播放器会显示，很多网站和手机不会"
+
+# ---------- ui/export/goal.rs ----------
+
+msgid "Highest quality"
+msgstr "最高画质"
+
+# ---------- ui/export/going.rs ----------
+
+msgid "{n} seconds"
+msgstr "{n} 秒"
+
+msgid "a minute"
+msgstr "1 分钟"
+
+msgid "{n} minutes"
+msgstr "{n} 分钟"
+
+msgid "{h} h {m} min"
+msgstr "{h} 小时 {m} 分钟"
+
+msgid "Stopping"
+msgstr "正在停止"
+
+msgid "About {time} left"
+msgstr "大约还剩 {time}"
+
+msgid "Starting"
+msgstr "正在开始"
+
+msgid "You can close this window and keep editing."
+msgstr "可以关掉这个窗口继续剪辑。"
+
+msgid ", {speed:.0} frames per second"
+msgstr "，每秒 {speed:.0} 帧"
+
+msgid "Encoder: {}"
+msgstr "编码器：{}"
+
+msgid "Worth another look before you send it"
+msgstr "发出去之前值得再看一眼"
+
+msgid "black"
+msgstr "黑屏"
+
+msgid "Nothing but black, and no fade around it. Often a gap between two clips"
+msgstr "只有黑色，前后也没有淡化。常常是两个片段之间的空隙"
+
+msgid "silence"
+msgstr "静音"
+
+msgid "No sound at all for more than three seconds"
+msgstr "超过三秒完全没有声音"
+
+msgid "too loud"
+msgstr "太响"
+
+msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
+msgstr "这里声音的波峰被削掉了，可能会有爆音。混音器里的限幅器可以防止"
+
+msgid ", {:.0} s"
+msgstr "，{:.0} 秒"
+
+msgid "and {} more"
+msgstr "还有 {} 处"
+
+msgid "This video was made from another timeline, open that one first"
+msgstr "这个视频是从另一条时间线导出的，请先打开那条时间线"
+
+msgid "Copied. Paste it into a chat, a mail or a folder"
+msgstr "已复制。粘贴到聊天、邮件或文件夹里即可"
+
+msgid "The file could not be copied: {e}"
+msgstr "无法复制文件：{e}"
+
+msgid "Opens it with the player of your system"
+msgstr "用系统自带的播放器打开"
+
+msgid "Your files are ready"
+msgstr "文件已就绪"
+
+msgid "Your export is ready"
+msgstr "导出完成"
+
+msgid "{}, finished in {}"
+msgstr "{}，用时 {}"
+
+msgid "Open folder"
+msgstr "打开文件夹"
+
+msgid "Play"
+msgstr "播放"
+
+msgid "Then paste it into a chat, a mail or a folder"
+msgstr "然后粘贴到聊天、邮件或文件夹里"
+
+msgid "Copy the file"
+msgstr "复制文件"
+
+msgid "Export again"
+msgstr "再次导出"
+
+msgid "Back to the settings, they are as you left them"
+msgstr "返回设置，一切保持原样"
+
+msgid "The export did not work"
+msgstr "导出失败"
+
+msgid "Nothing was left behind, and an older file with this name is untouched."
+msgstr "没有留下任何残余文件，同名的旧文件原封未动。"
+
+msgid "Back to the settings"
+msgstr "返回设置"
+
+msgid "Copy the message"
+msgstr "复制信息"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "Details for a bug report"
+msgstr "用于反馈问题的详细信息"
+
+# ---------- ui/export/list.rs ----------
+
+msgid "{w} x {h} at {fps} fps"
+msgstr "{w} x {h}，{fps} fps"
+
+msgid "Full detail, {shape}"
+msgstr "完整细节，{shape}"
+
+msgid "Upright, {shape}"
+msgstr "竖屏，{shape}"
+
+msgid "Never more than {limit}, {shape}"
+msgstr "不超过 {limit}，{shape}"
+
+msgid "{} MB"
+msgstr "{} MB"
+
+msgid "Copies your clips as they are, without loss and fast"
+msgstr "原样复制你的片段，无损又快"
+
+msgid "Hard to tell from the original, {shape}"
+msgstr "和原片几乎看不出区别，{shape}"
+
+msgid "Your own settings"
+msgstr "你自己的设置"
+
+msgid "{name}, changed"
+msgstr "{name}（已修改）"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Changed under All settings."
+msgstr "已在“全部设置”里修改。"
+
+msgid "What Discord takes from you. For another limit type it under All settings"
+msgstr "Discord 允许你上传的大小。其他上限请在“全部设置”里输入"
+
+msgid "This video is long for so few bytes, so it will look blurred. A marked part of it looks better."
+msgstr "这么小的体积对这条长视频来说太少，画面会发糊。只导出选区会更清楚。"
+
+msgid "Takes this line away. The settings stay as they are now"
+msgstr "移除这一行。设置保持现状"
+
+msgid "Fill the screen"
+msgstr "铺满屏幕"
+
+msgid "What reaches past the sides is cut off, the picture shows it dark"
+msgstr "超出两侧的部分会被裁掉，预览图里显示为暗色"
+
+msgid "Show all of it"
+msgstr "完整显示"
+
+msgid "The whole picture in the middle, blurred above and below"
+msgstr "完整画面居中，上下虚化"
+
+msgid "Upright already:"
+msgstr "已有竖屏版本："
+
+msgid "Export this timeline instead"
+msgstr "改为导出这条时间线"
+
+msgid "Makes an upright timeline out of this one and opens it, so you can move what is not in the picture"
+msgstr "从这条时间线生成一条竖屏时间线并打开，方便你移动画面外的内容"
+
+msgid "Adjust it by hand"
+msgstr "手动调整"
+
+msgid "This is an upright timeline of its own. Move what isn't in the picture, then press Export"
+msgstr "这是一条独立的竖屏时间线。把画面外的内容移进来，然后点“导出”"
+
 # ---------- ui/export/mod.rs ----------
 
 msgid "PNG pictures in a new folder"
@@ -8682,47 +9163,14 @@ msgstr "当前帧图片"
 msgid ", {} long"
 msgstr "，时长 {}"
 
-msgid "Give the video a name."
-msgstr "给视频起个名字。"
+msgid "All settings"
+msgstr "全部设置"
 
-msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
-msgstr "DNxHR 至少要 256 x 120。ProRes 可以更小。"
+msgid "Everything, {}"
+msgstr "全部，{}"
 
-msgid "This computer can't write this format. Choose another one under More."
-msgstr "这台电脑写不了这种格式。请在“更多”里换一种。"
-
-msgid "The marked range is empty."
-msgstr "选区是空的。"
-
-msgid ", marked range only"
-msgstr "，仅选区"
-
-msgid ", {bits} bit"
-msgstr "，{bits} bit"
-
-msgid ", also as {}"
-msgstr "，另存为 {}"
-
-msgid "{what}, about {}"
-msgstr "{what}，约 {}"
-
-msgid "This name is taken, so this export becomes {}."
-msgstr "这个名称已被占用，所以本次导出为 {}。"
-
-msgid "{} is already there. You will be asked what to do with it."
-msgstr "{} 已经存在。之后会问你怎么处理。"
-
-msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
-msgstr "很长的 GIF 会变得巨大，还很占内存。最好只标记一小段。"
-
-msgid "The folder will be called {}."
-msgstr "文件夹将命名为 {}。"
-
-msgid "Copied pictures are as large as in their files."
-msgstr "直接复制的画面保持文件里的原始尺寸。"
-
-msgid "The actual size depends on what is in the video."
-msgstr "实际大小取决于视频内容。"
+msgid "Marked range, {} to {}"
+msgstr "选区，{} 到 {}"
 
 msgid "Ends with"
 msgstr "结束于"
@@ -8738,6 +9186,60 @@ msgstr "最后一个声音"
 
 msgid "All of the music, the picture stays black until it ends"
 msgstr "播完整段音乐，画面保持黑屏直到结束"
+
+msgid "Give the video a name."
+msgstr "给视频起个名字。"
+
+msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
+msgstr "DNxHR 至少要 256 x 120。ProRes 可以更小。"
+
+msgid "This computer can't write this format. Choose another one under All settings."
+msgstr "这台电脑写不出这种格式。请在“全部设置”里换一种。"
+
+msgid "The marked range is empty."
+msgstr "选区是空的。"
+
+msgid "The video is too long for such a small file. Mark a part of it, or allow a larger file."
+msgstr "视频太长，文件这么小装不下。请只选一部分，或放宽文件大小。"
+
+msgid ", marked range only"
+msgstr "，仅选区"
+
+msgid ", {bits} bit"
+msgstr "，{bits} bit"
+
+msgid ", also as {}"
+msgstr "，另存为 {}"
+
+msgid ", takes about {time}"
+msgstr "，大约需要 {time}"
+
+msgid "{what}, about {}"
+msgstr "{what}，约 {}"
+
+msgid "This name is taken, so this export becomes {}."
+msgstr "这个名称已被占用，所以本次导出为 {}。"
+
+msgid "Only {} are free in this folder, that may not be enough."
+msgstr "这个文件夹只剩 {} 空间，可能不够。"
+
+msgid "{} is already there. You will be asked what to do with it."
+msgstr "{} 已经存在。之后会问你怎么处理。"
+
+msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
+msgstr "很长的 GIF 会变得巨大，还很占内存。最好只标记一小段。"
+
+msgid "The folder will be called {}."
+msgstr "文件夹将命名为 {}。"
+
+msgid "It never gets larger than you allow."
+msgstr "绝不会超过你允许的大小。"
+
+msgid "Copied pictures are as large as in their files."
+msgstr "直接复制的画面保持文件里的原始尺寸。"
+
+msgid "The actual size depends on what is in the video."
+msgstr "实际大小取决于视频内容。"
 
 msgid "The sound is {long} longer than the video and fades out with the last picture."
 msgstr "声音比视频长 {long}，会随最后一个画面淡出。"
@@ -8778,288 +9280,6 @@ msgstr "复制署名"
 msgid "Copied, paste it into the description of your video"
 msgstr "已复制，粘贴到视频简介里即可"
 
-msgid "Resolution"
-msgstr "分辨率"
-
-msgid "Same as project, {w} x {h}"
-msgstr "与项目相同，{w} x {h}"
-
-msgid "Own size, {w} x {h}"
-msgstr "自定义尺寸，{w} x {h}"
-
-msgid "Frame rate"
-msgstr "帧率"
-
-msgid "Same as project, {}"
-msgstr "与项目相同，{}"
-
-msgid "{} frames per second"
-msgstr "每秒 {} 帧"
-
-msgid "Quality"
-msgstr "质量"
-
-msgid "Smaller file"
-msgstr "文件更小"
-
-msgid "For sending in a chat"
-msgstr "用于聊天发送"
-
-msgid "Recommended"
-msgstr "推荐"
-
-msgid "Looks very good everywhere"
-msgstr "在哪里看都很清晰"
-
-msgid "Best"
-msgstr "最佳"
-
-msgid "Hard to tell from the original, large file"
-msgstr "与原片难分辨，文件大"
-
-msgid "Original"
-msgstr "原画"
-
-msgid "Copies the pictures of clips that were only cut, without loss and much faster"
-msgstr "只做过剪切的片段直接复制画面，无损且快得多"
-
-msgid "Format"
-msgstr "格式"
-
-msgid "Also as"
-msgstr "另存为"
-
-msgid "One press of the button makes all of these files, one after the other"
-msgstr "按一次按钮，依次生成所有这些文件"
-
-msgid "A small one to send: 480 pixels, 20 pictures a second"
-msgstr "一个便于发送的小文件：480 像素，每秒 20 帧"
-
-msgid "One mix"
-msgstr "单个混音"
-
-msgid "The sound as you hear it"
-msgstr "就是你听到的声音"
-
-msgid "Each track"
-msgstr "每条轨道"
-
-msgid "A file for every track that can be heard, also through its group"
-msgstr "每条听得到的轨道各一个文件，经编组发声的也算"
-
-msgid "Each group"
-msgstr "每个编组"
-
-msgid "A file for every group and shared effect, and for tracks that are in no group"
-msgstr "每个编组和共享效果各一个文件，未编组的轨道也各一个"
-
-msgid "Files"
-msgstr "文件"
-
-msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
-msgstr "全部从同一时刻开始。包含效果、推子、闪避和主音量，但不含主限幅器。"
-
-msgid "Not included"
-msgstr "不包含"
-
-msgid "Their track is hidden"
-msgstr "它们的轨道已隐藏"
-
-msgid "In the picture"
-msgstr "嵌在画面里"
-
-msgid "Always visible, on every phone and site"
-msgstr "在任何手机和网站上都始终可见"
-
-msgid "Can be turned off"
-msgstr "可以关闭"
-
-msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
-msgstr "作为文件里单独的轨道。VLC 这类播放器会显示，很多网站和手机不会"
-
-msgid "My presets"
-msgstr "我的预设"
-
-msgid "Type a name and save one"
-msgstr "输入名称后保存一个"
-
-msgid "name for a new preset"
-msgstr "新预设名称"
-
-msgid "Save these settings"
-msgstr "保存这些设置"
-
-msgid "Plays everywhere"
-msgstr "到处都能播放"
-
-msgid "For players on a computer. A file that was cut off still plays"
-msgstr "用于电脑上的播放器。中途中断的文件也能播放"
-
-msgid "Everything, {}"
-msgstr "全部，{}"
-
-msgid "Marked range"
-msgstr "选区"
-
-msgid "Marked range, {} to {}"
-msgstr "选区，{} 到 {}"
-
-msgid "Mark a start and an end on the timeline first"
-msgstr "请先在时间线上标记起点和终点"
-
-msgid "Exact size"
-msgstr "精确尺寸"
-
-msgid "different shape from the project"
-msgstr "画面比例与项目不同"
-
-msgid "Exact frame rate"
-msgstr "精确帧率"
-
-msgid "Set size by"
-msgstr "大小控制方式"
-
-msgid "Bitrate"
-msgstr "码率"
-
-msgid "A fixed amount of data per second, when a site asks for it"
-msgstr "每秒固定的数据量，网站有要求时使用"
-
-msgid " Mbit/s"
-msgstr " Mbit/s"
-
-msgid "YouTube suggests 8 for 1080p and 45 for 4K"
-msgstr "YouTube 建议 1080p 用 8，4K 用 45"
-
-msgid "Exact quality"
-msgstr "精确质量"
-
-msgid "Encoder"
-msgstr "编码器"
-
-msgid "Automatic: {}"
-msgstr "自动：{}"
-
-msgid "Finding out what this computer can do"
-msgstr "正在检测这台电脑的能力"
-
-msgid "Watermark"
-msgstr "水印"
-
-msgid "Small rustcut logo in the corner"
-msgstr "角落里的小号 rustcut 标志"
-
-msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
-msgstr "让别人知道 rustcut。在你关闭之前，你的所有视频都会带上它。"
-
-msgid "Chapters"
-msgstr "章节"
-
-msgid "Make chapters of the {marks} markers"
-msgstr "用这 {marks} 个标记生成章节"
-
-msgid "Players show them as places to jump to"
-msgstr "播放器把它们显示为可跳转的位置"
-
-msgid "Speakers"
-msgstr "声道"
-
-msgid "All {wide} of the project"
-msgstr "项目的全部 {wide}"
-
-msgid "Two"
-msgstr "双声道"
-
-msgid "Everything mixed down to left and right, plays everywhere"
-msgstr "全部混合到左右声道，到处都能播放"
-
-msgid "Sound quality"
-msgstr "音质"
-
-msgid "{} kbit/s"
-msgstr "{} kbit/s"
-
-msgid "{k} kbit/s"
-msgstr "{k} kbit/s"
-
-msgid "Stopping"
-msgstr "正在停止"
-
-msgid "{} left, {speed:.0} frames per second"
-msgstr "剩余 {}，每秒 {speed:.0} 帧"
-
-msgid "Starting"
-msgstr "正在开始"
-
-msgid "Encoder: {}. "
-msgstr "编码器：{}。 "
-
-msgid "{by}You can close this window and keep editing."
-msgstr "{by}可以关闭这个窗口继续剪辑。"
-
-msgid "Worth another look before you send it"
-msgstr "发出去之前值得再看一眼"
-
-msgid "black"
-msgstr "黑屏"
-
-msgid "Nothing but black, and no fade around it. Often a gap between two clips"
-msgstr "只有黑色，前后也没有淡化。常常是两个片段之间的空隙"
-
-msgid "silence"
-msgstr "静音"
-
-msgid "No sound at all for more than three seconds"
-msgstr "超过三秒完全没有声音"
-
-msgid "too loud"
-msgstr "太响"
-
-msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
-msgstr "这里声音的波峰被削掉了，可能会有爆音。混音器里的限幅器可以防止"
-
-msgid ", {:.0} s"
-msgstr "，{:.0} 秒"
-
-msgid "and {} more"
-msgstr "还有 {} 处"
-
-msgid "This video was made from another timeline, open that one first"
-msgstr "这个视频是从另一条时间线导出的，请先打开那条时间线"
-
-msgid "Your files are ready"
-msgstr "文件已就绪"
-
-msgid "Your export is ready"
-msgstr "导出完成"
-
-msgid "{}, finished in {}"
-msgstr "{}，用时 {}"
-
-msgid "Open folder"
-msgstr "打开文件夹"
-
-msgid "Open file"
-msgstr "打开文件"
-
-msgid "Export again"
-msgstr "再次导出"
-
-msgid "The export did not work"
-msgstr "导出失败"
-
-msgid "Nothing was left behind, and an older file with this name is untouched."
-msgstr "没有留下任何残余文件，同名的旧文件原封未动。"
-
-msgid "Details for a bug report"
-msgstr "用于反馈问题的详细信息"
-
-msgid "Copy the message"
-msgstr "复制信息"
-
-msgid "Copied"
-msgstr "已复制"
-
 # ---------- ui/export/original.rs ----------
 
 msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
@@ -9086,8 +9306,8 @@ msgstr "片段可能会稍微提前开始"
 msgid "Up to {:.1} s, where a key frame is."
 msgstr "最多 {:.1} 秒，从关键帧处开始。"
 
-msgid "So it is encoded in the best quality instead."
-msgstr "所以改为以最佳质量编码。"
+msgid "The clips can't be copied as they are. {why} So the video is encoded in the best quality."
+msgstr "片段无法原样复制。{why} 因此视频会以最佳质量编码。"
 
 msgid "Copy it and let clips begin up to {off:.1} s earlier"
 msgstr "直接复制，片段最多提前 {off:.1} 秒开始"
@@ -9097,6 +9317,11 @@ msgstr "后面的内容会顺移让位，什么都不会丢。下方的音乐保
 
 msgid "Show the place"
 msgstr "查看位置"
+
+# ---------- ui/export/picture.rs ----------
+
+msgid "Look through the video"
+msgstr "浏览视频"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9150,6 +9375,9 @@ msgstr "{all} 个导出中有 {bad} 个失败"
 
 msgid "Remove it from the list"
 msgstr "从列表中移除"
+
+msgid "Open file"
+msgstr "打开文件"
 
 msgid "Try again"
 msgstr "重试"
@@ -9375,6 +9603,9 @@ msgstr "文件还在复制。请等它完成，或先停止"
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
 msgstr "时间线还在写入。请等它完成，或先停止"
+
+msgid "The AI is still exporting. Wait for it, or end it with the button at the top"
+msgstr "AI 还在导出。请等它完成，或用顶部按钮结束"
 
 msgid "An export is still running"
 msgstr "还有一个导出正在进行"
@@ -10252,9 +10483,6 @@ msgstr "关闭"
 msgid "Double"
 msgstr "再加一份"
 
-msgid "Reset"
-msgstr "重置"
-
 msgid "This version does not know this effect. It stays in the project for one that does."
 msgstr "这个版本不认识这个特效。它会保留在项目里，留给认识它的版本。"
 
@@ -10585,12 +10813,6 @@ msgstr "在播放器里画出形状。单击生成尖角，按住拖动生成曲
 
 msgid "{} points"
 msgstr "{} 个点"
-
-msgid "W "
-msgstr "宽 "
-
-msgid "H "
-msgstr "高 "
 
 # ---------- ui/inspector/material.rs ----------
 
@@ -12105,9 +12327,6 @@ msgstr "移除它添加的全部内容，别的不动"
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
 msgstr "它由下方以及“动画”和“速度”标签页里的设置组成。都可以手动修改"
 
-msgid "Your text"
-msgstr "你的文字"
-
 # ---------- ui/library/effects.rs ----------
 
 msgid "Search effects"
@@ -12762,66 +12981,6 @@ msgstr "在时间线上放两个或更多图片或视频并选中，它们就会
 
 # ---------- ui/library/text.rs ----------
 
-msgid "Plain"
-msgstr "朴素"
-
-msgid "Title"
-msgstr "标题"
-
-msgid "TITLE"
-msgstr "标题"
-
-msgid "Subtitle"
-msgstr "副标题"
-
-msgid "What was said"
-msgstr "说话内容"
-
-msgid "Caption"
-msgstr "字幕"
-
-msgid "Say it loud"
-msgstr "大声说出来"
-
-msgid "Yellow caption"
-msgstr "黄色字幕"
-
-msgid "Lower third"
-msgstr "人名条"
-
-msgid "Name\nWhat they do"
-msgstr "姓名\n职业身份"
-
-msgid "Name tag"
-msgstr "名牌"
-
-msgid "“Something\nworth quoting”"
-msgstr "“值得引用的\n一句话”"
-
-msgid "Meme"
-msgstr "表情包"
-
-msgid "TOP TEXT"
-msgstr "上方文字"
-
-msgid "Alert"
-msgstr "警示"
-
-msgid "WATCH THIS"
-msgstr "快看这里"
-
-msgid "Comic"
-msgstr "漫画"
-
-msgid "BOOM!"
-msgstr "轰！"
-
-msgid "Soft shadow"
-msgstr "柔和阴影"
-
-msgid "Good morning"
-msgstr "早上好"
-
 msgid "From an SRT, VTT or ASS file, or written here"
 msgstr "来自 SRT、VTT 或 ASS 文件，或在这里手写"
 
@@ -13231,6 +13390,65 @@ msgstr "目前整体"
 
 msgid "{}  {:.1} LUFS, peak {:.1} dB"
 msgstr "{}  {:.1} LUFS，峰值 {:.1} dB"
+
+# ---------- ui/mcp.rs ----------
+
+msgid "Control by an AI"
+msgstr "让 AI 控制"
+
+msgid "Let it see and edit the open project"
+msgstr "让它查看和编辑打开的项目"
+
+msgid "Programs can't reach rustcut: {e}"
+msgstr "程序连不上 rustcut：{e}"
+
+msgid "An AI"
+msgstr "AI"
+
+msgid "End the connection to {name}"
+msgstr "结束与 {name} 的连接"
+
+msgid "End the connection"
+msgstr "结束连接"
+
+msgid "This AI sees the open project and can edit it. {key} takes back what it does"
+msgstr "这个 AI 能看到打开的项目并进行编辑。{key} 可撤销它的操作"
+
+msgid "{name} has no access any more"
+msgstr "{name} 已没有访问权限"
+
+msgid "Listening"
+msgstr "正在监听"
+
+msgid "Looking through the video"
+msgstr "正在浏览视频"
+
+msgid "May {name} edit this project?"
+msgstr "允许 {name} 编辑这个项目吗？"
+
+msgid "It cuts, adds and exports until it's done or you end it with the button at the top. You see every change, and {key} takes it back. It can't delete or replace files."
+msgstr "它会剪切、添加、导出，直到完成或你用顶部按钮结束。每处改动你都能看到，按 {key} 可撤销。它不能删除或替换文件。"
+
+msgid "The name is what the program calls itself."
+msgstr "名称由该程序自己提供。"
+
+msgid "Allow"
+msgstr "允许"
+
+msgid "Only let it read"
+msgstr "只允许读取"
+
+msgid "Claude Code: run this once in a terminal, then start Claude Code again"
+msgstr "Claude Code：在终端里运行一次这条命令，然后重新启动 Claude Code"
+
+msgid "Claude Desktop and other programs: put this into their file for MCP servers"
+msgstr "Claude Desktop 和其他程序：把这段写进它们的 MCP 服务器配置文件"
+
+msgid "Then open your project here and ask it for something, for example: \"Take out the pauses and put captions on it\". Leave rustcut open while it works."
+msgstr "然后在这里打开你的项目，向它提要求，例如：“删掉停顿，加上字幕”。它工作时请保持 rustcut 打开。"
+
+msgid "Add a folder"
+msgstr "添加文件夹"
 
 # ---------- ui/mixer/effects.rs ----------
 
@@ -14429,9 +14647,6 @@ msgstr "你的声音比视频晚多少进入录音"
 msgid "Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone"
 msgstr "从扬声器发出哨声，并监听它何时到达。需要音箱，或把耳机凑近麦克风"
 
-msgid "Listening"
-msgstr "正在监听"
-
 msgid "Measure"
 msgstr "测量"
 
@@ -14646,9 +14861,6 @@ msgid "Rough cut {percent}%"
 msgstr ""
 
 msgid "The rough cut is ready"
-msgstr ""
-
-msgid "Rough cut"
 msgstr ""
 
 msgid "Looking through the footage"
@@ -15392,6 +15604,18 @@ msgstr "Freesound 密钥"
 
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "系统没有可存放这些内容的密钥环，所以它们保存在设置文件里，只有你能读取"
+
+msgid "An assistant such as Claude works on it while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing can connect"
+msgstr "Claude 这类助手在你眼前操作项目。它索要的内容（你视频里的文字和画面）会发给其背后的公司。除此之外什么都不会发出；关闭时任何程序都连不上"
+
+msgid "It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others"
+msgstr "它可以从项目文件夹和项目文件所在文件夹里添加视频、图片和声音。在这里可以再开放其他文件夹"
+
+msgid "Folders for the AI"
+msgstr "AI 可用的文件夹"
+
+msgid "Connect a program"
+msgstr "连接程序"
 
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "不带任何偏色的灰，旁边的视频颜色看起来才准"

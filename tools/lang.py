@@ -21,14 +21,14 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 # Files whose texts nobody sees in the window: the command line, lists for ffmpeg, shaders, tests.
 NOT_SHOWN = re.compile(
-    r"tests?\.rs$|/tests/|walk\.rs$|ui/agree\.rs$|_tests\.rs$|src/(cli|presence)\.rs|model/(fuzz|hostile)\.rs|media/(formats|hdr|spec|thumbs|tools)\.rs"
+    r"tests?\.rs$|/tests/|walk\.rs$|ui/agree\.rs$|_tests\.rs$|src/(cli|presence)\.rs|src/mcp/|model/(fuzz|hostile)\.rs|media/(formats|hdr|spec|thumbs|tools)\.rs"
     r"|render/(footage|chain|blur|text)\.rs|render/chain/|export/(globe|awake)\.rs|ui/(keys|mac|widgets/icons)\.rs|ui/settings/presets\.rs"
 )
 
 # Calls whose strings are for the program and not for people.
 HIDDEN = set("""expect env var_os var contains starts_with ends_with split split_once strip_prefix strip_suffix trim_end_matches
     unique id_salt make_persistent_id from_id_salt load_texture join arg args push_id cfg serde ns_string transmute get insert
-    include_str include_bytes copy_text class_addMethod unreachable eprintln println print panic assert assert_eq assert_ne
+    include_str include_bytes copy_text class_addMethod unreachable eprintln println print panic compile_error assert assert_eq assert_ne
     with_extension dropdown our_dir extension is_none_or contains_key eq_ignore_ascii_case link from_hash_of key with_title run_native
     pretty parse value slot unwrap_or_default modal concat t tf text_in writeln write eq all env_remove words change own now rename_all
     split_terminator debug_assert Some_key user_of bind by_name add_bus preset with keyed asks look_for beside open_first open_part refused Tab Named Details Job in_details spot""".split())
