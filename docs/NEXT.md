@@ -1,6 +1,6 @@
 # Where to go on
 
-Written on 27 December 2026, when work paused, and brought up to 0.4.0-beta.7 on 30 December. Nothing is half built: every branch is merged. Whoever goes on begins here.
+Written on 27 December 2026, when work paused, and brought up to 0.4.0-beta.8 on 1 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
 
 ## First: what people report
 
@@ -23,6 +23,11 @@ What a person hits goes before anything below. These parts are new and were only
 | Clicking on an object | A computer with nothing else to do, long clips, photos |
 | Scene changes | Films with much movement. The trailer of Sintel works |
 | Packs from others | A pull request from a stranger, a template in a pack |
+| Takes in one place, marks for repeated shots, chosen tracks | Windows and Mac by hand, real footage, an export with takes |
+| Comb lines, turned files, stretched pixels | A real old recording |
+| Search in everything that was said | Hours of real speech |
+| Key sequences, keys per panel, buttons of the mouse | A real mouse with side buttons |
+| The crash report with the crab | A real crash on Windows |
 | Several cameras, voice recording, beats | Real cameras, microphones and songs |
 
 ## Then, in this order
