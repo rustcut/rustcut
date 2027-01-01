@@ -20,7 +20,7 @@ const LOW: [f32; 3] = [0.0, 0.31, 2.5];
 const MIDDLE: [f32; 3] = [0.0, 0.0, 1.35];
 
 /// Ready texts by their kinds, in the order they are shown
-pub const TITLES: [Title; 12] = [
+pub const TITLES: [Title; 14] = [
     Title { name: "Name with a line", search: "lower third who person interview", secs: 5.0, seen: LEFT, make: with_a_line },
     Title { name: "Name on a bar", search: "lower third who person news", secs: 5.0, seen: LOW, make: on_a_bar },
     Title { name: "Typed name", search: "lower third typewriter person", secs: 5.0, seen: LEFT, make: typed },
@@ -28,6 +28,14 @@ pub const TITLES: [Title; 12] = [
     Title { name: "Falling letters", search: "bounce drop fun intro", secs: 4.0, seen: MIDDLE, make: falling },
     Title { name: "Decoded", search: "scramble hacker matrix random tech code", secs: 5.0, seen: MIDDLE, make: decoded },
     Title { name: "Counting up", search: "counter count up statistics subscribers views money", secs: 5.0, seen: MIDDLE, make: number },
+    Title { name: "Running clock", search: "timer stopwatch time seconds minutes count up font", secs: 10.0, seen: MIDDLE, make: clock_up },
+    Title {
+        name: "Time left",
+        search: "timer countdown clock seconds minutes count down font",
+        secs: 10.0,
+        seen: MIDDLE,
+        make: clock_down,
+    },
     Title { name: "Chapter", search: "section part episode heading", secs: 4.0, seen: [0.0, 0.0, 1.5], make: chapter },
     Title { name: "Word by word", search: "quote saying lines", secs: 5.0, seen: MIDDLE, make: quote },
     Title { name: "Chat", search: "message bubble messenger sms phone talk", secs: 6.0, seen: [0.0, 0.0, 1.5], make: chat },
@@ -211,6 +219,18 @@ fn number(m: &mut Make) {
     m.text(words, [0.5, 0.5 - 30.0 * k], soft(210.0, true), count).anim_in.push(pop);
     let what = m.motion(MotionKind::Rise, 0.7, 0.4);
     m.text(&sample("views in a week"), [0.5, 0.5 + 115.0 * k], TextStyle { color: ACCENT, ..soft(60.0, false) }, what);
+}
+
+/// a text that counts as long as it is there
+fn clock(m: &mut Make, words: &str, from: f64) {
+    let count = Motion { len: m.len, ease: Ease::Linear, from, ..m.motion(MotionKind::Counter, 1.0, 0.0) };
+    m.text(words, [0.5; 2], soft(210.0, true), count).anim_out.clear();
+}
+fn clock_up(m: &mut Make) {
+    clock(m, "0:10", 0.0);
+}
+fn clock_down(m: &mut Make) {
+    clock(m, "0:00", 10.0);
 }
 
 fn chapter(m: &mut Make) {

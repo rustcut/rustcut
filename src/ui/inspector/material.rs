@@ -46,6 +46,10 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
             _ => row::show(ed, ui, &sel, &s.name(), s),
         }
     }
+    if kind.key == "mat_timer" {
+        let hint = t!("With a font of your own: Text, “Running clock” or “Time left”");
+        ui.add(egui::Label::new(egui::RichText::new(hint).weak()).wrap());
+    }
     if kind.key == "mat_leader" || kind.key == "mat_timer" && now(ed, "way") == 1.0 {
         let start = now(ed, "start");
         fit(ed, ui, &sel, start);

@@ -14,6 +14,25 @@ struct Number {
     /// what is written in front of those
     whole: String,
     point: Option<char>,
+    /// how many parts a time has, like three in 1:20:00. 0 when it is no time
+    clock: usize,
+}
+
+/// A time like 1:30 or 1:20:00.5 at the beginning of this: how long it is, its parts and its seconds.
+fn time(text: &str) -> Option<(usize, usize, f64)> {
+    let end = text.find(|c| !figure(c) && c != ':').unwrap_or(text.len());
+    let parts: Vec<&str> = text[..end].split(':').collect();
+    let good = |p: &&str| p.len() == 2 && p.as_bytes()[0] < b'6';
+    if !(2..4).contains(&parts.len()) || !(1..4).contains(&parts[0].len()) || !parts[1..].iter().all(good) {
+        return None;
+    }
+    let secs = parts.iter().fold(0.0, |s, p| s * 60.0 + p.parse::<f64>().unwrap_or(0.0));
+    let places = text[end..].strip_prefix(['.', ',']).map_or(0, |t| t.find(|c| !figure(c)).unwrap_or(t.len()));
+    if !(1..4).contains(&places) {
+        return Some((end, parts.len(), secs));
+    }
+    let to = end + 1 + places;
+    Some((to, parts.len(), secs + text[end + 1..to].parse::<f64>().ok()? / 10f64.powi(places as i32)))
 }
 
 fn figure(c: char) -> bool {
@@ -43,6 +62,14 @@ fn numbers(text: &str) -> Vec<Number> {
     let mut out = vec![];
     let mut from = 0;
     while let Some(start) = text[from..].find(figure).map(|i| from + i) {
+        let inside = text[..start].ends_with(':');
+        if let Some((long, clock, value)) = time(&text[start..]).filter(|_| !inside) {
+            from = start + long;
+            let (whole, rest) = text[start..from].split_at(text[start..from].find(['.', ',']).unwrap_or(long));
+            let places = rest.len().saturating_sub(1);
+            out.push(Number { at: start..from, value, places, whole: whole.into(), point: rest.chars().next(), clock });
+            continue;
+        }
         let run = |at: usize| text[at..].find(|c| !figure(c)).map_or(text.len(), |i| at + i);
         let first = run(start);
         let mut end = first;
@@ -76,7 +103,28 @@ fn numbers(text: &str) -> Vec<Number> {
             places: rest.len().saturating_sub(1),
             whole: whole.into(),
             point: rest.chars().next(),
+            clock: 0,
         });
+    }
+    out
+}
+
+/// `v` seconds written the way `n` is. A clock shows a second when it is over, one that runs `down` while it lasts.
+fn clock(n: &Number, v: f64, down: bool) -> String {
+    let scale = 10f64.powi(n.places as i32);
+    let all = (v.abs() * scale).min(1e15);
+    let all = if down != (v < 0.0) { (all - 1e-6).ceil() } else { (all + 1e-6).floor() } as u64;
+    let (secs, rest) = (all / scale as u64, all % scale as u64);
+    let first = n.whole.find(':').unwrap_or(1);
+    let first = if n.whole.starts_with('0') { first } else { 1 };
+    let mut out = if v < 0.0 && all > 0 { "\u{2212}".to_string() } else { String::new() };
+    out += &if n.clock == 3 {
+        format!("{:0first$}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
+    } else {
+        format!("{:0first$}:{:02}", secs / 60, secs % 60)
+    };
+    if let Some(point) = n.point {
+        out += &format!("{point}{rest:0width$}", width = n.places);
     }
     out
 }
@@ -114,7 +162,8 @@ fn like(n: &Number, v: f64) -> String {
 pub fn count(text: &str, from: f64, x: f64) -> (String, Vec<(Range<usize>, usize)>) {
     let (mut out, mut done, mut told) = (String::new(), 0, vec![]);
     for n in numbers(text) {
-        let mut now = like(&n, from + (n.value - from) * x);
+        let v = from + (n.value - from) * x;
+        let mut now = if n.clock > 0 { clock(&n, v, n.value < from) } else { like(&n, v) };
         if text[n.at.clone()].starts_with('-') {
             now = now.replacen('\u{2212}', "-", 1);
         }
@@ -129,6 +178,11 @@ pub fn count(text: &str, from: f64, x: f64) -> (String, Vec<(Range<usize>, usize
 /// Is there something to count?
 pub fn counts(text: &str) -> bool {
     !numbers(text).is_empty()
+}
+
+/// The seconds of the first time in a text, like 90 for 1:30. None when there is none.
+pub fn time_in(text: &str) -> Option<f64> {
+    numbers(text).iter().find(|n| n.clock > 0).map(|n| n.value)
 }
 
 /// where byte `at` of a text is after `count`
@@ -196,6 +250,22 @@ mod tests {
     }
 
     #[test]
+    fn a_time_runs_like_a_clock() {
+        let up = |text: &str, x: f64| count(text, 0.0, x).0;
+        assert_eq!([0.0, 0.0166, 0.0167, 0.999, 1.0].map(|x| up("1:00", x)), ["0:00", "0:00", "0:01", "0:59", "1:00"]);
+        let down = |x: f64| count("0:00", 90.0, x).0;
+        assert_eq!([0.0, 0.01, 0.0112, 0.5, 0.999, 1.0].map(down), ["1:30", "1:30", "1:29", "0:45", "0:01", "0:00"]);
+        assert_eq!(up("Left 01:00:00,0!", 0.50001), "Left 00:30:00,0!");
+        assert_eq!(up("10:00.50", 0.1), "1:00.05");
+        // no time of a clock, or no time at all
+        assert_eq!([up("3:1", 0.0), up("1:75", 0.0), up("1:2:03", 0.0), up("12:30:45:10", 0.0)], ["0:0", "0:0", "0:0:00", "0:0:0:0"]);
+        for text in ["1:30", "007:05", "1:20:00.5", "0:59."] {
+            assert_eq!(up(text, 1.0), text);
+        }
+        assert_eq!((time_in("Back in 1:30"), time_in("130")), (Some(90.0), None));
+    }
+
+    #[test]
     fn down_and_over_zero() {
         assert_eq!(count("0", 10.0, 0.25).0, "8");
         assert_eq!(count("1,250", 1_000_000.0, 0.0).0, "1,000,000");
@@ -245,7 +315,7 @@ mod tests {
 
     #[test]
     fn any_text_survives() {
-        let signs: Vec<char> = "0123 .,'-\u{2212}\u{a0}a₽\n٣".chars().collect();
+        let signs: Vec<char> = "0123:.,'-\u{2212}\u{a0}a₽\n٣".chars().collect();
         let mut seed = 7u64;
         for _ in 0..20000 {
             let mut text = String::new();

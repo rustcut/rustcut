@@ -130,7 +130,7 @@ pub use blend::*;
 pub use bytes::*;
 pub use captions::*;
 pub use clip::*;
-pub use count::counts;
+pub use count::{counts, time_in};
 pub use credit::*;
 pub use curve::*;
 #[cfg(test)]
