@@ -131,6 +131,8 @@ impl Film {
         match Film::name(&self.m) {
             Ok(path) => {
                 self.take(&std::fs::read(&path).unwrap_or_default());
+                // the cache drops what nobody has used for a year
+                let _ = File::options().write(true).open(&path).and_then(|f| f.set_modified(std::time::SystemTime::now()));
                 self.cached = Some(path);
             }
             Err(e) => self.failed = Some(crate::model::plain(&e)),

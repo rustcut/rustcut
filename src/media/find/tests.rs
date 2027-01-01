@@ -78,6 +78,10 @@ fn finish(all: &[&Media]) -> LookedThrough {
         std::thread::sleep(Duration::from_millis(10));
     }
 }
+/// take it out of the cache, before it is deleted itself
+pub fn forget_seen(m: &Media) {
+    let _ = super::Film::name(m).map(std::fs::remove_file);
+}
 /// name and seconds. A picture that no other one needs is not decoded, so the first one of a shot may be a quarter of a second late.
 #[cfg(test)]
 fn ask(words: &str) -> Vec<(String, f64, f64)> {
@@ -136,11 +140,13 @@ fn looked_through_once_and_found_by_words() {
     assert_eq!(std::fs::read(&cached).unwrap().len(), whole.len());
 
     // another film under the same name
+    forget_seen(&a);
     film(&a.path, &["green"]);
     forget(&a.path);
     finish(&[&a]);
     assert_eq!(ask("blue"), [("a.mp4".into(), 0.0, 3.0)]);
     footage_wanted(&[], false);
+    [&a, &b, &photo].into_iter().for_each(forget_seen);
     clear(&d);
 }
 

@@ -1,6 +1,6 @@
 //! Footage is found by words, from the switch to the timeline, in the whole window. The network of the tests knows colours.
 use super::*;
-use crate::media::coloured::film;
+use crate::media::coloured::{film, forget_seen};
 use std::time::{Duration, Instant};
 
 impl Walk {
@@ -80,5 +80,6 @@ fn footage_is_found_by_words_from_the_switch_to_the_timeline() {
         w.look("off");
         assert!(w.shows("Nothing of your footage leaves this computer"));
     }
+    p.media.iter().for_each(forget_seen);
     clear(&d);
 }

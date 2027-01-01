@@ -372,7 +372,7 @@ New ones go on top of their section. If you want to change one, bring a reason t
 - **Text has to be small letters, with zeros behind it up to 64,** and the zeros count. Without that everything seems to work and the answers are wrong.
 - **It can not say that something is not there.** What was there had 0.04 to 0.14, what was not up to 0.07, and the numbers of two questions have nothing to do with each other. So there is an order and never a count.
 - **About one look a second, one for each shot, none while nothing changes.** Four small pictures a second are compared for that. Where key frames are a second apart, as phones and cameras write them, only those are decoded, which takes a fifth of the time. Then a moment ends at the last key frame before a cut, rather too early than in the next shot.
-- **What was seen is kept by the name and date of the file and not by its folder,** 784 bytes a look, under 3 MB an hour. The cache does not count or delete it: it frees nothing and costs the most time to make.
+- **What was seen is kept by the name and date of the file and not by its folder,** 784 bytes a look, under 3 MB an hour. The limit of the cache does not touch it, as that would free nothing and cost the most time to make. It goes when nobody has used it for a year.
 - **It looks at a shot anew after a cut,** four times at its first picture, or the people of the shot before would be seen as ghosts. Where a clip has nobody nothing is taken away, and the panel says so: an empty clip only looks broken.
 - **An export looks for people in all of the clip before its first picture.** Then nothing in it depends on what the window had done by then.
 - **curl and tar of the system for updates.** No network library in the program, Windows has both since 2018.
