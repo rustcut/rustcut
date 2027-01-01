@@ -1992,6 +1992,182 @@ msgstr "右下"
 msgid "Bottom left"
 msgstr "左下"
 
+msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
+msgstr ""
+
+msgid "Edges"
+msgstr ""
+
+# ---------- model/effects/edits.rs ----------
+
+msgid "For edits"
+msgstr ""
+
+msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
+msgstr ""
+
+msgid "Hits"
+msgstr "打撃音"
+
+msgid "Zoom"
+msgstr "ズーム"
+
+msgid "Motion blur"
+msgstr "モーションブラー"
+
+msgid "Lens zoom"
+msgstr ""
+
+msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
+msgstr ""
+
+msgid "Fringe"
+msgstr ""
+
+msgid "Ghost zoom"
+msgstr ""
+
+msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
+msgstr ""
+
+msgid "Grows by"
+msgstr ""
+
+msgid "Flash"
+msgstr "フラッシュ"
+
+msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
+msgstr ""
+
+msgid "Plain colour"
+msgstr ""
+
+msgid "Impact"
+msgstr ""
+
+msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
+msgstr ""
+
+msgid "Paper"
+msgstr "紙"
+
+msgid "White"
+msgstr "白"
+
+msgid "Speed lines"
+msgstr "スピード線"
+
+msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
+msgstr ""
+
+msgid "Amount"
+msgstr "量"
+
+msgid "Free middle"
+msgstr ""
+
+msgid "Thickness"
+msgstr "太さ"
+
+msgid "To the middle"
+msgstr "中央へ"
+
+msgid "To both sides"
+msgstr ""
+
+msgid "Motion tile"
+msgstr ""
+
+msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
+msgstr ""
+
+msgid "Direction"
+msgstr "方向"
+
+msgctxt "key"
+msgid "Up"
+msgstr "上"
+
+msgid "Up"
+msgstr "上"
+
+msgctxt "key"
+msgid "Down"
+msgstr "下"
+
+msgid "Down"
+msgstr "下"
+
+msgctxt "Direction"
+msgid "Left"
+msgstr "左"
+
+msgctxt "Goes"
+msgid "Left"
+msgstr "左"
+
+msgctxt "key"
+msgid "Left"
+msgstr "左"
+
+msgctxt "place"
+msgid "Left"
+msgstr "左"
+
+msgid "Left"
+msgstr "左"
+
+msgctxt "Direction"
+msgid "Right"
+msgstr "右"
+
+msgctxt "Goes"
+msgid "Right"
+msgstr "右"
+
+msgctxt "key"
+msgid "Right"
+msgstr "右"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Mirrored"
+msgstr "ミラー"
+
+msgid "Panels"
+msgstr ""
+
+msgid "split screen comic triptych collage strips parts multi edit amv montage"
+msgstr ""
+
+msgid "Number"
+msgstr "本数"
+
+msgid "Closer"
+msgstr "寄り"
+
+msgid "Slant"
+msgstr "傾き"
+
+msgid "Slices"
+msgstr ""
+
+msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
+msgstr ""
+
+msgid "Shadow"
+msgstr "影"
+
+msgid "Zoom tunnel"
+msgstr ""
+
+msgid "endless infinite zoom droste picture in picture feedback loop recursion hypnotic trippy edit"
+msgstr ""
+
+msgid "Next size"
+msgstr ""
+
 # ---------- model/effects/glitch.rs ----------
 
 msgid "RGB split"
@@ -2024,9 +2200,6 @@ msgstr "古いモニター"
 msgid "scan lines crt tv monitor tube retro arcade"
 msgstr "走査線 ブラウン管 CRT テレビ モニター レトロ アーケード"
 
-msgid "Number"
-msgstr "本数"
-
 msgid "Colour dots"
 msgstr "色の粒"
 
@@ -2047,6 +2220,27 @@ msgstr "ブロック"
 
 msgid "Colour split"
 msgstr "色ずれ"
+
+msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
+msgstr ""
+
+msgid "Strips"
+msgstr "短冊"
+
+msgid "Pixel sort"
+msgstr ""
+
+msgid "sort melt drip stretch streaks datamosh art glitch edit"
+msgstr ""
+
+msgid "Sorts"
+msgstr ""
+
+msgid "What is bright"
+msgstr "明るい部分"
+
+msgid "What is dark"
+msgstr "暗い部分"
 
 # ---------- model/effects/key.rs ----------
 
@@ -2176,40 +2370,6 @@ msgstr "広がり"
 msgid "Side"
 msgstr "方向の側"
 
-msgctxt "Direction"
-msgid "Left"
-msgstr "左"
-
-msgctxt "Goes"
-msgid "Left"
-msgstr "左"
-
-msgctxt "key"
-msgid "Left"
-msgstr "左"
-
-msgctxt "place"
-msgid "Left"
-msgstr "左"
-
-msgid "Left"
-msgstr "左"
-
-msgctxt "Direction"
-msgid "Right"
-msgstr "右"
-
-msgctxt "Goes"
-msgid "Right"
-msgstr "右"
-
-msgctxt "key"
-msgid "Right"
-msgstr "右"
-
-msgid "Right"
-msgstr "右"
-
 msgctxt "channels"
 msgid "Both"
 msgstr "両方"
@@ -2219,6 +2379,39 @@ msgstr "両方"
 
 msgid "Colour 2"
 msgstr "色2"
+
+msgid "Neon"
+msgstr "ネオン"
+
+msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
+msgstr ""
+
+msgid "Picture"
+msgstr "画像"
+
+msgid "Changing"
+msgstr ""
+
+msgid "Of the picture"
+msgstr ""
+
+msgid "Light streaks"
+msgstr ""
+
+msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
+msgstr ""
+
+msgid "Sparkle"
+msgstr ""
+
+msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
+msgstr ""
+
+msgid "Film burn"
+msgstr "フィルムバーン"
+
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage transition edit"
+msgstr ""
 
 # ---------- model/effects/particles.rs ----------
 
@@ -2230,9 +2423,6 @@ msgstr "雪"
 
 msgid "winter flakes blizzard christmas weather"
 msgstr "冬 雪片 吹雪 クリスマス 天気"
-
-msgid "Amount"
-msgstr "量"
 
 msgid "Wind"
 msgstr "風"
@@ -2329,6 +2519,95 @@ msgstr "フリッカー除去"
 msgid "deflicker flickering light lamp timelapse exposure pumping"
 msgstr "ちらつき 点滅 照明 蛍光灯 タイムラプス 露出のばたつき"
 
+# ---------- model/effects/screens.rs ----------
+
+msgid "Screens"
+msgstr ""
+
+msgid "Camcorder"
+msgstr ""
+
+msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
+msgstr ""
+
+msgid "Security camera"
+msgstr ""
+
+msgid "Viewfinder"
+msgstr ""
+
+msgid "Writing"
+msgstr ""
+
+msgid "Night vision"
+msgstr ""
+
+msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
+msgstr ""
+
+msgid "View"
+msgstr "表示"
+
+msgid "Whole picture"
+msgstr ""
+
+msgid "One tube"
+msgstr ""
+
+msgid "Two tubes"
+msgstr ""
+
+msgid "Thermal"
+msgstr ""
+
+msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
+msgstr ""
+
+msgid "Iron"
+msgstr ""
+
+msgid "Rainbow"
+msgstr ""
+
+msgid "White is hot"
+msgstr ""
+
+msgid "Old computer"
+msgstr ""
+
+msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
+msgstr ""
+
+msgid "Green handheld"
+msgstr ""
+
+msgid "Sixteen"
+msgstr ""
+
+msgid "Pink and cyan"
+msgstr ""
+
+msgid "Black and white"
+msgstr "白黒"
+
+msgid "Amber"
+msgstr ""
+
+msgid "Dots"
+msgstr "ドット"
+
+msgid "letters text art characters code matrix hacker terminal numbers digits"
+msgstr ""
+
+msgid "Made of"
+msgstr ""
+
+msgid "0 and 1"
+msgstr ""
+
+msgid "Movement"
+msgstr "移動"
+
 # ---------- model/effects/shadow.rs ----------
 
 msgid "Shadow and edge"
@@ -2415,9 +2694,6 @@ msgstr "四角"
 msgid "Hexagons"
 msgstr "六角形"
 
-msgid "Dots"
-msgstr "ドット"
-
 msgid "Film grain"
 msgstr "フィルムグレイン"
 
@@ -2441,9 +2717,6 @@ msgstr "4色"
 
 msgid "Black"
 msgstr "黒"
-
-msgid "Paper"
-msgstr "紙"
 
 msgid "Posterise"
 msgstr "ポスタリゼーション"
@@ -2472,9 +2745,6 @@ msgstr "映像に重ねる"
 msgid "Pencil"
 msgstr "鉛筆画"
 
-msgid "Neon"
-msgstr "ネオン"
-
 msgid "Cartoon"
 msgstr "アニメ調"
 
@@ -2486,6 +2756,33 @@ msgstr "平坦化"
 
 msgid "Shades"
 msgstr "階調数"
+
+msgid "Manga"
+msgstr ""
+
+msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
+msgstr ""
+
+msgid "Paper cut"
+msgstr ""
+
+msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
+msgstr ""
+
+msgid "Border"
+msgstr "枠線"
+
+msgid "Uneven"
+msgstr "ばらつき"
+
+msgid "Wobble"
+msgstr ""
+
+msgid "Colour wave"
+msgstr ""
+
+msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
+msgstr ""
 
 # ---------- model/effects/time.rs ----------
 
@@ -2513,12 +2810,6 @@ msgstr "残すもの"
 msgid "Everything"
 msgstr "すべて"
 
-msgid "What is bright"
-msgstr "明るい部分"
-
-msgid "What is dark"
-msgstr "暗い部分"
-
 msgid "Time slices"
 msgstr "タイムスライス"
 
@@ -2540,21 +2831,16 @@ msgstr "下"
 msgid "Clouds"
 msgstr "雲"
 
+msgid "Colour trails"
+msgstr ""
+
+msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
+msgstr ""
+
+msgid "Two colours"
+msgstr "2色"
+
 # ---------- model/effects/transition.rs ----------
-
-msgctxt "key"
-msgid "Up"
-msgstr "上"
-
-msgid "Up"
-msgstr "上"
-
-msgctxt "key"
-msgid "Down"
-msgstr "下"
-
-msgid "Down"
-msgstr "下"
 
 msgid "Up left"
 msgstr "左上"
@@ -2601,9 +2887,6 @@ msgstr "フェード ディップ 白転 赤 単色"
 msgid "mosaic squares censor retro blocks 8 bit"
 msgstr "モザイク 四角 伏せる レトロ ブロック 8bit"
 
-msgid "Flash"
-msgstr "フラッシュ"
-
 msgid "white photo camera strobe burst"
 msgstr "白 写真 カメラ ストロボ 閃光"
 
@@ -2612,12 +2895,6 @@ msgstr "光漏れ"
 
 msgid "film flare warm sun orange glow"
 msgstr "フィルム フレア 暖色 太陽 オレンジ グロー"
-
-msgid "Direction"
-msgstr "方向"
-
-msgid "Film burn"
-msgstr "フィルムバーン"
 
 msgid "fire hole melt paper flame"
 msgstr "火 穴 溶ける 紙 炎 焼ける"
@@ -2655,23 +2932,14 @@ msgstr "煙 雲 もや 湯気 夢"
 msgid "Push"
 msgstr "プッシュ"
 
-msgid "Movement"
-msgstr "移動"
-
 msgid "move shove scroll"
 msgstr "押し出し スライド ずらす スクロール"
-
-msgid "Motion blur"
-msgstr "モーションブラー"
 
 msgid "cover over move in"
 msgstr "重ねる 上から 入ってくる カバー"
 
 msgid "Old moves"
 msgstr "前の映像の動き"
-
-msgid "Shadow"
-msgstr "影"
 
 msgid "Whip pan"
 msgstr "高速パン"
@@ -2681,9 +2949,6 @@ msgstr "スワイプ 速い カメラ シュッ モーションブラー 振り"
 
 msgid "rotate turn roll whirl"
 msgstr "回転 ターン ロール ぐるぐる 渦"
-
-msgid "Zoom"
-msgstr "ズーム"
 
 msgid "scale grow closer"
 msgstr "拡大縮小 大きく 寄る"
@@ -2744,9 +3009,6 @@ msgstr "ライン"
 
 msgid "Line colour"
 msgstr "線の色"
-
-msgid "Strips"
-msgstr "短冊"
 
 msgid "bars columns rows slide stagger slices"
 msgstr "バー 列 行 スライド 時間差 スライス"
@@ -2910,9 +3172,6 @@ msgstr "六角形 セル ハチの巣 テクノロジー ゲーム 未来"
 msgid "From the middle"
 msgstr "中央から"
 
-msgid "To the middle"
-msgstr "中央へ"
-
 msgid "Colour stripes"
 msgstr "カラーストライプ"
 
@@ -2931,14 +3190,8 @@ msgstr "破れた紙"
 msgid "rip sheet collage scrapbook edge"
 msgstr "破る 紙 コラージュ スクラップブック 端"
 
-msgid "Slant"
-msgstr "傾き"
-
 msgid "Torn edge"
 msgstr "破れ目"
-
-msgid "Speed lines"
-msgstr "スピード線"
 
 msgid "anime manga comic action rays focus"
 msgstr "アニメ 漫画 コミック アクション 集中線"
@@ -3005,9 +3258,6 @@ msgstr "垂れる しずく DOOM ゲーム 列 ワイプ"
 
 msgid "Columns"
 msgstr "列数"
-
-msgid "Uneven"
-msgstr "ばらつき"
 
 msgid "mirror star pattern psychedelic trippy"
 msgstr "鏡 星 模様 サイケ トリップ"
@@ -3290,9 +3540,6 @@ msgstr "プロジェクトの一部が壊れていたため、省きました"
 
 # ---------- model/looks.rs ----------
 
-msgid "Black and white"
-msgstr "白黒"
-
 msgid "Film"
 msgstr "映画"
 
@@ -3430,9 +3677,6 @@ msgstr "怖い 暗い 緑 ゾンビ 不気味 ハロウィン スリラー 病�
 
 msgid "cyberpunk synthwave night city purple pink club party music gaming 80s vaporwave"
 msgstr "サイバーパンク シンセウェイブ 夜の街 紫 ピンク クラブ パーティー 音楽 ゲーム 80年代 ヴェイパーウェイブ"
-
-msgid "Two colours"
-msgstr "2色"
 
 msgid "duotone two colors colour poster spotify gradient map music cover"
 msgstr "ダブルトーン 2色 色 ポスター Spotify グラデーションマップ 音楽 ジャケット"
@@ -3618,9 +3862,6 @@ msgstr "放射線"
 msgid "Ground"
 msgstr "下地"
 
-msgid "Thickness"
-msgstr "太さ"
-
 msgid "Bokeh lights"
 msgstr "玉ボケの光"
 
@@ -3690,9 +3931,6 @@ msgstr "10分の1秒"
 
 msgid "Digits"
 msgstr "数字"
-
-msgid "White"
-msgstr "白"
 
 msgid "solid blank empty background fon colour"
 msgstr "単色 無地 空白 背景 色 ソリッド"
@@ -4411,9 +4649,6 @@ msgstr "最大"
 msgid "Above"
 msgstr "上限"
 
-msgid "Hits"
-msgstr "打撃音"
-
 msgid "Sustain"
 msgstr "サステイン"
 
@@ -4976,9 +5211,6 @@ msgstr "中心の周りを弧を描いて移動します"
 
 msgid "camera orbit arc circle"
 msgstr "カメラ オービット 弧 円 回り込み"
-
-msgid "Closer"
-msgstr "寄り"
 
 msgid "Slowly towards it"
 msgstr "ゆっくり近づきます"
@@ -7203,9 +7435,6 @@ msgstr "複合クリップ"
 msgid "Tools"
 msgstr "ツール"
 
-msgid "View"
-msgstr "表示"
-
 msgid "rustcut {} is downloaded and will be installed when you close rustcut. Click to do it now"
 msgstr "rustcut {}をダウンロードしました。rustcutを閉じるとインストールされます。今すぐ行うにはクリック"
 
@@ -9408,9 +9637,6 @@ msgstr "下のすべてに適用"
 msgid "Multicam clip"
 msgstr "マルチカムクリップ"
 
-msgid "Picture"
-msgstr "画像"
-
 msgid "Baked, {}"
 msgstr "ベイク済み、{}"
 
@@ -10309,9 +10535,6 @@ msgstr "プロジェクトの画像か動画: 暗い部分から新しいクリ�
 msgid "The low tones in the middle, the same on both sides"
 msgstr "低音が中央、左右対称"
 
-msgid "Mirrored"
-msgstr "ミラー"
-
 msgid "Both ways"
 msgstr "上下"
 
@@ -11053,9 +11276,6 @@ msgid "Nothing on the timeline needs credit"
 msgstr "タイムラインにクレジットが必要なものはありません"
 
 # ---------- ui/library/layouts.rs ----------
-
-msgid "Border"
-msgstr "枠線"
 
 msgid "Small pictures: {}"
 msgstr "小画面: {}"
@@ -15889,6 +16109,9 @@ msgstr " 半音"
 
 msgid "in "
 msgstr "所要 "
+
+msgid " /s"
+msgstr ""
 
 # ---------- model/emoji.rs ----------
 

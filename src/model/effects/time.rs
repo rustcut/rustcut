@@ -34,6 +34,24 @@ pub static ALL: &[EffectKind] = &[
         room: Room::No,
         shader: include_str!("../../render/effects/slit_scan.wgsl"),
     },
+    EffectKind {
+        key: "colour_trails",
+        name: "Colour trails",
+        group: GROUP,
+        search: "motion trails ghost dance neon rainbow after image movement light painting echo edit amv",
+        values: &[
+            Value::share("amount", "Strength", 0.75),
+            Value::number("copies", "Copies", 1.0, 24.0, 7.0),
+            Value::number("gap", "Spacing", 0.01, 0.5, 0.07).unit(" s"),
+            Value::share("stay", "Stays", 0.88),
+            Value::choice("kind", "Colours", &["Changing", "Two colours", "Of the picture"]),
+            Value::colour("colour", "Colour", [0.1, 0.9, 1.0, 1.0]),
+            Value::colour("second", "Colour 2", [1.0, 0.1, 0.6, 1.0]),
+        ],
+        passes: &[full("older"), full("done")],
+        room: Room::No,
+        shader: include_str!("../../render/effects/colour_trails.wgsl"),
+    },
 ];
 
 /// more would not fit into the memory of a small graphics card
@@ -50,7 +68,7 @@ impl EffectNow {
     pub fn earlier(&self, fps: Fps) -> Vec<i64> {
         let frames = |key| (self.get(key) as f64 * fps.f64()).round().max(1.0) as i64;
         let (many, gap) = match self.kind.key {
-            "echo" => (self.get("copies").round().max(1.0) as i64, frames("gap")),
+            "echo" | "colour_trails" => (self.get("copies").round().max(1.0) as i64, frames("gap")),
             "slit_scan" => (frames("delay").min(MOST), (frames("delay") + MOST - 1) / MOST),
             _ => return vec![],
         };

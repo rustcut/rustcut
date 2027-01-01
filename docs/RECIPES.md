@@ -230,6 +230,9 @@ fn steps_of(uv: vec2f) -> vec4f {
 - **Something that looks around further than 16 pixels** wants `by("name", "radius")`: the pass draws on a smaller picture, so 33 samples are always enough. blur.wgsl shows it. The last pass is always at full size.
 - **How far it looks** goes into `EffectNow::reach`, when it does not need the whole picture. Without a line there a clip gets softer when it is zoomed in far. `a_clip_zoomed_in_far_stays_sharp` tries it.
 - **Something that draws outside the picture** needs `Room`. `Soft`: a full video keeps its edges and only transparent things spread (blur). `Open`: everything spreads (shadow).
+- **Something that moves the picture** looks with `beyond_at(uv)`: a full video goes on mirrored at its edges, a text just ends.
+- **Something that strikes** has a value `hits`, how often a second, and `since_hit(v.hits)` says how long ago the last one was, from 0 to 1. At 0 it stays as strong as it is set, for keys and the beat. Three a second at most by default: more light that comes and goes can cause a seizure, `nothing_flashes_too_often_by_itself` counts it.
+- An effect whose `amount` at 0 leaves the picture alone goes into `EffectNow::idle`, then it is not drawn at all.
 - **Something random** uses `random(cell, salt)` or `noise(p, salt)`, with `e.frame` in the salt when it moves. `e.time` is in seconds. Never `fract(sin(...))`, every graphics card has its own idea of it.
 - For DirectX: `textureSampleLevel` only (the helpers do), and loops with a fixed end of 64 at most.
 - `lit(c, light)` adds light to a colour, `burnt(rgb)` lets too much of it turn white instead of another colour. `seen_from(uv, v.centre)` is the distance to a point in canvas heights.
@@ -241,6 +244,8 @@ fn steps_of(uv: vec2f) -> vec4f {
 To try something quickly, write it as a file first: [EFFECTS.md](EFFECTS.md). The window shows it whenever it is saved, and the shader can move into the program as it is.
 
 3. `tools/remote.sh "SHEET=~/some-photo.jpg cargo test sheet_of -- --ignored"` draws it on a full picture, a small turned one and a text, `ONLY="posterise steps=3"` with other values. Look at `shots/effects-posterise.png` at full size: the default has to look good at once.
+
+`SHEET="a.mp4 b.mp4" AT="0 10 25" cargo test moments_of_effects -- --ignored` draws three moments on several videos into `shots/moments-*.png`, `ONLY="shake hits=2;neon+glitch"` these.
 
 The test `effects` checks every entry: does something, the same twice, alike at 360 and 1080 lines, halves at half the mix, gone at 0.
 

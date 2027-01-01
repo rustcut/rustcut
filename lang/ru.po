@@ -1993,6 +1993,182 @@ msgstr "Внизу справа"
 msgid "Bottom left"
 msgstr "Внизу слева"
 
+msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
+msgstr "зеркало треугольники узор симметрия психоделика мандала визуал клуб калейдоскоп"
+
+msgid "Edges"
+msgstr "Края"
+
+# ---------- model/effects/edits.rs ----------
+
+msgid "For edits"
+msgstr "Для эдитов"
+
+msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
+msgstr "камера шейк землетрясение дрожь вибрация трясти с рук бас удар эдит амв фонк монтаж нарезка"
+
+msgid "Hits"
+msgstr "Удары"
+
+msgid "Zoom"
+msgstr "Зум"
+
+msgid "Motion blur"
+msgstr "Размытие движения"
+
+msgid "Lens zoom"
+msgstr "Зум линзой"
+
+msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
+msgstr "удар приближение наезд бит хроматическая аберрация линза выпуклость велосити эдит амв фонк монтаж"
+
+msgid "Fringe"
+msgstr "Кайма"
+
+msgid "Ghost zoom"
+msgstr "Призрачный зум"
+
+msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
+msgstr "душа призрак копия пульс бит сердцебиение прозрачный двойник эдит амв фонк монтаж тикток"
+
+msgid "Grows by"
+msgstr "Увеличение"
+
+msgid "Flash"
+msgstr "Вспышка"
+
+msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
+msgstr "стробоскоп мигание мерцание белый свет бит молния фото негатив инверсия эдит амв фонк монтаж"
+
+msgid "Plain colour"
+msgstr "Ровный цвет"
+
+msgid "Impact"
+msgstr "Импакт"
+
+msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
+msgstr "кадр аниме удар чёрно-белый негатив инверсия манга бой драка бит импакт эдит амв фонк монтаж"
+
+msgid "Paper"
+msgstr "Бумага"
+
+msgid "White"
+msgstr "Белый"
+
+msgid "Speed lines"
+msgstr "Линии скорости"
+
+msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
+msgstr "аниме манга экшен фокус лучи комикс бег скорость эдит амв монтаж"
+
+msgid "Amount"
+msgstr "Количество"
+
+msgid "Free middle"
+msgstr "Свободный центр"
+
+msgid "Thickness"
+msgstr "Толщина"
+
+msgid "To the middle"
+msgstr "К центру"
+
+msgid "To both sides"
+msgstr "В обе стороны"
+
+msgid "Motion tile"
+msgstr "Моушн-тайл"
+
+msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
+msgstr "плитка повтор зеркало прокрутка скролл сдвиг сетка эдит амв монтаж"
+
+msgid "Direction"
+msgstr "Направление"
+
+msgctxt "key"
+msgid "Up"
+msgstr "Вверх"
+
+msgid "Up"
+msgstr "Вверх"
+
+msgctxt "key"
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgctxt "place"
+msgid "Left"
+msgstr "Слева"
+
+msgctxt "Goes"
+msgid "Left"
+msgstr "Влево"
+
+msgctxt "Direction"
+msgid "Left"
+msgstr "Влево"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Влево"
+
+msgid "Left"
+msgstr "Слева"
+
+msgctxt "Goes"
+msgid "Right"
+msgstr "Вправо"
+
+msgctxt "Direction"
+msgid "Right"
+msgstr "Вправо"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Вправо"
+
+msgid "Right"
+msgstr "Справа"
+
+msgid "Mirrored"
+msgstr "Зеркально"
+
+msgid "Panels"
+msgstr "Панели"
+
+msgid "split screen comic triptych collage strips parts multi edit amv montage"
+msgstr "разделённый экран комикс триптих коллаж полосы части эдит амв монтаж"
+
+msgid "Number"
+msgstr "Количество"
+
+msgid "Closer"
+msgstr "Ближе"
+
+msgid "Slant"
+msgstr "Наклон"
+
+msgid "Slices"
+msgstr "Срезы"
+
+msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
+msgstr "плавающие полосы ломтики срезы нарезка сдвиг зеркало стекло эдит амв монтаж"
+
+msgid "Shadow"
+msgstr "Тень"
+
+msgid "Zoom tunnel"
+msgstr "Зум-туннель"
+
+msgid "endless infinite zoom droste picture in picture feedback loop recursion hypnotic trippy edit"
+msgstr "туннель тоннель рекурсия кадр в кадре петля гипноз эффект дросте приближение эдит"
+
+msgid "Next size"
+msgstr "Следующий"
+
 # ---------- model/effects/glitch.rs ----------
 
 msgid "RGB split"
@@ -2025,9 +2201,6 @@ msgstr "Старый экран"
 msgid "scan lines crt tv monitor tube retro arcade"
 msgstr "строки элт телевизор монитор кинескоп ретро"
 
-msgid "Number"
-msgstr "Количество"
-
 msgid "Colour dots"
 msgstr "Цветные точки"
 
@@ -2048,6 +2221,27 @@ msgstr "Блоки"
 
 msgid "Colour split"
 msgstr "Расслоение цвета"
+
+msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
+msgstr "глюк сбой ошибка помехи полосы разрыв киберпанк хакер эдит амв фонк монтаж"
+
+msgid "Strips"
+msgstr "Полосы"
+
+msgid "Pixel sort"
+msgstr "Пиксель-сорт"
+
+msgid "sort melt drip stretch streaks datamosh art glitch edit"
+msgstr "плавление потёки растянуть датамош глитч арт эдит"
+
+msgid "Sorts"
+msgstr "Сортирует"
+
+msgid "What is bright"
+msgstr "Светлое"
+
+msgid "What is dark"
+msgstr "Тёмное"
 
 # ---------- model/effects/key.rs ----------
 
@@ -2177,40 +2371,6 @@ msgstr "Охват"
 msgid "Side"
 msgstr "Сторона"
 
-msgctxt "place"
-msgid "Left"
-msgstr "Слева"
-
-msgctxt "Goes"
-msgid "Left"
-msgstr "Влево"
-
-msgctxt "Direction"
-msgid "Left"
-msgstr "Влево"
-
-msgctxt "key"
-msgid "Left"
-msgstr "Влево"
-
-msgid "Left"
-msgstr "Слева"
-
-msgctxt "Goes"
-msgid "Right"
-msgstr "Вправо"
-
-msgctxt "Direction"
-msgid "Right"
-msgstr "Вправо"
-
-msgctxt "key"
-msgid "Right"
-msgstr "Вправо"
-
-msgid "Right"
-msgstr "Справа"
-
 msgctxt "channels"
 msgid "Both"
 msgstr "Оба"
@@ -2220,6 +2380,39 @@ msgstr "Обе"
 
 msgid "Colour 2"
 msgstr "Цвет 2"
+
+msgid "Neon"
+msgstr "Неон"
+
+msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
+msgstr "контуры обводка свечение линии края киберпанк трубки электричество эдит амв фонк"
+
+msgid "Picture"
+msgstr "Картинка"
+
+msgid "Changing"
+msgstr "Меняются"
+
+msgid "Of the picture"
+msgstr "Из кадра"
+
+msgid "Light streaks"
+msgstr "Полосы света"
+
+msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
+msgstr "анаморфот блик синие линии кино фантастика фары лампы"
+
+msgid "Sparkle"
+msgstr "Блёстки"
+
+msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
+msgstr "звёзды звёздочки блеск сияние бриллиант мерцание магия эдит"
+
+msgid "Film burn"
+msgstr "Прогар плёнки"
+
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage transition edit"
+msgstr "засветка огонь оранжевый красный плёнка 8 мм винтаж ретро переход эдит"
 
 # ---------- model/effects/particles.rs ----------
 
@@ -2231,9 +2424,6 @@ msgstr "Снег"
 
 msgid "winter flakes blizzard christmas weather"
 msgstr "зима снежинки метель новый год погода"
-
-msgid "Amount"
-msgstr "Количество"
 
 msgid "Wind"
 msgstr "Ветер"
@@ -2330,6 +2520,95 @@ msgstr "Без мерцания"
 msgid "deflicker flickering light lamp timelapse exposure pumping"
 msgstr "мерцание мигание свет лампа таймлапс экспозиция пульсация"
 
+# ---------- model/effects/screens.rs ----------
+
+msgid "Screens"
+msgstr "Экраны"
+
+msgid "Camcorder"
+msgstr "Видеокамера"
+
+msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
+msgstr "запись камера экран видоискатель наблюдение охрана телефон домашнее видео 90-е влог таймкод рек"
+
+msgid "Security camera"
+msgstr "Камера наблюдения"
+
+msgid "Viewfinder"
+msgstr "Видоискатель"
+
+msgid "Writing"
+msgstr "Надписи"
+
+msgid "Night vision"
+msgstr "Ночное видение"
+
+msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
+msgstr "зелёный прибор пнв темнота армия военный охота ужасы инфракрасный геймплей"
+
+msgid "View"
+msgstr "Вид"
+
+msgid "Whole picture"
+msgstr "Весь кадр"
+
+msgid "One tube"
+msgstr "Один окуляр"
+
+msgid "Two tubes"
+msgstr "Два окуляра"
+
+msgid "Thermal"
+msgstr "Тепловизор"
+
+msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
+msgstr "камера тепло инфракрасный хищник температура холод радуга зрение"
+
+msgid "Iron"
+msgstr "Железо"
+
+msgid "Rainbow"
+msgstr "Радуга"
+
+msgid "White is hot"
+msgstr "Белое горячее"
+
+msgid "Old computer"
+msgstr "Старый компьютер"
+
+msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
+msgstr "дизеринг пиксели 8 бит 16 бит ретро игра приставка консоль палитра денди 80-е 90-е лоуфай"
+
+msgid "Green handheld"
+msgstr "Зелёная приставка"
+
+msgid "Sixteen"
+msgstr "Шестнадцать"
+
+msgid "Pink and cyan"
+msgstr "Розовый и голубой"
+
+msgid "Black and white"
+msgstr "Чёрно-белые"
+
+msgid "Amber"
+msgstr "Янтарь"
+
+msgid "Dots"
+msgstr "Точки"
+
+msgid "letters text art characters code matrix hacker terminal numbers digits"
+msgstr "буквы аски текст символы код матрица хакер терминал цифры буквы"
+
+msgid "Made of"
+msgstr "Состоит из"
+
+msgid "0 and 1"
+msgstr "0 и 1"
+
+msgid "Movement"
+msgstr "Движение"
+
 # ---------- model/effects/shadow.rs ----------
 
 msgid "Shadow and edge"
@@ -2416,9 +2695,6 @@ msgstr "Квадраты"
 msgid "Hexagons"
 msgstr "Шестиугольники"
 
-msgid "Dots"
-msgstr "Точки"
-
 msgid "Film grain"
 msgstr "Зерно плёнки"
 
@@ -2442,9 +2718,6 @@ msgstr "Четыре цвета"
 
 msgid "Black"
 msgstr "Чёрный"
-
-msgid "Paper"
-msgstr "Бумага"
 
 msgid "Posterise"
 msgstr "Постеризация"
@@ -2473,9 +2746,6 @@ msgstr "Поверх картинки"
 msgid "Pencil"
 msgstr "Карандаш"
 
-msgid "Neon"
-msgstr "Неон"
-
 msgid "Cartoon"
 msgstr "Мультфильм"
 
@@ -2487,6 +2757,33 @@ msgstr "Упростить"
 
 msgid "Shades"
 msgstr "Оттенки"
+
+msgid "Manga"
+msgstr "Манга"
+
+msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
+msgstr "аниме тушь чернила комикс чёрно-белый рисунок точки линии скетч эдит амв"
+
+msgid "Paper cut"
+msgstr "Вырезка"
+
+msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
+msgstr "бумага вырезать стикер наклейка коллаж ножницы белая рамка обводка фото покадровая анимация скрапбук полароид эдит"
+
+msgid "Border"
+msgstr "Рамка"
+
+msgid "Uneven"
+msgstr "Неровность"
+
+msgid "Wobble"
+msgstr "Дрожание"
+
+msgid "Colour wave"
+msgstr "Цветная волна"
+
+msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
+msgstr "дуотон карта градиента два цвета тонировка психоделика вейпорвейв синтвейв розовый синий эдит фонк"
 
 # ---------- model/effects/time.rs ----------
 
@@ -2514,12 +2811,6 @@ msgstr "Показывать"
 msgid "Everything"
 msgstr "Всё"
 
-msgid "What is bright"
-msgstr "Светлое"
-
-msgid "What is dark"
-msgstr "Тёмное"
-
 msgid "Time slices"
 msgstr "Срезы времени"
 
@@ -2541,21 +2832,16 @@ msgstr "Снизу"
 msgid "Clouds"
 msgstr "Облака"
 
+msgid "Colour trails"
+msgstr "Цветные следы"
+
+msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
+msgstr "шлейф след движение танец призрак неон радуга эхо эдит амв"
+
+msgid "Two colours"
+msgstr "Два цвета"
+
 # ---------- model/effects/transition.rs ----------
-
-msgctxt "key"
-msgid "Up"
-msgstr "Вверх"
-
-msgid "Up"
-msgstr "Вверх"
-
-msgctxt "key"
-msgid "Down"
-msgstr "Вниз"
-
-msgid "Down"
-msgstr "Вниз"
 
 msgid "Up left"
 msgstr "Вверх влево"
@@ -2602,9 +2888,6 @@ msgstr "затемнение белый красный заливка сплош
 msgid "mosaic squares censor retro blocks 8 bit"
 msgstr "мозаика квадраты цензура ретро блоки 8 бит пиксели"
 
-msgid "Flash"
-msgstr "Вспышка"
-
 msgid "white photo camera strobe burst"
 msgstr "белый фото камера стробоскоп"
 
@@ -2613,12 +2896,6 @@ msgstr "Засветка"
 
 msgid "film flare warm sun orange glow"
 msgstr "плёнка блик тёплый солнце оранжевый свечение"
-
-msgid "Direction"
-msgstr "Направление"
-
-msgid "Film burn"
-msgstr "Прогар плёнки"
 
 msgid "fire hole melt paper flame"
 msgstr "огонь дыра плавится бумага пламя"
@@ -2656,23 +2933,14 @@ msgstr "дым облака дымка пар сон"
 msgid "Push"
 msgstr "Толкание"
 
-msgid "Movement"
-msgstr "Движение"
-
 msgid "move shove scroll"
 msgstr "сдвиг толкать прокрутка"
-
-msgid "Motion blur"
-msgstr "Размытие движения"
 
 msgid "cover over move in"
 msgstr "накрыть поверх въезд"
 
 msgid "Old moves"
 msgstr "Старый уезжает"
-
-msgid "Shadow"
-msgstr "Тень"
 
 msgid "Whip pan"
 msgstr "Рывок камеры"
@@ -2682,9 +2950,6 @@ msgstr "смахнуть быстро камера движение размыт
 
 msgid "rotate turn roll whirl"
 msgstr "вращение поворот качение вихрь"
-
-msgid "Zoom"
-msgstr "Зум"
 
 msgid "scale grow closer"
 msgstr "масштаб рост ближе"
@@ -2745,9 +3010,6 @@ msgstr "Линия"
 
 msgid "Line colour"
 msgstr "Цвет линии"
-
-msgid "Strips"
-msgstr "Полосы"
 
 msgid "bars columns rows slide stagger slices"
 msgstr "столбцы ряды сдвиг ломтики"
@@ -2911,9 +3173,6 @@ msgstr "шестиугольники ячейки пчела технологи�
 msgid "From the middle"
 msgstr "От центра"
 
-msgid "To the middle"
-msgstr "К центру"
-
 msgid "Colour stripes"
 msgstr "Цветные полосы"
 
@@ -2932,14 +3191,8 @@ msgstr "Рваная бумага"
 msgid "rip sheet collage scrapbook edge"
 msgstr "порвать разрыв лист коллаж край"
 
-msgid "Slant"
-msgstr "Наклон"
-
 msgid "Torn edge"
 msgstr "Край"
-
-msgid "Speed lines"
-msgstr "Линии скорости"
 
 msgid "anime manga comic action rays focus"
 msgstr "аниме манга комикс экшен лучи фокус"
@@ -3006,9 +3259,6 @@ msgstr "тает капает дум игра столбцы стечь плав
 
 msgid "Columns"
 msgstr "Столбцов"
-
-msgid "Uneven"
-msgstr "Неровность"
 
 msgid "mirror star pattern psychedelic trippy"
 msgstr "зеркало звезда узор психоделика"
@@ -3291,9 +3541,6 @@ msgstr "Часть этого проекта повреждена и пропу�
 
 # ---------- model/looks.rs ----------
 
-msgid "Black and white"
-msgstr "Чёрно-белые"
-
 msgid "Film"
 msgstr "Кино"
 
@@ -3431,9 +3678,6 @@ msgstr "ужасы страшный тёмный зелёный зомби хэ�
 
 msgid "cyberpunk synthwave night city purple pink club party music gaming 80s vaporwave"
 msgstr "киберпанк синтвейв ночь город фиолетовый розовый клуб вечеринка музыка игры 80-е"
-
-msgid "Two colours"
-msgstr "Два цвета"
 
 msgid "duotone two colors colour poster spotify gradient map music cover"
 msgstr "дуотон два цвета постер спотифай градиент музыка обложка"
@@ -3619,9 +3863,6 @@ msgstr "Лучи"
 msgid "Ground"
 msgstr "Фон"
 
-msgid "Thickness"
-msgstr "Толщина"
-
 msgid "Bokeh lights"
 msgstr "Огни боке"
 
@@ -3692,9 +3933,6 @@ msgstr "Десятые"
 
 msgid "Digits"
 msgstr "Цифры"
-
-msgid "White"
-msgstr "Белый"
 
 msgid "solid blank empty background fon colour"
 msgstr "сплошной чистый пустой фон"
@@ -4413,9 +4651,6 @@ msgstr "Не больше"
 msgid "Above"
 msgstr "Выше"
 
-msgid "Hits"
-msgstr "Удары"
-
 msgid "Sustain"
 msgstr "Послезвучие"
 
@@ -4979,9 +5214,6 @@ msgstr "По дуге вокруг середины"
 
 msgid "camera orbit arc circle"
 msgstr "камера орбита дуга круг облёт"
-
-msgid "Closer"
-msgstr "Ближе"
 
 msgid "Slowly towards it"
 msgstr "Медленно к объекту"
@@ -7206,9 +7438,6 @@ msgstr "Составной клип"
 msgid "Tools"
 msgstr "Инструменты"
 
-msgid "View"
-msgstr "Вид"
-
 msgid "rustcut {} is downloaded and will be installed when you close rustcut. Click to do it now"
 msgstr "rustcut {} загружен и установится сам, когда вы закроете rustcut. Щёлкните, чтобы сделать это сейчас"
 
@@ -9411,9 +9640,6 @@ msgstr "Влияет на всё ниже"
 msgid "Multicam clip"
 msgstr "Мультикам"
 
-msgid "Picture"
-msgstr "Картинка"
-
 msgid "Baked, {}"
 msgstr "Запечён, {}"
 
@@ -10312,9 +10538,6 @@ msgstr "Картинка или видео из проекта: где темн�
 msgid "The low tones in the middle, the same on both sides"
 msgstr "Низкие частоты посередине, одинаково в обе стороны"
 
-msgid "Mirrored"
-msgstr "Зеркально"
-
 msgid "Both ways"
 msgstr "В обе стороны"
 
@@ -11056,9 +11279,6 @@ msgid "Nothing on the timeline needs credit"
 msgstr "На таймлайне нет звуков, где нужно указать автора"
 
 # ---------- ui/library/layouts.rs ----------
-
-msgid "Border"
-msgstr "Рамка"
 
 msgid "Small pictures: {}"
 msgstr "Маленькие картинки: {}"
@@ -15892,6 +16112,9 @@ msgstr " пт"
 
 msgid "in "
 msgstr "за "
+
+msgid " /s"
+msgstr " /с"
 
 # ---------- model/emoji.rs ----------
 

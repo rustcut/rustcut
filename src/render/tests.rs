@@ -620,9 +620,12 @@ fn effects(part: usize) {
     let ids = [c.id, text];
     p.place(TrackKind::Video, c);
     p.tracks.swap(2, 3);
-    let rest = shot(&mut r, &p, 9, small);
+    let calm = shot(&mut r, &p, 9, small);
+    let begun = shot(&mut r, &p, 1, small);
     let mut wrong = vec![];
     for kind in EffectKind::all().skip(part).step_by(3) {
+        // what strikes with the first frame can be over at the ninth
+        let (at, rest) = if kind.values.iter().any(|v| v.key == "hits") { (1, &begun) } else { (9, &calm) };
         if let Err(e) = r.chain.load(&gpu, kind) {
             panic!("{}: {e}", kind.key);
         }
@@ -634,29 +637,29 @@ fn effects(part: usize) {
             let c = p.clip_mut(id).unwrap();
             c.add_effect(kind);
             grade_tests::touch(&mut c.effects[0]);
-            let a = shot(&mut r, &p, 9, small);
-            let moved = far(&a, &rest, 640, 1);
+            let a = shot(&mut r, &p, at, small);
+            let moved = far(&a, rest, 640, 1);
             let still = kind.looks_back() || kind.knows_footage() || kind.finds_people();
             assert!(moved > 0.02 || id == text || still, "{} does nothing: {moved}", kind.key);
-            assert!(shot(&mut r, &p, 9, small) == a, "{} is different every time", kind.key);
-            let apart = far(&shot(&mut r, &p, 9, big), &a, 640, 3);
+            assert!(shot(&mut r, &p, at, small) == a, "{} is different every time", kind.key);
+            let apart = far(&shot(&mut r, &p, at, big), &a, 640, 3);
             println!("{} at another size: {apart:.2}", kind.key);
             if apart >= 5.0 {
                 wrong.push(format!("{} looks different at another size: {apart}", kind.key));
             }
             let mix = p.clip(id).unwrap().effects[0].slot("mix", 0).unwrap();
             p.clip_mut(id).unwrap().anim_mut(mix).unwrap().v = 0.5;
-            let half = shot(&mut r, &p, 9, small);
-            let half = far(&half, &rest, 640, 1);
+            let half = shot(&mut r, &p, at, small);
+            let half = far(&half, rest, 640, 1);
             if (half - moved / 2.0).abs() >= moved * 0.1 + 0.1 {
                 wrong.push(format!("{} at half: {half} of {moved}", kind.key));
             }
             p.clip_mut(id).unwrap().anim_mut(mix).unwrap().v = 0.0;
-            assert!(shot(&mut r, &p, 9, small) == rest, "{} at 0", kind.key);
+            assert!(shot(&mut r, &p, at, small) == *rest, "{} at 0", kind.key);
             let c = p.clip_mut(id).unwrap();
             c.anim_mut(mix).unwrap().v = 1.0;
             c.effects[0].off = true;
-            assert!(shot(&mut r, &p, 9, small) == rest, "{} switched off", kind.key);
+            assert!(shot(&mut r, &p, at, small) == *rest, "{} switched off", kind.key);
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -837,6 +840,53 @@ fn sheet_of_effects() {
         let file = std::path::PathBuf::from(format!("shots/effects-{}.png", name.replace(' ', "-")));
         make(&["-f", "rawvideo", "-pix_fmt", "rgba", "-s", "960x540", "-i", raw.to_str().unwrap(), "-pix_fmt", "rgb24"], &file);
         std::fs::remove_file(raw).unwrap();
+    }
+}
+
+/// Three moments of every new effect on several files next to each other: `SHEET="a.mp4 b.mp4" AT="0 10 25" cargo test moments_of_effects
+/// -- --ignored`, then shots/moments-*.png. `ONLY="shake hits=2;flash"` draws these, with values.
+#[test]
+#[ignore]
+fn moments_of_effects() {
+    let gpu = Gpu::headless().unwrap();
+    let mut r = Renderer::new(gpu.clone());
+    let of = |key: &str, other: &str| std::env::var(key).unwrap_or(other.into());
+    let at: Vec<i64> = of("AT", "0 10 25").split(' ').map(|f| f.parse().unwrap()).collect();
+    let mut p = Project { w: 1920, h: 1080, magnetic: false, ..Default::default() };
+    let files: Vec<_> = of("SHEET", "").split(' ').map(std::path::PathBuf::from).collect();
+    let clips: Vec<Id> = files.iter().enumerate().map(|(i, f)| put(&mut p, 0, f, i as i64 * 60, 60, 0)).collect();
+    let only = of("ONLY", "");
+    let all: Vec<String> = match only.as_str() {
+        "" => EffectKind::all().map(|k| k.key.to_string()).collect(),
+        some => some.split(';').map(str::to_string).collect(),
+    };
+    let size = (of("WIDE", "640").parse().unwrap(), of("WIDE", "640").parse::<u32>().unwrap() * 9 / 16);
+    std::fs::create_dir_all("shots").unwrap();
+    for one in all {
+        let mut p = p.clone();
+        let mut raw = vec![];
+        for id in &clips {
+            let c = p.clip_mut(*id).unwrap();
+            for part in one.split('+') {
+                let mut words = part.split(' ');
+                let id = c.add_effect(EffectKind::find(words.next().unwrap()).unwrap());
+                for (key, v) in words.filter_map(|w| w.split_once('=')) {
+                    let slot = c.effect(id).unwrap().slot(key, 0).unwrap();
+                    c.anim_mut(slot).unwrap().v = v.parse().unwrap();
+                }
+            }
+            let start = c.start;
+            for f in &at {
+                assert!(r.draw(&p, start + f, size, true));
+                raw.extend(r.grab(false).read(&gpu).unwrap());
+            }
+        }
+        let file = std::env::temp_dir().join(format!("rustcut-moments-{}", std::process::id()));
+        std::fs::write(&file, raw).unwrap();
+        let out = std::path::PathBuf::from(format!("shots/moments-{}.png", one.replace([' ', '+', '='], "-")));
+        let (s, tile) = (format!("{}x{}", size.0, size.1), format!("tile={}x{}:padding=4", at.len(), clips.len()));
+        make(&["-f", "rawvideo", "-pix_fmt", "rgba", "-s", &s, "-i", file.to_str().unwrap(), "-vf", &tile, "-pix_fmt", "rgb24"], &out);
+        std::fs::remove_file(file).unwrap();
     }
 }
 
@@ -1607,7 +1657,7 @@ fn effects_through_time() {
         r.grab(false).read(&gpu).unwrap()
     };
     let plain = shot(&mut Renderer::new(gpu.clone()), &p, 40, true);
-    for key in ["echo", "slit_scan"] {
+    for key in ["echo", "slit_scan", "colour_trails"] {
         let mut p = p.clone();
         p.clip_mut(id).unwrap().add_effect(EffectKind::find(key).unwrap());
         let mut r = Renderer::new(gpu.clone());

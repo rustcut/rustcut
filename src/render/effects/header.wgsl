@@ -69,6 +69,18 @@ fn fold(uv: vec2f) -> vec2f {
     let x = (uv - e.rect.xy) / size * 0.5;
     return e.rect.xy + (1.0 - abs(1.0 - 2.0 * fract(x))) * size;
 }
+// the picture also beside itself: a full one goes on mirrored, a transparent one just ends
+fn beyond_at(uv: vec2f) -> vec4f {
+    if e.solid == 1u {
+        return src_at(fold(uv));
+    }
+    return src_at(uv) * f32(all(abs(uv - 0.5) < vec2f(0.5)));
+}
+// How much of the time between two of so many hits a second has gone by. The first one is where the clip begins. 0 without any,
+// so what fades after a hit stays as strong as it is set.
+fn since_hit(rate: f32) -> f32 {
+    return fract(e.time * rate + 1e-4) * step(0.001, rate);
+}
 // where a pixel is, seen from a point value, in canvas heights, and the way back
 fn seen_from(uv: vec2f, p: vec2f) -> vec2f {
     return (uv - point(p)) * e.size / e.unit;
