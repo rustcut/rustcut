@@ -85,11 +85,27 @@ Show the thing and let people grab it, numbers come second. No long list of slid
 - The diamond of a value shows under the mouse, or always once the value has keys. In a narrow panel the way to the next key is in its right click menu.
 - Everything works from 240 wide and for several clips, "mixed" stands where they differ.
 
+## Without a mouse
+
+Everything in the window is reached with the keyboard too, `ui/reach.rs` does that for all panels.
+
+- **Nobody who uses the mouse notices.** Only Tab, Shift+Tab or F6 begin it, a click ends it. Until then Space, the arrows and the letters are for the timeline, as always. Space plays everywhere, only in windows and menus it presses a button.
+- **Tab** goes to the next thing, in the order one reads. What belongs together is one stop: a row of tabs, a grid of cards, the toolbar, the heads of the tracks, the clips. **Arrows** move inside, a list scrolls along, and at its edge they go on to what lies beside it in the panel.
+- **F6** goes to the next part: the bar, each panel, the window on top. One arrives where one was the last time.
+- **Enter** is the click. On a card it adds, on a file too, on a clip it brings the playhead. **Shift+F10** or the menu key is the right button.
+- **Escape** goes back: out of a menu to its button, out of a window to what was used before, and then out of the keyboard altogether. Only the next one deselects.
+- **On the timeline** arrows go from clip to clip and to the track above and below, and select. Shift+Enter keeps several. Ctrl+Left and Right move them, Shift+Alt the end, Ctrl+Shift the start, Ctrl+Shift+Up and Down go to another track. Under the magnet they change places. Many strokes are one undo.
+- **What is pulled** takes arrows while it has the keyboard, ten steps with Shift: faders, dials, wheels, fades, grips, the clip in the player.
+- The line around what has the keyboard is always the accent with an edge, drawn in one place. Signs without a word show their name beside it.
+
 ## Look
 
 All of it is in `src/ui/theme.rs` and `src/ui/widgets/`. Panels put the shared parts together and choose no colour, corner or text size themselves, a test in `theme.rs` looks for that.
 
-- **Three themes,** dark, darker and light. Panels only know the dark colours, `theme/look.rs` recolours what they have painted. What shows colours of the video has to say so: `theme::keep` for a field with a colour somebody chose, `theme::dark` for a place that is light on dark in every theme (scopes, tones), `theme::STAGE` as the ground of cards with white letters, `theme::shown` for the corners of a `Mesh`. Pure black and white stay as they are. Try new things with `LOOK=Light tools/shot.sh`.
+- **Four themes,** dark, darker, light and high contrast. Panels only know the dark colours, `theme/look.rs` recolours what they have painted. What shows colours of the video has to say so: `theme::keep` for a field with a colour somebody chose, `theme::dark` for a place that is light on dark in every theme (scopes, tones), `theme::STAGE` as the ground of cards with white letters, `theme::shown` for the corners of a `Mesh`. Pure black and white stay as they are. Try new things with `LOOK=Light tools/shot.sh`.
+- **High contrast** has black ground, 7 to 1 for every text, and a line around what looks like a button or a field by its ground and size. `every_text_can_be_read_in_every_look` measures all texts in the window, also with a new panel once it is in `Panel::ALL`.
+- **No meaning by colour alone.** Good and bad, the three colours of a scope and the directions in space also differ by place, form, a letter or a word. `theme::apart` is on for people who take red for green: `GOOD` is blue then, the axes are others, the histogram has rows.
+- **Less movement** (`settings.is_calm()`) is for the window: nothing slides, blinks or falls. What moves by itself and is new has to ask it.
 - **Density** (compact, usual, roomy) is the zoom of the window with letters that are scaled the other way, so no panel has to know it. `DENSITY=Compact tools/shot.sh` shows where a text needs more room, `theme::wider()` says how much.
 - **Snow** (`snow.rs`) falls from 20 December to 14 January, the only decoration there is. Never over the video or a window, not while something plays or is exported, and it can be switched off. `SNOW=true tools/shot.sh` shows it.
 - **Greys** have R = G = B, because a tint around a picture changes how its colours are seen. From dark to light: `BACK` (around pictures, under clips, in fields), `PANEL`, `RAISED` (can be clicked), `LINE`, `HOVER`, `ON` (pressed or switched on). `TEXT` has at least 7:1 on all of them, `DIM` 4.5:1 up to `HOVER`. A test counts it.

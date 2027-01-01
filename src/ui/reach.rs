@@ -64,8 +64,8 @@ pub struct Reach {
     bring: Option<Id>,
     /// a list is being scrolled to what lies in this direction: from where, and how often nothing has moved
     further: Option<(Dir, Rect, u8)>,
-    /// windows, menus and dialogs of the last picture
-    open: Vec<LayerId>,
+    /// windows, menus and dialogs of the last picture, None as long as nobody goes through the window
+    open: Option<Vec<LayerId>>,
     /// what the mouse or a screen reader would do, one for each picture
     clicks: Vec<Event>,
 }
@@ -417,10 +417,10 @@ pub fn keys(ed: &Editor, ctx: &Context) {
         r.name = None;
     });
     let plain = |e: &Event, key: Key| matches!(e, Event::Key { key: k, pressed: true, modifiers, .. } if *k == key && !modifiers.any());
-    let (pressed, asked, escape, down) = ctx.input(|i| {
+    let (pressed, asked, escape, down, tab) = ctx.input(|i| {
         let asked = |e: &Event| matches!(e, Event::AccessKitActionRequest(a) if a.action == Ask::Focus);
         let pressed = i.pointer.any_pressed().then(|| i.pointer.interact_pos()).flatten();
-        (pressed, i.events.iter().any(asked), i.events.iter().any(|e| plain(e, Key::Escape)), i.pointer.any_down())
+        (pressed, i.events.iter().any(asked), i.events.iter().any(|e| plain(e, Key::Escape)), i.pointer.any_down(), i.key_pressed(Key::Tab))
     });
     with(ctx, |r| r.own_seen = r.own.take());
     if keys::RECORDING.load(std::sync::atomic::Ordering::Relaxed) {
@@ -430,14 +430,18 @@ pub fn keys(ed: &Editor, ctx: &Context) {
     let focused = ctx.memory(|m| m.focused());
     let handle = ctx.plugin_or_default::<Reach>();
     let r = &mut *handle.lock();
-    let open = open(ctx);
-    let front = open.last().copied();
-    let new = front.filter(|f| !r.open.contains(f));
-    r.open = open;
     if pressed.is_some() && r.clicks.is_empty() {
         (r.on, r.pressed, r.further) = (false, pressed, None);
     }
     r.on |= asked;
+    if !r.on && !tab {
+        r.open = None;
+        return;
+    }
+    let open = open(ctx);
+    let front = open.last().copied();
+    let new = front.filter(|f| r.open.as_ref().is_some_and(|o| !o.contains(f)));
+    r.open = Some(open);
     // what Tab, arrows and F6 move in: the window that is used, and always the menu or dialog on top
     let ground = LayerId::background();
     let used = focused.and_then(|f| ctx.viewport(|v| v.prev_pass.widgets.order(f))).map(|o| o.0);

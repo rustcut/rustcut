@@ -13729,11 +13729,11 @@ msgstr "Lewy {}, prawy {}. Podwójne kliknięcie: z powrotem na środek"
 msgid "{:.1} dB"
 msgstr "{:.1} dB"
 
-msgid "Click to type, drag to change"
-msgstr "Kliknij, żeby wpisać, przeciągnij, żeby zmienić"
-
 msgid "Volume of {name}"
 msgstr "Głośność: {name}"
+
+msgid "Click to type, drag to change"
+msgstr "Kliknij, żeby wpisać, przeciągnij, żeby zmienić"
 
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "Przeciągnij, Shift daje precyzję. Podwójne kliknięcie: 0 dB"
@@ -16739,6 +16739,9 @@ msgid "Delete track"
 msgstr "Usuń ścieżkę"
 
 # ---------- ui/timeline/keyed.rs ----------
+
+msgid "Playhead"
+msgstr ""
 
 msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
 msgstr ""

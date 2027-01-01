@@ -187,6 +187,7 @@ fn inside(ed: &mut Editor, ui: &mut egui::Ui) {
 
     // everything above may have moved things, so the picture is drawn from fresh numbers
     let l = Lanes::new(ed, &v, rect);
+    keyed::playhead(ed, &mut v, &l, ui, above);
     let from = reach::from(ui);
     headers::show(ed, &mut v, &l, ui, heads);
     reach::together(ui, from, None);

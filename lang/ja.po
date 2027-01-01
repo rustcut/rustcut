@@ -13729,11 +13729,11 @@ msgstr "左{}、右{}。ダブルクリックで中央に戻します"
 msgid "{:.1} dB"
 msgstr "{:.1} dB"
 
-msgid "Click to type, drag to change"
-msgstr "クリックで入力、ドラッグで調整"
-
 msgid "Volume of {name}"
 msgstr "{name}の音量"
+
+msgid "Click to type, drag to change"
+msgstr "クリックで入力、ドラッグで調整"
 
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "ドラッグで調整、Shiftで微調整。ダブルクリックで0 dB"
@@ -16739,6 +16739,9 @@ msgid "Delete track"
 msgstr "トラックを削除"
 
 # ---------- ui/timeline/keyed.rs ----------
+
+msgid "Playhead"
+msgstr ""
 
 msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
 msgstr ""

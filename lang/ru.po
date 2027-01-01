@@ -13732,11 +13732,11 @@ msgstr "Левый {}, правый {}. Двойной щелчок: назад 
 msgid "{:.1} dB"
 msgstr "{:.1} дБ"
 
-msgid "Click to type, drag to change"
-msgstr "Щёлкните, чтобы ввести, тяните, чтобы изменить"
-
 msgid "Volume of {name}"
 msgstr "Громкость: {name}"
+
+msgid "Click to type, drag to change"
+msgstr "Щёлкните, чтобы ввести, тяните, чтобы изменить"
 
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "Тяните, с Shift точнее. Двойной щелчок: 0 дБ"
@@ -16742,6 +16742,9 @@ msgid "Delete track"
 msgstr "Удалить дорожку"
 
 # ---------- ui/timeline/keyed.rs ----------
+
+msgid "Playhead"
+msgstr "Плейхед"
 
 msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
 msgstr "{name}, {kind}, {track}, начало {from}, длина {long}"

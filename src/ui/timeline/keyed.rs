@@ -78,6 +78,21 @@ pub(super) fn show(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &mut egui::Ui) 
     first.into_iter().for_each(|id| reach::heart(ui.ctx(), id));
 }
 
+/// The playhead as something that has the keyboard: arrows move it, and Enter opens the marker it stands on.
+pub(super) fn playhead(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::Ui, ruler: Rect) {
+    let head = ed.head();
+    let r = ui.interact(super::tag(ruler, l.x(head)), egui::Id::unique("playhead"), Sense::focusable_noninteractive());
+    r.widget_info(|| WidgetInfo::slider(true, ed.p.fps.secs(head), t!("Playhead")));
+    let by = reach::arrows(ui, &r, true, false).x as i64;
+    if by != 0 {
+        ed.seek(head + by);
+    }
+    let marker = ed.p.markers.iter().position(|m| m.t == head);
+    if let Some(i) = marker.filter(|_| r.has_focus() && ui.input(|i| i.key_pressed(Key::Enter))) {
+        v.marker = Some((Mark::Line(i), pos2(l.x(head), ruler.bottom()), true));
+    }
+}
+
 fn choose(ed: &mut Editor, v: &mut View, c: &Clip) {
     v.picking = false;
     ed.sel = ed.p.with_groups(&[c.id].into());

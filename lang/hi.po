@@ -13729,11 +13729,11 @@ msgstr "बायाँ {}, दायाँ {}। डबल क्लिक: ब
 msgid "{:.1} dB"
 msgstr "{:.1} dB"
 
-msgid "Click to type, drag to change"
-msgstr "टाइप करने के लिए क्लिक करें, बदलने के लिए खींचें"
-
 msgid "Volume of {name}"
 msgstr "{name} का वॉल्यूम"
+
+msgid "Click to type, drag to change"
+msgstr "टाइप करने के लिए क्लिक करें, बदलने के लिए खींचें"
 
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "खींचें, Shift से बारीक। डबल क्लिक: 0 dB"
@@ -16739,6 +16739,9 @@ msgid "Delete track"
 msgstr "ट्रैक डिलीट करें"
 
 # ---------- ui/timeline/keyed.rs ----------
+
+msgid "Playhead"
+msgstr ""
 
 msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
 msgstr ""

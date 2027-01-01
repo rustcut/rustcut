@@ -13729,11 +13729,11 @@ msgstr "左 {}，右 {}。双击回到中间"
 msgid "{:.1} dB"
 msgstr "{:.1} dB"
 
-msgid "Click to type, drag to change"
-msgstr "点击输入，拖动调节"
-
 msgid "Volume of {name}"
 msgstr "{name} 的音量"
+
+msgid "Click to type, drag to change"
+msgstr "点击输入，拖动调节"
 
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "拖动调节，Shift 微调。双击回到 0 dB"
@@ -16739,6 +16739,9 @@ msgid "Delete track"
 msgstr "删除轨道"
 
 # ---------- ui/timeline/keyed.rs ----------
+
+msgid "Playhead"
+msgstr ""
 
 msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
 msgstr ""

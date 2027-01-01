@@ -101,10 +101,7 @@ pub fn decibels(ui: &mut Ui, rect: Rect, now: f32, name: &str) -> Option<f32> {
     let number = DragValue::new(&mut v).range(FLOOR as f64..=12.0).speed(0.1).custom_formatter(show).custom_parser(read);
     let r = small_number(ui, rect, number);
     reach::named(&r, &tf!("Volume of {name}"));
-    r.on_hover_text(t!("Click to type, drag to change"))
-        .changed()
-        .then_some(fader_gain(v as f32))
-        .filter(|v| *v != now)
+    r.on_hover_text(t!("Click to type, drag to change")).changed().then_some(fader_gain(v as f32)).filter(|v| *v != now)
 }
 
 fn color(db: f32) -> Color32 {

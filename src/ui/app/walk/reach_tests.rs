@@ -240,3 +240,22 @@ fn what_one_pulls_takes_arrows_and_one_undo_takes_them_back() {
     w.app.ed.undo();
     assert_eq!((db(&w), w.app.ed.can_undo()), (0.0, false));
 }
+
+#[test]
+fn a_marker_is_opened_from_the_playhead() {
+    let mut w = window();
+    w.app.ed.edit().markers.push(Marker { t: 32, name: "chorus".into(), ..Default::default() });
+    w.app.ed.seek(30);
+    w.look("marker");
+    for _ in 0..60 {
+        w.stroke(Key::Tab, Modifiers::NONE);
+        if w.said() == "Playhead" {
+            break;
+        }
+    }
+    (0..2).for_each(|_| w.stroke(Key::ArrowRight, Modifiers::NONE));
+    assert_eq!(w.app.ed.head(), 32);
+    w.stroke(Key::Enter, Modifiers::NONE);
+    w.look("open");
+    assert!(w.ctx.text_edit_focused(), "its name can be typed");
+}
