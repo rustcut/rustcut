@@ -267,7 +267,8 @@ fn bar(ed: &mut Editor, ui: &mut Ui, c: &Clip, t: &Trace) {
             go = to;
         }
     }
-    let r = ui.interact(bar, ui.scope_id().with("sure"), Sense::click_and_drag());
+    let r = ui.interact(bar, ui.scope_id().with("sure"), Sense::CLICK | Sense::DRAG);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, t!("How sure it was")));
     let paint = ui.painter().with_clip_rect(bar);
     paint.rect_filled(bar, theme::ROUND, theme::BACK);
     let frame = |x: f32| (((x - bar.left()) / bar.width()) as f64 * c.len as f64).floor().clamp(0.0, c.len as f64 - 1.0) as i64;

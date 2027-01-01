@@ -259,7 +259,10 @@ pub fn colors(ui: &mut egui::Ui, now: Option<Option<[u8; 3]>>) -> Option<Option<
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         for c in [None].into_iter().chain(theme::MARKERS.map(Some)) {
-            let (r, dot) = ui.allocate_exact_size(vec2(theme::ROW, theme::ROW), Sense::CLICK);
+            let (r, dot) = ui.allocate_exact_size(vec2(theme::ROW, theme::ROW), Sense::click());
+            let name = c.and_then(|c| theme::MARKERS.iter().position(|m| *m == c)).map(|i| theme::MARKER_NAMES[i]);
+            let name = name.map_or(t!("No colour of its own"), |n| t!(n));
+            dot.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, now == Some(c), name));
             match c {
                 Some(c) => _ = ui.painter().rect_filled(r.shrink(4.0), theme::ROUND, theme::rgb(c)),
                 None => icons::paint(ui.painter(), r.center(), icons::PROHIBIT, icons::SIZE, theme::DIM, false),
@@ -267,7 +270,7 @@ pub fn colors(ui: &mut egui::Ui, now: Option<Option<[u8; 3]>>) -> Option<Option<
             if now == Some(c) || dot.hovered() {
                 ring(ui.painter(), r, now == Some(c));
             }
-            if dot.on_hover_text(if c.is_some() { t!("This colour") } else { t!("No colour of its own") }).clicked() {
+            if dot.on_hover_text(name).clicked() {
                 hit = Some(c);
             }
         }

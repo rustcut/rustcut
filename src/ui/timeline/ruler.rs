@@ -92,8 +92,10 @@ pub(super) fn edit_marker(ed: &mut Editor, v: &mut View, bar: &Response) {
                 }
             });
             ui.horizontal(|ui| {
-                for c in theme::MARKERS {
-                    let (r, dot) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::CLICK);
+                for (c, name) in theme::MARKERS.into_iter().zip(theme::MARKER_NAMES) {
+                    let (r, dot) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::click());
+                    dot.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, c == m.color, t!(name)));
+                    let dot = dot.on_hover_text(t!(name));
                     ui.painter().rect_filled(r.shrink(3.0), theme::ROUND, color(c));
                     if c == m.color {
                         ring(ui.painter(), r, true);

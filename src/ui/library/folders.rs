@@ -55,7 +55,7 @@ pub fn stars(ui: &mut Ui, now: u8) -> Option<u8> {
     let mut hit = None;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
-        let all: Vec<Response> = (1..=5).map(|_| ui.allocate_exact_size(vec2(theme::ROW, theme::ROW), Sense::CLICK).1).collect();
+        let all: Vec<Response> = (1..=5).map(|_| ui.allocate_exact_size(vec2(theme::ROW, theme::ROW), Sense::click()).1).collect();
         let over = all.iter().position(|r| r.hovered()).map(|i| i as u8 + 1);
         for (n, r) in (1..).zip(all) {
             let on = n <= over.unwrap_or(now);

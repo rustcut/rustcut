@@ -380,7 +380,12 @@ pub(super) fn begin(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::Ui, are
                 Part::Edge { start } if !m.alt => {
                     match cut_at(&ed.p, id, start).filter(|_| (m.command || camera_cut(&ed.p, id, start)) && !m.shift) {
                         Some((ids, at)) => Grip::Cut { ids, at },
-                        None => edge(ed, id, start, m.command),
+                        None => match edge(&ed.p, ed.ripple, &ed.sel, id, start) {
+                            Grip::Edge { ids, start, at, ripple, skip, .. } => {
+                                Grip::Edge { ids, start, at, ripple, stretch: m.command, skip }
+                            }
+                            other => other,
+                        },
                     }
                 }
                 Part::Key(t) => Grip::Level { id, key: Some(t) },
@@ -462,24 +467,24 @@ fn blade(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::Ui, area: &Respons
     }
 }
 
-/// trim everything selected that has an edge at the same place
-fn edge(ed: &Editor, id: Id, start: bool, stretch: bool) -> Grip {
+/// trim everything of `sel` that has an edge at the same place
+pub(super) fn edge(p: &Project, ripples: bool, sel: &BTreeSet<Id>, id: Id, start: bool) -> Grip {
     let side = |c: &Clip| if start { c.start } else { c.end() };
-    let at = ed.p.clip(id).map_or(0, side);
+    let at = p.clip(id).map_or(0, side);
     let mut ids = vec![];
     let mut skip = BTreeSet::new();
-    let mut ripple = ed.ripple;
-    for (t, track) in ed.p.tracks.iter().enumerate() {
-        let Some(c) = track.clips.iter().find(|c| side(c) == at && ed.sel.contains(&c.id)) else { continue };
+    let mut ripple = ripples;
+    for (t, track) in p.tracks.iter().enumerate() {
+        let Some(c) = track.clips.iter().find(|c| side(c) == at && sel.contains(&c.id)) else { continue };
         ids.push(c.id);
         // the magnetic track closes gaps anyway. Sound that is trimmed with it has to do the same to stay in place.
-        ripple |= ed.p.magnetic && ed.p.of_kind(TrackKind::Video).first() == Some(&t);
+        ripple |= p.magnetic && p.of_kind(TrackKind::Video).first() == Some(&t);
         skip.extend(track.clips.iter().filter(|o| o.start >= c.start).map(|c| c.id));
     }
     if !ripple {
         skip = ids.iter().copied().collect();
     }
-    Grip::Edge { ids, start, at, ripple, stretch, skip }
+    Grip::Edge { ids, start, at, ripple, stretch: false, skip }
 }
 
 /// position among the tracks of one kind. Outside of all tracks this is one more than there are.

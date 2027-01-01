@@ -13,6 +13,8 @@ const HISTOGRAM = 3u;
 // no chart but the picture itself: stripes where it is as bright or as dark as it can be
 const LOST = 4u;
 // behind the counts of all places: how many there are in a column, or the most that a tone has
+// the histogram in three rows, red over green over blue, for who can not tell them apart by their colour
+const ROWS = 5u;
 const SUMS = 131072u;
 const INK = array<vec3f, 3>(vec3f(1.0, 0.36, 0.32), vec3f(0.4, 0.9, 0.38), vec3f(0.36, 0.6, 1.0));
 
@@ -90,9 +92,10 @@ fn paint(@builtin(global_invocation_id) id: vec3u) {
     }
     if how.x == LOST {
         let c = textureLoad(picture, (id.xy * 2u + 1u) * textureDimensions(picture) / (2u * size), 0).rgb;
-        let stripe = (id.x + id.y) / 5u % 2u == 0u;
         let burnt = luma(c) > 0.985;
         let dark = max(c.r, max(c.g, c.b)) < 0.012;
+        // what is black leans the other way, so the direction says it too
+        let stripe = (id.x + select(id.y, size.y - 1u - id.y, dark)) / 5u % 2u == 0u;
         let sign = select(INK[2], INK[0], burnt);
         textureStore(chart, id.xy, select(vec4f(0.0), vec4f(sign, 1.0), stripe && (burnt || dark)));
         return;
@@ -101,8 +104,9 @@ fn paint(@builtin(global_invocation_id) id: vec3u) {
     let lo = id.xy * all / size;
     let hi = max((id.xy + 1u) * all / size, lo + 1u);
     var ink = vec3f(0.0);
-    if how.x == HISTOGRAM {
+    if how.x == HISTOGRAM || how.x == ROWS {
         let top = f32(max(atomicLoad(&bins[SUMS]), 1u));
+        let row = max(size.y / 3u, 1u);
         for (var i = 0u; i < 3u; i++) {
             var n = 0u;
             for (var v = lo.x / 2u; v < max(hi.x / 2u, lo.x / 2u + 1u); v++) {
@@ -111,8 +115,13 @@ fn paint(@builtin(global_invocation_id) id: vec3u) {
                     n = max(n, min(atomicLoad(&bins[i * 256u + v - 1u]), atomicLoad(&bins[i * 256u + v + 1u])));
                 }
             }
-            let high = min(sqrt(f32(n) / top), 1.0) * f32(size.y);
-            ink += select(vec3f(0.0), INK[i] * 0.62, f32(size.y - 1u - id.y) < high);
+            let share = min(sqrt(f32(n) / top), 1.0);
+            if how.x == ROWS {
+                let up = f32((i + 1u) * row) - f32(id.y) - 1.0;
+                ink += select(vec3f(0.0), INK[i] * 0.9, up >= 0.0 && up < share * f32(row - 3u));
+            } else {
+                ink += select(vec3f(0.0), INK[i] * 0.62, f32(size.y - 1u - id.y) < share * f32(size.y));
+            }
         }
     } else if how.x == VECTOR {
         let p = (vec2f(lo + hi) * 0.5) / 256.0 - 0.5;

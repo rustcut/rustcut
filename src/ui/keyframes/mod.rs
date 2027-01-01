@@ -128,6 +128,11 @@ impl View {
         out
     }
 
+    /// the keyboard has come here, or to another panel
+    pub fn reached(&mut self, here: bool) {
+        self.focus = here;
+    }
+
     /// clicked last and still there
     pub fn in_use(&self, ctx: &egui::Context) -> bool {
         self.focus && self.drawn + 1 >= ctx.cumulative_pass_nr()
@@ -158,6 +163,10 @@ impl View {
                 if !self.sel.is_empty() {
                     ops::delete(ed.edit(), &std::mem::take(&mut self.sel));
                 }
+            }
+            Action::MoveBack | Action::MoveForward if !self.sel.is_empty() => {
+                let by = if a == Action::MoveBack { -1 } else { 1 };
+                self.sel = ops::shift(ed.edit(), &self.sel, false, by, 0.0);
             }
             Action::SelectAll => {
                 let lines = self.lines(&ed.p);

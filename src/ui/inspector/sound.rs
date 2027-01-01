@@ -3,7 +3,7 @@ use super::{Sel, strip, transition};
 use crate::audio::even_out;
 use crate::model::*;
 use crate::ui::widgets::{dropdown, fold, icon_at, icons};
-use crate::ui::{Editor, Msg, mixer, theme};
+use crate::ui::{Editor, Msg, mixer, reach, theme};
 use eframe::egui::{Align2, Rect, Role, Sense, Ui, UiBuilder, WidgetInfo, vec2};
 
 const QUIET: f64 = -60.0;
@@ -101,6 +101,7 @@ fn volume(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let n = Num { min: QUIET, max: top, slide: (QUIET, top), log: false, step: 0.1, decimals: 1, unit: " dB" };
     let db = ((v as f64).max(1e-9).log10() * 20.0).max(QUIET);
     let wide = (rest.width() - 64.0 - side - 2.0 * GAP).min(206.0);
+    reach::called(ui, rest, t!("Volume"));
     let slid = row::slider(ui, take(&mut rest, wide), db, &n);
     let field = take(&mut rest, 64.0);
     let typed = number(ui, field, "", (db, mixed), &n);

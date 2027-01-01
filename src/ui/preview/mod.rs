@@ -16,7 +16,7 @@ pub mod zones;
 use crate::model::{Id, Project, effect_files_changed, font_files_changed};
 use crate::render::{Scope, Scopes};
 use crate::ui::widgets::{self, big, drop_frame, icons};
-use crate::ui::{Action, Editor, library, theme, transport};
+use crate::ui::{Action, Editor, library, reach, theme, transport};
 use eframe::egui::{self, Color32, CursorIcon, PointerButton, Rect, Sense, Vec2, ViewportCommand, pos2, vec2};
 use eframe::{egui_wgpu, wgpu};
 use handles::{Drag, View};
@@ -262,6 +262,7 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     }
 
     let r = ui.interact(area, ui.scope_id().with("picture"), Sense::click_and_drag());
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, t!("Player: arrows move the selected clip")));
     let by = ui.input(|i| i.zoom_delta()).sqrt(); // a full step of the wheel is a lot
     if by != 1.0
         && let Some(at) = r.hover_pos()
@@ -395,6 +396,8 @@ fn beside(screen: &mut Screen, id: egui::TextureId, canvas: Rect, ui: &mut egui:
     if let Some(p) = r.interact_pointer_pos() {
         *at = ((p.x - canvas.left()) / canvas.width()).clamp(0.02, 0.98);
     }
+    r.widget_info(|| egui::WidgetInfo::slider(true, *at as f64, Action::BeforeAfter.name()));
+    *at = (*at + reach::arrows(ui, &r, true, false).x * 0.01).clamp(0.02, 0.98);
     let x = line(*at);
     let left = painter.with_clip_rect(painter.clip_rect().intersect(canvas.with_max_x(x)));
     theme::film(&left, id, canvas);

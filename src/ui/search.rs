@@ -13,7 +13,7 @@ use crate::ui::settings::{self, Section};
 use crate::ui::widgets::{self, icons};
 use crate::ui::workspace::Panel;
 use crate::ui::{
-    Action, Editor, Msg, inspector_animation, keys, plugins,
+    Action, Editor, Msg, inspector_animation, keys, plugins, reach,
     saved::{self, TextLook},
     speech_files, theme,
 };
@@ -234,7 +234,17 @@ fn timeline(p: &Project) -> Vec<Entry> {
 }
 
 /// what people from other programs call a setting
-const SETTINGS: [(&str, &str); 16] = [
+const SETTINGS: [(&str, &str); 23] = [
+    ("High contrast", "accessibility a11y vision eyes black white theme low vision"),
+    (
+        "Colours that are easy to tell apart",
+        "accessibility color blind colorblind colour blindness deuteranopia protanopia red green scopes",
+    ),
+    ("Less movement", "accessibility reduced reduce motion animation animations vestibular"),
+    ("Size of everything", "accessibility zoom larger bigger text font"),
+    ("Everything with the keyboard", "accessibility focus tab without mouse navigation"),
+    ("Clips with the keyboard", "accessibility nudge move trim without mouse"),
+    ("Screen readers", "accessibility blind narrator nvda jaws voiceover orca speak read aloud"),
     ("Save at least every", "autosave auto-save"),
     ("Size of texts and buttons", "ui interface scale zoom font"),
     ("Accent colour", "theme color"),
@@ -654,6 +664,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     close |= take(none, Key::Escape) > 0;
     let enter = take(none, Key::Enter) > 0;
     let by = take(none, Key::ArrowDown) - take(none, Key::ArrowUp) + 8 * (take(none, Key::PageDown) - take(none, Key::PageUp));
+    reach::keep_tab(ctx);
     // the one with Shift first, or the other takes both
     let (back, on) = (take(Modifiers::SHIFT, Key::Tab) > 0, take(none, Key::Tab) > 0);
     let mut chosen = None;

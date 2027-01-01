@@ -242,7 +242,7 @@ fn words_of_somebody_else_are_shown_before_they_go() {
 #[test]
 fn three_hours_of_text_are_laid_out_once() {
     let mut p = crate::model::talk_tests::long();
-    p.media[0].path = "talk.mp4".into();
+    (p.media[0].path, p.media[0].name) = ("talk.mp4".into(), "talk.mp4".into());
     let mut w = Walk::new(p, vec2(1600.0, 900.0));
     let frames = |w: &mut Walk| {
         let start = std::time::Instant::now();

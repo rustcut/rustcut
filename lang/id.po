@@ -7394,6 +7394,30 @@ msgstr "Pilih klip dengan efek yang sama"
 msgid "Deselect all"
 msgstr "Batalkan pilihan"
 
+msgid "Move the clip earlier"
+msgstr "Geser klip lebih awal"
+
+msgid "Move the clip later"
+msgstr "Geser klip lebih lambat"
+
+msgid "Move the clip one track up"
+msgstr "Naikkan klip satu track"
+
+msgid "Move the clip one track down"
+msgstr "Turunkan klip satu track"
+
+msgid "Start the clip one frame earlier"
+msgstr "Mulai klip satu frame lebih awal"
+
+msgid "Start the clip one frame later"
+msgstr "Mulai klip satu frame lebih lambat"
+
+msgid "End the clip one frame earlier"
+msgstr "Akhiri klip satu frame lebih awal"
+
+msgid "End the clip one frame later"
+msgstr "Akhiri klip satu frame lebih lambat"
+
 msgid "Delete"
 msgstr "Hapus"
 
@@ -7643,6 +7667,12 @@ msgstr "Pilih"
 msgid "Fullscreen preview"
 msgstr "Preview layar penuh"
 
+msgid "Keyboard to the next part of the window"
+msgstr "Keyboard ke bagian jendela berikutnya"
+
+msgid "Keyboard to the part of the window before"
+msgstr "Keyboard ke bagian jendela sebelumnya"
+
 msgid "Show this frame in Source"
 msgstr "Tampilkan frame ini di Sumber"
 
@@ -7885,6 +7915,15 @@ msgstr "duplikat frame marker through edit dobel sama"
 
 msgid "extract ripple"
 msgstr "extract ripple ekstrak"
+
+msgid "nudge drag without mouse keyboard frame left right track"
+msgstr "geser sedikit seret tanpa mouse keyboard frame kiri kanan track"
+
+msgid "nudge trim edge without mouse keyboard frame"
+msgstr "geser sedikit trim tepi tanpa mouse keyboard frame"
+
+msgid "focus panel without mouse accessibility tab"
+msgstr "fokus panel tanpa mouse aksesibilitas tab"
 
 msgid "in out cut"
 msgstr "in out potong cut"
@@ -9378,6 +9417,9 @@ msgstr "Tersalin. Tempel di chat, email, atau folder"
 msgid "The file could not be copied: {e}"
 msgstr "File tidak bisa disalin: {e}"
 
+msgid "Play"
+msgstr "Putar"
+
 msgid "Opens it with the player of your system"
 msgstr "Dibuka dengan pemutar di sistemmu"
 
@@ -9392,9 +9434,6 @@ msgstr "{}, selesai dalam {}"
 
 msgid "Open folder"
 msgstr "Buka folder"
-
-msgid "Play"
-msgstr "Putar"
 
 msgid "Then paste it into a chat, a mail or a folder"
 msgstr "Lalu tempel di chat, email, atau folder"
@@ -10221,6 +10260,9 @@ msgstr "Draf"
 
 msgid "Kept safe on this computer. Give it a name to save it as a project"
 msgstr "Tersimpan aman di komputer ini. Beri nama untuk menyimpannya sebagai proyek"
+
+msgid "Project: {}"
+msgstr "Proyek: {}"
 
 msgid "Untitled"
 msgstr "Tanpa nama"
@@ -11598,6 +11640,9 @@ msgstr "Hapus kurva ini"
 msgid "Name of the curve"
 msgstr "Nama kurva"
 
+msgid "Speed curve"
+msgstr "Kurva kecepatan"
+
 msgid "Drag a point, or the line to bend it there. Double click adds a point or removes it"
 msgstr "Seret titik, atau garisnya untuk melengkungkannya di situ. Klik dua kali menambah atau menghapus titik"
 
@@ -12205,6 +12250,9 @@ msgstr "Ke tempat kurang yakin sebelumnya"
 msgid "To the next place where it was not sure"
 msgstr "Ke tempat kurang yakin berikutnya"
 
+msgid "How sure it was"
+msgstr "Seberapa yakin pelacakan"
+
 msgid "How sure it was: green is good, yellow is worth a look, red was not found"
 msgstr "Tingkat keyakinan: hijau bagus, kuning perlu dicek, merah tidak ditemukan"
 
@@ -12517,6 +12565,9 @@ msgid "{secs}s {}f"
 msgstr "{secs}dtk {}f"
 
 # ---------- ui/keyframes/plot.rs ----------
+
+msgid "Ruler"
+msgstr "Penggaris"
 
 msgid "{}   {len} frames long"
 msgstr "{}   panjang {len} frame"
@@ -13101,6 +13152,9 @@ msgstr "Belum ada LUT"
 msgid "Drop .cube files on the window, or click here to choose some"
 msgstr "Taruh file .cube di jendela, atau klik di sini untuk memilih"
 
+msgid "Choose LUTs"
+msgstr "Pilih LUT"
+
 msgid "No looks of your own yet"
 msgstr "Belum ada filter buatanmu"
 
@@ -13368,6 +13422,9 @@ msgstr "Spidol"
 
 msgid "Eraser"
 msgstr "Penghapus"
+
+msgid "Colour {}"
+msgstr "Warna {}"
 
 # ---------- ui/library/sound.rs ----------
 
@@ -14043,14 +14100,20 @@ msgstr "Kiri {}, kanan {}. Klik dua kali: kembali ke tengah"
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "Click to type, drag to change"
-msgstr "Klik untuk mengetik, seret untuk mengubah"
-
 msgid "Volume of {name}"
 msgstr "Volume {name}"
 
+msgid "Click to type, drag to change"
+msgstr "Klik untuk mengetik, seret untuk mengubah"
+
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "Seret, Shift lebih halus. Klik dua kali: 0 dB"
+
+msgid "Too loud"
+msgstr "Terlalu keras"
+
+msgid "Not too loud"
+msgstr "Tidak terlalu keras"
 
 msgid "It went over 0 dB. Click to reset"
 msgstr "Sempat lewat 0 dB. Klik untuk reset"
@@ -14163,9 +14226,6 @@ msgstr "Mempelajari noise dari bagian di antara tanda, tempat tidak ada yang bic
 
 msgid "First mark a part where only the noise can be heard, with I and O"
 msgstr "Tandai dulu bagian yang hanya terdengar noise, dengan I dan O"
-
-msgid "Too loud"
-msgstr "Terlalu keras"
 
 msgid "Muddy lows, clarity"
 msgstr "Low keruh, kejernihan"
@@ -14870,6 +14930,9 @@ msgstr "Level suara"
 msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
 msgstr "Ini berat untuk komputermu, jadi gambar di player kurang tajam sampai kamu berhenti. Mem-bake klip yang berat membantu, hasil ekspor tetap sama"
 
+msgid "Player: arrows move the selected clip"
+msgstr "Player: tombol panah menggeser klip terpilih"
+
 msgid "Fit the picture again"
 msgstr "Paskan gambar lagi"
 
@@ -15252,6 +15315,9 @@ msgstr "Cari webcam lagi, juga lewat yang ini"
 
 msgid "None was found"
 msgstr "Tidak ditemukan"
+
+msgid "What is recorded"
+msgstr "Yang direkam"
 
 msgid "Only sound"
 msgstr "Suara saja"
@@ -15673,6 +15739,48 @@ msgstr "tampilkan buka"
 msgid "{} panel"
 msgstr "Panel {}"
 
+msgid "High contrast"
+msgstr "Kontras tinggi"
+
+msgid "accessibility a11y vision eyes black white theme low vision"
+msgstr "aksesibilitas a11y penglihatan mata hitam putih tema rabun"
+
+msgid "Colours that are easy to tell apart"
+msgstr "Warna yang mudah dibedakan"
+
+msgid "accessibility color blind colorblind colour blindness deuteranopia protanopia red green scopes"
+msgstr "aksesibilitas buta warna deuteranopia protanopia merah hijau scope"
+
+msgid "Less movement"
+msgstr "Kurangi gerakan"
+
+msgid "accessibility reduced reduce motion animation animations vestibular"
+msgstr "aksesibilitas kurangi gerak animasi pusing vestibular"
+
+msgid "Size of everything"
+msgstr "Ukuran semuanya"
+
+msgid "accessibility zoom larger bigger text font"
+msgstr "aksesibilitas zoom perbesar lebih besar teks font"
+
+msgid "Everything with the keyboard"
+msgstr "Semuanya dengan keyboard"
+
+msgid "accessibility focus tab without mouse navigation"
+msgstr "aksesibilitas fokus tab tanpa mouse navigasi"
+
+msgid "Clips with the keyboard"
+msgstr "Klip dengan keyboard"
+
+msgid "accessibility nudge move trim without mouse"
+msgstr "aksesibilitas geser sedikit pindah trim tanpa mouse"
+
+msgid "Screen readers"
+msgstr "Pembaca layar"
+
+msgid "accessibility blind narrator nvda jaws voiceover orca speak read aloud"
+msgstr "aksesibilitas tunanetra buta narrator nvda jaws voiceover orca baca suara keras"
+
 msgid "Save at least every"
 msgstr "Simpan minimal tiap"
 
@@ -15907,6 +16015,9 @@ msgstr "Memori dipakai lebih sedikit, yang diputar salinan kecil videomu, dan ta
 msgid "It is off, this computer does not need it"
 msgstr "Mati, komputer ini tidak membutuhkannya"
 
+msgid "It does not fall while the window moves less, see Easier to use"
+msgstr "Tidak turun selama jendela mengurangi gerakan, lihat Lebih mudah dipakai"
+
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
 msgstr "Diatur oleh \"Untuk komputer lemah\". Pilih yang lain dan pilihanmu bertahan"
 
@@ -15947,6 +16058,9 @@ msgstr "Umum"
 
 msgid "Editing"
 msgstr "Editing"
+
+msgid "Easier to use"
+msgstr "Lebih mudah dipakai"
 
 msgid "Playback"
 msgstr "Pemutaran"
@@ -16193,6 +16307,33 @@ msgstr "Halaman dan panel"
 
 msgid "Right click a page at the top to rename, copy, move or remove it. View > Arrange panels lets you drag every panel"
 msgstr "Klik kanan halaman di bagian atas untuk ganti nama, salin, pindahkan, atau hapus. Tampilan > Atur panel membuat semua panel bisa diseret"
+
+msgid "To see better"
+msgstr "Agar lebih jelas"
+
+msgid "Black ground, white letters, and a line around every button. The same as the theme in Look"
+msgstr "Latar hitam, huruf putih, dan garis di sekeliling tiap tombol. Sama dengan tema di Tampilan"
+
+msgid "For eyes that take red for green. Good is blue then, and the histogram shows red, green and blue below each other"
+msgstr "Untuk mata yang mengira merah itu hijau. Warna \"bagus\" jadi biru, dan histogram menampilkan merah, hijau, dan biru bersusun"
+
+msgid "Menus, lists and the cursor stand still, and no snow falls. Nothing changes in your videos"
+msgstr "Menu, daftar, dan kursor diam, dan salju tidak turun. Videomu tidak berubah"
+
+msgid "As the system"
+msgstr "Ikut sistem"
+
+msgid "Without a mouse"
+msgstr "Tanpa mouse"
+
+msgid "Tab goes to the next thing, arrows move in lists and from clip to clip, Enter does it, Escape goes back. {next} goes to the next part of the window, {before} to the one before. Shift+F10 is the right mouse button"
+msgstr "Tab pindah ke item berikutnya, panah bergerak di daftar dan dari klip ke klip, Enter menjalankan, Escape kembali. {next} ke bagian jendela berikutnya, {before} ke yang sebelumnya. Shift+F10 sama dengan klik kanan"
+
+msgid "{} and {} move what is selected, {} and {} change where it ends. Enter on a card of the library puts it at the playhead"
+msgstr "{} dan {} menggeser yang dipilih, {} dan {} mengubah di mana berakhirnya. Enter pada kartu di library menaruhnya di playhead"
+
+msgid "Buttons, values, clips and tracks say what they are. A screen reader finds them by itself, there is nothing to switch on here"
+msgstr "Tombol, nilai, klip, dan track menyebutkan apa dirinya. Pembaca layar menemukannya sendiri, tidak ada yang perlu dinyalakan di sini"
 
 msgid "Player"
 msgstr "Player"
@@ -16853,6 +16994,9 @@ msgstr "Lagu lain"
 msgid "The cuts move to its beats"
 msgstr "Cut mengikuti beatnya"
 
+msgid "Which part of the song"
+msgstr "Bagian lagu yang mana"
+
 msgid "Heard from {} to {}, of {}"
 msgstr "Terdengar dari {} sampai {}, dari {}"
 
@@ -16861,6 +17005,12 @@ msgstr "Ditampilkan dari {} sampai {}, dari {}"
 
 msgid "Drag the frame to choose what is shown"
 msgstr "Seret bingkainya untuk memilih yang ditampilkan"
+
+msgid "Which part of the picture"
+msgstr "Bagian gambar yang mana"
+
+msgid "Which part of the video"
+msgstr "Bagian video yang mana"
 
 # ---------- ui/theme.rs ----------
 
@@ -16889,6 +17039,9 @@ msgstr "Tema lebih gelap"
 
 msgid "Light theme"
 msgstr "Tema terang"
+
+msgid "High contrast theme"
+msgstr "Tema kontras tinggi"
 
 # ---------- ui/timeline/clips.rs ----------
 
@@ -17004,6 +17157,17 @@ msgstr "Tambah track suara"
 msgid "Delete track"
 msgstr "Hapus track"
 
+# ---------- ui/timeline/keyed.rs ----------
+
+msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
+msgstr "{name}, {kind}, {track}, mulai di {from}, panjang {long}"
+
+msgid "{name}, 1 clip"
+msgstr "{name}, 1 klip"
+
+msgid "{name}, {n} clips"
+msgstr "{name}, {n} klip"
+
 # ---------- ui/timeline/line.rs ----------
 
 msgid "Drag it. A double click or {}+click adds or removes a key"
@@ -17049,6 +17213,9 @@ msgstr "Preview di bawah mouse"
 
 # ---------- ui/timeline/mod.rs ----------
 
+msgid "Overview of the whole video"
+msgstr "Ikhtisar seluruh video"
+
 msgid "1 more track above"
 msgstr "1 track lagi di atas"
 
@@ -17063,6 +17230,14 @@ msgstr "{n} track lagi di bawah"
 
 msgid "Drag media here to start"
 msgstr "Seret media ke sini untuk mulai"
+
+# ---------- ui/timeline/nudge.rs ----------
+
+msgid "Select a clip first"
+msgstr "Pilih klip dulu"
+
+msgid "This track is locked"
+msgstr "Track ini dikunci"
 
 # ---------- ui/timeline/ruler.rs ----------
 
@@ -17079,6 +17254,9 @@ msgstr "Jarak"
 
 msgid "Space between left and right"
 msgstr "Ruang antara kiri dan kanan"
+
+msgid "Toolbar"
+msgstr "Toolbar"
 
 msgid "Choose its buttons and drag them where you want them"
 msgstr "Pilih tombolnya dan seret ke tempat yang kamu mau"

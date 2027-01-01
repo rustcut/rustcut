@@ -4,7 +4,7 @@ use crate::model::*;
 use crate::ui::inspector::row;
 use crate::ui::library::luts::is_lut;
 use crate::ui::widgets::{big, drop_frame, elide, empty, ghost, icons, length, ring};
-use crate::ui::{Ask, Editor, theme};
+use crate::ui::{Ask, Editor, reach, theme};
 use eframe::egui::{self, Align2, Color32, ScrollArea, Sense, TextEdit, Ui, vec2};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -218,7 +218,8 @@ fn song(ed: &mut Editor, ui: &mut Ui, p: &Project, c: &Clip) {
         let x = |s: f64| rect.left() + (s / m.dur.max(0.01)) as f32 * rect.width();
         let bars = m.beats.bars();
         let slides = !bars.is_empty() && m.dur - (to - from) > 0.5;
-        let grip = ui.interact(rect, ui.scope_id().with("bars"), Sense::click_and_drag());
+        let grip = ui.interact(rect, ui.scope_id().with("bars"), Sense::CLICK | Sense::DRAG);
+        grip.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, t!("Which part of the song")));
         let held = grip.total_drag_delta().map_or(0.0, |d| (d.x / rect.width()) as f64 * m.dur);
         let there = |by: f64| (from + by).clamp(0.0, (m.dur - (to - from)).max(0.0));
         let now = if grip.dragged() { there(held) } else { from };
@@ -317,6 +318,12 @@ fn part(ed: &mut Editor, ui: &mut Ui, p: &Project, c: &Clip, m: &Media) {
 /// all of the picture, with a frame around what is seen of it
 fn window(ed: &mut Editor, ui: &mut Ui, c: &Clip, m: &Media, rect: Rect, [l, t, r, b]: [f32; 4]) {
     let grip = ui.interact(rect, ui.scope_id().with("lean"), Sense::click_and_drag()).on_hover_cursor(egui::CursorIcon::Grab);
+    grip.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, t!("Which part of the picture")));
+    let by = reach::arrows(ui, &grip, true, true) * 0.01;
+    if by != egui::Vec2::ZERO {
+        let lean = [(l, by.x, l + r), (t, by.y, t + b)].map(|(at, by, all)| if all > 0.001 { (at + by) / all } else { 0.5 });
+        ed.edit().lean(c.id, lean);
+    }
     if grip.drag_started() {
         ui.data_mut(|d| d.insert_temp(grip.id, [l, t]));
     }
@@ -355,6 +362,11 @@ fn shade(paint: &egui::Painter, rect: Rect, seen: Rect) {
 /// The whole file, and the part of it that fits into the place. It slides, its length stays.
 fn slide(ed: &mut Editor, ui: &mut Ui, p: &Project, c: &Clip, m: &Media, rect: Rect) {
     let r = ui.interact(rect, ui.scope_id().with("slide"), Sense::click_and_drag()).on_hover_cursor(egui::CursorIcon::Grab);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, t!("Which part of the video")));
+    let by = reach::arrows(ui, &r, true, false).x as i64;
+    if by != 0 {
+        ed.edit().slip(c.id, by);
+    }
     let (from, to) = c.part(p.fps);
     let frames = |secs: f64| (secs / if c.bent() { 1.0 } else { c.speed } * p.fps.f64()).round() as i64;
     let secs = |x: f32| (x / rect.width()) as f64 * m.dur;

@@ -487,8 +487,9 @@ pub fn bar(ed: &mut Editor, ui: &mut Ui) {
         dot.1.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("Colour of the markers")));
         egui::Popup::menu(&dot.1).show(|ui| {
             ui.horizontal(|ui| {
-                for c in theme::MARKERS {
+                for (c, name) in theme::MARKERS.into_iter().zip(theme::MARKER_NAMES) {
                     let (r, one) = ui.allocate_exact_size(vec2(theme::ROW, theme::ROW), Sense::click());
+                    one.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, c == s.color, t!(name)));
                     ui.painter().rect_filled(r.shrink(4.0), theme::ROUND, theme::rgb(c));
                     if c == s.color || one.hovered() {
                         ring(ui.painter(), r, c == s.color);

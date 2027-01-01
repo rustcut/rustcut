@@ -3,7 +3,7 @@ use super::yours;
 use crate::media::probe_as;
 use crate::model::*;
 use crate::ui::editor::Msg;
-use crate::ui::widgets::{self, big, chip, choice, drop_frame, dropdown, elide, ghost, grid, icons, main, modal, ring, seen, tip};
+use crate::ui::widgets::{self, big, by_key, chip, choice, drop_frame, dropdown, elide, ghost, grid, icons, main, modal, ring, seen, tip};
 use crate::ui::workspace::Panel;
 use crate::ui::{Action, Ask, Editor, Swap, theme};
 use eframe::egui::{self, Align2, Color32, Painter, Rect, RichText, Sense, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2};
@@ -390,7 +390,8 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             crate::ui::drag_out::when_outside(ui.ctx(), &m.path);
         }
     }
-    if r.clicked() && !r.double_clicked() {
+    let key = by_key(&r) && !ui.input(|i| i.modifiers.any());
+    if r.clicked() && !r.double_clicked() && !key {
         let held = ui.input(|i| i.modifiers);
         run = Some(match () {
             _ if held.command => Do::Pick(m.id),
@@ -398,7 +399,7 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             _ => Do::Light(m.id),
         });
     }
-    if r.double_clicked() {
+    if r.double_clicked() || key {
         run = Some(match () {
             _ if m.is_line() => Do::Open(m.id),
             _ if missing => Do::Find(m.id),

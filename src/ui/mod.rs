@@ -47,6 +47,7 @@ mod picked;
 mod plugins;
 mod preview;
 mod prompter;
+mod reach;
 mod record;
 mod room;
 mod rough;

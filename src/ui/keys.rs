@@ -1,6 +1,6 @@
 use crate::ui::widgets::{self, icons};
 use crate::ui::workspace::Panel;
-use crate::ui::{Action, Editor, Settings};
+use crate::ui::{Action, Editor, Settings, reach};
 use eframe::egui::{Context, Event, InputState, Key, KeyboardShortcut, Modifiers, Plugin, PointerButton, RawInput, ViewportId};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -286,7 +286,25 @@ pub fn late(wait: &mut Option<Wait>, now: Instant) -> Vec<Action> {
 /// Holding the key does these again and again. The others would flicker, or race up to 8x.
 pub fn repeats(a: Action) -> bool {
     use Action::*;
-    matches!(a, StepBack | StepForward | JumpBack | JumpForward | PrevCut | NextCut | Undo | Redo | ZoomIn | ZoomOut)
+    matches!(
+        a,
+        StepBack
+            | StepForward
+            | JumpBack
+            | JumpForward
+            | PrevCut
+            | NextCut
+            | Undo
+            | Redo
+            | ZoomIn
+            | ZoomOut
+            | MoveBack
+            | MoveForward
+            | StartBack
+            | StartForward
+            | EndBack
+            | EndForward
+    )
 }
 
 /// Actions whose keys were pressed since the last frame.
@@ -297,11 +315,13 @@ pub fn pressed(ed: &mut Editor, ctx: &Context) -> Vec<Action> {
     }
     // while typing only what can not be meant for the text
     use Action::*;
-    let typing = ctx.text_edit_focused();
+    let (typing, focused) = (ctx.text_edit_focused(), ctx.memory(|m| m.focused().is_some()));
     let allowed = |a: Action, m: Modifiers| {
-        !typing || (m.command || m.ctrl) && matches!(a, New | Open | Save | SaveAs | Import | Export | Settings | Search)
+        !typing
+            || matches!(a, NextPart | PrevPart)
+            || (m.command || m.ctrl) && matches!(a, New | Open | Save | SaveAs | Import | Export | Settings | Search)
     };
-    let (at, now) = (ed.in_use(), Instant::now());
+    let (at, now, holds) = (ed.in_use(), Instant::now(), reach::holds(ctx));
     let mut wait = ed.strokes.take();
     let mut out = late(&mut wait, now);
     // the Escape that ends a sequence closes no window
@@ -325,9 +345,11 @@ pub fn pressed(ed: &mut Editor, ctx: &Context) -> Vec<Action> {
                 (_, Some(name)) => (i.modifiers, name),
                 _ => return !(wait.is_some() && matches!(e, Event::Text(_))),
             };
-            if taken && name == "Escape" {
+            if taken && name == "Escape" || holds(&name) {
                 return true;
             }
+            // else it would play and press the button that has the keyboard
+            let plays = name == "Space" && focused && !typing && !meant(s, &at, &name).0.is_empty();
             // a clipboard key can arrive twice, as a key and as an event
             let twice = name == before && matches!(&*name, "Ctrl+C" | "Ctrl+X" | "Ctrl+V");
             before = name.clone();
@@ -344,14 +366,14 @@ pub fn pressed(ed: &mut Editor, ctx: &Context) -> Vec<Action> {
                     let (own, leads) = meant(s, &at, &name);
                     out.extend(own.into_iter().map(slowly).filter(|a| leads.is_empty() && repeats(*a)));
                 }
-                return wait.is_none();
+                return wait.is_none() && !plays;
             }
             let waited = wait.is_some();
             match press(&mut wait, s, &at, &name, now) {
                 Did::Act(all) => out.extend(all.into_iter().map(slowly)),
                 Did::Nothing(keys) => nothing = Some(keys),
             }
-            !waited && wait.is_none()
+            !waited && wait.is_none() && !plays
         });
         i.events = events;
     });

@@ -5,7 +5,7 @@ use crate::render::{Leads, Renderer, Uniform, carry, carry_in_space, eye, neares
 use crate::ui::inspector::effects::point;
 use crate::ui::inspector::place::{lock, unstretch};
 use crate::ui::inspector::text::is_emoji;
-use crate::ui::{Editor, layouts, theme};
+use crate::ui::{Editor, layouts, reach, theme};
 use eframe::egui::epaint::Vertex;
 use eframe::egui::{
     Color32, CursorIcon, Mesh, Painter, PointerButton, Pos2, Rect, Response, Shape, Stroke, StrokeKind, TextureId, Ui, Vec2, pos2, vec2,
@@ -309,6 +309,17 @@ pub fn edit(ed: &mut Editor, drag: &mut Option<Drag>, r: &Response, v: View, ui:
         }
     }
     let mine = ed.selected();
+    let by = reach::arrows(ui, r, true, true) / vec2(p.w as f32, p.h as f32);
+    if by != Vec2::ZERO {
+        for id in seen.iter().filter(|s| !s.lock && mine.contains(&s.id)).map(|s| s.id) {
+            let Some(c) = ed.edit().clip_mut(id) else { continue };
+            let t = v.head - c.start;
+            for (param, by) in [(Param::X, by.x), (Param::Y, by.y)].into_iter().filter(|b| b.1 != 0.0) {
+                let to = (c.get(param, t as f64) + by).clamp(param.info().min, param.info().max);
+                c.anim(param).set(t, to);
+            }
+        }
+    }
     let top = |at: Pos2| seen.iter().rev().find(|s| !s.lock && (v.pick && !s.adjust || mine.contains(&s.id)) && s.has(v.find(at), v));
     let grab = |ed: &Editor, at: Pos2, alt: bool| {
         let s = sole(ed, &seen).filter(|_| ed.rate == 0.0)?;

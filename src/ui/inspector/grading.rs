@@ -8,7 +8,7 @@ use crate::ui::editor::Msg;
 use crate::ui::library::luts;
 use crate::ui::preview::pipette::{before, spread};
 use crate::ui::widgets::{choice, elide, readout, seen};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, reach, theme};
 use eframe::egui::{
     Button, CursorIcon, Mesh, Popup, PopupCloseBehavior, Pos2, Rect, Role, ScrollArea, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder,
     Vec2, WidgetInfo, pos2, vec2,
@@ -135,6 +135,8 @@ fn wheel(ed: &mut Editor, ui: &mut Ui, sel: &Sel, e: &VisualEffect, (name, hint)
     let key = Rect::from_min_size(pos2(all.right() - 18.0, head.bottom() + 2.0), Vec2::splat(18.0));
     let id = ui.scope_id().with(name);
     let heading = ui.interact(title, id.with("name"), Sense::CLICK).on_hover_text(tf!("{hint}. Double click to reset"));
+    heading.widget_info(|| WidgetInfo::labeled(Role::Label, true, much.name()));
+    reach::called(ui, all, &much.name());
     elide(ui.painter(), title.left_center(), title.width(), &much.name(), theme::BODY, theme::DIM);
     if heading.double_clicked() {
         row::reset(ed, sel, &[tint, much]);
@@ -171,6 +173,13 @@ fn wheel(ed: &mut Editor, ui: &mut Ui, sel: &Sel, e: &VisualEffect, (name, hint)
         if p.length() < 0.04 && !fine {
             p = Vec2::ZERO;
         }
+        row::set(ed, sel, parts[0], p.x);
+        row::set(ed, sel, parts[1], -p.y);
+    }
+    let by = reach::arrows(ui, &r, true, true);
+    if by != Vec2::ZERO {
+        let mut p = at(ed, sel) + by * 0.02;
+        p /= p.length().max(1.0);
         row::set(ed, sel, parts[0], p.x);
         row::set(ed, sel, parts[1], -p.y);
     }

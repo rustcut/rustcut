@@ -866,11 +866,14 @@ fn show_pull(ed: &mut Editor, ctx: &Context, edge: Rect) -> bool {
         return true;
     }
     let since = ed.tutorial.tour.as_ref().map_or(0.0, |t| t.since);
-    let t = ((ctx.input(|i| i.time) - since) % 5.0) as f32;
+    // where the mouse has arrived and nothing is pulled yet
+    let t = if ed.settings.is_calm() { 1.2 } else { ((ctx.input(|i| i.time) - since) % 5.0) as f32 };
     let part = |from: f32, to: f32| egui::emath::ease_in_ease_out(((t - from) / (to - from)).clamp(0.0, 1.0));
     let (come, by, go) = (part(0.3, 1.0), FAR * (part(1.3, 2.3) - part(2.8, 3.8)), part(4.1, 4.8));
     ed.tutorial.pull = by;
-    ctx.request_repaint();
+    if !ed.settings.is_calm() {
+        ctx.request_repaint();
+    }
     let here = pos2(edge.center().x, edge.center().y);
     let at = here + vec2(1.0, 0.8) * 70.0 * (1.0 - come + go);
     let paint =

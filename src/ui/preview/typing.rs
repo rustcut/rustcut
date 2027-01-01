@@ -324,11 +324,14 @@ pub fn paint(ed: &mut Editor, v: View, ui: &Ui, painter: &Painter) {
         })
     });
     let since = ui.input(|i| i.time) - changed;
-    if since % 1.0 < 0.5 {
+    let blinks = ui.visuals().text_cursor.blink;
+    if !blinks || since % 1.0 < 0.5 {
         painter.line_segment([head, foot], theme::edge(2.0));
         painter.line_segment([head, foot], Stroke::new(2.0, theme::TEXT));
     }
-    ui.ctx().request_repaint_after_secs((0.5 - since % 0.5) as f32);
+    if blinks {
+        ui.ctx().request_repaint_after_secs((0.5 - since % 0.5) as f32);
+    }
 }
 
 #[cfg(test)]

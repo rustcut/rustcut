@@ -29,6 +29,10 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | how long the video is, or the timeline | `p.duration()` is where playing and exporting end, with the last picture. `p.length()` has the rest of the music too, `p.end()` also what is switched off. What an export makes: `p.part(range)` |
 | the project as one hears it | `p.ended()`: music that is longer than the video fades out |
 | turn a clip around | `clip.turn_around()`, keyframes of the time are mirrored |
+| things that are one stop for Tab, with arrows inside | `let from = reach::from(ui);` before, `reach::together(ui, from, first)` after. Tabs, `choice` and `grid` do it |
+| arrows for something one pulls with the mouse | `reach::arrows(ui, &r, sideways, up)`: how far, ten with Shift. Many strokes are one undo by themselves |
+| a name for screen readers | `r.widget_info(..)` beside every `ui.interact` that can be clicked. A whole row: `reach::called(ui, rect, name)`, instead of what the tooltip says: `reach::named`. `Row` and the rows of the settings do it |
+| was it Enter and not the mouse | `widgets::by_key(&r)` |
 | ask before something out of a project of a stranger runs | `widgets::trust`, the answer goes into the settings by the content: `effect_sum`, `ui/effect_files.rs` |
 | write a project into any file | `p.packed()`, or its LUTs are lost |
 | what the colour effects of a clip do, as a LUT | `render::grade_to_lut` |
@@ -370,7 +374,7 @@ Add it to `Panel` in ui/workspace.rs, and to the pages where it belongs. `pub fn
 
 ## A new setting
 
-A field in ui/settings/mod.rs with a default, a `row` in window.rs with words people would search for. It is saved when the window closes. The search finds it by its row, other words for it go into `SETTINGS` in ui/search.rs.
+What makes rustcut easier to see or to use without a mouse stands under "Easier to use". A field in ui/settings/mod.rs with a default, a `row` in window.rs with words people would search for. It is saved when the window closes. The search finds it by its row, other words for it go into `SETTINGS` in ui/search.rs.
 
 ## Saved things
 
@@ -404,6 +408,10 @@ X"
 `press 'Add text'` clicks a button by its name, in single quotes as the double ones around it all take others away, instead of guessing where it is, also one that only shows a sign. `press NAME 2 3` takes the second one of that name with the right mouse button, `point NAME` only goes there, `names` prints everything that has one. When nothing has that name the picture is taken, all names are printed and it ends. Clips are found by their titles, names count from the top left. For keys, edges of clips and drags it still needs coordinates.
 
 The window is 1600 x 900, pictures land in `shots/` here. Drags need several small moves with pauses, a jump is not a drag. Read the picture at full size. Put two states below each other with `convert a.png b.png -crop 1600x350+0+550 +repage -append both.png`. There is no window manager and no sound card there, file dialogs do not work. Files are dropped with `python3 tools/drop.py x y file...`, and `python3 tools/copy.py image/png=a.png &` copies something as another program would.
+
+## What a screen reader hears
+
+`tools/remote.sh "xvfb-run -a dbus-run-session -- tools/reader.py target/debug/rustcut ~/rustcut/media/demo.rustcut"` starts the real program with the interface of Linux for screen readers, and prints every thing with its role, name and value. `--press 'Name'` before the program presses something. The tests of the window fail for anything one can click without a name, so this is only for how it sounds as a whole.
 
 ## Recording the screen
 

@@ -7,8 +7,8 @@ use crate::ui::preview::Screen;
 use crate::ui::widgets::{self, item};
 use crate::ui::workspace::Workspace;
 use crate::ui::{
-    Action, Drop, Editor, devices, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, search,
-    settings, speech, theme, trouble, tutorial, updating,
+    Action, Drop, Editor, devices, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, reach,
+    search, settings, speech, theme, trouble, tutorial, updating,
 };
 use crate::update::State;
 use eframe::egui::{self, Align2, Color32, RichText, vec2};
@@ -83,6 +83,8 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         HWACCEL.store(ed.settings.hwaccel, Ordering::Relaxed);
         theme::set_accent(ed.settings.accent);
         theme::set_look(ed.settings.look);
+        theme::set_apart(ed.settings.apart);
+        settings::ask_calm(&cc.egui_ctx);
         let _ = crate::update::set_proxy(&ed.settings.proxy); // the settings say when it is wrong
         theme::set_size(&cc.egui_ctx, ed.settings.ui_scale, ed.settings.density);
         let max = ed.settings.cache_gb << 30;
@@ -258,6 +260,8 @@ impl App {
             let part = ed.export.progress().map(|p| Doing::Exporting((p * 100.0) as u8));
             Now { doing: part.unwrap_or(self.space.doing()), video: ed.p.fps.secs(ed.p.duration()) }
         }));
+        crate::ui::timeline::mouse_ends_nudge(ed);
+        reach::keys(ed, &ctx);
         // the second stroke of a sequence is nobody else's
         if ed.strokes.is_none() {
             ed.tutorial_keys();
@@ -273,7 +277,12 @@ impl App {
             egui::CentralPanel::no_frame().show(ui, |ui| preview::show(ed, &mut self.screen, ui));
             self.space.windows(ed, &mut self.screen, &ctx);
         } else {
-            egui::Panel::top("bar").show_separator_line(false).show(ui, |ui| bar(ed, &mut self.space, ui));
+            egui::Panel::top("bar").show_separator_line(false).show(ui, |ui| {
+                let from = reach::from(ui);
+                bar(ed, &mut self.space, ui);
+                reach::together(ui, from, None);
+                reach::part(ui, from);
+            });
             ui.painter().rect_filled(ui.available_rect_before_wrap(), 0.0, theme::BACK);
             ui.add_space(3.0);
             if let Some(p) = ed.show_panel.take() {
@@ -281,7 +290,9 @@ impl App {
             }
             self.screen.place = egui::Rect::NOTHING;
             if starting {
-                files::start_page(ed, ui)
+                let from = reach::from(ui);
+                files::start_page(ed, ui);
+                reach::part(ui, from);
             } else {
                 self.space.show(ed, &mut self.screen, ui)
             }
@@ -336,7 +347,8 @@ impl App {
             let area = area.interactable(light || super::plugins::offers(ed, text) || text == super::timeline::magnet());
             let r = area.anchor(Align2::CENTER_BOTTOM, vec2(0.0, -up)).show(&ctx, |ui| {
                 egui::Frame::popup(ui.style()).inner_margin(egui::Margin::symmetric(12, 7)).show(ui, |ui| {
-                    ui.label(RichText::new(widgets::seen(text)).color(if *bad { theme::BAD } else { theme::TEXT }));
+                    let r = ui.label(RichText::new(widgets::seen(text)).color(if *bad { theme::BAD } else { theme::TEXT }));
+                    reach::spoken(&r, *bad);
                     super::plugins::offer(ed, ui, text);
                     if light && ui.button(t!("Switch it off")).clicked() {
                         settings::light_off(ed);
@@ -349,6 +361,7 @@ impl App {
             });
             up += r.response.rect.height() + 4.0;
         }
+        reach::show(&ctx);
         ed.settle();
         if ed.tried && ed.trial.is_none() {
             ctx.request_repaint(); // the player still shows what was tried on

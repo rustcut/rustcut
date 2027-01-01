@@ -121,6 +121,8 @@ fn random_commands_can_be_undone() {
                 _ => {
                     let a = dice.pick(&acts).unwrap();
                     ed.act(a);
+                    // pressed again it would go on with the same step
+                    ed.nudge = None;
                     format!("{a:?} at {}", ed.head())
                 }
             };

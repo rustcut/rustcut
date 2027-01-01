@@ -59,6 +59,7 @@ fn one(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &mut Ui, strip: usize, rect
 
     let id = egui::Id::unique(("line", strip));
     let r = ui.interact(rect.intersect(l.rect), id, if t.lock { Sense::HOVER } else { Sense::CLICK | Sense::DRAG });
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, t!(of.name)));
     let hit = |at: egui::Pos2| {
         let key = a.keys.iter().find(|k| pos2(l.x(k.t), y(k.v)).distance(at) <= 8.0);
         let near = (y(t.value(lane, l.frame(at.x))) - at.y).abs() <= 6.0;

@@ -171,6 +171,7 @@ pub fn brushes(ed: &mut Editor, ui: &mut Ui) {
     for (i, [r, g, b]) in COLOURS.into_iter().enumerate() {
         let rect = Rect::from_min_size(all.min + vec2(i as f32 * w, 0.0), vec2(w, 26.0)).shrink(3.0);
         let hit = ui.interact(rect, ui.scope_id().with(("colour", i)), Sense::click());
+        hit.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, now[..3] == [r, g, b], tf!("Colour {}", i + 1)));
         let line = if now[..3] == [r, g, b] { Stroke::new(2.0, theme::TEXT) } else { Stroke::new(1.0, theme::LINE) };
         ui.painter().rect(rect, theme::ROUND, theme::rgb([r, g, b]), line, StrokeKind::Outside);
         if hit.clicked() {
