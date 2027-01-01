@@ -265,7 +265,7 @@ fn a_shorter_copy_does_not_replace_a_recording() {
 }
 
 mod notes {
-    use super::super::hands::{Key, Look, Mods, Name, Notes, told};
+    use super::super::hands::{self, Key, Look, Mods, Name, Notes, told};
     use super::*;
 
     fn sign(c: char, types: Option<char>) -> Key {
@@ -406,5 +406,40 @@ mod notes {
         assert_eq!(hands.clicks.len(), 1);
         assert_eq!(hands.keys.iter().map(|k| k.key.as_str()).collect::<Vec<_>>(), ["Ctrl+Shift+S"]);
         clear(&d);
+    }
+
+    /// Run it as the one above. It needs xmessage.
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore]
+    fn a_window_that_moves_and_a_part_of_the_screen() {
+        let x = |args: &str| {
+            let out = Command::new("xdotool").args(args.split(' ')).output().unwrap();
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+        let mut other = Command::new("xmessage").args(["-geometry", "200x100+50+40", "hello"]).spawn().unwrap();
+        std::thread::sleep(Duration::from_secs(2));
+        let window = windows().into_iter().find(|w| w.name.contains("xmessage")).unwrap();
+        let part = screens().unwrap().remove(0).part([0.25, 0.5, 0.75, 1.0]);
+        let go = |screen: Screen, steps: &[&str]| {
+            let w = hands::Watcher::start(Watch { mouse: true, ..Default::default() }, screen, wall());
+            std::thread::sleep(Duration::from_millis(600));
+            for s in steps {
+                x(s);
+                std::thread::sleep(Duration::from_millis(100));
+                x("mousedown 1 sleep 0.06 mouseup 1");
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            let h = w.done(f64::MAX, false, None).unwrap();
+            h.clicks.iter().map(|c| c.spot).collect::<Vec<_>>()
+        };
+        let moved = format!("windowmove --sync {} 250 140 mousemove 300 165", window.handle);
+        let seen = (go(window.clone(), &["mousemove 100 65", &moved]), go(part.clone(), &["mousemove 320 270", "mousemove 100 100"]));
+        let _ = other.kill().and_then(|_| other.wait());
+        println!("{window:?} {part:?} {seen:?}");
+        // its frame is a pixel wide and not recorded
+        assert_eq!(seen.0, [[0.245, 0.24]; 2]);
+        // the second one is outside
+        assert_eq!(seen.1, [[0.5, 0.5], [-0.1875, -0.4444]]);
     }
 }
