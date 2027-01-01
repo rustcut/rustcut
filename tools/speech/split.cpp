@@ -61,7 +61,7 @@ struct Fourier {
         for (int half = 1; half < n; half *= 2)
             for (int at = 0; at < n; at += 2 * half)
                 for (int i = 0; i < half; i++) {
-                    const C w = turn[i * (n / 2 / half)], b = x[at + half + i];
+                    const C w = turn[(size_t) i * (n / 2 / half)], b = x[at + half + i];
                     // the product by hand: that of the library asks for infinities first
                     const C r(b.real() * w.real() - b.imag() * w.imag(), b.real() * w.imag() + b.imag() * w.real());
                     x[at + half + i] = x[at + i] - r;
