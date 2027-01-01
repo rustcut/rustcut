@@ -619,14 +619,14 @@ msgstr "映像をコピー中"
 msgid "A 360° video is always drawn anew."
 msgstr "360°動画は必ず作り直します。"
 
-msgid "The rustcut logo is switched on, see More."
-msgstr "rustcutのロゴがオンです。「その他」を確認してください。"
+msgid "The rustcut logo is switched on."
+msgstr "rustcutのロゴがオンです。"
 
-msgid "Another resolution is chosen above."
-msgstr "上で別の解像度が選ばれています。"
+msgid "Another resolution is chosen."
+msgstr "別の解像度が選ばれています。"
 
-msgid "Another frame rate is chosen above."
-msgstr "上で別のフレームレートが選ばれています。"
+msgid "Another frame rate is chosen."
+msgstr "別のフレームレートが選ばれています。"
 
 msgid "There is text over the video at {time}."
 msgstr "{time}で動画の上に文字があります。"
@@ -828,6 +828,9 @@ msgstr "書き出し中にrustcutの不具合が発生しました"
 
 msgid "The {name} encoder gave up, so the processor made this video. That is slower, but looks the same."
 msgstr "{name}エンコーダーが失敗したため、プロセッサーでこの動画を作成しました。時間はかかりますが、見た目は同じです。"
+
+msgid "The file came out too large, so it was made once more to fit."
+msgstr "ファイルが大きくなりすぎたため、収まるようにもう一度作りました。"
 
 msgid "These effects came with the project and aren't allowed on this computer, so the export is missing them: {strange}"
 msgstr "次のエフェクトはプロジェクトに付属していたもので、このパソコンでは許可されていないため、書き出しに含まれていません: {strange}"
@@ -1100,6 +1103,9 @@ msgid "Freesound could not be reached: the program curl did not start"
 msgstr "Freesoundに接続できませんでした: curlが起動しませんでした"
 
 # ---------- lang.rs ----------
+
+msgid "Upright"
+msgstr "縦型"
 
 msgid "Video"
 msgstr "ビデオ"
@@ -5882,6 +5888,85 @@ msgstr "テキスト"
 msgid "Text"
 msgstr "テキスト"
 
+# ---------- model/text_styles.rs ----------
+
+msgid "Plain"
+msgstr "シンプル"
+
+msgid "Your text"
+msgstr "テキストを入力"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "TITLE"
+msgstr "タイトル"
+
+msgid "Subtitle"
+msgstr "サブタイトル"
+
+msgid "What was said"
+msgstr "話した内容"
+
+msgid "Caption"
+msgstr "字幕"
+
+msgid "Say it loud"
+msgstr "声に出して"
+
+msgid "Yellow caption"
+msgstr "黄色の字幕"
+
+msgid "Lower third"
+msgstr "ローワーサード"
+
+msgid "Name\nWhat they do"
+msgstr "名前\n肩書き"
+
+msgid "Name tag"
+msgstr "名札"
+
+msgctxt "in the video"
+msgid "Name"
+msgstr "名前"
+
+msgctxt "text style"
+msgid "Name"
+msgstr "ネーム"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Quote"
+msgstr "引用"
+
+msgid "“Something\nworth quoting”"
+msgstr "「心に残る\nひと言」"
+
+msgid "Meme"
+msgstr "ミーム"
+
+msgid "TOP TEXT"
+msgstr "上の文字"
+
+msgid "Alert"
+msgstr "注意"
+
+msgid "WATCH THIS"
+msgstr "これ見て"
+
+msgid "Comic"
+msgstr "コミック"
+
+msgid "BOOM!"
+msgstr "ドーン！"
+
+msgid "Soft shadow"
+msgstr "柔らかい影"
+
+msgid "Good morning"
+msgstr "おはよう"
+
 # ---------- model/timeline.rs ----------
 
 msgid "This timeline is still empty"
@@ -7156,9 +7241,6 @@ msgstr "範囲を削除してギャップを残す"
 
 msgid "Remove the range and close the gap"
 msgstr "範囲を削除してギャップを詰める"
-
-msgid "Quote"
-msgstr "引用"
 
 msgid "Split at playhead"
 msgstr "再生ヘッドで分割"
@@ -8516,17 +8598,6 @@ msgstr "カット、トラック、音、キーフレームを別のソフトで
 msgid "For"
 msgstr "渡す先"
 
-msgctxt "in the video"
-msgid "Name"
-msgstr "名前"
-
-msgctxt "text style"
-msgid "Name"
-msgstr "ネーム"
-
-msgid "Name"
-msgstr "名前"
-
 msgid "Folder"
 msgstr "フォルダー"
 
@@ -8610,6 +8681,413 @@ msgstr "{name}の画像"
 msgid "{name} stems"
 msgstr "{name}のステム"
 
+# ---------- ui/export/details.rs ----------
+
+msgid "Format"
+msgstr "形式"
+
+msgid "Plays everywhere"
+msgstr "どこでも再生可"
+
+msgid "For players on a computer. A file that was cut off still plays"
+msgstr "パソコンのプレーヤー向け。途中で切れたファイルも再生できます"
+
+msgid "Chapters"
+msgstr "チャプター"
+
+msgid "Make chapters of the {marks} markers"
+msgstr "{marks}のマーカーをチャプターにする"
+
+msgid "Players show them as places to jump to"
+msgstr "プレーヤーではジャンプできる位置として表示されます"
+
+msgid "Watermark"
+msgstr "透かし"
+
+msgid "Small rustcut logo in the corner"
+msgstr "隅に小さなrustcutロゴ"
+
+msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
+msgstr "rustcutをほかの人に知らせます。オフにするまで、すべての動画に入ります。"
+
+msgid "Other files"
+msgstr "その他のファイル"
+
+msgid "Also as"
+msgstr "追加で出力"
+
+msgid "One press of the button makes all of these files, one after the other"
+msgstr "ボタンを1回押すと、これらのファイルを順にすべて作成します"
+
+msgid "A small one to send: 480 pixels, 20 pictures a second"
+msgstr "送る用の小さい版: 480ピクセル、毎秒20フレーム"
+
+msgid "Keep these settings"
+msgstr "この設定を保存"
+
+msgid "It gets a line of its own among the goals above"
+msgstr "上の用途の一覧に、専用の行ができます"
+
+msgid "Resolution"
+msgstr "解像度"
+
+msgid "Same as project, {w} x {h}"
+msgstr "プロジェクトと同じ、{w} x {h}"
+
+msgid "Own size, {w} x {h}"
+msgstr "カスタム、{w} x {h}"
+
+msgid "Same as project"
+msgstr "プロジェクトと同じ"
+
+msgid "Own size"
+msgstr "サイズ指定"
+
+msgid "W "
+msgstr "幅 "
+
+msgid "Exact width"
+msgstr "幅を指定"
+
+msgid "H "
+msgstr "高 "
+
+msgid "Exact height"
+msgstr "高さを指定"
+
+msgid "Another shape than the project, so there are bars beside the video. The picture shows them."
+msgstr "プロジェクトと画面の形が違うため、映像の横に帯が入ります。画像で確認できます。"
+
+msgid "Frame rate"
+msgstr "フレームレート"
+
+msgid "Same as project, {}"
+msgstr "プロジェクトと同じ、{}"
+
+msgid "{} frames per second"
+msgstr "{}fps"
+
+msgid "Exact frame rate"
+msgstr "正確なフレームレート"
+
+msgid "Quality"
+msgstr "画質"
+
+msgid "Smaller file"
+msgstr "軽いファイル"
+
+msgid "For sending in a chat"
+msgstr "チャットで送る用"
+
+msgid "Recommended"
+msgstr "おすすめ"
+
+msgid "Looks very good everywhere"
+msgstr "どこでもとてもきれい"
+
+msgid "Best"
+msgstr "最高"
+
+msgid "Hard to tell from the original, large file"
+msgstr "元とほぼ見分けがつかない、大きいファイル"
+
+msgid "Original"
+msgstr "元のまま"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "カットしただけのクリップは映像をコピーします。劣化がなく、ずっと速く終わります"
+
+msgid "Set size by"
+msgstr "サイズの指定方法"
+
+msgid "The file gets as large as it takes"
+msgstr "ファイルは必要なだけ大きくなります"
+
+msgid "Bitrate"
+msgstr "ビットレート"
+
+msgid "A fixed amount of data per second, when a site asks for it"
+msgstr "1秒あたりのデータ量を固定します。サイトから指定がある場合に"
+
+msgid "File size"
+msgstr "ファイルサイズ"
+
+msgid "Never larger than this, for chats and mail"
+msgstr "この大きさを超えません。チャットやメール向け"
+
+msgid " MB"
+msgstr " MB"
+
+msgid " Mbit/s"
+msgstr " Mbit/s"
+
+msgid "YouTube suggests 8 for 1080p and 45 for 4K"
+msgstr "YouTubeの推奨は1080pで8、4Kで45です"
+
+msgid "Encoder"
+msgstr "エンコーダー"
+
+msgid "Automatic: {}"
+msgstr "自動: {}"
+
+msgid "Finding out what this computer can do"
+msgstr "このパソコンでできることを確認中"
+
+msgid "Sound quality"
+msgstr "音質"
+
+msgid "{} kbit/s"
+msgstr "{} kbit/s"
+
+msgid "{k} kbit/s"
+msgstr "{k} kbit/s"
+
+msgid "Speakers"
+msgstr "スピーカー"
+
+msgid "All {wide} of the project"
+msgstr "プロジェクトの{wide}すべて"
+
+msgid "Two"
+msgstr "2ch"
+
+msgid "Everything mixed down to left and right, plays everywhere"
+msgstr "すべて左右にまとめます。どこでも再生できます"
+
+msgid "One mix"
+msgstr "1つのミックス"
+
+msgid "The sound as you hear it"
+msgstr "聞こえているままの音声"
+
+msgid "Each track"
+msgstr "トラックごと"
+
+msgid "A file for every track that can be heard, also through its group"
+msgstr "聞こえるすべてのトラックを1つずつ、グループ経由も含む"
+
+msgid "Each group"
+msgstr "グループごと"
+
+msgid "A file for every group and shared effect, and for tracks that are in no group"
+msgstr "グループと共有エフェクトごと、およびグループのないトラックごと"
+
+msgid "Files"
+msgstr "ファイル"
+
+msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
+msgstr "すべて同じ位置から始まります。エフェクト、フェーダー、ダッキング、マスター音量は含み、リミッターは含みません。"
+
+msgid "Not included"
+msgstr "含めない"
+
+msgid "Their track is hidden"
+msgstr "トラックが非表示です"
+
+msgid "In the picture"
+msgstr "映像に焼き込み"
+
+msgid "Always visible, on every phone and site"
+msgstr "どのスマホやサイトでも常に表示されます"
+
+msgid "Can be turned off"
+msgstr "オフにできる"
+
+msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
+msgstr "ファイル内の専用トラックになります。VLCなどでは表示されますが、多くのサイトやスマホでは表示されません"
+
+# ---------- ui/export/goal.rs ----------
+
+msgid "Highest quality"
+msgstr "最高画質"
+
+# ---------- ui/export/going.rs ----------
+
+msgid "{n} seconds"
+msgstr "{n}秒"
+
+msgid "a minute"
+msgstr "1分"
+
+msgid "{n} minutes"
+msgstr "{n}分"
+
+msgid "{h} h {m} min"
+msgstr "{h}時間{m}分"
+
+msgid "Stopping"
+msgstr "停止中"
+
+msgid "About {time} left"
+msgstr "残り約{time}"
+
+msgid "Starting"
+msgstr "開始中"
+
+msgid "You can close this window and keep editing."
+msgstr "このウィンドウを閉じて編集を続けられます。"
+
+msgid ", {speed:.0} frames per second"
+msgstr "、毎秒{speed:.0}フレーム"
+
+msgid "Encoder: {}"
+msgstr "エンコーダー：{}"
+
+msgid "Worth another look before you send it"
+msgstr "送る前にもう一度確認を"
+
+msgid "black"
+msgstr "黒画面"
+
+msgid "Nothing but black, and no fade around it. Often a gap between two clips"
+msgstr "真っ黒で、前後にフェードもありません。クリップ間のギャップであることがよくあります"
+
+msgid "silence"
+msgstr "無音"
+
+msgid "No sound at all for more than three seconds"
+msgstr "3秒以上まったく音がありません"
+
+msgid "too loud"
+msgstr "音量過大"
+
+msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
+msgstr "ここは音の頂点が切れていて、割れる可能性があります。ミキサーのリミッターで防げます"
+
+msgid ", {:.0} s"
+msgstr "、{:.0}秒"
+
+msgid "and {} more"
+msgstr "ほか{}件"
+
+msgid "This video was made from another timeline, open that one first"
+msgstr "この動画は別のタイムラインから作られています。先にそちらを開いてください"
+
+msgid "Copied. Paste it into a chat, a mail or a folder"
+msgstr "コピーしました。チャット、メール、フォルダーに貼り付けてください"
+
+msgid "The file could not be copied: {e}"
+msgstr "ファイルをコピーできませんでした：{e}"
+
+msgid "Opens it with the player of your system"
+msgstr "パソコンの標準プレーヤーで開きます"
+
+msgid "Your files are ready"
+msgstr "ファイルができました"
+
+msgid "Your export is ready"
+msgstr "書き出しが完了しました"
+
+msgid "{}, finished in {}"
+msgstr "{}、{}で完了"
+
+msgid "Open folder"
+msgstr "フォルダーを開く"
+
+msgid "Play"
+msgstr "再生"
+
+msgid "Then paste it into a chat, a mail or a folder"
+msgstr "その後、チャット、メール、フォルダーに貼り付けてください"
+
+msgid "Copy the file"
+msgstr "ファイルをコピー"
+
+msgid "Export again"
+msgstr "もう一度書き出し"
+
+msgid "Back to the settings, they are as you left them"
+msgstr "設定に戻ります。内容はそのままです"
+
+msgid "The export did not work"
+msgstr "書き出しに失敗しました"
+
+msgid "Nothing was left behind, and an older file with this name is untouched."
+msgstr "中途半端なファイルは残っておらず、同じ名前の古いファイルもそのままです。"
+
+msgid "Back to the settings"
+msgstr "設定に戻る"
+
+msgid "Copy the message"
+msgstr "メッセージをコピー"
+
+msgid "Copied"
+msgstr "コピーしました"
+
+msgid "Details for a bug report"
+msgstr "不具合報告用の詳細"
+
+# ---------- ui/export/list.rs ----------
+
+msgid "{w} x {h} at {fps} fps"
+msgstr "{w} x {h}、{fps} fps"
+
+msgid "Full detail, {shape}"
+msgstr "細部までくっきり、{shape}"
+
+msgid "Upright, {shape}"
+msgstr "縦型、{shape}"
+
+msgid "Never more than {limit}, {shape}"
+msgstr "{limit}以内、{shape}"
+
+msgid "{} MB"
+msgstr "{} MB"
+
+msgid "Copies your clips as they are, without loss and fast"
+msgstr "クリップをそのままコピー。劣化がなく高速"
+
+msgid "Hard to tell from the original, {shape}"
+msgstr "元とほぼ見分けがつきません、{shape}"
+
+msgid "Your own settings"
+msgstr "自分の設定"
+
+msgid "{name}, changed"
+msgstr "{name}（変更あり）"
+
+msgid "Reset"
+msgstr "リセット"
+
+msgid "Changed under All settings."
+msgstr "「すべての設定」で変更されています。"
+
+msgid "What Discord takes from you. For another limit type it under All settings"
+msgstr "Discordに送れる大きさです。別の上限は「すべての設定」で入力してください"
+
+msgid "This video is long for so few bytes, so it will look blurred. A marked part of it looks better."
+msgstr "この容量には動画が長いため、ぼやけて見えます。範囲を選んで書き出すときれいになります。"
+
+msgid "Takes this line away. The settings stay as they are now"
+msgstr "この行を削除します。設定は今のままです"
+
+msgid "Fill the screen"
+msgstr "画面いっぱい"
+
+msgid "What reaches past the sides is cut off, the picture shows it dark"
+msgstr "左右にはみ出す部分は切れます。画像では暗く表示されます"
+
+msgid "Show all of it"
+msgstr "全体を表示"
+
+msgid "The whole picture in the middle, blurred above and below"
+msgstr "映像全体を中央に置き、上下はぼかします"
+
+msgid "Upright already:"
+msgstr "縦型は作成済み："
+
+msgid "Export this timeline instead"
+msgstr "こちらのタイムラインを書き出す"
+
+msgid "Makes an upright timeline out of this one and opens it, so you can move what is not in the picture"
+msgstr "このタイムラインから縦型のタイムラインを作って開きます。画面外のものを動かせます"
+
+msgid "Adjust it by hand"
+msgstr "手動で調整"
+
+msgid "This is an upright timeline of its own. Move what isn't in the picture, then press Export"
+msgstr "縦型専用のタイムラインです。画面外のものを動かしてから「書き出し」を押してください"
+
 # ---------- ui/export/mod.rs ----------
 
 msgid "PNG pictures in a new folder"
@@ -8654,47 +9132,14 @@ msgstr "このフレームの画像"
 msgid ", {} long"
 msgstr "、長さ{}"
 
-msgid "Give the video a name."
-msgstr "動画に名前を付けてください。"
+msgid "All settings"
+msgstr "すべての設定"
 
-msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
-msgstr "DNxHRは256 x 120以上が必要です。ProResならもっと小さくできます。"
+msgid "Everything, {}"
+msgstr "全体、{}"
 
-msgid "This computer can't write this format. Choose another one under More."
-msgstr "このパソコンはこの形式を書き出せません。「その他」から別の形式を選んでください。"
-
-msgid "The marked range is empty."
-msgstr "選択範囲が空です。"
-
-msgid ", marked range only"
-msgstr "、選択範囲のみ"
-
-msgid ", {bits} bit"
-msgstr "、{bits}bit"
-
-msgid ", also as {}"
-msgstr "、{}でも出力"
-
-msgid "{what}, about {}"
-msgstr "{what}、約{}"
-
-msgid "This name is taken, so this export becomes {}."
-msgstr "この名前は使われているため、今回は{}になります。"
-
-msgid "{} is already there. You will be asked what to do with it."
-msgstr "{}はすでにあります。どうするか確認されます。"
-
-msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
-msgstr "長いGIFは巨大になり、メモリも多く使います。短い範囲を指定するのがおすすめです。"
-
-msgid "The folder will be called {}."
-msgstr "フォルダー名は{}になります。"
-
-msgid "Copied pictures are as large as in their files."
-msgstr "コピーした映像は元のファイルと同じサイズになります。"
-
-msgid "The actual size depends on what is in the video."
-msgstr "実際のサイズは動画の内容によります。"
+msgid "Marked range, {} to {}"
+msgstr "選択範囲、{}～{}"
 
 msgid "Ends with"
 msgstr "終わり方"
@@ -8710,6 +9155,60 @@ msgstr "最後の音声"
 
 msgid "All of the music, the picture stays black until it ends"
 msgstr "音楽を全部使い、終わるまで映像は黒になります"
+
+msgid "Give the video a name."
+msgstr "動画に名前を付けてください。"
+
+msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
+msgstr "DNxHRは256 x 120以上が必要です。ProResならもっと小さくできます。"
+
+msgid "This computer can't write this format. Choose another one under All settings."
+msgstr "このパソコンではこの形式を書き出せません。「すべての設定」で別の形式を選んでください。"
+
+msgid "The marked range is empty."
+msgstr "選択範囲が空です。"
+
+msgid "The video is too long for such a small file. Mark a part of it, or allow a larger file."
+msgstr "このファイルサイズには動画が長すぎます。範囲を選ぶか、上限を大きくしてください。"
+
+msgid ", marked range only"
+msgstr "、選択範囲のみ"
+
+msgid ", {bits} bit"
+msgstr "、{bits}bit"
+
+msgid ", also as {}"
+msgstr "、{}でも出力"
+
+msgid ", takes about {time}"
+msgstr "、約{time}かかります"
+
+msgid "{what}, about {}"
+msgstr "{what}、約{}"
+
+msgid "This name is taken, so this export becomes {}."
+msgstr "この名前は使われているため、今回は{}になります。"
+
+msgid "Only {} are free in this folder, that may not be enough."
+msgstr "このフォルダーの空きは{}だけです。足りないかもしれません。"
+
+msgid "{} is already there. You will be asked what to do with it."
+msgstr "{}はすでにあります。どうするか確認されます。"
+
+msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
+msgstr "長いGIFは巨大になり、メモリも多く使います。短い範囲を指定するのがおすすめです。"
+
+msgid "The folder will be called {}."
+msgstr "フォルダー名は{}になります。"
+
+msgid "It never gets larger than you allow."
+msgstr "許可した大きさを超えることはありません。"
+
+msgid "Copied pictures are as large as in their files."
+msgstr "コピーした映像は元のファイルと同じサイズになります。"
+
+msgid "The actual size depends on what is in the video."
+msgstr "実際のサイズは動画の内容によります。"
 
 msgid "The sound is {long} longer than the video and fades out with the last picture."
 msgstr "音声は動画より{long}長いため、最後の映像と一緒にフェードアウトします。"
@@ -8750,288 +9249,6 @@ msgstr "クレジットをコピー"
 msgid "Copied, paste it into the description of your video"
 msgstr "コピーしました。動画の説明欄に貼り付けてください"
 
-msgid "Resolution"
-msgstr "解像度"
-
-msgid "Same as project, {w} x {h}"
-msgstr "プロジェクトと同じ、{w} x {h}"
-
-msgid "Own size, {w} x {h}"
-msgstr "カスタム、{w} x {h}"
-
-msgid "Frame rate"
-msgstr "フレームレート"
-
-msgid "Same as project, {}"
-msgstr "プロジェクトと同じ、{}"
-
-msgid "{} frames per second"
-msgstr "{}fps"
-
-msgid "Quality"
-msgstr "画質"
-
-msgid "Smaller file"
-msgstr "軽いファイル"
-
-msgid "For sending in a chat"
-msgstr "チャットで送る用"
-
-msgid "Recommended"
-msgstr "おすすめ"
-
-msgid "Looks very good everywhere"
-msgstr "どこでもとてもきれい"
-
-msgid "Best"
-msgstr "最高"
-
-msgid "Hard to tell from the original, large file"
-msgstr "元とほぼ見分けがつかない、大きいファイル"
-
-msgid "Original"
-msgstr "元のまま"
-
-msgid "Copies the pictures of clips that were only cut, without loss and much faster"
-msgstr "カットしただけのクリップは映像をコピーします。劣化がなく、ずっと速く終わります"
-
-msgid "Format"
-msgstr "形式"
-
-msgid "Also as"
-msgstr "追加で出力"
-
-msgid "One press of the button makes all of these files, one after the other"
-msgstr "ボタンを1回押すと、これらのファイルを順にすべて作成します"
-
-msgid "A small one to send: 480 pixels, 20 pictures a second"
-msgstr "送る用の小さい版: 480ピクセル、毎秒20フレーム"
-
-msgid "One mix"
-msgstr "1つのミックス"
-
-msgid "The sound as you hear it"
-msgstr "聞こえているままの音声"
-
-msgid "Each track"
-msgstr "トラックごと"
-
-msgid "A file for every track that can be heard, also through its group"
-msgstr "聞こえるすべてのトラックを1つずつ、グループ経由も含む"
-
-msgid "Each group"
-msgstr "グループごと"
-
-msgid "A file for every group and shared effect, and for tracks that are in no group"
-msgstr "グループと共有エフェクトごと、およびグループのないトラックごと"
-
-msgid "Files"
-msgstr "ファイル"
-
-msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
-msgstr "すべて同じ位置から始まります。エフェクト、フェーダー、ダッキング、マスター音量は含み、リミッターは含みません。"
-
-msgid "Not included"
-msgstr "含めない"
-
-msgid "Their track is hidden"
-msgstr "トラックが非表示です"
-
-msgid "In the picture"
-msgstr "映像に焼き込み"
-
-msgid "Always visible, on every phone and site"
-msgstr "どのスマホやサイトでも常に表示されます"
-
-msgid "Can be turned off"
-msgstr "オフにできる"
-
-msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
-msgstr "ファイル内の専用トラックになります。VLCなどでは表示されますが、多くのサイトやスマホでは表示されません"
-
-msgid "My presets"
-msgstr "マイプリセット"
-
-msgid "Type a name and save one"
-msgstr "名前を入力して保存します"
-
-msgid "name for a new preset"
-msgstr "新しいプリセットの名前"
-
-msgid "Save these settings"
-msgstr "この設定を保存"
-
-msgid "Plays everywhere"
-msgstr "どこでも再生可"
-
-msgid "For players on a computer. A file that was cut off still plays"
-msgstr "パソコンのプレーヤー向け。途中で切れたファイルも再生できます"
-
-msgid "Everything, {}"
-msgstr "全体、{}"
-
-msgid "Marked range"
-msgstr "選択範囲"
-
-msgid "Marked range, {} to {}"
-msgstr "選択範囲、{}～{}"
-
-msgid "Mark a start and an end on the timeline first"
-msgstr "先にタイムラインで開始と終了を指定してください"
-
-msgid "Exact size"
-msgstr "正確なサイズ"
-
-msgid "different shape from the project"
-msgstr "プロジェクトと縦横比が違います"
-
-msgid "Exact frame rate"
-msgstr "正確なフレームレート"
-
-msgid "Set size by"
-msgstr "サイズの指定方法"
-
-msgid "Bitrate"
-msgstr "ビットレート"
-
-msgid "A fixed amount of data per second, when a site asks for it"
-msgstr "1秒あたりのデータ量を固定します。サイトから指定がある場合に"
-
-msgid " Mbit/s"
-msgstr " Mbit/s"
-
-msgid "YouTube suggests 8 for 1080p and 45 for 4K"
-msgstr "YouTubeの推奨は1080pで8、4Kで45です"
-
-msgid "Exact quality"
-msgstr "正確な画質"
-
-msgid "Encoder"
-msgstr "エンコーダー"
-
-msgid "Automatic: {}"
-msgstr "自動: {}"
-
-msgid "Finding out what this computer can do"
-msgstr "このパソコンでできることを確認中"
-
-msgid "Watermark"
-msgstr "透かし"
-
-msgid "Small rustcut logo in the corner"
-msgstr "隅に小さなrustcutロゴ"
-
-msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
-msgstr "rustcutをほかの人に知らせます。オフにするまで、すべての動画に入ります。"
-
-msgid "Chapters"
-msgstr "チャプター"
-
-msgid "Make chapters of the {marks} markers"
-msgstr "{marks}のマーカーをチャプターにする"
-
-msgid "Players show them as places to jump to"
-msgstr "プレーヤーではジャンプできる位置として表示されます"
-
-msgid "Speakers"
-msgstr "スピーカー"
-
-msgid "All {wide} of the project"
-msgstr "プロジェクトの{wide}すべて"
-
-msgid "Two"
-msgstr "2ch"
-
-msgid "Everything mixed down to left and right, plays everywhere"
-msgstr "すべて左右にまとめます。どこでも再生できます"
-
-msgid "Sound quality"
-msgstr "音質"
-
-msgid "{} kbit/s"
-msgstr "{} kbit/s"
-
-msgid "{k} kbit/s"
-msgstr "{k} kbit/s"
-
-msgid "Stopping"
-msgstr "停止中"
-
-msgid "{} left, {speed:.0} frames per second"
-msgstr "残り{}、毎秒{speed:.0}フレーム"
-
-msgid "Starting"
-msgstr "開始中"
-
-msgid "Encoder: {}. "
-msgstr "エンコーダー: {}。 "
-
-msgid "{by}You can close this window and keep editing."
-msgstr "{by}このウィンドウを閉じて編集を続けられます。"
-
-msgid "Worth another look before you send it"
-msgstr "送る前にもう一度確認を"
-
-msgid "black"
-msgstr "黒画面"
-
-msgid "Nothing but black, and no fade around it. Often a gap between two clips"
-msgstr "真っ黒で、前後にフェードもありません。クリップ間のギャップであることがよくあります"
-
-msgid "silence"
-msgstr "無音"
-
-msgid "No sound at all for more than three seconds"
-msgstr "3秒以上まったく音がありません"
-
-msgid "too loud"
-msgstr "音量過大"
-
-msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
-msgstr "ここは音の頂点が切れていて、割れる可能性があります。ミキサーのリミッターで防げます"
-
-msgid ", {:.0} s"
-msgstr "、{:.0}秒"
-
-msgid "and {} more"
-msgstr "ほか{}件"
-
-msgid "This video was made from another timeline, open that one first"
-msgstr "この動画は別のタイムラインから作られています。先にそちらを開いてください"
-
-msgid "Your files are ready"
-msgstr "ファイルができました"
-
-msgid "Your export is ready"
-msgstr "書き出しが完了しました"
-
-msgid "{}, finished in {}"
-msgstr "{}、{}で完了"
-
-msgid "Open folder"
-msgstr "フォルダーを開く"
-
-msgid "Open file"
-msgstr "ファイルを開く"
-
-msgid "Export again"
-msgstr "もう一度書き出し"
-
-msgid "The export did not work"
-msgstr "書き出しに失敗しました"
-
-msgid "Nothing was left behind, and an older file with this name is untouched."
-msgstr "中途半端なファイルは残っておらず、同じ名前の古いファイルもそのままです。"
-
-msgid "Details for a bug report"
-msgstr "不具合報告用の詳細"
-
-msgid "Copy the message"
-msgstr "メッセージをコピー"
-
-msgid "Copied"
-msgstr "コピーしました"
-
 # ---------- ui/export/original.rs ----------
 
 msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
@@ -9058,8 +9275,8 @@ msgstr "クリップが少し早く始まることがあります"
 msgid "Up to {:.1} s, where a key frame is."
 msgstr "キーフレームの位置まで、最大{:.1}秒です。"
 
-msgid "So it is encoded in the best quality instead."
-msgstr "そのため、代わりに最高画質でエンコードします。"
+msgid "The clips can't be copied as they are. {why} So the video is encoded in the best quality."
+msgstr "クリップはそのままコピーできません。{why}そのため、最高画質でエンコードします。"
 
 msgid "Copy it and let clips begin up to {off:.1} s earlier"
 msgstr "コピーして、クリップが最大{off:.1}秒早く始まることを許可"
@@ -9069,6 +9286,11 @@ msgstr "後ろの内容がずれて場所を空けるので、何も失われま
 
 msgid "Show the place"
 msgstr "場所を表示"
+
+# ---------- ui/export/picture.rs ----------
+
+msgid "Look through the video"
+msgstr "動画を確認"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9122,6 +9344,9 @@ msgstr "{all}件中{bad}件の書き出しに失敗しました"
 
 msgid "Remove it from the list"
 msgstr "一覧から削除"
+
+msgid "Open file"
+msgstr "ファイルを開く"
 
 msgid "Try again"
 msgstr "再試行"
@@ -9347,6 +9572,9 @@ msgstr "ファイルのコピー中です。終わるまで待つか、先に中
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
 msgstr "タイムラインを書き込み中です。完了を待つか、先に中止してください"
+
+msgid "The AI is still exporting. Wait for it, or end it with the button at the top"
+msgstr "AIがまだ書き出し中です。完了を待つか、上のボタンで終了してください"
 
 msgid "An export is still running"
 msgstr "書き出し中です"
@@ -10272,9 +10500,6 @@ msgstr "オフにする"
 msgid "Double"
 msgstr "複製"
 
-msgid "Reset"
-msgstr "リセット"
-
 msgid "This version does not know this effect. It stays in the project for one that does."
 msgstr "このバージョンはこのエフェクトを知りません。対応するバージョンのためにプロジェクトに残します。"
 
@@ -10605,12 +10830,6 @@ msgstr "プレーヤーで形を描いてください。クリックで角、押
 
 msgid "{} points"
 msgstr "{}点"
-
-msgid "W "
-msgstr "幅 "
-
-msgid "H "
-msgstr "高 "
 
 # ---------- ui/inspector/material.rs ----------
 
@@ -12125,9 +12344,6 @@ msgstr "エディットが追加したものだけをすべて外します"
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
 msgstr "下に表示される内容と「アニメーション」「速度」タブの内容でできています。すべて手動で変更できます"
 
-msgid "Your text"
-msgstr "テキストを入力"
-
 # ---------- ui/library/effects.rs ----------
 
 msgid "Search effects"
@@ -12770,66 +12986,6 @@ msgstr "タイムラインに画像か動画を2つ以上置いて選択する�
 
 # ---------- ui/library/text.rs ----------
 
-msgid "Plain"
-msgstr "シンプル"
-
-msgid "Title"
-msgstr "タイトル"
-
-msgid "TITLE"
-msgstr "タイトル"
-
-msgid "Subtitle"
-msgstr "サブタイトル"
-
-msgid "What was said"
-msgstr "話した内容"
-
-msgid "Caption"
-msgstr "字幕"
-
-msgid "Say it loud"
-msgstr "声に出して"
-
-msgid "Yellow caption"
-msgstr "黄色の字幕"
-
-msgid "Lower third"
-msgstr "ローワーサード"
-
-msgid "Name\nWhat they do"
-msgstr "名前\n肩書き"
-
-msgid "Name tag"
-msgstr "名札"
-
-msgid "“Something\nworth quoting”"
-msgstr "「心に残る\nひと言」"
-
-msgid "Meme"
-msgstr "ミーム"
-
-msgid "TOP TEXT"
-msgstr "上の文字"
-
-msgid "Alert"
-msgstr "注意"
-
-msgid "WATCH THIS"
-msgstr "これ見て"
-
-msgid "Comic"
-msgstr "コミック"
-
-msgid "BOOM!"
-msgstr "ドーン！"
-
-msgid "Soft shadow"
-msgstr "柔らかい影"
-
-msgid "Good morning"
-msgstr "おはよう"
-
 msgid "From an SRT, VTT or ASS file, or written here"
 msgstr "SRT・VTT・ASSファイルから、またはここで入力"
 
@@ -13239,6 +13395,65 @@ msgstr "ここまでの全体"
 
 msgid "{}  {:.1} LUFS, peak {:.1} dB"
 msgstr "{}  {:.1} LUFS、ピーク{:.1} dB"
+
+# ---------- ui/mcp.rs ----------
+
+msgid "Control by an AI"
+msgstr "AIによる操作"
+
+msgid "Let it see and edit the open project"
+msgstr "開いているプロジェクトの閲覧と編集を許可"
+
+msgid "Programs can't reach rustcut: {e}"
+msgstr "プログラムがrustcutに接続できません：{e}"
+
+msgid "An AI"
+msgstr "AI"
+
+msgid "End the connection to {name}"
+msgstr "{name}との接続を終了"
+
+msgid "End the connection"
+msgstr "接続を終了"
+
+msgid "This AI sees the open project and can edit it. {key} takes back what it does"
+msgstr "このAIは開いているプロジェクトを閲覧・編集できます。{key}でAIの操作を戻せます"
+
+msgid "{name} has no access any more"
+msgstr "{name}はアクセスできなくなりました"
+
+msgid "Listening"
+msgstr "測定中"
+
+msgid "Looking through the video"
+msgstr "動画を確認中"
+
+msgid "May {name} edit this project?"
+msgstr "{name}にこのプロジェクトの編集を許可しますか？"
+
+msgid "It cuts, adds and exports until it's done or you end it with the button at the top. You see every change, and {key} takes it back. It can't delete or replace files."
+msgstr "完了するか上のボタンで終了するまで、カット、追加、書き出しを行います。変更はすべて画面で確認でき、{key}で戻せます。ファイルの削除や置き換えはできません。"
+
+msgid "The name is what the program calls itself."
+msgstr "名前はプログラム自身が名乗っているものです。"
+
+msgid "Allow"
+msgstr "許可"
+
+msgid "Only let it read"
+msgstr "閲覧のみ許可"
+
+msgid "Claude Code: run this once in a terminal, then start Claude Code again"
+msgstr "Claude Code：ターミナルでこれを一度実行してから、Claude Codeを起動し直してください"
+
+msgid "Claude Desktop and other programs: put this into their file for MCP servers"
+msgstr "Claude Desktopなどのプログラム：これをMCPサーバーの設定ファイルに追加してください"
+
+msgid "Then open your project here and ask it for something, for example: \"Take out the pauses and put captions on it\". Leave rustcut open while it works."
+msgstr "次にここでプロジェクトを開いて、頼みごとをしてください。例：「間をカットして字幕を付けて」。作業中はrustcutを開いたままにしてください。"
+
+msgid "Add a folder"
+msgstr "フォルダーを追加"
 
 # ---------- ui/mixer/effects.rs ----------
 
@@ -14434,9 +14649,6 @@ msgstr "録音の中で声が動画より遅れる時間"
 msgid "Whistles through the speakers and listens for when it arrives. Needs speakers, or headphones held up to the microphone"
 msgstr "スピーカーからテスト音を出し、届くまでを測ります。スピーカーか、マイクに近づけたヘッドホンが必要です"
 
-msgid "Listening"
-msgstr "測定中"
-
 msgid "Measure"
 msgstr "測定"
 
@@ -15245,6 +15457,18 @@ msgstr "Freesoundキー"
 
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "システムにキーリングがないため、あなただけが読める設定ファイルに保存しています"
+
+msgid "An assistant such as Claude works on it while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing can connect"
+msgstr "Claudeなどのアシスタントが、目の前で作業します。アシスタントが求めた内容（動画の言葉や映像）は、提供元の会社に送られます。それ以外は送られず、オフの間は何も接続できません"
+
+msgid "It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others"
+msgstr "プロジェクトとそのファイルがあるフォルダーから、動画、画像、音声を追加できます。他のフォルダーはここで許可します"
+
+msgid "Folders for the AI"
+msgstr "AI用フォルダー"
+
+msgid "Connect a program"
+msgstr "プログラムを接続"
 
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "色味のないグレー。横にある動画の色が正しく見えます"

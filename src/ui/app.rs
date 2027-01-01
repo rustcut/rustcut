@@ -178,6 +178,7 @@ impl eframe::App for App {
 
     fn on_exit(&mut self) {
         crate::update::stop();
+        self.ed.close_door();
         crate::speech::stop();
         crate::media::people_leave();
         crate::media::things_leave();
@@ -208,6 +209,11 @@ impl eframe::App for App {
             #[cfg(target_os = "macos")]
             drop(failed);
         }
+    }
+
+    /// also while the window is hidden
+    fn logic(&mut self, _: &egui::Context, _: &mut eframe::Frame) {
+        self.ed.mcp_tick();
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -300,6 +306,7 @@ impl App {
         crate::ui::exchange::show(ed, &ctx);
         mixer::window(ed, &ctx);
         crate::ui::plugins::show(ed, &ctx);
+        super::mcp::show(ed, &ctx);
         settings::show(ed, &ctx);
         search::show(ed, &ctx);
         music::show(ed, &ctx);
@@ -535,6 +542,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
             if ed.importing > 0 {
                 ui.spinner();
             }
+            super::mcp::sign(ed, ui);
             speech::progress(ed, ui);
             crate::ui::split::progress(ed, ui);
             crate::ui::scenes::progress(ed, ui);

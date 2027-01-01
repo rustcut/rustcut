@@ -48,6 +48,7 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
     let mut r = taken.unwrap_or_else(|| job(set));
     // Graphics cards say yes to a short test and give up on the real thing: too many exports at a time, a size
     // they do not take, a driver that crashes. The processor can always do it.
+    let mut used = Settings { copy: Copy::No, ..set.clone() };
     let (enc, said) = (prog.encoder.lock().unwrap().clone(), std::mem::take(&mut *prog.said.lock().unwrap()));
     let slow = set
         .format
@@ -61,7 +62,19 @@ pub fn run(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Prog
         *prog.notes.lock().unwrap() =
             vec![tf!("The {name} encoder gave up, so the processor made this video. That is slower, but looks the same.")];
         prog.done.store(0, Ordering::Relaxed);
-        r = job(&Settings { encoder: slow.to_string(), ..set.clone() });
+        used.encoder = slow.to_string();
+        r = job(&used);
+    }
+    for _ in 0..2 {
+        let (is, secs) = (std::fs::metadata(&part).map_or(0, |m| m.len()), set.fps.secs(prog.total.load(Ordering::Relaxed)));
+        let Some(most) = set.most.filter(|most| r.is_ok() && is > *most) else { break };
+        // it asked for so much and got so much more
+        let had = used.bitrate.map_or(is as f64 * 8.0 / 1000.0 / secs.max(0.1) - set.sound_bitrate as f64, |b| b as f64);
+        let less = had * most as f64 / is as f64 * 0.94;
+        used.bitrate = Some((less as u32).min(rate_for(most, secs, set.sound_bitrate)).max(20));
+        *prog.notes.lock().unwrap() = vec![t!("The file came out too large, so it was made once more to fit.").into()];
+        prog.done.store(0, Ordering::Relaxed);
+        r = job(&used);
     }
     if !strange.is_empty() {
         prog.note(tf!("These effects came with the project and aren't allowed on this computer, so the export is missing them: {strange}"));
@@ -570,6 +583,7 @@ fn work(
                     if looks {
                         seen.next(Some(&f), nv12, fps);
                     }
+                    prog.show(&f, (w as usize, h as usize), nv12);
                     if clear {
                         frames::straight(&mut f);
                     }

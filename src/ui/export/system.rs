@@ -39,6 +39,19 @@ pub fn show_in_folder(path: &Path) {
     open_with_system(path.parent().unwrap_or(path));
 }
 
+/// The file itself in the clipboard, as a file manager puts it there.
+pub fn copy_file(path: &Path) -> Result<(), String> {
+    use std::cell::RefCell;
+    // on X11 what was copied is gone with whoever has copied it
+    thread_local!(static KEPT: RefCell<Option<arboard::Clipboard>> = const { RefCell::new(None) });
+    KEPT.with_borrow_mut(|kept| {
+        let mut board = arboard::Clipboard::new().map_err(|e| e.to_string())?;
+        board.set().file_list(&[path]).map_err(|e| e.to_string())?;
+        *kept = Some(board);
+        Ok(())
+    })
+}
+
 fn run(c: &mut Command) {
     if let Ok(mut child) = c.spawn() {
         std::thread::spawn(move || child.wait());

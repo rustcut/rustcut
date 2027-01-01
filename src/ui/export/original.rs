@@ -4,7 +4,7 @@ use super::{State, go_to};
 use crate::export::{self, Copy, Format, copy};
 use crate::lock::Mutex;
 use crate::model::Project;
-use crate::ui::{Editor, theme};
+use crate::ui::Editor;
 use eframe::egui::{self, Label, RichText, Ui};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -77,6 +77,10 @@ impl State {
     fn found(&self) -> Option<Found> {
         self.original.as_ref().filter(|l| l.set.copy != Copy::No)?.files.lock().unwrap().clone()?.ok()
     }
+    /// Nothing in the project is in the way of taking the pictures over.
+    pub(super) fn could_copy(&self) -> bool {
+        self.original.as_ref().is_some_and(|l| l.why.is_none())
+    }
     /// What the video will be in, when its pictures are taken over.
     pub(super) fn copied_as(&self) -> Option<Format> {
         let codec = self.found()?.codec;
@@ -88,20 +92,13 @@ impl State {
     }
 }
 
-/// The line under the quality.
+/// What "Original" means for this project, or why it can not be.
 pub(super) fn row(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, ui: &mut Ui) {
     let Some(l) = &st.original else { return };
-    let line = |ui: &mut Ui, text: RichText| {
-        ui.set_max_width(super::WIDE);
-        ui.add(Label::new(text).wrap());
-    };
+    let line = |ui: &mut Ui, text: RichText| ui.add(Label::new(text).wrap());
     if !c.original {
         if l.why.is_none() {
-            ui.label("");
-            ui.vertical(|ui| {
-                line(ui, RichText::new(t!("Your clips are only cut. \"Original\" copies them, without loss and much faster.")).weak())
-            });
-            ui.end_row();
+            line(ui, RichText::new(t!("Your clips are only cut. \"Original\" copies them, without loss and much faster.")).weak());
         }
         return;
     }
@@ -110,56 +107,48 @@ pub(super) fn row(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, ui: 
         (Some(why), _) => why.clone(),
         (None, Some(Err(why))) => why,
         (None, None) => {
-            ui.label("");
             ui.horizontal(|ui| {
                 ui.spinner();
                 ui.weak(t!("Looking at the files"));
             });
-            return ui.end_row();
+            return;
         }
         (None, Some(Ok(f))) => {
-            ui.label("");
-            ui.vertical(|ui| {
-                let (anew, all) = (f.anew, f.pictures);
-                let mut text = if anew == 0 {
-                    t!("No loss and much faster. Every picture is copied.").to_string()
-                } else if anew * 10 < all {
-                    tf!("No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded.")
-                } else {
-                    tf!("No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded.")
-                };
-                if !f.codec.eq_ignore_ascii_case(&format!("{:?}", c.format)) {
-                    text += " ";
-                    text += &tf!("The video stays {codec}.", codec = f.codec.to_uppercase());
+            let (anew, all) = (f.anew, f.pictures);
+            let mut text = if anew == 0 {
+                t!("No loss and much faster. Every picture is copied.").to_string()
+            } else if anew * 10 < all {
+                tf!("No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded.")
+            } else {
+                tf!("No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded.")
+            };
+            if !f.codec.eq_ignore_ascii_case(&format!("{:?}", c.format)) {
+                text += " ";
+                text += &tf!("The video stays {codec}.", codec = f.codec.to_uppercase());
+            }
+            if f.hdr {
+                text += " ";
+                text += t!("The video stays HDR.");
+            }
+            line(ui, RichText::new(text).weak());
+            if c.keys {
+                ui.checkbox(&mut c.keys, t!("Clips may begin a little earlier"));
+                if f.off > 0.0 {
+                    line(ui, RichText::new(tf!("Up to {:.1} s, where a key frame is.", f.off)).weak());
                 }
-                if f.hdr {
-                    text += " ";
-                    text += t!("The video stays HDR.");
-                }
-                line(ui, RichText::new(text).weak());
-                if c.keys {
-                    ui.checkbox(&mut c.keys, t!("Clips may begin a little earlier"));
-                    if f.off > 0.0 {
-                        line(ui, RichText::new(tf!("Up to {:.1} s, where a key frame is.", f.off)).weak());
-                    }
-                }
-            });
-            return ui.end_row();
+            }
+            return;
         }
     };
-    ui.label("");
-    ui.vertical(|ui| {
-        line(ui, RichText::new(&why.text).color(theme::KEY));
-        line(ui, RichText::new(t!("So it is encoded in the best quality instead.")).weak());
-        if let Some(off) = why.off {
-            ui.checkbox(&mut c.keys, tf!("Copy it and let clips begin up to {off:.1} s earlier"))
-                .on_hover_text(t!("What comes after them makes room, so nothing is lost. Music under them stays where it is"));
-        }
-        if let Some(at) = why.at
-            && ui.button(t!("Show the place")).clicked()
-        {
-            go_to(ed, p, p.fps.secs(at));
-        }
-    });
-    ui.end_row();
+    let text = tf!("The clips can't be copied as they are. {why} So the video is encoded in the best quality.", why = why.text);
+    line(ui, RichText::new(text).weak());
+    if let Some(off) = why.off {
+        ui.checkbox(&mut c.keys, tf!("Copy it and let clips begin up to {off:.1} s earlier"))
+            .on_hover_text(t!("What comes after them makes room, so nothing is lost. Music under them stays where it is"));
+    }
+    if let Some(at) = why.at
+        && ui.button(t!("Show the place")).clicked()
+    {
+        go_to(ed, p, p.fps.secs(at));
+    }
 }

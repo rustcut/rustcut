@@ -205,17 +205,23 @@ impl Project {
     /// between them falls on an `n`th beat. Returns how many were placed.
     pub fn place_on_beats(&mut self, ids: &BTreeSet<Id>, n: usize) -> usize {
         let music = self.music(ids).iter().map(|c| c.id).collect();
-        self.place_on(&self.beat_frames(ids, n), &self.beat_frames(ids, 1), self.meant(ids, music))
+        self.place_on(&self.beat_frames(ids, n), &self.beat_frames(ids, 1), self.meant(ids, music), false)
+    }
+    /// The same, but each clip stays about as long as it is: its end goes to the closest of these beats.
+    pub fn move_cuts_to_beats(&mut self, ids: &BTreeSet<Id>, n: usize) -> usize {
+        let music = self.music(ids).iter().map(|c| c.id).collect();
+        self.place_on(&self.beat_frames(ids, n), &self.beat_frames(ids, 1), self.meant(ids, music), true)
     }
 
     /// The same with every cut on a marker, see `cut_at_marks`.
     pub fn place_on_marks(&mut self, ids: &BTreeSet<Id>, name: Option<&str>) -> usize {
         let marks = self.mark_frames(name);
-        self.place_on(&marks, &marks, self.meant(ids, self.marked_sounds(name)))
+        self.place_on(&marks, &marks, self.meant(ids, self.marked_sounds(name)), false)
     }
 
-    /// `every`: where a clip may end that is too short for the next of `frames`
-    fn place_on(&mut self, frames: &BTreeSet<i64>, every: &BTreeSet<i64>, on: BTreeSet<Id>) -> usize {
+    /// `every`: where a clip may end that is too short for the one of `frames` it should end on. `keep`: that is the one closest to
+    /// its end, and not the next
+    fn place_on(&mut self, frames: &BTreeSet<i64>, every: &BTreeSet<i64>, on: BTreeSet<Id>, keep: bool) -> usize {
         let beats: Vec<i64> = frames.iter().copied().collect();
         let all =
             self.tracks.iter().enumerate().filter(|(_, t)| !t.lock).flat_map(|(i, t)| t.clips.iter().map(move |c| (c.start, i, c.id)));
@@ -231,7 +237,8 @@ impl Project {
             let all = before.with_groups(&[id].into());
             let all = all.iter().filter_map(|&x| before.clip(x)).filter(|x| x.start == c.start && x.len == c.len);
             let most = at + c.len + all.map(|x| before.room(x).1).min().unwrap_or(0);
-            let next = beats.iter().copied().find(|b| *b >= at + (gap / 2).max(1));
+            let mut later = beats.iter().copied().filter(|b| *b >= at + (gap / 2).max(1));
+            let next = if keep { later.min_by_key(|b| (at + c.len - b).abs()) } else { later.next() };
             let end = next.map(|b| if b <= most { b } else { every.range(at + 1..=most).next_back().copied().unwrap_or(most) });
             done += end.is_some() as usize;
             let end = end.unwrap_or(at + c.len);

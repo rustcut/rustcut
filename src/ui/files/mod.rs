@@ -15,7 +15,8 @@ use crate::model::{Media, Project, away};
 use crate::ui::settings::config_dir;
 use crate::ui::widgets::{big, main, modal, seen, window};
 use crate::ui::{Ask, Editor, theme};
-use drafts::{Lost, Work, backup, claim, lost};
+use drafts::{Lost, Work, lost};
+pub use drafts::{backup, claim};
 use eframe::egui::{self, Align, Layout, RichText, TextEdit, vec2};
 use saver::{CHANGED, Known, Saver};
 use std::collections::BTreeMap;
@@ -601,6 +602,8 @@ impl Editor {
         } else if self.exchange.running() {
             self.send_timeline();
             self.say("The timeline is still being written. Wait for it, or stop that first");
+        } else if self.ai_exports() {
+            self.say("The AI is still exporting. Wait for it, or end it with the button at the top");
         } else if self.export.running() {
             self.files.stopping = true
         } else {

@@ -8,7 +8,7 @@ use crate::model::*;
 use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, dropdown, elide, icon_at, icons, under};
 use crate::ui::workspace::Panel;
-use crate::ui::{Editor, Msg, library, picked, spelling, theme};
+use crate::ui::{Editor, Msg, picked, spelling, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{
@@ -87,28 +87,10 @@ pub fn read(paths: Vec<PathBuf>, at: i64) -> Msg {
     }))
 }
 
-/// How new captions look: like those there are, else like the library subtitles, or captions when `loud`.
-pub fn look(p: &Project, loud: bool) -> Clip {
-    if let Some(c) = p.tracks.iter().filter(|t| t.captions).flat_map(|t| &t.clips).find(|c| c.words().is_some()) {
-        return c.clone();
-    }
-    // stays English, it is looked up
-    let (_, mut look, _, mut y) =
-        library::styles().into_iter().find(|s| s.0 == if loud { "Caption" } else { "Subtitle" }).expect("it is in the list");
-    if p.h > p.w {
-        // sizes go with the height, and the lower quarter of a phone is full of buttons
-        look.grow(TALL);
-        y = TALL_Y;
-    }
-    let mut c = Clip::new(0, Kind::Text(look), 0, 1);
-    c.anim(Param::Y).v = y;
-    c
-}
-
-/// The same, but the saved style somebody chose for new ones comes first.
+/// How new captions look. The saved style somebody chose for them comes first.
 pub fn like(ed: &Editor, loud: bool) -> Clip {
     let all = saved::all::<TextLook>(&ed.ctx);
-    let usual = look(&ed.p, loud);
+    let usual = ed.p.caption_look(None, loud);
     let Some(mine) = all.iter().find(|i| i.name == ed.settings.caption_style) else { return usual };
     let Some(mut c) = ed.p.look_from(&mine.what.0) else { return usual };
     if !mine.what.0.look_is_of_captions() {
@@ -197,7 +179,7 @@ fn many(n: usize) -> String {
 /// write the list as a file of its own
 fn save(ed: &mut Editor, name: &str, kind: Ending) {
     let cues = ed.p.captions(name);
-    let like = look(&ed.p, false);
+    let like = ed.p.caption_look(None, false);
     let style = like.style(0.0).map(|s| s.into_owned()).unwrap_or_default();
     let text = files::write(kind, &cues, (&style, like.get(Param::Y, 0.0), ed.p.w as f32 / ed.p.h as f32));
     let ending = ENDINGS[kind as usize];

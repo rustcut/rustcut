@@ -5,6 +5,7 @@ use crate::media::HWACCEL;
 use crate::model::{Fps, Project};
 use crate::render::{Gpu, read_carefully, try_effect};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 const HELP: &str = "rustcut                            open the editor
@@ -13,6 +14,8 @@ rustcut render project.rustcut out.mp4 [options]
 rustcut encoders                   list the encoders that work on this computer
 rustcut check                      try all decoders and encoders, playback and export, takes a minute
 rustcut effect FILE.wgsl           does this effect or transition of your own work, and what is wrong with it
+rustcut mcp                        for an AI like Claude: lets it edit what is open in the window, when the settings allow it
+rustcut mcp project.rustcut        the same on a project file, without a window
 
 render options:
   --codec h264|hevc|av1            default h264
@@ -36,12 +39,16 @@ rustcut render project.rustcut FOLDER --codec png                               
 rustcut render project.rustcut FOLDER --stems tracks|groups [--codec wav|flac]    sound in several files, together the mix";
 
 pub fn wants(args: &[String]) -> bool {
-    matches!(args.first().map(|s| s.as_str()), Some("render" | "encoders" | "check" | "effect" | "help" | "--help" | "-h"))
+    matches!(args.first().map(|s| s.as_str()), Some("render" | "encoders" | "check" | "effect" | "mcp" | "help" | "--help" | "-h"))
 }
 
 /// returns the exit code
 pub fn run(args: &[String]) -> i32 {
     let words: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+    // before there is a console: everything it says goes to the program that started it
+    if words[0] == "mcp" {
+        return mcp(&words[1..]).map_or_else(|e| (eprintln!("error: {e}"), 1).1, |_| 0);
+    }
     #[cfg(windows)]
     // SAFETY: it takes a number and only says no when there is no console
     unsafe {
@@ -75,6 +82,30 @@ pub fn run(args: &[String]) -> i32 {
         return 1;
     }
     0
+}
+
+fn mcp(args: &[&str]) -> Result<(), String> {
+    use crate::mcp::{alone::Alone, door, serve, tools};
+    use crate::ui::{backup, claim, config_dir};
+    let (input, output, tools) = (std::io::stdin().lock(), std::io::stdout(), tools::list());
+    let file = match args {
+        [] => return door::relay(&config_dir(), input, output, &tools).map_err(|e| e.to_string()),
+        [file] if file.ends_with(".rustcut") => std::path::absolute(file).map_err(|e| e.to_string())?,
+        _ => return Err(format!("mcp takes nothing or one project file\n\n{HELP}")),
+    };
+    let s = crate::ui::Settings::load();
+    crate::ui::load_plugins();
+    crate::ui::load_fonts();
+    let _mine = claim(&config_dir().join("autosave"), &file).ok_or("this project is open in a window of rustcut")?;
+    let gpu = Gpu::headless()?;
+    let old = file.clone();
+    let desk = Arc::new(Alone::new(file, gpu.clone(), crate::ui::wishes(&s), move || backup(&config_dir().join("backups"), &old))?);
+    crate::ui::effect_files_now(&tools::Desk::now(&*desk)?.p, &gpu);
+    let kit = tools::Kit::new(desk, gpu, Bank::default());
+    serve(input, output, &tools, |c| kit.call(c));
+    // nothing half written stays behind
+    kit.jobs.end();
+    Ok(())
 }
 
 /// The window asks this too, before it lets a file in, see ui/effect_files.rs.

@@ -22,6 +22,8 @@ pub const LINE: Color32 = Color32::from_gray(50);
 pub const HOVER: Color32 = Color32::from_gray(57);
 pub const ON: Color32 = Color32::from_gray(74);
 pub const SHADE: Color32 = Color32::from_black_alpha(165);
+/// what a picture is multiplied with when it only stands behind another one
+pub const BEHIND: Color32 = Color32::from_gray(45);
 pub const DIM: Color32 = Color32::from_gray(166);
 pub const TEXT: Color32 = Color32::from_gray(232);
 

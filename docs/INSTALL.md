@@ -35,7 +35,9 @@ The first time rustcut starts from a folder it tells Windows or Linux that `.rus
 
 ## What it contacts
 
-rustcut looks for new versions on GitHub and asks before it installs one. Captions from speech need a model of 416 or 574 MB, which comes from huggingface.co once, after a click on a button that says so. Taking away the background of a person needs one of 7.5 MB, which comes the same way from its authors at github.com, and selecting an object with a click one of 56 MB from Meta at huggingface.co. Splitting a song into voice, drums, bass and the rest needs 1.8 GB from Meta, from the same place. If you search for sounds, your words go to freesound.org when you press Enter, and the sounds you listen to or add come from there. If you open "From others" in the library, the list of what people share comes from rustcut.github.io, and so do the pictures of its cards, the sounds you listen to and what you take. Before that nothing is asked. The buttons YouTube, TikTok and Instagram after an export open their upload page in your browser, rustcut itself sends nothing there. It contacts nothing else, and nothing you make ever leaves your computer. If you switch it on in the settings, your Discord profile says that you edit with rustcut and how long the video is, but no name and no picture of it.
+rustcut looks for new versions on GitHub and asks before it installs one. Captions from speech need a model of 416 or 574 MB, which comes from huggingface.co once, after a click on a button that says so. Taking away the background of a person needs one of 7.5 MB, which comes the same way from its authors at github.com, and selecting an object with a click one of 56 MB from Meta at huggingface.co. Splitting a song into voice, drums, bass and the rest needs 1.8 GB from Meta, from the same place. If you search for sounds, your words go to freesound.org when you press Enter, and the sounds you listen to or add come from there. If you open "From others" in the library, the list of what people share comes from rustcut.github.io, and so do the pictures of its cards, the sounds you listen to and what you take. Before that nothing is asked. The buttons YouTube, TikTok and Instagram after an export open their upload page in your browser, rustcut itself sends nothing there. It contacts nothing else, and rustcut itself never sends away anything you make. If you switch it on in the settings, your Discord profile says that you edit with rustcut and how long the video is, but no name and no picture of it.
+
+There is one way for something of your video to leave your computer, and it is off until you switch it on: [Control by an AI](MCP.md). Then an assistant you have connected, such as Claude, can read the open project, and what it asks for, words and pictures of your video, goes to the company behind that assistant. rustcut only answers programs on your own computer that can read a file of yours, and while the switch is off nothing can connect at all.
 
 ## Is it safe?
 
@@ -57,6 +59,7 @@ Only take it from [rustcut.github.io](https://rustcut.github.io), our own page, 
 
 ```
 rustcut render project.rustcut out.mp4 --codec hevc --size 1920x1080 --fps 60
+rustcut mcp project.rustcut
 rustcut encoders
 rustcut help
 ```

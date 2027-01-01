@@ -2,7 +2,7 @@
 use super::{Done, Run, State, clock, size_name, summary};
 use crate::export::{self, Progress, Settings, free_beside};
 use crate::model::Project;
-use crate::ui::widgets::{big, icon_button, icons, main, seen};
+use crate::ui::widgets::{big, icon_button, icons, seen};
 use crate::ui::{Editor, theme};
 use eframe::egui::{self, Align, Label, Layout, RichText, Ui, vec2};
 use std::path::{Path, PathBuf};
@@ -87,10 +87,8 @@ impl State {
     }
 }
 
-pub(super) fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, all: Vec<Settings>) {
-    let open = Arc::ptr_eq(p, &ed.p);
-    crate::ui::plugins::catch_up(ed);
-    let p = &if open { ed.p.clone() } else { p.clone() };
+/// The plain way to start exports: these files out of this project, one after the other and after those that are on their way.
+pub fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, all: Vec<Settings>) {
     ed.settings.export.folder = PathBuf::from(st.folder.trim());
     ed.save_settings();
     all.into_iter().for_each(|set| add(ed, st, p, set));
@@ -111,7 +109,7 @@ fn next(ed: &Editor, st: &mut State) {
     // a yes to replacing a file is only good for the file that was there
     j.set.replace &= changed(&j.set.path) == j.old;
     let prog = Arc::new(Progress::default());
-    st.run = Some(Run { prog: prog.clone(), start: Instant::now(), first: None });
+    st.run = Some(Run { prog: prog.clone(), start: Instant::now(), left: Default::default(), seen: None, taken: None });
     let (p, set, gpu, bank) = (j.project.clone(), j.set.clone(), ed.renderer.gpu.clone(), ed.bank.fork());
     std::thread::spawn(move || export::run(&p, &set, gpu, &bank, &prog));
 }
@@ -121,8 +119,8 @@ pub(super) fn follow(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
     let Some(r) = &mut st.run else { return };
     ctx.request_repaint_after(Duration::from_millis(150));
     let done = r.prog.done.load(Ordering::Relaxed);
-    if r.first.is_none() && done > 0 && r.prog.stage.lock().unwrap().is_empty() {
-        r.first = Some((Instant::now(), done));
+    if r.prog.stage.lock().unwrap().is_empty() {
+        r.left.next(Instant::now(), done, r.prog.total.load(Ordering::Relaxed));
     }
     let Some(result) = r.prog.end.lock().unwrap().take() else { return };
     let took = r.start.elapsed();
@@ -130,6 +128,10 @@ pub(super) fn follow(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
     let mut finds = std::mem::take(&mut *r.prog.finds.lock().unwrap());
     finds.sort_by(|a, b| a.at.total_cmp(&b.at));
     let i = st.now();
+    let (set, copied) = (&st.jobs[i].set, notes.is_empty() && st.jobs[i].set.copy != export::Copy::No);
+    if result.is_ok() && set.format.video() && !copied && done > 60 {
+        ed.settings.export.speed = done as f64 * set.w as f64 * set.h as f64 / took.as_secs_f64().max(0.1);
+    }
     st.run = None;
     st.exists = None;
     match &result {
@@ -203,9 +205,8 @@ pub(super) fn below(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     }
 }
 
-pub(super) fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
+pub(super) fn finished(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) {
     let (bad, all) = (st.bad(), st.jobs.len());
-    ui.add_space(8.0);
     let text = if bad == 0 && all == 2 {
         t!("Both exports are ready").into()
     } else if bad == 0 {
@@ -213,13 +214,28 @@ pub(super) fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     } else {
         tf!("{bad} of {all} exports did not work")
     };
-    ui.label(RichText::new(text).font(theme::strong(theme::BIG)));
-    list(ed, st, ui);
-    ui.add_space(10.0);
-    if st.run.is_none() && ui.add(main("Export again").min_size(vec2(140.0, theme::BAR))).clicked() {
-        st.jobs.clear();
-        st.exists = None;
-    }
+    let mut shot = std::mem::take(&mut st.shot);
+    let seen = st.jobs.iter().find(|j| !j.set.format.sound_only()).map(|j| (j.project.clone(), j.set.clone()));
+    let picture = |ed: &Editor, ui: &mut Ui, rect| {
+        if let Some((p, set)) = seen {
+            super::going::still(ed, &mut shot, &p, &set, ui, rect);
+        }
+    };
+    super::beside(ed, ui, high, picture, |ed, ui| {
+        ui.label(RichText::new(text).font(theme::strong(theme::BIG)));
+        list(ed, st, ui);
+        let film = st.jobs.iter().find_map(|j| Some((j, j.done.as_ref()?.result.as_ref().ok()?)).filter(|j| j.0.set.format.video()));
+        if let Some((j, path)) = film {
+            ui.add_space(8.0);
+            super::share::row(ed, ui, &j.project, &j.set, path);
+        }
+        ui.add_space(14.0);
+        if st.run.is_none() && ui.add(big("Export again")).clicked() {
+            st.jobs.clear();
+            st.exists = None;
+        }
+    });
+    st.shot = shot;
 }
 
 enum Do {
@@ -242,7 +258,7 @@ fn list(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                 ui.add_space(6.0);
                 ui.weak(if i < now { t!("Done") } else { t!("Next") });
             }
-            ui.push_id(i, |ui| row(j, (i > first, i + 1 < st.jobs.len()), ui, |a| act = Some((i, a))));
+            ui.push_id(i, |ui| row(ed, j, (i > first, i + 1 < st.jobs.len()), ui, |a| act = Some((i, a))));
         }
     });
     let Some((i, act)) = act else { return };
@@ -263,7 +279,7 @@ fn list(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
 }
 
 /// One export with its name, what it is or became, and what can be done with it. `can` says whether it can go up and down.
-fn row(j: &Job, can: (bool, bool), ui: &mut Ui, mut act: impl FnMut(Do)) {
+fn row(ed: &mut Editor, j: &Job, can: (bool, bool), ui: &mut Ui, mut act: impl FnMut(Do)) {
     let path = j.done.as_ref().and_then(|d| d.result.as_ref().ok()).unwrap_or(&j.set.path);
     ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::BAR), Layout::right_to_left(Align::Center), |ui| {
         let about = match &j.done {
@@ -284,6 +300,9 @@ fn row(j: &Job, can: (bool, bool), ui: &mut Ui, mut act: impl FnMut(Do)) {
                 let folder = path.is_dir();
                 if !folder && icon_button(ui, icons::PLAY, None, "Open file").on_hover_text(t!("Open file")).clicked() {
                     super::open_with_system(path);
+                }
+                if !folder && icon_button(ui, icons::COPY, None, "Copy the file").on_hover_text(t!("Copy the file")).clicked() {
+                    super::going::take_along(ed, path);
                 }
                 let word = if folder { t!("Open folder") } else { t!("Show in folder") };
                 if icon_button(ui, icons::FOLDER_OPEN, None, word).on_hover_text(word).clicked() {

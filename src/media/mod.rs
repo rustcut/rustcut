@@ -55,6 +55,11 @@ pub use timecode::*;
 pub use tools::*;
 pub use trace::*;
 
+/// endings of videos, pictures and sounds, each between two spaces
+pub const MEDIA_ENDINGS: &str = " mp4 m4v mov mkv webm avi gif ts mts m2ts flv wmv asf 3gp 3g2 mpg mpeg vob mxf ogv dv \
+    mp3 m4a aac flac ogg oga opus wma aif aiff wav mka ac3 caf wv \
+    jpg jpeg png apng webp bmp tif tiff tga avif heic heif hif lottie tgs cube ";
+
 /// This file was written over, nothing that was found in it counts any more.
 pub fn forget(path: &std::path::Path) {
     steady::forget_way(path);

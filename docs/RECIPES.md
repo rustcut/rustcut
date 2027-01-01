@@ -117,6 +117,11 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | another window of the system | `ctx.show_viewport_immediate`, and `workspace::ready_for` right before it, or it ends rustcut when something is rendered meanwhile. A panel in one: `ed.float_panel` |
 | open a panel from a command | `ed.show_panel = Some(Panel::...)` |
 | export something | `export::Settings::new(p, path, format)` and what differs, then `export::run`. The end is in `Progress::end` |
+| start an export as the window does, after those that are on their way | `begin(ed, &mut st, &project, files)` in ui/export/queue.rs |
+| what a goal sets for a project, and another goal | `Goal::set` in ui/export/goal.rs, its line `line` in list.rs |
+| a file that may not get larger than this | `Settings::most` with `rate_for` for the bitrate, it is made once more when it does |
+| a wide project for a phone | `p.stand_up(size, whole)`, as a timeline of its own: `p.upright_copy` |
+| a file into the clipboard | `ui::export::copy_file(path)` |
 | tell something about a finished export | `prog.note(..)`, all of them are shown |
 | write a file that every window writes | `ui/shared.rs`: `Was::now` after reading, `was.save` |
 | write a file safely | `model::replace_file`, words for an error: `model::plain(&e)` |
@@ -342,6 +347,10 @@ One entry in `SOLID_PRESETS` (model/solid.rs), only what differs from the defaul
 ## A new command
 
 Add it to `Action` (ui/actions.rs): the enum, `ALL`, `info()` with name and key, `act()`. It then has a key (empty for rare commands that have a menu entry), can be rebound, is found by the search, and `keys` tests that no two share one. What people from other editors call it goes into `words()`. Buttons and menus call `ed.act(...)`, tooltips use `ed.key(a)`, the key that does it in the panel in use. If a panel needs keys for itself, look how `source_focus` and the keyframes panel take them first.
+
+## A new tool for assistants
+
+First ask whether a step of `edit` does it: every tool makes the others harder to choose. A step is a variant of `Step` in mcp/edit.rs with its branch in `one`, its name in `STEPS` and a line in `ABOUT`, and `random_steps_leave_a_sound_project` should throw it too. What it can not do it says in a sentence one can act on: what is there instead, and from where to where. Names of clips, files and everything else that somebody wrote go through `quote`. `tools/mcp.py target/debug/rustcut mcp FILE` calls tools by hand, and then let a small model do it: what it gets wrong twice is a fault of the description.
 
 ## A new panel
 

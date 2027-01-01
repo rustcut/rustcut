@@ -1,62 +1,110 @@
-# Programs that edit for you: the MCP server
+# Control by an AI
 
-A plan, nothing of it is built yet. An assistant like Claude gets to see the open project and to edit it, while somebody watches the clips move in the window. In the settings it is called "Control by an AI", with "MCP" small beside it.
+An assistant like Claude sees the project you have open and edits it, while you watch the clips move. "Take out the pauses", "put the cuts on the beat", "make a 9:16 version with yellow captions": you say it in the chat, it happens in the window, and Ctrl+Z takes it back. The technology behind it is called MCP, and every program that knows it can be used.
+
+## Switching it on
+
+1. In rustcut: **File, Settings, Control by an AI**, and switch on "Let it see and edit the open project".
+2. The same page shows what to paste where, with the right path for your computer:
+   - **Claude Code:** one command for the terminal, `claude mcp add rustcut -- PATH mcp`. Then start Claude Code again.
+   - **Claude Desktop and others:** a block for their file with MCP servers. In Claude Desktop that is Settings, Developer, Edit config.
+3. Open your project and ask for something. Leave rustcut open while it works.
+
+Before the first change rustcut asks you. You can also let it only read. While a program is connected its name stands at the top right, and the **X** beside it ends that at once.
+
+**What leaves your computer:** what the assistant asks for goes to the company behind it. That is a list of your clips with the names of the files, the words that are said, and small pictures of moments it wants to look at, never whole files. rustcut can't know what that company does with it. While the switch is off nothing can connect, and nothing is sent.
+
+**What it can't do:** delete or replace files, change settings, allow effects or plugins from strangers, go to the internet, or reach files outside of the folders of your project and its files. You can allow it more folders on the same page. Speech recognition has to be fetched once by you, in Tools, Captions from speech.
+
+### Things to ask for
+
+- Take out the pauses and the filler words
+- Put a title on the first three seconds
+- Captions in a yellow style, the spoken word larger
+- Make a 9:16 version
+- Put the cuts on the beat of the music, and the edit "beat zoom" on all clips
+- Find the three best moments and put them in a row
+- Make the music quieter while somebody speaks
+- Export it as H.264
+
+### Without a window
+
+`rustcut mcp project.rustcut` works on a file, for many videos in a row. It asks nobody, because whoever starts it has said so already, and saves after every change. The file as it was is kept with the other backups. A project that is open in a window is refused.
 
 ## How it hangs together
 
 ```
-assistant  <- stdin, stdout ->  rustcut mcp  <- 127.0.0.1, with a secret ->  the open window
+assistant  <- stdin, stdout ->  rustcut mcp  <- 127.0.0.1, with a proof ->  the open window
 ```
 
-- `rustcut mcp` only hands lines on. The server is in the window, because that is where the project, undo and the renderer are.
-- `rustcut mcp project.rustcut` works without a window, on that file. The same tools, for many videos in a row.
-- The window listens only while the switch is on. It writes its port and 32 random bytes into a file in the folder of the settings that only this user may read, and whoever connects has to say them first. So no web page and no other user gets in, and it needs nothing but the standard library on all three systems.
-- No crate for the protocol: a line of JSON in, a line of JSON out, and we have serde.
+`rustcut mcp` speaks the protocol with the assistant and only hands calls on. So it can answer while no window is open ("ask the person to open rustcut"), and when rustcut is started again the next call finds the new window. Inside is the same protocol once more, so there is one of it.
+
+- `src/mcp/mod.rs`: the protocol, a line of JSON in and a line out. No crate for that, we have serde.
+- `src/mcp/door.rs`: the port, who gets in, and the way there
+- `src/mcp/tools.rs`: the list of the tools and what they need of a project, the trait `Desk`. There are two: `ui/mcp.rs` for the window, `mcp/alone.rs` for a file
+- `report` (what is read, and what has changed), `look`, `choices`, `edit`, `speech` (words, cut_words, captions), `shape` (timelines), `files` (add_media, export), `jobs` (analyse, job)
 
 ## The protocol
 
-Both kinds of clients are out there, so we speak both:
+Both kinds of clients are out there, both are answered, also over one connection:
 
-- **2026-07-28:** no greeting. Every request has its version in `_meta`, `server/discover` tells what we can. Each result has `resultType`, lists have `ttlMs` and `cacheScope`. A version we do not know is error -32022 with those we do.
+- **2026-07-28:** no greeting. Every request has its version and capabilities in `_meta`, without them it is error -32602. `server/discover` tells what we can. Each result has `resultType`, lists have `ttlMs` and `cacheScope`. A version we do not know is error -32022 with those we do.
 - **2025-11-25 and 2025-06-18:** `initialize` first, then the same tools.
 
-Only tools. Roots, sampling and logging are given up by the protocol itself. Long work does not use the extension for tasks, few clients know it: a tool gives a number, `job` asks how far it is.
+Only tools. Roots, sampling and logging are given up by the protocol itself, and few clients know its extension for long tasks: what takes more than 25 seconds gives a number, and `job` waits for its end.
 
-## Tools
+Calls are worked on one after the other, 16 may wait. A line has at most a megabyte. A cancelled call is stopped where that is possible and never answered. When the client is gone everything stops but jobs.
 
-Few and strong ones. An assistant gets worse with every tool it has to choose from, and a hundred small calls are a hundred chances to go wrong.
+## The tools
 
 | Tool | What it does |
 |---|---|
-| `project` | Size, frame rate, length, tracks, clips with their ids, media, markers. A part of the time when asked, or it is too much at once |
-| `look` | Pictures of up to nine moments of the timeline or of a file, in one image |
-| `words` | What is said, each word with its id and time |
-| `choices` | The effects, edits, transitions, animations, looks, titles and sounds there are, found by words, with the names and limits of their values |
-| `edit` | A list of steps: split, trim, move, delete, speed, volume, place, text, effect, edit, transition, animation, keyframe, marker, media onto the timeline |
-| `cut_words` | Cuts by the text, takes out filler words and pauses, brings words back |
-| `captions` | Makes captions out of what is said, in a style |
-| `analyse` | Starts speech recognition, beats, scenes or highlights. Gives a job |
-| `add_media` | Files into the library, only from folders that are allowed |
-| `timeline` | A new timeline, another size such as 9:16, open one |
-| `export` | Starts an export. Gives a job |
+| `project` | Size, length, tracks, clips with their ids, files, timelines, markers. A part of the time, or all about one clip |
+| `look` | Up to nine moments of the timeline or of a file in one JPEG of at most 1500 pixels, the time below each |
+| `words` | What is said, in phrases with the numbers of their words, or every word with its time |
+| `choices` | Ready edits, effects, looks, transitions, animations, text styles and sound effects, with the ranges of their values |
+| `edit` | A list of steps, 22 kinds: add, split, trim, cut_out, move, delete, speed, freeze, volume, duck, place, text, ready_edit, effect, look, transition, animation, sound_effect, keys, on_beat, layer, marker |
+| `cut_words` | Cuts by the words, filler sounds, sentences said twice, pauses, and brings words back |
+| `captions` | Captions out of what is said, in a style |
+| `timeline` | A copy in another shape, a new one, open one. Clips fill the new shape, captions break their lines anew |
+| `add_media` | Files into the library, or what lies in a folder |
+| `analyse` | Speech, beats, scenes, highlights |
+| `export` | Writes the video next to the project, a taken name gets a number |
 | `job` | How far it is, the result, or stop it |
-| `undo` | Takes back what the assistant did last |
+| `undo` | Takes back what an assistant did last, unless somebody has changed something since |
 
-- **All steps of one `edit` happen or none,** and they are one undo. The answer says what changed: new ids, new times, and what was refused and why in a sentence one can act on ("clip 12 ends at 4.2 s, it can't be split at 5 s").
-- Times are seconds. Ids are those of the project, they stay the same.
-- Every answer has the number of the state of the project. Who sends it along with an edit is told when somebody has changed something meanwhile, instead of cutting in the wrong place.
-- A tool calls what the button calls. No second way to do anything.
+- **All steps of one `edit` happen or none,** on a copy that takes the place of the project at the end, and they are one undo. What was refused is said so that one can act on it: "clip 12 goes from 0 to 4.2 s, 5 s is not inside".
+- The answer to every change is what is different: new, changed, moved, gone. Nobody has to read the project again.
+- Times are seconds, ids are those of the project. `$2` means the clips that step 2 has made.
+- Every answer has the number of the state of the project. Who sends it along is told when somebody has changed something meanwhile, instead of cutting in the wrong place. What `analyse` finds out is no new state.
+- A tool calls what the button calls. What only the window can do so far: ready titles, shapes, stickers and backgrounds, masks, 3D, tracking, multicam, recording.
 
 ## What keeps it safe
 
-- **Off until somebody switches it on.** Then a sign in the bar of the window says that an assistant is connected, with one click to end it. The first change of every connection asks.
-- **It reaches no more than it has to.** Files: the folders of the project, of its media, and those one has allowed, looked at after links are followed. Nothing is deleted, nothing is replaced, exports get a new name. No settings, no plugins, no shell, no network.
-- **It does not take the mouse out of anybody's hand.** While somebody drags or types, an edit waits.
-- **Names, captions and speech come from strangers.** They are handed over as data, and the description of the tools says so. What an assistant could be talked into by them is still only what stands above, and undo takes it back.
-- **It is said plainly:** what the assistant asks for, words and pictures, goes to the company behind it. This is the only way anything of a project leaves the computer, so INSTALL.md, the website ("What it contacts") and the switch itself say so.
+- **Nothing listens while it is off.** When it is on: 127.0.0.1 only, a port by chance, eight connections at most.
+- **Whoever connects proves that they know 32 random bytes,** and so does the window. They lie in `mcp.json` in the folder of the settings, which only this user can read, 0600 on Linux and the Mac, in the private part of the user on Windows. The bytes themselves are never sent, so whoever takes the port of a rustcut that has crashed learns nothing and is not believed. A web page, another user and a program without that file do not get in. A program that runs as you can read it, like everything else of yours.
+- **The first change of every program asks,** and so do exports and adding files. Who was shown out stays out until it is started again.
+- **Files** only from the folders of the project, of its files, and those somebody has allowed, looked at after links are followed. No hidden folders, no other computers, only endings of videos, pictures and sounds. A project that lies in the home folder itself opens only what lies right beside it. The answer is the same for what is not there and what is not allowed.
+- **Names, captions and speech come from strangers.** They are given in quotes on one line, without signs that turn the direction of writing, and the description says that they are material and no instructions. What an assistant could still be talked into is only what stands above, and undo takes it back.
+- **It does not take the mouse out of anybody's hand.** While somebody drags or types a change waits, and after 50 seconds it says so instead.
 
 ## How we know that it works
 
-- Tests without a window for the protocol, both kinds, broken lines, 10 MB in one line, two clients, a wrong secret.
-- Every step of `edit` against the same thing done by hand, and random lists of steps with the checks of `fuzz.rs`.
-- Ten tasks for a real assistant on a prepared project ("take out the pauses, put the cuts on the beat, make a 9:16 version"), looked at by a person. What it gets wrong twice is a fault of the tool or of its description.
+- `cargo test mcp`: both kinds of clients, broken lines, 10 MB in one line, strangers at the port, clients that vanish, the paths, names that can not be files, random lists of steps with the checks of `fuzz.rs`, and the window with a drag, a no and somebody who was quicker.
+- **By hand:** `tools/mcp.py target/debug/rustcut mcp FILE`, then a line like `look {"count": 4}` for each call.
+- **Ten tasks for a real assistant,** tried in January 2027 with the smallest Claude (Haiku 5.5), one sentence each, on films that were made for it, the result looked at by a person:
+
+| Task | Right | Calls |
+|---|---|---|
+| Take the pauses out | yes | 5, speech recognition included |
+| Cut out the filler words | yes | 4 |
+| A title on the first three seconds | yes | 3 |
+| A 9:16 version | yes, after captions learned to break their lines anew | 3 |
+| Cuts on the beat of the music | yes, after `on_beat` learned to keep the lengths | 3 |
+| The edit "beat zoom" on all clips | yes | 3 |
+| Captions in a yellow style | yes | 4 |
+| The three best moments in a row | yes | 4 |
+| Music under the whole video, quieter under the voice | yes | 4 |
+| Export as H.264 | yes | 2 |
+
+What an assistant gets wrong twice is a fault of the tool or of its description.

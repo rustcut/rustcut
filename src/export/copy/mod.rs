@@ -99,13 +99,13 @@ fn clips<'a>(p: &'a Project, set: &Settings) -> Result<Vec<&'a Clip>, Why> {
         return no(t!("A 360° video is always drawn anew."), None);
     }
     if set.mark {
-        return no(t!("The rustcut logo is switched on, see More."), None);
+        return no(t!("The rustcut logo is switched on."), None);
     }
     if (set.w, set.h) != (p.w, p.h) {
-        return no(t!("Another resolution is chosen above."), None);
+        return no(t!("Another resolution is chosen."), None);
     }
     if set.fps != p.fps {
-        return no(t!("Another frame rate is chosen above."), None);
+        return no(t!("Another frame rate is chosen."), None);
     }
     let (from, to) = p.part(set.range);
     let seen = p.tracks.iter().filter(|t| t.kind == TrackKind::Video && !t.hide && !(t.captions && set.captions.contains(&t.name)));
