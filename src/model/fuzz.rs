@@ -151,7 +151,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
     let ripple = d.yes();
     let near = p.clip(id).map_or(0, |c| if d.yes() { c.start } else { c.end() }) + d.small();
     let edge = if d.yes() { near } else { at };
-    let what = d.below(73);
+    let what = d.below(74);
     let few = d.small();
     let other = d.pick(&clips).and_then(|id| p.clip(id)).map_or(0, |c| c.family());
     let speed = [0.01, 0.1, 0.37, 1.0, 1.5, 8.0, 100.0, 1000.0][d.below(8)];
@@ -412,7 +412,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             _ => _ = p.choose_take(id, d.below(4)),
         },
         37 => p.drop_take(id, d.below(4)),
-        71 => match d.below(3) {
+        73 => match d.below(3) {
             0 => _ = p.take_edit_off(&some),
             1 => p.change_edit(&some, |w| (w.strength, w.every) = (2.0 - w.strength * 0.7, w.every * 2)),
             _ => {
