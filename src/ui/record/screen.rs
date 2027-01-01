@@ -2,9 +2,11 @@
 //! of the computer. Recording itself is in src/capture, this shows it and puts the files on the timeline.
 use super::*;
 use crate::capture::{
-    Combo, Lens, Plan, Role, SMALL, Screen, Session, Shoot, State as Now, Taken, Webcam, free_space, screens, webcams, windows,
+    Combo, Lens, Plan, Role, SMALL, Screen, Session, Shoot, State as Now, Taken, Watch, Webcam, free_space, screens, webcams, windows,
 };
+use crate::lang::text_in;
 use crate::ui::export::size_name;
+use crate::ui::inspector::clicks::buttons;
 use crate::ui::keys;
 use eframe::egui::{ColorImage, Context, TextureHandle, ViewportBuilder, ViewportCommand, ViewportId};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
@@ -88,6 +90,7 @@ impl Editor {
             computer: c.computer,
             fps: c.fps,
             cursor: c.cursor,
+            watch: (c.zooms || c.spot || c.keys).then_some(Watch { mouse: c.zooms || c.spot, keys: c.keys, all: c.all_keys }),
             countdown: Duration::from_secs(c.countdown as u64),
             key: Combo::read(keys::bound(&self.settings.keys, Action::RecordScreen)),
         };
@@ -152,7 +155,16 @@ impl Editor {
         if made.is_empty() {
             return self.say(tf!("That was too short. The files are in {}", self.recordings().display()));
         }
+        let (c, film) = (self.settings.record.clone(), parts.iter().find(|p| p.0 == Role::Screen));
+        let film = film.and_then(|f| made.iter().copied().find(|id| self.p.clip(*id).is_some_and(|c| c.kind == Kind::Media(f.1))));
         self.sel = made.into_iter().collect();
+        for (aid, on) in [(Aid::Zoom, c.zooms), (Aid::Mouse, c.spot), (Aid::Keys, c.keys)] {
+            if let Some(id) = film.filter(|id| on && self.p.clip(*id).is_some_and(|c| self.p.can_aid(c, aid))) {
+                // each is a step of its own, so undo takes one after the other
+                self.commit();
+                self.edit().aid(id, aid, true, c.zoom);
+            }
+        }
         self.seek(at);
     }
 
@@ -253,6 +265,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
         switches(ed, ui);
         if c.desktop {
             choose_screen(ed, ui, screen.as_ref());
+            tutorial(ed, ui);
         }
         if c.webcam {
             choose_webcam(ed, ui, webcam.as_ref());
@@ -304,6 +317,43 @@ fn choose_screen(ed: &mut Editor, ui: &mut Ui, now: Option<&Screen>) {
             }
         });
     }
+}
+
+/// what makes a tutorial of it. Nobody looks at mouse or keys while these are off.
+fn tutorial(ed: &mut Editor, ui: &mut Ui) {
+    // what can not be recorded says so itself
+    if !ed.record.screen.screens.as_ref().is_some_and(|s| s.is_ok()) {
+        return;
+    }
+    let c = &mut ed.settings.record;
+    ui.label(RichText::new(t!("For a tutorial")).color(theme::DIM));
+    let row = ui.allocate_exact_size(vec2(ui.available_width(), theme::BAR), Sense::hover()).0;
+    match buttons(ui, row, [c.zooms, c.spot, c.keys], [true; 3]) {
+        Some(Aid::Zoom) => c.zooms = !c.zooms,
+        Some(Aid::Mouse) => c.spot = !c.spot,
+        Some(Aid::Keys) => c.keys = !c.keys,
+        None => {}
+    }
+    if c.zooms {
+        let area = super::line(ui, t!("Closer"));
+        ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
+            crate::ui::widgets::slider(ui, egui::Slider::new(&mut c.zoom, ZOOMS).step_by(0.1).suffix(t!("x")));
+        });
+    }
+    if c.keys {
+        let area = super::line(ui, t!("Keys"));
+        let all = [(t!("Shortcuts"), "", !c.all_keys), (text_in("keyboard", "All keys"), "", c.all_keys)];
+        if let Some(i) = choice(ui, area, &all) {
+            c.all_keys = i == 1;
+        }
+        if c.all_keys {
+            said(ui, t!("Everything you type ends up in the video and in the project file, passwords too."));
+        } else {
+            let text = t!("Only shortcuts and keys like Enter. What you type is never recorded.");
+            ui.add(egui::Label::new(RichText::new(text).weak()).wrap());
+        }
+    }
+    ui.add_space(4.0);
 }
 
 fn choose_webcam(ed: &mut Editor, ui: &mut Ui, now: Option<&Webcam>) {

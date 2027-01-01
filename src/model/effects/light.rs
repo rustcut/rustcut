@@ -86,4 +86,21 @@ pub static ALL: &[EffectKind] = &[
         room: Room::No,
         shader: include_str!("../../render/effects/leaks.wgsl"),
     },
+    EffectKind {
+        key: MOUSE,
+        name: "Mouse highlight",
+        group: GROUP,
+        search: "cursor click pointer ring circle spot tutorial screen recording",
+        values: &[
+            Value::length("size", "Size", 1.0, 0.045),
+            Value::share("soft", "Soft edge", 0.15),
+            Value::colour("colour", "Colour", [1.0, 0.82, 0.1, 0.4]),
+            Value::share("click", "Click", 0.5),
+            Value::colour("ring", "Ring", [1.0, 0.35, 0.1, 1.0]),
+            Value::point("centre", "Place"),
+        ],
+        passes: &[full("around")],
+        room: Room::No,
+        shader: include_str!("../../render/effects/mouse.wgsl"),
+    },
 ];

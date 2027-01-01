@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 pub mod attributes;
+pub mod clicks;
 pub mod drive;
 pub mod effects;
 mod follow;

@@ -2331,6 +2331,7 @@ dependencies = [
  "windows",
  "winit",
  "x11rb",
+ "xkeysym",
  "zeno",
  "zune-jpeg",
 ]

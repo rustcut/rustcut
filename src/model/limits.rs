@@ -39,6 +39,8 @@ limits! {
     NOTE_MOST 5000 "A note can have up to 5000 characters";
     AROUND_MOST 12 "A text can have up to 12 more outlines, shadows and glows";
     PARTS_MOST 2000 "A text can have up to 2000 parts that look different";
+    MOUSE_MOST 500000 "A recording can have up to 500000 movements of the mouse";
+    PRESSES_MOST 100000 "A recording can have up to 100000 clicks or keys";
     LETTERS_MOST 200000 "The script can have up to 200000 characters";
 }
 
@@ -57,6 +59,10 @@ impl Project {
             see(&TRACES_MOST, m.traces.len());
             see(&BEATS_MOST, m.beats.at.len());
             see(&TALKS_MOST, m.talks.len());
+            if let Some(h) = &m.hands {
+                see(&MOUSE_MOST, h.mouse.len());
+                see(&PRESSES_MOST, h.clicks.len().max(h.keys.len()));
+            }
             m.talks.iter().for_each(|t| see(&WORDS_MOST, t.words.len().max(t.hidden.len())));
         }
         let closed = self.media.iter().filter(|m| m.id != self.open).filter_map(|m| m.line.as_ref());
