@@ -147,6 +147,7 @@ pub fn known<'d, D: Deserializer<'d>>(d: D) -> Result<Vec<Bind>, D::Error> {
 }
 
 /// What gamepads and jog wheels do from the start. Nothing that only works on a selection, as none of them can select.
+// stays English
 pub const FROM_THE_START: [(&str, Does, How); 23] = {
     use Action::*;
     use Does::*;
@@ -310,6 +311,7 @@ pub fn control_name(control: &str, how: How, of: &str) -> String {
     let of = of.to_lowercase();
     let is = |names: &[&str]| names.iter().any(|n| of.contains(n));
     let sony = is(&["playstation", "dualsense", "dualshock", "sony"]) || of == "wireless controller";
+    // stays English
     let nintendo = is(&["nintendo", "pro controller", "joy-con"]);
     // stays English
     let sign = |xbox: &str, sony_has: &str, nintendo_has: &str| -> String {

@@ -33,6 +33,9 @@ pub(super) fn line(feed: &Feed, line: &str, wheels: &mut HashMap<u64, Report>) -
             };
             let trouble = [("locked", Trouble::Locked), ("taken", Trouble::Taken)].into_iter().find(|t| t.0 == what).map(|t| t.1);
             feed.came(id, kind, &rest[1..].join(" "), trouble);
+            if kind == Kind::Pad {
+                STICKS.iter().for_each(|s| feed.did(id, *s, Move::Push(0.0))); // as the real ones do
+            }
         }
         "gone" => feed.gone(id),
         "midi" => {

@@ -26,13 +26,13 @@ pub fn page(ed: &mut Editor, ui: &mut Ui) {
             ed.devices.learning = None;
         }
     }
-    heading(ui, "Connected");
+    heading(ui, t!("Connected"));
     connected(ed, ui);
-    heading(ui, "Knobs, faders and sticks");
+    heading(ui, t!("Knobs, faders and sticks"));
     for v in Value::all() {
         line(ed, ui, Does::Turn(v), &v.name(), v.about());
     }
-    heading(ui, "Buttons");
+    heading(ui, t!("Buttons"));
     let id = ui.scope_id().with("which command");
     let mut words: String = ui.data(|d| d.get_temp(id)).unwrap_or_default();
     ui.horizontal(|ui| {
@@ -56,7 +56,7 @@ pub fn page(ed: &mut Editor, ui: &mut Ui) {
             line(ed, ui, Does::Act(a), a.name(), "");
         }
     }
-    heading(ui, "Stream Deck and other devices");
+    heading(ui, t!("Stream Deck and other devices"));
     ui.add(egui::Label::new(t!(
         "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
     )).wrap());
@@ -68,7 +68,7 @@ pub fn page(ed: &mut Editor, ui: &mut Ui) {
 
 fn heading(ui: &mut Ui, name: &str) {
     ui.add_space(10.0);
-    ui.label(RichText::new(t!(name)).font(theme::strong(theme::TITLE)));
+    ui.label(RichText::new(name).font(theme::strong(theme::TITLE)));
     let line = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover()).0;
     ui.painter().hline(line.x_range(), line.center().y, ui.visuals().widgets.noninteractive.bg_stroke);
     ui.add_space(6.0);
@@ -153,7 +153,7 @@ fn set_on(ui: &mut Ui, d: &Device, own: &[Bind]) {
         ui.weak(t!("Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"));
         return;
     }
-    fold(ui, "What it does", &format!("device {}", d.name), |ui| {
+    fold(ui, "What it does", &d.name, |ui| {
         egui::Grid::new(("device", d.id)).spacing(vec2(20.0, 3.0)).show(ui, |ui| {
             for b in &all {
                 ui.label(RichText::new(bind::control_name(&b.control, b.how, &d.name)).color(theme::DIM));
@@ -250,13 +250,13 @@ fn chip(ui: &mut Ui, b: &Bind, name: &str, lit: bool) -> Option<Option<Bind>> {
             // only MIDI leaves it open what it is
             if b.control.starts_with("cc") || b.control.starts_with("bend") {
                 let all = [
-                    (How::Knob, "Knob with ends, or a fader"),
-                    (How::Endless, "Endless knob"),
-                    (How::Endless64, "Endless knob that counts from 64"),
-                    (How::Stick, "Springs back"),
+                    (How::Knob, t!("Knob with ends, or a fader")),
+                    (How::Endless, t!("Endless knob")),
+                    (How::Endless64, t!("Endless knob that counts from 64")),
+                    (How::Stick, t!("Springs back")),
                 ];
                 for (how, name) in all.into_iter().filter(|a| b.control.starts_with("cc") || matches!(a.0, How::Knob | How::Stick)) {
-                    ui.radio_value(&mut new.how, how, t!(name));
+                    ui.radio_value(&mut new.how, how, name);
                 }
                 ui.separator();
             }
@@ -264,7 +264,7 @@ fn chip(ui: &mut Ui, b: &Bind, name: &str, lit: bool) -> Option<Option<Bind>> {
             if new.how != How::Knob {
                 ui.horizontal(|ui| {
                     ui.label(t!("Speed"));
-                    ui.add(DragValue::new(&mut new.speed).range(SPEEDS).speed(0.02).max_decimals(1).suffix("x"));
+                    ui.add(DragValue::new(&mut new.speed).range(SPEEDS).speed(0.02).max_decimals(1).suffix(t!("x")));
                 });
             }
             ui.separator();

@@ -215,8 +215,16 @@ impl Walk {
     }
 }
 
-/// names of keys, and what the project of the test has
-const OURS: [&str; 26] = [
+/// names of keys, what stands on a gamepad, and what the project of the test has
+const OURS: [&str; 34] = [
+    "MIDI",
+    "Xbox",
+    "Stream",
+    "Deck",
+    "LB",
+    "RB",
+    "LT",
+    "RT",
     "English",
     "Ctrl",
     "Cmd",
