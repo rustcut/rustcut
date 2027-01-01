@@ -42,6 +42,7 @@ struct Done {
     took: Duration,
     bytes: u64,
     notes: Vec<String>,
+    finds: Vec<export::Flaw>,
     left: bool,
 }
 
@@ -913,6 +914,49 @@ fn running(st: &State, ui: &mut Ui) -> bool {
     cancel
 }
 
+/// What the export came across, each a button. Gives the second of the one that was clicked.
+fn places(ui: &mut Ui, finds: &[export::Flaw]) -> Option<f64> {
+    use export::What;
+    const MOST: usize = 6;
+    if finds.is_empty() {
+        return None;
+    }
+    let mut go = None;
+    ui.add_space(6.0);
+    ui.label(RichText::new(t!("Worth another look before you send it")).color(theme::KEY));
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
+        for f in finds.iter().take(MOST) {
+            let (name, hint) = match f.what {
+                What::Black => (t!("black"), t!("Nothing but black, and no fade around it. Often a gap between two clips")),
+                What::Silence => (t!("silence"), t!("No sound at all for more than three seconds")),
+                What::Loud => {
+                    (t!("too loud"), t!("The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"))
+                }
+            };
+            let long = if f.len >= 1.0 { tf!(", {:.0} s", f.len) } else { String::new() };
+            if ui.button(format!("{} {name}{long}", clock(f.at.floor()))).on_hover_text(hint).clicked() {
+                go = Some(f.at);
+            }
+        }
+        if finds.len() > MOST {
+            ui.weak(tf!("and {} more", finds.len() - MOST));
+        }
+    });
+    go
+}
+
+/// Shows that moment in the editor, with the window out of the way.
+fn go_to(ed: &mut Editor, p: &Project, at: f64) {
+    if ed.p.open != p.open {
+        return ed.say("This video was made from another timeline, open that one first");
+    }
+    // the first frame of it and not the last one before
+    let frame = (at * ed.p.fps.f64() - 1e-6).ceil() as i64;
+    ed.seek(frame);
+    ed.show_export = false;
+}
+
 fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     let Some((job, d)) = st.jobs.first().and_then(|j| Some((j, j.done.as_ref()?))) else { return };
     let mut back = false;
@@ -925,6 +969,9 @@ fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
             ui.label(path.display().to_string());
             ui.weak(tf!("{}, finished in {}", size_name(d.bytes), clock(d.took.as_secs_f64())));
             d.notes.iter().for_each(|n| _ = ui.label(n));
+            if let Some(at) = places(ui, &d.finds) {
+                go_to(ed, &job.project, at);
+            }
             ui.add_space(14.0);
             ui.horizontal(|ui| {
                 let (first, second) = if folder { (t!("Open folder"), None) } else { (t!("Show in folder"), Some(t!("Open file"))) };

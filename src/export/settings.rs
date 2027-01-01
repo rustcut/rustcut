@@ -91,6 +91,8 @@ pub struct Progress {
     pub said: Mutex<String>,
     /// what the user should know although it went well
     pub notes: Mutex<Vec<String>>,
+    /// places in the video that somebody may want to look at again
+    pub finds: Mutex<Vec<Flaw>>,
     /// the unfinished file is still there
     pub left: AtomicBool,
     /// what it is doing while no pictures are written

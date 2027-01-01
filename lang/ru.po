@@ -7998,6 +7998,36 @@ msgstr "{by}Можно закрыть это окно и монтировать 
 msgid "Cancel"
 msgstr "Отмена"
 
+msgid "Worth another look before you send it"
+msgstr "Стоит посмотреть ещё раз, прежде чем отправлять"
+
+msgid "black"
+msgstr "чёрный экран"
+
+msgid "Nothing but black, and no fade around it. Often a gap between two clips"
+msgstr "Полностью чёрный кадр, и это не затухание. Часто это щель между двумя клипами"
+
+msgid "silence"
+msgstr "тишина"
+
+msgid "No sound at all for more than three seconds"
+msgstr "Больше трёх секунд вообще без звука"
+
+msgid "too loud"
+msgstr "слишком громко"
+
+msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
+msgstr "Звук здесь срезан сверху и может хрипеть. От этого спасает лимитер в микшере"
+
+msgid ", {:.0} s"
+msgstr ", {:.0} с"
+
+msgid "and {} more"
+msgstr "и ещё {}"
+
+msgid "This video was made from another timeline, open that one first"
+msgstr "Это видео сделано из другого таймлайна, сначала откройте его"
+
 msgid "Your files are ready"
 msgstr "Файлы готовы"
 
@@ -8053,6 +8083,9 @@ msgstr "Экспорт {} не удался. Причина в окне «Экс
 
 msgid "Exported {}"
 msgstr "Экспортировано: {}"
+
+msgid "{} places in it are worth another look, see Export"
+msgstr "Мест, которые стоит проверить: {}. Они в окне экспорта"
 
 msgid "{} is being exported. This one starts after it."
 msgstr "{} сейчас записывается. Этот начнётся после него."
@@ -12785,9 +12818,6 @@ msgstr "Уровень звука, пик {peak:.1} дБ"
 msgid "Sound level"
 msgstr "Уровень звука"
 
-msgid "too loud"
-msgstr "слишком громко"
-
 # ---------- ui/preview/mod.rs ----------
 
 msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
@@ -14282,9 +14312,6 @@ msgstr "{key}, а затем"
 
 msgid "nothing"
 msgstr "ничего"
-
-msgid "and {} more"
-msgstr "и ещё {}"
 
 # ---------- ui/templates.rs ----------
 

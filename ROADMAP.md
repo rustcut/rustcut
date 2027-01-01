@@ -441,7 +441,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Timecode, drop frame, reel names and burned-in information
 - [ ] Old camera, DVD and television footage without comb lines. *So far: smoothed out by itself when the file says it has them, or in Note and details of a file. Only tried with a computed film.*
 - [ ] EDL, FCPXML, AAF and OpenTimelineIO, and projects of Premiere and Resolve
-- [ ] Quality check after export: black frames, silence, clipping and flashing
+- [ ] Quality check after export: black frames, silence, clipping and flashing. *So far: all but flashing, each place is a button that leads there.*
 - [ ] Limits for line length, line count and reading speed
 - [ ] Compare two versions of a timeline
 - [x] Marks where the same shot is used twice, and where a cut cuts nothing. *In the menu View. One command takes such cuts away.*
