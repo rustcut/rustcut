@@ -140,7 +140,7 @@ pub static ALL: &[EffectKind] = &[
         key: "film_burn",
         name: "Film burn",
         group: GROUP,
-        search: "light leak fire orange red overlay 8mm 16mm super 8 reel vintage transition edit",
+        search: "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit",
         values: &[
             Value::share("amount", "Strength", 0.5),
             Value::number("speed", "Speed", 0.0, 4.0, 1.0),

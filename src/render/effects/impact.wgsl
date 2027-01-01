@@ -43,7 +43,9 @@ fn blow(uv: vec2f) -> vec4f {
     let at = from_there(p * select(0.94, 0.86, second), v.centre);
     let l = src_at(at).xyz;
     // half of it is light and shadow, half the drawing of faces and folds
-    let y = (l.x - mix(l.z, 0.5, 0.3)) * 0.45 + (l.x - l.y) * 1.5;
+    // a little difference is no drawing, or leaves and walls turn into camouflage
+    let own = l.x - l.y;
+    let y = (l.x - mix(l.z, 0.5, 0.3)) * 0.6 + sign(own) * max(abs(own) - 0.03, 0.0) * 1.9;
     var k = smoothstep(-0.02, 0.02, y + 0.012);
     k = max(k, wedges(p / vec2f(1.15, 0.8), 320u + u32(second)) * f32(!second));
     k *= 1.0 - wedges(p / vec2f(1.15, 0.8), 322u) * f32(second);
