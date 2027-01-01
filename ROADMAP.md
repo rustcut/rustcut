@@ -440,7 +440,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Copy from camera cards with checksums
 - [ ] Timecode, drop frame, reel names and burned-in information
 - [ ] Old camera, DVD and television footage without comb lines. *So far: smoothed out by itself when the file says it has them, or in Note and details of a file. Only tried with a computed film.*
-- [ ] EDL, FCPXML, AAF and OpenTimelineIO, and projects of Premiere and Resolve
+- [ ] EDL, FCPXML, AAF and OpenTimelineIO, and projects of Premiere and Resolve. *So far: a timeline goes out to Premiere Pro, DaVinci Resolve and Final Cut Pro, and as EDL. Checked with readers of others, nobody has opened one in those programs yet. Nothing comes in.*
 - [ ] Quality check after export: black frames, silence, clipping and flashing. *So far: all but flashing, each place is a button that leads there.*
 - [ ] Limits for line length, line count and reading speed. *So far: the list of captions marks those that are too fast to read.*
 - [ ] Compare two versions of a timeline

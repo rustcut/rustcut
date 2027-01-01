@@ -5,6 +5,11 @@ use std::path::Path;
 /// The second of the day at which a recording begins, exact to a picture of that camera. None when the file does not say, or says
 /// midnight sharp: that is what all those write that have no clock.
 pub fn timecode(path: &Path) -> Option<f64> {
+    began(path).map(|b| b.0)
+}
+
+/// The same, and whether its clock leaves out numbers to stay with the real one.
+pub fn began(path: &Path) -> Option<(f64, bool)> {
     let (j, _) = ask(path, &["-show_format", "-show_streams"]).ok()?;
     let streams = j["streams"].as_array().cloned().unwrap_or_default();
     let all = || std::iter::once(&j["format"]).chain(&streams);
@@ -14,8 +19,11 @@ pub fn timecode(path: &Path) -> Option<f64> {
     // recorders count samples since midnight
     let samples = tag("time_reference").and_then(|v| number(v));
     let hz = streams.iter().find_map(|s| number(&s["sample_rate"])).filter(|hz| *hz > 0.0);
-    let secs = samples.zip(hz).map(|(n, hz)| n / hz).or_else(|| seconds(tag("timecode")?.as_str()?, fps));
-    secs.filter(|s| *s > 0.0 && *s < 2e5)
+    let code = || {
+        let text = tag("timecode")?.as_str()?;
+        Some((seconds(text, fps)?, text.contains([';', '.'])))
+    };
+    samples.zip(hz).map(|(n, hz)| (n / hz, false)).or_else(code).filter(|(s, _)| *s > 0.0 && *s < 2e5)
 }
 
 /// "10:20:30:12" in seconds. Behind a semicolon stand frames that leave out some numbers, so that 29.97 a second stay on the clock.
