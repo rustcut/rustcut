@@ -2742,7 +2742,7 @@ msgstr "色彩渗出"
 msgid "Noise"
 msgstr "噪点"
 
-msgid "Tracking"
+msgid "Tape slip"
 msgstr "磁迹错位"
 
 msgid "Old screen"
@@ -11338,6 +11338,9 @@ msgid "Space around"
 msgstr "内边距"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "跟踪"
 
 msgid "Follow a thing"
 msgstr "跟踪物体"

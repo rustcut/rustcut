@@ -2742,8 +2742,8 @@ msgstr "Sangrado"
 msgid "Noise"
 msgstr "Ruido"
 
-msgid "Tracking"
-msgstr "Tracking"
+msgid "Tape slip"
+msgstr "Tracking de cinta"
 
 msgid "Old screen"
 msgstr "Pantalla antigua"
@@ -11338,6 +11338,9 @@ msgid "Space around"
 msgstr "Margen"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "Tracking"
 
 msgid "Follow a thing"
 msgstr "Seguir un objeto"

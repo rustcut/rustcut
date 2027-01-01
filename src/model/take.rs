@@ -171,8 +171,9 @@ impl Project {
         let all = self.stack(id);
         for id in &all {
             let (t, i) = self.edit(*id).ok_or("This clip, or its sound, is on a locked track")?;
-            let m = self.tracks[t].clips[i].takes.get(n).and_then(|t| self.media(t.media)).ok_or("There is no such take")?;
-            if !(if self.tracks[t].kind == TrackKind::Audio { m.audio } else { m.video }) {
+            let c = &self.tracks[t].clips[i];
+            c.takes.get(n).and_then(|t| self.media(t.media)).ok_or("There is no such take")?;
+            if !self.has(c, n, self.tracks[t].kind) {
                 return Err("This take has no sound, and here the sound is a clip of its own");
             }
         }
@@ -180,6 +181,12 @@ impl Project {
             self.show_take(self.find(id).expect("it was there just now"), n);
         }
         Ok(())
+    }
+
+    /// has take `n` something for such a track?
+    fn has(&self, c: &Clip, n: usize, kind: TrackKind) -> bool {
+        let m = c.takes.get(n).and_then(|t| self.media(t.media));
+        m.is_some_and(|m| if kind == TrackKind::Audio { m.audio } else { m.video })
     }
 
     fn show_take(&mut self, (t, i): (usize, usize), n: usize) {
@@ -298,6 +305,10 @@ impl Project {
                 let group = (clips.len() > 1).then(|| self.id());
                 let mut next = at;
                 for (k, c) in clips.iter().enumerate() {
+                    // a take without sound has nothing to lay where the sound is a clip of its own
+                    if !self.find(c.id).is_some_and(|(t, _)| self.has(c, n, self.tracks[t].kind)) {
+                        continue;
+                    }
                     let Some(mut new) = c.with_take(self, n, FAR) else { continue };
                     let part = new.takes[n].part;
                     if let Some((from, to)) = part.filter(|p| p.1 > p.0 && !new.freeze && !new.remapped()) {
