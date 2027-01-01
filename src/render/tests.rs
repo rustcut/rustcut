@@ -645,7 +645,7 @@ fn effects(part: usize) {
             grade_tests::touch(&mut c.effects[0]);
             let a = shot(&mut r, &p, at, small);
             let moved = far(&a, rest, 640, 1);
-            let still = kind.looks_back() || kind.knows_footage() || kind.finds_people();
+            let still = kind.looks_back() || kind.knows_footage() || kind.finds_people() || kind.key == MOSH;
             assert!(moved > 0.02 || id == text || still, "{} does nothing: {moved}", kind.key);
             assert!(shot(&mut r, &p, at, small) == a, "{} is different every time", kind.key);
             let apart = far(&shot(&mut r, &p, at, big), &a, 640, 3);

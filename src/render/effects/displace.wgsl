@@ -165,9 +165,18 @@ fn bent(uv: vec2f) -> vec4f {
     let mid = select(moved(uv - by), textureLoad(orig, vec2i(uv * e.size), 0), rests);
     var out = mid;
     if v.fringe > 0.0 && !rests {
-        let red = moved(uv - by * (1.0 + 0.35 * v.fringe));
-        let blue = moved(uv - by * (1.0 - 0.35 * v.fringe));
-        out = vec4f(red.r, mid.g, blue.b, max(mid.a, max(red.a, blue.a)));
+        // from red to blue in so many steps that no single copy shows
+        var all = vec3f(0.0);
+        out = vec4f(0.0);
+        for (var i = 0; i < 9; i++) {
+            let x = f32(i) / 4.0 - 1.0;
+            let w = max(1.0 - abs(vec3f(x + 0.7, x, x - 0.7)) * 1.5, vec3f(0.0));
+            let c = moved(uv - by * (1.0 - 0.4 * v.fringe * x));
+            out += vec4f(c.rgb * w, c.a * w.g);
+            all += w;
+        }
+        out = vec4f(out.rgb / all, out.a / all.g);
+        out.a = max(out.a, max(out.r, max(out.g, out.b)));
     }
     if v.light > 0.0 {
         let s = dot(slope(uv), vec2f(-0.6, -0.8)) * v.light;

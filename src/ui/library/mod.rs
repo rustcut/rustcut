@@ -191,7 +191,8 @@ mod tests {
             let mut wide =
                 |name: &str| fonts.with_pixels_per_point(1.0).layout_no_wrap(t!(name).into(), small.clone(), theme::TEXT).size().x;
             let layouts = crate::ui::layouts::LAYOUTS.iter().map(|l| l.name);
-            let effects = EffectKind::all().map(|k| k.name).chain(TransKind::all().map(|k| k.look.name));
+            let effects =
+                EffectKind::all().map(|k| k.name).chain(READY.iter().map(|r| r.name)).chain(TransKind::all().map(|k| k.look.name));
             let visuals = visuals::styles().into_iter().map(|v| v.0);
             let materials = MATERIAL_PRESETS.iter().map(|m| m.name).chain(Look::ALL.iter().map(|l| l.name));
             let space = SPACE_PRESETS.iter().map(|s| s.name).chain(SOLID_PRESETS.iter().map(|s| s.name));

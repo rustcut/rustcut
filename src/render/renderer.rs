@@ -19,6 +19,7 @@ mod globe;
 mod guide;
 mod mosh;
 mod solid;
+pub use mosh::finding_moves;
 mod warm;
 use deep::{Deep, Stage, Stand};
 pub(super) use globe::wide_enough;
@@ -911,9 +912,11 @@ impl Renderer {
             let Some(showing) = track.showing(frame) else { continue };
             let mut sides = [vec![], vec![], vec![]];
 
-            let mut all: Vec<(usize, usize, i64)> = showing.leaving.map(|i| (i, 0, frame)).into_iter().chain([(showing.clip, 1, frame)]).collect();
+            let mut all: Vec<(usize, usize, i64)> =
+                showing.leaving.map(|i| (i, 0, frame)).into_iter().chain([(showing.clip, 1, frame)]).collect();
             // where the old picture is dragged along it stands still, and the new one as it began is needed too
-            let drags = showing.turn.filter(|_| track.clips[showing.clip].trans.as_ref().is_some_and(|t| t.moshes())).map(|(_, gone)| frame - gone);
+            let drags =
+                showing.turn.filter(|_| track.clips[showing.clip].trans.as_ref().is_some_and(|t| t.moshes())).map(|(_, gone)| frame - gone);
             if let Some(from) = drags {
                 all.iter_mut().filter(|s| s.1 == 0).for_each(|s| s.2 = (from - 1).max(track.clips[s.0].start));
                 all.push((showing.clip, 2, from));
@@ -1379,7 +1382,8 @@ impl Renderer {
         let mut matted = vec![];
         let showing = video.iter().filter_map(|(n, t)| Some((*n, *t, t.showing(frame)?)));
         let showing = showing.flat_map(|(n, t, s)| s.leaving.into_iter().chain([s.clip]).map(move |i| (n, t, i)));
-        let cutting: HashSet<Id> = showing.filter(|(n, _, i)| only != Some(*n) && p.cuts(*n, *i)).map(|(_, t, i)| self.key(t.clips[i].id)).collect();
+        let cutting: HashSet<Id> =
+            showing.filter(|(n, _, i)| only != Some(*n) && p.cuts(*n, *i)).map(|(_, t, i)| self.key(t.clips[i].id)).collect();
         if !mattes.0.is_empty() || !cutting.is_empty() {
             let of = |i: usize| spans.iter().position(|s| s.0 == i).map(|s| spans[s].1..spans.get(s + 1).map_or(layers.len(), |s| s.1));
             let of = |i: usize| of(i).map_or(&[][..], |r| &layers[r]);

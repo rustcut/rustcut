@@ -1,5 +1,5 @@
 use super::row::{self, GAP, line, take};
-use super::{Sel, grading, mask, picture, trace};
+use super::{Sel, grading, guide, mask, picture, trace};
 use crate::media::{people_going, people_ready, people_stop};
 use crate::model::*;
 use crate::ui::library::edits;
@@ -163,7 +163,14 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
     if e.kind().is_some_and(|k| k.finds_people()) {
         people(ed, ui, first);
     }
+    if e.kind == MOSH {
+        guide::films(ui, ed.p.media_of(first).is_some_and(|m| m.video && !m.still && !first.freeze));
+    }
     ui.push_id(id, |ui| {
+        if e.kind == DISPLACE {
+            guide::ready(ed, ui, sel, first, e);
+            guide::show(ed, ui, sel, first, e);
+        }
         if e.kind == LUT {
             grading::lut(ed, ui, sel, first, e);
         }
@@ -188,6 +195,7 @@ fn head(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEffect)
                 picture::pair(ed, ui, sel, v.name, both, true);
             }
             Slot::Effect(_, v, _) if v.kind == ValueKind::Curve || e.kind == "wheels" && v.key != MIX.key => {}
+            Slot::Effect(_, v, _) if e.guide.is_some() && ["pattern", "speed"].contains(&v.key) => {}
             Slot::Effect(id, v, _) if !counts(&e.kind, v.key, &|kind| row::now(ed, sel, Slot::Effect(id, kind, 0)).0) => {}
             Slot::Effect(_, v, _) if v.key == MIX.key && e.kind == LUT => row::show(ed, ui, sel, "Strength", s),
             _ => row::show(ed, ui, sel, &s.name(), s),

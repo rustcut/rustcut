@@ -47,9 +47,7 @@ impl Renderer {
                         (bind, u)
                     })
                 }
-                Some(Guide::File(m)) => {
-                    p.media(m).and_then(|m| self.file_picture(p, c, m, (key, e.id), (px, frame), wait, &mut ready))
-                }
+                Some(Guide::File(m)) => p.media(m).and_then(|m| self.file_picture(p, c, m, (key, e.id), (px, frame), wait, &mut ready)),
             };
             let Some((bind, mut u)) = given else { return false };
             (u.origin[2], u.origin[3]) = px;
@@ -182,7 +180,11 @@ fn bending(p: &Project, n: usize, track: Id, frame: i64) -> Option<usize> {
 
 /// From canvas pixels to uv again. As large as it happens to be, for places that makes no difference.
 pub(super) fn back([[a, b, c], [d, e, f], [g, h, i]]: Mat) -> Mat {
-    let m = [[e * i - f * h, c * h - b * i, b * f - c * e], [f * g - d * i, a * i - c * g, c * d - a * f], [d * h - e * g, b * g - a * h, a * e - b * d]];
+    let m = [
+        [e * i - f * h, c * h - b * i, b * f - c * e],
+        [f * g - d * i, a * i - c * g, c * d - a * f],
+        [d * h - e * g, b * g - a * h, a * e - b * d],
+    ];
     let det = a * m[0][0] + b * m[1][0] + c * m[2][0];
     let k = if det.abs() > 1e-12 { 1.0 / det } else { 0.0 };
     m.map(|r| r.map(|v| v * k))

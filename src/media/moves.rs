@@ -207,7 +207,9 @@ fn whole(now: &Grey, was: &Grey, near: [i32; 2], far: i32) -> [i32; 2] {
         };
         rows.map(one).sum::<u64>() as f32 / many.max(1) as f32
     };
-    let all = (-far..=far).flat_map(|y| (-far..=far).map(move |x| [near[0] + x, near[1] + y])).filter(|v| v[0].abs() < w / 2 && v[1].abs() < h / 2);
+    let all = (-far..=far)
+        .flat_map(|y| (-far..=far).map(move |x| [near[0] + x, near[1] + y]))
+        .filter(|v| v[0].abs() < w / 2 && v[1].abs() < h / 2);
     all.map(|v| (off(v[0], v[1]), v)).min_by(|a, b| a.0.total_cmp(&b.0)).map_or([0, 0], |b| b.1)
 }
 
@@ -285,7 +287,8 @@ mod tests {
 
     /// hills of several sizes with a square of others on top, both moved by these pixels
     fn scene(w: u32, h: u32, by: [f32; 2], square: [f32; 2]) -> Greys {
-        let random = |x: i32, y: i32| (x.wrapping_mul(374_761_393) ^ y.wrapping_mul(668_265_263)).wrapping_mul(1_274_126_177) as u32 >> 16 & 255;
+        let random =
+            |x: i32, y: i32| (x.wrapping_mul(374_761_393) ^ y.wrapping_mul(668_265_263)).wrapping_mul(1_274_126_177) as u32 >> 16 & 255;
         let hills = |x: f32, y: f32| {
             let (i, j) = (x.floor() as i32, y.floor() as i32);
             let (u, v) = (x - x.floor(), y - y.floor());
@@ -293,7 +296,9 @@ mod tests {
             let of = |i, j| random(i, j) as f32;
             (of(i, j) * (1.0 - u) + of(i + 1, j) * u) * (1.0 - v) + (of(i, j + 1) * (1.0 - u) + of(i + 1, j + 1) * u) * v
         };
-        let at = |x: f32, y: f32| hills(x / 70.0, y / 70.0) * 0.5 + hills(x / 23.0 + 90.0, y / 23.0) * 0.3 + hills(x / 7.0, y / 7.0 + 40.0) * 0.2;
+        let at = |x: f32, y: f32| {
+            hills(x / 70.0, y / 70.0) * 0.5 + hills(x / 23.0 + 90.0, y / 23.0) * 0.3 + hills(x / 7.0, y / 7.0 + 40.0) * 0.2
+        };
         let pixel = |i: u32| {
             let (x, y) = ((i % w) as f32, (i / w) as f32);
             let (sx, sy) = (x - 200.0 - square[0], y - 100.0 - square[1]);
@@ -302,7 +307,12 @@ mod tests {
             }
             at(x - by[0], y - by[1]) as u8
         };
-        Greys::new(&Frame { w, h, rgba: false, data: (0..w * h).map(pixel).chain(std::iter::repeat_n(128, (w * h / 2) as usize)).collect() })
+        Greys::new(&Frame {
+            w,
+            h,
+            rgba: false,
+            data: (0..w * h).map(pixel).chain(std::iter::repeat_n(128, (w * h / 2) as usize)).collect(),
+        })
     }
 
     #[test]

@@ -157,7 +157,8 @@ fn a_moment_repeats_its_movement() {
         let got = s.shot(9 + n);
         let off = |dx: i64, dy: i64| -> u64 {
             let all = (60..250).step_by(3).flat_map(|y| (280..600).step_by(3).map(move |x| (y, x)));
-            all.map(|(y, x)| got[(y * W + x) * 4].abs_diff(plain[9][(((y as i64 + dy) * W as i64 + x as i64 + dx) * 4) as usize]) as u64).sum()
+            all.map(|(y, x)| got[(y * W + x) * 4].abs_diff(plain[9][(((y as i64 + dy) * W as i64 + x as i64 + dx) * 4) as usize]) as u64)
+                .sum()
         };
         let (dx, dy) = (-3..=3).flat_map(|a| (-3..=3).map(move |b| (-8 * n + a, 4 * n + b))).min_by_key(|(x, y)| off(*x, *y)).unwrap();
         // a tenth of a pixel for each
@@ -226,7 +227,24 @@ fn moshes_on_footage() {
         assert!(done.success());
     };
     let names = [files[0].to_str().unwrap(), files[1].to_str().unwrap()];
-    let first = ["-i", names[0], "-i", names[1], "-filter_complex", filter, "-c:v", "mpeg4", "-q:v", "3", "-g", "999", "-bf", "0", "-sc_threshold", "1000000000"];
+    let first = [
+        "-i",
+        names[0],
+        "-i",
+        names[1],
+        "-filter_complex",
+        filter,
+        "-c:v",
+        "mpeg4",
+        "-q:v",
+        "3",
+        "-g",
+        "999",
+        "-bf",
+        "0",
+        "-sc_threshold",
+        "1000000000",
+    ];
     run(&[&first[..], &["-force_key_frames", "expr:eq(n,24)"]].concat(), &one);
     run(&["-i", one.to_str().unwrap(), "-c", "copy", "-bsf:v", "noise=drop=gt(n\\,0)*key"], &broken);
     let mut p = Project { w: size.0, h: size.1, fps: s.p.fps, ..Default::default() };
@@ -256,7 +274,23 @@ fn moshes_on_footage() {
     for (name, raw, rows) in [("mosh-cut", raw, 4), ("mosh-effect", effect, 2)] {
         let file = d.join("x.raw");
         std::fs::write(&file, raw).unwrap();
-        run(&["-f", "rawvideo", "-pix_fmt", "rgba", "-s", "960x540", "-i", file.to_str().unwrap(), "-vf", &format!("scale=640:-2,tile=3x{rows}:padding=4"), "-frames:v", "1"], &PathBuf::from(format!("shots/{name}.png")));
+        run(
+            &[
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "rgba",
+                "-s",
+                "960x540",
+                "-i",
+                file.to_str().unwrap(),
+                "-vf",
+                &format!("scale=640:-2,tile=3x{rows}:padding=4"),
+                "-frames:v",
+                "1",
+            ],
+            &PathBuf::from(format!("shots/{name}.png")),
+        );
     }
     clear(&d);
 }

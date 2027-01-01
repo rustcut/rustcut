@@ -2555,6 +2555,70 @@ msgstr "ミラー 三角 模様 対称 トリッピー サイケ 曼荼羅 ビ�
 msgid "Edges"
 msgstr "端"
 
+msgid "Displacement"
+msgstr ""
+
+msgid "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric"
+msgstr ""
+
+msgid "Pattern"
+msgstr "模様"
+
+msgid "Smoke"
+msgstr "煙"
+
+msgid "Heat"
+msgstr ""
+
+msgid "Rings"
+msgstr ""
+
+msgid "Shards"
+msgstr ""
+
+msgid "Fabric"
+msgstr ""
+
+msgid "Blocks"
+msgstr "ブロック"
+
+msgid "Goes by"
+msgstr "基準"
+
+msgid "Red and green"
+msgstr ""
+
+msgid "Slopes"
+msgstr ""
+
+msgid "Across"
+msgstr "横方向"
+
+msgctxt "key"
+msgid "Down"
+msgstr "下"
+
+msgid "Down"
+msgstr "下"
+
+msgid "Moves"
+msgstr ""
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Colour fringe"
+msgstr ""
+
+msgid "Mirrored"
+msgstr "ミラー"
+
+msgid "Repeated"
+msgstr ""
+
+msgid "Empty"
+msgstr "空"
+
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
@@ -2632,22 +2696,12 @@ msgstr "モーションタイル"
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
 msgstr "ミラー タイル 繰り返し スクロール ロール スライド ウィップ オフセット 折り返し グリッド エディット amv"
 
-msgid "Direction"
-msgstr "方向"
-
 msgctxt "key"
 msgid "Up"
 msgstr "上"
 
 msgid "Up"
 msgstr "上"
-
-msgctxt "key"
-msgid "Down"
-msgstr "下"
-
-msgid "Down"
-msgstr "下"
 
 msgctxt "Direction"
 msgid "Left"
@@ -2682,9 +2736,6 @@ msgstr "右"
 
 msgid "Right"
 msgstr "右"
-
-msgid "Mirrored"
-msgstr "ミラー"
 
 msgid "Panels"
 msgstr "パネル"
@@ -2766,9 +2817,6 @@ msgstr "グリッチ データモッシュ 壊れた信号 ブロックノイズ
 msgid "How often"
 msgstr "頻度"
 
-msgid "Blocks"
-msgstr "ブロック"
-
 msgid "Colour split"
 msgstr "色ずれ"
 
@@ -2792,6 +2840,36 @@ msgstr "明るい部分"
 
 msgid "What is dark"
 msgstr "暗い部分"
+
+msgid "Datamosh"
+msgstr ""
+
+msgid "data mosh bloom smear pixel drag missing key frames p-frame i-frame compression broken video melt glitch art"
+msgstr ""
+
+msgid "Smear"
+msgstr ""
+
+msgid "Held picture"
+msgstr ""
+
+msgid "Movement"
+msgstr "移動"
+
+msgid "Holds"
+msgstr ""
+
+msgid "Heals"
+msgstr ""
+
+msgid "Again every"
+msgstr ""
+
+msgid "Begins at"
+msgstr "開始点"
+
+msgid "New picture"
+msgstr ""
 
 # ---------- model/effects/key.rs ----------
 
@@ -3005,9 +3083,6 @@ msgstr "火の粉"
 msgid "embers fire flying glow ash campfire"
 msgstr "残り火 炎 飛ぶ 光る 灰 焚き火"
 
-msgid "Smoke"
-msgstr "煙"
-
 msgid "fog mist haze steam cloud"
 msgstr "霧 もや 靄 湯気 雲"
 
@@ -3167,9 +3242,6 @@ msgstr "使う文字"
 
 msgid "0 and 1"
 msgstr "0と1"
-
-msgid "Movement"
-msgstr "移動"
 
 # ---------- model/effects/shadow.rs ----------
 
@@ -3699,9 +3771,6 @@ msgstr "ルマワイプ"
 msgid "ink brush blinds dots spiral picture matte pattern gradient"
 msgstr "インク 筆 ブラインド ドット 渦巻き 画像 マット 模様 グラデーション"
 
-msgid "Pattern"
-msgstr "模様"
-
 msgid "Brush"
 msgstr "筆"
 
@@ -3824,6 +3893,9 @@ msgstr "鏡の枚数"
 
 msgid "digital error broken data tv"
 msgstr "デジタル エラー 壊れたデータ テレビ"
+
+msgid "data mosh smear pixel drag missing key frame compression broken video melt"
+msgstr ""
 
 msgid "tape video recorder tracking noise retro 80s 90s roll"
 msgstr "テープ ビデオデッキ トラッキング ノイズ レトロ 80年代 90年代 流れる"
@@ -4764,6 +4836,41 @@ msgstr "コントローラー"
 msgid "Adjustment layer"
 msgstr "調整レイヤー"
 
+# ---------- model/ready.rs ----------
+
+msgid "Heat haze"
+msgstr ""
+
+msgid "hot air desert fire asphalt shimmer mirage flimmer"
+msgstr ""
+
+msgid "Under water"
+msgstr "水中"
+
+msgid "sea pool underwater waves caustics dive"
+msgstr ""
+
+msgid "Through smoke"
+msgstr ""
+
+msgid "fog steam ghost dream melt swirl"
+msgstr ""
+
+msgid "Broken glass"
+msgstr ""
+
+msgid "shattered shards cracked mirror window splinter"
+msgstr ""
+
+msgid "Liquid beat"
+msgstr ""
+
+msgid "music bass pulse wobble jelly amv edit phonk drop"
+msgstr ""
+
+msgid "cloth curtain flag silk folds textile wind"
+msgstr ""
+
 # ---------- model/rearrange.rs ----------
 
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
@@ -4860,9 +4967,6 @@ msgstr "開く"
 
 msgid "Head size"
 msgstr "矢じりの大きさ"
-
-msgid "Begins at"
-msgstr "開始点"
 
 msgid "Drawing"
 msgstr "手描き"
@@ -5691,9 +5795,6 @@ msgstr "メガホン"
 
 msgid "Heard from"
 msgstr "聞こえる場所"
-
-msgid "Under water"
-msgstr "水中"
 
 msgid "Next room"
 msgstr "隣の部屋"
@@ -10373,6 +10474,41 @@ msgstr "オフ"
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "選んでいない部分をすべてグレーにします。プレーヤー内だけの表示です"
 
+# ---------- ui/inspector/guide.rs ----------
+
+msgid "Own"
+msgstr ""
+
+msgid "Ready-made"
+msgstr "プリセット"
+
+msgid "A pattern"
+msgstr ""
+
+msgid "It is gone"
+msgstr ""
+
+msgid "Bent by"
+msgstr ""
+
+msgid "Another track"
+msgstr ""
+
+msgid "A file of the project"
+msgstr ""
+
+msgid "Bright and dark of this picture push the clip aside. Grey leaves it where it is"
+msgstr ""
+
+msgid "Show it too"
+msgstr ""
+
+msgid "Nothing moves in this clip by itself, so there is nothing to drag along. Of several clips, make a compound clip first."
+msgstr ""
+
+msgid "Finding out how everything moves. What is ready already shows."
+msgstr ""
+
 # ---------- ui/inspector/mask.rs ----------
 
 msgid "Mask"
@@ -11023,9 +11159,6 @@ msgstr "光源の位置"
 msgid "Where it comes from"
 msgstr "光の来る方向"
 
-msgid "Across"
-msgstr "横方向"
-
 # ---------- ui/inspector/speed.rs ----------
 
 msgid "Slower and deeper, 0.8x, pitch included"
@@ -11410,9 +11543,6 @@ msgstr "このクリップのファイルはここから始まるため、最初
 
 msgid "The pattern"
 msgstr "模様"
-
-msgid "Goes by"
-msgstr "基準"
 
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "プロジェクトの画像か動画: 暗い部分から新しいクリップが現れます。動画は1回だけ再生されます"
@@ -12131,9 +12261,6 @@ msgstr "フォルダー{}に戻る"
 msgid "Back to all files"
 msgstr "すべてのファイルに戻る"
 
-msgid "Empty"
-msgstr "空"
-
 msgid "1 file"
 msgstr "1ファイル"
 
@@ -12338,8 +12465,8 @@ msgstr "このタイムラインは開いています。削除するには別の
 msgid "{name} was removed. Undo brings it back"
 msgstr "{name}を削除しました。「元に戻す」で戻せます"
 
-msgid "A transition has lost its picture. Undo brings it back"
-msgstr "トランジションの画像がなくなりました。「元に戻す」で戻せます"
+msgid "A transition or an effect has lost its picture. Undo brings it back"
+msgstr ""
 
 msgid "Import"
 msgstr "読み込み"
@@ -13269,9 +13396,6 @@ msgstr "{cut:.1} dB低減"
 
 msgid "clip"
 msgstr "クリップ"
-
-msgid "Ready-made"
-msgstr "プリセット"
 
 msgid "Open its window"
 msgstr "ウィンドウを開く"

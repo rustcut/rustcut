@@ -81,7 +81,8 @@ impl Reader {
         let threads = std::thread::available_parallelism().map_or(2, |n| n.get() / 2).clamp(1, 8);
         let of = |(a, b): &(Option<Arc<Greys>>, Option<Arc<Greys>>)| Some(Arc::new(moves_between(a.as_ref()?, b.as_ref()?)));
         let found: Vec<Option<Arc<Moves>>> = std::thread::scope(|s| {
-            let all: Vec<_> = both.chunks(both.len().div_ceil(threads).max(1)).map(|b| s.spawn(move || b.iter().map(of).collect::<Vec<_>>())).collect();
+            let all: Vec<_> =
+                both.chunks(both.len().div_ceil(threads).max(1)).map(|b| s.spawn(move || b.iter().map(of).collect::<Vec<_>>())).collect();
             all.into_iter().flat_map(|t| t.join().unwrap_or_default()).collect()
         });
         let now = COUNT.fetch_add(1, Ordering::Relaxed);
@@ -127,6 +128,11 @@ fn work() {
             }
         }
     }
+}
+
+/// Is somebody finding out how things move?
+pub fn finding_moves() -> bool {
+    WANTED.lock().unwrap().1
 }
 
 /// What these movements are as far as they are known, and whether that is all. `wait` stays until it is.
@@ -392,7 +398,10 @@ impl Renderer {
             let (w, h) = ((r - l) * sheet.size.0 as f32, (b - top) * sheet.size.1 as f32);
             let flat = Uniform { ax: [w, 0.0, 0.0, h], ..Uniform::sheet((w, h)) };
             let lies = way(&flat, c);
-            let moves_itself = c.effect(e.id).and_then(|x| x.slot("push", 0)).filter(|s| c.drive(*s).is_some() || c.anim_at(*s).is_some_and(|a| !a.keys.is_empty()));
+            let moves_itself = c
+                .effect(e.id)
+                .and_then(|x| x.slot("push", 0))
+                .filter(|s| c.drive(*s).is_some() || c.anim_at(*s).is_some_and(|a| !a.keys.is_empty()));
             let push = |k: i64| moves_itself.map_or(e.get("push"), |s| leads.live(p, c, k as f64).get(s, k as f64));
             let step = |n: i64, push: f32| Step { moves: all.get(n as usize - 1).cloned().flatten(), push, ways: [lies; 2] };
             // the first movement comes again with every picture, on top of its own
@@ -419,6 +428,10 @@ impl Renderer {
     /// The same for the transition into a clip, `ways` is where the clip lies on the canvas in its frames from `from` on.
     pub(super) fn mosh_turn(&mut self, p: &Project, c: &Clip, key: u64, from: i64, ways: &[Uniform], wait: bool) {
         let Some(look) = c.trans_now().filter(|_| !ways.is_empty()) else { return };
+        let film = p.media_of(c).is_some_and(|m| m.video && !m.still && !c.freeze);
+        if !film && !c.animated() && c.follow.is_none() {
+            return; // a photo at rest drags nothing, the shader makes something up
+        }
         let (n, all) = (ways.len() as i64 - 1, p.find(c.id).map_or((0, 0), |(t, i)| p.tracks[t].around(i)));
         let whole = (all.0 + all.1 - 1).max(n);
         let (moves, known) = self.moves_in(p, c, (from, from + whole), wait);

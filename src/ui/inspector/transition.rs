@@ -126,6 +126,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         let text = t!("These two pictures differ too much to flow into each other, so this is a short dissolve.");
         ui.label(egui::RichText::new(text).color(theme::KEY));
     }
+    if first.moshes() && !sound {
+        super::guide::films(ui, sel.clips().any(|c| ed.p.media_of(c).is_some_and(|m| m.video && !m.still && !c.freeze)));
+    }
     if unknown && file.is_none() {
         ui.weak(t!("This version does not know this transition and shows a dissolve. It stays in the project."));
     }

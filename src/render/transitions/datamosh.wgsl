@@ -1,7 +1,7 @@
 // The old side stands still, `src` of the first pass is the new one as it began, and in the place of the new picture lies where every
 // cell comes from, see renderer/mosh.rs. A video without its key frame adds to the old picture only what changed in the new one.
-// e.turn.w: cells in a height of the canvas, 0 on cards, where nobody knows the movement.
-// and in z whether the new picture is already seen there
+// e.turn.w: cells in a height of the canvas, 0 for a photo and on cards, where nothing moves.
+// Where a place comes from, and in z whether the new picture is already seen there
 const FRESH = -8.0;
 fn origin(uv: vec2f) -> vec3f {
     if e.turn.w > 0.0 {

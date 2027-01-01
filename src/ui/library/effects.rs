@@ -3,6 +3,7 @@ use crate::media::Frame;
 use crate::model::*;
 use crate::ui::editor::Msg;
 use crate::ui::inspector::effects::{TAB, targets};
+use crate::ui::library::edits::knows_beats;
 use crate::ui::library::ready;
 use crate::ui::widgets::{CARD_NAME, Card, dropdown, empty, grid, icons};
 use crate::ui::{Editor, effect_files, theme};
@@ -11,8 +12,38 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-/// what is dragged from here onto a clip, see `Clip::put_effects`
-pub type Dragged = Vec<VisualEffect>;
+/// What is dragged from here onto a clip: a layer with the effects, and what moves their values. See `Clip::put_from`
+pub type Dragged = Clip;
+
+/// A card: an effect as it is, or one that is ready.
+#[derive(Clone, Copy)]
+pub struct Item {
+    pub kind: &'static EffectKind,
+    pub ready: Option<&'static Ready>,
+}
+
+impl Item {
+    pub fn all() -> impl Iterator<Item = Item> {
+        let ready = |kind: &'static EffectKind| READY.iter().filter(|r| r.kind == kind.key).map(move |r| Item { kind, ready: Some(r) });
+        EffectKind::every().flat_map(move |kind| std::iter::once(Item { kind, ready: None }).chain(ready(kind)))
+    }
+    pub fn name(&self) -> &'static str {
+        self.ready.map_or(self.kind.name, |r| r.name)
+    }
+    pub fn layer(&self, ed: &Editor) -> Clip {
+        self.ready.map_or_else(|| Clip::layer(ed.p.fps, &[ed.settings.defaults().effect(self.kind)]), |r| r.layer(ed.p.fps))
+    }
+    /// The effects its card shows. On the beat is where a ready one is as it is most of the time in an edit.
+    pub fn shown(&self, ed: &Editor) -> Vec<VisualEffect> {
+        let layer = self.layer(ed);
+        let at = |key: &str| self.ready.and_then(|r| r.beat.iter().find(|b| b.0 == key)).map_or(0.0, |b| b.1 * 0.6);
+        let mut all = layer.effects;
+        for (key, a) in all.iter_mut().flat_map(|e| &mut e.values) {
+            a.iter_mut().take(1).for_each(|a| a.v += at(key));
+        }
+        all
+    }
+}
 
 /// A short piece of the user's own footage, and what the effects make of it.
 #[derive(Default)]
@@ -73,7 +104,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     ui.add_space(4.0);
     effect_files::mistakes(ui, false);
     let mut all = found(&word, group);
-    all.sort_by_key(|k| ed.tutorial.order(k.name));
+    all.sort_by_key(|k| ed.tutorial.order(k.name()));
     let word_is_empty = word.trim().is_empty();
     ui.data_mut(|d| d.insert_temp(id, (word, group)));
     if all.is_empty() {
@@ -97,21 +128,21 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     // a few each time, so opening the tab does not stop the window
     let mut left = 3;
     grid(ui, all.len(), 104.0, |w| (w * 9.0 / 16.0).round() + CARD_NAME, &mut |ui, i, rect| {
-        let kind = all[i];
-        let card = Card::new(ui, rect, t!(kind.name));
-        crate::ui::tutorial::spot(ui, kind.name, rect);
-        let what = vec![ed.settings.defaults().effect(kind)];
+        let (item, kind, name) = (all[i], all[i].kind, all[i].name());
+        let card = Card::new(ui, rect, t!(name));
+        crate::ui::tutorial::spot(ui, name, rect);
+        let what = item.shown(ed);
         // what is only a tool until somebody uses it shows what it can do
         let untouched = what[0].values.is_empty();
         let shown = example(kind).filter(|_| untouched).unwrap_or_else(|| what.clone());
         let own = kind.group == YOURS;
-        let mut tex = still(ed, ui, kind.key, &shown, &mut left);
+        let mut tex = still(ed, ui, name, &shown, &mut left);
         if own && !card.over {
             tex = effect_files::picture(ed, kind.key).or(tex);
         }
         if card.over && tex.is_some() {
-            over = Some(kind);
-            tex = moving(ed, ui, kind.key, &shown);
+            over = Some(item);
+            tex = moving(ed, ui, name, &shown);
         }
         let draw = |paint: &Painter, r: Rect| {
             if let Some(t) = &tex {
@@ -120,33 +151,34 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         };
         draw(ui.painter(), card.pic);
         if card.plus(ui, ed.settings.one_click, "Add to the selected clip, or the one at the playhead") {
-            add = Some(kind);
+            add = Some(item);
         }
         card.r.context_menu(|ui| {
             if offer(ui) {
-                lay = Some(kind);
+                lay = Some(item);
             }
-            crate::ui::defaults::usual(ed, ui, &crate::ui::defaults::key("effect", kind.key));
+            if item.ready.is_none() {
+                crate::ui::defaults::usual(ed, ui, &crate::ui::defaults::key("effect", kind.key));
+            }
             if own {
                 effect_files::menu(ed, ui, kind.key);
             }
         });
-        card.drag(ui, what, t!(kind.name), draw);
+        card.drag(ui, item.layer(ed), t!(name), draw);
     });
     if over.is_none() {
         ed.reel.moving = None;
     }
-    if let Some(kind) = lay {
-        let new = ed.settings.defaults().effect(kind);
-        alone(ed, &[new]);
-    } else if let Some(kind) = add {
-        put(ed, kind);
-    } else if let Some(kind) = over.filter(|_| !ui.input(|i| i.pointer.any_down())) {
+    if let Some(item) = lay {
+        alone(ed, item.layer(ed));
+    } else if let Some(item) = add {
+        put(ed, item);
+    } else if let Some(item) = over.filter(|_| !ui.input(|i| i.pointer.any_down())) {
         // the player shows it on the clip itself
         let ids = targets(ed);
         if !ids.is_empty() {
-            let new = [ed.settings.defaults().effect(kind)];
-            ed.try_on(&ids, |c| c.put_effects(&new));
+            let new = item.layer(ed);
+            ed.try_on(&ids, |c| c.put_from(&new));
         }
     }
 }
@@ -174,7 +206,7 @@ pub fn example(kind: &EffectKind) -> Option<Vec<VisualEffect>> {
 }
 
 /// On the timeline as a clip of its own, for the menus of the cards and when there is no clip it could go on.
-pub fn alone(ed: &mut Editor, what: &[VisualEffect]) {
+pub fn alone(ed: &mut Editor, what: Clip) {
     if ed.p.duration() == 0 {
         return ed.say("Add a video or a photo first, an effect needs something below it");
     }
@@ -187,15 +219,24 @@ pub fn offer(ui: &mut Ui) -> bool {
     ui.button(t!("Put it on the timeline")).on_hover_text(hint).clicked()
 }
 
-pub fn put(ed: &mut Editor, kind: &'static EffectKind) {
+/// One that goes with the music listens to the song first, when nobody knows its beat yet.
+pub fn put(ed: &mut Editor, item: Item) {
+    if item.ready.is_some_and(|r| !r.beat.is_empty()) && !knows_beats(&ed.p) && ed.has_song() {
+        ed.say("Listening for the beat first");
+        return ed.with_beats(move |ed| wear(ed, item));
+    }
+    wear(ed, item);
+}
+
+fn wear(ed: &mut Editor, item: Item) {
     let ids = targets(ed);
-    let new = [ed.settings.defaults().effect(kind)];
+    let new = item.layer(ed);
     if ids.is_empty() {
-        return alone(ed, &new);
+        return alone(ed, new);
     }
     for id in &ids {
         if let Some(c) = ed.edit().clip_mut(*id) {
-            c.put_effects(&new);
+            c.put_from(&new);
         }
     }
     ed.go_see(&ids);
@@ -203,11 +244,12 @@ pub fn put(ed: &mut Editor, kind: &'static EffectKind) {
     ed.open_tab = Some(TAB);
 }
 
-fn found(words: &str, group: &str) -> Vec<&'static EffectKind> {
-    let mut all: Vec<_> = EffectKind::every().filter(|k| (group.is_empty() || k.group == group) && k.found(words)).collect();
+fn found(words: &str, group: &str) -> Vec<Item> {
+    let fits = |i: &Item| i.ready.map_or_else(|| i.kind.found(words), |r| r.found(words));
+    let mut all: Vec<_> = Item::all().filter(|i| (group.is_empty() || i.kind.group == group) && fits(i)).collect();
     // "pin" is also in "spin" and "pincushion", but who types it wants the corner pin
     let word = lang::low(words.trim());
-    all.sort_by_cached_key(|k| !lang::both(k.name).contains(&word));
+    all.sort_by_cached_key(|k| !lang::both(k.name()).contains(&word));
     all
 }
 
@@ -365,7 +407,8 @@ mod tests {
 
     #[test]
     fn effects_are_found_by_what_people_call_them() {
-        let names = |w: &str, g: &str| found(w, g).iter().map(|k| k.key).collect::<Vec<_>>();
+        let names = |w: &str, g: &str| found(w, g).iter().filter(|i| i.ready.is_none()).map(|i| i.kind.key).collect::<Vec<_>>();
+        assert_eq!(found("curtain", "").iter().map(|i| i.name()).collect::<Vec<_>>(), ["Fabric"]);
         assert_eq!(names("STROKE", ""), ["outline"]);
         assert_eq!(names("blur dir", ""), ["motion_blur"]);
         assert!(names("", "Blur").contains(&"blur") && !names("", "Blur").contains(&"glow"));

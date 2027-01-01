@@ -32,7 +32,7 @@ enum What {
     /// a marker, and the clip it is on
     Marker(i64, Option<Id>),
     File(Id),
-    Effect(&'static EffectKind),
+    Effect(effects::Item),
     Edit(&'static Edit),
     /// a ready-made animation
     Motion(MotionKind, When),
@@ -273,7 +273,10 @@ fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<
             t!("Yours").into(),
         ));
     }
-    out.extend(EffectKind::every().map(|k| Entry::new(What::Effect(k), k.name, &[k.group, k.search, "effect"], k.group)));
+    out.extend(effects::Item::all().map(|i| {
+        let (k, more) = (i.kind, i.ready.map_or("", |r| r.search));
+        Entry::new(What::Effect(i), i.name(), &[k.group, if i.ready.is_some() { more } else { k.search }, "effect"], k.group)
+    }));
     out.extend(Edit::ALL.iter().map(|e| Entry::new(What::Edit(e), e.name, &[e.search, "edit combo amv montage velocity beat"], e.hint)));
     let ins = MotionKind::IN.iter().map(|k| (*k, When::In, t!("Comes in")));
     for (kind, when, hint) in ins.chain(MotionKind::LOOP.iter().map(|k| (*k, When::Loop, t!("All the time")))) {
@@ -362,7 +365,7 @@ fn fit(e: &Entry, whole: &str) -> Option<u32> {
     let n = match e.what {
         _ if e.low.iter().any(|l| l == whole) => 1,
         // the plain one of several: "blur" is the Gaussian one
-        What::Effect(k) if k.key == whole => 1,
+        What::Effect(i) if i.ready.is_none() && i.kind.key == whole => 1,
         _ if e.low.iter().any(|l| l.starts_with(whole)) => 2,
         _ if whole.contains(' ') && e.words.contains(whole) => 3,
         _ => all,
@@ -863,10 +866,10 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
             p.media(*id).into_iter().for_each(|m| media::picture(ed, paint, rect, m, None));
         }
         What::Yours(k) => yours::picture(ed, paint, rect, k, 0.0),
-        What::Effect(k) => {
+        What::Effect(i) => {
             effects::film(ed);
-            let what = effects::example(k).unwrap_or_else(|| vec![ed.settings.defaults().effect(k)]);
-            show(effects::still(ed, ui, k.key, &what, left));
+            let what = effects::example(i.kind).unwrap_or_else(|| i.shown(ed));
+            show(effects::still(ed, ui, i.name(), &what, left));
         }
         What::Edit(e) => {
             effects::film(ed);
@@ -943,7 +946,7 @@ fn run(ed: &mut Editor, e: &Entry) {
         What::File(id) if ed.p.media(*id).is_some_and(|m| m.is_line()) => ed.open_line(*id),
         What::File(id) => media::add(ed, *id),
         What::Yours(k) => yours::put(ed, k, None),
-        What::Effect(k) => effects::put(ed, k),
+        What::Effect(i) => effects::put(ed, *i),
         What::Edit(e) => edits::put(ed, e),
         What::Motion(kind, when) => inspector_animation::put(ed, *kind, *when),
         What::Look(_, all) => {

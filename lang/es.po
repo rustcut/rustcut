@@ -2555,6 +2555,70 @@ msgstr "espejo triángulos patrón simetría psicodélico mandala visuales vj bu
 msgid "Edges"
 msgstr "Bordes"
 
+msgid "Displacement"
+msgstr ""
+
+msgid "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric"
+msgstr ""
+
+msgid "Pattern"
+msgstr "Patrón"
+
+msgid "Smoke"
+msgstr "Humo"
+
+msgid "Heat"
+msgstr ""
+
+msgid "Rings"
+msgstr ""
+
+msgid "Shards"
+msgstr ""
+
+msgid "Fabric"
+msgstr ""
+
+msgid "Blocks"
+msgstr "Bloques"
+
+msgid "Goes by"
+msgstr "Avanza por"
+
+msgid "Red and green"
+msgstr ""
+
+msgid "Slopes"
+msgstr ""
+
+msgid "Across"
+msgstr "Transversal"
+
+msgctxt "key"
+msgid "Down"
+msgstr "Abajo"
+
+msgid "Down"
+msgstr "Abajo"
+
+msgid "Moves"
+msgstr ""
+
+msgid "Direction"
+msgstr "Dirección"
+
+msgid "Colour fringe"
+msgstr ""
+
+msgid "Mirrored"
+msgstr "Reflejado"
+
+msgid "Repeated"
+msgstr ""
+
+msgid "Empty"
+msgstr "Vacía"
+
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
@@ -2632,22 +2696,12 @@ msgstr "Mosaico móvil"
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
 msgstr "espejo mosaico repetir scroll rodar deslizar latigazo desplazar envolver cuadrícula edit amv montaje"
 
-msgid "Direction"
-msgstr "Dirección"
-
 msgctxt "key"
 msgid "Up"
 msgstr "Arriba"
 
 msgid "Up"
 msgstr "Arriba"
-
-msgctxt "key"
-msgid "Down"
-msgstr "Abajo"
-
-msgid "Down"
-msgstr "Abajo"
 
 msgctxt "Direction"
 msgid "Left"
@@ -2682,9 +2736,6 @@ msgstr "Derecha"
 
 msgid "Right"
 msgstr "Derecha"
-
-msgid "Mirrored"
-msgstr "Reflejado"
 
 msgid "Panels"
 msgstr "Paneles"
@@ -2766,9 +2817,6 @@ msgstr "glitch datamosh señal rota bloques compresión error interferencia"
 msgid "How often"
 msgstr "Frecuencia"
 
-msgid "Blocks"
-msgstr "Bloques"
-
 msgid "Colour split"
 msgstr "Separar color"
 
@@ -2792,6 +2840,36 @@ msgstr "Lo claro"
 
 msgid "What is dark"
 msgstr "Lo oscuro"
+
+msgid "Datamosh"
+msgstr ""
+
+msgid "data mosh bloom smear pixel drag missing key frames p-frame i-frame compression broken video melt glitch art"
+msgstr ""
+
+msgid "Smear"
+msgstr ""
+
+msgid "Held picture"
+msgstr ""
+
+msgid "Movement"
+msgstr "Movimiento"
+
+msgid "Holds"
+msgstr ""
+
+msgid "Heals"
+msgstr ""
+
+msgid "Again every"
+msgstr ""
+
+msgid "Begins at"
+msgstr "Empieza en"
+
+msgid "New picture"
+msgstr ""
 
 # ---------- model/effects/key.rs ----------
 
@@ -3005,9 +3083,6 @@ msgstr "Chispas"
 msgid "embers fire flying glow ash campfire"
 msgstr "brasas fuego volando resplandor ceniza fogata hoguera"
 
-msgid "Smoke"
-msgstr "Humo"
-
 msgid "fog mist haze steam cloud"
 msgstr "niebla neblina bruma vapor nube"
 
@@ -3167,9 +3242,6 @@ msgstr "Hecho de"
 
 msgid "0 and 1"
 msgstr "0 y 1"
-
-msgid "Movement"
-msgstr "Movimiento"
 
 # ---------- model/effects/shadow.rs ----------
 
@@ -3699,9 +3771,6 @@ msgstr "Barrido por luma"
 msgid "ink brush blinds dots spiral picture matte pattern gradient"
 msgstr "tinta pincel persianas puntos espiral imagen mate patrón degradado"
 
-msgid "Pattern"
-msgstr "Patrón"
-
 msgid "Brush"
 msgstr "Pincel"
 
@@ -3824,6 +3893,9 @@ msgstr "Espejos"
 
 msgid "digital error broken data tv"
 msgstr "digital error roto datos tele"
+
+msgid "data mosh smear pixel drag missing key frame compression broken video melt"
+msgstr ""
 
 msgid "tape video recorder tracking noise retro 80s 90s roll"
 msgstr "cinta video grabadora tracking ruido retro 80 90 rodar vhs"
@@ -4764,6 +4836,41 @@ msgstr "Controlador"
 msgid "Adjustment layer"
 msgstr "Capa de ajuste"
 
+# ---------- model/ready.rs ----------
+
+msgid "Heat haze"
+msgstr ""
+
+msgid "hot air desert fire asphalt shimmer mirage flimmer"
+msgstr ""
+
+msgid "Under water"
+msgstr "Bajo el agua"
+
+msgid "sea pool underwater waves caustics dive"
+msgstr ""
+
+msgid "Through smoke"
+msgstr ""
+
+msgid "fog steam ghost dream melt swirl"
+msgstr ""
+
+msgid "Broken glass"
+msgstr ""
+
+msgid "shattered shards cracked mirror window splinter"
+msgstr ""
+
+msgid "Liquid beat"
+msgstr ""
+
+msgid "music bass pulse wobble jelly amv edit phonk drop"
+msgstr ""
+
+msgid "cloth curtain flag silk folds textile wind"
+msgstr ""
+
 # ---------- model/rearrange.rs ----------
 
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
@@ -4860,9 +4967,6 @@ msgstr "Abrir"
 
 msgid "Head size"
 msgstr "Tamaño de punta"
-
-msgid "Begins at"
-msgstr "Empieza en"
 
 msgid "Drawing"
 msgstr "Dibujo"
@@ -5691,9 +5795,6 @@ msgstr "Megáfono"
 
 msgid "Heard from"
 msgstr "Se oye desde"
-
-msgid "Under water"
-msgstr "Bajo el agua"
 
 msgid "Next room"
 msgstr "Cuarto de al lado"
@@ -10373,6 +10474,41 @@ msgstr "No"
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "Todo lo no elegido se vuelve gris, pero solo aquí en el reproductor"
 
+# ---------- ui/inspector/guide.rs ----------
+
+msgid "Own"
+msgstr ""
+
+msgid "Ready-made"
+msgstr "Ya hechos"
+
+msgid "A pattern"
+msgstr ""
+
+msgid "It is gone"
+msgstr ""
+
+msgid "Bent by"
+msgstr ""
+
+msgid "Another track"
+msgstr ""
+
+msgid "A file of the project"
+msgstr ""
+
+msgid "Bright and dark of this picture push the clip aside. Grey leaves it where it is"
+msgstr ""
+
+msgid "Show it too"
+msgstr ""
+
+msgid "Nothing moves in this clip by itself, so there is nothing to drag along. Of several clips, make a compound clip first."
+msgstr ""
+
+msgid "Finding out how everything moves. What is ready already shows."
+msgstr ""
+
 # ---------- ui/inspector/mask.rs ----------
 
 msgid "Mask"
@@ -11023,9 +11159,6 @@ msgstr "Dónde está"
 msgid "Where it comes from"
 msgstr "De dónde viene"
 
-msgid "Across"
-msgstr "Transversal"
-
 # ---------- ui/inspector/speed.rs ----------
 
 msgid "Slower and deeper, 0.8x, pitch included"
@@ -11410,9 +11543,6 @@ msgstr "El archivo de este clip empieza aquí, así que su primer fotograma se m
 
 msgid "The pattern"
 msgstr "El patrón"
-
-msgid "Goes by"
-msgstr "Avanza por"
 
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "Una imagen o video del proyecto: el clip nuevo aparece primero donde es oscuro. Un video se reproduce una vez"
@@ -12131,9 +12261,6 @@ msgstr "Volver a la carpeta {}"
 msgid "Back to all files"
 msgstr "Volver a todos los archivos"
 
-msgid "Empty"
-msgstr "Vacía"
-
 msgid "1 file"
 msgstr "1 archivo"
 
@@ -12338,8 +12465,8 @@ msgstr "Esta línea de tiempo está abierta. Cambia a otra para quitarla"
 msgid "{name} was removed. Undo brings it back"
 msgstr "{name} se quitó. Deshacer lo recupera"
 
-msgid "A transition has lost its picture. Undo brings it back"
-msgstr "Una transición perdió su imagen. Deshacer la recupera"
+msgid "A transition or an effect has lost its picture. Undo brings it back"
+msgstr ""
 
 msgid "Import"
 msgstr "Importar"
@@ -13269,9 +13396,6 @@ msgstr "Reduce {cut:.1} dB"
 
 msgid "clip"
 msgstr "clip"
-
-msgid "Ready-made"
-msgstr "Ya hechos"
 
 msgid "Open its window"
 msgstr "Abrir su ventana"

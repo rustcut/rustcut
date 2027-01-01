@@ -2555,6 +2555,70 @@ msgstr "cermin segitiga pola simetri trippy psikedelik mandala visual vj loop"
 msgid "Edges"
 msgstr "Tepi"
 
+msgid "Displacement"
+msgstr ""
+
+msgid "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric"
+msgstr ""
+
+msgid "Pattern"
+msgstr "Pola"
+
+msgid "Smoke"
+msgstr "Asap"
+
+msgid "Heat"
+msgstr ""
+
+msgid "Rings"
+msgstr ""
+
+msgid "Shards"
+msgstr ""
+
+msgid "Fabric"
+msgstr ""
+
+msgid "Blocks"
+msgstr "Blok"
+
+msgid "Goes by"
+msgstr "Mengikuti"
+
+msgid "Red and green"
+msgstr ""
+
+msgid "Slopes"
+msgstr ""
+
+msgid "Across"
+msgstr "Melintang"
+
+msgctxt "key"
+msgid "Down"
+msgstr "Bawah"
+
+msgid "Down"
+msgstr "Bawah"
+
+msgid "Moves"
+msgstr ""
+
+msgid "Direction"
+msgstr "Arah"
+
+msgid "Colour fringe"
+msgstr ""
+
+msgid "Mirrored"
+msgstr "Dicerminkan"
+
+msgid "Repeated"
+msgstr ""
+
+msgid "Empty"
+msgstr "Kosong"
+
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
@@ -2632,22 +2696,12 @@ msgstr "Motion tile"
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
 msgstr "cermin ubin ulang scroll roll geser whip offset bungkus grid edit amv montage"
 
-msgid "Direction"
-msgstr "Arah"
-
 msgctxt "key"
 msgid "Up"
 msgstr "Atas"
 
 msgid "Up"
 msgstr "Atas"
-
-msgctxt "key"
-msgid "Down"
-msgstr "Bawah"
-
-msgid "Down"
-msgstr "Bawah"
 
 msgctxt "Direction"
 msgid "Left"
@@ -2682,9 +2736,6 @@ msgstr "Kanan"
 
 msgid "Right"
 msgstr "Kanan"
-
-msgid "Mirrored"
-msgstr "Dicerminkan"
 
 msgid "Panels"
 msgstr "Panel"
@@ -2766,9 +2817,6 @@ msgstr "glitch datamosh sinyal rusak blok kompresi error"
 msgid "How often"
 msgstr "Seberapa sering"
 
-msgid "Blocks"
-msgstr "Blok"
-
 msgid "Colour split"
 msgstr "Pisah warna"
 
@@ -2792,6 +2840,36 @@ msgstr "Yang terang"
 
 msgid "What is dark"
 msgstr "Yang gelap"
+
+msgid "Datamosh"
+msgstr ""
+
+msgid "data mosh bloom smear pixel drag missing key frames p-frame i-frame compression broken video melt glitch art"
+msgstr ""
+
+msgid "Smear"
+msgstr ""
+
+msgid "Held picture"
+msgstr ""
+
+msgid "Movement"
+msgstr "Pergerakan"
+
+msgid "Holds"
+msgstr ""
+
+msgid "Heals"
+msgstr ""
+
+msgid "Again every"
+msgstr ""
+
+msgid "Begins at"
+msgstr "Mulai dari"
+
+msgid "New picture"
+msgstr ""
 
 # ---------- model/effects/key.rs ----------
 
@@ -3005,9 +3083,6 @@ msgstr "Percikan api"
 msgid "embers fire flying glow ash campfire"
 msgstr "bara api terbang nyala abu api unggun percikan"
 
-msgid "Smoke"
-msgstr "Asap"
-
 msgid "fog mist haze steam cloud"
 msgstr "kabut mist haze uap awan asap"
 
@@ -3167,9 +3242,6 @@ msgstr "Terbuat dari"
 
 msgid "0 and 1"
 msgstr "0 dan 1"
-
-msgid "Movement"
-msgstr "Pergerakan"
 
 # ---------- model/effects/shadow.rs ----------
 
@@ -3699,9 +3771,6 @@ msgstr "Luma wipe"
 msgid "ink brush blinds dots spiral picture matte pattern gradient"
 msgstr "tinta kuas tirai titik spiral gambar matte pola gradasi"
 
-msgid "Pattern"
-msgstr "Pola"
-
 msgid "Brush"
 msgstr "Kuas"
 
@@ -3824,6 +3893,9 @@ msgstr "Cermin"
 
 msgid "digital error broken data tv"
 msgstr "digital error rusak data tv"
+
+msgid "data mosh smear pixel drag missing key frame compression broken video melt"
+msgstr ""
 
 msgid "tape video recorder tracking noise retro 80s 90s roll"
 msgstr "kaset video perekam tracking noise retro 80an 90an gulung"
@@ -4764,6 +4836,41 @@ msgstr "Controller"
 msgid "Adjustment layer"
 msgstr "Layer penyesuaian"
 
+# ---------- model/ready.rs ----------
+
+msgid "Heat haze"
+msgstr ""
+
+msgid "hot air desert fire asphalt shimmer mirage flimmer"
+msgstr ""
+
+msgid "Under water"
+msgstr "Dalam air"
+
+msgid "sea pool underwater waves caustics dive"
+msgstr ""
+
+msgid "Through smoke"
+msgstr ""
+
+msgid "fog steam ghost dream melt swirl"
+msgstr ""
+
+msgid "Broken glass"
+msgstr ""
+
+msgid "shattered shards cracked mirror window splinter"
+msgstr ""
+
+msgid "Liquid beat"
+msgstr ""
+
+msgid "music bass pulse wobble jelly amv edit phonk drop"
+msgstr ""
+
+msgid "cloth curtain flag silk folds textile wind"
+msgstr ""
+
 # ---------- model/rearrange.rs ----------
 
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
@@ -4860,9 +4967,6 @@ msgstr "Buka"
 
 msgid "Head size"
 msgstr "Ukuran kepala"
-
-msgid "Begins at"
-msgstr "Mulai dari"
 
 msgid "Drawing"
 msgstr "Coretan"
@@ -5691,9 +5795,6 @@ msgstr "Megafon"
 
 msgid "Heard from"
 msgstr "Didengar dari"
-
-msgid "Under water"
-msgstr "Dalam air"
 
 msgid "Next room"
 msgstr "Ruangan sebelah"
@@ -10373,6 +10474,41 @@ msgstr "Mati"
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "Semua yang tidak dipilih jadi abu-abu, tapi hanya di player ini"
 
+# ---------- ui/inspector/guide.rs ----------
+
+msgid "Own"
+msgstr ""
+
+msgid "Ready-made"
+msgstr "Siap pakai"
+
+msgid "A pattern"
+msgstr ""
+
+msgid "It is gone"
+msgstr ""
+
+msgid "Bent by"
+msgstr ""
+
+msgid "Another track"
+msgstr ""
+
+msgid "A file of the project"
+msgstr ""
+
+msgid "Bright and dark of this picture push the clip aside. Grey leaves it where it is"
+msgstr ""
+
+msgid "Show it too"
+msgstr ""
+
+msgid "Nothing moves in this clip by itself, so there is nothing to drag along. Of several clips, make a compound clip first."
+msgstr ""
+
+msgid "Finding out how everything moves. What is ready already shows."
+msgstr ""
+
 # ---------- ui/inspector/mask.rs ----------
 
 msgid "Mask"
@@ -11023,9 +11159,6 @@ msgstr "Posisinya"
 msgid "Where it comes from"
 msgstr "Asal cahayanya"
 
-msgid "Across"
-msgstr "Melintang"
-
 # ---------- ui/inspector/speed.rs ----------
 
 msgid "Slower and deeper, 0.8x, pitch included"
@@ -11410,9 +11543,6 @@ msgstr "File klip ini mulai di sini, jadi frame pertamanya ditahan {secs:.2} dtk
 
 msgid "The pattern"
 msgstr "Polanya"
-
-msgid "Goes by"
-msgstr "Mengikuti"
 
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "Gambar atau video dari proyek: klip baru muncul dulu di bagian yang gelap. Video diputar sekali"
@@ -12131,9 +12261,6 @@ msgstr "Kembali ke folder {}"
 msgid "Back to all files"
 msgstr "Kembali ke semua file"
 
-msgid "Empty"
-msgstr "Kosong"
-
 msgid "1 file"
 msgstr "1 file"
 
@@ -12338,8 +12465,8 @@ msgstr "Timeline ini sedang dibuka. Pindah ke yang lain untuk menghapusnya"
 msgid "{name} was removed. Undo brings it back"
 msgstr "{name} dihapus. Urungkan untuk mengembalikannya"
 
-msgid "A transition has lost its picture. Undo brings it back"
-msgstr "Sebuah transisi kehilangan gambarnya. Urungkan untuk mengembalikannya"
+msgid "A transition or an effect has lost its picture. Undo brings it back"
+msgstr ""
 
 msgid "Import"
 msgstr "Impor"
@@ -13269,9 +13396,6 @@ msgstr "Mengurangi {cut:.1} dB"
 
 msgid "clip"
 msgstr "klip"
-
-msgid "Ready-made"
-msgstr "Siap pakai"
 
 msgid "Open its window"
 msgstr "Buka jendelanya"
