@@ -52,6 +52,7 @@ mod source;
 mod spectrum;
 mod speech;
 mod spelling;
+mod takes;
 mod templates;
 #[cfg(test)]
 mod tests;

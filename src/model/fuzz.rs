@@ -374,7 +374,12 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
                 _ => p.media.iter_mut().filter(|x| x.id == m).for_each(|m| (m.filed.folder, m.filed.stars) = (f, 3)),
             }
         }
-        36 => p.choose_take(id, d.below(4)),
+        36 => match d.below(4) {
+            0 => _ = p.next_take(&some, if d.yes() { 1 } else { -1 }),
+            1 => _ = p.put_takes(&some),
+            2 => _ = p.spread_takes(&some),
+            _ => _ = p.choose_take(id, d.below(4)),
+        },
         37 => p.drop_take(id, d.below(4)),
         _ => {
             if let Some(c) = p.clip_mut(id) {
@@ -502,7 +507,7 @@ fn one_sound(p: &Project) -> Result<(), String> {
                 && !c.freeze
                 && !keeps
                 && !c.remapped()
-                && c.takes.is_empty()
+                && c.take().is_none_or(|n| c.takes[n].part.is_some())
                 && c.len > 1
                 && last > c.run_to(m.dur) + p.fps.secs(3) + 1e-6
             {

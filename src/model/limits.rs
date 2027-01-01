@@ -77,6 +77,7 @@ impl Project {
                 see(&SOUND_EFFECTS_MOST, c.sound_effects.len());
                 see(&REPAIRS_MOST, c.repairs.len());
                 see(&TAKES_MOST, c.takes.len());
+                c.takes.iter().for_each(|t| see(&REPAIRS_MOST, t.repairs.len()));
                 see(&MARKS_MOST, c.marks.len());
                 see(&SPEEDS_MOST, c.ramp.as_ref().map_or(0, |r| r.points.len()));
                 When::ALL.iter().for_each(|w| see(&MOTIONS_MOST, c.moves(*w).len()));

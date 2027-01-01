@@ -28,6 +28,11 @@ impl Project {
                 why = if picture { t!("a sound can't take the place of a picture") } else { t!("the new file has no sound") };
                 continue;
             }
+            if m.is_line() && !c.takes.is_empty() {
+                why = t!("a compound clip can't be a take");
+                continue;
+            }
+            let (take, was) = (c.take(), c.src_in);
             c.kind = Kind::Media(media);
             done += 1;
             if c.sound as usize >= m.sounds.len() {
@@ -39,12 +44,11 @@ impl Project {
             if m.still {
                 (c.src_in, c.speed, c.reverse, c.freeze, c.ramp) = (0.0, 1.0, false, false, None);
                 c.params.remove(&Param::Time);
+                c.took(take, media, was, fps);
                 continue;
             }
             // the same part can be past the end of the new file, then it shows what comes before that
-            let over = if c.remapped() { 0.0 } else { c.part(fps).1.max(c.src_in + fps.secs(1)) - m.dur };
-            c.move_source(-over.clamp(0.0, c.src_in));
-            let fits = if c.freeze || c.remapped() { c.len } else { (c.run_to(m.dur) * fps.f64() + 0.01).floor() as i64 };
+            let fits = c.back_into(m.dur, fps);
             if fits < c.len {
                 c.len = fits.max(1);
                 c.fade_in = c.fade_in.min(c.len);
@@ -54,6 +58,7 @@ impl Project {
                 }
                 shorter.insert(id);
             }
+            c.took(take, media, was, fps);
         }
         if done == 0 { Err(why.into()) } else { Ok(shorter) }
     }

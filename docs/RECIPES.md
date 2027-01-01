@@ -79,6 +79,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | does a `Media` have a file | not when `m.is_line()`: no path to open, to probe or to look for |
 | small pictures of a file or a timeline | `ed.strip_of(media)` |
 | the small picture of a clip at one moment | `ed.tiles(clip)`, then `at(from, to, ..)`: the exact one once it is made, never one from outside of the clip when there is another |
+| another take in a clip | `Project::choose_take`, `next_take`, and `Clip::with_take` to only look at it |
 | another file in a clip | `Project::replace`, in a slot of a template `Project::fill`, which keeps the length |
 | another song with everything on its beats | `Project::change_song` |
 | how strong a sound is at a moment, 0 to 1 | `bank.level(project, Hear, Tones, smooth, frame, wait)`, all tones: `levels`, the wave: `wave` |

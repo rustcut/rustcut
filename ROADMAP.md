@@ -446,7 +446,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Compare two versions of a timeline
 - [x] Marks where the same shot is used twice, and where a cut cuts nothing. *In the menu View. One command takes such cuts away.*
 - [x] Choose which tracks insert, overwrite and paste go to. *Right click left of a track.*
-- [ ] Several takes in one place, changed with a key
+- [x] Several takes in one place, changed with a key. *Select them and right click, then Alt+Left and Alt+Right. Compound clips can not be takes yet.*
 - [ ] Say how a file is to be read when it says it wrongly: frame rate, shape of its pixels, rotation, sound channels
 - [ ] Trim view and typing exact values anywhere. *So far: exact values can be typed everywhere, with sums.*
 - [ ] Play a few seconds around a cut, again and again while it is trimmed
