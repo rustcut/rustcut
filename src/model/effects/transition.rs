@@ -983,6 +983,26 @@ pub static ALL: &[TransKind] = &[
     },
     TransKind {
         look: EffectKind {
+            key: TO_MOSH,
+            name: "Datamosh",
+            group: "Glitch",
+            search: "data mosh smear pixel drag missing key frame compression broken video melt",
+            values: &[
+                Value::number("push", "Movement", 0.0, 4.0, 1.0).percent(4.0),
+                Value { min: 0.01, ..Value::length("size", "Blocks", 0.2, 0.03) },
+                Value::share("through", "New picture", 0.5),
+                Value::share("heal", "Heals", 0.3),
+            ],
+            passes: &[full("dragged"), full("healed")],
+            room: Room::No,
+            shader: include_str!("../../render/transitions/datamosh.wgsl"),
+        },
+        ease: Ease::Linear,
+        picture: false,
+        shown: 0.5,
+    },
+    TransKind {
+        look: EffectKind {
             key: "to_vhs",
             name: "VHS",
             group: "Glitch",

@@ -69,6 +69,7 @@ mod mask;
 mod match_frame;
 mod material;
 mod media;
+mod mosh;
 mod moves;
 mod multicam;
 #[cfg(test)]
@@ -178,6 +179,7 @@ pub use lut::*;
 pub use make_way::Moved;
 pub use marker::*;
 pub use mask::*;
+pub use mosh::*;
 pub use material::*;
 pub use media::*;
 pub use multicam::*;

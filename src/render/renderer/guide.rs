@@ -15,7 +15,7 @@ pub(super) struct Guides {
 
 impl Renderer {
     pub(super) fn forget_guides(&mut self) {
-        let given = self.chain.given.drain().map(|g| g.1.by);
+        let given = self.chain.given.drain().flat_map(|g| [Some(g.1.by), g.1.first]).flatten();
         let drawn = self.guides.drawn.drain().map(|g| g.1.0);
         given.chain(drawn).collect::<Vec<_>>().into_iter().for_each(|t| self.chain.shelf.give(t));
     }
@@ -58,9 +58,7 @@ impl Renderer {
             (u.origin[2], u.origin[3]) = px;
             u.window = [0.0, 0.0, px.0, px.1];
             let by = self.laid(&bind, &u, (px.0 as u32, px.1 as u32));
-            if let Some(old) = self.chain.given.insert((key, e.id), Given { first: None, by }) {
-                self.chain.shelf.give(old.by);
-            }
+            self.chain.given.insert((key, e.id), Given { first: None, by });
             e.turn[0] = 2.0;
             true
         });
@@ -137,7 +135,7 @@ impl Renderer {
     }
 
     /// One layer alone on a clear texture.
-    fn laid(&mut self, picture: &wgpu::BindGroup, u: &Uniform, size: (u32, u32)) -> wgpu::Texture {
+    pub(super) fn laid(&mut self, picture: &wgpu::BindGroup, u: &Uniform, size: (u32, u32)) -> wgpu::Texture {
         let (deep, d) = (self.deep(), self.gpu.device.clone());
         let t = self.chain.shelf.take(&d, size.0, size.1, DEEP);
         let usage = wgpu::BufferUsages::UNIFORM;
@@ -167,7 +165,7 @@ impl Renderer {
 }
 
 /// From canvas pixels to uv again. As large as it happens to be, for places that makes no difference.
-fn back([[a, b, c], [d, e, f], [g, h, i]]: Mat) -> Mat {
+pub(super) fn back([[a, b, c], [d, e, f], [g, h, i]]: Mat) -> Mat {
     let m = [[e * i - f * h, c * h - b * i, b * f - c * e], [f * g - d * i, a * i - c * g, c * d - a * f], [d * h - e * g, b * g - a * h, a * e - b * d]];
     let det = a * m[0][0] + b * m[1][0] + c * m[2][0];
     let k = if det.abs() > 1e-12 { 1.0 / det } else { 0.0 };

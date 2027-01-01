@@ -564,7 +564,8 @@ impl Chain {
         self.pipe(gpu, now.0.kind, 0)?;
         self.afford(now.0, now.1.clip, old).then_some(())?;
         let new = new.create_view(&Default::default());
-        let out = self.passes(gpu, enc, [picture.unwrap_or(old), old], [&new, &new], now);
+        let by = self.given.get(&(now.1.clip, TRANS)).map(|g| g.by.create_view(&Default::default()));
+        let out = self.passes(gpu, enc, [picture.unwrap_or(old), old], [by.as_ref().unwrap_or(&new), &new], now);
         self.send(gpu, enc, now.0.kind);
         Some(out)
     }

@@ -307,7 +307,7 @@ impl EffectNow {
         match self.kind.key {
             LUT => self.lut.is_none(),
             "shake" | "lens_zoom" | "ghost_zoom" | "flash" | "impact" | "speed_lines" | "glitch" | "pixel_sort" | "neon" | "streaks"
-            | "twinkle" | "film_burn" | "colour_wave" | "colour_trails" => self.get("amount") == 0.0,
+            | "twinkle" | MOSH | "film_burn" | "colour_wave" | "colour_trails" => self.get("amount") == 0.0,
             DISPLACE => ["across", "down", "light"].iter().all(|k| self.get(k) == 0.0),
             "selective" => ["hue", "saturation", "light", SHOW].iter().all(|k| self.get(k) == 0.0),
             _ => {
