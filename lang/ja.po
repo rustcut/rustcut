@@ -2742,8 +2742,8 @@ msgstr "にじみ"
 msgid "Noise"
 msgstr "ノイズ"
 
-msgid "Tracking"
-msgstr "トラッキング"
+msgid "Tape slip"
+msgstr "テープのずれ"
 
 msgid "Old screen"
 msgstr "古いモニター"
@@ -11271,6 +11271,9 @@ msgstr "まわりの余白"
 
 # ---------- ui/inspector/trace.rs ----------
 
+msgid "Tracking"
+msgstr "トラッキング"
+
 msgid "Follow a thing"
 msgstr "物を追跡"
 
@@ -14265,7 +14268,7 @@ msgid "Stop, the recording goes on the timeline"
 msgstr "停止して録音をタイムラインに置く"
 
 msgid "Record"
-msgstr "録音"
+msgstr "収録"
 
 msgid "5 s"
 msgstr "5秒"

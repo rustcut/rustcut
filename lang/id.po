@@ -2742,8 +2742,8 @@ msgstr "Warna luber"
 msgid "Noise"
 msgstr "Noise"
 
-msgid "Tracking"
-msgstr "Tracking"
+msgid "Tape slip"
+msgstr "Tracking pita"
 
 msgid "Old screen"
 msgstr "Layar jadul"
@@ -3558,7 +3558,7 @@ msgid "Split"
 msgstr "Split"
 
 msgid "Split"
-msgstr "Belah"
+msgstr "Split"
 
 msgid "open halves barn doors curtain part middle"
 msgstr "buka belahan pintu tirai pisah tengah"
@@ -11270,6 +11270,9 @@ msgid "Space around"
 msgstr "Jarak sekeliling"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "Tracking"
 
 msgid "Follow a thing"
 msgstr "Lacak objek"
