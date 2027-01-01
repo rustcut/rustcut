@@ -16,7 +16,10 @@ use wgpu::util::DeviceExt;
 
 mod deep;
 mod globe;
+mod guide;
+mod mosh;
 mod solid;
+pub use mosh::finding_moves;
 mod warm;
 use deep::{Deep, Stage, Stand};
 pub(super) use globe::wide_enough;
@@ -426,6 +429,13 @@ pub struct Renderer {
     pub clear: bool,
     visuals: Visuals,
     pub(super) steady: Steady,
+    guides: guide::Guides,
+    /// what old pictures have gone through so far, by clip and effect
+    moshes: HashMap<(u64, Id), mosh::Mosh>,
+    /// cells in a height of the canvas for those of transitions
+    cells: HashMap<u64, f32>,
+    /// timelines inside whose movement is known, with a number for each
+    lines: Vec<(u64, Arc<Project>)>,
 }
 
 type Building = (Option<Stage>, Option<Lathe>, Option<wgpu::RenderPipeline>, Option<MaskPainter>, chain::Made);
@@ -542,6 +552,10 @@ impl Renderer {
             clear: false,
             visuals: Visuals::default(),
             steady: Steady::default(),
+            guides: Default::default(),
+            moshes: HashMap::new(),
+            cells: HashMap::new(),
+            lines: vec![],
             gpu,
         };
         r.text.most = r.limit();
@@ -688,6 +702,7 @@ impl Renderer {
         self.echoes = 0;
         self.sound.picture_begins();
         self.chain.begin_picture(Some(size));
+        self.forget_guides();
         let ready = self.scene(p, frame, size, wait);
         self.chain.begin_picture(None);
         self.sound.picture_ends();
@@ -707,6 +722,8 @@ impl Renderer {
         self.fits.retain(|id, _| seen(id));
         self.parts.retain(|id, _| seen(id));
         self.skins.retain(|id, _| seen(id));
+        self.cells.clear();
+        self.moshes.retain(|_, m| std::mem::take(&mut m.used));
         if self.texts.len() > 200 {
             self.texts.retain(|t, _| seen(&t.0));
         }
@@ -832,6 +849,7 @@ impl Renderer {
 
     fn scene(&mut self, p: &Project, frame: i64, size: (u32, u32), wait: bool) -> bool {
         let canvas_px = (size.0 as f32, size.1 as f32);
+        let only = self.guides.only.take();
         let mut ready = true;
         let mut layers: Vec<Layer> = vec![];
         let mut stacks: Vec<Stack> = vec![];
@@ -849,8 +867,9 @@ impl Renderer {
         let mut mattes = Mattes::new(p, frame);
         mattes.0.iter_mut().for_each(|m| m.1 = self.key(m.1));
         let used = |i: usize| mattes.0.iter().any(|m| m.2 == i);
+        let hidden = |i: usize, t: &Track| only.map_or(t.hide, |o| o != i);
         let video: Vec<(usize, &Track)> =
-            p.tracks.iter().enumerate().filter(|(i, t)| t.kind == TrackKind::Video && (!t.hide || used(*i))).collect();
+            p.tracks.iter().enumerate().filter(|(i, t)| t.kind == TrackKind::Video && (!hidden(*i, t) || used(*i))).collect();
         // which layers came from which track
         let mut spans = vec![];
 
@@ -893,9 +912,18 @@ impl Renderer {
             let Some(showing) = track.showing(frame) else { continue };
             let mut sides = [vec![], vec![], vec![]];
 
-            for i in showing.leaving.into_iter().chain([showing.clip]) {
-                let (c, leaving) = (&track.clips[i], i != showing.clip);
-                let key = self.key(c.id);
+            let mut all: Vec<(usize, usize, i64)> =
+                showing.leaving.map(|i| (i, 0, frame)).into_iter().chain([(showing.clip, 1, frame)]).collect();
+            // where the old picture is dragged along it stands still, and the new one as it began is needed too
+            let drags =
+                showing.turn.filter(|_| track.clips[showing.clip].trans.as_ref().is_some_and(|t| t.moshes())).map(|(_, gone)| frame - gone);
+            if let Some(from) = drags {
+                all.iter_mut().filter(|s| s.1 == 0).for_each(|s| s.2 = (from - 1).max(track.clips[s.0].start));
+                all.push((showing.clip, 2, from));
+            }
+            for (i, side, frame) in all {
+                let c = &track.clips[i];
+                let key = self.key(c.id) | if side == 2 { mosh::STILL } else { 0 };
                 let t = (frame - c.start) as f64;
                 let tail = track.tail(i);
                 // ponytail: a text whose size or colour moves is painted anew for every frame, on the processor
@@ -905,6 +933,7 @@ impl Renderer {
                 let mut between = None;
                 let globe = now.globe_at(t);
                 let mut effects = now.effects_at(t);
+                effects.retain(|e| guide::works(p, c, *n, e, frame));
                 let line = p.media_of(c).is_some_and(|m| m.is_line());
                 // before the picture of now, so the decoder only has to go forwards
                 ready &= self.steady.tell(p, track, i, t, &mut effects, wait);
@@ -1045,6 +1074,10 @@ impl Renderer {
                     *all.iter().find(|s| s.nth == nth).unwrap_or_else(|| nearest(&all))
                 };
                 let whole = |t: f64| same(first.nth, t).u;
+                if let Some(from) = drags.filter(|_| side == 1) {
+                    let ways: Vec<Uniform> = (from..=frame).map(|f| whole((f - c.start) as f64)).collect();
+                    ready &= self.mosh_turn(p, c, key, from - c.start, &ways, wait);
+                }
                 let mut pic = pic;
                 let mut letters = None;
                 // the box behind the words does not go as far as what glows around them
@@ -1102,15 +1135,18 @@ impl Renderer {
                     time: p.fps.secs(run) as f32,
                     frame: run as i32,
                 };
-                let (behind, effects): (Vec<_>, Vec<_>) = effects.into_iter().partition(|e| e.kind.key == BACKDROP);
+                let (behind, mut effects): (Vec<_>, Vec<_>) = effects.into_iter().partition(|e| e.kind.key == BACKDROP);
                 if c.kind == Kind::Adjust {
                     if effects.is_empty() && c.blend == Blend::Normal {
                         continue; // the picture over itself
                     }
+                    let sheet = Uniform::sheet(canvas_px);
+                    ready &= self.guide(p, c, (*n, key), &mut effects, &sheet, (canvas_px, size), (frame, wait));
+                    effects.retain(|e| e.kind.key != MOSH); // it has no pictures of its own that could be old
                     for mut u in now_at.iter().filter(|s| now_at.len() == 1 || s.seen()).map(|s| s.u) {
                         // It has no picture that could go anywhere, so with any transition it fades. Both would be at work half way.
                         if let Some((x, _)) = showing.turn {
-                            u.more[0] *= if leaving { 1.0 - x } else { x };
+                            u.more[0] *= if side == 0 { 1.0 - x } else { x };
                         }
                         layers.push(Layer { clip: key, u, blend: c.blend, from: From::Below(adjusts.len()), space: None });
                         adjusts.push(Adjust::new(&u, now.masks_at(t), effects.clone(), look.clone(), limit));
@@ -1125,7 +1161,7 @@ impl Renderer {
                     u.more[0] *= e.mix;
                     let shown = u.crop;
                     if let Some((stack, u)) = behind_clip(u, shown, natural, e, look, limit) {
-                        let side = if showing.turn.is_some() { &mut sides[!leaving as usize] } else { &mut layers };
+                        let side = if showing.turn.is_some() { &mut sides[side] } else { &mut layers };
                         side.push(Layer { clip: key, u, blend: Blend::Normal, from: From::Stack(stacks.len()), space: None });
                         stacks.push(stack);
                     }
@@ -1157,7 +1193,7 @@ impl Renderer {
                             moving.push(Moving { clip: key, from, samples, at: 0, alone: false });
                             (vec![Uniform::sheet(canvas_px)], From::Blur(moving.len() - 1))
                         };
-                        let side = if showing.turn.is_some() { &mut sides[!leaving as usize] } else { &mut layers };
+                        let side = if showing.turn.is_some() { &mut sides[side] } else { &mut layers };
                         let space = c.space.map(|_| *stand);
                         if posted {
                             let flat = boxes.into_iter().map(|u| Layer { clip: key, u, blend: Blend::Normal, from, space: None }).collect();
@@ -1232,6 +1268,13 @@ impl Renderer {
                 if stack.sheet.kept < 0.8 * has {
                     self.softened.insert(key);
                 }
+                let px = (stack.sheet.size.0 as f32, stack.sheet.size.1 as f32);
+                let placed = stack.sheet.place(&whole(t));
+                ready &= self.guide(p, c, (*n, key), &mut stack.effects, &placed, (px, size), (frame, wait));
+                if stack.effects.iter().any(|e| e.kind.key == MOSH) {
+                    let what = (&stack.sheet, &mut stack.effects, &stack.scene);
+                    ready &= self.mosh(p, c, key, what, &leads, (frame, size), wait);
+                }
                 stack.time = older;
                 if let Some(body) = body {
                     // Both have the same places. Who has no such effect is his own shape
@@ -1268,7 +1311,7 @@ impl Renderer {
                         let mut on = deep.sheet(canvas_px);
                         on.more[0] = u.more[0];
                         s.solid = Some(solid);
-                        let side = if showing.turn.is_some() { &mut sides[!leaving as usize] } else { &mut layers };
+                        let side = if showing.turn.is_some() { &mut sides[side] } else { &mut layers };
                         side.push(Layer { clip: key, u: on, blend: c.blend, from: From::Deep(deeps.len()), space: Some(*id) });
                         deeps.push(deep);
                     }
@@ -1339,12 +1382,13 @@ impl Renderer {
         let mut matted = vec![];
         let showing = video.iter().filter_map(|(n, t)| Some((*n, *t, t.showing(frame)?)));
         let showing = showing.flat_map(|(n, t, s)| s.leaving.into_iter().chain([s.clip]).map(move |i| (n, t, i)));
-        let cutting: HashSet<Id> = showing.filter(|(n, _, i)| p.cuts(*n, *i)).map(|(_, t, i)| self.key(t.clips[i].id)).collect();
+        let cutting: HashSet<Id> =
+            showing.filter(|(n, _, i)| only != Some(*n) && p.cuts(*n, *i)).map(|(_, t, i)| self.key(t.clips[i].id)).collect();
         if !mattes.0.is_empty() || !cutting.is_empty() {
             let of = |i: usize| spans.iter().position(|s| s.0 == i).map(|s| spans[s].1..spans.get(s + 1).map_or(layers.len(), |s| s.1));
             let of = |i: usize| of(i).map_or(&[][..], |r| &layers[r]);
             let mut all = vec![];
-            for (n, _) in video.iter().filter(|t| !t.1.hide) {
+            for (n, _) in video.iter().filter(|t| !hidden(t.0, t.1)) {
                 let mut own = of(*n).to_vec();
                 own.retain_mut(|l| {
                     let From::Turn(k) = l.from else { return !cutting.contains(&l.clip) };
@@ -1590,6 +1634,8 @@ impl Renderer {
         let time: Vec<(EffectNow, Vec<Id>)> = time.collect();
         if let Some(mut stack) = Stack::new(&u, look(), (k, size), (vec![], effects), limit, |u| vec![u]) {
             stack.time = time;
+            let (sheet, unit) = (&stack.sheet, stack.scene.unit);
+            stack.effects.retain_mut(|e| e.kind.key != MOSH || self.mosh_card(film, at, CARD, e, (sheet, unit)));
             layers[1] = layer(stack.sheet.place(&u), From::Stack(0));
             stacks.push(stack);
         }
@@ -1634,6 +1680,7 @@ impl Renderer {
     /// A small picture of a whole project, for cards that show what something does. Only things without files are in it.
     pub fn project_picture(&mut self, p: &Project, frame: i64, (w, h): (u32, u32)) -> Frame {
         const CARD: u64 = NESTED - 1;
+        self.forget_guides();
         let card = self.card.take().unwrap_or_else(|| canvas(&self.gpu.device, w, h, wgpu::TextureFormat::Rgba8Unorm));
         let mine = std::mem::replace(&mut self.target, card);
         let now = std::mem::replace(&mut self.now, frame);
@@ -1753,7 +1800,8 @@ impl Renderer {
                 let t = &r.turns[n];
                 let [old, new] = [0, 1].map(|i| self.flat(enc, r, &t.sides[i], t.at[i], r.size));
                 let guide = (!t.sides[2].is_empty()).then(|| self.flat(enc, r, &t.sides[2], t.at[2], r.size));
-                let scene = Scene { solid: guide.is_some(), ..t.scene };
+                let mut scene = Scene { solid: guide.is_some(), ..t.scene };
+                scene.turn[3] = self.cells.get(&scene.clip).copied().unwrap_or(0.0);
                 // without a graphics card that takes a second for each picture, so there it only dissolves while it plays
                 let late = self.quick && gpu.device.adapter_info().device_type == wgpu::DeviceType::Cpu;
                 let done = match &self.passes {
@@ -2168,6 +2216,8 @@ impl Renderer {
     pub fn forget_file(&mut self, path: &std::path::Path) {
         self.pool.forget_file(path);
         self.steady.forget();
+        self.moshes.clear();
+        mosh::forget_moves();
     }
 
     /// Queue a copy of `target` into a buffer the processor can read, as nv12 or rgba.

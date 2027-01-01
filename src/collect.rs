@@ -35,8 +35,8 @@ pub fn only_used(p: &Project) -> Project {
     let mut p = p.clone();
     let clips = || p.kept_tracks().flat_map(|t| &t.clips);
     let takes = clips().flat_map(|c| c.takes.iter().map(|t| t.media));
-    let others = clips().flat_map(|c| [c.media(), c.trans.as_ref().and_then(|t| t.picture), c.opening.map(|o| o.stand)]);
-    let used: BTreeSet<Id> = takes.chain(others.flatten()).collect();
+    let others = clips().flat_map(|c| [c.media(), c.opening.map(|o| o.stand)].into_iter().flatten().chain(c.guides()));
+    let used: BTreeSet<Id> = takes.chain(others).collect();
     p.media.retain(|m| m.is_line() || used.contains(&m.id));
     p
 }

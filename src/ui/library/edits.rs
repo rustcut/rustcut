@@ -133,7 +133,7 @@ fn try_on(ed: &mut Editor, e: &'static Edit) {
     }
 }
 
-fn knows_beats(p: &Project) -> bool {
+pub fn knows_beats(p: &Project) -> bool {
     !p.beat_frames(&BTreeSet::new(), 1).is_empty()
 }
 
@@ -187,7 +187,7 @@ fn layer(ed: &mut Editor, e: &'static Edit) {
     if ed.p.duration() == 0 {
         return ed.say("Add a video or a photo first, an effect needs something below it");
     }
-    ed.add_layer(&[], None);
+    ed.add_layer(Clip::layer(ed.p.fps, &[]), None);
     let ids = ed.sel.clone();
     let every = ed.p.usual_every(e);
     ed.edit().put_edit(&ids, e, 1.0, every);

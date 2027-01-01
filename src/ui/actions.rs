@@ -961,7 +961,7 @@ impl Editor {
                 let sel = self.selected();
                 let clips = || sel.iter().filter_map(|id| self.p.clip(*id));
                 let span = clips().map(|c| c.start).min().zip(clips().map(|c| c.end()).max());
-                self.add_layer(&[], span);
+                self.add_layer(Clip::layer(self.p.fps, &[]), span);
             }
             Action::AddCamera => {
                 let what = SPACE_PRESETS.iter().find(|p| p.name == "Camera").expect("it is in the table");

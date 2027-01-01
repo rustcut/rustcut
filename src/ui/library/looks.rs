@@ -154,14 +154,14 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
             card.r.context_menu(layer);
         }
         if !look.effects.is_empty() {
-            card.drag(ui, look.effects.clone(), &look.name, draw);
+            card.drag(ui, Clip::layer(ed.p.fps, &look.effects), &look.name, draw);
         }
     });
     if over.is_none() {
         ed.reel.moving = None;
     }
     if let Some(i) = lay.get() {
-        alone(ed, &all[i].effects);
+        alone(ed, Clip::layer(ed.p.fps, &all[i].effects));
     } else if let Some(i) = put {
         wear(ed, ids, &all[i].effects);
     } else if let Some(i) = over.filter(|_| !ui.input(|i| i.pointer.any_down()) && !ids.is_empty()) {
@@ -187,7 +187,7 @@ fn change(c: &mut Clip, look: &[VisualEffect]) {
 
 pub fn wear(ed: &mut Editor, ids: BTreeSet<Id>, look: &[VisualEffect]) {
     if ids.is_empty() {
-        return if look.is_empty() { ed.say("Select a clip to remove its look") } else { alone(ed, look) };
+        return if look.is_empty() { ed.say("Select a clip to remove its look") } else { alone(ed, Clip::layer(ed.p.fps, look)) };
     }
     for id in &ids {
         if let Some(c) = ed.edit().clip_mut(*id) {

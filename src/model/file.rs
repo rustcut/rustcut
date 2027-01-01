@@ -130,6 +130,7 @@ impl Project {
         let mixed = self.kept_tracks().flat_map(|t| &t.clips).any(mixed);
         let edits = |c: &Clip| c.edit.is_some() || When::ALL.iter().any(|w| c.moves(*w).iter().any(Motion::is_newest));
         let needs = match () {
+            _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.effects.iter().any(|e| e.guide.is_some())) => GUIDES,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(edits) => EDITS,
             _ if self.media.iter().any(|m| m.hands.is_some()) => HANDS,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.takes.iter().any(Recorded::is_new)) => TAKES,

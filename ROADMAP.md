@@ -10,7 +10,7 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 |---|---|---|---|---|
 | 0.1 | Cut a real video and export it | 44 | 3 | 47 |
 | 0.2 | Animate anything: keyframes, tweens, speed ramps | 27 | 2 | 29 |
-| 0.3 | Effects, masks, green screen, transitions, 3D | 25 | 9 | 34 |
+| 0.3 | Effects, masks, green screen, transitions, 3D | 27 | 7 | 34 |
 | 0.4 | Text, speech to text, captions, editing by transcript | 17 | 7 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
@@ -19,7 +19,7 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.9 | Settings, languages, keybinds, themes, plugins, templates | 15 | 15 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 7 | 13 | 27 |
 
-**Until production:** 174 of 271 done, 75 started.
+**Until production:** 176 of 271 done, 73 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -155,8 +155,8 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] Blur: gaussian, directional, radial, zoom, lens and tilt-shift
 - [x] Light: glow, bloom, light rays, lens flare and light leaks
 - [x] Stylise: grain, vignette, halftone, posterise, edge lines, cartoon and pixelate
-- [ ] Glitch: RGB split, scan lines, VHS, datamosh and digital noise. *So far: all but datamosh, which is too slow yet.*
-- [ ] Distort: warp, ripple, twirl, fisheye, mirror, displacement and corner pin. *So far: all but displacement by another picture.*
+- [x] Glitch: RGB split, scan lines, VHS, datamosh and digital noise
+- [x] Distort: warp, ripple, twirl, fisheye, mirror, displacement and corner pin
 - [x] Shadow, stroke, rounded corners, reflection and long shadow
 - [ ] Lens correction, sharpen, noise reduction and flicker removal. *So far: all built, noise reduction was not judged on really noisy footage and flicker removal only with a computed lamp.*
 - [ ] Shake reduction. *So far: 1 to 3 % of a computed shake is left, a real hand-held shot was not tried.*
@@ -478,9 +478,9 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Settings per project that override the global ones
 - [ ] Profiles, reset per setting, and export and import of everything. *So far: all but profiles, and an import brings only what fits another computer.*
 - [x] Search everything that was said across all media
-- [ ] Search footage by describing what is in it
-- [ ] First rough cut from raw footage, fully editable afterwards
-- [ ] Suggest matching sound effects and cutaway shots from your own library
+- [x] Search footage by describing what is in it
+- [x] First rough cut from raw footage, fully editable afterwards
+- [ ] Suggest matching sound effects and cutaway shots from your own library. *So far: sounds. For cutaways there is the search by description.*
 - [x] Spelling check for texts and captions. *With the dictionaries of the system. On Linux hunspell has to be installed.*
 
 ## Who it has to work for

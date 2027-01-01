@@ -709,7 +709,12 @@ impl Editor {
     }
     /// seconds of a new one
     pub fn usual_turn(&self, key: &str) -> f64 {
-        if key == MORPH { self.settings.transition.min(MORPH_SECS) } else { self.settings.transition }
+        match key {
+            MORPH => self.settings.transition.min(MORPH_SECS),
+            // it takes a while until something has been dragged anywhere
+            TO_MOSH => self.settings.transition.max(1.5),
+            _ => self.settings.transition,
+        }
     }
     pub fn head(&self) -> i64 {
         if self.rate == 0.0 || self.held { self.at } else { self.player.frame().max(0) }
@@ -802,9 +807,8 @@ impl Editor {
     }
 
     /// Effects as a clip of their own, an adjustment layer over everything: from the playhead on, or where `span` says.
-    pub fn add_layer(&mut self, effects: &[VisualEffect], span: Option<(i64, i64)>) {
+    pub fn add_layer(&mut self, mut c: Clip, span: Option<(i64, i64)>) {
         let (head, end) = (self.head(), self.p.duration());
-        let mut c = Clip::layer(self.p.fps, effects);
         // after playing it the playhead is at the end of the video, a layer there would have nothing below it
         let start = if (1..=head).contains(&end) { (end - c.len).max(0) } else { head };
         (c.start, c.len) = span.map_or((start, c.len), |(a, b)| (a, b - a));

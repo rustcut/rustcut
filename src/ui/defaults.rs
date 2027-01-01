@@ -40,6 +40,7 @@ fn bare(e: &VisualEffect, t: f64) -> VisualEffect {
         stick: None,
         lut: None,
         edit: false,
+        guide: None,
     }
 }
 

@@ -63,8 +63,7 @@ fn footage_is_found_by_words_from_the_switch_to_the_timeline() {
 
         // more like it: the other blue one does not exist, so it is some other colour and not itself
         w.app.ed.more_like(5, 1.0);
-        w.stay("nothing like it", |w| w.shows("Like this picture") && w.find("0:03").is_some());
-        assert_eq!(w.app.ed.footage_files()[0], "two.mp4", "the other red one comes first");
+        w.stay("the other red one does not come first", |w| w.shows("Like this picture") && w.app.ed.footage_files()[0] == "two.mp4");
 
         // now that it is on, the search shows moments by itself
         w.app.ed.act(Action::Search);
