@@ -3,7 +3,7 @@ use super::media::picture;
 use crate::model::*;
 use crate::ui::timeline::colors;
 use crate::ui::widgets::{self, elide, ghost, icon_button, icons, ring};
-use crate::ui::{Editor, theme};
+use crate::ui::{Action, Editor, theme};
 use eframe::egui::{self, Color32, Painter, PopupCloseBehavior, Rect, Response, RichText, Sense, StrokeKind, Ui, pos2, vec2};
 use std::collections::BTreeSet;
 
@@ -103,6 +103,8 @@ pub fn marks(paint: &Painter, filed: &Filed, at: egui::Pos2, on_picture: bool) -
 pub enum Do {
     Open(Id),
     Name(Id),
+    /// a rough cut of what is in it
+    Rough(Id),
     /// an empty one, in the one that is open
     New,
     /// a new one with these files in it
@@ -124,6 +126,7 @@ pub fn run(ed: &mut Editor, what: Do) {
             ed.multicam.picked.clear();
         }
         Do::Name(id) => ed.name_line(id),
+        Do::Rough(id) => ed.rough_cut_of_folder(id),
         Do::New | Do::NewFor(_) => {
             let inside = ed.folder;
             let mine = if let Do::NewFor(m) = what { ed.those(m) } else { BTreeSet::new() };
@@ -260,7 +263,7 @@ pub fn card(ed: &Editor, ui: &mut Ui, f: &Folder, list: bool, rect: Rect) -> Opt
         run = Some(Do::Open(f.id));
     }
     r.context_menu(|ui| {
-        for (name, what) in [(t!("Open"), Do::Open(f.id)), (t!("Rename"), Do::Name(f.id))] {
+        for (name, what) in [(t!("Open"), Do::Open(f.id)), (t!("Rename"), Do::Name(f.id)), (Action::RoughCut.name(), Do::Rough(f.id))] {
             if ui.button(name).clicked() {
                 run = Some(what);
                 ui.close();

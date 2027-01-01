@@ -23,7 +23,13 @@ fn film(secs: f64, like: u8, lively: &dyn Fn(f64) -> f32, bad: &[(f64, f64, Unfi
         g
     };
     Footage {
-        parts: vec![Stretch { from: 0.0, to: secs, glances: (0..(secs / GLANCE).round() as usize).map(one).collect(), cuts: vec![] }],
+        parts: vec![Stretch {
+            from: 0.0,
+            to: secs,
+            step: GLANCE,
+            glances: (0..(secs / GLANCE).round() as usize).map(one).collect(),
+            cuts: vec![],
+        }],
     }
 }
 

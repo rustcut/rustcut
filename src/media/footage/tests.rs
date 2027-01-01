@@ -67,11 +67,12 @@ fn bad_parts_stay_out() {
     let seen = survey(&media, &|_| true);
     for (f, s) in files.iter().zip(&seen) {
         for p in &f.1 {
+            let step = s.as_ref().unwrap().parts[0].step;
             let g: Vec<&Glance> = s.as_ref().unwrap().parts[0]
                 .glances
                 .iter()
-                .skip((p.0 / GLANCE) as usize + 2)
-                .take(((p.1 - p.0) / GLANCE) as usize - 3)
+                .skip((p.0 / step) as usize + 2)
+                .take(((p.1 - p.0) / step) as usize - 3)
                 .collect();
             let m = |v: &dyn Fn(&Glance) -> f32| g.iter().map(|g| v(g)).sum::<f32>() / g.len() as f32;
             println!(
@@ -176,6 +177,10 @@ fn rough_cut_of_footage() {
         println!("{:?} beats a minute, lets go at {:?}", tune.beats.bpm(), tune.drop().map(|d| tune.beats.at[d]));
         tune
     });
+    if let Some(to) = var("SAVE") {
+        let p = Project { media: p.media.iter().map(|m| Media { beats: Default::default(), ..m.clone() }).collect(), ..p.clone() };
+        p.save(Path::new(&to)).unwrap();
+    }
     let wish = Wish {
         secs: var("SECS").map(|s| s.parse().unwrap()),
         seed: var("SEED").map_or(0, |s| s.parse().unwrap()),

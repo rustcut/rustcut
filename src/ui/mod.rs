@@ -45,6 +45,7 @@ mod preview;
 mod prompter;
 mod record;
 mod room;
+mod rough;
 mod saved;
 mod scenes;
 mod scopes;

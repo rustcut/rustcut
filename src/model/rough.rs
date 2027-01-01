@@ -7,7 +7,7 @@ use crate::model::*;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-/// seconds between two looks at a file
+/// About so many seconds are between two looks at a file, and exactly as many between two numbers of a `Tune`.
 pub const GLANCE: f64 = 0.1;
 /// what rustcut calls the timelines
 // stays English
@@ -23,7 +23,7 @@ pub struct Glance {
     pub spread: f32,
     /// about 1 for sharp, None when nobody can tell
     pub sharp: Option<f32>,
-    /// how far the camera went since the glance before, right and down, in heights of the picture. None: nobody can say where to
+    /// how far the camera went in `GLANCE`, right and down, in heights of the picture. None: nobody can say where to
     pub camera: Option<[f32; 2]>,
     /// how much changed that did not go with the camera, 0 to 1, and where
     pub moves: f32,
@@ -36,6 +36,8 @@ pub struct Glance {
 pub struct Stretch {
     pub from: f64,
     pub to: f64,
+    /// seconds from one glance to the next: always as many pictures, or a steady pan would stutter
+    pub step: f64,
     pub glances: Vec<Glance>,
     /// where another shot begins
     pub cuts: Vec<f64>,
@@ -127,7 +129,7 @@ fn rest(m: Mood) -> f64 {
 }
 /// nobody looks at one photo for longer, in seconds
 const PHOTO: f64 = 6.0;
-/// seconds from a change of shot that are not used, its moment is known to a tenth of a second
+/// seconds from a change of shot that are not used, its moment is only known to a glance
 const EDGE: f64 = 0.05;
 /// dB that the footage is under the song when it should be quiet
 const UNDER: f32 = -16.0;
@@ -171,7 +173,10 @@ impl Tune {
             (i >= 4 && Tune::level(&self.loud, at[i], to) > most - 3.0).then(|| by(&self.loud, 24.0) + 0.5 * by(&self.low, 30.0))
         };
         let all = bars.into_iter().filter_map(|i| Some((i, grows(i)?)));
-        all.filter(|a| a.1 > 6.0).max_by(|a, b| a.1.total_cmp(&b.1)).map(|a| a.0)
+        let all: Vec<(usize, f32)> = all.filter(|a| a.1 > 6.0).collect();
+        let most = all.iter().fold(0f32, |m, a| m.max(a.1));
+        // of several that are about the same the first one
+        all.iter().find(|a| a.1 > most - 2.0).map(|a| a.0)
     }
 }
 
@@ -271,6 +276,7 @@ struct Run {
     file: usize,
     from: f64,
     to: f64,
+    step: f64,
     still: bool,
     /// sums over its glances from the first on: how lively among all of them, where across and down, and how lively by itself
     sums: Vec<[f32; 4]>,
@@ -281,7 +287,7 @@ struct Run {
 impl Run {
     /// means of what `sums` has, for a part of it
     fn mean(&self, from: f64, to: f64) -> [f32; 4] {
-        let at = |t: f64| (((t - self.from) / GLANCE).round().max(0.0) as usize).min(self.sums.len() - 1);
+        let at = |t: f64| (((t - self.from) / self.step).round().max(0.0) as usize).min(self.sums.len() - 1);
         let (a, b) = (at(from), at(to));
         if b <= a { [0.5; 4] } else { std::array::from_fn(|i| (self.sums[b][i] - self.sums[a][i]) / (b - a) as f32) }
     }
@@ -310,13 +316,13 @@ fn flaws(all: &[Glance], sharp: f32) -> Vec<Option<Unfit>> {
     let jolt: Vec<f32> = (0..all.len())
         .map(|i| {
             let both = step(i).zip(step((i + 1).min(all.len() - 1)));
-            both.map_or(0.1, |(a, b)| (a[0] - b[0]).hypot(a[1] - b[1]))
+            both.map_or(0.1, |(a, b)| (a[0] - b[0]).hypot(a[1] - b[1]) - 0.2 * a[0].hypot(a[1]))
         })
         .collect();
     let calm = |i: usize| all.len() > 3 && (i == 0 || lively(&all[i]) < 0.06);
     let one = |i: usize| {
         let g = &all[i];
-        if g.light < 0.05 && g.spread < 0.07 || g.spread < 0.02 {
+        if g.light < 0.06 && g.spread < 0.08 || g.spread < 0.02 {
             return Some(Unfit::Dark);
         }
         let soft: Vec<f32> = near(i, 3).filter_map(|k| all[k].sharp).collect();
@@ -371,16 +377,16 @@ impl<'a> Stock<'a> {
             for p in &footage.parts {
                 let edges: Vec<f64> = [p.from].into_iter().chain(p.cuts.iter().copied()).chain([p.to]).collect();
                 for e in edges.windows(2) {
-                    let at = |t: f64| (((t - p.from) / GLANCE).round().max(0.0) as usize).min(p.glances.len());
+                    let at = |t: f64| (((t - p.from) / p.step).round().max(0.0) as usize).min(p.glances.len());
                     let (shot, a) = (&p.glances[at(e[0])..at(e[1]).max(at(e[0]))], at(e[0]));
                     let wrong = flaws(shot, limit);
                     let mut i = 0;
                     for group in wrong.chunk_by(|a, b| a == b) {
                         let (from, to) = (i, i + group.len());
                         i = to;
-                        let time = |k: usize| p.from + (a + k) as f64 * GLANCE;
+                        let time = |k: usize| p.from + (a + k) as f64 * p.step;
                         // the picture of a glance is there until the next one, and a shot is over before the next one begins
-                        let (begin, end) = (time(from).max(e[0]) + EDGE, if to == shot.len() { e[1] - GLANCE } else { time(to) - GLANCE });
+                        let (begin, end) = (time(from).max(e[0]) + EDGE, if to == shot.len() { e[1] - p.step } else { time(to) - p.step });
                         let end = if e[1] >= p.to && to == shot.len() { p.to } else { end };
                         let begin = if a + from == 0 { p.from } else { begin };
                         let flaw = group[0].filter(|f| !wish.allow.contains(f));
@@ -402,7 +408,16 @@ impl<'a> Stock<'a> {
                         }
                         let sharp: Vec<f32> = shot[from..to].iter().filter_map(|g| g.sharp).collect();
                         let sign = shot[(from + to) / 2].sign;
-                        let run = Run { file, from: begin, to: end, still: m.still, sums, sign, sharp: mean(&sharp) / usual.max(0.1) };
+                        let run = Run {
+                            file,
+                            from: begin,
+                            to: end,
+                            step: p.step,
+                            still: m.still,
+                            sums,
+                            sign,
+                            sharp: mean(&sharp) / usual.max(0.1),
+                        };
                         match flaw {
                             None => s.runs.push(run),
                             Some(f) => {
@@ -499,7 +514,7 @@ impl Chooser<'_> {
         let stop = g.drop.filter(|d| *d > i).unwrap_or(g.end()) - i;
         let loud = g.height(i, stop.min(g.bar));
         let mut want = slow + (fast - slow) * loud as f64;
-        want *= (0.9 * (self.dice(1, i) as f64 - 0.5)).exp();
+        want *= (0.7 * (self.dice(1, i) as f64 - 0.5)).exp();
         if g.drop == Some(i) {
             want = drop;
         } else if g.drop.is_some_and(|d| d > i && d - i <= g.bar) && self.wish.mood != Mood::Calm {

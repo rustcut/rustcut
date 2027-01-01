@@ -59,6 +59,7 @@ pub enum Action {
     Split,
     SplitScenes,
     FindHighlights,
+    RoughCut,
     TrimStart,
     TrimEnd,
     Freeze,
@@ -232,6 +233,7 @@ impl Action {
             AroundCut,
             BeforeAfter,
             FindHighlights,
+            RoughCut,
             ShowLost,
             MatchColour,
             Lift,
@@ -426,6 +428,7 @@ impl Action {
             Action::Split => ("Split at playhead", "Ctrl+B"),
             Action::SplitScenes => ("Split at scene changes", ""),
             Action::FindHighlights => ("Find highlights", ""),
+            Action::RoughCut => ("Make a rough cut", ""),
             Action::TrimStart => ("Trim start to playhead", "Q"),
             Action::TrimEnd => ("Trim end to playhead", "W"),
             Action::Freeze => ("Freeze frame", "Shift+F"),
@@ -588,6 +591,9 @@ impl Action {
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
             Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
+            Action::RoughCut => {
+                "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+            }
             Action::FindHighlights => {
                 "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
             }
@@ -764,6 +770,7 @@ impl Editor {
             }
             Action::SplitScenes => self.split_scenes(),
             Action::FindHighlights => self.find_highlights(),
+            Action::RoughCut => self.rough_cut(),
             Action::TrimStart | Action::TrimEnd => {
                 for id in self.under_head(head) {
                     let ripple = self.ripple;

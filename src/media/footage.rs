@@ -124,12 +124,15 @@ fn look(m: &Media, (from, to): (f64, f64), go: &dyn Fn(f32) -> bool) -> Option<S
     let side = |a: u32, b: u32| ((SIDE * a) as f32 / a.max(b).max(1) as f32 / 8.0).round().max(2.0) as usize * 8;
     let (sw, sh) = (side(m.w, m.h), side(m.h, m.w));
     let (w, h) = (sw * FINE, sh * FINE);
-    let count = if m.still { 1 } else { ((to - from) / GLANCE - 1e-6).ceil().max(1.0) as usize };
+    let rate = Fps::nearest(m.fps);
+    let fps = Fps { den: rate.den * (rate.f64() * GLANCE).round().max(1.0) as u32, ..rate };
+    let step = fps.secs(1);
+    let count = if m.still { 1 } else { ((to - from) / step - 1e-6).ceil().max(1.0) as usize };
     let spec = Spec {
         path: m.path.clone(),
         src_in: from,
         speed: 1.0,
-        fps: Fps { num: (1.0 / GLANCE).round() as u32, den: 1 },
+        fps,
         reverse: None,
         hold: false,
         still: m.still,
@@ -153,6 +156,7 @@ fn look(m: &Media, (from, to): (f64, f64), go: &dyn Fn(f32) -> bool) -> Option<S
     let mut data = vec![0u8; w * h * 3 / 2];
     let (mut shots, mut before) = (Shots::new(sw, sh), None::<(Sizes, Vec<u8>)>);
     let mut glances: Vec<Glance> = vec![];
+    let same = (GLANCE / step) as f32;
     while glances.len() < count && pipe.read_exact(&mut data).is_ok() {
         let (light, colour) = data.split_at(w * h);
         let (cb, cr) = colour.split_at(w * h / 4);
@@ -162,19 +166,19 @@ fn look(m: &Media, (from, to): (f64, f64), go: &dyn Fn(f32) -> bool) -> Option<S
         let mean = small.iter().map(|v| *v as f32).sum::<f32>() / small.len() as f32;
         let spread = (small.iter().map(|v| (*v as f32 - mean).powi(2)).sum::<f32>() / small.len() as f32).sqrt();
         let views = Sizes::new(&mid, sw * 2, sh * 2, mean);
-        let step = before.as_ref().map(|b| step((&b.0, &b.1), (&views, &mid), sw * 2));
-        let (way, left) = step.unwrap_or((Some([0.0; 2]), 0.0));
+        let went = before.as_ref().map(|b| went((&b.0, &b.1), (&views, &mid), sw * 2));
+        let (way, left) = went.unwrap_or((Some([0.0; 2]), 0.0));
         let at = before.as_ref().map_or([0.5; 2], |b| busy(&b.1, &mid, sw * 2, way.unwrap_or_default()));
         glances.push(Glance {
             light: mean / 255.0,
             spread: spread / 255.0,
             sharp: sharpness(light, &mid, w).filter(|_| m.w.max(m.h) >= SMALLEST),
-            camera: way,
-            moves: left / 255.0,
+            camera: way.map(|w| w.map(|v| v * same)),
+            moves: left / 255.0 * same,
             at,
             sign: sign(&small, &cb, &cr, sw),
         });
-        shots.add(from + (glances.len() - 1) as f64 * GLANCE, &[&small[..], &cb, &cr].concat());
+        shots.add(from + (glances.len() - 1) as f64 * step, &[&small[..], &cb, &cr].concat());
         before = Some((views, mid));
         if glances.len().is_multiple_of(10) && !go(glances.len() as f32 / count as f32) {
             break;
@@ -185,14 +189,15 @@ fn look(m: &Media, (from, to): (f64, f64), go: &dyn Fn(f32) -> bool) -> Option<S
     let cuts = shots.found(from, to);
     (!glances.is_empty()).then_some(Stretch {
         from,
-        to: if m.still { to } else { to.min(from + glances.len() as f64 * GLANCE) },
+        to: if m.still { to } else { to.min(from + glances.len() as f64 * step) },
+        step,
         glances,
         cuts,
     })
 }
 
 /// How the camera went from one picture to the next, None for a jump that nobody can follow, and what moved besides in steps of 255.
-fn step((a, before): (&Sizes, &[u8]), (b, now): (&Sizes, &[u8]), w: usize) -> (Option<[f32; 2]>, f32) {
+fn went((a, before): (&Sizes, &[u8]), (b, now): (&Sizes, &[u8]), w: usize) -> (Option<[f32; 2]>, f32) {
     // Somebody large who walks through can look like a camera that moves. Where most edges are where they were it stands still
     let (mut edges, mut same, mut sum) = (0u32, 0u32, 0u32);
     for (i, v) in now.iter().enumerate().skip(w).take(now.len() - w) {
