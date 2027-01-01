@@ -36,11 +36,12 @@ jobs:
       - name: build the tests, without a warning
         run: |
           cargo test --locked --no-run --message-format=json-render-diagnostics > built.json
-          cp "$(python3 -c "import json;print([m['executable'] for m in map(json.loads,open('built.json')) if m.get('executable')][-1])")" rustcut-tests
+          mkdir programs # one for everything below the window, one for the window
+          python3 -c "import json;[print(m['executable'], 'programs/' + m['target']['name']) for m in map(json.loads,open('built.json')) if m.get('executable') and m['profile']['test']]" | xargs -L 1 cp -v
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: tests
-          path: rustcut-tests
+          path: programs
           retention-days: 1
   test:
     needs: build
@@ -56,6 +57,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: tests
+          path: programs
       - name: the ffmpeg that we ship, and a graphics card made of software
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,7 +68,11 @@ jobs:
           echo "$PWD/shipped" >> "$GITHUB_PATH"
       - name: every sixth test
         run: |
-          chmod +x rustcut-tests; ffmpeg -version | head -1
-          ./rustcut-tests --list --format terse 2> /dev/null | sed -n 's/: test$//p' | awk 'NR % 6 == ${{ matrix.part }}' > mine
-          wc -l < mine; [ "$(wc -l < mine)" -gt 40 ]
-          mapfile -t mine < mine; ./rustcut-tests --exact "${mine[@]}"
+          chmod +x programs/*; ffmpeg -version | head -1
+          code=0
+          for p in programs/*; do
+            $p --list --format terse 2> /dev/null | sed -n 's/: test$//p' | awk 'NR % 6 == ${{ matrix.part }}' > mine
+            wc -l < mine; [ "$(wc -l < mine)" -gt 40 ]
+            mapfile -t mine < mine; $p --exact "${mine[@]}" || code=$?
+          done
+          exit $code

@@ -16,9 +16,9 @@ pub enum Lens {
     Screen(Screen),
     Webcam(Webcam),
     /// Its brightness is the time on the clock of the system, once around in a second. For tests
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     Clock,
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     Broken,
 }
 
@@ -91,13 +91,13 @@ impl Shoot {
                 }
             }
             Lens::Webcam(w) => vec![("webcam", webcam_args(w, self.fps))],
-            #[cfg(test)]
+            #[cfg(feature = "testing")]
             Lens::Clock => {
                 // real devices count time in millionths of a second
                 let grey = format!("color=black:s=320x180:r={fps},format=gray,geq=lum='16+200*mod(time(0),1)',format=bgra,settb=1/1000000");
                 vec![("clock", list(&["-re", "-f", "lavfi", "-i", &grey]))]
             }
-            #[cfg(test)]
+            #[cfg(feature = "testing")]
             Lens::Broken => vec![("nothing", list(&["-f", "lavfi", "-i", "nothing"])); 2],
         }
     }
@@ -232,7 +232,7 @@ impl Film {
         self.seen.lock().unwrap().over
     }
     /// as if the computer had lost its power
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub(super) fn crash(mut self) {
         let _ = self.child.kill();
     }

@@ -16,7 +16,7 @@ use std::sync::{Arc, MutexGuard};
 use std::time::{Duration, SystemTime};
 
 pub(super) mod net;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;
 
 /// begins every file, change it when anything about them changes
@@ -106,7 +106,7 @@ impl Film {
     fn new(m: &Media) -> Film {
         // both sides are multiples of 16, that bends the picture by less than one sees
         // tests are built without what makes it quick
-        let places = if cfg!(test) && std::env::var_os("RUSTCUT_PEOPLE").is_none() { 160.0 * 96.0 } else { PLACES };
+        let places = if cfg!(feature = "testing") && std::env::var_os("RUSTCUT_PEOPLE").is_none() { 160.0 * 96.0 } else { PLACES };
         let k = (places / (m.w.max(1) as f64 * m.h.max(1) as f64)).sqrt().min(1.0);
         let side = |x: u32| ((x as f64 * k / 16.0).round() as u32 * 16).clamp(32, 2048);
         let spec = Spec {
@@ -286,7 +286,7 @@ pub fn people_ready() -> bool {
     here() && !shop().broken
 }
 fn here() -> bool {
-    cfg!(test) || PEOPLE.path().is_some()
+    cfg!(feature = "testing") || PEOPLE.path().is_some()
 }
 
 /// Stay until it is known what was found in this file earlier.
@@ -408,11 +408,11 @@ fn work() {
         NEWS.notify_all();
     }
 }
-#[cfg(not(test))]
+#[cfg(not(feature = "testing"))]
 fn model() -> Option<Vec<u8>> {
     PEOPLE.path().filter(|_| PEOPLE.right()).and_then(|p| std::fs::read(p).ok())
 }
-#[cfg(test)]
+#[cfg(feature = "testing")]
 use tests::model;
 
 /// Look at picture `first` of a file and at those behind it, as long as they are what is wanted next.

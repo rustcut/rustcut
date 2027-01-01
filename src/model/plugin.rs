@@ -266,12 +266,12 @@ struct Known {
 }
 /// Without a secret that was saved nothing that comes from a file is known here.
 static KNOWN: LazyLock<Mutex<Known>> = LazyLock::new(|| Mutex::new(Known { secret: new_secret(), allowed: BTreeSet::new() }));
-#[cfg(test)]
+#[cfg(feature = "testing")]
 thread_local!(static OTHER: std::cell::RefCell<Option<Known>> = const { std::cell::RefCell::new(None) });
 
 fn known<T>(f: impl FnOnce(&mut Known) -> T) -> T {
     // a test that is another computer for a while
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     if OTHER.with_borrow(|o| o.is_some()) {
         return OTHER.with_borrow_mut(|o| f(o.as_mut().unwrap()));
     }

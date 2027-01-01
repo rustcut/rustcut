@@ -263,7 +263,7 @@ fn one_change(old: &str, o: Range<usize>, new: &str, n: Range<usize>, end: Optio
     out.push((fresh.end..n.end, From::Same(gone.end)));
 }
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests {
     use super::*;
 

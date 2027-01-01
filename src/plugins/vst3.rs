@@ -77,7 +77,7 @@ pub struct Library {
 
 impl Library {
     pub fn open(path: &Path) -> Result<Library, String> {
-        #[cfg(test)]
+        #[cfg(feature = "testing")]
         if path.starts_with(super::test_plugin::FILE) {
             return Ok(Library { factory: super::test_vst3::factory(), _file: None });
         }

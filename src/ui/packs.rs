@@ -182,11 +182,9 @@ pub(in crate::ui) fn remove(own: &Own, home: &Path) -> Result<(), String> {
     note(home, &own.item.key(), None)
 }
 
-impl Item {
-    fn fits(&self, word: &str) -> bool {
-        let all = [&self.name, &self.by, &self.pack_name, &self.words, t!(self.kind.name())].map(|s: &str| s.to_lowercase()).join(" ");
-        word.to_lowercase().split_whitespace().all(|w| all.contains(w))
-    }
+fn fits(i: &Item, word: &str) -> bool {
+    let all = [&i.name, &i.by, &i.pack_name, &i.words, t!(i.kind.name())].map(|s: &str| s.to_lowercase()).join(" ");
+    word.to_lowercase().split_whitespace().all(|w| all.contains(w))
 }
 
 impl Editor {
@@ -426,7 +424,7 @@ pub fn view(ed: &mut Editor, ui: &mut Ui, place: &str) {
     let gone = s.own.iter().map(|o| &o.item).filter(|i| !s.list.iter().any(|l| l.key() == i.key()));
     let all: Vec<Item> = s.list.iter().chain(gone).filter(of_here).cloned().collect();
     let mine = |i: &Item| !s.mine || ed.own(i).is_some();
-    let shown: Vec<Item> = all.iter().filter(|i| i.fits(&s.word) && mine(i)).cloned().collect();
+    let shown: Vec<Item> = all.iter().filter(|i| fits(i, &s.word) && mine(i)).cloned().collect();
     if let Some(e) = s.trouble.clone() {
         if shown.is_empty() {
             let area = ui.available_rect_before_wrap();

@@ -1,35 +1,15 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-// first, the others use its macros
+// t! and tf!
 #[macro_use]
-mod lang;
+extern crate rustcut_engine;
 
-mod audio;
-mod capture;
-mod checkup;
+// so crate::model is the same in both crates
+use rustcut_engine::*;
+
 mod cli;
-mod collect;
-mod crash;
-mod exchange;
-mod export;
-mod fetch;
-mod freesound;
-mod light;
-mod lock;
-mod media;
-mod memory;
-mod model;
-mod opens;
-mod packs;
-mod plugins;
 mod presence;
-mod render;
-mod speech;
-mod spell;
-mod template;
 mod ui;
-mod update;
-mod voices;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();

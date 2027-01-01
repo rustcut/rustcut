@@ -7,6 +7,15 @@ license = "GPL-3.0-only"
 repository = "https://github.com/rustcut/rustcut"
 description = "Video editor with a GPU renderer and no export paywall"
 
+# everything below the window, see src/lib.rs. The window is the program, src/main.rs
+[lib]
+name = "rustcut_engine"
+doctest = false
+
+[features]
+# what the tests of the window need of the tests below it, never in the program
+testing = []
+
 [dependencies]
 # comes with eframe anyway: files and pictures that another program has copied
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
@@ -73,6 +82,9 @@ block2 = "0.6"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSResponder", "NSScreen"] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSDictionary", "NSGeometry", "NSNotification", "NSOperation", "NSProcessInfo", "NSRange", "NSString", "NSURL", "NSUserDefaults"] }
+
+[dev-dependencies]
+rustcut = { path = ".", features = ["testing"] }
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

@@ -111,8 +111,8 @@ jobs:
             sleep 900
             echo "STILL RUNNING, this is where:"
             ps -axo pid,ppid,etime,command | grep -E 'rustcut|ffmpeg|ffprobe' | grep -v grep | cut -c1-300
-            for p in $(pgrep -f 'out/rustcut-|deps/rustcut-'); do sample $p 2 2>/dev/null | head -500; done
-            pkill -9 -f 'out/rustcut-|deps/rustcut-'
+            for p in $(pgrep -f '(out|deps)/rustcut(_engine)?-'); do sample $p 2 2>/dev/null | head -500; done
+            pkill -9 -f '(out|deps)/rustcut(_engine)?-'
           ) & w=$!
           code=0; wait $t || code=$?
           kill $w 2>/dev/null || true

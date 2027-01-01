@@ -11,7 +11,7 @@ impl Awake {
         // the inhibitor runs as long as `cat` does, and `cat` ends when the pipe closes
         let why = if screen { "--why=Recording the screen" } else { "--why=Exporting a video" };
         let words: &[&str] = match std::env::consts::OS {
-            _ if cfg!(test) => return Awake(None),
+            _ if cfg!(feature = "testing") => return Awake(None),
             "macos" => &["caffeinate", if screen { "-di" } else { "-i" }, "cat"],
             "linux" => &["systemd-inhibit", "--what=idle:sleep", "--who=rustcut", why, "cat"],
             _ => return Awake(None),

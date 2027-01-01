@@ -165,7 +165,7 @@ impl Project {
     }
 }
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests {
     use super::*;
 

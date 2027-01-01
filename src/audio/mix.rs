@@ -165,7 +165,7 @@ impl Mixer {
     }
 
     /// False when a sound was not decoded yet.
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub fn mix(&mut self, p: &Project, bank: &Bank, at: i64, way: i64, out: &mut [Frame]) -> bool {
         self.mix_to(p, bank, at, way, bytemuck::cast_slice_mut(out), 2)
     }

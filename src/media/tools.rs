@@ -152,7 +152,7 @@ const KINDS: &str = "3dostr,3g2,3gp,4xm,aa,aac,aax,ac3,ac4,ace,acm,act,adf,adp,a
     vc1test,vidc,vividas,vivo,vmd,vobsub,voc,vpk,vplayer,vqf,vvc,w64,wady,wav,wavarc,wc3movie,webm,webp_anim,\
     webp_pipe,webvtt,wsaud,wsd,wsvqa,wtv,wv,wve,xa,xbin,xbm_pipe,xmd,xmv,xpm_pipe,xvag,xwd_pipe,xwma,yop,\
     yuv4mpegpipe";
-#[cfg(test)]
+#[cfg(feature = "testing")]
 const OTHERS: [&str; 31] = [
     "alsa",
     "avs",

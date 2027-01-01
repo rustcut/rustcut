@@ -134,7 +134,7 @@ fn linux(f: &Bytes, names: bool) -> Option<(bool, bool)> {
     Some((old, whole(table)?.chunks_exact(sym).any(offers)))
 }
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests {
     use super::*;
 

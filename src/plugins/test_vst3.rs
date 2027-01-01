@@ -17,7 +17,7 @@ use vst3::{Class, ComPtr, ComRef, ComWrapper};
 // stays English
 const NAMES: [&str; 12] = ["Half", "Late", "Same", "Rounded", "Old", "Dirty", "Changed", "All", "Many", "Slow", "Crash", "Clock"];
 /// the number of the one with this name
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub fn id(name: &str) -> String {
     let i = NAMES.iter().position(|n| n.eq_ignore_ascii_case(name)).unwrap();
     format!("{:02X}", i + 1).repeat(16)

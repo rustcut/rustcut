@@ -87,12 +87,12 @@ impl Shelf {
         self.now += 1;
         self.free.retain(|t| t.1 + 8 > self.now);
     }
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub fn bytes(&self) -> usize {
         let one = |t: &wgpu::Texture| (t.width() * t.height() * t.format().block_copy_size(None).unwrap_or(4)) as usize;
         self.free.iter().map(|t| one(&t.0)).sum()
     }
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub fn len(&self) -> usize {
         self.free.len()
     }
@@ -106,7 +106,7 @@ fn which(kind: &'static EffectKind) -> Which {
 
 /// Tests take the file as it is now, so a shader can be tried without building anything: run the test program again.
 fn shader_of(kind: &EffectKind) -> std::borrow::Cow<'static, str> {
-    if cfg!(test) {
+    if cfg!(feature = "testing") {
         let root = std::path::Path::new("src/render");
         let file = kind.key.strip_prefix("to_").map_or(format!("effects/{}.wgsl", kind.key), |k| format!("transitions/{k}.wgsl"));
         if let Ok(text) = std::fs::read_to_string(root.join(file)) {
@@ -372,7 +372,7 @@ impl Chain {
         _ = gpu.device.poll(wgpu::PollType::wait_indefinitely());
     }
 
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub(super) fn made(&self, key: &str) -> bool {
         let kind = EffectKind::find(key).or(TransKind::find(key).map(|t| &t.look));
         matches!(kind.and_then(|k| self.pipes.get(&which(k))), Some(Some(_)))

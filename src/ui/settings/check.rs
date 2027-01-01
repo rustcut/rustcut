@@ -92,7 +92,7 @@ impl Check {
         self.report = Some(shared.clone());
         let (gpu, ctx, stop) = (ed.renderer.gpu.clone(), ed.ctx.clone(), self.stop.clone());
         std::thread::spawn(move || {
-            let job = std::panic::AssertUnwindSafe(|| checkup::run(&gpu, &shared, &stop, &|| ctx.request_repaint()));
+            let job = std::panic::AssertUnwindSafe(|| checkup::run(&gpu, &crate::ui::config_dir(), &shared, &stop, &|| ctx.request_repaint()));
             let _ = std::panic::catch_unwind(job);
             shared.lock().unwrap_or_else(|e| e.into_inner()).now = None;
             ctx.request_repaint();

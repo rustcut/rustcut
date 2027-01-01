@@ -40,7 +40,7 @@ impl Watch {
     pub fn stop(&self) {
         self.stop.store(true, Ordering::Relaxed);
     }
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub fn stopped(&self) -> bool {
         self.stop.load(Ordering::Relaxed)
     }

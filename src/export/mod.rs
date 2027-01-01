@@ -12,7 +12,7 @@ mod review;
 mod run;
 mod settings;
 mod stems;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;
 
 pub use awake::Awake;

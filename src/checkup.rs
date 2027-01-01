@@ -57,7 +57,7 @@ const FRAMES: i64 = 180;
 const LIMIT: Duration = Duration::from_secs(120);
 
 /// Runs to the end on the calling thread, `shared` can be read all the time.
-pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
+pub fn run(gpu: &Gpu, notes: &Path, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
     let dir = std::env::temp_dir().join(format!("rustcut-check-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let begin = |what: &str| {
@@ -74,7 +74,7 @@ pub fn run(gpu: &Gpu, shared: &Shared, stop: &AtomicBool, news: &dyn Fn()) {
     about.push(tf!("{} processor threads", std::thread::available_parallelism().map_or(0, |n| n.get())));
     about.push(tf!("{:.0} GB of memory", crate::media::memory() as f64 / (1u64 << 30) as f64));
     about.push(ffmpeg_version());
-    about.extend(crate::crash::last(&crate::ui::config_dir()).map(|c| tf!("The last crash of rustcut:\n{c}")));
+    about.extend(crate::crash::last(notes).map(|c| tf!("The last crash of rustcut:\n{c}")));
     shared.lock().unwrap().about = about;
     // without it everything below would fail one by one
     if let Some(l) = lacks() {
@@ -591,7 +591,7 @@ fn reports_name_nobody() {
 #[test]
 fn the_check_runs_to_the_end() {
     let (gpu, shared) = (Gpu::headless().unwrap(), Shared::default());
-    run(&gpu, &shared, &AtomicBool::new(false), &|| ());
+    run(&gpu, &std::env::temp_dir(), &shared, &AtomicBool::new(false), &|| ());
     let r = shared.lock().unwrap();
     println!("{}\n{}", r.summary().unwrap(), r.text());
     // a card that is busy with the other tests can give up, then the processor makes the video and it works all the same

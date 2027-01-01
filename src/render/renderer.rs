@@ -570,7 +570,7 @@ impl Renderer {
         self.now
     }
 
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub(super) fn kept_texts(&self) -> usize {
         self.texts.len() + self.letters.len()
     }

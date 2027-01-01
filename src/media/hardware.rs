@@ -18,11 +18,11 @@ struct Lost {
 
 static LOST: Mutex<Lost> = Mutex::new(Lost { codecs: BTreeSet::new(), news: None });
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub(super) static FAKE: Mutex<BTreeMap<PathBuf, (&str, &str)>> = Mutex::new(BTreeMap::new());
 
 pub(super) fn card(_file: &Path) -> (&'static str, &'static str) {
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     if let Some(f) = FAKE.lock().unwrap().get(_file) {
         return *f;
     }
@@ -195,11 +195,11 @@ pub(super) fn give_up(codec: &str, wrong: bool) {
     }
 }
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub(super) fn trust(file: &Path) {
     SEEN.lock().unwrap().insert(Whose::File(file.into()), Some(true));
 }
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub(super) fn lost(codec: &str) -> bool {
     LOST.lock().unwrap().codecs.contains(codec)
 }

@@ -8,11 +8,11 @@ use std::time::{Duration, Instant};
 /// All open decoders, by the clip they belong to, plus recent frames so scrubbing back is instant.
 #[derive(Default)]
 pub struct Pool {
-    pub(crate) streams: HashMap<u64, Stream>,
+    pub streams: HashMap<u64, Stream>,
     /// by source and frame number in the source, so both directions share them
     pub(super) recent: HashMap<(u64, i64), Arc<Frame>>,
     order: VecDeque<(u64, i64)>,
-    pub(crate) bytes: usize,
+    pub bytes: usize,
     /// bytes of recent frames to keep, 0 for exports
     pub keep: usize,
     /// what echoes need more than that in the picture that is drawn
@@ -109,7 +109,7 @@ impl Pool {
     pub fn give_past(&mut self, past: Pool) {
         self.past = Some(past.into());
     }
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub fn past(&self) -> Option<&Pool> {
         self.past.as_deref()
     }

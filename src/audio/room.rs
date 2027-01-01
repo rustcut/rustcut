@@ -213,7 +213,7 @@ pub fn room(p: &Project, bank: &Bank, h: &Hole) -> Result<(Vec<f32>, usize), Str
 }
 
 /// Write it down as a sound file with a free name.
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub fn write_sound(sound: &[Frame], dir: &Path, name: &str) -> Result<PathBuf, String> {
     write_all(bytemuck::cast_slice(sound), 2, dir, name)
 }

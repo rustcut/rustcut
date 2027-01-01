@@ -7,7 +7,10 @@ use std::sync::atomic::AtomicBool;
 
 #[test]
 #[ignore = "a process of its own, for the tests of plugins"]
-fn the_other_side() {
+fn the_other_side_of_a_plugin() {
+    other_side();
+}
+pub fn other_side() {
     if let Some(file) = std::env::var_os("RUSTCUT_TEST_PLUGIN") {
         let look = std::env::var("RUSTCUT_TEST_LOOK").is_ok_and(|l| l == "true");
         _ = if look { super::look(file.as_ref()) } else { run(file.as_ref()) };

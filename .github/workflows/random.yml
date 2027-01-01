@@ -45,4 +45,4 @@ jobs:
           set -o pipefail
           export FUZZ_SEED=${BEGIN:-$(( $(date +%s) * 1000 ))}
           echo "begins with FUZZ_SEED=$FUZZ_SEED"
-          cargo test --locked -- ${{ matrix.tests }} --nocapture 2>&1 | tee log.txt | grep -vE 'ALSA|^    "' || { grep -a FUZZ_SEED= log.txt | tail -20; exit 1; }
+          cargo test --locked --no-fail-fast -- ${{ matrix.tests }} --nocapture 2>&1 | tee log.txt | grep -vE 'ALSA|^    "' || { grep -a FUZZ_SEED= log.txt | tail -20; exit 1; }

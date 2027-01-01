@@ -122,16 +122,16 @@ pub fn effect_allowed(text: &str) -> bool {
     ALLOWED.lock().unwrap().contains(&effect_sum(text))
 }
 
-#[cfg(not(test))]
+#[cfg(not(feature = "testing"))]
 static ALL: Mutex<Vec<EffectFile>> = Mutex::new(Vec::new());
 // tests run side by side, each has its own
-#[cfg(test)]
+#[cfg(feature = "testing")]
 thread_local!(static ALL: Mutex<Vec<EffectFile>> = const { Mutex::new(Vec::new()) });
 
 fn all<T>(f: impl FnOnce(&mut Vec<EffectFile>) -> T) -> T {
-    #[cfg(not(test))]
+    #[cfg(not(feature = "testing"))]
     return f(&mut ALL.lock().unwrap());
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     ALL.with(|a| f(&mut a.lock().unwrap()))
 }
 static CHANGES: AtomicUsize = AtomicUsize::new(0);
