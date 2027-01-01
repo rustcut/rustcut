@@ -425,3 +425,11 @@ fn play(ed: &Editor, ui: &Ui, paint: &Painter, st: &mut State, f: &Moment, m: &M
     paint.image(tex.id(), Rect::from_center_size(rect.center(), tex.resolution_vec2() * k), whole, Color32::WHITE);
     ui.ctx().request_repaint_after(Duration::from_secs_f64(1.0 / FOOTAGE_RATE as f64));
 }
+
+#[cfg(test)]
+impl Editor {
+    /// names of the files that were found, the best first
+    pub fn footage_files(&self) -> Vec<String> {
+        self.footage.answer.found.iter().filter_map(|f| Some(self.media_of_moment(f)?.name.clone())).collect()
+    }
+}

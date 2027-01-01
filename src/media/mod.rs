@@ -30,6 +30,8 @@ mod trace_tests;
 mod tracker;
 
 pub use cache::*;
+#[cfg(feature = "testing")]
+pub use find::tests as coloured;
 pub use find::*;
 pub use frame::*;
 pub use hardware::*;

@@ -156,7 +156,7 @@ impl Net {
 
     // stays English
     /// What is in a picture: red, green and blue, as wide as high.
-    pub fn see(&self, crew: &Crew, rgb: &[u8]) -> Vec<f32> {
+    pub(super) fn see(&self, crew: &Crew, rgb: &[u8]) -> Vec<f32> {
         let places = &self.small["vision_model.embeddings.position_embedding.weight"];
         let deep = self.small["vision_model.post_layernorm.bias"].len();
         let many = (places.len() / deep).isqrt();
@@ -182,7 +182,7 @@ impl Net {
     }
 
     /// What is meant by a sentence, in any language.
-    pub fn say(&self, crew: &Crew, text: &str) -> Vec<f32> {
+    pub(super) fn say(&self, crew: &Crew, text: &str) -> Vec<f32> {
         self.say_tokens(crew, &self.tokens(text))
     }
     // stays English

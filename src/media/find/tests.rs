@@ -1,10 +1,13 @@
 //! Tests look at the colour of a picture and need no download. With RUSTCUT_FIND=file the real network looks.
 use super::net;
 use crate::media::people::net::Crew;
+use crate::media::{probe, tests::make};
+use crate::model::Media;
+use std::path::Path;
 #[cfg(test)]
 use {
     super::*,
-    crate::media::tests::{clear, dir, make},
+    crate::media::tests::{clear, dir},
 };
 
 pub enum Net {
@@ -43,8 +46,7 @@ impl Net {
 }
 
 /// Three seconds of each colour, with something dark in it.
-#[cfg(test)]
-fn film(to: &Path, colours: &[&str]) -> Media {
+pub fn film(to: &Path, colours: &[&str]) -> Media {
     let yuv = |c: &str| ["red", "green", "blue"].iter().position(|k| *k == c).map(|i| [[81, 90, 240], [145, 54, 34], [41, 240, 110]][i]).unwrap();
     let plane = |i: usize| {
         let of = |(n, c): (usize, &&str)| format!("{}*between(T,{},{}.99)", yuv(c)[i], n * 3, n * 3 + 2);
