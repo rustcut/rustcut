@@ -1859,9 +1859,6 @@ msgstr "На миг превращается в печатный комикс"
 msgid "manga anime impact frame halftone cartoon pop art"
 msgstr "манга аниме импакт кадр точки мультик поп-арт"
 
-msgid "Highlight"
-msgstr "Крутой момент"
-
 msgid "Slows down, closes in and sends out a ring"
 msgstr "Замедляется, приближает и пускает волну"
 

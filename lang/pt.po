@@ -1858,9 +1858,6 @@ msgstr ""
 msgid "manga anime impact frame halftone cartoon pop art"
 msgstr ""
 
-msgid "Highlight"
-msgstr ""
-
 msgid "Slows down, closes in and sends out a ring"
 msgstr ""
 
