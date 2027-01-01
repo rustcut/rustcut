@@ -18,6 +18,8 @@ pub enum Size {
 #[serde(default)]
 pub struct Choice {
     pub format: Format,
+    /// the same again in these, see `others`
+    pub also: Vec<Format>,
     pub size: Size,
     /// None: as the project
     pub fps: Option<Fps>,
@@ -46,6 +48,7 @@ impl Default for Choice {
     fn default() -> Self {
         Choice {
             format: Format::H264,
+            also: vec![],
             size: Size::Project,
             fps: None,
             quality: GOOD,
@@ -103,6 +106,31 @@ impl Choice {
         (w / 2 * 2, h / 2 * 2) // video formats only know even sizes
     }
 
+    /// one of each kind of file, there is no use in an MP4 beside an MP4
+    pub fn can_also(&self) -> impl Iterator<Item = Format> {
+        let coded = |f: Format| f.video() && !f.editing();
+        let same = move |a: Format, b: Format| a.ext() == b.ext() || coded(a) && coded(b);
+        let own = self.format;
+        [Format::H264, Format::ProRes, Format::Gif, Format::Mp3, Format::Wav, Format::Flac, Format::Png]
+            .into_iter()
+            .filter(move |f| !same(*f, own))
+    }
+
+    /// The other files that are wanted from the same press of the button. A GIF gets a size that one can send.
+    pub fn others(&self, shape: (u32, u32)) -> Vec<Choice> {
+        let of = |format| {
+            let mut c = Choice { format, also: vec![], encoder: String::new(), by_rate: false, mkv: false, stems: None, ..self.clone() };
+            if format == Format::Gif {
+                let (w, h) = self.size_of(shape);
+                let k = (480.0 / w.min(h).max(1) as f64).min(1.0);
+                c.size = Size::Exact((w as f64 * k).round() as u32, (h as f64 * k).round() as u32);
+                c.fps = Some(Fps { num: 20, den: 1 });
+            }
+            c
+        };
+        self.can_also().filter(|f| self.also.contains(f)).map(of).collect()
+    }
+
     /// the parts the sound can be written in, None when it is one file anyway
     fn parts(&self, p: &Project) -> Option<By> {
         self.stems.filter(|by| matches!(self.format, Format::Wav | Format::Flac) && stems(p, *by).len() > 1)
@@ -139,6 +167,17 @@ impl Choice {
             ..Settings::new(p, path, self.format)
         }
     }
+}
+
+#[test]
+fn one_press_and_several_files() {
+    let p = Project { w: 1080, h: 1920, ..Default::default() };
+    let also = vec![Format::Hevc, Format::Gif, Format::Mp3, Format::H264];
+    let c = Choice { also, encoder: "libx264".into(), by_rate: true, mkv: true, ..Default::default() };
+    let all: Vec<_> = c.others((p.w, p.h)).iter().map(|o| o.settings(&p, 0, o.target(&p, Path::new("a"), "b"))).collect();
+    assert_eq!(all.iter().map(|s| s.path.clone()).collect::<Vec<_>>(), [Path::new("a/b.gif"), Path::new("a/b.mp3")]);
+    assert_eq!((all[0].w, all[0].h, all[0].fps.num, all[0].bitrate, &all[0].encoder[..]), (480, 852, 20, None, ""));
+    assert!(Choice { format: Format::Frames, ..c }.can_also().all(|f| f != Format::Png));
 }
 
 #[test]

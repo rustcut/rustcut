@@ -87,13 +87,13 @@ impl State {
     }
 }
 
-pub(super) fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, set: Settings) {
+pub(super) fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, all: Vec<Settings>) {
     let open = Arc::ptr_eq(p, &ed.p);
     crate::ui::plugins::catch_up(ed);
     let p = &if open { ed.p.clone() } else { p.clone() };
     ed.settings.export.folder = PathBuf::from(st.folder.trim());
     ed.save_settings();
-    add(ed, st, p, set);
+    all.into_iter().for_each(|set| add(ed, st, p, set));
 }
 
 fn add(ed: &Editor, st: &mut State, p: &Arc<Project>, set: Settings) {

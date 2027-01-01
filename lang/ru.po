@@ -7690,6 +7690,9 @@ msgstr ", только выделенный отрезок"
 msgid ", {bits} bit"
 msgstr ", {bits} бит"
 
+msgid ", also as {}"
+msgstr ", ещё и {}"
+
 msgid "{what}, about {}"
 msgstr "{what}, около {}"
 
@@ -7818,6 +7821,18 @@ msgstr "Лучшее"
 msgid "Hard to tell from the original, large file"
 msgstr "Трудно отличить от оригинала, большой файл"
 
+msgid "Format"
+msgstr "Формат"
+
+msgid "Also as"
+msgstr "Ещё как"
+
+msgid "One press of the button makes all of these files, one after the other"
+msgstr "Одно нажатие, и все эти файлы готовятся по очереди"
+
+msgid "A small one to send: 480 pixels, 20 pictures a second"
+msgstr "Небольшой, чтобы отправить: 480 пикселей, 20 кадров в секунду"
+
 msgid "One mix"
 msgstr "Один микс"
 
@@ -7871,9 +7886,6 @@ msgstr "имя нового пресета"
 
 msgid "Save these settings"
 msgstr "Сохранить эти настройки"
-
-msgid "Format"
-msgstr "Формат"
 
 msgid "Plays everywhere"
 msgstr "Играет везде"
@@ -8080,6 +8092,12 @@ msgstr "Не удалось"
 
 # ---------- ui/export/replace.rs ----------
 
+msgid "Replace {} files?"
+msgstr "Заменить файлы: {}?"
+
+msgid "These are already in this folder: {names}. Replacing them can't be undone."
+msgstr "Такие уже есть в этой папке: {names}. Вернуть их после замены нельзя."
+
 msgid "Replace {}?"
 msgstr "Заменить {}?"
 
@@ -8088,6 +8106,9 @@ msgstr "{size}, изменён {}"
 
 msgid "There is already a file with this name in this folder: {old}. Replacing it can't be undone."
 msgstr "Файл с таким именем уже есть в этой папке: {old}. Замену нельзя отменить."
+
+msgid "Keep all"
+msgstr "Оставить все"
 
 msgid "Keep both"
 msgstr "Оставить оба"
@@ -9274,6 +9295,9 @@ msgstr "В "
 msgid "This version does not know this material. It stays in the project for one that does."
 msgstr "Эта версия не знает такого материала. Он останется в проекте для той, которая знает."
 
+msgid "With a font of your own: Text, “Running clock” or “Time left”"
+msgstr "Со своим шрифтом: Текст, «Бегущее время» или «Обратный отсчёт»"
+
 msgid "It then ends on the last number"
 msgstr "Тогда он закончится на последней цифре"
 
@@ -10256,6 +10280,15 @@ msgstr "Строка за строкой"
 
 msgid "Write a number into the text, and it counts up to it."
 msgstr "Впишите в текст число, и счётчик дойдёт до него."
+
+msgid "Seconds are counted here, 90 is 1:30"
+msgstr "Здесь секунды, 90 это 1:30"
+
+msgid "One second of it takes one second, and the clip is long enough for all of it"
+msgstr "Секунда на часах идёт ровно секунду, и клипа хватает на весь отсчёт"
+
+msgid "Let it run like a clock"
+msgstr "Пусть идёт как часы"
 
 msgid "The distance from the end of one copy to the beginning of the next. 100 % is the whole picture, so only one is there"
 msgstr "Расстояние от конца одной копии до начала следующей. 100 % — это весь кадр, поэтому копия только одна"
@@ -11463,6 +11496,18 @@ msgstr "Счётчик"
 
 msgid "counter count up statistics subscribers views money"
 msgstr "счётчик счёт статистика подписчики просмотры деньги"
+
+msgid "Running clock"
+msgstr "Бегущее время"
+
+msgid "timer stopwatch time seconds minutes count up font"
+msgstr "таймер секундомер часы время секунды минуты шрифт"
+
+msgid "Time left"
+msgstr "Обратный отсчёт"
+
+msgid "timer countdown clock seconds minutes count down font"
+msgstr "таймер отсчёт осталось часы время секунды минуты шрифт"
 
 msgid "Chapter"
 msgstr "Глава"
@@ -13237,9 +13282,6 @@ msgstr "Такое название уже есть"
 msgid "Save as a file to share"
 msgstr "Сохранить в файл, чтобы поделиться"
 
-msgid "could not save: {}"
-msgstr "не удалось сохранить: {}"
-
 msgid "Delete {} for good"
 msgstr "Удалить {} навсегда"
 
@@ -14272,6 +14314,9 @@ msgstr "Выберите шаблон, перетащите в него свои
 
 msgid "Any project becomes a template: File, Save as a template"
 msgstr "Шаблоном станет любой проект: Файл, Сохранить как шаблон"
+
+msgid "could not save: {}"
+msgstr "не удалось сохранить: {}"
 
 msgid "Its card shows the picture that is in the player now, and a small preview of the whole video while the mouse is on it."
 msgstr "На обложке будет кадр, который сейчас в плеере, а под мышкой в ней идёт всё видео в маленьком размере."

@@ -63,7 +63,7 @@ pub struct State {
     /// whether there is a file with this name, and a folder for it, looked up now and then
     exists: Option<(PathBuf, Instant, bool, bool)>,
     /// waits for an answer about the file it would replace
-    ask: Option<export::Settings>,
+    ask: Option<Vec<export::Settings>>,
     preset: String,
     presets: usize,
     shot: Shot,
@@ -241,8 +241,7 @@ fn summary(p: &Project, set: &export::Settings) -> String {
 }
 
 /// does the file get the mark of rustcut?
-fn marked(ed: &Editor) -> bool {
-    let format = ed.settings.export.format;
+fn marked(ed: &Editor, format: Format) -> bool {
     ed.settings.mark && (format.video() || format == Format::Gif)
 }
 
@@ -271,7 +270,7 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     ui.add_space(4.0);
     ui.horizontal_top(|ui| {
         if ui.available_width() > 700.0 {
-            let mark = marked(ed);
+            let mark = marked(ed, ed.settings.export.format);
             let bare = st.bare.take().filter(|b| Arc::ptr_eq(&b.0, &p) && b.1 == st.apart && b.2 == mark).unwrap_or_else(|| {
                 let mut q = (*p).clone();
                 q.hide_captions(&st.apart.iter().cloned().collect::<Vec<_>>());
@@ -291,7 +290,7 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     ui.add_space(6.0);
     fold(ui, "More", "export", |ui| {
         // the button below has to stay on screen in a small window
-        let room = (ui.ctx().content_rect().height() - 390.0).max(120.0);
+        let room = (ui.ctx().content_rect().height() - 460.0).max(120.0);
         egui::ScrollArea::vertical().max_height(room).show(ui, |ui| {
             let grid = egui::Grid::new("export more").num_columns(2).spacing(vec2(12.0, 8.0));
             grid.show(ui, |ui| expert(ed, st, &p, known.as_deref(), ui));
@@ -302,9 +301,14 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     let c = ed.settings.export.clone();
     let path = target(st, &c, &p);
     let mut set = c.settings(&p, head, path.clone());
-    set.mark = marked(ed);
+    set.mark = marked(ed, c.format);
     set.captions = p.caption_names().into_iter().map(|n| n.0).filter(|n| st.apart.contains(n)).collect();
     let (from, to) = p.part(set.range);
+    let others: Vec<export::Settings> = c
+        .others((p.w, p.h))
+        .iter()
+        .map(|o| export::Settings { mark: marked(ed, o.format), captions: set.captions.clone(), ..o.settings(&p, head, target(st, o, &p)) })
+        .collect();
     let secs = p.fps.secs(if c.format == Format::Png { 1 } else { to - from }).max(0.0);
     let frames = (secs * set.fps.f64()).round() as i64;
     if st.exists.as_ref().is_none_or(|e| e.0 != path || e.1.elapsed() > Duration::from_secs(2)) {
@@ -337,8 +341,12 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
             let long = if c.format == Format::Png { String::new() } else { tf!(", {} long", clock(secs)) };
             let part = if c.marked && set.range.is_some() { t!(", marked range only") } else { "" };
             let deep = set.sound_bits().map_or(String::new(), |bits| tf!(", {bits} bit"));
-            let what = format!("{what}{deep}{long}{part}");
-            ui.label(tf!("{what}, about {}", size_name(estimate(&set, frames) * files(&p, &set) as u64)));
+            let names: Vec<_> = others.iter().map(|s| s.format.ext().to_uppercase()).collect();
+            let also = if names.is_empty() { String::new() } else { tf!(", also as {}", names.join(", ")) };
+            let what = format!("{what}{deep}{long}{part}{also}");
+            let frames_of = |s: &export::Settings| if s.format == Format::Png { 1 } else { (secs * s.fps.f64()).round() as i64 };
+            let more: u64 = others.iter().map(|s| estimate(s, frames_of(s))).sum();
+            ui.label(tf!("{what}, about {}", size_name(estimate(&set, frames) * files(&p, &set) as u64 + more)));
             let note = if let Some(t) = trouble {
                 RichText::new(t).color(theme::BAD)
             } else if let Some(free) = (st.waits_for(&path) || exists && set.folder()).then(|| st.free(&set)).flatten() {
@@ -349,7 +357,7 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                     path.file_name().unwrap_or_default().to_string_lossy()
                 ))
                 .color(theme::KEY)
-            } else if c.format == Format::Gif && secs > 30.0 {
+            } else if (c.format == Format::Gif || others.iter().any(|s| s.format == Format::Gif)) && secs > 30.0 {
                 RichText::new(t!("Long GIFs get huge and need a lot of memory. It is better to mark a short range.")).color(theme::KEY)
             } else if set.folder() {
                 RichText::new(tf!("The folder will be called {}.", queue::name(&path))).color(theme::DIM)
@@ -371,13 +379,16 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
             crate::ui::tutorial::spot(ui, "export_now", r.rect);
             if r.clicked() {
                 // look again, the file may be there since a moment ago
-                if st.waits_for(&set.path) || set.folder() && set.path.exists() {
-                    set.path = st.free(&set).unwrap_or(set.path);
-                    begin(ed, st, &p, set);
-                } else if set.path.exists() {
-                    st.ask = Some(set);
+                let mut all: Vec<_> = [set].into_iter().chain(others).collect();
+                for s in &mut all {
+                    if st.waits_for(&s.path) || s.folder() && s.path.exists() {
+                        s.path = st.free(s).unwrap_or(std::mem::take(&mut s.path));
+                    }
+                }
+                if all.iter().any(|s| s.path.exists()) {
+                    st.ask = Some(all);
                 } else {
-                    begin(ed, st, &p, set);
+                    begin(ed, st, &p, all);
                 }
             }
         });
@@ -507,6 +518,7 @@ fn simple(ed: &mut Editor, st: &mut State, p: &Project, ui: &mut Ui) {
 
     ending(ed, p, ui);
     let c = &mut ed.settings.export;
+    formats(c, ui);
     if c.format.sound_only() {
         if c.format != Format::Mp3 {
             parts(c, p, ui);
@@ -575,6 +587,33 @@ fn simple(ed: &mut Editor, st: &mut State, p: &Project, ui: &mut Ui) {
     }
     ui.end_row();
     captions(st, p, ui);
+}
+
+/// what it is written as, and what else comes with it
+fn formats(c: &mut Choice, ui: &mut Ui) {
+    ui.weak(t!("Format"));
+    let name = Format::ALL.iter().find(|f| f.0 == c.format).unwrap().1;
+    dropdown("format", WIDE, t!(name)).show_ui(ui, |ui| {
+        for (f, name, _) in Format::ALL {
+            ui.selectable_value(&mut c.format, f, t!(name));
+        }
+    });
+    ui.end_row();
+    ui.weak(t!("Also as")).on_hover_text(t!("One press of the button makes all of these files, one after the other"));
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        for f in c.can_also().collect::<Vec<_>>() {
+            let on = c.also.contains(&f);
+            let hint = match f {
+                Format::Gif => t!("A small one to send: 480 pixels, 20 pictures a second"),
+                f => t!(Format::ALL.iter().find(|x| x.0 == f).unwrap().1),
+            };
+            if ui.selectable_label(on, f.ext().to_uppercase()).on_hover_text(hint).clicked() {
+                if on { c.also.retain(|x| *x != f) } else { c.also.push(f) }
+            }
+        }
+    });
+    ui.end_row();
 }
 
 fn parts(c: &mut Choice, p: &Project, ui: &mut Ui) {
@@ -661,16 +700,6 @@ fn expert(ed: &mut Editor, st: &mut State, p: &Project, known: Option<&[&'static
         if ui.add_enabled(!name.is_empty(), egui::Button::new(t!("Save these settings"))).clicked() {
             presets.insert(name, Choice { folder: PathBuf::new(), marked: false, ..c.clone() });
             st.preset.clear();
-        }
-    });
-    ui.end_row();
-
-    ui.weak(t!("Format"));
-    let name = Format::ALL.iter().find(|f| f.0 == c.format).unwrap().1;
-    let name = t!(name);
-    dropdown("format", 320.0, name).show_ui(ui, |ui| {
-        for (f, name, _) in Format::ALL {
-            ui.selectable_value(&mut c.format, f, t!(name));
         }
     });
     ui.end_row();

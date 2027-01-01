@@ -4,40 +4,56 @@ use crate::ui::widgets::{big, main, modal};
 use eframe::egui::{self, RichText};
 use std::time::SystemTime;
 
-/// There is a file with this name already. Nothing happens to it without a clear yes.
+/// There are files with these names already. Nothing happens to them without a clear yes.
 pub fn show(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
-    let Some(set) = &st.ask else { return };
+    let Some(all) = &st.ask else { return };
     let name = |p: &std::path::Path| p.file_name().unwrap_or_default().to_string_lossy().into_owned();
-    let free = st.free(set);
-    let old = std::fs::metadata(&set.path).ok();
+    let there: Vec<_> = all.iter().filter(|s| s.path.exists()).collect();
+    // it went away while the question was there
+    let set = there.first().copied().unwrap_or(&all[0]);
     let mut go = None;
     let r = modal(ctx, "replace export", 420.0, |ui| {
-        ui.heading(tf!("Replace {}?", name(&set.path)));
-        let age = old.as_ref().and_then(|m| m.modified().ok()).and_then(|t| SystemTime::now().duration_since(t).ok());
-        let size = size_name(old.map_or(0, |m| m.len()));
-        let old = age.map_or(size.clone(), |a| tf!("{size}, from {}", ago(a.as_secs())));
-        ui.label(RichText::new(tf!("There is already a file with this name in this folder: {old}. Replacing it can't be undone.")).weak());
+        let text = if there.len() > 1 {
+            ui.heading(tf!("Replace {} files?", there.len()));
+            let names = there.iter().map(|s| name(&s.path)).collect::<Vec<_>>().join(", ");
+            tf!("These are already in this folder: {names}. Replacing them can't be undone.")
+        } else {
+            ui.heading(tf!("Replace {}?", name(&set.path)));
+            let old = std::fs::metadata(&set.path).ok();
+            let age = old.as_ref().and_then(|m| m.modified().ok()).and_then(|t| SystemTime::now().duration_since(t).ok());
+            let size = size_name(old.map_or(0, |m| m.len()));
+            let old = age.map_or(size.clone(), |a| tf!("{size}, from {}", ago(a.as_secs())));
+            tf!("There is already a file with this name in this folder: {old}. Replacing it can't be undone.")
+        };
+        ui.label(RichText::new(text).weak());
         ui.add_space(10.0);
         ui.horizontal(|ui| {
-            if let Some(free) = &free
-                && ui.add(main("Keep both")).on_hover_text(tf!("Export as {}", name(free))).clicked()
+            let keep = if there.len() > 1 { t!("Keep all") } else { t!("Keep both") };
+            if let Some(free) = st.free(set)
+                && ui.add(main(keep)).on_hover_text(tf!("Export as {}", name(&free))).clicked()
             {
-                go = Some((free.clone(), false));
+                go = Some(false);
             }
             if ui.add(big("Replace")).clicked() {
-                go = Some((set.path.clone(), true));
+                go = Some(true);
             }
             if ui.add(big("Cancel")).clicked() {
                 ui.close();
             }
         });
     });
-    if let Some((path, replace)) = go {
-        let set = crate::export::Settings { path, replace, ..st.ask.take().unwrap() };
+    if let Some(replace) = go {
+        let mut all = st.ask.take().unwrap();
+        for s in all.iter_mut().filter(|s| s.path.exists()) {
+            s.replace = replace;
+            if !replace {
+                s.path = st.free(s).unwrap_or(std::mem::take(&mut s.path));
+            }
+        }
         // from inside of a compound clip it is still the whole video
         let main = st.main.as_ref().filter(|m| !st.inner && std::sync::Arc::ptr_eq(&m.0, &ed.p));
         let p = main.map_or_else(|| ed.p.clone(), |m| m.1.clone());
-        begin(ed, st, &p, set);
+        begin(ed, st, &p, all);
     } else if r.should_close() {
         st.ask = None;
     }

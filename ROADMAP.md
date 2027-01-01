@@ -10,16 +10,16 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 |---|---|---|---|---|
 | 0.1 | Cut a real video and export it | 44 | 3 | 47 |
 | 0.2 | Animate anything: keyframes, tweens, speed ramps | 27 | 2 | 29 |
-| 0.3 | Effects, masks, green screen, transitions, 3D | 23 | 10 | 33 |
+| 0.3 | Effects, masks, green screen, transitions, 3D | 24 | 9 | 33 |
 | 0.4 | Text, speech to text, captions, editing by transcript | 17 | 7 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
 | 0.7 | Large projects and several cameras | 7 | 11 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 4 | 3 | 14 |
-| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 14 | 14 | 35 |
+| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 15 | 14 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 6 | 12 | 27 |
 
-**Until production:** 167 of 270 done, 73 started.
+**Until production:** 169 of 270 done, 72 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -143,7 +143,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] Solid colour, gradient, noise and pattern generators. *So far: 38 ready ones under Materials, also paper, film, lights, stars and colour bars.*
 - [x] Stickers, emoji, GIFs and Lottie animations. *All emoji, GIF, APNG and WebP that go round, Lottie as .json and .lottie, and the .tgs of Telegram. Texts, expressions and effects in a Lottie are not drawn.*
 - [x] Split screens, picture in picture and gameplay with webcam from ready-made layouts
-- [ ] Progress bar, timer and countdown. *So far: all three are there, with one look each for the timer and the countdown. Their figures are our own, another font is not possible yet.*
+- [x] Progress bar, timer and countdown. *Under Text a running clock and the time left come in any font.*
 
 **Masks and keying**
 - [x] Shape and pen masks with feather, expand, invert and combine
@@ -295,7 +295,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Exchange and delivery**
 - [ ] Import of CapCut projects, as far as their format allows
-- [ ] Export queue, presets, and several formats from one export. *So far: presets, and a queue: what is exported while an export runs waits its turn, in the state the project had then. Each format is its own entry. Closing rustcut forgets those that wait, it says so first.*
+- [ ] Export queue, presets, and several formats from one export. *So far: presets, and a queue: what is exported while an export runs waits its turn, in the state the project had then. One press can make several formats. Closing rustcut forgets those that wait, it says so first.*
 - [ ] Export without re-encoding where a clip was only cut
 - [x] ProRes, DNxHR, transparent video, image sequences and separate audio stems
 - [ ] Chapters, metadata, cover image and several audio tracks. *So far: chapters from markers.*
@@ -361,7 +361,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 **Plugins**
 - [ ] Large transition library, ours and from others. *So far: 56 of ours in eight groups, others can be added as files.*
 - [x] Shader effects and transitions as a single file, reloaded while you edit it. They go along in the project, wait there for a yes on another computer, and a bad one can not hang the program
-- [ ] Saved animations and saved sets of effects bring the files of their effects along, as projects do
+- [x] Saved animations and saved sets of effects bring the files of their effects along, as projects do
 - [ ] VST3, CLAP and VST2 plugins for sound. *So far: CLAP, VST3 and VST2 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*
 
 **Library**
@@ -408,7 +408,7 @@ rustcut counts as production ready when every box above and below is ticked.
 **Everyone can use it**
 - [ ] Full keyboard control, screen reader support, high contrast, reduced motion and colour-blind safe scopes
 - [ ] First-start tour, help inside the app, user guide and video tutorials. *So far: the tour, in the real window on an example film.*
-- [ ] Double click on a project opens it, and videos offer "Open with rustcut". *So far: projects open everywhere, videos offer it on a Mac.*
+- [ ] Double click on a project opens it, and videos offer "Open with rustcut". *So far: built for all three, nobody has tried it by hand on Windows, and on Linux only what it writes was looked at.*
 
 **It is ready to hand out**
 - [ ] Installer and portable zip, signed so Windows does not warn about them. *So far: portable zip, 49 MB with ffmpeg and speech inside, not signed.*
