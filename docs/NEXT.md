@@ -1,6 +1,6 @@
 # Where to go on
 
-Written on 27 December 2026, when work paused, and brought up to 0.5.0-beta.2 on 1 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
+Written on 27 December 2026, when work paused, and brought up to 0.5.0-beta.3 on 1 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
 
 ## First: what people report
 
@@ -40,6 +40,9 @@ What a person hits goes before anything below. These parts are new and were only
 | Morph cut | A real graphics card, more than one interview |
 | A song taken apart | A real graphics card, the Mac |
 | For weak computers | A real weak laptop |
+| Rough cut, search by description | Phone footage, 4K, HDR, hours of it, a real song, Windows and the Mac |
+| The eleven sounds made by rustcut | Ears |
+| Datamosh, displacement | A real graphics card, Windows and the Mac |
 | Control by an AI | Windows and the Mac, Claude Desktop, real footage |
 | The export window with goals | Windows and the Mac, uploads of its files |
 | Installers | The setup was tried by a script on Windows, the disk image by one on a Mac, the .deb not at all as a whole |

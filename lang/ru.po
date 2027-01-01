@@ -2653,6 +2653,70 @@ msgstr "зеркало треугольники узор симметрия пс
 msgid "Edges"
 msgstr "Края"
 
+msgid "Displacement"
+msgstr "Смещение"
+
+msgid "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric"
+msgstr "смещение карта смещения искажение по картинке текстура преломление жар вода дым стекло жидкость ткань"
+
+msgid "Pattern"
+msgstr "Узор"
+
+msgid "Smoke"
+msgstr "Дым"
+
+msgid "Heat"
+msgstr "Жар"
+
+msgid "Rings"
+msgstr "Кольца"
+
+msgid "Shards"
+msgstr "Осколки"
+
+msgid "Fabric"
+msgstr "Ткань"
+
+msgid "Blocks"
+msgstr "Блоки"
+
+msgid "Goes by"
+msgstr "По чему"
+
+msgid "Red and green"
+msgstr "Красный и зелёный"
+
+msgid "Slopes"
+msgstr "Перепады"
+
+msgid "Across"
+msgstr "Поперёк"
+
+msgctxt "key"
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Moves"
+msgstr "Движется"
+
+msgid "Direction"
+msgstr "Направление"
+
+msgid "Colour split"
+msgstr "Расслоение цвета"
+
+msgid "Mirrored"
+msgstr "Зеркально"
+
+msgid "Repeated"
+msgstr "Повтор"
+
+msgid "Empty"
+msgstr "Пусто"
+
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
@@ -2730,22 +2794,12 @@ msgstr "Моушн-тайл"
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
 msgstr "плитка повтор зеркало прокрутка скролл сдвиг сетка эдит амв монтаж"
 
-msgid "Direction"
-msgstr "Направление"
-
 msgctxt "key"
 msgid "Up"
 msgstr "Вверх"
 
 msgid "Up"
 msgstr "Вверх"
-
-msgctxt "key"
-msgid "Down"
-msgstr "Вниз"
-
-msgid "Down"
-msgstr "Вниз"
 
 msgctxt "place"
 msgid "Left"
@@ -2780,9 +2834,6 @@ msgstr "Вправо"
 
 msgid "Right"
 msgstr "Справа"
-
-msgid "Mirrored"
-msgstr "Зеркально"
 
 msgid "Panels"
 msgstr "Панели"
@@ -2864,12 +2915,6 @@ msgstr "глитч датамош сбой сигнала блоки сжати�
 msgid "How often"
 msgstr "Как часто"
 
-msgid "Blocks"
-msgstr "Блоки"
-
-msgid "Colour split"
-msgstr "Расслоение цвета"
-
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "глюк сбой ошибка помехи полосы разрыв киберпанк хакер эдит амв фонк монтаж"
 
@@ -2890,6 +2935,36 @@ msgstr "Светлое"
 
 msgid "What is dark"
 msgstr "Тёмное"
+
+msgid "Datamosh"
+msgstr "Датамош"
+
+msgid "data mosh bloom smear pixel drag missing key frames p-frame i-frame compression broken video melt glitch art"
+msgstr "датамош размазать пиксели тянутся без ключевых кадров сжатие сломанное видео плавится глитч"
+
+msgid "Smear"
+msgstr "Размазать"
+
+msgid "Held picture"
+msgstr "Старый кадр"
+
+msgid "Movement"
+msgstr "Движение"
+
+msgid "Holds"
+msgstr "Держится"
+
+msgid "Heals"
+msgstr "Проходит за"
+
+msgid "Again every"
+msgstr "Повтор каждые"
+
+msgid "Begins at"
+msgstr "Начинается с"
+
+msgid "New picture"
+msgstr "Новый кадр"
 
 # ---------- model/effects/key.rs ----------
 
@@ -3100,9 +3175,6 @@ msgstr "Искры"
 msgid "embers fire flying glow ash campfire"
 msgstr "угли огонь летят свечение пепел костёр"
 
-msgid "Smoke"
-msgstr "Дым"
-
 msgid "fog mist haze steam cloud"
 msgstr "туман дымка пар облако"
 
@@ -3262,9 +3334,6 @@ msgstr "Состоит из"
 
 msgid "0 and 1"
 msgstr "0 и 1"
-
-msgid "Movement"
-msgstr "Движение"
 
 # ---------- model/effects/shadow.rs ----------
 
@@ -3794,9 +3863,6 @@ msgstr "Шторка по яркости"
 msgid "ink brush blinds dots spiral picture matte pattern gradient"
 msgstr "чернила кисть жалюзи точки спираль картинка узор градиент"
 
-msgid "Pattern"
-msgstr "Узор"
-
 msgid "Brush"
 msgstr "Кисть"
 
@@ -3919,6 +3985,9 @@ msgstr "Зеркала"
 
 msgid "digital error broken data tv"
 msgstr "цифровые помехи сбой данные тв"
+
+msgid "data mosh smear pixel drag missing key frame compression broken video melt"
+msgstr "датамош размазать пиксели тянутся без ключевого кадра сжатие сломанное видео плавится"
 
 msgid "tape video recorder tracking noise retro 80s 90s roll"
 msgstr "кассета видик помехи ретро 80-е 90-е плёнка"
@@ -4860,6 +4929,41 @@ msgstr "Контроллер"
 msgid "Adjustment layer"
 msgstr "Корректирующий слой"
 
+# ---------- model/ready.rs ----------
+
+msgid "Heat haze"
+msgstr "Марево"
+
+msgid "hot air desert fire asphalt shimmer mirage flimmer"
+msgstr "жар горячий воздух пустыня огонь асфальт мираж дрожит"
+
+msgid "Under water"
+msgstr "Под водой"
+
+msgid "sea pool underwater waves caustics dive"
+msgstr "море бассейн вода волны блики нырнуть"
+
+msgid "Through smoke"
+msgstr "Сквозь дым"
+
+msgid "fog steam ghost dream melt swirl"
+msgstr "туман пар призрак сон плавится клубы"
+
+msgid "Broken glass"
+msgstr "Битое стекло"
+
+msgid "shattered shards cracked mirror window splinter"
+msgstr "разбитое осколки трещины зеркало окно"
+
+msgid "Liquid beat"
+msgstr "Жидкий бит"
+
+msgid "music bass pulse wobble jelly amv edit phonk drop"
+msgstr "музыка бас пульс желе эдит фонк дроп бит"
+
+msgid "cloth curtain flag silk folds textile wind"
+msgstr "ткань штора флаг шёлк складки ветер"
+
 # ---------- model/rearrange.rs ----------
 
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
@@ -4964,9 +5068,6 @@ msgstr "Открыть"
 
 msgid "Head size"
 msgstr "Размер конца"
-
-msgid "Begins at"
-msgstr "Начинается с"
 
 msgid "Drawing"
 msgstr "Рисунок"
@@ -5796,9 +5897,6 @@ msgstr "Мегафон"
 
 msgid "Heard from"
 msgstr "Откуда слышно"
-
-msgid "Under water"
-msgstr "Под водой"
 
 msgid "Next room"
 msgstr "Соседняя комната"
@@ -10887,6 +10985,41 @@ msgstr "Выкл."
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "Всё невыбранное становится серым, только здесь, в плеере"
 
+# ---------- ui/inspector/guide.rs ----------
+
+msgid "Ready-made"
+msgstr "Готовые"
+
+msgid "Own"
+msgstr "Свои"
+
+msgid "A pattern"
+msgstr "Узор"
+
+msgid "It is gone"
+msgstr "Больше нет"
+
+msgid "Bent by"
+msgstr "Источник"
+
+msgid "Another track"
+msgstr "Другая дорожка"
+
+msgid "A file of the project"
+msgstr "Файл проекта"
+
+msgid "Bright and dark of this picture push the clip aside. Grey leaves it where it is"
+msgstr "Светлые и тёмные места этой картинки сдвигают клип в разные стороны, серые не сдвигают"
+
+msgid "Show it too"
+msgstr "Показывать"
+
+msgid "Nothing moves in this clip by itself, so there is nothing to drag along. Of several clips, make a compound clip first."
+msgstr "В самом клипе ничего не движется, поэтому тянуть нечего. Если клипов несколько, сначала соберите из них составной."
+
+msgid "Finding out how everything moves. What is ready already shows."
+msgstr "Поиск движения в кадре. Готовое уже видно."
+
 # ---------- ui/inspector/mask.rs ----------
 
 msgid "Mask"
@@ -11531,9 +11664,6 @@ msgstr "Где он стоит"
 msgid "Where it comes from"
 msgstr "Откуда он идёт"
 
-msgid "Across"
-msgstr "Поперёк"
-
 # ---------- ui/inspector/speed.rs ----------
 
 msgid "Slower and deeper, 0.8x, pitch included"
@@ -11921,9 +12051,6 @@ msgstr "Файл этого клипа здесь только начинает�
 
 msgid "The pattern"
 msgstr "Узор"
-
-msgid "Goes by"
-msgstr "Идёт по"
 
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "Картинка или видео из проекта: где темно, новый клип появляется раньше. Видео проигрывается один раз"
@@ -12639,9 +12766,6 @@ msgstr "Назад в папку «{}»"
 msgid "Back to all files"
 msgstr "Назад ко всем файлам"
 
-msgid "Empty"
-msgstr "Пусто"
-
 msgid "1 file"
 msgstr "1 файл"
 
@@ -12843,8 +12967,8 @@ msgstr "Этот таймлайн открыт. Чтобы удалить его
 msgid "{name} was removed. Undo brings it back"
 msgstr "{name} убран. Отмена вернёт его"
 
-msgid "A transition has lost its picture. Undo brings it back"
-msgstr "Переход потерял свою картинку. Отмена вернёт её"
+msgid "A transition or an effect has lost its picture. Undo brings it back"
+msgstr "Переход или эффект потерял свою картинку. Отмена вернёт её"
 
 msgid "Import"
 msgstr "Импорт"
@@ -13764,9 +13888,6 @@ msgstr "Снимает {cut:.1} дБ"
 
 msgid "clip"
 msgstr "клип"
-
-msgid "Ready-made"
-msgstr "Готовые"
 
 msgid "Open its window"
 msgstr "Открыть его окно"

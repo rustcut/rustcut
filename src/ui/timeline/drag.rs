@@ -966,7 +966,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
         v.snap = None;
         ed.redo_drag(|p| {
             if let Some(c) = id.and_then(|id| p.clip_mut(id)) {
-                c.put_effects(&kind);
+                c.put_from(&kind);
             }
         });
         v.dropping = true;
@@ -985,8 +985,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
     }
     // a file, or a clip that only needs an id and a place on a track of that kind
     let file = area.dnd_hover_payload::<Id>();
-    let ready =
-        area.dnd_hover_payload::<(TrackKind, Clip)>().or(effects.as_ref().map(|e| Arc::new((TrackKind::Video, Clip::layer(ed.p.fps, e)))));
+    let ready = area.dnd_hover_payload::<(TrackKind, Clip)>().or(effects.as_ref().map(|e| Arc::new((TrackKind::Video, Clip::clone(e)))));
     let together = area.dnd_hover_payload::<Together>();
     let ready = ready.or(together.as_ref().map(|t| Arc::new((TrackKind::Video, t.0[0].clone()))));
     // what is fetched once it is let go

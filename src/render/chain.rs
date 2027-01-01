@@ -214,6 +214,16 @@ pub struct Chain {
     /// The same for all such effects of a picture, times its pixels.
     pub(super) room: f64,
     pub(super) crowded: Vec<Crowded>,
+    /// Pictures that effects of this frame go by besides their own, by clip and effect.
+    pub(super) given: HashMap<(Id, Id), Given>,
+}
+
+#[derive(Clone)]
+pub(super) struct Given {
+    /// what the first pass has as `src`, None for what the effect was given
+    pub first: Option<wgpu::Texture>,
+    /// what every pass but the last has in the place of the mask
+    pub by: wgpu::Texture,
 }
 
 /// How much work effects from files may be for one picture: as much as this many that are as large as the canvas and as heavy as
@@ -261,6 +271,7 @@ impl Chain {
             left: 0,
             room: f64::INFINITY,
             crowded: vec![],
+            given: HashMap::new(),
         }
     }
 
@@ -445,9 +456,12 @@ impl Chain {
             let orig = done.take().unwrap_or_else(|| input.clone());
             solid &= !matches!(e.kind.room, Room::Open(_));
             let mask = masks.get(&(scene.clip, e.id)).unwrap_or(&white);
-            let known = e.people.as_ref().map(|l| self.tables.lines(gpu, l));
+            let given = self.given.get(&(scene.clip, e.id)).cloned();
+            let by = given.as_ref().map(|g| g.by.create_view(&Default::default()));
+            let known = by.or_else(|| e.people.as_ref().map(|l| self.tables.lines(gpu, l)));
             let masks = [known.as_ref().unwrap_or(mask), mask];
-            done = Some(self.passes(gpu, enc, [&orig, &orig], masks, (e, Scene { solid, turn: e.turn, ..scene })));
+            let first = given.and_then(|g| g.first).unwrap_or_else(|| orig.clone());
+            done = Some(self.passes(gpu, enc, [&first, &orig], masks, (e, Scene { solid, turn: e.turn, ..scene })));
             self.send(gpu, enc, e.kind);
             if orig != *input {
                 self.shelf.give(orig);
@@ -550,7 +564,8 @@ impl Chain {
         self.pipe(gpu, now.0.kind, 0)?;
         self.afford(now.0, now.1.clip, old).then_some(())?;
         let new = new.create_view(&Default::default());
-        let out = self.passes(gpu, enc, [picture.unwrap_or(old), old], [&new, &new], now);
+        let by = self.given.get(&(now.1.clip, TRANS)).map(|g| g.by.create_view(&Default::default()));
+        let out = self.passes(gpu, enc, [picture.unwrap_or(old), old], [by.as_ref().unwrap_or(&new), &new], now);
         self.send(gpu, enc, now.0.kind);
         Some(out)
     }
@@ -567,11 +582,13 @@ impl Chain {
         let (mut src, mut small) = (first.clone(), 0);
         for (i, p) in e.kind.passes.iter().enumerate() {
             let last = i + 1 == e.kind.passes.len();
+            let by = |length| (e.get(length) * scene.turn[2] * scene.unit / 16.0).max(1.0).log2().ceil() as u32;
             let want = match p.size {
                 _ if last => 0,
                 PassSize::Full => 0,
                 PassSize::Half => 1,
-                PassSize::By(length) => (e.get(length) * scene.turn[2] * scene.unit / 16.0).max(1.0).log2().ceil() as u32,
+                PassSize::By(length) => by(length),
+                PassSize::HalfBy(length) => by(length).max(1),
             };
             // step by step, or fine details would flicker
             let steps = (small + 1..want).map(|n| (&OWN, HALF, n)).chain([(e.kind, i, want)]);

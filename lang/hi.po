@@ -2652,6 +2652,70 @@ msgstr "मिरर त्रिकोण पैटर्न सिमेट्
 msgid "Edges"
 msgstr "किनारे"
 
+msgid "Displacement"
+msgstr "डिस्प्लेसमेंट"
+
+msgid "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric"
+msgstr "डिस्प्लेस मैप दूसरी तस्वीर से मोड़ें क्लिप ट्रैक टेक्सचर विकृति अपवर्तन गर्मी पानी धुआँ काँच लिक्विड कपड़ा"
+
+msgid "Pattern"
+msgstr "पैटर्न"
+
+msgid "Smoke"
+msgstr "धुआँ"
+
+msgid "Heat"
+msgstr "गर्मी"
+
+msgid "Rings"
+msgstr "छल्ले"
+
+msgid "Shards"
+msgstr "टुकड़े"
+
+msgid "Fabric"
+msgstr "कपड़ा"
+
+msgid "Blocks"
+msgstr "ब्लॉक"
+
+msgid "Goes by"
+msgstr "किसके हिसाब से"
+
+msgid "Red and green"
+msgstr "लाल और हरा"
+
+msgid "Slopes"
+msgstr "ढलान"
+
+msgid "Across"
+msgstr "आर-पार"
+
+msgctxt "key"
+msgid "Down"
+msgstr "नीचे"
+
+msgid "Down"
+msgstr "नीचे"
+
+msgid "Moves"
+msgstr "हिलता है"
+
+msgid "Direction"
+msgstr "दिशा"
+
+msgid "Colour split"
+msgstr "कलर स्प्लिट"
+
+msgid "Mirrored"
+msgstr "मिरर"
+
+msgid "Repeated"
+msgstr "दोहराया"
+
+msgid "Empty"
+msgstr "खाली"
+
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
@@ -2729,22 +2793,12 @@ msgstr "मोशन टाइल"
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
 msgstr "मिरर टाइल दोहराव स्क्रॉल रोल स्लाइड व्हिप ऑफ़सेट रैप ग्रिड एडिट amv मोंटाज"
 
-msgid "Direction"
-msgstr "दिशा"
-
 msgctxt "key"
 msgid "Up"
 msgstr "ऊपर"
 
 msgid "Up"
 msgstr "ऊपर"
-
-msgctxt "key"
-msgid "Down"
-msgstr "नीचे"
-
-msgid "Down"
-msgstr "नीचे"
 
 msgctxt "Direction"
 msgid "Left"
@@ -2779,9 +2833,6 @@ msgstr "दायाँ"
 
 msgid "Right"
 msgstr "दाएँ"
-
-msgid "Mirrored"
-msgstr "मिरर"
 
 msgid "Panels"
 msgstr "पैनल"
@@ -2863,12 +2914,6 @@ msgstr "ग्लिच डेटामोश खराब सिग्नल �
 msgid "How often"
 msgstr "कितनी बार"
 
-msgid "Blocks"
-msgstr "ब्लॉक"
-
-msgid "Colour split"
-msgstr "कलर स्प्लिट"
-
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "ग्लिच टूटा एरर पट्टी फटना rgb स्प्लिट साइबरपंक हैकर जंप एडिट amv phonk मोंटाज"
 
@@ -2889,6 +2934,36 @@ msgstr "जो ब्राइट है"
 
 msgid "What is dark"
 msgstr "जो डार्क है"
+
+msgid "Datamosh"
+msgstr "Datamosh"
+
+msgid "data mosh bloom smear pixel drag missing key frames p-frame i-frame compression broken video melt glitch art"
+msgstr "डेटामॉश datamosh ब्लूम धब्बा पिक्सेल खिंचाव गायब कीफ़्रेम p-frame i-frame कम्प्रेशन टूटा वीडियो पिघलना ग्लिच आर्ट"
+
+msgid "Smear"
+msgstr "स्मियर"
+
+msgid "Held picture"
+msgstr "रुकी तस्वीर"
+
+msgid "Movement"
+msgstr "मूवमेंट"
+
+msgid "Holds"
+msgstr "टिकता है"
+
+msgid "Heals"
+msgstr "कब ठीक हो"
+
+msgid "Again every"
+msgstr "हर बार दोबारा"
+
+msgid "Begins at"
+msgstr "कहाँ से शुरू"
+
+msgid "New picture"
+msgstr "नई तस्वीर"
 
 # ---------- model/effects/key.rs ----------
 
@@ -3099,9 +3174,6 @@ msgstr "चिंगारियाँ"
 msgid "embers fire flying glow ash campfire"
 msgstr "अंगारे आग उड़ती चमक राख कैंपफ़ायर"
 
-msgid "Smoke"
-msgstr "धुआँ"
-
 msgid "fog mist haze steam cloud"
 msgstr "कोहरा धुंध हेज़ भाप बादल"
 
@@ -3261,9 +3333,6 @@ msgstr "किससे बना"
 
 msgid "0 and 1"
 msgstr "0 और 1"
-
-msgid "Movement"
-msgstr "मूवमेंट"
 
 # ---------- model/effects/shadow.rs ----------
 
@@ -3793,9 +3862,6 @@ msgstr "ल्यूमा वाइप"
 msgid "ink brush blinds dots spiral picture matte pattern gradient"
 msgstr "स्याही ब्रश ब्लाइंड डॉट्स स्पाइरल तस्वीर मैट पैटर्न ग्रेडिएंट"
 
-msgid "Pattern"
-msgstr "पैटर्न"
-
 msgid "Brush"
 msgstr "ब्रश"
 
@@ -3918,6 +3984,9 @@ msgstr "मिरर"
 
 msgid "digital error broken data tv"
 msgstr "डिजिटल एरर टूटा डेटा टीवी"
+
+msgid "data mosh smear pixel drag missing key frame compression broken video melt"
+msgstr "डेटामॉश धब्बा पिक्सेल खिंचाव गायब कीफ़्रेम कम्प्रेशन टूटा वीडियो पिघलना"
 
 msgid "tape video recorder tracking noise retro 80s 90s roll"
 msgstr "टेप वीडियो रिकॉर्डर ट्रैकिंग नॉइज़ रेट्रो 80s 90s रोल"
@@ -4858,6 +4927,41 @@ msgstr "कंट्रोलर"
 msgid "Adjustment layer"
 msgstr "एडजस्टमेंट लेयर"
 
+# ---------- model/ready.rs ----------
+
+msgid "Heat haze"
+msgstr "गर्म हवा"
+
+msgid "hot air desert fire asphalt shimmer mirage flimmer"
+msgstr "गर्म हवा रेगिस्तान आग डामर झिलमिल मृगतृष्णा लहराना"
+
+msgid "Under water"
+msgstr "पानी के नीचे"
+
+msgid "sea pool underwater waves caustics dive"
+msgstr "समंदर पूल पानी के नीचे लहरें caustics गोता"
+
+msgid "Through smoke"
+msgstr "धुएँ के पार"
+
+msgid "fog steam ghost dream melt swirl"
+msgstr "धुंध भाप भूत सपना पिघलना भँवर"
+
+msgid "Broken glass"
+msgstr "टूटा काँच"
+
+msgid "shattered shards cracked mirror window splinter"
+msgstr "चकनाचूर टुकड़े दरार आईना खिड़की किरचें"
+
+msgid "Liquid beat"
+msgstr "लिक्विड बीट"
+
+msgid "music bass pulse wobble jelly amv edit phonk drop"
+msgstr "म्यूज़िक बेस पल्स डगमग जेली amv एडिट phonk drop"
+
+msgid "cloth curtain flag silk folds textile wind"
+msgstr "कपड़ा पर्दा झंडा रेशम सिलवटें टेक्सटाइल हवा"
+
 # ---------- model/rearrange.rs ----------
 
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
@@ -4962,9 +5066,6 @@ msgstr "खोलें"
 
 msgid "Head size"
 msgstr "नोक का साइज़"
-
-msgid "Begins at"
-msgstr "कहाँ से शुरू"
 
 msgid "Drawing"
 msgstr "ड्रॉइंग"
@@ -5793,9 +5894,6 @@ msgstr "मेगाफ़ोन"
 
 msgid "Heard from"
 msgstr "कहाँ से सुनाई दे"
-
-msgid "Under water"
-msgstr "पानी के नीचे"
 
 msgid "Next room"
 msgstr "बगल का कमरा"
@@ -10884,6 +10982,41 @@ msgstr "बंद"
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "जो चुना नहीं है वह सब ग्रे हो जाता है, पर सिर्फ़ यहाँ प्लेयर में"
 
+# ---------- ui/inspector/guide.rs ----------
+
+msgid "Ready-made"
+msgstr "तैयार"
+
+msgid "Own"
+msgstr "अपनी"
+
+msgid "A pattern"
+msgstr "पैटर्न"
+
+msgid "It is gone"
+msgstr "अब नहीं है"
+
+msgid "Bent by"
+msgstr "किससे मुड़े"
+
+msgid "Another track"
+msgstr "दूसरा ट्रैक"
+
+msgid "A file of the project"
+msgstr "प्रोजेक्ट की कोई फ़ाइल"
+
+msgid "Bright and dark of this picture push the clip aside. Grey leaves it where it is"
+msgstr "इस तस्वीर के उजले और गहरे हिस्से क्लिप को खिसकाते हैं। ग्रे उसे वहीं रहने देता है"
+
+msgid "Show it too"
+msgstr "इसे भी दिखाएँ"
+
+msgid "Nothing moves in this clip by itself, so there is nothing to drag along. Of several clips, make a compound clip first."
+msgstr "इस क्लिप में अपने आप कुछ नहीं हिलता, इसलिए साथ खींचने को कुछ नहीं है। कई क्लिप हों तो पहले कंपाउंड क्लिप बनाएँ।"
+
+msgid "Finding out how everything moves. What is ready already shows."
+msgstr "पता लगाया जा रहा है कि सब कुछ कैसे हिलता है। जो तैयार है वह दिख रहा है।"
+
 # ---------- ui/inspector/mask.rs ----------
 
 msgid "Mask"
@@ -11528,9 +11661,6 @@ msgstr "यह कहाँ है"
 msgid "Where it comes from"
 msgstr "यह कहाँ से आती है"
 
-msgid "Across"
-msgstr "आर-पार"
-
 # ---------- ui/inspector/speed.rs ----------
 
 msgid "Slower and deeper, 0.8x, pitch included"
@@ -11918,9 +12048,6 @@ msgstr "इस क्लिप की फ़ाइल यहीं से शु
 
 msgid "The pattern"
 msgstr "पैटर्न"
-
-msgid "Goes by"
-msgstr "किसके हिसाब से"
 
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "प्रोजेक्ट की कोई तस्वीर या वीडियो: जहाँ वह डार्क है वहाँ नई क्लिप पहले दिखती है। वीडियो एक बार चलता है"
@@ -12636,9 +12763,6 @@ msgstr "{} फ़ोल्डर पर लौटें"
 msgid "Back to all files"
 msgstr "सभी फ़ाइलों पर लौटें"
 
-msgid "Empty"
-msgstr "खाली"
-
 msgid "1 file"
 msgstr "1 फ़ाइल"
 
@@ -12840,8 +12964,8 @@ msgstr "यह टाइमलाइन खुली है। इसे हट�
 msgid "{name} was removed. Undo brings it back"
 msgstr "{name} हटा दिया गया। अनडू से वापस आ जाएगा"
 
-msgid "A transition has lost its picture. Undo brings it back"
-msgstr "एक ट्रांज़िशन की तस्वीर खो गई है। अनडू से वापस आ जाएगी"
+msgid "A transition or an effect has lost its picture. Undo brings it back"
+msgstr "किसी ट्रांज़िशन या इफ़ेक्ट की तस्वीर खो गई है। अनडू से वापस आ जाएगी"
 
 msgid "Import"
 msgstr "इम्पोर्ट"
@@ -13761,9 +13885,6 @@ msgstr "{cut:.1} dB घटाता है"
 
 msgid "clip"
 msgstr "क्लिप"
-
-msgid "Ready-made"
-msgstr "तैयार"
 
 msgid "Open its window"
 msgstr "इसकी विंडो खोलें"

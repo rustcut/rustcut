@@ -87,8 +87,9 @@ pub struct Matte {
 impl Project {
     /// Does this clip cut another one at some moment? Then it is never shown itself, so letters do not flash up.
     /// Pieces of one that was split count together.
+    /// The same for one that only bends others, see `Guide`.
     pub fn cuts(&self, track: usize, i: usize) -> bool {
-        if self.tracks.iter().flat_map(|t| &t.clips).all(|c| c.matte.is_none()) {
+        if self.tracks.iter().flat_map(|t| &t.clips).all(|c| c.matte.is_none() && c.effects.iter().all(|e| e.guide.is_none())) {
             return false;
         }
         let t = &self.tracks[track];
@@ -104,8 +105,12 @@ impl Project {
             let (a, b) = t.seen(*k);
             t.kind == TrackKind::Video && !c.off && a < to && from < b
         });
-        let by = clips.filter_map(|(_, c)| c.matte).filter(|m| m.track != 0);
-        by.filter_map(|m| self.tracks.iter().position(|t| t.id == m.track)).filter(move |by| *by != n)
+        let bends = |e: &VisualEffect| match e.guide {
+            Some(Guide::Track { track, seen: false }) if !e.off => Some(track),
+            _ => None,
+        };
+        let by = clips.flat_map(move |(_, c)| c.matte.map(|m| m.track).into_iter().chain(c.effects.iter().filter_map(bends)));
+        by.filter(|id| *id != 0).filter_map(|id| self.tracks.iter().position(|t| t.id == id)).filter(move |by| *by != n)
     }
     /// Tracks can cut each other in a ring, then the last one of it, counted from below, is not cut: the renderer does the same.
     /// Does it go from `from` to `to` over tracks below `to`?

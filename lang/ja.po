@@ -2652,6 +2652,70 @@ msgstr "ミラー 三角 模様 対称 トリッピー サイケ 曼荼羅 ビ�
 msgid "Edges"
 msgstr "端"
 
+msgid "Displacement"
+msgstr "ディスプレイス"
+
+msgid "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric"
+msgstr "ディスプレイスメント マップ 別の映像で歪ませる クリップ トラック テクスチャ 歪み 屈折 熱 水 煙 ガラス 液体 布"
+
+msgid "Pattern"
+msgstr "模様"
+
+msgid "Smoke"
+msgstr "煙"
+
+msgid "Heat"
+msgstr "熱"
+
+msgid "Rings"
+msgstr "波紋"
+
+msgid "Shards"
+msgstr "破片"
+
+msgid "Fabric"
+msgstr "布"
+
+msgid "Blocks"
+msgstr "ブロック"
+
+msgid "Goes by"
+msgstr "基準"
+
+msgid "Red and green"
+msgstr "赤と緑"
+
+msgid "Slopes"
+msgstr "傾き"
+
+msgid "Across"
+msgstr "横方向"
+
+msgctxt "key"
+msgid "Down"
+msgstr "下"
+
+msgid "Down"
+msgstr "下"
+
+msgid "Moves"
+msgstr "動き"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Colour split"
+msgstr "色ずれ"
+
+msgid "Mirrored"
+msgstr "ミラー"
+
+msgid "Repeated"
+msgstr "繰り返し"
+
+msgid "Empty"
+msgstr "空"
+
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
@@ -2729,22 +2793,12 @@ msgstr "モーションタイル"
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
 msgstr "ミラー タイル 繰り返し スクロール ロール スライド ウィップ オフセット 折り返し グリッド エディット amv"
 
-msgid "Direction"
-msgstr "方向"
-
 msgctxt "key"
 msgid "Up"
 msgstr "上"
 
 msgid "Up"
 msgstr "上"
-
-msgctxt "key"
-msgid "Down"
-msgstr "下"
-
-msgid "Down"
-msgstr "下"
 
 msgctxt "Direction"
 msgid "Left"
@@ -2779,9 +2833,6 @@ msgstr "右"
 
 msgid "Right"
 msgstr "右"
-
-msgid "Mirrored"
-msgstr "ミラー"
 
 msgid "Panels"
 msgstr "パネル"
@@ -2863,12 +2914,6 @@ msgstr "グリッチ データモッシュ 壊れた信号 ブロックノイズ
 msgid "How often"
 msgstr "頻度"
 
-msgid "Blocks"
-msgstr "ブロック"
-
-msgid "Colour split"
-msgstr "色ずれ"
-
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "グリッチ 壊れ エラー 帯 裂け rgb分離 サイバーパンク ハッカー 飛び エディット amv phonk"
 
@@ -2889,6 +2934,36 @@ msgstr "明るい部分"
 
 msgid "What is dark"
 msgstr "暗い部分"
+
+msgid "Datamosh"
+msgstr "Datamosh"
+
+msgid "data mosh bloom smear pixel drag missing key frames p-frame i-frame compression broken video melt glitch art"
+msgstr "データモッシュ datamosh ブルーム にじみ ピクセル 引きずり キーフレーム欠落 pフレーム iフレーム 圧縮 壊れた映像 溶ける グリッチアート"
+
+msgid "Smear"
+msgstr "引きずり"
+
+msgid "Held picture"
+msgstr "残した画像"
+
+msgid "Movement"
+msgstr "移動"
+
+msgid "Holds"
+msgstr "持続"
+
+msgid "Heals"
+msgstr "回復まで"
+
+msgid "Again every"
+msgstr "繰り返し間隔"
+
+msgid "Begins at"
+msgstr "開始点"
+
+msgid "New picture"
+msgstr "新しい画像"
 
 # ---------- model/effects/key.rs ----------
 
@@ -3099,9 +3174,6 @@ msgstr "火の粉"
 msgid "embers fire flying glow ash campfire"
 msgstr "残り火 炎 飛ぶ 光る 灰 焚き火"
 
-msgid "Smoke"
-msgstr "煙"
-
 msgid "fog mist haze steam cloud"
 msgstr "霧 もや 靄 湯気 雲"
 
@@ -3261,9 +3333,6 @@ msgstr "使う文字"
 
 msgid "0 and 1"
 msgstr "0と1"
-
-msgid "Movement"
-msgstr "移動"
 
 # ---------- model/effects/shadow.rs ----------
 
@@ -3793,9 +3862,6 @@ msgstr "ルマワイプ"
 msgid "ink brush blinds dots spiral picture matte pattern gradient"
 msgstr "インク 筆 ブラインド ドット 渦巻き 画像 マット 模様 グラデーション"
 
-msgid "Pattern"
-msgstr "模様"
-
 msgid "Brush"
 msgstr "筆"
 
@@ -3918,6 +3984,9 @@ msgstr "鏡の枚数"
 
 msgid "digital error broken data tv"
 msgstr "デジタル エラー 壊れたデータ テレビ"
+
+msgid "data mosh smear pixel drag missing key frame compression broken video melt"
+msgstr "データモッシュ にじみ ピクセル 引きずり キーフレーム欠落 圧縮 壊れた映像 溶ける"
 
 msgid "tape video recorder tracking noise retro 80s 90s roll"
 msgstr "テープ ビデオデッキ トラッキング ノイズ レトロ 80年代 90年代 流れる"
@@ -4858,6 +4927,41 @@ msgstr "コントローラー"
 msgid "Adjustment layer"
 msgstr "調整レイヤー"
 
+# ---------- model/ready.rs ----------
+
+msgid "Heat haze"
+msgstr "かげろう"
+
+msgid "hot air desert fire asphalt shimmer mirage flimmer"
+msgstr "熱気 砂漠 火 アスファルト ゆらめき 蜃気楼 ちらちら"
+
+msgid "Under water"
+msgstr "水中"
+
+msgid "sea pool underwater waves caustics dive"
+msgstr "海 プール 水中 波 コースティクス ダイブ"
+
+msgid "Through smoke"
+msgstr "煙ごし"
+
+msgid "fog steam ghost dream melt swirl"
+msgstr "霧 湯気 幽霊 夢 溶ける 渦"
+
+msgid "Broken glass"
+msgstr "割れガラス"
+
+msgid "shattered shards cracked mirror window splinter"
+msgstr "粉々 破片 ひび 鏡 窓 かけら"
+
+msgid "Liquid beat"
+msgstr "液体ビート"
+
+msgid "music bass pulse wobble jelly amv edit phonk drop"
+msgstr "音楽 低音 パルス 揺れ ゼリー amv エディット phonk drop"
+
+msgid "cloth curtain flag silk folds textile wind"
+msgstr "布 カーテン 旗 シルク ひだ 生地 風"
+
 # ---------- model/rearrange.rs ----------
 
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
@@ -4962,9 +5066,6 @@ msgstr "開く"
 
 msgid "Head size"
 msgstr "矢じりの大きさ"
-
-msgid "Begins at"
-msgstr "開始点"
 
 msgid "Drawing"
 msgstr "手描き"
@@ -5793,9 +5894,6 @@ msgstr "メガホン"
 
 msgid "Heard from"
 msgstr "聞こえる場所"
-
-msgid "Under water"
-msgstr "水中"
 
 msgid "Next room"
 msgstr "隣の部屋"
@@ -10884,6 +10982,41 @@ msgstr "オフ"
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "選んでいない部分をすべてグレーにします。プレーヤー内だけの表示です"
 
+# ---------- ui/inspector/guide.rs ----------
+
+msgid "Ready-made"
+msgstr "プリセット"
+
+msgid "Own"
+msgstr "自身"
+
+msgid "A pattern"
+msgstr "模様"
+
+msgid "It is gone"
+msgstr "もうありません"
+
+msgid "Bent by"
+msgstr "歪みの元"
+
+msgid "Another track"
+msgstr "別のトラック"
+
+msgid "A file of the project"
+msgstr "プロジェクト内のファイル"
+
+msgid "Bright and dark of this picture push the clip aside. Grey leaves it where it is"
+msgstr "この映像の明暗がクリップを押しずらします。グレーの所は動きません"
+
+msgid "Show it too"
+msgstr "これも表示"
+
+msgid "Nothing moves in this clip by itself, so there is nothing to drag along. Of several clips, make a compound clip first."
+msgstr "このクリップ自体には動くものがないため、引きずるものがありません。複数のクリップなら、先に複合クリップにしてください。"
+
+msgid "Finding out how everything moves. What is ready already shows."
+msgstr "全体の動きを解析中です。できた分から表示されます。"
+
 # ---------- ui/inspector/mask.rs ----------
 
 msgid "Mask"
@@ -11528,9 +11661,6 @@ msgstr "光源の位置"
 msgid "Where it comes from"
 msgstr "光の来る方向"
 
-msgid "Across"
-msgstr "横方向"
-
 # ---------- ui/inspector/speed.rs ----------
 
 msgid "Slower and deeper, 0.8x, pitch included"
@@ -11918,9 +12048,6 @@ msgstr "このクリップのファイルはここから始まるため、最初
 
 msgid "The pattern"
 msgstr "模様"
-
-msgid "Goes by"
-msgstr "基準"
 
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "プロジェクトの画像か動画: 暗い部分から新しいクリップが現れます。動画は1回だけ再生されます"
@@ -12636,9 +12763,6 @@ msgstr "フォルダー{}に戻る"
 msgid "Back to all files"
 msgstr "すべてのファイルに戻る"
 
-msgid "Empty"
-msgstr "空"
-
 msgid "1 file"
 msgstr "1ファイル"
 
@@ -12840,8 +12964,8 @@ msgstr "このタイムラインは開いています。削除するには別の
 msgid "{name} was removed. Undo brings it back"
 msgstr "{name}を削除しました。「元に戻す」で戻せます"
 
-msgid "A transition has lost its picture. Undo brings it back"
-msgstr "トランジションの画像がなくなりました。「元に戻す」で戻せます"
+msgid "A transition or an effect has lost its picture. Undo brings it back"
+msgstr "トランジションかエフェクトの画像が失われました。「元に戻す」で戻せます"
 
 msgid "Import"
 msgstr "読み込み"
@@ -13761,9 +13885,6 @@ msgstr "{cut:.1} dB低減"
 
 msgid "clip"
 msgstr "クリップ"
-
-msgid "Ready-made"
-msgstr "プリセット"
 
 msgid "Open its window"
 msgstr "ウィンドウを開く"
