@@ -180,7 +180,6 @@ fn keys_become_labels() {
     keys.extend("hi you".chars().enumerate().map(|(i, c)| press(10.0 + i as f32 * 0.2, 0.1, &c.to_string())));
     keys.push(press(29.5, 2.0, "Esc"));
     p.media[0].hands = Some(Arc::new(Hands { keys, ..Default::default() }));
-    let bare = p.clone();
     p.aid(id, Aid::Keys, true, 2.0);
     let all = |p: &Project| {
         let t = p.tracks.iter().find(|t| t.name == "Keys");
@@ -190,21 +189,36 @@ fn keys_become_labels() {
         [(60, 132, "Ctrl+S"), (180, 210, "Ctrl+Z"), (210, 240, "Ctrl+Z ×2"), (240, 486, "Tab"), (600, 732, "hi you"), (1770, 1800, "Esc")];
     assert_eq!(all(&p), said.map(|(a, b, t)| (a, b, t.to_string())));
     assert!(p.has_aid(p.clip(id).unwrap(), Aid::Keys));
-    // a cut goes through both, and what is thrown away takes its labels along
-    let right = p.split(id, 400).unwrap();
-    let gone = p.with_groups(&[id].into());
-    p.delete(&gone, false);
-    assert_eq!(all(&p).iter().map(|l| l.2.as_str()).collect::<Vec<_>>(), ["Tab", "hi you", "Esc"]);
-    let all_of = p.with_groups(&[right].into());
-    p.magnetic = false;
-    p.move_clips(&all_of, 100, TrackKind::Video, 0);
-    assert_eq!((p.clip(right).unwrap().start, all(&p)[1].0), (500, 700));
-    // made anew from the piece it is now
+    // they are chosen with the recording, and one of them alone
+    let ids = |p: &Project| p.tracks.iter().find(|t| t.name == "Keys").unwrap().clips.iter().map(|c| c.id).collect::<Vec<_>>();
+    assert_eq!(p.with_groups(&[id].into()).len(), 7);
+    assert_eq!(p.with_groups(&[ids(&p)[0]].into()).len(), 1);
+    let change = |p: &mut Project, f: &dyn Fn(&mut Project)| {
+        let before = p.clone();
+        f(p);
+        p.pack_main();
+        p.follow_main(&before);
+    };
+    let whole = p.clone();
+    // what is thrown away takes its labels along, and the others go with the rest
+    let right = p.split(id, 500).unwrap();
+    change(&mut p, &|p| p.delete(&p.with_groups(&[id].into()), true));
+    assert_eq!(all(&p), [(100, 232, "hi you".to_string()), (1270, 1300, "Esc".into())]);
+    change(&mut p, &|p| p.set_speed(right, 2.0));
+    assert_eq!(all(&p), [(50, 116, "hi you".to_string()), (635, 650, "Esc".into())]);
+    // the key that was pressed in a part that is gone is gone too
+    change(&mut p, &|p| p.trim_start(right, 100, true));
+    assert_eq!(all(&p), [(535, 550, "Esc".to_string())]);
     p.aid(right, Aid::Keys, true, 2.0);
-    assert_eq!(all(&p).iter().map(|l| (l.0, l.1)).collect::<Vec<_>>(), [(500, 586), (700, 832), (1870, 1900)]);
+    assert_eq!(all(&p).len(), 1);
     p.aid(right, Aid::Keys, false, 2.0);
     assert!(all(&p).is_empty() && !p.has_aid(p.clip(right).unwrap(), Aid::Keys));
-    assert_eq!(bare.clip(id).unwrap().group, None);
+    // somewhere else without the magnet
+    let mut p = whole;
+    p.magnetic = false;
+    let those = p.with_groups(&[id].into());
+    p.move_clips(&those, 100, TrackKind::Video, 0);
+    assert_eq!((p.clip(id).unwrap().start, all(&p)[0].0), (100, 160));
 }
 
 #[test]

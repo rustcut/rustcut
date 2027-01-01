@@ -356,7 +356,7 @@ impl Project {
         match aid {
             Aid::Zoom => c.params.get(&Param::Scale).is_some_and(|a| !a.keys.is_empty()),
             Aid::Mouse => c.effects.iter().any(|e| e.kind == MOUSE),
-            Aid::Keys => self.tracks.iter().flat_map(|t| &t.clips).any(|o| belongs(o, c)),
+            Aid::Keys => self.tracks.iter().flat_map(|t| &t.clips).any(|o| o.labels(c)),
         }
     }
 
@@ -399,7 +399,7 @@ impl Project {
                 put("click", 0, rings(&s.clicks, fps), 1.0);
             }
             (Aid::Keys, seen) => {
-                self.tracks.iter_mut().filter(|t| !t.lock).for_each(|t| t.clips.retain(|o| !belongs(o, &c)));
+                self.tracks.iter_mut().filter(|t| !t.lock).for_each(|t| t.clips.retain(|o| !o.labels(&c)));
                 let Some(hands) = self.hands(&c).cloned().filter(|_| on) else { return };
                 let said = labels(&seen.unwrap_or_default(), &hands.keys, fps);
                 self.put_labels(&c, said);
@@ -425,22 +425,19 @@ impl Project {
     }
 
     fn put_labels(&mut self, c: &Clip, said: Vec<(i64, i64, String)>) {
-        let new = self.id();
-        let group = c.group.unwrap_or(new);
         let style =
             TextStyle { size: 44.0, back: Some([18, 18, 22, 225]), behind: Behind { room: 0.45, ..Behind::ROUND }, ..Default::default() };
         let mut made = vec![];
         for (from, len, text) in said {
-            let (from, to) = (from.max(0), (from + len).min(c.len));
-            if from < to {
+            let to = (from + len).min(c.len);
+            if (0..to).contains(&from) {
                 let mut l = Clip::new(self.id(), Kind::Text(TextStyle { text, ..style.clone() }), c.start + from, to - from);
-                (l.group, l.pressed) = (Some(group), true);
+                l.pressed = true;
                 l.anim(Param::Y).v = 0.38;
                 made.push(l);
             }
         }
         let (Some(first), Some(last)) = (made.first().map(|l| l.start), made.last().map(|l| l.end())) else { return };
-        self.clip_mut(c.id).into_iter().for_each(|c| c.group = Some(group));
         let fits = |t: &usize| self.tracks[*t].name == KEYS && !self.tracks[*t].lock && self.tracks[*t].free(first, last);
         let t = self.of_kind(TrackKind::Video).into_iter().find(fits).unwrap_or_else(|| {
             let t = self.add_track(TrackKind::Video);
@@ -455,7 +452,9 @@ impl Project {
 // stays English
 const KEYS: &str = "Keys";
 
-/// Is this a label of that recording? One without a group was taken out of it by hand, and is still over it.
-fn belongs(label: &Clip, c: &Clip) -> bool {
-    label.pressed && (c.start..c.end()).contains(&label.start) && (label.group.is_none() || label.group == c.group)
+impl Clip {
+    /// Is this a key that was pressed in that part of a recording?
+    pub(super) fn labels(&self, recording: &Clip) -> bool {
+        self.pressed && (recording.start..recording.end()).contains(&self.start)
+    }
 }

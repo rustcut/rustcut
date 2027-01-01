@@ -94,7 +94,7 @@ pub static ALL: &[EffectKind] = &[
         values: &[
             Value::length("size", "Size", 1.0, 0.045),
             Value::share("soft", "Soft edge", 0.15),
-            Value::colour("colour", "Colour", [1.0, 0.82, 0.1, 0.4]),
+            Value::colour("colour", "Colour", [1.0, 0.82, 0.1, 0.3]),
             Value::share("click", "Click", 0.5),
             Value::colour("ring", "Ring", [1.0, 0.35, 0.1, 1.0]),
             Value::point("centre", "Place"),

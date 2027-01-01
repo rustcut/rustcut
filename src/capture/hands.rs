@@ -211,7 +211,7 @@ mod system {
     }
     #[link(name = "dwmapi")]
     unsafe extern "system" {
-        fn DwmGetWindowAttribute(window: isize, what: u32, value: *mut [i32; 4], size: u32) -> i32;
+        fn DwmGetWindowAttribute(window: isize, what: u32, value: *mut u32, size: u32) -> i32;
     }
 
     const SHIFT: usize = 0x10;
@@ -244,7 +244,7 @@ mod system {
             const WITHOUT_SHADOW: u32 = 9;
             let mut r = [0i32; 4];
             // SAFETY: a RECT is four i32, and it lives longer than the call
-            let gone = unsafe { DwmGetWindowAttribute(s.handle as isize, WITHOUT_SHADOW, &mut r, 16) } != 0;
+            let gone = unsafe { DwmGetWindowAttribute(s.handle as isize, WITHOUT_SHADOW, (&raw mut r).cast(), 16) } != 0;
             let size = [r[2] - r[0], r[3] - r[1]].map(|v| v as f32);
             if gone || size[0] < 1.0 || size[1] < 1.0 {
                 return None;

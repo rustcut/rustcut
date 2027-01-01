@@ -265,7 +265,6 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
         switches(ed, ui);
         if c.desktop {
             choose_screen(ed, ui, screen.as_ref());
-            tutorial(ed, ui);
         }
         if c.webcam {
             choose_webcam(ed, ui, webcam.as_ref());
@@ -279,7 +278,12 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
     }
     button(ed, ui, &running);
     space(ed, ui, screen, dir, &running);
-    ui.add_enabled_ui(!on, |ui| options(ed, ui, dir));
+    ui.add_enabled_ui(!on, |ui| {
+        if c.desktop {
+            tutorial(ed, ui);
+        }
+        options(ed, ui, dir)
+    });
 }
 
 fn choose_screen(ed: &mut Editor, ui: &mut Ui, now: Option<&Screen>) {
@@ -326,6 +330,7 @@ fn tutorial(ed: &mut Editor, ui: &mut Ui) {
         return;
     }
     let c = &mut ed.settings.record;
+    ui.add_space(4.0);
     ui.label(RichText::new(t!("For a tutorial")).color(theme::DIM));
     let row = ui.allocate_exact_size(vec2(ui.available_width(), theme::BAR), Sense::hover()).0;
     match buttons(ui, row, [c.zooms, c.spot, c.keys], [true; 3]) {
@@ -353,7 +358,6 @@ fn tutorial(ed: &mut Editor, ui: &mut Ui) {
             ui.add(egui::Label::new(RichText::new(text).weak()).wrap());
         }
     }
-    ui.add_space(4.0);
 }
 
 fn choose_webcam(ed: &mut Editor, ui: &mut Ui, now: Option<&Webcam>) {
@@ -697,4 +701,40 @@ fn hide_from_recordings() -> bool {
     }
     #[cfg(not(windows))]
     true
+}
+
+#[test]
+fn a_recording_lands_with_what_was_switched_on_and_undo_takes_one_after_the_other() {
+    use crate::capture::Part;
+    use crate::render::{Gpu, Renderer};
+    let d = crate::media::tests::dir("aided");
+    let film = d.join("Screen 1.mp4");
+    crate::media::tests::make(&["-f", "lavfi", "-i", "color=white:s=640x360:r=30:d=6", "-pix_fmt", "yuv420p"], &film);
+    let mut ed = Editor::new(Default::default(), Renderer::new(Gpu::headless().unwrap()));
+    ed.replace_project(Project::default(), Some(d.join("p.rustcut")));
+    ed.settings.record = Choice { zooms: true, spot: true, keys: true, zoom: 2.0, ..Default::default() };
+    let hands = Hands {
+        mouse: vec![[0.0, 0.5, 0.5], [6.0, 0.5, 0.5]],
+        clicks: vec![Tap { at: 2.0, len: 0.1, spot: [0.5, 0.5] }],
+        keys: vec![Press { at: 3.0, len: 0.1, key: "Ctrl+S".into(), typed: false }],
+    };
+    let media = Media { hands: Some(Arc::new(hands)), ..probe(&film).unwrap() };
+    let part = |media: Media| Part { role: Role::Screen, media, src: 0.5, side: Channel::Both };
+    ed.put_recording(Taken { parts: vec![part(media.clone())], secs: 5.0, trouble: vec![] }, 0);
+    ed.commit();
+    let has = |ed: &Editor| {
+        let c = ed.p.tracks[0].clips.first().cloned();
+        c.map(|c| (Aid::ALL.map(|a| ed.p.has_aid(&c, a)), ed.p.media[0].hands.is_some()))
+    };
+    for left in [3, 2, 1, 0] {
+        assert_eq!(has(&ed), Some((std::array::from_fn(|i| i < left), true)));
+        ed.undo();
+    }
+    assert_eq!(has(&ed), None);
+    // nothing was noted, or nothing is wanted
+    ed.put_recording(Taken { parts: vec![part(Media { hands: None, ..media })], secs: 5.0, trouble: vec![] }, 0);
+    ed.commit();
+    assert_eq!(has(&ed).unwrap().0, [false; 3]);
+    drop(ed);
+    crate::media::tests::clear(&d);
 }

@@ -368,9 +368,10 @@ mod notes {
                     x(["mousemove 500 180", "mousemove 100 180"][n % 2]);
                     std::thread::sleep(Duration::from_millis(311));
                 }
-                x("click 1");
-                x("key ctrl+shift+s");
-                x("type secret");
+                // as quick as a finger is
+                x("mousedown 1 sleep 0.06 mouseup 1");
+                x("key --delay 60 ctrl+shift+s");
+                x("type --delay 60 secret");
                 std::thread::sleep(Duration::from_millis(1500));
                 stop.store(true, Relaxed);
             });
@@ -395,7 +396,7 @@ mod notes {
         };
         let sides: Vec<bool> = all.chunks_exact(640 * 360).map(side).collect();
         let seen: Vec<f64> = (1..sides.len()).filter(|i| sides[*i] != sides[i - 1]).map(|i| i as f64 / 60.0).collect();
-        let noted: Vec<f64> = hands.mouse.windows(2).filter(|w| (w[0][1] - w[1][1]).abs() > 0.3).map(|w| w[1][0] as f64).collect();
+        let noted: Vec<f64> = hands.mouse.windows(2).filter(|w| (w[0][1] - w[1][1]).abs() > 0.2).map(|w| w[1][0] as f64).collect();
         println!("{} jumps seen, {} noted", seen.len(), noted.len());
         let mut off: Vec<f64> = seen.iter().zip(&noted).map(|(s, n)| (s - n) * 1000.0).collect();
         println!("the picture is later by ms: {off:.0?}");

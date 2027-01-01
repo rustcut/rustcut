@@ -118,14 +118,12 @@ impl Project {
         clips[i + 1].start += d;
     }
 
-    /// Cut a clip in two, with everything grouped to it. The right halves become a group of their own, with what lies behind the cut.
+    /// Cut a clip in two, with everything grouped to it. The right halves become a group of their own.
     pub fn split(&mut self, id: Id, at: i64) -> Option<Id> {
         let new = self.cut(id, at)?;
         if self.clip(id)?.group.is_some() {
             let others = self.with_groups(&[id].into());
-            let others = others.into_iter().filter(|x| *x != id && *x != new);
-            let behind = |p: &Project, x: Id| p.clip(x).is_some_and(|c| c.start >= at);
-            let rest: Vec<Id> = others.filter_map(|x| if behind(self, x) { Some(x) } else { self.cut(x, at) }).collect();
+            let rest: Vec<Id> = others.into_iter().filter(|x| *x != id && *x != new).filter_map(|x| self.cut(x, at)).collect();
             let group = self.id();
             for x in rest.into_iter().chain([new]) {
                 self.clip_mut(x)?.group = Some(group);

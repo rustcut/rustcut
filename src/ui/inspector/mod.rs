@@ -137,11 +137,17 @@ pub fn at(ctx: &egui::Context) -> &'static str {
     ctx.data(|d| d.get_temp(egui::Id::unique("open tab of details"))).unwrap_or("")
 }
 
+/// The selected clips. The keys over a recording are selected with it, and are not what somebody clicked on.
+fn meant(ed: &Editor) -> BTreeSet<Id> {
+    let key = |id: &Id| ed.p.clip(*id).is_some_and(|c| c.pressed);
+    if ed.sel.iter().all(key) { ed.sel.clone() } else { ed.sel.iter().copied().filter(|id| !key(id)).collect() }
+}
+
 /// What is selected and everything that can be changed about it.
 pub fn show(ed: &mut Editor, ui: &mut egui::Ui) {
     ui.spacing_mut().item_spacing.y = 4.0;
     ed.points.clear();
-    let sel = Sel::new(&ed.p, &ed.sel, |_, _, _| true);
+    let sel = Sel::new(&ed.p, &meant(ed), |_, _, _| true);
     // a click somewhere else ends the typing, and selects other clips at the same time
     if ui.data(|d| d.get_temp::<Typed>(typed())).is_some_and(|t| t.0 != sel.ids) {
         give_name(ed, ui);
@@ -212,8 +218,8 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui) {
 
 /// what is selected, with a small picture, and what can be done with all its values at once
 fn title(ed: &mut Editor, ui: &mut egui::Ui, sel: &Sel) {
-    let p = ed.p.clone();
-    let clips: Vec<&Clip> = p.tracks.iter().flat_map(|t| &t.clips).filter(|c| ed.sel.contains(&c.id)).collect();
+    let (p, mine) = (ed.p.clone(), meant(ed));
+    let clips: Vec<&Clip> = p.tracks.iter().flat_map(|t| &t.clips).filter(|c| mine.contains(&c.id)).collect();
     let Some(&first) = clips.first() else { return };
     let mut rect = row::line(ui, 36.0);
     // the name is worth more than the picture

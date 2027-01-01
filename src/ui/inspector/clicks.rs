@@ -79,7 +79,7 @@ pub fn menu(ed: &mut Editor, ui: &mut Ui) {
     let all = Sel::new(&ed.p, &ed.selected(), |_, _, _| true);
     let Some(sel) = fits(&all) else { return };
     ui.menu_button(t!("Screen recording"), |ui| {
-        ui.set_min_width(230.0);
+        ui.set_width(260.0);
         for (aid, name) in Aid::ALL.into_iter().zip([t!("Zoom in on clicks"), t!("Highlight the mouse"), t!("Show pressed keys")]) {
             let (on, can) = (sel.clips().any(|c| sel.p.has_aid(c, aid)), sel.clips().any(|c| sel.p.can_aid(c, aid)));
             ui.add_enabled_ui(can, |ui| {
