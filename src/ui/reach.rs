@@ -153,6 +153,12 @@ pub fn named(r: &Response, name: &str) {
     r.ctx.accesskit_node_builder(r.id, |n| n.set_label(name));
 }
 
+/// A screen reader says this by itself when it comes up, at once when it is bad news.
+pub fn spoken(r: &Response, bad: bool) {
+    use eframe::egui::accesskit::Live;
+    r.ctx.accesskit_node_builder(r.id, |n| n.set_live(if bad { Live::Assertive } else { Live::Polite }));
+}
+
 /// It shows only a sign, so its name stands beside it while the keyboard is on it.
 pub fn says(r: &Response, name: &str) {
     if r.has_focus() {
@@ -290,7 +296,9 @@ pub fn only_frame(w: &WidgetRect, all: &[WidgetRect]) -> bool {
     let over = w.layer_id.order != Order::Background && w.rect.height() > 32.0;
     let ground =
         w.id == w.layer_id.id || over && (others().filter(|o| holds(o)).count() > 2 || others().count() > 0 && others().all(holds));
-    thin || ground || w.rect.height() < 32.0 && w.rect.width() > 60.0 && others().any(holds)
+    // all of a list, to scroll it by dragging
+    let list = !w.sense.senses_click() && others().any(holds);
+    thin || ground || list || w.rect.height() < 32.0 && w.rect.width() > 60.0 && others().any(holds)
 }
 
 /// Where a row is laid out from its right end, Tab still goes from left to right.

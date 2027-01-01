@@ -860,6 +860,9 @@ impl Behavior<Panel> for Panes<'_> {
         // keys act on the source or on the timeline, whichever was clicked last, or got the keyboard
         let clicked = ui.input(|i| i.pointer.any_pressed()) && ui.rect_contains_pointer(ui.max_rect()) || before == Some(*panel);
         ed.use_panel(ui.ctx(), *panel, clicked);
+        if before == Some(*panel) {
+            ed.keys.reached(*panel == Panel::Keyframes);
+        }
         if clicked {
             match panel {
                 Panel::Source => ed.source_focus = true,

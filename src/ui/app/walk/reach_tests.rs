@@ -259,3 +259,25 @@ fn a_marker_is_opened_from_the_playhead() {
     w.look("open");
     assert!(w.ctx.text_edit_focused(), "its name can be typed");
 }
+
+#[test]
+fn chosen_keyframes_move_before_their_clip() {
+    let mut w = window();
+    let c = w.app.ed.edit().clip_mut(3).unwrap();
+    c.anim(Param::X).key(10, 0.1);
+    c.anim(Param::X).key(30, 0.2);
+    w.app.ed.sel = [3].into();
+    w.app.ed.show_panel = Some(Panel::Keyframes);
+    w.look("keyframes");
+    let keys = |w: &Walk| w.app.ed.p.clip(3).unwrap().params[&Param::X].keys.iter().map(|k| k.t).collect::<Vec<_>>();
+    for _ in 0..90 {
+        w.stroke(Key::Tab, Modifiers::NONE);
+        if w.said() == "Position X" {
+            break;
+        }
+    }
+    w.stroke(Key::Enter, Modifiers::NONE);
+    w.stroke(Key::ArrowRight, CTRL);
+    w.stroke(Key::ArrowRight, CTRL);
+    assert_eq!((keys(&w), w.app.ed.p.clip(3).unwrap().start), (vec![12, 32], 150), "{}", w.said());
+}

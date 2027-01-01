@@ -332,7 +332,8 @@ fn rename(ed: &mut Editor, ui: &mut egui::Ui, rect: Rect, sel: &Sel, name: &str)
     }
     let Some((ids, mut text)) = ui.data(|d| d.get_temp::<Typed>(id)).filter(|t| t.0 == sel.ids) else {
         let r = ui.interact(rect, id.with("name"), egui::Sense::click());
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+        let word = if name.trim().is_empty() { Action::Rename.name() } else { name };
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, word));
         if r.hovered() {
             ui.painter().rect_filled(rect.expand2(vec2(3.0, 0.0)), theme::ROUND, theme::RAISED);
         }

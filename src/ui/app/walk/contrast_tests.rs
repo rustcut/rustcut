@@ -82,7 +82,8 @@ fn every_text_can_be_read_in_every_look() {
         set_apart(look == Look::Contrast);
         let least = if look == Look::Contrast { 7.0 } else { 4.5 };
         let mut check = |w: &mut Walk, place: &str| {
-            w.look(place);
+            // a window that opens shines through for a moment
+            (0..2).for_each(|_| w.look(place));
             for (v, text) in measured(&w.shapes) {
                 count += 1;
                 if v < least - 0.05 {

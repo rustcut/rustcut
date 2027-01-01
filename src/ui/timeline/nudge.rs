@@ -43,6 +43,10 @@ pub fn nudge(ed: &mut Editor, a: Action) -> bool {
             return false;
         }
     };
+    // chosen keyframes are meant before their clip
+    if how == How::Time && ed.keys_act(a) {
+        return true;
+    }
     let of = ed.selected();
     if of.is_empty() {
         ed.say("Select a clip first");

@@ -289,7 +289,9 @@ impl App {
             }
             self.screen.place = egui::Rect::NOTHING;
             if starting {
-                files::start_page(ed, ui)
+                let from = reach::from(ui);
+                files::start_page(ed, ui);
+                reach::part(ui, from);
             } else {
                 self.space.show(ed, &mut self.screen, ui)
             }
@@ -343,7 +345,8 @@ impl App {
             let area = area.interactable(light || super::plugins::offers(ed, text) || text == super::timeline::magnet());
             let r = area.anchor(Align2::CENTER_BOTTOM, vec2(0.0, -up)).show(&ctx, |ui| {
                 egui::Frame::popup(ui.style()).inner_margin(egui::Margin::symmetric(12, 7)).show(ui, |ui| {
-                    ui.label(RichText::new(widgets::seen(text)).color(if *bad { theme::BAD } else { theme::TEXT }));
+                    let r = ui.label(RichText::new(widgets::seen(text)).color(if *bad { theme::BAD } else { theme::TEXT }));
+                    reach::spoken(&r, *bad);
                     super::plugins::offer(ed, ui, text);
                     if light && ui.button(t!("Switch it off")).clicked() {
                         settings::light_off(ed);

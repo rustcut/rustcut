@@ -6,7 +6,7 @@ use crate::audio::{By, stems};
 use crate::export::{Format, PROFILES, encoder_name};
 use crate::model::{Fps, Project};
 use crate::ui::widgets::{self, dropdown, slider};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, reach, theme};
 use eframe::egui::{self, DragValue, Grid, Label, RichText, TextEdit, Ui, vec2};
 
 /// from the names to the edge of the window
@@ -243,7 +243,8 @@ fn quality(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, known: Opti
     }
     ui.end_row();
     ui.label("");
-    ui.horizontal(|ui| {
+    let name = all[all.iter().position(|a| a.2).unwrap_or(0)].0;
+    let r = ui.horizontal(|ui| {
         if c.by_size {
             ui.add(DragValue::new(&mut c.mb).range(1..=100_000).speed(0.5).suffix(t!(" MB")));
         } else if c.by_rate {
@@ -257,6 +258,7 @@ fn quality(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, known: Opti
             ui.weak(t!(quality_words(c.quality)));
         }
     });
+    reach::called(ui, r.response.rect, name);
     ui.end_row();
 
     called(ui, t!("Encoder"));
