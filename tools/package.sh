@@ -56,15 +56,16 @@ for d in "$w windows" "$l linux"; do
     set -- $d
     cp -r "$speech/$2" "$1/speech"
     cp tools/speech.sh "$1/speech/build.txt"
-    cp tools/speech/speech.cpp "$1/speech/"
+    cp tools/speech/*.cpp "$1/speech/"
     cat > "$1/speech/readme.txt" <<'T'
-rustcut-speech is the program that rustcut starts to write down what is said. Its source is speech.cpp, under the GPL
-version 3 like rustcut. The libraries beside it are whisper.cpp 1.9.6, unchanged, under the MIT licence in LICENSE.txt,
+rustcut-speech is the program that rustcut starts to write down what is said and to take songs apart. Its source is
+speech.cpp and split.cpp, under the GPL version 3 like rustcut. The libraries beside it are whisper.cpp 1.9.6, unchanged, under the MIT licence in LICENSE.txt,
 which is also the licence of the voice detection (Silero) that is built in. build.txt is the script that made all of it.
 
 The models are not in this folder. rustcut fetches one when you ask for it: Parakeet TDT 0.6B v3 by NVIDIA
 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, converted and made smaller by the ggml authors), or
-Whisper large v3 turbo by OpenAI (MIT licence).
+Whisper large v3 turbo by OpenAI (MIT licence). To take a song apart it fetches Stem Fission v1-Small by Meta, with the
+audio encoder PupuM2D (MIT licence, both unchanged). rustcut is not a product of Meta.
 T
 done
 for d in $w $l; do cat assets/*OFL.txt assets/*LICENSE.txt > $d/fonts-license.txt; done

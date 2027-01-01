@@ -74,7 +74,7 @@ impl Studio {
         let m = self.media(4.0, |i| level * (TAU * freq * i / SR as f32).sin());
         self.clip(track, m, 0, 120, 0);
     }
-    fn mix(&self, from: i64, n: usize, block: usize) -> Vec<Frame> {
+    pub fn mix(&self, from: i64, n: usize, block: usize) -> Vec<Frame> {
         self.bank.wait_all(&self.p, &AtomicBool::new(false)).unwrap();
         let mut out = vec![[0f32; 2]; n];
         let mut m = Mixer::new(None);

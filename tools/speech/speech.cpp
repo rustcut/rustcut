@@ -13,6 +13,8 @@
 //   at TIME                   everything before it is finished
 //   end
 //
+// With "split" as its first word it takes a song apart instead, split.cpp says how.
+//
 // Only what sounds like speech gets to the model: where nobody speaks these models make up text. A small model that is built in
 // (Silero) finds it. For Whisper several pieces of
 // speech go in together, up to half a minute, because it takes as long for one word as for thirty seconds. Parakeet gets each
@@ -309,7 +311,11 @@ struct Speech {
     }
 };
 
-static int start(int n, char ** args, FILE * model) {
+int split(FILE * encoder, FILE * separator, int threads, int64_t length, bool gpu);
+
+static int start(int n, char ** args, FILE * (*file)(int)) {
+    if (n >= 6 && !strcmp(args[1], "split")) return split(file(2), file(3), std::max(1, atoi(args[4])), atoll(args[5]), n < 7);
+    FILE * model = n > 1 ? file(1) : nullptr;
     if (n < 4 || !model) fail("rustcut-speech MODEL LANGUAGE THREADS [no-gpu], and the sound as input");
     const bool gpu = n < 5;
     whisper_log_set(quiet, nullptr);
@@ -358,7 +364,9 @@ static int start(int n, char ** args, FILE * model) {
 }
 
 #ifdef _WIN32
+static wchar_t ** names;
 int wmain(int n, wchar_t ** wide) {
+    names = wide;
     _setmode(_fileno(stdin), _O_BINARY);
     _setmode(_fileno(stdout), _O_BINARY);
     std::vector<std::string> text;
@@ -369,10 +377,12 @@ int wmain(int n, wchar_t ** wide) {
         text.push_back(s);
     }
     for (auto & t : text) args.push_back(&t[0]);
-    return start(n, args.data(), n > 1 ? _wfopen(wide[1], L"rb") : nullptr);
+    return start(n, args.data(), [](int i) { return _wfopen(names[i], L"rb"); });
 }
 #else
+static char ** names;
 int main(int n, char ** args) {
-    return start(n, args, n > 1 ? fopen(args[1], "rb") : nullptr);
+    names = args;
+    return start(n, args, [](int i) { return fopen(names[i], "rb"); });
 }
 #endif

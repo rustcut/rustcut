@@ -304,7 +304,7 @@ pub fn say(how: How) -> Say {
 }
 
 /// One of a few things to choose from, with a sentence about it and something small on the right.
-fn card(ui: &mut Ui, name: &str, about: &str, right: &str, on: bool, enabled: bool) -> bool {
+pub fn card(ui: &mut Ui, name: &str, about: &str, right: &str, on: bool, enabled: bool) -> bool {
     let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), 48.0), if enabled { Sense::click() } else { Sense::hover() });
     r.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, enabled, on, name));
     under(ui.painter(), rect, &r, on, theme::RAISED);

@@ -99,12 +99,14 @@ src/
   export/    format (with the profiles of ProRes and DNxHR), encoders, settings, run, captions (caption files, read and written),
              frames (a folder of pictures), stems (the sound in several files), globe
   speech/    writes down what is said: mixes the timeline for the engine, reads what it answers, goes on without the graphics card
-             when that fails. The engine is a program of its own, tools/speech/speech.cpp
+             when that fails. The engine is a program of its own, tools/speech/speech.cpp. It also takes songs apart
+             (split.cpp) for audio/split.rs
   voices/    the voices of the system, one of them reading a text into a file, and which language a text is in
   ui/        editor (shared state), mac (files from the Finder, Cmd+Q), actions (every command), one file per panel
     bake      finds or makes the files of baked clips
     captions  the list of captions, all of it works from the keyboard
     speech    the window "Captions from speech"
+    split     the window "Split the song"
     voice     the window "Text to speech", and what a voice says in the details
     transcript  what is said as text, in transcript/tidy what "Clean up" marks in it
     export/  the export window, queue: the exports that wait, each with the project as it was, share: the way to the upload pages

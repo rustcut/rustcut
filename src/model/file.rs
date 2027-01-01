@@ -229,6 +229,7 @@ impl Project {
         p.media.iter_mut().filter_map(|m| m.hands.as_mut()).for_each(|h| std::sync::Arc::make_mut(h).tidy());
         p.media.iter_mut().filter_map(|m| m.credit.as_mut()).for_each(|c| c.tidy());
         p.media.iter_mut().filter_map(|m| m.reading.as_mut()).for_each(|r| r.tidy());
+        p.media.iter_mut().for_each(|m| m.song = m.song.filter(|s| (0.0..1e7).contains(&s.from) && s.media != m.id));
         // half of the numbers stay free, or a project from a stranger opens once and is damaged after the first save
         let given = if p.next_id < FAR as Id / 2 { p.next_id } else { 1 };
         p.next_id = p.media.iter().map(|m| m.id).chain(p.folders.iter().map(|f| f.id)).map(|id| id.saturating_add(1)).fold(given, Id::max);

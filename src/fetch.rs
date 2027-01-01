@@ -34,7 +34,10 @@ const MATTING: &str = "https://github.com/PeterL1n/RobustVideoMatting/releases/d
 // Meta puts code and weights under Apache-2.0
 const EDGETAM: &str = "https://huggingface.co/facebook/EdgeTAM/resolve/14d7ecc48c656b94e5184519f698cd5386c5a2bf/";
 
-pub static ALL: [Item; 4] = [
+// Meta puts code and weights under MIT, and says so to those who want to earn money with it: docs/DECISIONS.md
+const FISSION: &str = "https://huggingface.co/facebook/stem-fission/resolve/42d524af9997186360cc6a5dcc227c6100ac178a/";
+
+pub static ALL: [Item; 6] = [
     Item {
         file: "ggml-parakeet-tdt-0.6b-v3-q4_k.bin",
         name: "Parakeet, by NVIDIA",
@@ -67,11 +70,29 @@ pub static ALL: [Item; 4] = [
         size: 56_116_523,
         sha256: "ed2d4850b8792c239689b043c47046ec239b6e808a3d9b6ae676c803fd8780df",
     },
+    Item {
+        file: "stem-fission-v1-Small-encoder-da2aaa09.pt",
+        name: "Stem Fission, by Meta, file 1 of 2",
+        about: "Splits a song into voice, drums, bass and the rest",
+        from: FISSION,
+        size: 1_612_655_987,
+        sha256: "da2aaa09c546e89a4cb7329797e0dc8c7430befb42652e62fe184f6b71b3ceee",
+    },
+    Item {
+        file: "stem-fission-v1-Small-separator-967e9642.pt",
+        name: "Stem Fission, by Meta, file 2 of 2",
+        about: "Splits a song into voice, drums, bass and the rest",
+        from: FISSION,
+        size: 161_745_483,
+        sha256: "967e9642af28005e741453542be00846cccb0dbd58bff67c0164514f60ebcef3",
+    },
 ];
 /// the one that finds people
 pub static PEOPLE: &Item = &ALL[2];
 /// the one that finds things
 pub static THINGS: &Item = &ALL[3];
+/// the two that take a song apart
+pub static SONGS: [&Item; 2] = [&ALL[4], &ALL[5]];
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum State {
@@ -111,6 +132,28 @@ fn part(at: &Path) -> PathBuf {
 }
 fn length(p: &Path) -> u64 {
     std::fs::metadata(p).map_or(0, |m| m.len())
+}
+
+/// How far several files are that only work together.
+pub fn together(all: &[&Item]) -> State {
+    all_of(all.iter().map(|i| (i.state(), i.size)).collect())
+}
+fn all_of(states: Vec<(State, u64)>) -> State {
+    let got = |(s, size): &(State, u64)| match s {
+        State::Here | State::Checking => *size,
+        State::Part(n) | State::Loading(n) => *n,
+        _ => 0,
+    };
+    let sum = states.iter().map(got).sum();
+    let is = |f: fn(&State) -> bool| states.iter().any(|s| f(&s.0));
+    match () {
+        _ if is(|s| matches!(s, State::Loading(_))) => State::Loading(sum),
+        _ if is(|s| *s == State::Checking) => State::Checking,
+        _ if is(|s| matches!(s, State::Failed(_))) => states.into_iter().map(|s| s.0).find(|s| matches!(s, State::Failed(_))).unwrap(),
+        _ if !is(|s| *s != State::Here) => State::Here,
+        _ if sum > 0 => State::Part(sum),
+        _ => State::Absent,
+    }
 }
 
 impl Item {
@@ -411,6 +454,16 @@ mod tests {
         assert!(!rx.recv_timeout(std::time::Duration::from_secs(20)).unwrap());
         assert_eq!(item.state_in(&home), State::Part(5000));
         crate::media::tests::clear(&d);
+    }
+
+    #[test]
+    fn several_files_are_one_download() {
+        use State::*;
+        let of = |a, b| all_of(vec![(a, 100), (b, 10)]);
+        assert_eq!((of(Absent, Absent), of(Here, Here)), (Absent, Here));
+        assert_eq!((of(Here, Absent), of(Part(30), Here)), (Part(100), Part(40)));
+        assert_eq!((of(Loading(5), Here), of(Loading(5), Failed("x".into()))), (Loading(15), Loading(5)));
+        assert_eq!((of(Here, Checking), of(Here, Failed("x".into()))), (Checking, Failed("x".into())));
     }
 
     #[test]

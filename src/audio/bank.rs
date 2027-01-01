@@ -277,6 +277,8 @@ impl Bank {
             for c in t.clips.iter().filter(|c| p.sounds(c)) {
                 let Some(m) = p.media_of(c).filter(|m| m.audio) else { continue };
                 all.push(self.wait(p, m, Heard::mixed(p, m, c), &c.repairs, stop)?);
+                // without the song its part is heard all the same
+                all.extend(song_of_part(p, m, c).and_then(|(song, how, _)| self.wait(p, song, how, &[], stop).ok()));
                 if m.is_line() && !lines.iter().any(|l: &&Media| l.id == m.id) {
                     lines.push(m);
                 }

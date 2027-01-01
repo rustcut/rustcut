@@ -1,6 +1,6 @@
 //! Writes down what is said on the timeline. The sound is the mix one hears, so cuts, speed and gaps are in it already.
 //! engine.rs does the listening. Sound comes in small pieces: two hours of film take no more memory than a minute.
-mod engine;
+pub(crate) mod engine;
 mod known;
 #[cfg(test)]
 mod tests;

@@ -150,6 +150,17 @@ msgstr "Не удалось записать в {}: {}"
 msgid "This folder has too many files in it."
 msgstr "Эта папка заполнена."
 
+# ---------- audio/split.rs ----------
+
+msgid "The song could not be split: {e}"
+msgstr "Не удалось разделить песню: {e}"
+
+msgid "the graphics card is not responding"
+msgstr "видеокарта не отвечает"
+
+msgid "The song is not in the project any more"
+msgstr "Этой песни больше нет в проекте"
+
 # ---------- capture/film.rs ----------
 
 msgid "Windows Graphics Capture"
@@ -856,6 +867,15 @@ msgstr "EdgeTAM от Meta"
 msgid "Finds what you click on in a video, and follows it"
 msgstr "Находит в видео то, по чему вы щёлкнули, и следит за ним"
 
+msgid "Stem Fission, by Meta, file 1 of 2"
+msgstr "Stem Fission, Meta, файл 1 из 2"
+
+msgid "Splits a song into voice, drums, bass and the rest"
+msgstr "Делит песню на голос, барабаны, бас и остальное"
+
+msgid "Stem Fission, by Meta, file 2 of 2"
+msgstr "Stem Fission, Meta, файл 2 из 2"
+
 msgid "Another rustcut window is already downloading it"
 msgstr "Это уже загружает другое окно rustcut"
 
@@ -1046,6 +1066,19 @@ msgstr "Клавиши"
 
 msgid "Slot"
 msgstr "Место"
+
+msgid "Drums"
+msgstr "Барабаны"
+
+msgid "Bass"
+msgstr "Бас"
+
+msgctxt "name"
+msgid "Rest"
+msgstr "Остальное"
+
+msgid "Rest"
+msgstr "Остаток"
 
 # ---------- media/hardware.rs ----------
 
@@ -3837,9 +3870,6 @@ msgstr "Пройдено"
 msgid "Bar"
 msgstr "Полоса"
 
-msgid "Rest"
-msgstr "Остаток"
-
 msgid "Timer"
 msgstr "Таймер"
 
@@ -4871,9 +4901,6 @@ msgstr "Бас и блеск"
 
 msgid "Gentle"
 msgstr "Мягкий"
-
-msgid "Drums"
-msgstr "Барабаны"
 
 msgid "Loud"
 msgstr "Громкий"
@@ -6052,9 +6079,6 @@ msgstr "rustcut был закрыт"
 msgid "Speech recognition has stopped: {e}"
 msgstr "Часть rustcut, которая слушает, остановилась: {e}"
 
-msgid "the graphics card is not responding"
-msgstr "видеокарта не отвечает"
-
 # ---------- speech/mod.rs ----------
 
 msgid "Afrikaans"
@@ -6548,6 +6572,9 @@ msgstr "Разделить звуковые дорожки"
 msgid "Separate left and right"
 msgstr "Разделить левый и правый"
 
+msgid "Split the song"
+msgstr "Разделить песню"
+
 msgid "Ungroup"
 msgstr "Разгруппировать"
 
@@ -6991,6 +7018,9 @@ msgstr "открепить извлечь аудио звук"
 
 msgid "audio channels unlink"
 msgstr "аудио каналы открепить"
+
+msgid "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing"
+msgstr "стемы отделить голос вокал минус минусовка инструментал караоке акапелла барабаны бас убрать пение"
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "дубли тейки варианты версии попытки стопка лучший прослушивание"
@@ -9165,9 +9195,6 @@ msgstr "Спадает за"
 
 msgid "How loud it is"
 msgstr "Насколько громко"
-
-msgid "Bass"
-msgstr "Бас"
 
 msgid "Kick and bass, below 160 Hz"
 msgstr "Бочка и бас, ниже 160 Гц"
@@ -14615,6 +14642,95 @@ msgstr "Добавить в «Мои слова»"
 
 msgid "Names and terms, the list is in the settings"
 msgstr "Имена и термины, список лежит в настройках"
+
+# ---------- ui/split.rs ----------
+
+msgid "Four parts"
+msgstr "Четыре части"
+
+msgid "Voice, drums, bass and the rest"
+msgstr "Голос, барабаны, бас и остальное"
+
+msgid "Voice and music"
+msgstr "Голос и музыка"
+
+msgid "Two parts, to set how loud each is"
+msgstr "Две части, громкость каждой настраивается отдельно"
+
+msgid "Only the voice"
+msgstr "Только голос"
+
+msgid "For a remix or to understand the words"
+msgstr "Для ремикса или чтобы разобрать слова"
+
+msgid "Only the music"
+msgstr "Только музыка"
+
+msgid "To sing or speak over it"
+msgstr "Чтобы петь или говорить поверх неё"
+
+msgid "Select a clip with sound first"
+msgstr "Сначала выберите клип со звуком"
+
+msgid "Splitting {part:.0}%"
+msgstr "Разделение {part:.0}%"
+
+msgid "Splits a song into its parts. Click to see more"
+msgstr "Песня делится на части. Нажмите, чтобы узнать больше"
+
+msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
+msgstr "В этой сборке rustcut нет программы, которая делит песни. Она есть в сборках со страницы загрузки."
+
+msgid "Writing the files"
+msgstr "Запись файлов"
+
+msgid "Listening to the first seconds"
+msgstr "Обработка первых секунд"
+
+msgid "You can close this window and keep editing. The parts appear when it is done."
+msgstr "Окно можно закрыть и монтировать дальше. Части появятся, когда всё будет готово."
+
+msgid "What the clip uses, {}"
+msgstr "Что есть в клипе, {}"
+
+msgid "The whole file, {}"
+msgstr "Весь файл, {}"
+
+msgid "Then the clips can be made longer afterwards"
+msgstr "Тогда клипы потом можно будет удлинить"
+
+msgid "It takes about {time} on this computer. You can keep editing meanwhile."
+msgstr "На этом компьютере займёт около {time}. Монтировать можно и в это время."
+
+msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
+msgstr "Займёт около {time} на процессоре этого компьютера и намного меньше с хорошей видеокартой. Монтировать можно и в это время."
+
+msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
+msgstr "В каждой части остаются следы других инструментов. Всё происходит на этом компьютере."
+
+msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
+msgstr "Сделано с помощью Stem Fission от Meta (лицензия MIT). rustcut не продукт Meta."
+
+msgid "This copy of rustcut was built without the part that splits songs"
+msgstr "В этой сборке rustcut нет программы, которая делит песни"
+
+msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
+msgstr "Файлы Stem Fission были повреждены и удалены. Загрузите их снова"
+
+msgid "There is no sound in this part"
+msgstr "В этой части нет звука"
+
+msgid "The parts of the song are in your files ({many})"
+msgstr "Части песни добавлены к вашим файлам ({many})"
+
+msgid "The parts of the song are in {name}, which is open now"
+msgstr "Части песни лежат в таймлайне {name}, он открыт"
+
+msgid "The clip with the song has changed, so its parts are only in your files"
+msgstr "Клип с песней изменился, поэтому её части добавлены только к файлам"
+
+msgid "The song is split, its parts are under the clip"
+msgstr "Песня разделена, её части лежат под клипом"
 
 # ---------- ui/strokes.rs ----------
 

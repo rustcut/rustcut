@@ -149,6 +149,17 @@ msgstr "{} में लिखा नहीं जा सका: {}"
 msgid "This folder has too many files in it."
 msgstr "इस फ़ोल्डर में बहुत ज़्यादा फ़ाइलें हैं।"
 
+# ---------- audio/split.rs ----------
+
+msgid "The song could not be split: {e}"
+msgstr ""
+
+msgid "the graphics card is not responding"
+msgstr "ग्राफ़िक्स कार्ड जवाब नहीं दे रहा"
+
+msgid "The song is not in the project any more"
+msgstr ""
+
 # ---------- capture/film.rs ----------
 
 msgid "Windows Graphics Capture"
@@ -855,6 +866,15 @@ msgstr "EdgeTAM, Meta का"
 msgid "Finds what you click on in a video, and follows it"
 msgstr "वीडियो में आप जिस चीज़ पर क्लिक करें उसे पहचानता और फ़ॉलो करता है"
 
+msgid "Stem Fission, by Meta, file 1 of 2"
+msgstr ""
+
+msgid "Splits a song into voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Stem Fission, by Meta, file 2 of 2"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "rustcut की एक और विंडो इसे पहले से डाउनलोड कर रही है"
 
@@ -1045,6 +1065,19 @@ msgstr ""
 
 msgid "Slot"
 msgstr "स्लॉट"
+
+msgid "Drums"
+msgstr "ड्रम"
+
+msgid "Bass"
+msgstr "बास"
+
+msgctxt "name"
+msgid "Rest"
+msgstr ""
+
+msgid "Rest"
+msgstr "बाकी"
 
 # ---------- media/hardware.rs ----------
 
@@ -3835,9 +3868,6 @@ msgstr "पूरा"
 msgid "Bar"
 msgstr "बार"
 
-msgid "Rest"
-msgstr "बाकी"
-
 msgid "Timer"
 msgstr "टाइमर"
 
@@ -4868,9 +4898,6 @@ msgstr "बास और चमक"
 
 msgid "Gentle"
 msgstr "हल्का"
-
-msgid "Drums"
-msgstr "ड्रम"
 
 msgid "Loud"
 msgstr "लाउड"
@@ -6049,9 +6076,6 @@ msgstr "rustcut बंद कर दिया गया"
 msgid "Speech recognition has stopped: {e}"
 msgstr "स्पीच रिकग्निशन रुक गया: {e}"
 
-msgid "the graphics card is not responding"
-msgstr "ग्राफ़िक्स कार्ड जवाब नहीं दे रहा"
-
 # ---------- speech/mod.rs ----------
 
 msgid "Afrikaans"
@@ -6545,6 +6569,9 @@ msgstr "साउंड ट्रैक अलग करें"
 msgid "Separate left and right"
 msgstr "बायाँ और दायाँ अलग करें"
 
+msgid "Split the song"
+msgstr ""
+
 msgid "Ungroup"
 msgstr "अनग्रुप करें"
 
@@ -6988,6 +7015,9 @@ msgstr "अनलिंक अलग एक्सट्रैक्ट ऑडि
 
 msgid "audio channels unlink"
 msgstr "ऑडियो चैनल अनलिंक"
+
+msgid "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing"
+msgstr ""
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "ऑडिशन टेक सिलेक्टर विकल्प वर्ज़न स्टैक बेस्ट ट्राई"
@@ -9162,9 +9192,6 @@ msgstr "इतने में गिरे"
 
 msgid "How loud it is"
 msgstr "आवाज़ कितनी तेज़ है"
-
-msgid "Bass"
-msgstr "बास"
 
 msgid "Kick and bass, below 160 Hz"
 msgstr "किक और बास, 160 Hz से नीचे"
@@ -14612,6 +14639,95 @@ msgstr "मेरे शब्दों में जोड़ें"
 
 msgid "Names and terms, the list is in the settings"
 msgstr "नाम और शब्द, लिस्ट सेटिंग्स में है"
+
+# ---------- ui/split.rs ----------
+
+msgid "Four parts"
+msgstr ""
+
+msgid "Voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Voice and music"
+msgstr ""
+
+msgid "Two parts, to set how loud each is"
+msgstr ""
+
+msgid "Only the voice"
+msgstr ""
+
+msgid "For a remix or to understand the words"
+msgstr ""
+
+msgid "Only the music"
+msgstr ""
+
+msgid "To sing or speak over it"
+msgstr ""
+
+msgid "Select a clip with sound first"
+msgstr ""
+
+msgid "Splitting {part:.0}%"
+msgstr ""
+
+msgid "Splits a song into its parts. Click to see more"
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
+msgstr ""
+
+msgid "Writing the files"
+msgstr ""
+
+msgid "Listening to the first seconds"
+msgstr ""
+
+msgid "You can close this window and keep editing. The parts appear when it is done."
+msgstr ""
+
+msgid "What the clip uses, {}"
+msgstr ""
+
+msgid "The whole file, {}"
+msgstr ""
+
+msgid "Then the clips can be made longer afterwards"
+msgstr ""
+
+msgid "It takes about {time} on this computer. You can keep editing meanwhile."
+msgstr ""
+
+msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
+msgstr ""
+
+msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
+msgstr ""
+
+msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs"
+msgstr ""
+
+msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
+msgstr ""
+
+msgid "There is no sound in this part"
+msgstr ""
+
+msgid "The parts of the song are in your files ({many})"
+msgstr ""
+
+msgid "The parts of the song are in {name}, which is open now"
+msgstr ""
+
+msgid "The clip with the song has changed, so its parts are only in your files"
+msgstr ""
+
+msgid "The song is split, its parts are under the clip"
+msgstr ""
 
 # ---------- ui/strokes.rs ----------
 

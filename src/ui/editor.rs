@@ -154,6 +154,7 @@ pub struct Editor {
     pub captions: crate::ui::captions::State,
     pub speech: crate::ui::speech::State,
     pub voice: crate::ui::voice::State,
+    pub split: crate::ui::split::State,
     pub transcript: crate::ui::transcript::State,
     pub spell: crate::spell::Spell,
     pub spectrum: crate::ui::spectrum::State,
@@ -337,6 +338,7 @@ impl Editor {
             captions: Default::default(),
             speech: Default::default(),
             voice: Default::default(),
+            split: Default::default(),
             transcript: Default::default(),
             spell: Default::default(),
             spectrum: Default::default(),
@@ -619,7 +621,7 @@ impl Editor {
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, exchange, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
+            trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, exchange, music, record, lines, bake, prompter, captions, speech, split, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
             multicam, quoted, around,
         } = self;
@@ -640,6 +642,7 @@ impl Editor {
         bake.forget();
         prompter.forget();
         speech.forget();
+        split.forget();
         voice.forget();
         transcript.forget();
         spectrum.forget();

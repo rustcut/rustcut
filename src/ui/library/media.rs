@@ -55,6 +55,7 @@ enum Do {
     Next(Id),
     Swap(Id),
     Keep(Id),
+    Split(Id),
     /// timelines only
     Open(Id),
     Name(Id),
@@ -102,6 +103,7 @@ pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
             let those = ed.those(m);
             yours::keep_files(ed, &those)
         }
+        Some(Do::Split(m)) => crate::ui::split::open_file(ed, m),
         Some(Do::Find(m)) => ed.ask(Ask::Relink(m)),
         Some(Do::Source(m)) => ed.source_open(m, None),
         Some(Do::Details(m)) => view.details = Some(m),
@@ -413,6 +415,7 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             (t!("Open in Source"), Do::Source(m.id)),
             (t!("Next use on the timeline"), Do::Next(m.id)),
             (t!("Replace everywhere"), Do::Swap(m.id)),
+            (t!("Split the song"), Do::Split(m.id)),
             (t!("Keep in the library"), Do::Keep(m.id)),
             (t!("Find file"), Do::Find(m.id)),
             (t!("Note and details"), Do::Details(m.id)),
@@ -424,6 +427,7 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             let can = match what {
                 Do::Next(_) => next(&ed.p, m.id, 0).is_some(),
                 Do::Swap(_) => ed.p.uses(m.id) > 0,
+                Do::Split(_) => !missing && m.audio,
                 Do::Keep(_) => !missing && yours::refuses(m).is_none(),
                 Do::Add(_) | Do::Source(_) if m.is_line() => ed.p.refuses(m.id).is_none(),
                 Do::Open(_) | Do::Remove(_) => m.id != ed.p.open,
