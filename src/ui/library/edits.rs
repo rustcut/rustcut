@@ -122,7 +122,8 @@ fn try_on(ed: &mut Editor, e: &'static Edit) {
         return;
     }
     let mut p = (*ed.p).clone();
-    p.put_edit(&ids, e, 1.0, e.every);
+    let every = p.usual_every(e);
+    p.put_edit(&ids, e, 1.0, every);
     ed.trial = Some(Arc::new(p));
     if !ed.tried {
         ed.ctx.request_repaint();
@@ -148,7 +149,8 @@ pub fn put(ed: &mut Editor, e: &'static Edit) {
 
 fn wear(ed: &mut Editor, ids: &BTreeSet<Id>, e: &'static Edit) {
     let alone = ed.sel.is_empty();
-    if ed.edit().put_edit(ids, e, 1.0, e.every) == 0 {
+    let every = ed.p.usual_every(e);
+    if ed.edit().put_edit(ids, e, 1.0, every) == 0 {
         return;
     }
     let more = |id: &Id| ed.p.find(*id).is_some_and(|(t, _)| ed.p.tracks[t].clips.len() > 1);
@@ -184,7 +186,8 @@ fn layer(ed: &mut Editor, e: &'static Edit) {
     }
     ed.add_layer(&[], None);
     let ids = ed.sel.clone();
-    ed.edit().put_edit(&ids, e, 1.0, e.every);
+    let every = ed.p.usual_every(e);
+    ed.edit().put_edit(&ids, e, 1.0, every);
     ed.say("It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop.");
 }
 

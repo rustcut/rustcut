@@ -945,7 +945,7 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
     }
     if let Some((edit, pos)) = area.dnd_hover_payload::<&'static Edit>().zip(pos) {
         let id = clip_under(&ed.base, l, pos);
-        ed.redo_drag(|p| _ = p.put_edit(&id.into_iter().collect(), &edit, 1.0, edit.every));
+        ed.redo_drag(|p| _ = p.put_edit(&id.into_iter().collect(), &edit, 1.0, p.usual_every(&edit)));
         v.target = id;
         v.dropping = true;
         if area.dnd_release_payload::<&'static Edit>().is_some() {

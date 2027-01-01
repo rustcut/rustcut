@@ -796,6 +796,11 @@ impl Project {
         self.change_edit(&ids, |_| {});
     }
 
+    /// Every so many beats an edit begins with. In a fast song every second one: more than three flashes a second are dangerous to some.
+    pub fn usual_every(&self, e: &Edit) -> u8 {
+        if e.goes == Goes::Beat && self.beat_length() * (e.every as f64) < 1.0 / 3.0 { e.every * 2 } else { e.every }
+    }
+
     /// Where something happens in a clip: on every so manieth beat, on one at least, or in its middle while no beats are known.
     fn hits(&self, c: &Clip, every: u8) -> Vec<i64> {
         let (low, high) = (c.len * 12 / 100, c.len * 88 / 100);

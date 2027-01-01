@@ -264,3 +264,13 @@ fn headbanging_changes_sides_with_every_beat() {
     let steps = sizes.windows(2).filter(|w| w[1] > w[0] + 0.1).count();
     assert_eq!(steps, 3 - (sizes[0] > sizes[3]) as usize, "{sizes:?}");
 }
+
+#[test]
+fn nothing_flashes_more_than_three_times_a_second() {
+    for bpm in [70.0, 120.0, 175.0, 190.0, 240.0] {
+        let p = Project { tempo: Tempo { bpm, from: 0.0 }, ..Default::default() };
+        for e in Edit::ALL.iter().filter(|e| e.goes == Goes::Beat) {
+            assert!(bpm / 60.0 / p.usual_every(e) as f32 <= 3.0, "{} at {bpm}", e.key);
+        }
+    }
+}
