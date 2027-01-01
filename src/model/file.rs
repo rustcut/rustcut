@@ -131,6 +131,7 @@ impl Project {
         let edits = |c: &Clip| c.edit.is_some() || When::ALL.iter().any(|w| c.moves(*w).iter().any(Motion::is_newest));
         let needs = match () {
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(edits) => EDITS,
+            _ if self.media.iter().any(|m| m.hands.is_some()) => HANDS,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.takes.iter().any(Recorded::is_new)) => TAKES,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| When::ALL.iter().any(|w| c.moves(*w).iter().any(Motion::is_new))) => {
                 WRITES
@@ -227,6 +228,7 @@ impl Project {
         p.tidy_traces();
         p.tidy_folders();
         p.media.iter_mut().for_each(|m| m.tidy_talks());
+        p.media.iter_mut().filter_map(|m| m.hands.as_mut()).for_each(|h| std::sync::Arc::make_mut(h).tidy());
         p.media.iter_mut().filter_map(|m| m.credit.as_mut()).for_each(|c| c.tidy());
         p.media.iter_mut().filter_map(|m| m.reading.as_mut()).for_each(|r| r.tidy());
         // half of the numbers stay free, or a project from a stranger opens once and is damaged after the first save

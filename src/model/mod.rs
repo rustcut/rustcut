@@ -13,6 +13,9 @@ mod bytes;
 mod captions;
 #[cfg(test)]
 mod captions_tests;
+mod clicks;
+#[cfg(test)]
+mod clicks_tests;
 mod clip;
 mod count;
 mod credit;
@@ -134,6 +137,7 @@ pub use beep::*;
 pub use blend::*;
 pub use bytes::*;
 pub use captions::*;
+pub use clicks::*;
 pub use clip::*;
 pub use count::{counts, time_in};
 pub use credit::*;

@@ -91,6 +91,7 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     let line = ed.p.media_of(&c).filter(|m| m.is_line()).map(|m| m.id);
     crate::ui::multicam::menu(ed, ui, &c);
     crate::ui::takes::menu(ed, ui, &c);
+    crate::ui::inspector::clicks::menu(ed, ui);
     ui.menu_button(t!("Group and compound clip"), |ui| {
         ui.set_min_width(330.0);
         item(ed, ui, Action::Group, ed.sel.len() > 1);

@@ -161,6 +161,11 @@ msgstr "Экран не удалось записать: картинка не �
 msgid "The screen could not be recorded: {said}"
 msgstr "Экран не удалось записать: {said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr "Не удалось записать мышь и клавиши. {e}"
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -1035,6 +1040,9 @@ msgstr "Веб-камера"
 
 msgid "Computer"
 msgstr "Компьютер"
+
+msgid "Keys"
+msgstr "Клавиши"
 
 msgid "Slot"
 msgstr "Место"
@@ -2551,7 +2559,7 @@ msgid "Zoom tunnel"
 msgstr "Зум-туннель"
 
 msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
-msgstr "туннель тоннель рекурсия кадр в кадре петля гипноз эффект дросте приближение эдит"
+msgstr "туннель тоннель рекурсия петля гипноз эффект дросте приближение эдит"
 
 msgid "Next size"
 msgstr "Следующий"
@@ -2799,7 +2807,19 @@ msgid "Film burn"
 msgstr "Прогар плёнки"
 
 msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
-msgstr "засветка огонь оранжевый красный плёнка 8 мм винтаж ретро переход эдит"
+msgstr "засветка огонь оранжевый красный плёнка 8 мм винтаж ретро эдит"
+
+msgid "Mouse highlight"
+msgstr "Подсветка мыши"
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr "курсор клик указатель кольцо круг пятно урок обучение запись экрана мышка"
+
+msgid "Click"
+msgstr "Клик"
+
+msgid "Ring"
+msgstr "Кольцо"
 
 # ---------- model/effects/particles.rs ----------
 
@@ -3902,6 +3922,12 @@ msgstr "У текста может быть не больше 12 дополни�
 msgid "A text can have up to 2000 parts that look different"
 msgstr "В одном тексте может быть до 2000 частей со своим оформлением"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr "В записи может быть не больше 500000 движений мыши"
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr "В записи может быть не больше 100000 кликов или нажатий"
+
 msgid "The script can have up to 200000 characters"
 msgstr "В тексте суфлёра может быть до 200000 знаков"
 
@@ -4290,9 +4316,6 @@ msgstr "Пройдено"
 
 msgid "Bar"
 msgstr "Полоса"
-
-msgid "Ring"
-msgstr "Кольцо"
 
 msgid "Rest"
 msgstr "Остаток"
@@ -9538,6 +9561,41 @@ msgstr "1 клип"
 msgid "From {name} to {to}"
 msgstr "Из {name}: {to}"
 
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr "Приближает при клике, следует за мышью и отдаляет обратно"
+
+msgid "Mouse"
+msgstr "Мышь"
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr "Яркое пятно вокруг мыши и кольцо при каждом клике"
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr "Нажатые клавиши: тексты на отдельной дорожке"
+
+msgid "This wasn't switched on while recording"
+msgstr "Во время записи это было выключено"
+
+msgid "Screen recording"
+msgstr "Запись экрана"
+
+msgid "Zoom in on clicks"
+msgstr "Приближать при кликах"
+
+msgid "Highlight the mouse"
+msgstr "Подсвечивать мышь"
+
+msgid "Show pressed keys"
+msgstr "Показывать нажатые клавиши"
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr "Удаляет из проекта запись мыши и клавиш. Всё, что уже на таймлайне, остаётся"
+
+msgid "Delete mouse and keys"
+msgstr "Удалить запись мыши и клавиш"
+
 # ---------- ui/inspector/drive.rs ----------
 
 msgid "Follow the music"
@@ -10033,6 +10091,10 @@ msgstr "Во все следующие"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "Все ключи после этого получат форму, которая видна сейчас"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr "Все клавиши"
 
 msgid "All keys"
 msgstr "Все ключи"
@@ -13931,6 +13993,18 @@ msgstr "Только часть, {w} x {h}"
 msgid "All of it"
 msgstr "Весь экран"
 
+msgid "For a tutorial"
+msgstr "Для обучающего видео"
+
+msgid "Shortcuts"
+msgstr "Сочетания клавиш"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr "Всё, что вы печатаете, попадёт в видео и в файл проекта. Пароли тоже."
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr "Только сочетания и клавиши вроде Enter. То, что вы печатаете, не записывается."
+
 msgid "Looking for webcams"
 msgstr "Поиск веб-камер"
 
@@ -14267,9 +14341,6 @@ msgstr "Показывать rustcut в Discord"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence статус активность дискорд профиль"
-
-msgid "Shortcuts"
-msgstr "Сочетания клавиш"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "горячие клавиши хоткеи раскладка"

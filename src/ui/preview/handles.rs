@@ -269,6 +269,11 @@ pub(super) fn stops(c: &Clip) -> BTreeSet<i64> {
     [Param::X, Param::Y].iter().filter_map(|p| c.params.get(p)).flat_map(|a| &a.keys).map(|k| k.t).collect()
 }
 
+/// A recording that zooms on every click would be covered by it.
+fn shows_path(p: &Project, c: &Clip) -> bool {
+    p.hands(c).is_none()
+}
+
 pub(super) fn snap(ours: [f32; 3], lines: &[f32], reach: f32) -> Option<(f32, f32)> {
     let all = lines.iter().flat_map(|l| ours.map(|o| (l - o, *l)));
     all.filter(|(d, _)| d.abs() <= reach).min_by(|a, b| a.0.abs().total_cmp(&b.0.abs()))
@@ -319,7 +324,7 @@ pub fn edit(ed: &mut Editor, drag: &mut Option<Drag>, r: &Response, v: View, ui:
         let own =
             Some(Handles::new(s, v, r.rect)).filter(|_| (!s.line || alt || !v.pick) && p.clip(s.id).is_some_and(|c| c.light().is_none()));
         let h = own.and_then(|h| h.at(at, alt, p.clip(s.id).and_then(dotted), s.has(v.find(at), v))).or_else(|| {
-            let c = p.clip(s.id).filter(|_| !alt)?;
+            let c = p.clip(s.id).filter(|c| !alt && shows_path(&p, c))?;
             let canvas = vec2(p.w as f32, p.h as f32);
             let dot = |t: f64| v.show(goes(&p, c, t, s.natural, canvas, &s.leads, Vec2::ZERO));
             // where the clip is itself one means the clip, or it could never leave its first key
@@ -785,6 +790,7 @@ pub fn paint(ed: &mut Editor, drag: &Option<Drag>, v: View, area: Rect, ui: &Ui,
     if let Some(c) = p.clip(s.id)
         && v.pick
         && !stops(c).is_empty()
+        && shows_path(&p, c)
     {
         path(&p, c, s, vec2(p.w as f32, p.h as f32), v, painter);
     }

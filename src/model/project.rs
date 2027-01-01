@@ -75,6 +75,8 @@ pub struct Project {
 pub const VERSION: u32 = EDITS;
 /// A clip has an edit on, or an animation that an older rustcut does not know and can not read.
 pub const EDITS: u32 = 23;
+/// It knows what the mouse and the keyboard did in a recording. An older rustcut would forget that with the first save.
+pub const HANDS: u32 = 23;
 /// Several clips were put together as takes of one place. An older rustcut would mix up those of one file and forget their parts.
 pub const TAKES: u32 = 22;
 /// A text in it has a form behind its letters, parts that look different, or other room between its letters and lines, or it is bent

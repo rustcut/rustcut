@@ -2,6 +2,6 @@ rustcut GitHub YouTube TikTok Spotify Google VLC CapCut Premiere Resolve Final V
 H.264 HEVC AV1 VP9 ProRes DNxHR GIF MP3 WAV FLAC PNG MP4 MKV MOV SRT VTT ASS LUT LUTs HDR SDR SVG HEIC AVIF WebP JPG
 LT LB SQ HQ HQX
 NVIDIA AMD Intel Apple DirectX VA-API Vulkan VideoToolbox FAT32 ffmpeg ffprobe Nightcore Slowed reverb cube UTF-8 Windows Linux macOS
-EBU R128 ITU-R BS.1770 RGB VHS LUFS LU dBTP RMS EV
+EBU R128 ITU-R BS.1770 RGB VHS ASCII LUFS LU dBTP RMS EV
 fps px mm kbit p X Y Z x k K L R
 Instagram Reels Shorts socks5 http https Freesound freesound org Discord curl Client secret Api apiv2 apply Sampling+ CC CC0 BY BY-NC fx

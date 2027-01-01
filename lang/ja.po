@@ -160,6 +160,11 @@ msgstr "画面を録画できませんでした: 映像が届きませんでし�
 msgid "The screen could not be recorded: {said}"
 msgstr "画面を録画できませんでした: {said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -1034,6 +1039,9 @@ msgstr "ウェブカメラ"
 
 msgid "Computer"
 msgstr "パソコン"
+
+msgid "Keys"
+msgstr ""
 
 msgid "Slot"
 msgstr "枠"
@@ -2800,6 +2808,18 @@ msgstr "フィルムバーン"
 msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
 msgstr ""
 
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "リング"
+
 # ---------- model/effects/particles.rs ----------
 
 msgid "Particles"
@@ -3901,6 +3921,12 @@ msgstr "テキストに追加できる縁取り・影・グローは12個まで�
 msgid "A text can have up to 2000 parts that look different"
 msgstr "テキスト内の書式が異なる部分は2000か所までです"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "台本は200000文字までです"
 
@@ -4288,9 +4314,6 @@ msgstr "進んだ分"
 
 msgid "Bar"
 msgstr "バー"
-
-msgid "Ring"
-msgstr "リング"
 
 msgid "Rest"
 msgstr "残り"
@@ -9535,6 +9558,41 @@ msgstr "1クリップ"
 msgid "From {name} to {to}"
 msgstr "{name}から{to}へ"
 
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
+
 # ---------- ui/inspector/drive.rs ----------
 
 msgid "Follow the music"
@@ -10030,6 +10088,10 @@ msgstr "以降すべて"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "これより後のすべてのキーを今の形にします"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "全キー"
@@ -13928,6 +13990,18 @@ msgstr "そのうち{w} x {h}だけ"
 msgid "All of it"
 msgstr "全体"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "ウェブカメラを検索中"
 
@@ -14264,9 +14338,6 @@ msgstr "Discordにrustcutを表示"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc リッチプレゼンス ステータス アクティビティ"
-
-msgid "Shortcuts"
-msgstr "ショートカット"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "キーボード キー ホットキー キー割り当て"

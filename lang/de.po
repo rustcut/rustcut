@@ -160,6 +160,11 @@ msgstr "Der Bildschirm ließ sich nicht aufnehmen: Es kam kein Bild an"
 msgid "The screen could not be recorded: {said}"
 msgstr "Der Bildschirm ließ sich nicht aufnehmen: {said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -1034,6 +1039,9 @@ msgstr "Webcam"
 
 msgid "Computer"
 msgstr "Computer"
+
+msgid "Keys"
+msgstr ""
 
 msgid "Slot"
 msgstr "Platz"
@@ -2800,6 +2808,18 @@ msgstr "Filmbrand"
 msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
 msgstr ""
 
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "Ring"
+
 # ---------- model/effects/particles.rs ----------
 
 msgid "Particles"
@@ -3901,6 +3921,12 @@ msgstr "Ein Text kann höchstens 12 weitere Konturen, Schatten und Glühen haben
 msgid "A text can have up to 2000 parts that look different"
 msgstr "Ein Text kann höchstens 2000 unterschiedlich aussehende Teile haben"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "Das Skript kann höchstens 200000 Zeichen haben"
 
@@ -4288,9 +4314,6 @@ msgstr "Erledigt"
 
 msgid "Bar"
 msgstr "Balken"
-
-msgid "Ring"
-msgstr "Ring"
 
 msgid "Rest"
 msgstr "Rest"
@@ -9535,6 +9558,41 @@ msgstr "1 Clip"
 msgid "From {name} to {to}"
 msgstr "Von {name} auf {to}"
 
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
+
 # ---------- ui/inspector/drive.rs ----------
 
 msgid "Follow the music"
@@ -10030,6 +10088,10 @@ msgstr "Auf alle späteren"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "Alle Keys danach bekommen die Form, die du jetzt siehst"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "Alle Keys"
@@ -13928,6 +13990,18 @@ msgstr "Nur {w} x {h} davon"
 msgid "All of it"
 msgstr "Alles"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "Tastenkürzel"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "Webcams werden gesucht"
 
@@ -14264,9 +14338,6 @@ msgstr "rustcut in Discord anzeigen"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence status aktivität"
-
-msgid "Shortcuts"
-msgstr "Tastenkürzel"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "tastatur tasten hotkeys keymap kurzbefehle"

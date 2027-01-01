@@ -75,6 +75,13 @@ impl Combo {
         // a letter alone would be taken away from whoever is typing in the other program
         (c.f > 0 || c.letter.is_some() && (c.ctrl || c.alt)).then_some(c)
     }
+    /// as it is noted when somebody presses it
+    // stays English
+    pub(super) fn name(&self) -> String {
+        let held = [(self.ctrl, "Ctrl"), (self.alt, "Alt"), (self.shift, "Shift")];
+        let key = self.letter.map_or(format!("F{}", self.f), |l| (l as char).to_string());
+        held.iter().filter(|h| h.0).map(|h| h.1).chain([&key[..]]).collect::<Vec<_>>().join("+")
+    }
 }
 
 pub use system::{Listener, together};
