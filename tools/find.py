@@ -163,8 +163,8 @@ def compare(folder, to, pictures):
     less = asked(eight_in(net), rgb, tokens)
     write(to + "/compare.safetensors", {
         "rgb": rgb.reshape(-1), "tokens": np.array(tokens, "<f4"), "see": real[0], "say": real[1], "see8": less[0], "say8": less[1],
-        "texts": np.frombuffer("\n".join(texts).encode(), np.uint8), "names": np.frombuffer("\n".join(names).encode(), np.uint8),
-    }, {})
+        "words": np.zeros(0, np.uint8), "texts": np.frombuffer("\n".join(texts).encode(), np.uint8), "names": np.frombuffer("\n".join(names).encode(), np.uint8),
+    }, {"heads": "12"})
 
 
 def tiny(to):
