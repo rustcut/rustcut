@@ -7,8 +7,8 @@ use crate::ui::preview::Screen;
 use crate::ui::widgets::{self, item};
 use crate::ui::workspace::Workspace;
 use crate::ui::{
-    Action, Drop, Editor, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, search, settings,
-    speech, theme, trouble, tutorial, updating,
+    Action, Drop, Editor, devices, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, search,
+    settings, speech, theme, trouble, tutorial, updating,
 };
 use crate::update::State;
 use eframe::egui::{self, Align2, Color32, RichText, vec2};
@@ -251,6 +251,7 @@ impl App {
         ed.tick();
         crate::ui::plugins::tick(ed);
         effect_files::tick(ed);
+        devices::tick(ed);
         fonts::tick(ed);
         presence::set(ed.settings.discord.then(|| {
             let part = ed.export.progress().map(|p| Doing::Exporting((p * 100.0) as u8));
@@ -323,7 +324,8 @@ impl App {
         trouble::no_ffmpeg(ed, &ctx);
         tutorial::show(ed, &ctx);
 
-        let mut up = 14.0 + super::strokes::high(ed, &ctx);
+        devices::show(ed, &ctx);
+        let mut up = 14.0 + super::strokes::high(ed, &ctx) + devices::high(ed, &ctx);
         for (text, bad, at) in &ed.toasts.clone() {
             // each has its own, or a new one gets the width of the one that was there before
             let area = egui::Area::new(egui::Id::unique(("toast", at, text))).order(egui::Order::Tooltip);

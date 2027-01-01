@@ -355,6 +355,7 @@ pub fn window(ctx: &Context, title: &str, id: &str, open: &mut bool, width: f32,
     if !*open {
         return;
     }
+    ctx.data_mut(|d| d.insert_temp(stands(), me.1));
     let w = egui::Window::new(title).id(me.0).title_bar(false).collapsible(false).resizable(false);
     let w = match at {
         Some(at) => w.default_pos(at),
@@ -374,6 +375,15 @@ pub fn window(ctx: &Context, title: &str, id: &str, open: &mut bool, width: f32,
     });
     let field = ctx.text_edit_focused();
     ctx.data_mut(|d| d.insert_temp(typing(), field));
+}
+
+/// in which picture a window stood last
+fn stands() -> Id {
+    Id::unique("a window stands")
+}
+/// One made by `window` is open, which asks something or wants something chosen.
+pub fn window_open(ctx: &Context) -> bool {
+    ctx.data(|d| d.get_temp(stands())).is_some_and(|at: u64| at + 1 >= ctx.cumulative_pass_nr())
 }
 
 /// Asks whether something that came with a project may run here: `names` with what is said over each, `why` it asks, the words for

@@ -44,6 +44,7 @@ pub(super) fn export(s: &Settings) -> String {
         "rustcut_settings": 1,
         "keys": keys,
         "more_keys": s.more_keys.iter().filter(|m| possible(&m.key)).collect::<Vec<_>>(),
+        "devices": s.devices, "controls": s.controls,
         "start_page": s.start_page, "ui_scale": s.ui_scale, "accent": s.accent, "look": s.look, "toolbar": s.toolbar, "density": s.density, "snow": s.snow,
         "one_click": s.one_click, "drop_empty_tracks": s.drop_empty_tracks, "transition": s.transition,
         "autosave_secs": s.autosave_secs, "undo_steps": s.undo_steps,
@@ -116,6 +117,11 @@ fn apply(s: &mut Settings, file: &Value) -> bool {
             }
         };
     }
+    if let Ok(c) = crate::ui::devices::bind::known(file["controls"].clone()) {
+        s.controls = c;
+        any = true;
+    }
+    take!(devices);
     take!(language, |s: &String| language(s));
     take!(start_page);
     take!(ui_scale, |x| (0.5..=3.0).contains(x));
@@ -270,6 +276,8 @@ mod tests {
         source.export.folder = "secret".into();
         source.prompter.speed = 125.0;
         source.tools.sync_group = false;
+        source.devices = false;
+        source.controls = serde_json::from_value(json!([{"device": "K", "control": "cc 1 7", "does": {"Act": "Split"}}])).unwrap();
         for (_, keys) in super::super::presets::all() {
             source.keys = keys;
             let text = export(&source);
@@ -277,7 +285,7 @@ mod tests {
             let mut s = Settings { proxy: "local".into(), ..Default::default() };
             s.keys.insert(Action::Open, "".into());
             assert!(apply(&mut s, &serde_json::from_str(&text).unwrap()));
-            assert_eq!(s.keys, source.keys);
+            assert_eq!((&s.keys, s.devices, &s.controls), (&source.keys, false, &source.controls));
             assert_eq!(s.proxy, "local");
             assert!(s.hwaccel && !s.discord);
             assert_eq!(export(&s), text);

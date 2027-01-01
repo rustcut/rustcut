@@ -7,7 +7,7 @@ use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_
 use crate::ui::files::Pick;
 use crate::ui::widgets::{big, dropdown, icon_button, icons, main, modal, ring, room, scrolls, window};
 use crate::ui::workspace::Panel;
-use crate::ui::{Action, Editor, Settings, export, fetching, keys, mcp, theme, updating};
+use crate::ui::{Action, Editor, Settings, devices, export, fetching, keys, mcp, theme, updating};
 use crate::update::{self, Channel, State};
 use eframe::egui::{self, Align, DragValue, Layout, RichText, TextEdit, Ui, vec2};
 use std::cell::RefCell;
@@ -27,11 +27,12 @@ pub enum Section {
     Updates,
     Ai,
     Shortcuts,
+    Devices,
     Check,
 }
 
 impl Section {
-    const ALL: [(Section, &'static str); 9] = [
+    const ALL: [(Section, &'static str); 10] = [
         (Section::General, "General"),
         (Section::Editing, "Editing"),
         (Section::Look, "Look"),
@@ -40,6 +41,7 @@ impl Section {
         (Section::Updates, "Updates and internet"),
         (Section::Ai, mcp::NAME),
         (Section::Shortcuts, "Shortcuts"),
+        (Section::Devices, "Gamepads and MIDI"),
         (Section::Check, "Check this computer"),
     ];
 }
@@ -69,7 +71,7 @@ pub fn all(ed: &mut Editor, ui: &mut Ui) -> Vec<(Section, String, String)> {
     out
 }
 
-/// The rows of a section. The last two have none, they draw themselves.
+/// The rows of a section. Two have none, they draw themselves.
 fn rows(section: Section, ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) -> bool {
     match section {
         Section::General => general(ed, find, ui),
@@ -79,6 +81,7 @@ fn rows(section: Section, ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) ->
         Section::Storage => storage(ed, v, find, ui),
         Section::Updates => updates(ed, find, ui),
         Section::Ai => ai(ed, find, ui),
+        Section::Devices => devices(ed, find, ui),
         Section::Shortcuts | Section::Check => return false,
     }
     true
@@ -215,7 +218,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         v.recording = None;
         v.conflict = None;
     }
-    keys::RECORDING.store(v.recording.is_some(), Ordering::Relaxed);
+    keys::RECORDING.store(v.recording.is_some() || ed.devices.learns(), Ordering::Relaxed);
     // at once, but not with every step of a drag
     let changed = v.saved.as_ref().is_some_and(|s| *s != ed.settings);
     if changed && (!open || !ctx.input(|i| i.pointer.any_down())) {
@@ -562,6 +565,17 @@ fn ai(ed: &mut Editor, find: Find, ui: &mut Ui) {
     }
 }
 
+fn devices(ed: &mut Editor, find: Find, ui: &mut Ui) {
+    let about = t!("While the window of rustcut is in front, and never behind a question. Nothing runs while none is connected");
+    row(ui, find, devices::SWITCH, about, |ui| {
+        ui.checkbox(&mut ed.settings.devices, "");
+        usual(ui, &mut ed.settings.devices, &USUAL.devices);
+    });
+    if find.list.is_none() && find.words.is_empty() {
+        devices::page(ed, ui);
+    }
+}
+
 fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
     let s = &mut ed.settings;
     row(ui, find, "Theme", "Greys without any tint, so the colours of your video look right beside them", |ui| {
@@ -724,7 +738,7 @@ fn storage(ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) {
 }
 
 /// Where a group in the list of shortcuts begins, in the order of `Action::ALL`
-pub(super) const GROUPS: [(Action, &str); 9] = [
+pub const GROUPS: [(Action, &str); 9] = [
     (Action::New, "File"),
     (Action::Undo, "Edit"),
     (Action::Split, "Clips"),

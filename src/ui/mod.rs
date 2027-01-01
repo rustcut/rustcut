@@ -7,6 +7,7 @@ mod app;
 pub mod bake;
 mod captions;
 mod defaults;
+mod devices;
 mod drag_out;
 mod editor;
 mod effect_files;

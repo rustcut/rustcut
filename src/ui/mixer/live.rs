@@ -58,7 +58,7 @@ impl Editor {
             self.stop_recording();
             return self.p.clone();
         }
-        let down = self.ctx.input(|i| i.pointer.any_down());
+        let down = self.ctx.input(|i| i.pointer.any_down()) || self.devices.turning();
         for l in &mut self.mixer.live {
             match l.points.last_mut() {
                 Some(p) if p.0 == head => p.1 = l.value,

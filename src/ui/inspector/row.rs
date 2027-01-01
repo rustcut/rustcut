@@ -314,7 +314,9 @@ pub fn now(ed: &Editor, sel: &Sel, s: impl Into<Slot>) -> (f64, bool) {
 
 /// give every selected clip this value at the playhead
 pub fn set(ed: &mut Editor, sel: &Sel, s: impl Into<Slot>, v: f32) {
-    each(ed, sel, s.into(), |c, s, t| {
+    let s = s.into();
+    ed.devices.choose(sel, s);
+    each(ed, sel, s, |c, s, t| {
         if let Some(a) = c.anim_mut(s) {
             a.set(t, v);
         }
@@ -444,6 +446,7 @@ pub fn keys<S: Into<Slot> + Copy>(ed: &mut Editor, ui: &mut Ui, rect: Rect, line
         return;
     }
     drive::show(ed, ui, sel, &slots);
+    crate::ui::devices::mark(ed, ui, line, sel, &slots);
     let mine = |c: &Clip| -> Vec<Slot> { slots.iter().filter_map(|s| c.like(first, *s)).collect() };
     let anims = |c: &Clip| -> Vec<Anim> { mine(c).into_iter().filter_map(|s| c.anim_at(s)).cloned().collect() };
     let mut frames: Vec<i64> = vec![];
