@@ -9,6 +9,7 @@ Comment[es]=Editor de video
 Comment[fr]=Montage vidéo
 Comment[pt_BR]=Editor de vídeo
 Comment[id]=Editor video
+Comment[pl]=Edytor wideo
 Comment[de]=Videoschnitt
 Comment[ja]=動画編集
 Exec=EXE %f

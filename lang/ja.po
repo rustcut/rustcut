@@ -7624,6 +7624,9 @@ msgstr "指定のキャッシュフォルダーが使えないため、今は既
 msgid "could not open the window: {e}"
 msgstr "ウィンドウを開けませんでした: {e}"
 
+msgid "Switch it off"
+msgstr ""
+
 msgid "Turn the magnet off"
 msgstr "マグネットをオフにする"
 
@@ -14201,6 +14204,12 @@ msgstr "自分の既定値"
 msgid "default values presets start settings of new clips"
 msgstr "既定値 プリセット 初期設定 新規クリップの設定"
 
+msgid "For weak computers"
+msgstr ""
+
+msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
+msgstr ""
+
 msgid "Preview quality"
 msgstr "プレビュー画質"
 
@@ -14351,6 +14360,26 @@ msgstr "このパソコンにないもの: {}"
 
 msgid "no key"
 msgstr "キーなし"
+
+# ---------- ui/settings/light.rs ----------
+
+msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
+msgstr ""
+
+msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
+msgstr ""
+
+msgid "It is off now. You find it in the settings, under Playback: For weak computers"
+msgstr ""
+
+msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
+msgstr ""
+
+msgid "It is off, this computer does not need it"
+msgstr ""
+
+msgid "Set by \"For weak computers\". Choose something else and it stays so"
+msgstr ""
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -14627,11 +14656,11 @@ msgstr "パソコンが追いつかないとき、停止するまでプレーヤ
 msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "再生ヘッドを動かした先の音を短く再生し、止めると無音になります"
 
-msgid "Proxies"
-msgstr "プロキシ"
-
 msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "スクラブがすぐ反応するように作る動画の縮小コピー。書き出しには使いません"
+
+msgid "Proxies"
+msgstr "プロキシ"
 
 msgid "Always play them"
 msgstr "常にプロキシで再生"

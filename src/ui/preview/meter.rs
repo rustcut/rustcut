@@ -10,11 +10,13 @@ pub struct Level {
     /// when the peak was reached, and when it last clipped
     since: f64,
     clipped: Option<f64>,
+    /// when it was fed last
+    fed: f64,
 }
 
 impl Default for Level {
     fn default() -> Level {
-        Level { db: QUIET, peak: QUIET, since: 0.0, clipped: None }
+        Level { db: QUIET, peak: QUIET, since: 0.0, clipped: None, fed: 0.0 }
     }
 }
 
@@ -23,7 +25,9 @@ pub const WIDTH: f32 = 22.0;
 const QUIET: f32 = -60.0;
 
 impl Level {
-    fn feed(&mut self, level: f32, now: f64, dt: f32) {
+    fn feed(&mut self, level: f32, now: f64) {
+        // not `stable_dt` of egui, that is a sixtieth after every pause and lets it fall in slow motion
+        let dt = (now - std::mem::replace(&mut self.fed, now)).clamp(0.0, 0.5) as f32;
         let db = (20.0 * level.max(1e-6).log10()).max(QUIET);
         self.db = db.max(self.db - 40.0 * dt).clamp(QUIET, 0.0);
         if db >= self.peak {
@@ -41,14 +45,15 @@ impl Level {
 /// Left and right at the right edge of the player, with the loudest moment held for a while. Too loud
 /// is red, and that shows even with the meter switched off.
 pub fn show(ed: &Editor, both: &mut [Level; 2], ui: &mut Ui, area: Rect) {
-    let (now, dt) = ui.input(|i| (i.time, i.stable_dt.min(0.1)));
-    for (l, level) in both.iter_mut().zip(ed.player.level()) {
-        l.feed(level, now, dt);
-        if l.peak > QUIET || l.clipped.is_some() {
-            ui.ctx().request_repaint_after_secs(0.03);
-        }
-    }
+    let now = ui.input(|i| i.time);
+    both.iter_mut().zip(ed.player.level()).for_each(|(l, level)| l.feed(level, now));
     let clipped = both.iter().any(|l| l.clipped.is_some());
+    let hidden = !ed.overlay.meter || ed.fullscreen;
+    if both.iter().any(|l| l.peak > QUIET) && !hidden {
+        ui.ctx().request_repaint_after_secs(0.03);
+    } else if clipped {
+        ui.ctx().request_repaint_after_secs(0.25);
+    }
     let all = Rect::from_min_max(pos2(area.max.x - 18.0, area.min.y + 8.0), area.max - vec2(5.0, 8.0));
     let peak = both[0].peak.max(both[1].peak);
     let tip = match (clipped, peak > QUIET) {
@@ -56,7 +61,7 @@ pub fn show(ed: &Editor, both: &mut [Level; 2], ui: &mut Ui, area: Rect) {
         (_, true) => tf!("Sound level, peak {peak:.1} dB"),
         _ => t!("Sound level").into(),
     };
-    if !ed.overlay.meter || ed.fullscreen {
+    if hidden {
         if clipped {
             let spot = Rect::from_min_max(pos2(area.max.x - 76.0, area.min.y + 8.0), pos2(area.max.x - 8.0, area.min.y + 28.0));
             ui.painter().rect_filled(spot, theme::ROUND, theme::BACK);
@@ -85,10 +90,14 @@ pub fn show(ed: &Editor, both: &mut [Level; 2], ui: &mut Ui, area: Rect) {
 #[test]
 fn level_holds_its_peak_and_shows_clipping() {
     let mut l = Level::default();
-    l.feed(1.2, 0.0, 0.1);
+    l.feed(1.2, 10.0);
     assert!(l.db == 0.0 && l.clipped.is_some());
-    l.feed(0.0, 1.0, 0.1);
-    assert!(l.peak > 0.0 && l.db < 0.0);
-    (0..40).for_each(|i| l.feed(0.0, 2.0 + i as f64 * 0.1, 0.1));
+    l.feed(0.0, 10.1);
+    assert!(l.peak > 0.0 && (l.db + 4.0).abs() < 0.01);
+    (1..40).for_each(|i| l.feed(0.0, 10.0 + i as f64 * 0.1));
     assert!(l.peak == QUIET && l.clipped.is_none());
+    // as quick on a window that is drawn five times a second
+    l.feed(1.0, 20.0);
+    (1..8).for_each(|i| l.feed(0.0, 20.0 + i as f64 * 0.2));
+    assert!((l.db + 56.0).abs() < 0.01, "{}", l.db);
 }

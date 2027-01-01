@@ -14,6 +14,7 @@ mod exchange;
 mod export;
 mod fetch;
 mod freesound;
+mod light;
 mod lock;
 mod media;
 mod memory;

@@ -34,6 +34,8 @@ pub struct Pool {
     /// play them at normal speed too
     only_proxies: bool,
     reader: Option<Reader>,
+    /// so nobody has to ask again and again
+    pub news: Option<News>,
     pub many: bool,
     /// which picture each clip should show while nothing plays, since when, and whether all was still before that
     rest: HashMap<u64, ((u64, i64), Instant, bool)>,
@@ -100,6 +102,7 @@ impl Pool {
         let mut past = *self.past.take().unwrap_or_default();
         (past.step, past.rate, past.ahead, past.lean) = (self.step, self.rate, self.ahead, self.lean);
         (past.many, past.picture, past.only_proxies) = (self.many, self.picture, self.only_proxies);
+        past.news = self.news.clone();
         past.proxies = self.proxies.clone();
         past
     }
@@ -120,7 +123,7 @@ impl Pool {
             0 => 8,
             n => n,
         };
-        let mut s = Stream::open(spec.clone(), first, from, ahead, self.proxies.is_none(), self.lean);
+        let mut s = Stream::open(spec.clone(), first, from, ahead, self.proxies.is_none(), self.lean, self.news.clone());
         s.picture = self.picture;
         s
     }
@@ -154,7 +157,7 @@ impl Pool {
         };
         let w = self.want(spec, k);
         if self.enough(spec) {
-            if let Some(f) = self.reader.get_or_insert_with(|| Reader::new(self.many)).get(clip, &proxy, i) {
+            if let Some(f) = self.reader.get_or_insert_with(|| Reader::new(self.many, self.news.clone())).get(clip, &proxy, i) {
                 self.streams.remove(&clip);
                 return (Some(f.0), f.1);
             }
@@ -175,7 +178,7 @@ impl Pool {
             if !here
                 && !still
                 && since.elapsed() < REST
-                && let Some(f) = self.reader.get_or_insert_with(|| Reader::new(self.many)).get(clip, &proxy, i)
+                && let Some(f) = self.reader.get_or_insert_with(|| Reader::new(self.many, self.news.clone())).get(clip, &proxy, i)
             {
                 return (Some(f.0), false);
             }
@@ -201,7 +204,7 @@ impl Pool {
         if right || (self.step == 1 && off.abs() <= 2) {
             return (f.map(|f| f.1), right);
         }
-        match self.reader.get_or_insert_with(|| Reader::new(self.many)).get(clip, &proxy, i) {
+        match self.reader.get_or_insert_with(|| Reader::new(self.many, self.news.clone())).get(clip, &proxy, i) {
             Some(p) => (Some(p.0), false),
             None => (f.map(|f| f.1), false),
         }
@@ -357,7 +360,7 @@ impl Pool {
         self.streams.retain(|_, s| s.picture == now || !s.busy());
         let mut rest: Vec<_> = self.streams.iter().filter(|(_, s)| s.picture != now).map(|(id, s)| (s.used, *id)).collect();
         rest.sort_unstable();
-        rest.iter().rev().skip(SPARE).for_each(|(_, id)| _ = self.streams.remove(id));
+        rest.iter().rev().skip(if self.lean { 1 } else { SPARE }).for_each(|(_, id)| _ = self.streams.remove(id));
         self.past.iter_mut().for_each(|p| p.thin_out());
     }
 

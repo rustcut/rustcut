@@ -7624,6 +7624,9 @@ msgstr "所选的缓存文件夹不可用，rustcut 暂时使用默认文件夹�
 msgid "could not open the window: {e}"
 msgstr "无法打开窗口：{e}"
 
+msgid "Switch it off"
+msgstr ""
+
 msgid "Turn the magnet off"
 msgstr "关闭吸附"
 
@@ -14201,6 +14204,12 @@ msgstr "自定义默认值"
 msgid "default values presets start settings of new clips"
 msgstr "默认值 预设 新片段的初始设置"
 
+msgid "For weak computers"
+msgstr ""
+
+msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
+msgstr ""
+
 msgid "Preview quality"
 msgstr "预览画质"
 
@@ -14351,6 +14360,26 @@ msgstr "这台电脑没有：{}"
 
 msgid "no key"
 msgstr "无按键"
+
+# ---------- ui/settings/light.rs ----------
+
+msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
+msgstr ""
+
+msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
+msgstr ""
+
+msgid "It is off now. You find it in the settings, under Playback: For weak computers"
+msgstr ""
+
+msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
+msgstr ""
+
+msgid "It is off, this computer does not need it"
+msgstr ""
+
+msgid "Set by \"For weak computers\". Choose something else and it stays so"
+msgstr ""
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -14627,11 +14656,11 @@ msgstr "电脑跟不上时播放器降低清晰度，直到停止播放"
 msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "播放头移到哪里就播一小段，停下立即静音"
 
-msgid "Proxies"
-msgstr "代理"
-
 msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "视频的小副本，拖动浏览即时响应。导出时绝不使用"
+
+msgid "Proxies"
+msgstr "代理"
 
 msgid "Always play them"
 msgstr "始终播放代理"

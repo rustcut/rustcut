@@ -602,7 +602,7 @@ impl Action {
             Action::Capture => "motion sketch gesture path keyframes",
             Action::DetachAudio => "unlink separate extract audio",
             Action::SeparateSounds => "audio channels unlink",
-            Action::SplitSong => "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing",
+            Action::SplitSong => "stems separate voice vocals music instrumental karaoke acapella remove singing",
             Action::Group => "link",
             Action::Ungroup => "unlink",
             Action::PutTakes | Action::NextTake | Action::PrevTake | Action::SpreadTakes => {

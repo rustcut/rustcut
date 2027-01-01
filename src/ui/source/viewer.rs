@@ -98,6 +98,7 @@ impl Viewer {
     pub fn decoders(&mut self, proxies: &crate::media::Proxies, always: bool) {
         if let Some(r) = &mut self.renderer {
             r.pool.close_unused(Duration::from_secs(3));
+            r.pool.lean = crate::light::now().memory;
             r.pool.step = if self.held { 0 } else { self.rate as i64 };
             r.pool.use_proxies(proxies, always);
         }
@@ -121,14 +122,16 @@ impl Viewer {
                 return None;
             }
             let mut r = self.making.take()?.join().ok()?;
-            r.pool.keep = crate::media::room_for_pictures(crate::media::memory()) / 2;
+            r.pool.keep = crate::media::kept_pictures() / 2;
+            let ctx = ctx.clone();
+            r.pool.news = Some(Arc::new(move || ctx.request_repaint()));
             self.renderer = Some(r);
         }
         let r = self.renderer.as_mut()?;
         let h = lines.clamp(144, 4320).min(p.h);
         let size = ((p.w * h / p.h).max(2) / 2 * 2, h / 2 * 2);
         if !r.draw(&p, frame, size, false) {
-            ctx.request_repaint_after(Duration::from_millis(8));
+            ctx.request_repaint_after(crate::light::soon());
         }
         if self.tex.is_none_or(|t| t.1 != size) {
             let view = r.target.create_view(&Default::default());
@@ -196,7 +199,7 @@ impl Editor {
             self.ctx.request_repaint();
         }
 
-        self.viewer.decoders(&self.proxies, self.settings.proxies == UseProxies::Always);
+        self.viewer.decoders(&self.proxies, self.settings.use_proxies() == UseProxies::Always);
         let v = &mut self.viewer;
         if let Some(p) = v.p.clone().filter(|_| v.rate != 0.0) {
             if v.held && !self.ctx.input(|i| i.pointer.any_down()) {

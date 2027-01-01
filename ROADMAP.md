@@ -396,7 +396,7 @@ rustcut counts as production ready when every box above and below is ticked.
 - [ ] 1080p60 with three video layers plays without dropped frames on a mid-range PC
 - [ ] 4K edits smoothly on the same PC with proxies
 - [ ] A two hour project with 1,000 clips stays responsive, and memory use stays level. *So far: 1,000 clips take about 1 ms per picture on the timeline, memory over hours was not measured.*
-- [ ] A low-end mode for laptops with 8 GB of memory and no graphics card
+- [ ] A low-end mode for laptops with 8 GB of memory and no graphics card. *So far: built, switches itself on, and measured on a computer that was made small: 200 clips play twice as smoothly in a fifth of the memory. No real weak laptop has tried it.*
 - [x] Lowers the preview by itself when a computer can not keep up, and says so
 - [x] Next to no power used while nothing happens
 

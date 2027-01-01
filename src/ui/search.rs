@@ -218,7 +218,7 @@ fn timeline(p: &Project) -> Vec<Entry> {
 }
 
 /// what people from other programs call a setting
-const SETTINGS: [(&str, &str); 14] = [
+const SETTINGS: [(&str, &str); 15] = [
     ("Save at least every", "autosave auto-save"),
     ("Size of texts and buttons", "ui interface scale zoom font"),
     ("Accent colour", "theme color"),
@@ -226,6 +226,7 @@ const SETTINGS: [(&str, &str); 14] = [
     ("Density", "compact spacing rows small dense"),
     ("Snow around New Year", "christmas winter holiday snowflakes off"),
     ("Your defaults", "default values presets start settings of new clips"),
+    ("For weak computers", "low end performance slow weak old laptop computer pc memory ram lag speed power saving"),
     ("Preview quality", "playback resolution"),
     ("Smooth before sharp", "playback stutter lag slow adaptive quality"),
     ("Use the graphics card to read videos", "gpu hardware acceleration decoding"),

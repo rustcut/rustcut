@@ -146,4 +146,5 @@ fn numbers_with_words() {
     assert_eq!(say("fr"), ["a", "a", "b", "b", "b"]);
     assert_eq!(say("ja"), ["a"; 5]);
     assert_eq!(say("ru"), ["c", "a", "b", "c", "a"]);
+    assert_eq!(say("pl"), ["c", "a", "b", "c", "c"]);
 }

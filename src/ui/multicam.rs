@@ -549,7 +549,9 @@ impl Wall {
                 return None;
             }
             let mut r = self.making.take()?.join().ok()?;
-            r.pool.keep = crate::media::room_for_pictures(crate::media::memory()) / 4;
+            r.pool.keep = crate::media::kept_pictures() / 4;
+            let ctx = ed.ctx.clone();
+            r.pool.news = Some(Arc::new(move || ctx.request_repaint()));
             (r.pool.many, r.quick) = (true, true);
             self.renderer = Some(r);
         }
@@ -567,7 +569,7 @@ impl Wall {
             let ready = r.draw(q, frame, size, false);
             self.shown = ready.then(|| (q.clone(), frame));
             if !ready {
-                ed.ctx.request_repaint_after(Duration::from_millis(8));
+                ed.ctx.request_repaint_after(crate::light::soon());
             }
         }
         if self.tex.is_none_or(|t| t.1 != size) {

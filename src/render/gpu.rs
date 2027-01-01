@@ -18,6 +18,8 @@ pub struct Gpu {
     pub queue: wgpu::Queue,
     pub name: String,
     pub backend: wgpu::Backend,
+    /// the processor draws in place of a card, or a card from before 2010 does
+    pub weak: bool,
 }
 
 impl Gpu {
@@ -41,13 +43,17 @@ impl Gpu {
             };
             match pollster::block_on(adapter.request_device(&Gpu::wants(&adapter))) {
                 Ok((device, queue)) => {
-                    let i = adapter.get_info();
-                    return Ok(Gpu { device, queue, backend: i.backend, name: format!("{} ({:?})", i.name, i.backend) });
+                    let (i, weak) = (adapter.get_info(), Gpu::is_weak(&adapter));
+                    return Ok(Gpu { device, queue, backend: i.backend, name: format!("{} ({:?})", i.name, i.backend), weak });
                 }
                 Err(e) => why += &format!("\n{backends:?}: {e}"),
             }
         }
         Err(tf!("no usable graphics driver{why}"))
+    }
+
+    pub fn is_weak(adapter: &wgpu::Adapter) -> bool {
+        adapter.get_info().device_type == wgpu::DeviceType::Cpu || adapter.limits().max_texture_dimension_2d <= 8192
     }
 
     /// best first, WGPU_BACKEND picks one by hand

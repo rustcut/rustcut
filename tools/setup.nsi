@@ -47,6 +47,7 @@ VIAddVersionKey LegalCopyright "GPL-3.0-only"
 !insertmacro MUI_LANGUAGE "Indonesian"
 !insertmacro MUI_LANGUAGE "German"
 !insertmacro MUI_LANGUAGE "Japanese"
+!insertmacro MUI_LANGUAGE "Polish"
 LangString RUNNING ${LANG_ENGLISH} "rustcut is running. Close it and try again."
 LangString CLOSED ${LANG_ENGLISH} "Windows does not let this folder be written to. Choose another one."
 LangString DESKTOP ${LANG_ENGLISH} "Desktop shortcut"
@@ -97,6 +98,11 @@ LangString CLOSED ${LANG_JAPANESE} "このフォルダーには書き込めま�
 LangString DESKTOP ${LANG_JAPANESE} "デスクトップのショートカット"
 LangString MODELS ${LANG_JAPANESE} "ダウンロードしたモデルと一時ファイル"
 LangString SETTINGS ${LANG_JAPANESE} "設定、自作プリセット、下書き、プロジェクトのバックアップ"
+LangString RUNNING ${LANG_POLISH} "rustcut jest uruchomiony. Zamknij go i spróbuj ponownie."
+LangString CLOSED ${LANG_POLISH} "Windows nie pozwala zapisywać w tym folderze. Wybierz inny."
+LangString DESKTOP ${LANG_POLISH} "Skrót na pulpicie"
+LangString MODELS ${LANG_POLISH} "Pobrane modele i pliki tymczasowe"
+LangString SETTINGS ${LANG_POLISH} "Ustawienia, własne presety, szkice i kopie projektów"
 
 Function CanWrite
     CreateDirectory $INSTDIR

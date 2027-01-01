@@ -280,3 +280,29 @@ fn a_key_in_the_way_is_found_before_it_is_set() {
         assert!(k.is_empty() || users(&s, a, None, k).is_empty() && notes(&s, a, None, k).is_empty(), "{a:?}");
     }
 }
+
+#[test]
+fn light_mode_leaves_what_somebody_has_chosen() {
+    use crate::light::{Light, Short, set};
+    use crate::ui::settings::UseProxies::*;
+    let weak = Short::of(8 << 30, true);
+    let of = |s: &Settings| (s.player_lines(), s.use_proxies(), s.snows());
+    let mut s = Settings::default();
+    assert_eq!(of(&s), (720, Auto, true));
+    set(Light::Auto, weak);
+    assert_eq!(of(&s), (540, Always, false));
+    // also when it is what rustcut comes with
+    s.choose_lines(720);
+    s.choose_proxies(Auto);
+    assert_eq!(of(&s), (720, Auto, false));
+    let old = Settings { preview_height: 1080, proxies: Never, snow: false, ..Default::default() };
+    assert_eq!(of(&old), (1080, Never, false), "from a file without the names");
+    let again = read(&serde_json::to_string_pretty(&s).unwrap()).0;
+    assert!(again.chosen == s.chosen && of(&again) == of(&s));
+    set(Light::Auto, Short::of(8 << 30, false));
+    assert_eq!(of(&Settings::default()), (720, Auto, true), "a good card keeps its sharp picture");
+    set(Light::Off, weak);
+    assert_eq!(of(&Settings::default()), (720, Auto, true));
+    set(Light::On, Short::default());
+    assert_eq!(of(&Settings::default()), (540, Always, false));
+}

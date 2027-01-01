@@ -7624,6 +7624,9 @@ msgstr "La carpeta de caché elegida no está disponible, así que rustcut usa p
 msgid "could not open the window: {e}"
 msgstr "no se pudo abrir la ventana: {e}"
 
+msgid "Switch it off"
+msgstr ""
+
 msgid "Turn the magnet off"
 msgstr "Desactivar el imán"
 
@@ -14201,6 +14204,12 @@ msgstr "Tus valores por defecto"
 msgid "default values presets start settings of new clips"
 msgstr "valores predeterminados preajustes inicio ajustes de clips nuevos"
 
+msgid "For weak computers"
+msgstr ""
+
+msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
+msgstr ""
+
 msgid "Preview quality"
 msgstr "Calidad de vista previa"
 
@@ -14351,6 +14360,26 @@ msgstr "No está en este equipo: {}"
 
 msgid "no key"
 msgstr "sin tecla"
+
+# ---------- ui/settings/light.rs ----------
+
+msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
+msgstr ""
+
+msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
+msgstr ""
+
+msgid "It is off now. You find it in the settings, under Playback: For weak computers"
+msgstr ""
+
+msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
+msgstr ""
+
+msgid "It is off, this computer does not need it"
+msgstr ""
+
+msgid "Set by \"For weak computers\". Choose something else and it stays so"
+msgstr ""
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -14627,11 +14656,11 @@ msgstr "El reproductor pierde nitidez cuando tu equipo no da abasto, hasta que p
 msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "Un trocito allá donde va el cabezal, silencio en cuanto se detiene"
 
-msgid "Proxies"
-msgstr "Proxies"
-
 msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "Copias pequeñas de tus videos, para recorrerlos al instante. Las exportaciones nunca las usan"
+
+msgid "Proxies"
+msgstr "Proxies"
 
 msgid "Always play them"
 msgstr "Usarlos siempre"

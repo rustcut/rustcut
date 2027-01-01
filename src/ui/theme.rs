@@ -9,7 +9,9 @@ use eframe::egui::{
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
+mod hidden;
 mod look;
+pub use hidden::film;
 pub use look::{Look, STAGE, dark, edge, keep, set_look, shown};
 
 // Greys without any tint: a tint around a picture changes how its colours are seen.
@@ -234,6 +236,7 @@ pub fn apply(ctx: &egui::Context) {
     ctx.set_fonts(fonts());
     ctx.set_font_providers(vec![std::sync::Arc::new(Others::default())]);
     ctx.add_plugin(look::Recolour);
+    ctx.add_plugin(hidden::Hidden);
     ctx.set_theme(egui::Theme::Dark);
     ctx.options_mut(|o| o.zoom_with_keyboard = false); // those keys zoom the timeline
     ctx.global_style_mut(|s| {
@@ -324,7 +327,8 @@ mod tests {
         assert!(seen.len() == 2 && seen.iter().all(|g| g.is_color), "{seen:?}");
         for (word, c) in [("日本語", '本'), ("한국어", '국'), ("العربية", 'ع'), ("עברית", 'ב'), ("ภาษาไทย", 'ภ'), ("हिन्दी", 'ह')]
         {
-            let known = Text::default().font_for(word).is_some();
+            // that one is ours
+            let known = word == "हिन्दी" || Text::default().font_for(word).is_some();
             assert_eq!(f.has_glyph(&strong(TITLE), c), known, "{word}");
         }
     }
@@ -338,7 +342,7 @@ mod tests {
         }
         let mut all = vec![];
         files("src/ui".into(), &mut all);
-        let mine = ["theme.rs", "look.rs", "mark.rs", "thumbs.rs", "icons.rs"];
+        let mine = ["theme.rs", "look.rs", "hidden.rs", "mark.rs", "thumbs.rs", "icons.rs"];
         for f in all.iter().filter(|f| !mine.iter().any(|m| f.ends_with(m))) {
             for (i, line) in std::fs::read_to_string(f).unwrap().lines().enumerate() {
                 let own = line.contains("from_rgb(r, g, b)") || line.contains("from_rgba_");

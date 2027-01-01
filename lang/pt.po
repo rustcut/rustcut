@@ -7624,6 +7624,9 @@ msgstr "A pasta de cache escolhida não está disponível, então por enquanto o
 msgid "could not open the window: {e}"
 msgstr "não foi possível abrir a janela: {e}"
 
+msgid "Switch it off"
+msgstr ""
+
 msgid "Turn the magnet off"
 msgstr "Desligar o ímã"
 
@@ -14201,6 +14204,12 @@ msgstr "Seus padrões"
 msgid "default values presets start settings of new clips"
 msgstr "valores padrão predefinições configurações iniciais de clipes novos"
 
+msgid "For weak computers"
+msgstr ""
+
+msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
+msgstr ""
+
 msgid "Preview quality"
 msgstr "Qualidade da prévia"
 
@@ -14351,6 +14360,26 @@ msgstr "Não há neste computador: {}"
 
 msgid "no key"
 msgstr "sem tecla"
+
+# ---------- ui/settings/light.rs ----------
+
+msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
+msgstr ""
+
+msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
+msgstr ""
+
+msgid "It is off now. You find it in the settings, under Playback: For weak computers"
+msgstr ""
+
+msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
+msgstr ""
+
+msgid "It is off, this computer does not need it"
+msgstr ""
+
+msgid "Set by \"For weak computers\". Choose something else and it stays so"
+msgstr ""
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -14627,11 +14656,11 @@ msgstr "O player perde nitidez quando o computador não dá conta, até você pa
 msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "Um trechinho por onde a agulha passa, silêncio assim que ela para"
 
-msgid "Proxies"
-msgstr "Proxies"
-
 msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "Cópias pequenas dos seus vídeos, para navegar por eles na hora. As exportações nunca as usam"
+
+msgid "Proxies"
+msgstr "Proxies"
 
 msgid "Always play them"
 msgstr "Sempre reproduzir essas"

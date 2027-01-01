@@ -7624,6 +7624,9 @@ msgstr "Folder cache yang dipilih tidak tersedia, jadi untuk sekarang rustcut me
 msgid "could not open the window: {e}"
 msgstr "tidak bisa membuka jendela: {e}"
 
+msgid "Switch it off"
+msgstr ""
+
 msgid "Turn the magnet off"
 msgstr "Matikan magnet"
 
@@ -14201,6 +14204,12 @@ msgstr "Bawaanmu"
 msgid "default values presets start settings of new clips"
 msgstr "nilai bawaan default preset awal pengaturan klip baru"
 
+msgid "For weak computers"
+msgstr ""
+
+msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
+msgstr ""
+
 msgid "Preview quality"
 msgstr "Kualitas preview"
 
@@ -14351,6 +14360,26 @@ msgstr "Tidak ada di komputer ini: {}"
 
 msgid "no key"
 msgstr "tanpa tombol"
+
+# ---------- ui/settings/light.rs ----------
+
+msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
+msgstr ""
+
+msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
+msgstr ""
+
+msgid "It is off now. You find it in the settings, under Playback: For weak computers"
+msgstr ""
+
+msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
+msgstr ""
+
+msgid "It is off, this computer does not need it"
+msgstr ""
+
+msgid "Set by \"For weak computers\". Choose something else and it stays so"
+msgstr ""
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -14627,11 +14656,11 @@ msgstr "Gambar di player jadi kurang tajam kalau komputermu keteteran, sampai ka
 msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "Potongan pendek ke mana pun playhead pergi, hening begitu playhead diam"
 
-msgid "Proxies"
-msgstr "Proxy"
-
 msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "Salinan kecil videomu, supaya scrubbing langsung tanpa jeda. Ekspor tidak pernah memakainya"
+
+msgid "Proxies"
+msgstr "Proxy"
 
 msgid "Always play them"
 msgstr "Selalu putar proxy"

@@ -56,9 +56,11 @@ impl Editor {
         if self.lacks.is_none() && paths == w.asked {
             self.say_what_is_silent();
         }
+        // each look draws the window twice
+        let every = EVERY * if crate::light::now().drawing { 4 } else { 1 };
         let w = &mut self.files.watch;
         if paths == w.asked
-            && let Some(left) = w.looked.and_then(|t| EVERY.checked_sub(t.elapsed()))
+            && let Some(left) = w.looked.and_then(|t| every.checked_sub(t.elapsed()))
         {
             return self.ctx.request_repaint_after(left);
         }

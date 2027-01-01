@@ -7624,6 +7624,9 @@ msgstr "Le dossier de cache choisi est indisponible, rustcut utilise donc le dos
 msgid "could not open the window: {e}"
 msgstr "impossible d'ouvrir la fenêtre : {e}"
 
+msgid "Switch it off"
+msgstr ""
+
 msgid "Turn the magnet off"
 msgstr "Désactiver le magnétisme"
 
@@ -14201,6 +14204,12 @@ msgstr "Vos réglages par défaut"
 msgid "default values presets start settings of new clips"
 msgstr "valeurs par défaut préréglages réglages de départ des nouveaux clips"
 
+msgid "For weak computers"
+msgstr ""
+
+msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
+msgstr ""
+
 msgid "Preview quality"
 msgstr "Qualité d'aperçu"
 
@@ -14351,6 +14360,26 @@ msgstr "Absent de cet ordinateur : {}"
 
 msgid "no key"
 msgstr "aucune touche"
+
+# ---------- ui/settings/light.rs ----------
+
+msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
+msgstr ""
+
+msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
+msgstr ""
+
+msgid "It is off now. You find it in the settings, under Playback: For weak computers"
+msgstr ""
+
+msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
+msgstr ""
+
+msgid "It is off, this computer does not need it"
+msgstr ""
+
+msgid "Set by \"For weak computers\". Choose something else and it stays so"
+msgstr ""
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -14627,11 +14656,11 @@ msgstr "Le lecteur perd en netteté quand l'ordinateur ne suit plus, jusqu'à l'
 msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "Un court extrait là où va la tête de lecture, silence dès qu'elle s'arrête"
 
-msgid "Proxies"
-msgstr "Proxys"
-
 msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "De petites copies de vos vidéos, pour les parcourir instantanément. Les exports ne les utilisent jamais"
+
+msgid "Proxies"
+msgstr "Proxys"
 
 msgid "Always play them"
 msgstr "Toujours les lire"

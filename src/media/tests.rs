@@ -923,7 +923,7 @@ fn an_ffmpeg_that_dies_is_not_the_end_of_the_file() {
                 std::thread::sleep(Duration::from_millis(5));
             }
         });
-        let mut s = Stream::open(Spec { w: 640, h: 360, ..spec(&m, Fps { num: 30, den: 1 }) }, 0, 0, 1, true, false);
+        let mut s = Stream::open(Spec { w: 640, h: 360, ..spec(&m, Fps { num: 30, den: 1 }) }, 0, 0, 1, true, false, None);
         let right = (0..1800).take_while(|k| s.get(*k, true, |_, _| {}).1).count();
         on.store(false, std::sync::atomic::Ordering::Relaxed);
         assert!(right < 1800, "the last picture stood still, and nobody said so");
@@ -1001,5 +1001,72 @@ fn comb_lines_go() {
     assert!(on.0 && !off.0 && off.1 > 1500 && on.1 * 5 < off.1, "{on:?} {off:?}");
     assert!(comb(&new, None).1.abs_diff(off.1) < 50);
     assert!(comb(&new, Some(true)).0);
+    clear(&d);
+}
+
+#[test]
+fn a_decoder_says_when_the_picture_is_there() {
+    let d = dir("news");
+    let f = d.join("a.mp4");
+    make(&["-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=2,format=yuv420p", "-c:v", "libx264", "-g", "60"], &f);
+    let m = probe(&f).unwrap();
+    let told = std::sync::Arc::new(AtomicUsize::new(0));
+    let (mut pool, t) = (Pool::default(), told.clone());
+    pool.keep = 64 << 20;
+    pool.news = Some(std::sync::Arc::new(move || _ = t.fetch_add(1, Relaxed)));
+    let s = Spec { w: 64, h: 36, ..spec(&m, Fps { num: 30, den: 1 }) };
+    for (n, k) in [(1, 20), (2, 50)] {
+        assert!(!pool.get(1, &s, k, false).1, "a program does not start in no time");
+        let begin = Instant::now();
+        while told.load(Relaxed) < n {
+            assert!(begin.elapsed().as_secs() < 60);
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert!(pool.get(1, &s, k, false).1, "{k}");
+        pool.streams.clear();
+    }
+    assert_eq!(told.load(Relaxed), 2, "not for each of those that follow");
+    // a little way back it begins earlier, and more come than it can hold
+    pool.lean = true;
+    while !pool.get(1, &s, 50, false).1 {
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    let (begin, mut seen) = (Instant::now(), told.load(Relaxed));
+    while !pool.get(1, &s, 40, false).1 {
+        // as the window does it: only when it is told
+        while told.load(Relaxed) == seen {
+            assert!(begin.elapsed().as_secs() < 60, "nobody says anything");
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        seen = told.load(Relaxed);
+    }
+    clear(&d);
+}
+
+/// What the system does when memory runs out, see `dies_first`.
+#[cfg(unix)]
+#[test]
+fn a_killed_decoder_is_started_again_where_it_was() {
+    let d = dir("killed");
+    let f = d.join("a.mp4");
+    make(&["-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=4,format=yuv420p", "-c:v", "libx264", "-crf", "1", "-g", "30"], &f);
+    let m = probe(&f).unwrap();
+    let s = Spec { w: 320, h: 180, ..spec(&m, Fps { num: 30, den: 1 }) };
+    let all = |kill: bool| {
+        let mut pool = Pool::default();
+        let mut pictures = vec![];
+        for k in 0..100 {
+            if kill && k == 20 {
+                let id = pool.streams[&1].process().expect("it waits for somebody to take pictures");
+                // SAFETY: a signal to a program of ours that has not ended
+                assert_eq!(unsafe { libc::kill(id as i32, libc::SIGKILL) }, 0);
+            }
+            let (f, right) = pool.get(1, &s, k, true);
+            assert!(right, "{k}");
+            pictures.push(f.unwrap().data.clone());
+        }
+        pictures
+    };
+    assert!(all(true) == all(false), "a picture is missing or there twice");
     clear(&d);
 }

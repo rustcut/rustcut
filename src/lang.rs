@@ -27,7 +27,7 @@ pub struct Lang {
 
 /// A new language is a file in lang/ and a line here.
 // stays English
-pub static ALL: [Lang; 10] = [
+pub static ALL: [Lang; 11] = [
     Lang { code: "en", name: "English", file: None, emoji: "", form: two, point: ".", room: 1.0 },
     Lang {
         code: "ru",
@@ -110,6 +110,15 @@ pub static ALL: [Lang; 10] = [
         point: ".",
         room: 1.2,
     },
+    Lang {
+        code: "pl",
+        name: "Polski",
+        file: Some(include_str!("../lang/pl.po")),
+        emoji: include_str!("../lang/pl.emoji.txt"),
+        form: polish,
+        point: ",",
+        room: 1.4,
+    },
 ];
 
 /// 1 clip, 2 clips
@@ -119,6 +128,14 @@ fn two(n: u64) -> usize {
 /// 0 clip, 1 clip, 2 clips: French, Brazilian Portuguese, Hindi
 fn from_two(n: u64) -> usize {
     (n > 1) as usize
+}
+/// 1 klip, 2 klipy, 5 klipów, 21 klipów
+fn polish(n: u64) -> usize {
+    match (n % 10, n % 100) {
+        _ if n == 1 => 0,
+        (2..=4, h) if !(12..=14).contains(&h) => 1,
+        _ => 2,
+    }
 }
 /// Chinese, Japanese, Indonesian
 fn no_forms(_: u64) -> usize {

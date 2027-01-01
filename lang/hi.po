@@ -7624,6 +7624,9 @@ msgstr "चुना हुआ कैश फ़ोल्डर उपलब्�
 msgid "could not open the window: {e}"
 msgstr "विंडो नहीं खुल सकी: {e}"
 
+msgid "Switch it off"
+msgstr ""
+
 msgid "Turn the magnet off"
 msgstr "मैग्नेट बंद करें"
 
@@ -14201,6 +14204,12 @@ msgstr "आपके डिफ़ॉल्ट"
 msgid "default values presets start settings of new clips"
 msgstr "डिफ़ॉल्ट वैल्यू प्रीसेट नई क्लिप की शुरुआती सेटिंग्स"
 
+msgid "For weak computers"
+msgstr ""
+
+msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
+msgstr ""
+
 msgid "Preview quality"
 msgstr "प्रीव्यू क्वालिटी"
 
@@ -14351,6 +14360,26 @@ msgstr "इस कंप्यूटर में नहीं: {}"
 
 msgid "no key"
 msgstr "कोई की नहीं"
+
+# ---------- ui/settings/light.rs ----------
+
+msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
+msgstr ""
+
+msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
+msgstr ""
+
+msgid "It is off now. You find it in the settings, under Playback: For weak computers"
+msgstr ""
+
+msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
+msgstr ""
+
+msgid "It is off, this computer does not need it"
+msgstr ""
+
+msgid "Set by \"For weak computers\". Choose something else and it stays so"
+msgstr ""
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -14627,11 +14656,11 @@ msgstr "कंप्यूटर साथ न दे तो रोकने त
 msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "प्लेहेड जहाँ जाए वहाँ एक छोटा टुकड़ा, रुकते ही चुप"
 
-msgid "Proxies"
-msgstr "प्रॉक्सी"
-
 msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "आपके वीडियो की छोटी कॉपी, ताकि उनमें तुरंत स्क्रब कर सकें। एक्सपोर्ट इन्हें कभी इस्तेमाल नहीं करते"
+
+msgid "Proxies"
+msgstr "प्रॉक्सी"
 
 msgid "Always play them"
 msgstr "हमेशा इन्हें चलाएँ"
