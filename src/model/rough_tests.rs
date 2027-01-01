@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 fn glance(lively: f32, like: u8) -> Glance {
     let sign = std::array::from_fn(|i| like.wrapping_mul(37).wrapping_add((i as u8).wrapping_mul(like | 1)));
-    Glance { light: 0.5, spread: 0.2, sharp: Some(0.8), camera: Some([0.0; 2]), moves: lively * 0.05, at: [0.5; 2], sign }
+    Glance { light: 0.5, spread: 0.2, sharp: Some(0.8), camera: Some([0.0; 2]), moves: lively * 0.05, at: [[16; 16]; 2], sign }
 }
 
 /// A file of one shot that looks like nothing else, this lively at each second. `bad`: from when to when it has which flaw.
@@ -207,7 +207,8 @@ fn shapes_photos_and_what_is_there_twice() {
     let mut all: Vec<(Id, Arc<Footage>)> =
         [1u8, 2, 3, 4, 4].iter().zip(2..).map(|(like, id)| (id, Arc::new(film(20.0, *like, &|_| 0.5, &[])))).collect();
     for g in &mut Arc::make_mut(&mut all[0].1).parts[0].glances {
-        g.at = [0.9, 0.5];
+        // one on the left, and a little more on the right
+        g.at[0] = [0, 0, 110, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 145, 0, 0];
     }
     let told = p.rough_cut(&all, None, &Wish { secs: Some(60.0), tall: true, own: OwnSound::Mute, ..Default::default() }).unwrap();
     assert_eq!(told.left, [(Unfit::Twice, 1)].into());
@@ -215,8 +216,9 @@ fn shapes_photos_and_what_is_there_twice() {
     assert_eq!((q.w, q.h), (1080, 1920));
     let of = |id: Id| q.tracks[0].clips.iter().find(|c| c.media() == Some(id)).unwrap();
     assert!((of(2).get(Param::Scale, 0.0) - 3.1605).abs() < 0.001 && of(2).muted);
-    // it looks to the right, where something moves, as far as there is a picture
-    assert!((of(2).get(Param::X, 0.0) + (3.1605 - 1.0) / 2.0).abs() < 0.01);
+    // all of the one on the right is seen, and not the nothing between the two
+    let x = 0.5 - of(2).get(Param::X, 0.0) / 3.1605;
+    assert!(x - 0.5 / 3.1605 < 13.0 / 16.0 && x + 0.5 / 3.1605 > 14.0 / 16.0, "{x}");
     assert_eq!(of(3).get(Param::Scale, 0.0), 1.0);
     let told = p.rough_cut(&all, None, &Wish { secs: Some(60.0), ..Default::default() }).unwrap();
     let wide = open(&p, &told);

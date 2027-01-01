@@ -14,6 +14,8 @@ pub const GLANCE: f64 = 0.1;
 pub const ROUGH: &str = "Rough cut";
 
 pub type Sign = [u8; 96];
+/// How much of what moves is in each sixteenth of a picture, across and down. In sum about 255.
+pub type Busy = [[u8; 16]; 2];
 
 /// What was measured at one moment of a file.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -27,7 +29,7 @@ pub struct Glance {
     pub camera: Option<[f32; 2]>,
     /// how much changed that did not go with the camera, 0 to 1, and where
     pub moves: f32,
-    pub at: [f32; 2],
+    pub at: Busy,
     pub sign: Sign,
 }
 
@@ -278,18 +280,42 @@ struct Run {
     to: f64,
     step: f64,
     still: bool,
-    /// sums over its glances from the first on: how lively among all of them, where across and down, and how lively by itself
-    sums: Vec<[f32; 4]>,
+    /// sums over its glances from the first on: how lively among all of them, and how lively by itself
+    sums: Vec<[f32; 2]>,
+    busy: Vec<Busy>,
     sign: Sign,
     sharp: f32,
 }
 
 impl Run {
     /// means of what `sums` has, for a part of it
-    fn mean(&self, from: f64, to: f64) -> [f32; 4] {
+    fn mean(&self, from: f64, to: f64) -> [f32; 2] {
+        let (a, b) = self.part(from, to);
+        if b <= a { [0.5; 2] } else { std::array::from_fn(|i| (self.sums[b][i] - self.sums[a][i]) / (b - a) as f32) }
+    }
+}
+
+impl Run {
+    /// the glances of a part of it
+    fn part(&self, from: f64, to: f64) -> (usize, usize) {
         let at = |t: f64| (((t - self.from) / self.step).round().max(0.0) as usize).min(self.sums.len() - 1);
-        let (a, b) = (at(from), at(to));
-        if b <= a { [0.5; 4] } else { std::array::from_fn(|i| (self.sums[b][i] - self.sums[a][i]) / (b - a) as f32) }
+        (at(from), at(to))
+    }
+    /// Where to look, 0 to 1 across (0) or down (1), when only this share of the picture is seen: where most of what moves fits in.
+    /// Somebody between two others who move would be the middle of them, and nobody is there.
+    fn view(&self, from: f64, to: f64, way: usize, share: f32) -> f32 {
+        let (a, b) = self.part(from, to);
+        let mut all = [0f32; 16];
+        self.busy[a.min(self.busy.len())..b.min(self.busy.len())].iter().for_each(|g| (0..16).for_each(|i| all[i] += g[way][i] as f32));
+        let sum = all.iter().sum::<f32>().max(1.0);
+        let inside = |c: f32| {
+            let (l, r) = ((c - share / 2.0) * 16.0, (c + share / 2.0) * 16.0);
+            (0..16).map(|i| all[i] * (r.min(i as f32 + 1.0) - l.max(i as f32)).clamp(0.0, 1.0)).sum::<f32>() / sum
+        };
+        let room = (1.0 - share).max(0.0) / 2.0;
+        // a little more does not take it away from the middle
+        let worth = |c: f32| inside(c) - 0.15 * (c - 0.5).abs();
+        (0..=32).map(|i| 0.5 + room * (i as f32 / 16.0 - 1.0)).max_by(|a, b| worth(*a).total_cmp(&worth(*b))).unwrap_or(0.5)
     }
 }
 
@@ -401,10 +427,10 @@ impl<'a> Stock<'a> {
                             }
                             continue;
                         }
-                        let mut sums = vec![[0f32; 4]];
+                        let mut sums = vec![[0f32; 2]];
                         for g in &shot[from..to] {
                             let l = sums[sums.len() - 1];
-                            sums.push([l[0] + rank(g), l[1] + g.at[0], l[2] + g.at[1], l[3] + lively(g) / most]);
+                            sums.push([l[0] + rank(g), l[1] + lively(g) / most]);
                         }
                         let sharp: Vec<f32> = shot[from..to].iter().filter_map(|g| g.sharp).collect();
                         let sign = shot[(from + to) / 2].sign;
@@ -415,6 +441,7 @@ impl<'a> Stock<'a> {
                             step: p.step,
                             still: m.still,
                             sums,
+                            busy: shot[from..to].iter().map(|g| g.at).collect(),
                             sign,
                             sharp: mean(&sharp) / usual.max(0.1),
                         };
@@ -579,6 +606,8 @@ impl Chooser<'_> {
             base -= if beside { 2.0 } else { 0.0 } + if near.contains(&r.file) { 0.25 } else { 0.0 };
             base -= if self.taken.contains_key(&k) { 0.3 } else { 0.0 };
             base -= if last.is_some_and(|l| apart(&s.runs[l.run].sign, &r.sign) < 0.06) { 0.5 } else { 0.0 };
+            // somebody filmed the same place several times
+            base -= if self.out.iter().any(|p| p.run != k && apart(&s.runs[p.run].sign, &r.sign) < 0.05) { 0.6 } else { 0.0 };
             base -= if top { 0.0 } else { order * (place - k as f32 / s.runs.len() as f32).abs() };
             base += self.dice(2 + i, k) * if top { 0.12 } else { 0.7 };
             let span = if r.still { 0.0 } else { r.to - r.from - long };
@@ -592,7 +621,7 @@ impl Chooser<'_> {
                     continue;
                 }
                 let talks = s.talks(r.file, a, b);
-                let much = if r.still { 0.5 } else { r.mean(a, b)[if top { 3 } else { 0 }] };
+                let much = if r.still { 0.5 } else { r.mean(a, b)[top as usize] };
                 // what goes on right after the last shot looks like a cut that failed
                 let goes_on = last.is_some_and(|l| l.run == k && a > l.at && a - l.at - g.secs(l.i, l.n) < 1.0);
                 let score = base - if goes_on { 3.0 } else { 0.0 }
@@ -797,8 +826,8 @@ impl Project {
                     c.set_gain(UNDER);
                 }
             }
-            let middle = r.mean(p.at, p.at + fps.secs(c.len));
-            self.stand(&mut c, m, if r.still { [0.5; 2] } else { [middle[1], middle[2]] });
+            let to = p.at + fps.secs(c.len);
+            self.stand(&mut c, m, &|way, share| if r.still { 0.5 } else { r.view(p.at, to, way, share) });
             self.tracks[video].clips.push(c);
         }
         let ids: Vec<Id> = self.tracks[video].clips.iter().map(|c| c.id).collect();
@@ -821,7 +850,7 @@ impl Project {
 
     /// How a clip of another shape stands on the canvas: it fills it, around where something moves. Something upright in a wide
     /// video stands in front of itself, blurred.
-    fn stand(&self, c: &mut Clip, m: &Media, at: [f32; 2]) {
+    fn stand(&self, c: &mut Clip, m: &Media, look: &dyn Fn(usize, f32) -> f32) {
         let (w, h) = (self.w as f32 / m.w as f32, self.h as f32 / m.h as f32);
         let grow = w.max(h) / w.min(h);
         if c.is_globe() || grow < 1.01 {
@@ -833,7 +862,7 @@ impl Project {
         }
         c.anim(Param::Scale).v = grow.min(10.0);
         // how many canvases long the side is that reaches over the edge
-        let (param, at) = if w < h { (Param::X, at[0]) } else { (Param::Y, at[1]) };
+        let (param, at) = if w < h { (Param::X, look(0, 1.0 / grow)) } else { (Param::Y, look(1, 1.0 / grow)) };
         let most = (grow - 1.0) / 2.0;
         c.anim(param).v = ((0.5 - at) * grow).clamp(-most, most);
     }

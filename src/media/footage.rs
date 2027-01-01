@@ -170,7 +170,7 @@ fn look(m: &Media, (from, to): (f64, f64), go: &dyn Fn(f32) -> bool) -> Option<S
         let views = Sizes::new(&mid, sw * 2, sh * 2, mean);
         let went = before.as_ref().map(|b| went((&b.0, &b.1), (&views, &mid), sw * 2));
         let (way, left) = went.unwrap_or((Some([0.0; 2]), 0.0));
-        let at = before.as_ref().map_or([0.5; 2], |b| busy(&b.1, &mid, sw * 2, way.unwrap_or_default()));
+        let at = before.as_ref().map_or([[16; 16]; 2], |b| busy(&b.1, &mid, sw * 2, way.unwrap_or_default()));
         glances.push(Glance {
             light: mean / 255.0,
             spread: spread / 255.0,
@@ -215,24 +215,28 @@ fn went((a, before): (&Sizes, &[u8]), (b, now): (&Sizes, &[u8]), w: usize) -> (O
     moved(a, b).map_or((None, 60.0), |(m, left)| (Some([m[0], m[1]]), left))
 }
 
-/// Where in the picture something moves that does not go with the camera, across and down from 0 to 1. The middle when nothing does.
-fn busy(a: &[u8], b: &[u8], w: usize, way: [f32; 2]) -> [f32; 2] {
+/// Where in the picture something moves that does not go with the camera. Mostly in the middle when nothing does.
+fn busy(a: &[u8], b: &[u8], w: usize, way: [f32; 2]) -> Busy {
     let h = b.len() / w;
-    let by = [0, 1].map(|i| (way[i] * h as f32).round() as i32);
-    let (mut sum, mut x1, mut y1) = (0f32, 0f32, 0f32);
+    let by = way.map(|v| (v * h as f32).round() as i32);
+    // noise is everywhere
+    let calm = (w * h) as f32 * 0.05;
+    let mut all = [[0f32; 16]; 2].map(|side| std::array::from_fn::<f32, 16, _>(|i| side[i] + calm * (8.0 - (i as f32 - 7.5).abs()) / 64.0));
     for y in 0..h as i32 {
         for x in 0..w as i32 {
             let (ax, ay) = (x - by[0], y - by[1]);
             if (0..w as i32).contains(&ax) && (0..h as i32).contains(&ay) {
                 let apart = a[ay as usize * w + ax as usize].abs_diff(b[y as usize * w + x as usize]) as f32;
                 let k = (apart - 14.0).max(0.0);
-                (sum, x1, y1) = (sum + k, x1 + k * x as f32, y1 + k * y as f32);
+                all[0][x as usize * 16 / w] += k;
+                all[1][y as usize * 16 / h] += k;
             }
         }
     }
-    // noise pulls it to the middle
-    let calm = (w * h) as f32 * 0.05;
-    [(x1 / w as f32 + calm * 0.5) / (sum + calm), (y1 / h as f32 + calm * 0.5) / (sum + calm)]
+    all.map(|side| {
+        let sum = side.iter().sum::<f32>();
+        side.map(|v| (v / sum * 255.0) as u8)
+    })
 }
 
 /// A tiny picture to tell whether two shots look alike: 8 by 8 of its brightness and 4 by 4 of both colours.
