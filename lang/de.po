@@ -14708,6 +14708,9 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+msgid "Shape of the video"
+msgstr "Format des Videos"
+
 msgid "Sound of the footage"
 msgstr ""
 
@@ -14715,6 +14718,9 @@ msgid "Quiet"
 msgstr ""
 
 msgid "Just audible under the song"
+msgstr ""
+
+msgid "Unchanged"
 msgstr ""
 
 msgid "For footage in which somebody speaks"
@@ -16558,9 +16564,6 @@ msgid "Cut {n} and beep {beeps}"
 msgstr "{n} schneiden und {beeps} überpiepen"
 
 # ---------- ui/transport.rs ----------
-
-msgid "Shape of the video"
-msgstr "Format des Videos"
 
 msgid "Less sharp during playback, to keep up"
 msgstr "Bei Wiedergabe unschärfer, um mitzuhalten"

@@ -301,7 +301,7 @@ fn looking(ed: &mut Editor, ui: &mut Ui) {
 /// a name on the left, and the place for what can be chosen
 fn line(ui: &mut Ui, name: &str) -> Rect {
     let all = row::line(ui, theme::BAR);
-    ui.painter().text(all.left_center(), Align2::LEFT_CENTER, t!(name), theme::BODY, theme::DIM);
+    ui.painter().text(all.left_center(), Align2::LEFT_CENTER, name, theme::BODY, theme::DIM);
     all.with_min_x(all.left() + 150.0)
 }
 
@@ -405,9 +405,9 @@ fn wishes(ed: &mut Editor, ui: &mut Ui) {
         ui.put(field, DragValue::new(secs).range(5.0..=3600.0).speed(0.5).max_decimals(0).suffix(t!(" s")));
     }
 
-    let area = line(ui, t!("Shape"));
+    let area = line(ui, t!("Shape of the video"));
     let shapes = [(t!("As it is"), "", !w.tall), (t!("Upright 9:16"), t!("For Shorts, Reels and TikTok"), w.tall)];
-    if let Some(i) = ui.push_id("shape", |ui| choice(ui, area, &shapes)).inner {
+    if let Some(i) = choice(ui, area, &shapes) {
         w.tall = i == 1;
     }
 
@@ -415,7 +415,7 @@ fn wishes(ed: &mut Editor, ui: &mut Ui) {
     let sounds = [
         (OwnSound::Mute, t!("Off"), ""),
         (OwnSound::Quiet, t!("Quiet"), t!("Just audible under the song")),
-        (OwnSound::Keep, t!("As it is"), t!("For footage in which somebody speaks")),
+        (OwnSound::Keep, t!("Unchanged"), t!("For footage in which somebody speaks")),
     ];
     if let Some(i) = choice(ui, area, &sounds.map(|s| (s.1, s.2, w.own == s.0))) {
         w.own = sounds[i].0;

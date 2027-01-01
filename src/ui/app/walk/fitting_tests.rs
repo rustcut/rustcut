@@ -37,14 +37,16 @@ fn a_sound_for_a_transition_is_heard_and_stays() {
         w.app.ed.path = Some(d.join("p.rustcut"));
         w.app.ed.sel = [2].into();
         w.app.ed.act(Action::FitSound);
-        until(&mut w, "Add my swoosh.wav");
-        until(&mut w, "Add Deep whoosh");
-        assert!(!w.now.iter().any(|n| n.0.contains("tone.wav") && n.0.starts_with("Add ")));
-        let first = w.now.iter().filter(|n| n.0.starts_with("Add ") && n.0.contains("oosh")).min_by(|a, b| a.1.top().total_cmp(&b.1.top())).unwrap();
-        assert_eq!(first.0, "Add my swoosh.wav");
+        until(&mut w, "Deep whoosh");
+        until(&mut w, "In this project");
+        // the last ones are those of the window, the library lies under it
+        let place = |w: &Walk, name: &str| w.now.iter().rfind(|n| n.0 == name).map(|n| n.1).unwrap();
+        let own = place(&w, "my swoosh.wav");
+        assert!(own.top() < place(&w, "Whoosh").top());
+        assert_eq!(w.now.iter().filter(|n| n.0 == "In this project").count(), 1, "the tone is no whoosh");
 
         // heard with the picture, and nothing changes
-        w.click("Play it with the picture");
+        w.click_at(own.left_center() - vec2(104.0, -8.0), PointerButton::Primary);
         let start = Instant::now();
         while w.app.ed.rate == 0.0 {
             assert!(start.elapsed().as_secs() < 60, "it never plays");
@@ -56,7 +58,7 @@ fn a_sound_for_a_transition_is_heard_and_stays() {
         assert!(heard.tracks.iter().flat_map(|t| &t.clips).count() == 3 && base.tracks.iter().flat_map(|t| &t.clips).count() == 2);
         assert_eq!(w.app.ed.steps().1, 0);
 
-        w.click("Add my swoosh.wav");
+        w.click_at(place(&w, "my swoosh.wav").center(), PointerButton::Primary);
         until(&mut w, "its loudest moment");
         assert_eq!(w.app.ed.rate, 0.0);
         let q = w.app.ed.p.clone();
@@ -73,10 +75,15 @@ fn a_sound_for_a_transition_is_heard_and_stays() {
         // one of ours is copied to the project
         w.app.ed.act(Action::FitSound);
         w.look("again");
-        w.click("Hit");
-        until(&mut w, "Add Deep hit");
-        w.click("Add Deep hit");
-        until(&mut w, "its loudest moment");
+        w.click_at(place(&w, "Hit").center(), PointerButton::Primary);
+        until(&mut w, "Deep hit");
+        w.click_at(place(&w, "Deep hit").center(), PointerButton::Primary);
+        let start = Instant::now();
+        while w.app.ed.p.media.len() == 3 {
+            assert!(start.elapsed().as_secs() < 60, "it never comes");
+            std::thread::sleep(Duration::from_millis(10));
+            w.look("coming");
+        }
         let m = w.app.ed.p.media.last().unwrap().clone();
         assert!(m.path == d.join("Sounds/Deep hit.wav") && m.path.exists(), "{:?}", m.path);
     }

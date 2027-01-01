@@ -134,7 +134,17 @@ fn riser(secs: f32, seed: u32) -> Vec<Frame> {
                 *turn = (*turn + hz * off / SR as f32).fract();
                 // a saw without its jump, or it would fold back
                 let step = hz * off / SR as f32;
-                let soft = |t: f32| if t < step { let t = t / step; 2.0 * t - t * t - 1.0 } else if t > 1.0 - step { let t = (t - 1.0) / step; t * t + 2.0 * t + 1.0 } else { 0.0 };
+                let soft = |t: f32| {
+                    if t < step {
+                        let t = t / step;
+                        2.0 * t - t * t - 1.0
+                    } else if t > 1.0 - step {
+                        let t = (t - 1.0) / step;
+                        t * t + 2.0 * t + 1.0
+                    } else {
+                        0.0
+                    }
+                };
                 tones[k % 2] += 2.0 * *turn - 1.0 - soft(*turn);
             }
             std::array::from_fn(|c| {
@@ -223,7 +233,16 @@ pub fn traits(s: &[Frame]) -> Option<Traits> {
     gauge.push(&vec![[0.0; 2]; SR as usize / 10 - s.len() % (SR as usize / 10)]);
     let c = gauge.course();
     let loud = c.momentary.iter().fold(f32::NEG_INFINITY, |a, v| a.max(*v));
-    Some(Traits { secs: s.len() as f64 / SR as f64, peak: secs(at), end: secs(end), rise: secs(at - begins), fall: secs(over - at), noise, loud, top: c.total.peak })
+    Some(Traits {
+        secs: s.len() as f64 / SR as f64,
+        peak: secs(at),
+        end: secs(end),
+        rise: secs(at - begins),
+        fall: secs(over - at),
+        noise,
+        loud,
+        top: c.total.peak,
+    })
 }
 
 #[cfg(test)]
@@ -256,7 +275,8 @@ mod tests {
     #[test]
     fn peaks_are_where_they_were_put() {
         // noise that is loud for 20 ms around second 0.7, and a tone that grows until 1.5 s
-        let burst: Vec<Frame> = (0..SR as usize).map(|i| if i.abs_diff(SR as usize * 7 / 10) < 480 { [0.5; 2] } else { [0.001; 2] }).collect();
+        let burst: Vec<Frame> =
+            (0..SR as usize).map(|i| if i.abs_diff(SR as usize * 7 / 10) < 480 { [0.5; 2] } else { [0.001; 2] }).collect();
         let t = traits(&burst).unwrap();
         assert!((t.peak - 0.7).abs() < 0.012 && t.rise < 0.03 && t.top > -6.5, "{t:?}");
         let grows: Vec<Frame> = (0..SR as usize * 2)

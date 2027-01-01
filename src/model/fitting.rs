@@ -58,10 +58,38 @@ pub struct Traits {
 
 // stays English, file names are searched for these
 const NAMES: [(Wants, &[&str]); 4] = [
-    (Wants::Whoosh, &["whoosh", "woosh", "swoosh", "swish", "whip", "swipe", "flyby", "fly by", "sweep", "air", "вжух", "свист", "взмах", "пролет", "пролёт"]),
-    (Wants::Hit, &["hit", "impact", "boom", "slam", "punch", "thud", "bang", "smash", "kick", "drop", "stomp", "braam", "удар", "бум", "взрыв"]),
-    (Wants::Riser, &["riser", "rise", "rising", "build", "uplift", "tension", "reverse", "suction", "нараст", "райзер", "подъем", "подъём"]),
-    (Wants::Click, &["click", "tick", "tap", "key", "typ", "pop", "button", "snap", "blip", "switch", "shutter", "клик", "щелч", "кнопк", "клавиш"]),
+    (
+        Wants::Whoosh,
+        &[
+            "whoosh",
+            "woosh",
+            "swoosh",
+            "swish",
+            "whip",
+            "swipe",
+            "flyby",
+            "fly by",
+            "sweep",
+            "air",
+            "вжух",
+            "свист",
+            "взмах",
+            "пролет",
+            "пролёт",
+        ],
+    ),
+    (
+        Wants::Hit,
+        &["hit", "impact", "boom", "slam", "punch", "thud", "bang", "smash", "kick", "drop", "stomp", "braam", "удар", "бум", "взрыв"],
+    ),
+    (
+        Wants::Riser,
+        &["riser", "rise", "rising", "build", "uplift", "tension", "reverse", "suction", "нараст", "райзер", "подъем", "подъём"],
+    ),
+    (
+        Wants::Click,
+        &["click", "tick", "tap", "key", "typ", "pop", "button", "snap", "blip", "switch", "shutter", "клик", "щелч", "кнопк", "клавиш"],
+    ),
 ];
 // stays English
 const OTHERS: [&str; 12] = ["voice", "loop", "ambien", "music", "song", "speech", "talk", "melody", "голос", "музык", "песн", "запись"];
@@ -107,12 +135,24 @@ impl Wants {
     }
     /// How well a sound suits by how it goes, 0 to 1.
     fn shape(self, t: &Traits) -> f32 {
-        let within = |v: f64, lo: f64, hi: f64| if v < lo { (v / lo) as f32 } else if v > hi { (hi / v) as f32 } else { 1.0 };
+        let within = |v: f64, lo: f64, hi: f64| {
+            if v < lo {
+                (v / lo) as f32
+            } else if v > hi {
+                (hi / v) as f32
+            } else {
+                1.0
+            }
+        };
         let long = |lo: f64, hi: f64| within(t.secs, lo, hi).powi(2);
         match self {
-            Wants::Whoosh => long(0.2, 2.5) * within(t.rise, 0.07, 1.2) * within(t.fall, 0.07, 1.5) * (0.4 + 0.6 * (t.noise * 2.0).min(1.0)),
+            Wants::Whoosh => {
+                long(0.2, 2.5) * within(t.rise, 0.07, 1.2) * within(t.fall, 0.07, 1.5) * (0.4 + 0.6 * (t.noise * 2.0).min(1.0))
+            }
             Wants::Hit => long(0.15, 5.0) * within(t.rise, 0.0, 0.05) * within(t.fall, 0.06, 4.0),
-            Wants::Riser => long(0.8, 12.0) * within(t.rise / t.secs.max(0.01), 0.5, 1.0).powi(2) * within(t.end / t.secs.max(0.01), 0.6, 1.0),
+            Wants::Riser => {
+                long(0.8, 12.0) * within(t.rise / t.secs.max(0.01), 0.5, 1.0).powi(2) * within(t.end / t.secs.max(0.01), 0.6, 1.0)
+            }
             Wants::Click => long(0.004, 0.35) * within(t.rise, 0.0, 0.03) * within(t.fall, 0.0, 0.2),
         }
     }
@@ -227,14 +267,15 @@ impl Project {
     /// moved, copied and deleted along with that. Gives its number.
     pub fn add_fitting(&mut self, media: Id, peak: f64, at: i64, gain: f32, with: Id) -> Option<Id> {
         let fps = self.fps;
-        let early = (peak * fps.f64()).round() as i64;
+        // one that is there at once keeps its beginning, it is the knock one hears. The others lose less than a frame of silence
+        let at_once = peak * fps.f64() < 2.0;
+        let early = if at_once { 0 } else { (peak * fps.f64() + 1e-6).floor() as i64 };
         let (kind, mut c) = self.clip_from(media, (at - early).max(0))?;
         if kind != TrackKind::Audio {
             return None;
         }
-        // what would be before the video begins is cut off. Less than a frame is left over, and the peak is exact
-        let first = at - c.start;
-        c.src_in = (peak - fps.secs(first)).max(0.0);
+        // what would be before the video begins is cut off
+        c.src_in = if at_once { 0.0 } else { (peak - fps.secs(at - c.start)).max(0.0) };
         let dur = self.media(media)?.dur;
         c.len = (((dur - c.src_in) * fps.f64()).ceil() as i64).max(1);
         c.gain = gain;
@@ -244,7 +285,8 @@ impl Project {
         c.group = Some(group);
         let id = c.id;
         // not between the pieces of a song, where it would be in the way
-        let music = |p: &Project, t: usize| p.tracks[t].clips.iter().any(|c| p.media_of(c).is_some_and(|m| !m.beats.at.is_empty() || m.dur > 30.0));
+        let music =
+            |p: &Project, t: usize| p.tracks[t].clips.iter().any(|c| p.media_of(c).is_some_and(|m| !m.beats.at.is_empty() || m.dur > 30.0));
         let free = |p: &Project, t: &usize| !p.tracks[*t].lock && p.tracks[*t].free(c.start, c.end()) && !music(p, *t);
         let track = self.of_kind(TrackKind::Audio).into_iter().find(|t| free(self, t));
         let t = track.unwrap_or_else(|| self.add_track(TrackKind::Audio));
@@ -309,6 +351,8 @@ mod tests {
         // between two frames, and before the video begins
         let id = p.add_fitting(51, 0.415, 60, 0.0, 1).unwrap();
         assert!((p.clip(id).unwrap().moment(60.0 - p.clip(id).unwrap().start as f64, p.fps) - 0.415).abs() < 1e-9);
+        let id = p.add_fitting(51, 0.01, 60, 0.0, 1).unwrap();
+        assert_eq!((p.clip(id).unwrap().start, p.clip(id).unwrap().src_in), (60, 0.0));
         let id = p.add_fitting(51, 0.4, 3, 0.0, 1).unwrap();
         let c = p.clip(id).unwrap();
         assert!(c.start == 0 && (c.src_in - 0.3).abs() < 1e-9 && c.end() == 21);

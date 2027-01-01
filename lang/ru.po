@@ -14711,6 +14711,9 @@ msgstr "Всё удачное"
 msgid "Other"
 msgstr "Другая"
 
+msgid "Shape of the video"
+msgstr "Форма видео"
+
 msgid "Sound of the footage"
 msgstr "Звук материала"
 
@@ -14719,6 +14722,9 @@ msgstr "Тихо"
 
 msgid "Just audible under the song"
 msgstr "Едва слышен под песней"
+
+msgid "Unchanged"
+msgstr "Без изменений"
 
 msgid "For footage in which somebody speaks"
 msgstr "Для материала, где говорят"
@@ -16561,9 +16567,6 @@ msgid "Cut {n} and beep {beeps}"
 msgstr "Вырезать {n}, запикать {beeps}"
 
 # ---------- ui/transport.rs ----------
-
-msgid "Shape of the video"
-msgstr "Форма видео"
 
 msgid "Less sharp during playback, to keep up"
 msgstr "При воспроизведении менее чётко, чтобы успевать"

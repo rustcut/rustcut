@@ -14708,6 +14708,9 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+msgid "Shape of the video"
+msgstr "视频画幅"
+
 msgid "Sound of the footage"
 msgstr ""
 
@@ -14715,6 +14718,9 @@ msgid "Quiet"
 msgstr ""
 
 msgid "Just audible under the song"
+msgstr ""
+
+msgid "Unchanged"
 msgstr ""
 
 msgid "For footage in which somebody speaks"
@@ -16558,9 +16564,6 @@ msgid "Cut {n} and beep {beeps}"
 msgstr "剪掉 {n} 处并消音 {beeps} 处"
 
 # ---------- ui/transport.rs ----------
-
-msgid "Shape of the video"
-msgstr "视频画幅"
 
 msgid "Less sharp during playback, to keep up"
 msgstr "播放时降低清晰度以保持流畅"

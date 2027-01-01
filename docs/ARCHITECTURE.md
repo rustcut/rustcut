@@ -53,6 +53,7 @@ src/
     put      a marked part of a file onto the timeline, three-point editing
     bake     compound clips that play from a finished picture: what that depends on, and a project that shows it
     highlights  which moments of a recording stand out, and the clips, markers and timelines made of them. Loudness and movement, it understands nothing
+    rough    a first cut out of footage and a song: what is left out, which shot goes on which beat     fitting  which sounds suit a transition, an edit or a title
     folder   folders of the library, and stars, colour and note of a file
     file     save, load, relink     limits  how many of everything there can be, for the window and for files alike
     template  slots that others fill: a file of any shape and length in the place of another     song  another song, the cuts go to its beats
@@ -67,6 +68,7 @@ src/
     steady   how the camera of a file moves and how bright its frames are, found once and kept in the cache
     scenes   where a finished video changes from one shot to the next
     highlights  how loud each track of a long recording is and how much its picture changes, read as a stream
+    footage  how bright, sharp, shaky and lively files are ten times a second, for a rough cut
     lottie/  Lottie animations, which ffmpeg does not know: read the JSON, value what moves in it, draw one frame of it
     people   finds people for "No background", from the playhead on, kept in the cache picture by picture     people/net  the network that does it, only sums
     things/  finds what somebody clicked on in every picture, for masks: the clicks are followed in the background, net has the sums
@@ -93,6 +95,7 @@ src/
     stems    the mix in parts, for each track or group, all at once and in sum the mix
     stage    one effect with its memory, and chains of them, late ones included
     effects  equaliser and levels    space  reverb, delay    shape  distortion    sweep  chorus and the like    tape  worn cassettes and old records
+    made     whooshes, hits, risers and clicks out of noise and sines, and what is measured of any sound to see what it suits
     spectral noise, echo, voice      isolate  only the voice, a small trained network      clean  hum, clicks, wind    declip  recordings that were too loud    room  more of the quiet of a recording    learn  effects that listen first
     speakers surround and folding down    limiter    spectrum  the Fourier transform
     record   microphone to file      drive  levels that pictures and values follow    listen  hits in a part of the spectrum, and where they stand out
@@ -120,6 +123,7 @@ src/
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
     highlights  "Find highlights": the list of suggestions, their ends to pull, and a small player that only decodes the sound it needs
+    rough    "Make a rough cut": the wishes, and as many cuts as one likes to compare     fitting  "Add a sound" for a transition, an edit or a title
     alike    "Find sounds like this": the bar above the timeline and the lines on the wave
     listen   the rows of a loop that listens, with the equaliser
     tracing  things that are followed: jobs, corrections, blur and names. The player marks them in preview/trace, the list is in inspector/trace

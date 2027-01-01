@@ -1,6 +1,6 @@
 //! "Add a sound": what one has that suits a transition, an edit or a title, to be heard together with the picture and put there with
 //! one click. What suits is in model/fitting.rs.
-use crate::audio::{Heard, MADE_SOUNDS, again_and_again, decode, traits, write_to};
+use crate::audio::{Heard, MADE_SOUNDS, MadeSound, again_and_again, decode, traits, write_to};
 use crate::freesound::BARS;
 use crate::media::{cache_dir, probe};
 use crate::model::*;
@@ -69,17 +69,17 @@ impl State {
     }
 }
 
-/// The files of our own sounds, written once.
-fn made() -> Vec<Sound> {
-    let one = |m: &crate::audio::MadeSound| {
-        // the number changes when one of them is made in another way, stays English
-        let path = cache_dir().join(format!("made-2-{}.wav", m.name.to_lowercase().replace(' ', "-")));
-        if !path.exists() {
-            write_to(&m.samples(), &path).ok()?;
-        }
-        Some(Sound { source: Source::Made, name: m.name.into(), path, credit: None })
+/// Our own sounds are files in the cache. The number changes when one of them is made in another way.
+// stays English
+fn made_path(m: &MadeSound) -> PathBuf {
+    cache_dir().join(format!("made-1-{}.wav", m.name.to_lowercase().replace(' ', "-")))
+}
+fn made() -> Vec<PathBuf> {
+    let there = |m: &MadeSound| {
+        let path = made_path(m);
+        (path.exists() || write_to(&m.samples(), &path).is_ok()).then_some(path)
     };
-    MADE_SOUNDS.iter().filter_map(one).collect()
+    MADE_SOUNDS.iter().filter_map(there).collect()
 }
 
 fn measure(path: &Path) -> Option<(Traits, Vec<u8>)> {
@@ -109,7 +109,7 @@ impl Editor {
         self.fitting.open = Some(Open { clip, nth, wants: None, lets_go: false });
         self.fitting_gather();
         // where does the song get loud?
-        let Some(at) = all.get(nth).map(|m| m.at) else { return };
+        let Some(at) = self.p.clip(clip).map(|c| c.start).filter(|_| !all.is_empty()) else { return };
         let here = |c: &&Clip| (c.start..c.end()).contains(&at) && self.p.sounds(c);
         let songs = self.p.tracks.iter().filter(|t| t.kind == TrackKind::Audio).flat_map(|t| &t.clips).filter(here);
         let song = songs.filter_map(|c| Some((c.clone(), self.p.media_of(c).filter(|m| !m.beats.at.is_empty())?.clone()))).next();
@@ -136,7 +136,12 @@ impl Editor {
         // stays English, it is no text
         for k in yours::list(self).iter().filter(|k| k.kind() == "Sound" && k.media.dur <= LONGEST) {
             if out.iter().all(|s| !same_name(&s.name, &k.media.name)) {
-                out.push(Sound { source: Source::Yours, name: k.media.name.clone(), path: k.media.path.clone(), credit: k.media.credit.clone() });
+                out.push(Sound {
+                    source: Source::Yours,
+                    name: k.media.name.clone(),
+                    path: k.media.path.clone(),
+                    credit: k.media.credit.clone(),
+                });
             }
         }
         out
@@ -159,7 +164,7 @@ impl Editor {
         let (tx, ctx) = (self.tx(), self.ctx.clone());
         self.spawn(move || {
             for job in jobs {
-                let files = job.unwrap_or_else(|| made().into_iter().map(|s| s.path).collect());
+                let files = job.unwrap_or_else(made);
                 let some: Known = files.into_iter().map(|p| (p.clone(), crate::lock::caught(|| measure(&p)).flatten())).collect();
                 let _ = tx.send(Msg::Do(Box::new(move |ed| ed.fitting.known.extend(some))));
                 ctx.request_repaint();
@@ -197,7 +202,11 @@ impl Editor {
                         return ed.say("The clip has changed in the meantime, try again");
                     }
                     ed.fitting.open = None;
-                    let text = if wants == Wants::Riser { t!("The sound is there and ends at that moment") } else { t!("The sound is there, its loudest moment is where it happens") };
+                    let text = if wants == Wants::Riser {
+                        t!("The sound is there and ends at that moment")
+                    } else {
+                        t!("The sound is there, its loudest moment is where it happens")
+                    };
                     return ed.say(text);
                 }
                 let mut q = (*ed.p).clone();
@@ -242,7 +251,8 @@ fn prepare(s: &Sound, m: &Suited, wants: Wants, t: Traits, p: &Project, keep: Op
     if let Some(dir) = keep.filter(|_| s.source != Source::Project || path != s.path) {
         let ending = path.extension().unwrap_or_default().to_string_lossy().into_owned();
         let bare = Path::new(&name).file_stem().unwrap_or_default().to_string_lossy().into_owned();
-        path = put_into(&path, dir, &yours::safe(&bare), &ending).map_err(|e| tf!("Could not write to {}: {}", dir.display(), plain(&e)))?;
+        path =
+            put_into(&path, dir, &yours::safe(&bare), &ending).map_err(|e| tf!("Could not write to {}: {}", dir.display(), plain(&e)))?;
     }
     Ok((Media { name, credit: s.credit.clone(), ..probe(&path)? }, t))
 }
@@ -263,13 +273,17 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     }
     let Some((clip, nth)) = ed.fitting.open.as_ref().map(|o| (o.clip, o.nth)) else { return };
     let all = ed.p.moments(clip);
-    let Some(now) = all.get(nth.min(all.len().saturating_sub(1))).cloned() else {
+    let Some(mut now) = all.get(nth.min(all.len().saturating_sub(1))).cloned() else {
         ed.fitting.open = None; // the clip was deleted
         return;
     };
+    if let Some(c) = ed.p.clip(clip).filter(|_| ed.fitting.open.as_ref().is_some_and(|o| o.lets_go)) {
+        // the ear knows that moment better than the eye
+        now.at = c.start;
+    }
     let mut open = true;
-    // over the details, so that the player and the timeline are seen
-    let at = pos2(ctx.content_rect().right() - 384.0, 104.0);
+    // over the library, so that the player, the details and the timeline are seen
+    let at = pos2(8.0, 104.0);
     window(ctx, "Add a sound", "fitting", &mut open, 360.0, Some(at), |ui| list(ed, ui, &all, &now));
     if !open {
         if ed.fitting.tried.is_some() {
@@ -290,7 +304,7 @@ fn list(ed: &mut Editor, ui: &mut Ui, all: &[Suited], now: &Suited) {
         let area = row::line(ui, theme::ROW);
         let names: Vec<String> = all.iter().map(name).collect();
         let items: Vec<(&str, &str, bool)> = names.iter().enumerate().map(|(i, n)| (n.as_str(), "", i == o.nth)).collect();
-        if let Some(i) = ui.push_id("moment", |ui| choice(ui, area, &items)).inner {
+        if let Some(i) = choice(ui, area, &items) {
             (o.nth, o.wants) = (i, None);
         }
     } else {
@@ -301,34 +315,28 @@ fn list(ed: &mut Editor, ui: &mut Ui, all: &[Suited], now: &Suited) {
     let lets_go = o.lets_go;
     let area = row::line(ui, theme::ROW);
     let kinds = [Wants::Whoosh, Wants::Hit, Wants::Riser, Wants::Click];
-    if let Some(i) = ui.push_id("kind", |ui| choice(ui, area, &kinds.map(|k| (k.name(), "", k == wants)))).inner {
+    if let Some(i) = choice(ui, area, &kinds.map(|k| (k.name(), "", k == wants))) {
         o.wants = Some(kinds[i]);
     }
     if lets_go {
         ui.add(egui::Label::new(t!("The song gets loud here: a riser before it and a hit on it belong together.")).wrap());
     }
 
-    let own = ed.own_sounds();
-    let mut sounds = own;
-    let ours = MADE_SOUNDS.iter().map(|m| m.name);
-    let of_ours = |path: &Path| path.file_name().is_some_and(|f| f.to_string_lossy().starts_with("made-2-"));
-    for path in ed.fitting.known.keys().filter(|p| of_ours(p)) {
-        let file = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
-        let name = ours.clone().find(|n| file.ends_with(&format!("-2-{}", n.to_lowercase().replace(' ', "-"))));
-        sounds.extend(name.map(|n| Sound { source: Source::Made, name: n.into(), path: path.clone(), credit: None }));
-    }
+    let mut sounds = ed.own_sounds();
+    let ours = MADE_SOUNDS.iter().filter(|m| m.kind == wants);
+    sounds.extend(ours.map(|m| Sound { source: Source::Made, name: m.name.into(), path: made_path(m), credit: None }));
     let score = |s: &Sound| {
         let t = ed.fitting.known.get(&s.path)?.as_ref()?.0;
-        let fits = if s.source == Source::Made { wants.fits("", &t) } else { wants.fits(&s.name, &t) };
-        (fits >= FITS).then_some(fits + if s.source == Source::Made { 0.0 } else { 0.1 })
+        let fits = wants.fits(&s.name, &t);
+        match s.source {
+            // they come in the order of their list
+            Source::Made => Some(0.5),
+            _ => (fits >= FITS).then_some(fits + 0.1),
+        }
     };
     let mut good: Vec<(f32, Sound)> = sounds.into_iter().filter_map(|s| Some((score(&s)?, s))).collect();
-    good.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.name.cmp(&b.1.name)));
-    // ours are there at all times, so a few of them always have room
-    let least = good.iter().filter(|g| g.1.source == Source::Made).count().min(2);
+    good.sort_by(|a, b| b.0.total_cmp(&a.0));
     let own = good.iter().filter(|g| g.1.source != Source::Made).count();
-    let mut left = MOST - least;
-    good.retain(|g| g.1.source == Source::Made || { left = left.saturating_sub(1); left > 0 || own <= MOST - least });
     good.truncate(MOST);
 
     let looking = ed.fitting.looking > 0;
@@ -350,7 +358,11 @@ fn list(ed: &mut Editor, ui: &mut Ui, all: &[Suited], now: &Suited) {
     }
     ui.add_space(2.0);
     let word = wants.word();
-    if ui.add(big(&tf!("Search freesound.org for \"{word}\""))).on_hover_text(t!("Opens the search in the library, with this word in it")).clicked() {
+    if ui
+        .add(big(&tf!("Search freesound.org for \"{word}\"")))
+        .on_hover_text(t!("Opens the search in the library, with this word in it"))
+        .clicked()
+    {
         ed.fitting.open = None;
         freesound::look_for(ed, word);
     }

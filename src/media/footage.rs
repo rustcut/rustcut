@@ -16,7 +16,9 @@ const FINE: usize = 8;
 /// So many pixels are decoded at most, a few minutes on a usual computer. Of more footage than that only parts are looked at.
 const PIXELS: f64 = 1.2e11;
 /// seconds of each of these parts
-const PART: f64 = 6.0;
+const PART: f64 = 8.0;
+/// More than this share is no quicker than all of it: every part is decoded from the key frame before it, which can be 10 s away.
+const WHOLE: f64 = 0.4;
 /// smaller pictures are blown up, and that looks like blur
 const SMALLEST: u32 = 400;
 
@@ -74,7 +76,7 @@ fn survey_within(files: &[Media], pixels: f64, go: &(dyn Fn(f32) -> bool + Sync)
 /// The seconds of a file that are looked at when there is time for this share of it: all of it, or parts all over it.
 fn parts(m: &Media, share: f64) -> Vec<(f64, f64)> {
     let dur = m.dur.min(MOST_SECONDS);
-    if m.still || share >= 1.0 || dur <= 2.0 * PART {
+    if m.still || share >= WHOLE || dur <= 2.0 * PART {
         return vec![(0.0, dur)];
     }
     let n = (dur * share / PART).round().clamp(1.0, (dur / PART).floor());

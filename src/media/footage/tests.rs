@@ -121,11 +121,11 @@ fn bad_parts_stay_out() {
 #[test]
 fn much_footage_is_looked_at_in_parts() {
     let m = |dur: f64| Media { dur, w: 3840, h: 2160, fps: 60.0, video: true, ..Default::default() };
-    assert_eq!(parts(&m(5000.0), 1.0), [(0.0, 5000.0)]);
+    assert_eq!(parts(&m(5000.0), 0.5), [(0.0, 5000.0)]);
     assert_eq!(parts(&m(9.0), 0.1), [(0.0, 9.0)]);
     let some = parts(&m(3600.0), 0.05);
-    assert_eq!(some.len(), 30);
-    assert!(some[0].0 > 50.0 && some[29].1 < 3550.0 && some.windows(2).all(|w| (w[1].0 - w[0].0 - 120.0).abs() < 1e-6));
+    assert_eq!(some.len(), 23);
+    assert!(some[0].0 > 50.0 && some[22].1 < 3550.0 && some.windows(2).all(|w| (w[1].0 - w[0].0 - 3600.0 / 23.0).abs() < 1e-6));
 }
 
 #[test]
