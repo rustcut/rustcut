@@ -67,33 +67,80 @@ pub struct Bus {
     waiting: VecDeque<Message>,
 }
 
-const CALL: Duration = Duration::from_secs(20);
+/// a desktop that looks for its parts for the first time gives up on a missing one after 25 s
+const CALL: Duration = Duration::from_secs(40);
+// stays English
+pub const SILENT: &str = "D-Bus: no answer";
 
-fn pad(out: &mut Vec<u8>, to: usize) {
+pub fn pad(out: &mut Vec<u8>, to: usize) {
     out.resize(out.len().next_multiple_of(to), 0);
 }
 
-fn number(out: &mut Vec<u8>, n: u32) {
+pub fn number(out: &mut Vec<u8>, n: u32) {
     pad(out, 4);
     out.extend(n.to_ne_bytes());
 }
 
-fn text(out: &mut Vec<u8>, t: &str) {
+pub fn text(out: &mut Vec<u8>, t: &str) {
     number(out, t.len() as u32);
     out.extend(t.as_bytes());
     out.push(0);
 }
 
 /// what a variant says about what is in it
-fn kind(out: &mut Vec<u8>, k: &str) {
+pub fn kind(out: &mut Vec<u8>, k: &str) {
     out.push(k.len() as u8);
     out.extend(k.as_bytes());
     out.push(0);
 }
 
-/// A call as it goes over the wire. `fields` are the parts of its head: 1 path, 2 interface, 3 member, 6 to whom.
-pub fn packed(message: u8, serial: u32, fields: &[(u8, &str)], answers: Option<u32>, args: &[Arg]) -> Vec<u8> {
-    let (mut body, mut kinds) = (vec![], String::new());
+/// a list of pairs or structs, each of them begins with `pad` to 8
+pub fn list(out: &mut Vec<u8>, fill: impl FnOnce(&mut Vec<u8>)) {
+    number(out, 0);
+    let at = out.len() - 4;
+    pad(out, 8);
+    let begin = out.len();
+    fill(out);
+    let n = (out.len() - begin) as u32;
+    out[at..at + 4].copy_from_slice(&n.to_ne_bytes());
+}
+
+/// A message as it goes over the wire: 1 is a call. `fields` are the parts of its head: 1 path, 2 interface, 3 member, 6 to whom.
+/// `kinds` says what is in `body`.
+pub fn packed(message: u8, serial: u32, fields: &[(u8, &str)], answers: Option<u32>, kinds: &str, body: &[u8]) -> Vec<u8> {
+    let order = if cfg!(target_endian = "little") { b'l' } else { b'B' };
+    let mut out = vec![order, message, 0, 1];
+    number(&mut out, body.len() as u32);
+    number(&mut out, serial);
+    // sixteen bytes so far, so everything in the list lies as if it began here
+    list(&mut out, |out| {
+        for (id, value) in fields {
+            pad(out, 8);
+            out.push(*id);
+            kind(out, if *id == 1 { "o" } else { "s" });
+            text(out, value);
+        }
+        if let Some(n) = answers {
+            pad(out, 8);
+            out.push(5);
+            kind(out, "u");
+            number(out, n);
+        }
+        if !kinds.is_empty() {
+            pad(out, 8);
+            out.push(8);
+            kind(out, "g");
+            kind(out, kinds);
+        }
+    });
+    pad(&mut out, 8);
+    out.extend(body);
+    out
+}
+
+/// what goes along with a call, and of what kind it is
+pub fn written(args: &[Arg]) -> (String, Vec<u8>) {
+    let (mut kinds, mut body) = (String::new(), vec![]);
     for a in args {
         match a {
             Arg::Text(t) | Arg::Path(t) => {
@@ -102,57 +149,26 @@ pub fn packed(message: u8, serial: u32, fields: &[(u8, &str)], answers: Option<u
             }
             Arg::Options(all) => {
                 kinds += "a{sv}";
-                let mut list = vec![];
-                // pairs begin at every eighth byte, counted from the beginning of the body
-                let begin = (body.len().next_multiple_of(4) + 4).next_multiple_of(8);
-                for (name, value) in all {
-                    pad(&mut list, 8);
-                    text(&mut list, name);
-                    match value {
-                        Is::Text(t) => {
-                            kind(&mut list, "s");
-                            text(&mut list, t);
-                        }
-                        Is::Number(n) => {
-                            kind(&mut list, "u");
-                            number(&mut list, *n);
+                list(&mut body, |out| {
+                    for (name, value) in all {
+                        pad(out, 8);
+                        text(out, name);
+                        match value {
+                            Is::Text(t) => {
+                                kind(out, "s");
+                                text(out, t);
+                            }
+                            Is::Number(n) => {
+                                kind(out, "u");
+                                number(out, *n);
+                            }
                         }
                     }
-                }
-                number(&mut body, list.len() as u32);
-                body.resize(begin, 0);
-                body.extend(list);
+                });
             }
         }
     }
-    let mut head = vec![];
-    for (id, value) in fields {
-        pad(&mut head, 8);
-        head.push(*id);
-        kind(&mut head, if *id == 1 { "o" } else { "s" });
-        text(&mut head, value);
-    }
-    if let Some(n) = answers {
-        pad(&mut head, 8);
-        head.push(5);
-        kind(&mut head, "u");
-        number(&mut head, n);
-    }
-    if !kinds.is_empty() {
-        pad(&mut head, 8);
-        head.push(8);
-        kind(&mut head, "g");
-        kind(&mut head, &kinds);
-    }
-    let order = if cfg!(target_endian = "little") { b'l' } else { b'B' };
-    let mut out = vec![order, message, 0, 1];
-    number(&mut out, body.len() as u32);
-    number(&mut out, serial);
-    number(&mut out, head.len() as u32);
-    out.extend(head);
-    pad(&mut out, 8);
-    out.extend(body);
-    out
+    (kinds, body)
 }
 
 struct Reader<'a> {
@@ -318,7 +334,7 @@ impl Bus {
         Err(last)
     }
 
-    fn greet(to: UnixStream) -> Result<Bus, String> {
+    pub fn greet(to: UnixStream) -> Result<Bus, String> {
         let mut bus = Bus { to, serial: 0, name: String::new(), read: vec![], files: vec![], waiting: VecDeque::new() };
         // SAFETY: it takes nothing and can not fail
         let id: String = unsafe { libc::geteuid() }.to_string().bytes().map(|b| format!("{b:02x}")).collect();
@@ -329,7 +345,7 @@ impl Bus {
             while !bus.read.ends_with(b"\r\n") {
                 bus.more(Duration::from_millis(200))?;
                 if begin.elapsed() > CALL {
-                    return Err("D-Bus: no answer".into()); // stays English
+                    return Err(SILENT.into()); // stays English
                 }
             }
             let said = String::from_utf8_lossy(&std::mem::take(&mut bus.read)).trim().to_string();
@@ -378,7 +394,8 @@ impl Bus {
     pub fn call(&mut self, to: &str, path: &str, interface: &str, member: &str, args: &[Arg]) -> Result<Message, String> {
         self.serial += 1;
         let serial = self.serial;
-        self.say(&packed(1, serial, &[(1, path), (2, interface), (3, member), (6, to)], None, args))?;
+        let (kinds, body) = written(args);
+        self.say(&packed(1, serial, &[(1, path), (2, interface), (3, member), (6, to)], None, &kinds, &body))?;
         let begin = Instant::now();
         while begin.elapsed() < CALL {
             match self.next(Duration::from_millis(200))? {
@@ -390,7 +407,7 @@ impl Bus {
                 _ => {}
             }
         }
-        Err("D-Bus: no answer".into()) // stays English
+        Err(SILENT.into()) // stays English
     }
 
     /// The next signal of this name from this place, None when there was none in that time.

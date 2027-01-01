@@ -1,7 +1,7 @@
 //! Wayland shows its screen to nobody. The desktop portal asks the user which screen or window a program may see, and hands out a door
 //! to PipeWire where the pictures arrive. A word that it gives back opens the same one again without a question.
 //! https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html
-use super::bus::{Arg, Bus, Is, Message, Value};
+use super::bus::{Arg, Bus, Is, Message, SILENT, Value};
 use super::{Cast, pipewire};
 use crate::capture::Screen;
 use std::os::fd::OwnedFd;
@@ -27,6 +27,9 @@ pub fn wayland() -> bool {
 }
 
 fn nobody(e: String) -> String {
+    if e == SILENT {
+        return t!("Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more.").into();
+    }
     eprintln!("{e}"); // stays English
     t!(
         "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
@@ -134,5 +137,5 @@ pub fn open(word: &str, fps: u32, cursor: bool, watch: bool, go: &dyn Fn() -> bo
 }
 
 pub(super) fn ended() -> String {
-    t!("The window was closed, or the sharing was ended by your desktop.").into()
+    t!("The window was closed or the sharing was stopped, so the recording ended there. Everything up to then is saved.").into()
 }

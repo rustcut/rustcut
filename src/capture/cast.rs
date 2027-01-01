@@ -12,6 +12,8 @@ pub(super) mod bus;
 pub(super) mod pipewire;
 #[cfg(target_os = "linux")]
 pub(super) mod portal;
+#[cfg(test)]
+mod tests;
 
 /// Does the system ask in a window of its own what may be recorded? Then there is no list to choose from, and nothing may be opened
 /// before the user wants it.

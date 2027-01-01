@@ -3,12 +3,12 @@ use crate::audio::{Bank, Frame};
 use crate::media::tests::{clear, dir};
 use std::process::Command;
 
-fn slow(lens: Lens) -> Shoot {
+pub(super) fn slow(lens: Lens) -> Shoot {
     let encode = ["-c:v:0", "libx264", "-preset", "ultrafast", "-crf", "12"].map(String::from).to_vec();
     Shoot { lens, fps: 30, cursor: true, encode, pixels: "yuv420p" }
 }
 
-fn plan(dir: PathBuf, mic: Option<Tape>) -> Plan {
+pub(super) fn plan(dir: PathBuf, mic: Option<Tape>) -> Plan {
     Plan {
         dir,
         screen: None,
@@ -462,7 +462,8 @@ fn the_screen_of_wayland() {
         while other.state().since.is_none() {
             std::thread::sleep(Duration::from_millis(10));
         }
-        std::thread::sleep(Duration::from_secs(4));
+        // whoever wants to try what the desktop does to it takes his time
+        std::thread::sleep(Duration::from_secs(std::env::var("RUSTCUT_SECS").map_or(4, |s| s.parse().unwrap())));
         other.stop();
     });
     let screen = Some(first.clone());
@@ -471,5 +472,5 @@ fn the_screen_of_wayland() {
     let t = session.run(plan, &Player::new(Bank::default()), &|| ()).unwrap().unwrap();
     println!("{:.1?} {:?} {:?}", begin.elapsed(), t, session.state().chosen);
     let m = &t.parts[0].media;
-    assert!(m.dur > 4.0 && [m.w, m.h] == first.size && t.trouble.is_empty());
+    assert!(m.dur + 0.1 >= t.secs && [m.w, m.h] == first.seen());
 }

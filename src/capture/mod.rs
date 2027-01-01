@@ -256,6 +256,11 @@ fn record(
     let mut looked: Option<Instant> = None;
     while !pressed() {
         std::thread::sleep(Duration::from_millis(20));
+        // whoever ends the sharing in the bar of his desktop wants to end the recording, and rustcut may be out of sight
+        if let Some(why) = films.iter().find_map(|f| f.1.ended()) {
+            trouble.push(why);
+            break;
+        }
         let mut lost = |role: Role, e: String| {
             if !trouble.contains(&e) {
                 state.lock().unwrap().trouble.push((role, e.clone()));
@@ -266,17 +271,13 @@ fn record(
         // the others go on, half of it is better than nothing
         sounds.iter_mut().for_each(|(role, s)| s.trouble().into_iter().for_each(|e| lost(*role, e)));
         for (role, f) in films.iter().filter(|f| f.1.over()) {
-            let e = match (role, f.ended().unwrap_or_else(|| f.said())) {
+            let e = match (role, f.said()) {
                 (Role::Webcam, why) if why.is_empty() => t!("The picture from the webcam has stopped.").into(),
                 (Role::Webcam, why) => tf!("The picture from the webcam has stopped: {why}"),
                 (_, why) if why.is_empty() => t!("The picture from the screen has stopped.").into(),
                 (_, why) => tf!("The picture from the screen has stopped: {why}"),
             };
             lost(*role, e);
-        }
-        // Whoever ends the sharing in the bar of his desktop wants to end the recording, and rustcut may be out of sight
-        if films.iter().any(|f| f.1.ended().is_some()) {
-            break;
         }
         // a camera that falls out is no reason to lose the rest
         if !films.is_empty() && films.iter().all(|f| f.1.over()) {
