@@ -2216,6 +2216,8 @@ impl Renderer {
     pub fn forget_file(&mut self, path: &std::path::Path) {
         self.pool.forget_file(path);
         self.steady.forget();
+        self.moshes.clear();
+        mosh::forget_moves();
     }
 
     /// Queue a copy of `target` into a buffer the processor can read, as nv12 or rgba.

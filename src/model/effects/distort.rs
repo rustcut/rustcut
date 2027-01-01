@@ -149,7 +149,7 @@ pub static ALL: &[EffectKind] = &[
             Value::number("speed", "Changes", 0.0, 5.0, 1.0).percent(5.0),
             Value::length("drift", "Moves", 1.0, 0.0).more(),
             Value::angle("way", "Direction", 270.0).more(),
-            Value::share("fringe", "Colour fringe", 0.15).more(),
+            Value::share("fringe", "Colour split", 0.15).more(),
             Value::share("light", "Light", 0.2),
             Value::choice("edges", "Edges", &["Mirrored", "Repeated", "Empty"]).more(),
         ],

@@ -2614,8 +2614,8 @@ msgstr "Движется"
 msgid "Direction"
 msgstr "Направление"
 
-msgid "Colour fringe"
-msgstr "Цветная кайма"
+msgid "Colour split"
+msgstr "Расслоение цвета"
 
 msgid "Mirrored"
 msgstr "Зеркально"
@@ -2823,9 +2823,6 @@ msgstr "глитч датамош сбой сигнала блоки сжати�
 
 msgid "How often"
 msgstr "Как часто"
-
-msgid "Colour split"
-msgstr "Расслоение цвета"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "глюк сбой ошибка помехи полосы разрыв киберпанк хакер эдит амв фонк монтаж"

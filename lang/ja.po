@@ -2613,8 +2613,8 @@ msgstr ""
 msgid "Direction"
 msgstr "方向"
 
-msgid "Colour fringe"
-msgstr ""
+msgid "Colour split"
+msgstr "色ずれ"
 
 msgid "Mirrored"
 msgstr "ミラー"
@@ -2822,9 +2822,6 @@ msgstr "グリッチ データモッシュ 壊れた信号 ブロックノイズ
 
 msgid "How often"
 msgstr "頻度"
-
-msgid "Colour split"
-msgstr "色ずれ"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "グリッチ 壊れ エラー 帯 裂け rgb分離 サイバーパンク ハッカー 飛び エディット amv phonk"

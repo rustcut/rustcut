@@ -130,6 +130,11 @@ fn work() {
     }
 }
 
+/// A file was written over, and nobody can tell from a movement which one it was of.
+pub(super) fn forget_moves() {
+    known(|k| k.clear());
+}
+
 /// Is somebody finding out how things move?
 pub fn finding_moves() -> bool {
     WANTED.lock().unwrap().1
@@ -363,7 +368,7 @@ impl Renderer {
         } else {
             let at = |k| pick(p, c, m, (w, h), k, self.limit());
             let spec = Spec { w, h, ..at(from).spec };
-            (format!("{spec:?}"), std::fs::metadata(&spec.path).ok().and_then(|m| m.modified().ok())).hash(&mut hash);
+            format!("{spec:?}").hash(&mut hash);
             (hash.finish() | 1 << 63, Reel::File(spec.into()), (from..=to).map(|k| at(k).k).collect())
         };
         let pairs: Vec<_> = all.windows(2).map(|w| (w[0], w[1])).collect();
@@ -584,5 +589,35 @@ mod tests {
         let now = played.after(grid, &other)[middle];
         assert!((now[0] - here[0] + 0.75).abs() < 1e-3, "{now:?}");
         assert!(played.kept.len() < 4);
+    }
+
+    /// Not a test, numbers: `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test how_long_a_datamosh -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn how_long_a_datamosh_takes() {
+        let (w, h) = moves_size(1920, 1080);
+        let grey = |by: u32| {
+            let at = |i: u32| ((((i % w + by) / 9).wrapping_mul(7919) ^ (i / w / 9).wrapping_mul(104_729)) % 251) as u8;
+            Greys::new(&Frame { w, h, rgba: false, data: (0..w * h * 3 / 2).map(at).collect() })
+        };
+        let (a, b) = (grey(0), grey(5));
+        let begin = std::time::Instant::now();
+        let found: Vec<_> = (0..20).map(|_| Arc::new(moves_between(&a, &b))).collect();
+        println!("movement between two pictures: {:.2} ms", begin.elapsed().as_secs_f64() * 1e3 / 20.0);
+        let grid = Grid::new(0.03, 16.0 / 9.0);
+        // the longest there is in the window: eight seconds at 60 pictures, two steps each
+        let steps: Vec<Step> = (0..960).map(|n| Step { moves: Some(found[n % 20].clone()), push: 1.0, ways: [LIES; 2] }).collect();
+        let mut trail = Trail::default();
+        let begin = std::time::Instant::now();
+        trail.after(grid, &steps);
+        println!("a jump to the end of 960 steps: {:.1} ms", begin.elapsed().as_secs_f64() * 1e3);
+        let begin = std::time::Instant::now();
+        (0..20).for_each(|n| _ = trail.after(grid, &steps[..940 + n]));
+        println!("the next picture: {:.2} ms", begin.elapsed().as_secs_f64() * 1e3 / 20.0);
+        let begin = std::time::Instant::now();
+        trail.after(grid, &steps[..500]);
+        println!("back into the middle: {:.1} ms", begin.elapsed().as_secs_f64() * 1e3);
+        let bytes: usize = trail.kept.iter().map(|k| k.1.len() * 8).sum();
+        println!("{} x {} cells, {} maps kept, {:.0} MB", grid.wide, grid.high, trail.kept.len(), bytes as f64 / 1e6);
     }
 }

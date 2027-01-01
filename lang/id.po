@@ -2613,8 +2613,8 @@ msgstr ""
 msgid "Direction"
 msgstr "Arah"
 
-msgid "Colour fringe"
-msgstr ""
+msgid "Colour split"
+msgstr "Pisah warna"
 
 msgid "Mirrored"
 msgstr "Dicerminkan"
@@ -2822,9 +2822,6 @@ msgstr "glitch datamosh sinyal rusak blok kompresi error"
 
 msgid "How often"
 msgstr "Seberapa sering"
-
-msgid "Colour split"
-msgstr "Pisah warna"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "glitch rusak error strip sobek rgb split cyberpunk hacker lompat edit amv phonk montage"

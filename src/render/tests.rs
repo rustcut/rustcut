@@ -1624,7 +1624,7 @@ fn transitions(part: usize) {
                 panic!("{key}: {e}");
             }
             let mut p = p.clone();
-            p.clip_mut(next).unwrap().trans = Some(Trans { ease: Some(Ease::Linear), ..Trans::new(key, 100) });
+            p.clip_mut(next).unwrap().trans = Some(Trans { ease: Some(Ease::Linear), sits: Sits::Middle, ..Trans::new(key, 100) });
             let all = far(&old, &new, 640, 1);
             let [first, last] = [(10, &old), (109, &new)].map(|(f, side)| far(&shot(&mut r, &p, f, small), side, 640, 1));
             if first >= near * all || last >= near * all {

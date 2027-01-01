@@ -2613,8 +2613,8 @@ msgstr ""
 msgid "Direction"
 msgstr "Direction"
 
-msgid "Colour fringe"
-msgstr ""
+msgid "Colour split"
+msgstr "Couleurs décalées"
 
 msgid "Mirrored"
 msgstr "En miroir"
@@ -2822,9 +2822,6 @@ msgstr "glitch datamosh signal cassé blocs compression erreur bug"
 
 msgid "How often"
 msgstr "Fréquence"
-
-msgid "Colour split"
-msgstr "Couleurs décalées"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "glitch cassé erreur bandes déchirure rgb split cyberpunk hacker saut edit amv phonk montage"
