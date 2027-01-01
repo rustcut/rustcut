@@ -73,13 +73,15 @@ fn the_language_of_the_system() {
     };
     assert_eq!(env(&[("LANG", "ru_RU.UTF-8")]), "ru");
     assert_eq!(env(&[("LANG", "ru_RU.UTF-8"), ("LC_ALL", ""), ("LC_MESSAGES", "en_US.UTF-8")]), "en");
-    assert_eq!(env(&[("LANG", "de_DE.UTF-8"), ("LANGUAGE", "de:ru:en")]), "ru", "the first one we have");
+    assert_eq!(env(&[("LANG", "it_IT.UTF-8"), ("LANGUAGE", "it:ru:en")]), "ru", "the first one we have");
     assert_eq!(env(&[("LANG", "C"), ("LANGUAGE", "ru")]), "en");
-    assert_eq!(env(&[("LANG", "de_DE@euro")]), "en");
+    assert_eq!(env(&[("LANG", "it_IT@euro")]), "en");
     assert_eq!(env(&[]), "en");
     assert_eq!(["ru-RU", "ru", "RU_ru.KOI8-R"].map(find), [Some(1); 3]);
-    assert_eq!(best(vec!["fr-FR".into(), "en-GB".into(), "ru-RU".into()]), Some(0));
+    assert_eq!(best(vec!["it-IT".into(), "en-GB".into(), "ru-RU".into()]), Some(0));
     system();
+
+    assert_eq!(["zh_CN.UTF-8", "pt-BR", "de_DE@euro"].map(|c| ALL[find(c).unwrap()].code), ["zh", "pt", "de"]);
 
     speak("ru");
     assert_eq!(now().code, "ru");
@@ -132,4 +134,16 @@ fn what_another_thread_says_is_known() {
     assert_eq!(without_others(&format!("Беда: {}", there.0)), "Беда: ");
     assert_eq!(without_others(&there.1), "");
     assert_eq!(without_others("A sentence that nobody has wrapped"), "A sentence that nobody has wrapped");
+}
+
+#[test]
+fn numbers_with_words() {
+    let say = |code| {
+        let l = &ALL[find(code).unwrap()];
+        [0, 1, 2, 5, 21].map(|n| ["a", "b", "c"][(l.form)(n)])
+    };
+    assert_eq!(say("de"), ["b", "a", "b", "b", "b"]);
+    assert_eq!(say("fr"), ["a", "a", "b", "b", "b"]);
+    assert_eq!(say("ja"), ["a"; 5]);
+    assert_eq!(say("ru"), ["c", "a", "b", "c", "a"]);
 }

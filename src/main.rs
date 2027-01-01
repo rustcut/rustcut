@@ -10,6 +10,7 @@ mod checkup;
 mod cli;
 mod collect;
 mod crash;
+mod exchange;
 mod export;
 mod fetch;
 mod freesound;

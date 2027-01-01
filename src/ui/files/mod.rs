@@ -598,6 +598,9 @@ impl Editor {
         if self.files.copying() {
             self.collect_files();
             self.say("Files are still being copied. Wait for them, or stop that first");
+        } else if self.exchange.running() {
+            self.send_timeline();
+            self.say("The timeline is still being written. Wait for it, or stop that first");
         } else if self.export.running() {
             self.files.stopping = true
         } else {

@@ -94,5 +94,11 @@ if otool -L $app/MacOS/* | grep -E '^\s' | grep -vE '^\s+(/usr/lib/|/System/Libr
 cd dist
 # a tar.gz keeps links and rights, and src/update.rs opens the same kind on Linux
 tar --no-mac-metadata --uid 0 --gid 0 --uname root --gname wheel -czf $name.tar.gz $name
-shasum -a 256 $name.tar.gz | tee sha256-$system.txt
-ls -la $name.tar.gz $name/rustcut.app/Contents/MacOS
+# What people open: the program and the folder it goes into, side by side. rustcut itself only takes the tar.gz
+mkdir disk && cp -R $name/rustcut.app disk/ && ln -s /Applications disk/Applications
+# macOS looks into every new disk, and then it can not be closed for a moment
+for n in 1 2 3 4 5; do hdiutil create -quiet -ov -volname rustcut -srcfolder disk -fs HFS+ -format UDZO $name.dmg && break; sleep 5; done
+at=$(hdiutil attach -nobrowse -readonly $name.dmg | sed -n 's,.*\(/Volumes/.*\),\1,p')
+codesign --verify --deep --strict "$at/rustcut.app" && [ -d "$at/Applications/Utilities" ] && hdiutil detach -quiet "$at" || hdiutil detach -force "$at"
+shasum -a 256 $name.tar.gz $name.dmg | tee sha256-$system.txt
+ls -la $name.tar.gz $name.dmg $name/rustcut.app/Contents/MacOS

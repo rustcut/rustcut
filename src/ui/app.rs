@@ -296,6 +296,7 @@ impl App {
         crate::ui::lines::naming(ed);
         inspector::attributes::show(ed, &ctx);
         export::show(ed, &ctx);
+        crate::ui::exchange::show(ed, &ctx);
         mixer::window(ed, &ctx);
         crate::ui::plugins::show(ed, &ctx);
         settings::show(ed, &ctx);
@@ -395,6 +396,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                     Action::Save,
                     Action::SaveAs,
                     Action::Collect,
+                    Action::SendTimeline,
                     Action::SaveTemplate,
                     Action::Import,
                     Action::ImportCaptions,

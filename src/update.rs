@@ -432,6 +432,15 @@ fn home() -> Option<PathBuf> {
     Some(bundle(&exe).unwrap_or(&exe).parent()?.to_path_buf())
 }
 
+/// Was this put here by the system, from a .deb? Only the system can change it there.
+pub fn packaged() -> bool {
+    cfg!(target_os = "linux") && home().is_some_and(|d| d.starts_with("/usr"))
+}
+/// where people get that version themselves
+pub fn page(o: &Offer) -> String {
+    format!("https://github.com/rustcut/rustcut/releases/tag/v{}", o.version)
+}
+
 /// the rustcut.app around the program on a Mac
 pub fn bundle(exe: &Path) -> Option<&Path> {
     let app = exe.ancestors().nth(3)?;
@@ -596,7 +605,10 @@ pub fn install(r: &Ready) -> Result<(), String> {
         }
         r
     };
-    all().map_err(|e| tf!("The update could not be installed: {}", plain(&e)))
+    all().map_err(|e| tf!("The update could not be installed: {}", plain(&e)))?;
+    #[cfg(windows)]
+    crate::opens::version(dir, &r.version);
+    Ok(())
 }
 
 /// At the start: finish or take back an update that was cut off, then throw away what is left of it. Not while another window

@@ -46,13 +46,20 @@ pub fn ask(ed: &mut Editor, ctx: &egui::Context) {
         }
         ui.add_space(10.0);
         ui.horizontal(|ui| {
-            now = ui.add(main("Update and restart")).clicked();
-            later = ui.add(big("Update when I close it")).clicked();
+            if update::packaged() {
+                later = ui.add(main("Open the page with the new version")).clicked();
+            } else {
+                now = ui.add(main("Update and restart")).clicked();
+                later = ui.add(big("Update when I close it")).clicked();
+            }
             if ui.add(big("Not now")).clicked() {
                 ui.close();
             }
         });
-        ui.weak(t!("It downloads while you work. After a restart your project is open again."));
+        ui.weak(match update::packaged() {
+            true => t!("Get the .deb there and open it, as you did the first time."),
+            false => t!("It downloads while you work. After a restart your project is open again."),
+        });
         if offer.required.is_none() {
             ui.checkbox(&mut never, t!("Do not ask at every start"));
         }

@@ -33,6 +33,9 @@ jobs:
           gh release download tests -p "$PROGRAM" -O tests.zip & gh release download ffmpeg-small -p ffmpeg-small.zip & wait
           mkdir ffmpeg-small && 7z x -offmpeg-small ffmpeg-small.zip > /dev/null && 7z x tests.zip > /dev/null
           echo "$(cygpath -w "$PWD/ffmpeg-small")" >> "$GITHUB_PATH"
+      - name: the installer and its way back, with a small program in the place of rustcut
+        if: matrix.part == 0
+        run: tools/try-setup.ps1 ./rustcut-windows-setup.exe
       - name: every twelfth test
         shell: bash
         env:

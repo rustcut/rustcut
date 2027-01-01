@@ -9,8 +9,8 @@ if not os.path.exists(file):
 page = f"https://github.com/{repo}/releases"
 icon = f"https://raw.githubusercontent.com/{repo}/main/assets/icon/rustcut.png"
 notes = sys.stdin.read().strip()
-names = {"windows.zip": "Windows", "linux.tar.gz": "Linux", "macos.tar.gz": "Mac"}
-get = " · ".join(f"[{names[f.split('-')[-1]]}]({page}/download/v{version}/{f})" for f in files)
+names = {"setup.exe": "Windows", "windows.zip": "Windows without installing", "amd64.deb": "Ubuntu", "linux.tar.gz": "Linux", "macos.dmg": "Mac"}
+get = " · ".join(f"[{name}]({page}/download/v{version}/{f})" for f in files for end, name in names.items() if f.endswith(end))
 early = version.partition("-")[2].partition(".")[0]
 card = {
     "title": f"rustcut {version} is out",

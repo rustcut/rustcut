@@ -246,6 +246,7 @@ pub struct Editor {
     /// guides over the preview, never part of the picture
     pub overlay: Overlay,
     pub show_export: bool,
+    pub exchange: crate::ui::exchange::State,
     pub show_settings: bool,
     /// messages at the bottom, with the time they came up
     pub toasts: Vec<(String, bool, Instant)>,
@@ -392,6 +393,7 @@ impl Editor {
             sharp: 0,
             overlay: Overlay::default(),
             show_export: false,
+            exchange: Default::default(),
             show_settings: false,
             toasts: vec![],
             magnet_told: false,
@@ -617,7 +619,7 @@ impl Editor {
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
+            trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, exchange, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
             multicam, quoted, around,
         } = self;
@@ -633,6 +635,7 @@ impl Editor {
         keys.forget();
         files.forget();
         export.forget();
+        exchange.forget();
         record.forget();
         bake.forget();
         prompter.forget();
@@ -947,6 +950,9 @@ impl Editor {
         }
     }
     pub fn accept_update(&mut self, offer: Offer) {
+        if update::packaged() {
+            return self.ctx.open_url(egui::OpenUrl::new_tab(update::page(&offer)));
+        }
         self.updating = true;
         let ctx = self.ctx.clone();
         update::accept(&self.update, offer, move || ctx.request_repaint());

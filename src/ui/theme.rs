@@ -200,7 +200,9 @@ pub fn heat(v: u8) -> Color32 {
 pub fn fonts() -> egui::FontDefinitions {
     let mut f = egui::FontDefinitions::default();
     // the fonts of egui stay behind ours, for other scripts
-    let rest = f.families[&FontFamily::Proportional].clone();
+    let mut rest = f.families[&FontFamily::Proportional].clone();
+    f.font_data.insert("hindi".into(), letters(FontData::from_static(include_bytes!("../../assets/NotoSansDevanagari.ttf"))).into());
+    rest.push("hindi".into());
     let ours: [(&str, &[u8]); 2] =
         [("text", include_bytes!("../../assets/FiraSans-Regular.ttf")), ("strong", include_bytes!("../../assets/FiraSans-Medium.ttf"))];
     for (name, data) in ours {

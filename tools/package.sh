@@ -75,6 +75,9 @@ for p in "x86_64-pc-windows-gnullvm $w" "x86_64-unknown-linux-gnu $l"; do
 done
 cargo metadata --manifest-path plugin32/Cargo.toml --format-version 1 --filter-platform i686-pc-windows-gnullvm 2>/dev/null |
     python3 -I tools/licences.py > $w/rustcut-plugin32-licences.txt
+# before the zip: it writes files.txt into the folder
+tools/setup.sh $w "$version" dist/rustcut-$version-windows-setup.exe
+tools/deb.sh $l "$version" dist/rustcut-$version-linux-amd64.deb
 cd dist
 python3 -I - <<'P'
 import os, tarfile, zipfile
@@ -86,4 +89,4 @@ for d in sorted(os.listdir('.')):
     elif d.endswith('linux'):
         with tarfile.open(d + '.tar.gz', 'w:gz') as t: t.add(d)
 P
-sha256sum *.zip *.tar.gz | tee sha256.txt; ls -la
+sha256sum *.zip *.exe *.deb *.tar.gz | tee sha256.txt; ls -la

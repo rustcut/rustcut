@@ -1,6 +1,7 @@
 #!/bin/bash
 # Get assets/Twemoji.ttf and make assets/emoji.txt, the list of all emoji with their names and what people search for:
 #   tools/emoji.sh
+# or only the names in every language of lang/: tools/emoji.sh names
 # The font has the pictures of Twemoji as layers of plain colours (COLR version 0), which cosmic-text draws at any size.
 # Later versions of COLR have gradients and are not drawn by it, fonts with small pictures get blurry and are five times as large.
 # The pictures are CC-BY 4.0 and the lists are under the Unicode licence, both go with the GPL version 3.
@@ -8,6 +9,7 @@ set -e
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 get() { curl -sfL -A "Mozilla/5.0" -o "$tmp/$1" "$2"; }
+if [ "$1" != names ]; then
 get font.ttf "https://github.com/reupen/colour-fonts/releases/download/twemoji%402.2.0/twemoji-colrv0.ttf"
 echo "27206253cc9bc3bb597eb4815a216a9ad31ec45acbdbce7388dee8176890decd  $tmp/font.ttf" | sha256sum -c --quiet
 get test.txt https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt
@@ -47,6 +49,7 @@ for e, name, group in all:
 open("assets/emoji.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
 print(len([o for o in out if o[0] != "#"]), "emoji")
 P
+fi
 # the same names and words in the languages of lang/, by the English name
 for po in lang/*.po; do
     code=$(basename "$po" .po)
