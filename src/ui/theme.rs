@@ -149,6 +149,9 @@ fn letters(data: FontData) -> FontData {
     data.tweak(egui::FontTweak { scale: wider(), ..Default::default() })
 }
 
+pub fn code(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("code".into()))
+}
 pub fn strong(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("strong".into()))
 }
@@ -206,6 +209,8 @@ pub fn fonts() -> egui::FontDefinitions {
     for family in [FontFamily::Proportional, FontFamily::Monospace] {
         f.families.insert(family, f.families[&FontFamily::Name("text".into())].clone());
     }
+    // the one place where letters have to stand below each other, the font comes with egui
+    f.families.insert(FontFamily::Name("code".into()), std::iter::once("Hack".to_string()).chain(rest).collect());
     icons::add(&mut f);
     f
 }

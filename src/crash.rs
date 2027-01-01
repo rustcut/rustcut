@@ -12,8 +12,46 @@ const DEEP: usize = 24;
 
 /// 1 while somebody writes the note, 2 when it is there
 static WRITTEN: AtomicU8 = AtomicU8::new(0);
-static PANIC: [AtomicU8; 600] = [const { AtomicU8::new(0) }; 600];
-static PANIC_LEN: AtomicUsize = AtomicUsize::new(0);
+static PANIC: Ready<600> = Ready::new();
+static STEPS: Ready<140> = Ready::new();
+const BETWEEN: &str = " > ";
+
+/// A text that is there when nobody may allocate or wait any more.
+struct Ready<const N: usize> {
+    text: [AtomicU8; N],
+    len: AtomicUsize,
+}
+impl<const N: usize> Ready<N> {
+    const fn new() -> Self {
+        Ready { text: [const { AtomicU8::new(0) }; N], len: AtomicUsize::new(0) }
+    }
+    fn set(&self, text: &str) {
+        self.len.store(0, Relaxed);
+        self.text.iter().zip(text.bytes()).for_each(|(to, b)| to.store(b, Relaxed));
+        self.len.store(text.len().min(N), Release);
+    }
+    fn get(&self) -> &[AtomicU8] {
+        &self.text[..self.len.load(Acquire)]
+    }
+}
+
+// stays English
+/// A command begins. The last few are in the note, the name is one of ours and never one of a file.
+pub fn doing(name: &str) {
+    let all = steps();
+    let mut all: Vec<&str> = all.split(BETWEEN).filter(|s| !s.is_empty()).collect();
+    if all.last() == Some(&name) {
+        return;
+    }
+    all.push(name);
+    while all.len() > 5 || all.len() > 1 && all.join(BETWEEN).len() > STEPS.text.len() {
+        all.remove(0);
+    }
+    STEPS.set(&all.join(BETWEEN));
+}
+pub fn steps() -> String {
+    Name(STEPS.get()).to_string()
+}
 
 // stays English
 /// From here on. `dir` is where the note goes, without one only to stderr.
@@ -31,10 +69,7 @@ pub fn watch(dir: Option<&Path>) {
                 return ended();
             }
             let place = p.location().map_or(String::new(), |l| place(l.file(), l.line()));
-            let text = format!("{}\n{place}", tidy(what));
-            PANIC_LEN.store(0, Relaxed);
-            PANIC.iter().zip(text.bytes()).for_each(|(to, b)| to.store(b, Relaxed));
-            PANIC_LEN.store(text.len().min(PANIC.len()), Release);
+            PANIC.set(&format!("{}\n{place}", tidy(what)));
         }));
     });
 }
@@ -124,10 +159,12 @@ fn note(what: fmt::Arguments, at: &[usize]) {
         .enumerate()
         .filter(|(i, _)| !again(*i))
         .for_each(|(_, a)| system::module(*a, |name, from| line(format_args!("  {name}+{from:#x}"))));
-    let len = PANIC_LEN.load(Acquire);
-    if len > 0 {
+    if !STEPS.get().is_empty() {
+        line(format_args!("last steps: {}", Name(STEPS.get())));
+    }
+    if !PANIC.get().is_empty() {
         line(format_args!("last panic:"));
-        PANIC[..len].split(|b| b.load(Relaxed) == b'\n').for_each(|l| line(format_args!("  {}", Name(l))));
+        PANIC.get().split(|b| b.load(Relaxed) == b'\n').for_each(|l| line(format_args!("  {}", Name(l))));
     }
     line(format_args!(""));
     WRITTEN.store(2, SeqCst);
@@ -522,6 +559,7 @@ mod tests {
         let Some(how) = std::env::var_os("RUSTCUT_DIE") else { return };
         let dir = std::path::PathBuf::from(std::env::var_os("RUSTCUT_DIE_IN").unwrap());
         watch(Some(&dir));
+        ["Play", "Import media", "Split", "Split", "Undo", "Redo", "Add text"].into_iter().for_each(doing);
         fn deeper(n: u64) -> u64 {
             let room = std::hint::black_box([n; 100]);
             if n == u64::MAX { 0 } else { deeper(n + 1) + room[(n % 100) as usize] }
@@ -588,6 +626,7 @@ mod tests {
             ends_with(&o, unix, windows);
             assert!(note.starts_with(HEAD) && says.iter().all(|s| note.contains(s)), "{how}: {note}");
             assert!(!note.contains(['/', '\\']) || how == "can not unwind" || how == "after a panic", "{note}");
+            assert!(note.contains("\nlast steps: Import media > Split > Undo > Redo > Add text\n"), "{how}: {note}");
             assert!(!note.contains("somebody") && !note.contains("/home"), "{note}");
             assert!(String::from_utf8_lossy(&o.stderr).replace('\r', "").contains(note.trim()), "{how}");
             assert_eq!(left(&d).as_deref(), Some(note.trim()));

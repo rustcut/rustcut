@@ -11590,8 +11590,8 @@ msgstr "Летящие точки"
 msgid "Sticker"
 msgstr "Стикер"
 
-msgid "only pictures, stickers, sounds and videos with transparency can be kept"
-msgstr "сохранить можно только картинки, стикеры, звуки и видео с прозрачностью"
+msgid "a compound clip can't be kept in the library"
+msgstr "составной клип нельзя сохранить в библиотеку"
 
 msgid "Unnamed"
 msgstr "Без названия"
@@ -11605,8 +11605,8 @@ msgstr "{name} уже есть в библиотеке: «{}», «Свои»"
 msgid "{n} files are in the library now, under Yours"
 msgstr "{n} {n|файл|файла|файлов} теперь в библиотеке, в группе «Свои»"
 
-msgid "Only pictures, stickers, sounds and videos with transparency can be kept in the library"
-msgstr "В библиотеку можно сохранить только картинки, стикеры, звуки и видео с прозрачностью"
+msgid "Only files can be kept in the library"
+msgstr "В библиотеку можно сохранить только файлы"
 
 msgid "Try another word"
 msgstr "Попробуйте другое слово"
@@ -14945,6 +14945,9 @@ msgstr "Лучше отменить последнее изменение и п�
 
 msgid "No names, files or folders in it. Paste it to us on Discord or GitHub."
 msgstr "Имён, файлов и папок здесь нет. Вставьте отчёт нам в Discord или на GitHub."
+
+msgid "Copy and open Discord"
+msgstr "Скопировать и открыть Discord"
 
 msgid "Open issue"
 msgstr "Сообщить на GitHub"

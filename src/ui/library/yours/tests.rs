@@ -53,6 +53,16 @@ fn a_copy_is_kept_once_and_the_original_can_go() {
 }
 
 #[test]
+fn an_intro_is_kept_and_fills_the_picture() {
+    let d = dir("yours-film");
+    make(&["-f", "lavfi", "-i", "testsrc=s=64x64:d=1,format=yuv420p"], &d.join("intro.mp4"));
+    let (k, new) = keep(&wish(&d.join("intro.mp4")), &d.join("home"), &Bank::default()).unwrap();
+    assert!(new && k.kind() == "Video" && k.media.path.is_file());
+    assert!(covers(&k.media, &Project::default()) && !covers(&Media { alpha: true, ..k.media.clone() }, &Project::default()));
+    clear(&d);
+}
+
+#[test]
 fn names_are_ones_for_every_system() {
     let long = "я".repeat(300);
     assert_eq!(["a/b", "con", "...", " x. ", "Ёж 🦔", ""].map(safe), ["a_b", "_con", "_", "x", "Ёж 🦔", "_"]);
@@ -83,8 +93,7 @@ fn what_is_refused_says_why_and_leaves_nothing() {
     let (home, bank) = (d.join("home"), Bank::default());
     std::fs::write(d.join("bad.png"), "no picture").unwrap();
     std::fs::write(d.join("empty.wav"), "").unwrap();
-    make(&["-f", "lavfi", "-i", "testsrc=s=64x64:d=1,format=yuv420p"], &d.join("film.mp4"));
-    for name in ["bad.png", "empty.wav", "film.mp4", "gone.png"] {
+    for name in ["bad.png", "empty.wav", "gone.png"] {
         let e = keep(&wish(&d.join(name)), &home, &bank).unwrap_err();
         assert!(e.starts_with(name.split('.').next().unwrap()) && e.len() > name.len() + 5, "{e}");
     }

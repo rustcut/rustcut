@@ -71,6 +71,7 @@ impl Kept {
     /// what it is called in a list
     pub fn kind(&self) -> &'static str {
         match (self.media.video, self.music) {
+            _ if is_film(&self.media) => "Video",
             (true, _) => "Sticker",
             (_, true) => "Music",
             _ => "Sound",
@@ -135,8 +136,7 @@ fn all(home: &Path) -> Vec<Kept> {
 
 /// why this one is nothing for the library
 pub fn refuses(m: &Media) -> Option<&'static str> {
-    (m.is_line() || m.video && !m.still && !m.loops && !m.alpha)
-        .then_some("only pictures, stickers, sounds and videos with transparency can be kept")
+    m.is_line().then_some("a compound clip can't be kept in the library")
 }
 
 /// A file for the library, and what the project knows about it.
@@ -211,8 +211,16 @@ fn bring(k: &Kept, dir: &Path) -> Result<Media, String> {
     Ok(Media { name: m.name.clone(), credit: m.credit.clone(), ..probe_as(&at, m.treat.chosen())? })
 }
 
-/// Something with the shape of the video and large enough was made for all of it, like a frame or a lower third.
+/// an intro or something before a green screen, and no sticker
+fn is_film(m: &Media) -> bool {
+    m.video && !m.still && !m.loops && !m.alpha && !m.is_lottie()
+}
+
+/// Films, and something with the shape of the video and large enough, were made for all of it, like a frame or a lower third.
 fn covers(m: &Media, p: &Project) -> bool {
+    if is_film(m) {
+        return true;
+    }
     let shape = |w: u32, h: u32| w as f32 / h.max(1) as f32;
     m.w.max(m.h) >= 1280 && (shape(m.w, m.h) / shape(p.w, p.h) - 1.0).abs() < 0.01
 }
@@ -343,7 +351,7 @@ pub fn can_keep(ed: &Editor) -> bool {
 pub fn keep_clips(ed: &mut Editor) {
     let files = files(ed);
     if files.is_empty() {
-        return ed.say("Only pictures, stickers, sounds and videos with transparency can be kept in the library");
+        return ed.say("Only files can be kept in the library");
     }
     keep_files(ed, &files);
 }
