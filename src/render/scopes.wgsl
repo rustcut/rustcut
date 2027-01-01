@@ -10,6 +10,8 @@ const WAVE = 0u;
 const PARADE = 1u;
 const VECTOR = 2u;
 const HISTOGRAM = 3u;
+// no chart but the picture itself: stripes where it is as bright or as dark as it can be
+const LOST = 4u;
 // behind the counts of all places: how many there are in a column, or the most that a tone has
 const SUMS = 131072u;
 const INK = array<vec3f, 3>(vec3f(1.0, 0.36, 0.32), vec3f(0.4, 0.9, 0.38), vec3f(0.36, 0.6, 1.0));
@@ -28,6 +30,9 @@ fn add(col: u32, row: u32, width: u32) {
 @compute @workgroup_size(8, 8)
 fn count(@builtin(global_invocation_id) id: vec3u) {
     if any(id.xy >= how.yz) {
+        return;
+    }
+    if how.x == LOST {
         return;
     }
     let c = textureLoad(picture, (id.xy * 2u + 1u) * textureDimensions(picture) / (2u * how.yz), 0).rgb;
@@ -81,6 +86,15 @@ fn most(lo: vec2u, hi: vec2u) -> u32 {
 fn paint(@builtin(global_invocation_id) id: vec3u) {
     let size = textureDimensions(chart);
     if any(id.xy >= size) {
+        return;
+    }
+    if how.x == LOST {
+        let c = textureLoad(picture, (id.xy * 2u + 1u) * textureDimensions(picture) / (2u * size), 0).rgb;
+        let stripe = (id.x + id.y) / 5u % 2u == 0u;
+        let burnt = luma(c) > 0.985;
+        let dark = max(c.r, max(c.g, c.b)) < 0.012;
+        let sign = select(INK[2], INK[0], burnt);
+        textureStore(chart, id.xy, select(vec4f(0.0), vec4f(sign, 1.0), stripe && (burnt || dark)));
         return;
     }
     let all = vec2u(how.w, 256u);

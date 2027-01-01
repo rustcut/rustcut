@@ -153,6 +153,7 @@ fn state(ed: &Editor, a: Action) -> (bool, Option<bool>) {
         Action::ShowTwice => (true, Some(ed.settings.show_twice)),
         Action::ScrubSound => (true, Some(ed.settings.scrub_sound)),
         Action::Loop => (true, Some(ed.looping)),
+        Action::ShowLost => (true, Some(ed.overlay.lost)),
         Action::BeforeAfter => (true, Some(ed.overlay.split)),
         Action::Ripple => (true, Some(ed.ripple)),
         a => (ed.can(a), None),

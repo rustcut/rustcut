@@ -14,6 +14,7 @@ pub mod typing;
 pub mod zones;
 
 use crate::model::{Id, Project, effect_files_changed, font_files_changed};
+use crate::render::{Scope, Scopes};
 use crate::ui::widgets::{self, big, drop_frame, icons};
 use crate::ui::{Action, Editor, library, theme, transport};
 use eframe::egui::{self, Color32, CursorIcon, PointerButton, Rect, Sense, Vec2, ViewportCommand, pos2, vec2};
@@ -36,6 +37,8 @@ pub struct Overlay {
     pub around: bool,
     /// without effects on the left of a line, and with them on the right
     pub split: bool,
+    /// stripes where it is as bright or as dark as it can be
+    pub lost: bool,
 }
 
 /// project, frame, size, speed, whether it had to be quick, and the state of the effects from files
@@ -68,6 +71,8 @@ pub struct Screen {
     /// what the window was last told
     full: bool,
     before: Before,
+    /// a texture over the picture, how egui knows it, and the picture it was made from
+    lost: Option<(eframe::wgpu::Texture, egui::TextureId, u64)>,
 }
 
 /// The picture without effects, for the left side.
@@ -115,6 +120,7 @@ impl Screen {
             level: Default::default(),
             full: false,
             before: Before::default(),
+            lost: None,
         }
     }
 
@@ -308,6 +314,9 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     if let Some(id) = screen.before.id.filter(|_| screen.before.on && !around) {
         beside(screen, id, view.canvas, ui, &painter);
     }
+    if ed.overlay.lost && !around {
+        lost(ed, screen, view.canvas, &painter);
+    }
     handles::overlays(ed.overlay, view.canvas, &painter);
     pipette::first_guess(ed);
     draw::dropped(ed, &r, view, &painter);
@@ -352,6 +361,28 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     }
     crate::ui::music::overlay(ed, &painter, area);
     meter::show(ed, &mut screen.level, ui, all);
+}
+
+/// Stripes over the picture where there is nothing but white or black any more.
+fn lost(ed: &mut Editor, screen: &mut Screen, canvas: Rect, painter: &egui::Painter) {
+    let gpu = ed.renderer.gpu.clone();
+    let Some(scopes) = ed.scopes.ready(&gpu) else { return };
+    let (of, state) = (&ed.renderer.target, &screen.state);
+    let size = (of.width(), of.height());
+    if let Some((_, id, _)) = screen.lost.take_if(|l| (l.0.width(), l.0.height()) != size) {
+        state.renderer.write().free_texture(&id);
+    }
+    let (tex, id, done) = screen.lost.get_or_insert_with(|| {
+        let t = Scopes::chart(&gpu, Scope::Lost, size);
+        let view = t.create_view(&Default::default());
+        let id = state.renderer.write().register_native_texture(&gpu.device, &view, wgpu::FilterMode::Linear);
+        (t, id, u64::MAX)
+    });
+    if *done != screen.pictures {
+        scopes.draw(&gpu, of, Scope::Lost, tex);
+        *done = screen.pictures;
+    }
+    picture(painter, *id, canvas);
 }
 
 /// The picture without effects up to a line that can be moved.

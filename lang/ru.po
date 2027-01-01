@@ -6328,6 +6328,9 @@ msgstr "Закрыть промежутки на всех дорожках"
 msgid "Take away cuts that cut nothing"
 msgstr "Убрать лишние склейки"
 
+msgid "Show what is burnt or black"
+msgstr "Показать, где выжжено и где провал в чёрный"
+
 msgid "Before and after the effects, side by side"
 msgstr "До и после эффектов, рядом"
 
@@ -6759,6 +6762,9 @@ msgstr "цвет метка"
 
 msgid "shared effects audio video"
 msgstr "общие эффекты звук видео"
+
+msgid "zebra clipping overexposed underexposed highlights shadows false colour color"
+msgstr "зебра пересвет недосвет выгорело чёрное света тени"
 
 msgid "compare split screen original without effects grade"
 msgstr "сравнить до после разделить экран оригинал без эффектов"
@@ -14984,6 +14990,9 @@ msgstr "Что закроет приложение"
 
 msgid "Buttons and texts of the app lie over the red part. Keep faces, titles and captions out of it"
 msgstr "Поверх красного лежат кнопки и надписи приложения. Лица, титры и субтитры держите вне его"
+
+msgid "Red stripes where it is burnt to white, blue ones where it is black"
+msgstr "Красные полосы там, где всё ушло в белый, синие там, где в чёрный"
 
 msgid "Drag the line over the picture"
 msgstr "Линию можно таскать по картинке"

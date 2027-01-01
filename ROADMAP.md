@@ -264,7 +264,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [ ] Grade a clip, a group, a track or the whole timeline
 
 **Measure and manage**
-- [ ] Waveform, RGB parade, vectorscope, histogram and false colour, live on the graphics card. *So far: all but false colour. Not tried on a real graphics card yet.*
+- [ ] Waveform, RGB parade, vectorscope, histogram and false colour, live on the graphics card. *So far: all but false colour, stripes show what is burnt or black. Not tried on a real graphics card yet.*
 
 ## 0.7: large projects and several cameras
 
