@@ -75,9 +75,11 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
             let again = again.clone();
             std::thread::spawn(move || again.request_repaint());
         });
-        let gpu = Gpu { device: state.device.clone(), queue: state.queue.clone(), backend: state.adapter.get_info().backend, name };
+        let (backend, weak) = (state.adapter.get_info().backend, Gpu::is_weak(&state.adapter));
+        let gpu = Gpu { device: state.device.clone(), queue: state.queue.clone(), backend, name, weak };
         let mut ed = Editor::new(cc.egui_ctx.clone(), Renderer::new(gpu));
-        ed.renderer.pool.keep = crate::media::room_for_pictures(crate::media::memory());
+        let ctx = cc.egui_ctx.clone();
+        ed.renderer.pool.news = Some(Arc::new(move || ctx.request_repaint()));
         HWACCEL.store(ed.settings.hwaccel, Ordering::Relaxed);
         theme::set_accent(ed.settings.accent);
         theme::set_look(ed.settings.look);
@@ -315,11 +317,15 @@ impl App {
         for (text, bad, at) in &ed.toasts.clone() {
             // each has its own, or a new one gets the width of the one that was there before
             let area = egui::Area::new(egui::Id::unique(("toast", at, text))).order(egui::Order::Tooltip);
-            let area = area.interactable(super::plugins::offers(ed, text) || text == super::timeline::magnet());
+            let light = settings::light_hint(ed).as_deref() == Some(text);
+            let area = area.interactable(light || super::plugins::offers(ed, text) || text == super::timeline::magnet());
             let r = area.anchor(Align2::CENTER_BOTTOM, vec2(0.0, -up)).show(&ctx, |ui| {
                 egui::Frame::popup(ui.style()).inner_margin(egui::Margin::symmetric(12, 7)).show(ui, |ui| {
                     ui.label(RichText::new(widgets::seen(text)).color(if *bad { theme::BAD } else { theme::TEXT }));
                     super::plugins::offer(ed, ui, text);
+                    if light && ui.button(t!("Switch it off")).clicked() {
+                        settings::light_off(ed);
+                    }
                     if text == super::timeline::magnet() && ed.p.magnetic && ui.button(t!("Turn the magnet off")).clicked() {
                         ed.act(Action::Magnetic);
                         ed.toasts.retain(|t| t.0 != super::timeline::magnet());

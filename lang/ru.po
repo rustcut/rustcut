@@ -7169,6 +7169,9 @@ msgstr "Выбранная папка кэша недоступна, поэто�
 msgid "could not open the window: {e}"
 msgstr "не удалось открыть окно: {e}"
 
+msgid "Switch it off"
+msgstr "Выключить"
+
 msgid "Turn the magnet off"
 msgstr "Выключить магнит"
 
@@ -13494,6 +13497,12 @@ msgstr "Свои настройки по умолчанию"
 msgid "default values presets start settings of new clips"
 msgstr "по умолчанию пресеты начальные значения новых клипов"
 
+msgid "Light mode"
+msgstr "Лёгкий режим"
+
+msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
+msgstr "производительность медленно тормозит лагает слабый старый ноутбук компьютер пк память оперативка скорость"
+
 msgid "Preview quality"
 msgstr "Качество просмотра"
 
@@ -13647,6 +13656,26 @@ msgstr "На этом компьютере нет: {}"
 
 msgid "no key"
 msgstr "нет клавиши"
+
+# ---------- ui/settings/light.rs ----------
+
+msgid "Light mode is on, this computer has no graphics card that helps. Exports stay the same"
+msgstr "Включён лёгкий режим: у компьютера нет подходящей видеокарты. На экспорт это не влияет"
+
+msgid "Light mode is on, this computer has {gb:.0} GB of memory. Exports stay the same"
+msgstr "Включён лёгкий режим: у компьютера {gb:.0} ГБ памяти. На экспорт это не влияет"
+
+msgid "Light mode is off. You find it in the settings, under Playback"
+msgstr "Лёгкий режим выключен. Он есть в настройках, в разделе «Просмотр»"
+
+msgid "For weak computers: keeps less in memory, plays small copies of your videos and shows them smaller. What you choose yourself stays"
+msgstr "Для слабых компьютеров: меньше держит в памяти, играет прокси и показывает видео не так чётко. То, что выбрано вручную, не меняется"
+
+msgid "It is off, this computer does not need it"
+msgstr "Сейчас выключен, этому компьютеру он не нужен"
+
+msgid "Light mode has set this. Choose something else and it stays so"
+msgstr "Так выбрал лёгкий режим. Выберите другое, и оно останется"
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -13905,6 +13934,9 @@ msgstr "Страницы и панели"
 msgid "Right click a page at the top to rename, copy, move or remove it. View > Arrange panels lets you drag every panel"
 msgstr "Щёлкните правой кнопкой по странице вверху, чтобы переименовать, скопировать, передвинуть или убрать её. Вид > Расставить панели позволяет двигать каждую панель"
 
+msgid "Slow computers"
+msgstr "Слабые компьютеры"
+
 msgid "Player"
 msgstr "Плеер"
 
@@ -13923,11 +13955,11 @@ msgstr "Если компьютер не успевает, картинка до
 msgid "A short piece wherever the playhead goes, silence as soon as it rests"
 msgstr "Короткий кусочек звука там, куда попал плейхед, и тишина, как только он остановился"
 
-msgid "Proxies"
-msgstr "Прокси"
-
 msgid "Small copies of your videos, so scrubbing through them is instant. Exports never use them"
 msgstr "Маленькие копии видео, чтобы перемещаться по ним мгновенно. В экспорт они не попадают"
+
+msgid "Proxies"
+msgstr "Прокси"
 
 msgid "Always play them"
 msgstr "Всегда играть их"

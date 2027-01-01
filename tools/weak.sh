@@ -4,6 +4,8 @@
 # CORES=4 threads and MEMORY=8192 MB is what the computer has, LIMIT=4096 MB what rustcut may take before the system ends it.
 # PLAY=20 seconds of playing. SET='"proxies": "Never"' goes into the settings, CACHE=folder keeps the cache for the next time.
 # Below each part: who took the processor, by the names of threads, and who wanted the window to be drawn.
+# ONLY="open idle play" leaves the other parts out, SIZE=1600x900 is the window.
+# Others work on that machine too, so look at the processor time for each round of the window, not at how many there are.
 # For times that mean something: CARGO_PROFILE_DEV_OPT_LEVEL=2. BUILT=1 skips the build. It reads what RUSTCUT_PACE writes.
 set -e
 [ -n "$BUILT" ] || { cargo build 2>&1 | grep -E '^error' -A9 && exit 1; }
@@ -13,7 +15,7 @@ mkdir -p "$tmp/config/rustcut" "$tmp/p" "${CACHE:=$tmp/cache}"
 cp "$1" "$tmp/p/"
 echo "{\"start_page\": false, \"snow\": false ${SET:+, $SET}}" > "$tmp/config/rustcut/settings.json"
 export tmp project=$tmp/p/$(basename "$1") PLAY=${PLAY:-20} XDG_CONFIG_HOME=$tmp/config XDG_CACHE_HOME=$CACHE ALSA_CONFIG_PATH=/dev/null
-export RUSTCUT_MEMORY=${MEMORY:-8192} RUSTCUT_PACE=$tmp/pace RUSTCUT_NAMES=$tmp/names LP_NUM_THREADS=$cores LIMIT=${LIMIT:-4096}
+export RUSTCUT_MEMORY=${MEMORY:-8192} RUSTCUT_PACE=$tmp/pace RUSTCUT_NAMES=$tmp/names LP_NUM_THREADS=${LP:-$cores} LIMIT=${LIMIT:-4096}
 # The quietest ones of those we may have, their numbers are not in a row
 on=$(CORES=$cores python3 -c '
 import os, time
@@ -57,6 +59,7 @@ def threads():
             out[name, t] = sum(map(int, b.split()[11:13]))
     return out
 def phase(name, secs, act=lambda t: None, until=None):
+    if e.get("ONLY") and name not in e["ONLY"].split(): return
     start, cpu, seen = time.time(), table("cpu.stat")["usage_usec"], []
     most, had, busy = [], threads(), {}
     while time.time() - start < secs and not (until and until(time.time() - start)):
@@ -79,7 +82,8 @@ def phase(name, secs, act=lambda t: None, until=None):
     print(f"{name:10} {took:5.0f} s  cpu {cpu:4.0f} %  rustcut {max(m[0] for m in most):5} MB  ffmpeg {max(m[1] for m in most):5} MB ({max(m[2] for m in most):2})  "
           f"both {total:5} MB  end {most[-1][0]:5} + {most[-1][1]:4} MB  files {st['file'] >> 20:5} MB | "
           f"window {len(lines) / took:5.1f}/s  processor {cpu * took * 10 / max(len(lines), 1):5.0f} ms each  pictures {len(new) / took:5.1f}/s whole {whole / took:5.1f}/s  worst gap {gaps[-1] * 1e3:5.0f} ms", flush=True)
-    print("           " + "  ".join(f"{k} {v:.0f}%" for v, k in busy), flush=True)
+    drawn = sum(v for v, k in busy if k == "llvmpipe") * took * 10 / max(len(lines), 1)
+    print(f"           drawing {drawn:.0f} ms each  " + "  ".join(f"{k} {v:.0f}%" for v, k in busy), flush=True)
     why = {}
     for l in lines:
         for c in set(re.findall(r"[\w/]+\.rs:\d+", " ".join(l[3:]))): why[c] = why.get(c, 0) + 1
@@ -89,7 +93,7 @@ for _ in range(100):
     w = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "rustcut"], capture_output=True, text=True).stdout.split()
     if w: break
     time.sleep(0.1)
-x("windowmove", w[-1], 0, 0, "windowsize", w[-1], 1600, 900); time.sleep(0.5); x("windowfocus", w[-1])
+x("windowmove", w[-1], 0, 0, "windowsize", w[-1], *e.get("SIZE", "1600x900").split("x")); time.sleep(0.5); x("windowfocus", w[-1])
 quiet = [0]
 def still(t):
     quiet[0] = 0 if parts()[2] else quiet[0] + 1

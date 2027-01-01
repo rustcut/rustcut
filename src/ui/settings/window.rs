@@ -1,6 +1,8 @@
-use super::{FREESOUND, PROXY, UseProxies, config_dir, keymap, portable, presets};
+use super::light::or_light;
+use super::{FREESOUND, HEIGHT, PROXIES, PROXY, SNOW, UseProxies, config_dir, keymap, portable, presets};
 use crate::fetch;
 use crate::lang;
+use crate::light::Light;
 use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_cache, prepare_cache};
 use crate::ui::files::Pick;
 use crate::ui::widgets::{big, dropdown, icon_button, icons, main, modal, ring, room, scrolls, window};
@@ -306,6 +308,16 @@ fn usual<T: PartialEq + Clone>(ui: &mut Ui, now: &mut T, usual: &T) {
     }
 }
 
+/// The same for one that light mode changes too: as it comes and not chosen by anybody.
+fn left_alone<T: PartialEq + Copy>(ui: &mut Ui, s: &mut Settings, name: &str, of: fn(&mut Settings) -> &mut T, comes: T) {
+    let mut now = (*of(s), s.chosen.contains(name));
+    usual(ui, &mut now, &(comes, false));
+    if !now.1 {
+        *of(s) = now.0;
+        s.chosen.remove(name);
+    }
+}
+
 fn pick<T: PartialEq + Copy>(ui: &mut Ui, id: &str, value: &mut T, all: &[(T, &str)]) {
     let name = all.iter().find(|a| a.0 == *value).map_or(t!("Own value"), |a| a.1);
     dropdown(id, 150.0, t!(name)).show_ui(ui, |ui| {
@@ -536,9 +548,14 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
         pick(ui, "density", &mut s.density, &theme::Density::ALL);
         usual(ui, &mut s.density, &USUAL.density);
     });
-    row(ui, find, "Snow around New Year", "It falls from 20 December to 14 January, never over your video and not while it plays", |ui| {
-        ui.checkbox(&mut s.snow, "");
-        usual(ui, &mut s.snow, &USUAL.snow);
+    let about = or_light(s, SNOW, t!("It falls from 20 December to 14 January, never over your video and not while it plays"));
+    row(ui, find, "Snow around New Year", about, |ui| {
+        let mut now = s.snows();
+        if ui.checkbox(&mut now, "").changed() {
+            s.snow = now;
+            s.chosen.insert(SNOW.into());
+        }
+        left_alone(ui, s, SNOW, |s| &mut s.snow, USUAL.snow);
     });
     row(ui, find, "Size of texts and buttons", "Larger is easier to read, smaller leaves more room for the timeline", |ui| {
         let all = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
@@ -582,13 +599,25 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
 }
 
 fn playback(ed: &mut Editor, find: Find, ui: &mut Ui) {
+    let about = super::light::about(ed);
     let s = &mut ed.settings;
+    group(ui, find, "Slow computers");
+    row(ui, find, "Light mode", &about, |ui| {
+        pick(ui, "light", &mut s.light, &[(Light::Auto, t!("Automatic")), (Light::On, t!("On")), (Light::Off, t!("Off"))]);
+        usual(ui, &mut s.light, &USUAL.light);
+    });
     group(ui, find, "Player");
-    row(ui, find, "Preview quality", "Lower plays more smoothly on a slow PC. The exported video is not affected", |ui| {
+    let about = or_light(s, HEIGHT, t!("Lower plays more smoothly on a slow PC. The exported video is not affected"));
+    row(ui, find, "Preview quality", about, |ui| {
         let all =
             [(360, t!("360p, fastest")), (540, "540p"), (720, "720p"), (1080, "1080p"), (1440, "1440p"), (2160, t!("2160p, sharpest"))];
-        pick(ui, "preview", &mut s.preview_height, &all);
-        usual(ui, &mut s.preview_height, &USUAL.preview_height);
+        let was = s.player_lines();
+        let mut now = was;
+        pick(ui, "preview", &mut now, &all);
+        if now != was {
+            s.choose_lines(now);
+        }
+        left_alone(ui, s, HEIGHT, |s| &mut s.preview_height, USUAL.preview_height);
     });
     row(ui, find, "Smooth before sharp", "The player gets less sharp when your computer can't keep up, until you stop", |ui| {
         ui.checkbox(&mut s.smooth, "");
@@ -599,10 +628,16 @@ fn playback(ed: &mut Editor, find: Find, ui: &mut Ui) {
         usual(ui, &mut s.scrub_sound, &USUAL.scrub_sound);
     });
     group(ui, find, "Reading videos");
-    row(ui, find, "Proxies", "Small copies of your videos, so scrubbing through them is instant. Exports never use them", |ui| {
+    let about = or_light(s, PROXIES, t!("Small copies of your videos, so scrubbing through them is instant. Exports never use them"));
+    row(ui, find, "Proxies", about, |ui| {
         let all = [(UseProxies::Auto, t!("Automatic")), (UseProxies::Always, t!("Always play them")), (UseProxies::Never, t!("Off"))];
-        pick(ui, "proxies", &mut s.proxies, &all);
-        usual(ui, &mut s.proxies, &USUAL.proxies);
+        let was = s.use_proxies();
+        let mut now = was;
+        pick(ui, "proxies", &mut now, &all);
+        if now != was {
+            s.choose_proxies(now);
+        }
+        left_alone(ui, s, PROXIES, |s| &mut s.proxies, USUAL.proxies);
     });
     row(ui, find, "Use the graphics card to read videos", "Faster. Switch it off when the picture flickers or shows wrong colours", |ui| {
         ui.checkbox(&mut s.hwaccel, "");

@@ -153,6 +153,7 @@ pub(super) fn packets(path: &Path, more: &[&str]) -> Vec<(f64, f64, bool)> {
 /// `output()` for a program that may hang or talk without end: it is stopped after `most` or a GB, what it said until then counts
 pub fn within(mut c: Command, most: Duration) -> std::io::Result<Output> {
     let mut child = c.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+    dies_first(&child);
     let (mut out, mut err) = (child.stdout.take().unwrap(), child.stderr.take().unwrap());
     let (done, wait) = std::sync::mpsc::channel::<()>();
     let guard = std::thread::spawn(move || {

@@ -131,6 +131,7 @@ src/
              Looking for them on this computer, the window with all and the menu are ui/plugins.rs
   checkup.rs tries every decoder and encoder, for Settings > Check this computer and `rustcut check`
   crash.rs   the note that stays when the program dies without a panic, what is in it no longer allocates or locks
+  light.rs   light mode: is this computer weak, and what it is short of. The setting, its hint and who follows it are in ui/settings/light.rs
   memory.rs  the allocator, for a limit that is the same on every system: `limited`, only the rustcut that tries an effect uses it
   update.rs  finds, checks and installs new releases, made by tools/release.sh
   lock.rs    `Mutex` and `Condvar` for everybody: they go on after a panic. `caught` for work that somebody waits for

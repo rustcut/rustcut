@@ -18,6 +18,8 @@ struct Desk {
     have: HashMap<u64, Shown>,
     /// the clips it is decoding for right now
     busy: Vec<u64>,
+    /// somebody went away without the right picture
+    late: bool,
     over: bool,
 }
 
@@ -26,10 +28,10 @@ pub(super) struct Reader(Arc<(Mutex<Desk>, Condvar)>, bool);
 
 impl Reader {
     /// With `many` on screen at once nobody waits for a single one: they are there for the next picture of the window.
-    pub fn new(many: bool) -> Reader {
+    pub fn new(many: bool, news: Option<News>) -> Reader {
         let desk = Arc::new((Mutex::new(Desk::default()), Condvar::new()));
         for _ in 0..if many { 3 } else { 1 } {
-            let me = desk.clone();
+            let (me, news) = (desk.clone(), news.clone());
             std::thread::spawn(move || {
                 let mut d = me.0.lock().unwrap();
                 loop {
@@ -49,6 +51,13 @@ impl Reader {
                         d.have.insert(clip, Shown { proxy, i, frame: Arc::new(f), used: Instant::now() });
                     }
                     me.1.notify_all();
+                    if std::mem::take(&mut d.late)
+                        && let Some(news) = &news
+                    {
+                        drop(d);
+                        news();
+                        d = me.0.lock().unwrap();
+                    }
                 }
             });
         }
@@ -76,6 +85,7 @@ impl Reader {
             d = self.0.1.wait_timeout_while(d, most, more).unwrap().0;
         }
         let right = there(&d);
+        d.late |= !right;
         let s = d.have.get_mut(&clip).filter(|s| Arc::ptr_eq(&s.proxy, proxy))?;
         s.used = Instant::now();
         Some((s.frame.clone(), right))

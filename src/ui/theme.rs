@@ -9,7 +9,9 @@ use eframe::egui::{
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
+mod hidden;
 mod look;
+pub use hidden::film;
 pub use look::{Look, STAGE, dark, edge, keep, set_look, shown};
 
 // Greys without any tint: a tint around a picture changes how its colours are seen.
@@ -232,6 +234,7 @@ pub fn apply(ctx: &egui::Context) {
     ctx.set_fonts(fonts());
     ctx.set_font_providers(vec![std::sync::Arc::new(Others::default())]);
     ctx.add_plugin(look::Recolour);
+    ctx.add_plugin(hidden::Hidden);
     ctx.set_theme(egui::Theme::Dark);
     ctx.options_mut(|o| o.zoom_with_keyboard = false); // those keys zoom the timeline
     ctx.global_style_mut(|s| {

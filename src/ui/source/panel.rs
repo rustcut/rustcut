@@ -341,7 +341,7 @@ fn picture(ed: &mut Editor, state: &egui_wgpu::RenderState, ui: &mut Ui, area: R
         let (w, h) = (p.w as f32, p.h as f32);
         let k = (area.width() / w).min(area.height() / h);
         let rect = Rect::from_center_size(area.center(), vec2(w, h) * k);
-        let with = (&ed.ctx.clone(), &ed.renderer.gpu.clone(), ed.settings.preview_height);
+        let with = (&ed.ctx.clone(), &ed.renderer.gpu.clone(), ed.settings.player_lines());
         if let Some(tex) = ed.viewer.draw(with, state, now) {
             paint.image(tex, rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         }

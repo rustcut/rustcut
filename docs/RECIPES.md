@@ -84,6 +84,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | another take in a clip | `Project::choose_take`, `next_take`, and `Clip::with_take` to only look at it |
 | another file in a clip | `Project::replace`, in a slot of a template `Project::fill`, which keeps the length |
 | another song with everything on its beats | `Project::change_song` |
+| do less on a weak computer | `light::now()`, never for what goes into a file or a project. `RUSTCUT_MEMORY=4096` in a debug build makes this one small |
+| a picture in the window that nothing shines through | `theme::film`, what lies below it is not painted then |
 | how strong a sound is at a moment, 0 to 1 | `bank.level(project, Hear, Tones, smooth, frame, wait)`, all tones: `levels`, the wave: `wave` |
 | when something is hit in a part of the sound | `bank.ask(project, Ask::Hit(Hear, Tones, dB), frame, wait)`: how long ago, how strong. All around a frame: `hits_around`. The part where hits stand out most: `stands_out` |
 | the sound a clip plays | `bank.sound(project, media, clip, wait)`, with its speed and repairs. A whole file: `bank.get(project, media, Heard::plain())` |
@@ -413,6 +415,7 @@ Tests take bright things for the one that was clicked on and need no download. T
 ## Measuring speed
 
 - `tools/remote.sh "FOOTAGE=~/rustcut/media cargo test work_per_picture -- --ignored --nocapture"` counts passes, pixels, bytes to the card and processor time for a picture with every effect and transition, `ONLY=Cartoon` for some. The counts are the same on every computer, the times are those of a software renderer.
+- `tools/remote.sh "CARGO_PROFILE_DEV_OPT_LEVEL=2 tools/weak.sh project.rustcut"` plays and scrubs a project in the window as on a computer with four threads, 8 GB and no graphics card. For each part it says how much memory and processor rustcut and its ffmpeg take, and which threads. Look at the processor time for each round of the window: how many there are depends on who else works on that machine.
 - `RUSTCUT_PACE=file` in a debug build writes a line each time the window is drawn: when, how many ms, with a new picture or not, and who asked for it. A window that rests but is drawn again and again shows up there with its reason.
 
 ## Before you commit

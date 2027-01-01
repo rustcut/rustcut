@@ -5,8 +5,11 @@ use std::io::{BufReader, Read};
 use std::process::Child;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError, sync_channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError, TrySendError, sync_channel};
 use std::time::{Duration, Instant};
+
+/// Is called on a thread of ours when a picture is there that the player waits for.
+pub type News = Arc<dyn Fn() + Send + Sync>;
 
 /// Kills its ffmpeg when dropped. The thread reading from it notices and cleans up, so dropping never waits.
 struct Kill(Arc<Mutex<Option<Child>>>, Arc<AtomicBool>);
@@ -49,8 +52,8 @@ pub struct Stream {
 
 impl Stream {
     /// Decode from frame `first` on, and show nothing new before `from`. `wait` rather begins late than without the
-    /// graphics card, `lean` takes less memory.
-    pub fn open(spec: Spec, first: i64, from: i64, ahead: usize, wait: bool, lean: bool) -> Stream {
+    /// graphics card, `lean` takes less memory. `news` is called when `from` is there, or when nothing fits in before that.
+    pub fn open(spec: Spec, first: i64, from: i64, ahead: usize, wait: bool, lean: bool, news: Option<News>) -> Stream {
         let (tx, rx) = sync_channel(ahead);
         let child = Arc::new(Mutex::new(None));
         let stop = Arc::new(AtomicBool::new(false));
@@ -58,6 +61,22 @@ impl Stream {
         let early = Arc::new(AtomicBool::new(false));
         let (slot, stopped, nothing, s) = (child.clone(), stop.clone(), failed.clone(), spec.clone());
         let unsure = early.clone();
+        let (mut k, mut news) = (first, news);
+        let mut put = move |f: Arc<Frame>| {
+            // full before the wanted one is there: somebody has to take those out
+            let taken = match tx.try_send(f) {
+                Err(TrySendError::Full(f)) => {
+                    news.iter().for_each(|n| n());
+                    tx.send(f).is_ok()
+                }
+                r => r.is_ok(),
+            };
+            if k >= from {
+                news.take().iter().for_each(|n| n());
+            }
+            k += 1;
+            taken
+        };
         std::thread::spawn(move || {
             let bytes = s.frame_bytes();
             // how many pictures came, and whether ffmpeg was happy at the end
@@ -72,6 +91,7 @@ impl Stream {
                     return (got, good);
                 }
                 let Ok(mut c) = s.command(first, count, hwaccel, lean).spawn() else { return (0, false) };
+                dies_first(&c);
                 let mut pipe = BufReader::with_capacity(1 << 20, c.stdout.take().unwrap());
                 {
                     let mut slot = slot.lock().unwrap();
@@ -134,7 +154,7 @@ impl Stream {
                 Some(len) if !s.hold => {
                     // decodes a piece forward and hands it out backwards, another thread hands out so the next is ready in time
                     let (pieces, done) = sync_channel::<Vec<Arc<Frame>>>(0);
-                    std::thread::spawn(move || done.into_iter().flat_map(|p| p.into_iter().rev()).all(|f| tx.send(f).is_ok()));
+                    std::thread::spawn(move || done.into_iter().flat_map(|p| p.into_iter().rev()).all(put));
                     let second = s.fps.f64().ceil() as i64;
                     let most = second.min(((128 << 20) / bytes.max(1)) as i64).max(1);
                     let mut top = len - 1 - first;
@@ -169,7 +189,7 @@ impl Stream {
                         }
                     }
                 }
-                _ => pass(first, s.hold.then_some(1), &mut |f| tx.send(f).is_ok()),
+                _ => pass(first, s.hold.then_some(1), &mut put),
             }
         });
         let now = Instant::now();

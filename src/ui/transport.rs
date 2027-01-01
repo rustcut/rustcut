@@ -82,8 +82,8 @@ fn looks(ed: &mut Editor, ui: &mut Ui, room: Room) {
     }
     if room.looks {
         ui.menu_button(small(shape(&ed.p)), |ui| shapes(ed, ui)).response.on_hover_text(t!("Shape of the video"));
-        let less = ed.rate != 0.0 && ed.settings.smooth && ed.sharp < ed.settings.preview_height.min(ed.p.h);
-        let lines = if less { ed.sharp } else { ed.settings.preview_height };
+        let less = ed.rate != 0.0 && ed.settings.smooth && ed.sharp < ed.settings.player_lines().min(ed.p.h);
+        let lines = if less { ed.sharp } else { ed.settings.player_lines() };
         let quality = ui.menu_button(small(tf!("{lines}p")), |ui| qualities(ed, ui));
         let tip =
             if less { t!("Less sharp during playback, to keep up") } else { t!("Preview quality and proxies, lower plays more smoothly") };
@@ -99,7 +99,7 @@ fn looks(ed: &mut Editor, ui: &mut Ui, room: Room) {
 fn view(ed: &mut Editor, ui: &mut Ui, room: Room) {
     if !room.looks {
         ui.menu_button(tf!("Shape of the video   {}", shape(&ed.p)), |ui| shapes(ed, ui));
-        ui.menu_button(tf!("Preview quality   {}p", ed.settings.preview_height), |ui| qualities(ed, ui));
+        ui.menu_button(tf!("Preview quality   {}p", ed.settings.player_lines()), |ui| qualities(ed, ui));
         ui.separator();
     }
     let o = &mut ed.overlay;
@@ -181,8 +181,8 @@ fn shapes(ed: &mut Editor, ui: &mut Ui) {
 fn qualities(ed: &mut Editor, ui: &mut Ui) {
     ui.label(small(t!("Preview only, the export stays sharp")));
     for (q, name) in [(1080, t!("1080p, sharpest")), (720, "720p"), (540, "540p"), (360, t!("360p, smoothest"))] {
-        if ui.selectable_label(ed.settings.preview_height == q, name).clicked() {
-            ed.settings.preview_height = q;
+        if ui.selectable_label(ed.settings.player_lines() == q, name).clicked() {
+            ed.settings.choose_lines(q);
             ed.save_settings();
             ui.close();
         }
@@ -198,8 +198,8 @@ fn qualities(ed: &mut Editor, ui: &mut Ui) {
         (UseProxies::Always, t!("Always play them"), t!("Softer picture, for slow computers and big files")),
         (UseProxies::Never, t!("Off"), t!("Makes none and saves the space, scrubbing gets slower")),
     ] {
-        if ui.selectable_label(ed.settings.proxies == when, name).on_hover_text(tip).clicked() {
-            ed.settings.proxies = when;
+        if ui.selectable_label(ed.settings.use_proxies() == when, name).on_hover_text(tip).clicked() {
+            ed.settings.choose_proxies(when);
             ed.save_settings();
             ui.close();
         }

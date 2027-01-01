@@ -134,7 +134,7 @@ impl Screen {
     pub fn draw(&mut self, ed: &mut Editor, head: i64) -> egui::TextureId {
         // of a 360° picture a quarter fills the player when one looks around in it
         let more = 1 + (ed.p.globe && ed.overlay.around) as u32;
-        let wanted = (ed.settings.preview_height * more).clamp(144, 4320).min(ed.p.h);
+        let wanted = (ed.settings.player_lines() * more).clamp(144, 4320).min(ed.p.h);
         let playing = ed.rate != 0.0 && !ed.held && ed.settings.smooth;
         let every = playing.then(|| {
             let screen = ed.ctx.input(|i| i.viewport().monitor_refresh_rate).filter(|hz| *hz >= 24.0).unwrap_or(60.0);
@@ -197,7 +197,7 @@ impl Screen {
                 ed.ctx.request_repaint();
             }
             if !ready {
-                ed.ctx.request_repaint_after(std::time::Duration::from_millis(8)); // a decoder is still busy
+                ed.ctx.request_repaint_after(crate::light::soon()); // a decoder is still busy
             }
         }
         let look = (now_globe && ed.overlay.around).then_some(self.look);
@@ -255,7 +255,7 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
         screen.drag = None;
         let head = shown(ed);
         let tex = screen.draw(ed, head);
-        picture(&painter, tex, Rect::from_center_size(area.center(), size * fit));
+        theme::film(&painter, tex, Rect::from_center_size(area.center(), size * fit));
         meter::show(ed, &mut screen.level, ui, all);
         fullscreen_bar(ed, ui, area);
         return;
@@ -310,7 +310,7 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     }
     let head = shown(ed);
     let tex = screen.draw(ed, head);
-    picture(&painter, tex, view.canvas);
+    theme::film(&painter, tex, view.canvas);
     if let Some(id) = screen.before.id.filter(|_| screen.before.on && !around) {
         beside(screen, id, view.canvas, ui, &painter);
     }
@@ -382,7 +382,8 @@ fn lost(ed: &mut Editor, screen: &mut Screen, canvas: Rect, painter: &egui::Pain
         scopes.draw(&gpu, of, Scope::Lost, tex);
         *done = screen.pictures;
     }
-    picture(painter, *id, canvas);
+    // one sees the picture through it
+    painter.image(*id, canvas, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
 }
 
 /// The picture without effects up to a line that can be moved.
@@ -396,7 +397,7 @@ fn beside(screen: &mut Screen, id: egui::TextureId, canvas: Rect, ui: &mut egui:
     }
     let x = line(*at);
     let left = painter.with_clip_rect(painter.clip_rect().intersect(canvas.with_max_x(x)));
-    picture(&left, id, canvas);
+    theme::film(&left, id, canvas);
     painter.vline(x, canvas.y_range(), egui::Stroke::new(3.0, theme::BACK));
     painter.vline(x, canvas.y_range(), egui::Stroke::new(1.0, theme::TEXT));
     let (before, after) = (t!("Without effects"), t!("With effects"));
@@ -431,10 +432,6 @@ fn empty(ed: &mut Editor, ui: &mut egui::Ui, area: Rect) {
 /// the frame under the mouse in the timeline goes before the playhead
 fn shown(ed: &Editor) -> i64 {
     ed.skim.filter(|_| ed.rate == 0.0).unwrap_or_else(|| ed.head())
-}
-
-fn picture(painter: &egui::Painter, tex: egui::TextureId, at: Rect) {
-    painter.image(tex, at, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
 }
 
 /// the transport comes up while the mouse moves

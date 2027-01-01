@@ -1,7 +1,8 @@
 //! Running ffmpeg and ffprobe: where they are, how they start, and how much memory there is.
+use crate::light;
 use crate::media::inside;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::sync::LazyLock;
 
 /// ffmpeg next to our exe wins over the one on PATH
@@ -34,6 +35,26 @@ pub fn gentle(mut c: Command) -> Command {
         c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     }
     c
+}
+
+/// When memory runs out, Linux ends this helper and not the window, which is larger and has somebody's work in it. Whoever started
+/// it can start it again.
+pub fn dies_first(child: &Child) {
+    if cfg!(target_os = "linux") {
+        let own = std::fs::read_to_string("/proc/self/oom_score_adj").ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+        let _ = std::fs::write(format!("/proc/{}/oom_score_adj", child.id()), (own + 500i32).min(1000).to_string());
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_helper_goes_before_the_window() {
+    let of = |id: u32| std::fs::read_to_string(format!("/proc/{id}/oom_score_adj")).unwrap().trim().parse::<i32>().unwrap();
+    let mut c = Command::new("sleep").arg("5").spawn().unwrap();
+    dies_first(&c);
+    assert_eq!(of(c.id()), (of(std::process::id()) + 500).min(1000));
+    c.kill().unwrap();
+    c.wait().unwrap();
 }
 
 /// Bytes of memory in this computer. One that does not say counts as a large one. RUSTCUT_MEMORY in MB for a debug build.
@@ -80,6 +101,11 @@ fn found(name: &str, _: usize) -> Option<u64> {
 /// How many bytes of pictures that were shown stay, so that going back a little is quick: 512 MB, half of it with 8 GB of memory.
 pub fn room_for_pictures(memory: u64) -> usize {
     (memory / 28).clamp(128 << 20, 512 << 20) as usize
+}
+
+/// The same for this computer, as it is now.
+pub fn kept_pictures() -> usize {
+    if light::now().memory { 128 << 20 } else { room_for_pictures(memory()) }
 }
 
 /// The same for the earlier pictures that echoes and time slices are made of.

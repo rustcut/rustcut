@@ -1,5 +1,6 @@
 mod check;
 mod keymap;
+mod light;
 mod portable;
 mod presets;
 mod secrets;
@@ -7,18 +8,20 @@ mod secrets;
 mod tests;
 mod window;
 
+pub use light::{light_hint, light_off};
 #[cfg(test)]
 pub use presets::all as sets;
 pub use secrets::{FREESOUND, PROXY};
 pub use window::{MY_WORDS, Section, View, all, go, show};
 
+use crate::light::{Light, now};
 use crate::ui::shared::{Lists, Was, all_of, both};
 use crate::ui::theme::{Density, Look};
 use crate::ui::{Action, export, keys, prompter, record, speech, voice};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 /// When normal playback shows the small copies. Scrubbing always does, unless there are none.
@@ -62,6 +65,12 @@ pub struct Settings {
     /// a crash costs at most this much work
     pub autosave_secs: u64,
     pub hwaccel: bool,
+    /// does less on a weak computer, see light.rs
+    pub light: Light,
+    /// that it has switched itself on was told
+    pub light_told: bool,
+    /// settings that light mode would change and somebody has set by hand, by their names here
+    pub chosen: BTreeSet<String>,
     /// the scope that was looked at last
     pub scope: usize,
     /// lines of the preview picture, lower is faster
@@ -173,6 +182,9 @@ impl Default for Settings {
             language: String::new(),
             autosave_secs: 5,
             hwaccel: true,
+            light: Light::Auto,
+            light_told: false,
+            chosen: BTreeSet::new(),
             scope: 0,
             preview_height: 720,
             proxies: UseProxies::Auto,
@@ -240,6 +252,40 @@ pub fn config_dir() -> PathBuf {
     return tests::own_dir();
     #[cfg(not(test))]
     crate::media::our_dir("APPDATA", "Library/Application Support", ("XDG_CONFIG_HOME", ".config"))
+}
+
+/// what light mode changes as long as nobody has chosen something else
+pub const HEIGHT: &str = "preview_height";
+pub const PROXIES: &str = "proxies";
+pub const SNOW: &str = "snow";
+/// Lines of the player in light mode. A picture takes half of the time of one with 720, and the small copies have 432.
+const LIGHT_HEIGHT: u32 = 540;
+
+impl Settings {
+    /// Is this left to light mode? What was set before there was one counts too, when it is not as rustcut comes with it.
+    fn left<T: PartialEq>(&self, name: &str, now: &T, usual: &T) -> bool {
+        !self.chosen.contains(name) && now == usual
+    }
+    /// lines of the player
+    pub fn player_lines(&self) -> u32 {
+        let less = now().drawing && self.left(HEIGHT, &self.preview_height, &720);
+        if less { LIGHT_HEIGHT } else { self.preview_height }
+    }
+    pub fn use_proxies(&self) -> UseProxies {
+        let more = now().reading && self.left(PROXIES, &self.proxies, &UseProxies::Auto);
+        if more { UseProxies::Always } else { self.proxies }
+    }
+    pub fn snows(&self) -> bool {
+        self.snow && !(now().drawing && self.left(SNOW, &self.snow, &true))
+    }
+    pub fn choose_lines(&mut self, lines: u32) {
+        self.preview_height = lines;
+        self.chosen.insert(HEIGHT.into());
+    }
+    pub fn choose_proxies(&mut self, p: UseProxies) {
+        self.proxies = p;
+        self.chosen.insert(PROXIES.into());
+    }
 }
 
 const LENT: (bool, f64) = (true, 0.5);

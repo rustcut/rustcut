@@ -1,3 +1,4 @@
+use crate::light;
 use crate::lock::Mutex;
 use crate::media::*;
 use crate::model::*;
@@ -146,6 +147,7 @@ impl Proxy {
         let mut c = self.spec.filtered(c, 0, hwaccel, Some("bt601"), ":out_range=pc,format=yuvj420p");
         c.args(["-c:v", "mjpeg", "-q:v", "6", "-threads", &threads, "-f", "image2pipe", "pipe:1"]);
         let mut child = gentle(c).stdout(Stdio::piped()).spawn()?;
+        dies_first(&child);
         let mut pipe = BufReader::with_capacity(1 << 20, child.stdout.take().unwrap());
         *self.child.lock().unwrap() = Some(child);
         let mut end = 0;
@@ -170,6 +172,10 @@ impl Proxy {
             jpeg.clear();
             if playing.load(Ordering::Relaxed) {
                 std::thread::sleep(Duration::from_millis(15)); // a full pipe slows ffmpeg down
+            }
+            // and holds it up where playing takes all there is
+            while light::now().any() && playing.load(Ordering::Relaxed) && !self.stopped() {
+                std::thread::sleep(Duration::from_millis(50));
             }
         };
         let Some(mut child) = self.child.lock().unwrap().take() else { return Ok(false) };

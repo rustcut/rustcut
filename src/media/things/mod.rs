@@ -459,7 +459,7 @@ fn look(net: &Net, last: &mut Last, (key, task): (u64, Task)) -> Result<(), Stri
     };
     let here = (spec.path.clone(), from);
     if last.as_ref().is_none_or(|l| l.0 != here) {
-        let mut s = Stream::open(spec.clone(), from as i64, from as i64, 1, true, true);
+        let mut s = Stream::open(spec.clone(), from as i64, from as i64, 1, true, true, None);
         let (f, right) = s.get(from as i64, true, |_, _| {});
         let f = f.filter(|_| right).ok_or(t!("it could not be read to the end"))?;
         *last = Some((here, net.see(&colours(&f.1))));
@@ -475,7 +475,7 @@ fn look(net: &Net, last: &mut Last, (key, task): (u64, Task)) -> Result<(), Stri
     let place = |n: usize| if back { from - n } else { from + n };
     let first = (1..=if back { from } else { usize::MAX }).find(|n| !known(place(*n))).unwrap_or(1).saturating_sub(AGAIN).max(1);
     let (spec, begin) = if back { (Spec { reverse: Some(from as i64), ..spec }, first as i64 - 1) } else { (spec, place(first) as i64) };
-    let mut stream = Stream::open(spec, begin, begin, 3, true, true);
+    let mut stream = Stream::open(spec, begin, begin, 3, true, true, None);
     for (n, number) in (first..).zip(begin..) {
         if back && n > from {
             break;

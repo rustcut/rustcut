@@ -1212,6 +1212,7 @@ impl Editor {
         {
             self.busy = self.ctx.input(|i| i.time);
         }
+        self.light_tick();
         self.poll();
         // A drag starts over from `base`, so what was typed into a field before it has to be in there.
         use egui::PointerButton::*;
@@ -1230,14 +1231,14 @@ impl Editor {
         }
         for m in self.p.clone().media.iter().filter(|m| m.video && !m.is_line()) {
             // each of these is a program that wants the whole computer
-            if self.strips_open < 4 && !self.strips.contains_key(&m.path) {
+            if self.strips_open < if crate::light::now().any() { 2 } else { 4 } && !self.strips.contains_key(&m.path) {
                 self.strips_open += 1;
                 self.strips.insert(m.path.clone(), None);
                 let (m, edition) = (m.clone(), self.edition(m));
                 self.spawn(move || Msg::Thumbs(m.path.clone(), edition, thumbs(&m)));
             }
         }
-        let media = if self.settings.proxies == UseProxies::Never { &[] } else { &self.p.media[..] };
+        let media = if self.settings.use_proxies() == UseProxies::Never { &[] } else { &self.p.media[..] };
         if self.proxies.keep(media, self.settings.cache_gb << 30) {
             self.ctx.request_repaint_after(std::time::Duration::from_millis(500)); // the line in the library grows
         }
@@ -1248,8 +1249,9 @@ impl Editor {
         crate::media::people_wanted(&crate::render::people_in(&self.p, self.people_from, (0, i64::MAX)));
         crate::media::things_wanted(&crate::render::things_in(&self.p, self.people_from, (0, i64::MAX)));
         self.proxies.slow_down(self.rate != 0.0 || self.viewer.rate != 0.0);
-        self.renderer.pool.use_proxies(&self.proxies, self.settings.proxies == UseProxies::Always);
-        self.toasts.retain(|t| t.2.elapsed().as_secs() < if t.1 { 10 } else { 4 });
+        self.renderer.pool.use_proxies(&self.proxies, self.settings.use_proxies() == UseProxies::Always);
+        let hint = crate::ui::settings::light_hint(self);
+        self.toasts.retain(|t| t.2.elapsed().as_secs() < if t.1 || hint.as_ref() == Some(&t.0) { 10 } else { 4 });
         if crate::media::comparing() {
             self.ctx.request_repaint_after(std::time::Duration::from_millis(200)); // the graphics card may take over then
         }

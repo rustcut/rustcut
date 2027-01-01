@@ -11,7 +11,7 @@ const AWAY: f64 = 60.0;
 
 pub fn fall(ed: &Editor, screen: &Screen, ui: &Ui) {
     static NOW: LazyLock<bool> = LazyLock::new(|| season(&paste::moment()));
-    if !ed.settings.snow || !*NOW {
+    if !ed.settings.snows() || !*NOW {
         return;
     }
     let (ctx, id) = (ui.ctx(), Id::unique("snow"));
