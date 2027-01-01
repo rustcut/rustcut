@@ -467,7 +467,12 @@ fn the_screen_of_wayland() {
         other.stop();
     });
     let screen = Some(first.clone());
-    let plan = Plan { screen, watch: Some(Watch { mouse: true, keys: false, all: false }), ..plan(d, None) };
+    let plan = Plan {
+        screen,
+        watch: Some(Watch { mouse: true, keys: false, all: false }),
+        fps: std::env::var("RUSTCUT_FPS").map_or(30, |f| f.parse().unwrap()),
+        ..plan(d, None)
+    };
     let begin = Instant::now();
     let t = session.run(plan, &Player::new(Bank::default()), &|| ()).unwrap().unwrap();
     println!("{:.1?} {:?} {:?}", begin.elapsed(), t, session.state().chosen);

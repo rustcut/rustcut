@@ -84,6 +84,8 @@ pub struct Taken {
     pub secs: f64,
     /// what went wrong on the way, the rest is there
     pub trouble: Vec<String>,
+    /// who ended it when it was not rustcut, which is no mistake: the button in the bar of the desktop is a way to stop
+    pub note: Option<String>,
 }
 
 /// A recording that goes on by itself, whatever the window does.
@@ -252,13 +254,13 @@ fn record(
         let all = sounds.iter().map(|s| &s.1.path).chain(films.iter().map(|f| &f.1.path));
         all.filter_map(|p| p.metadata().ok()).map(|m| m.len()).sum()
     };
-    let mut trouble: Vec<String> = vec![];
+    let (mut trouble, mut note): (Vec<String>, _) = (vec![], None);
     let mut looked: Option<Instant> = None;
     while !pressed() {
         std::thread::sleep(Duration::from_millis(20));
         // whoever ends the sharing in the bar of his desktop wants to end the recording, and rustcut may be out of sight
         if let Some(why) = films.iter().find_map(|f| f.1.ended()) {
-            trouble.push(why);
+            note = Some(why);
             break;
         }
         let mut lost = |role: Role, e: String| {
@@ -331,7 +333,7 @@ fn record(
     if parts.is_empty() {
         return Err(trouble.join(" "));
     }
-    Ok(Some(Taken { parts, secs: to - from, trouble }))
+    Ok(Some(Taken { parts, secs: to - from, trouble, note }))
 }
 
 /// Has a copy all that is in the file it was made from?

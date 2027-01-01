@@ -133,6 +133,9 @@ impl Editor {
         for e in &t.trouble {
             self.complain(e.clone());
         }
+        if let Some(note) = &t.note {
+            self.say(note.clone());
+        }
         if run.badge_seen.load(Relaxed) {
             self.say("Windows did not keep the small window with the time out of the picture, so it is in the video");
         }
@@ -837,7 +840,7 @@ fn a_recording_lands_with_what_was_switched_on_and_undo_takes_one_after_the_othe
     };
     let media = Media { hands: Some(Arc::new(hands)), ..probe(&film).unwrap() };
     let part = |media: Media| Part { role: Role::Screen, media, src: 0.5, side: Channel::Both };
-    ed.put_recording(Taken { parts: vec![part(media.clone())], secs: 5.0, trouble: vec![] }, 0);
+    ed.put_recording(Taken { parts: vec![part(media.clone())], secs: 5.0, ..Default::default() }, 0);
     ed.commit();
     let has = |ed: &Editor| {
         let c = ed.p.tracks[0].clips.first().cloned();
@@ -849,7 +852,7 @@ fn a_recording_lands_with_what_was_switched_on_and_undo_takes_one_after_the_othe
     }
     assert_eq!(has(&ed), None);
     // nothing was noted, or nothing is wanted
-    ed.put_recording(Taken { parts: vec![part(Media { hands: None, ..media })], secs: 5.0, trouble: vec![] }, 0);
+    ed.put_recording(Taken { parts: vec![part(Media { hands: None, ..media })], secs: 5.0, ..Default::default() }, 0);
     ed.commit();
     assert_eq!(has(&ed).unwrap().0, [false; 3]);
     drop(ed);

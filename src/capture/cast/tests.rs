@@ -138,7 +138,7 @@ fn a_window_that_is_closed_ends_it_and_nothing_is_lost() {
     });
     let t = t.unwrap().unwrap();
     println!("{} s of {}", t.parts[0].media.dur, t.secs);
-    assert_eq!(t.trouble, ["it was closed"]);
+    assert_eq!((t.note.as_deref(), t.trouble.len()), (Some("it was closed"), 0));
     assert!((0.6..1.7).contains(&t.secs) && t.parts[0].media.dur + 0.1 >= t.parts[0].src + t.secs);
 }
 
