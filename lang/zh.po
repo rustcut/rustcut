@@ -33,6 +33,45 @@ msgstr "片段已经不在了"
 msgid "these clips are silent, or too short to measure"
 msgstr "这些片段没有声音，或者太短，无法测量"
 
+# ---------- audio/made.rs ----------
+
+msgid "Whoosh"
+msgstr ""
+
+msgid "Quick whoosh"
+msgstr ""
+
+msgid "Deep whoosh"
+msgstr ""
+
+msgid "Hit"
+msgstr ""
+
+msgid "Deep hit"
+msgstr ""
+
+msgid "Soft hit"
+msgstr ""
+
+msgid "Riser"
+msgstr ""
+
+msgid "Long riser"
+msgstr ""
+
+msgid "Click"
+msgstr "点击"
+
+msgid "Key"
+msgstr ""
+
+msgctxt "speech"
+msgid "Pop"
+msgstr "放大弹出"
+
+msgid "Pop"
+msgstr "弹出"
+
 # ---------- audio/pcm.rs ----------
 
 msgid "this timeline is longer than a day"
@@ -1352,13 +1391,6 @@ msgstr "放大"
 
 msgid "Zoom out"
 msgstr "缩小"
-
-msgctxt "speech"
-msgid "Pop"
-msgstr "放大弹出"
-
-msgid "Pop"
-msgstr "弹出"
 
 msgid "Slam"
 msgstr "重击"
@@ -2969,9 +3001,6 @@ msgstr "鼠标高亮"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
 msgstr "光标 点击 指针 圆环 圆圈 光点 教程 录屏"
-
-msgid "Click"
-msgstr "点击"
 
 msgid "Ring"
 msgstr "环形"
@@ -4791,6 +4820,14 @@ msgstr "新文件没有声音"
 
 msgid "a compound clip can't be a take"
 msgstr "复合片段不能作为备选版本"
+
+# ---------- model/rough.rs ----------
+
+msgid "Nothing in this footage can be used: it is black or too short"
+msgstr ""
+
+msgid "Every shot in this footage is shorter than a beat of the song"
+msgstr ""
 
 # ---------- model/shape.rs ----------
 
@@ -7160,6 +7197,12 @@ msgstr "按场景切换分割"
 msgid "Find highlights"
 msgstr "查找高光"
 
+msgid "Make a rough cut"
+msgstr ""
+
+msgid "Add a fitting sound"
+msgstr ""
+
 msgid "Trim start to playhead"
 msgstr "将开头修剪到播放头"
 
@@ -7606,6 +7649,12 @@ msgstr "剪 切 剪刀 添加剪辑点 分割"
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "场景检测 镜头 检测 成片 自动切分"
+
+msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+msgstr ""
+
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop transition title suggest matching"
+msgstr ""
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
 msgstr "高光 精彩时刻 直播 回放 vod twitch shorts 短视频 切片 reels 抖音 tiktok 竖屏 大声 搞笑 自动 ai"
@@ -9583,6 +9632,65 @@ msgstr "{name} 现在变短了，有一个片段超出了它的结尾"
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name} 现在变短了，有 {n} 个片段超出了它的结尾"
+
+# ---------- ui/fitting.rs ----------
+
+msgid "Select a clip with a transition, an edit or an animation first"
+msgstr ""
+
+msgid "The clip has changed in the meantime, try again"
+msgstr ""
+
+msgid "The sound is there and ends at that moment"
+msgstr ""
+
+msgid "The sound is there, its loudest moment is where it happens"
+msgstr ""
+
+msgid "Add a sound"
+msgstr ""
+
+msgid "Sounds that suit it, out of those you have"
+msgstr ""
+
+msgid "The cut"
+msgstr ""
+
+msgid "For: {}"
+msgstr ""
+
+msgid "The song gets loud here: a riser before it and a hit on it belong together."
+msgstr ""
+
+msgid "None of your own sounds suits it. These are made by rustcut and free to use."
+msgstr ""
+
+msgid "Listening to your sounds"
+msgstr ""
+
+msgid "Search freesound.org for \"{word}\""
+msgstr ""
+
+msgid "Opens the search in the library, with this word in it"
+msgstr ""
+
+msgid "Add {name}"
+msgstr ""
+
+msgid "Play it with the picture"
+msgstr ""
+
+msgid "In this project"
+msgstr ""
+
+msgid "Yours, in the library"
+msgstr ""
+
+msgid "Made by rustcut"
+msgstr ""
+
+msgid "Puts it on a sound track, so that it is at its loudest when it happens"
+msgstr ""
 
 # ---------- ui/fonts.rs ----------
 
@@ -14087,6 +14195,9 @@ msgstr "第一个视频决定尺寸和帧率"
 msgid "Choose files on this computer"
 msgstr "选择电脑上的文件"
 
+msgid "rustcut picks the good parts and puts them on the beat of a song"
+msgstr ""
+
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
@@ -14519,6 +14630,167 @@ msgstr "选区内有多条轨道有声音。请先选中带人声的片段"
 
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "这里没有空隙。右键点击两个片段之间的空隙，或标记应该安静的部分"
+
+# ---------- ui/rough.rs ----------
+
+msgid "None of these files can be read"
+msgstr ""
+
+msgid "This song can't be read, so the cut goes without it"
+msgstr ""
+
+msgid "Stop looking through the footage"
+msgstr ""
+
+msgid "Rough cut {percent}%"
+msgstr ""
+
+msgid "The rough cut is ready"
+msgstr ""
+
+msgid "Rough cut"
+msgstr ""
+
+msgid "Looking through the footage"
+msgstr ""
+
+msgid "Bring in the videos and photos first. Then rustcut picks the good parts and puts them on the beat of a song."
+msgstr ""
+
+msgid "Footage"
+msgstr ""
+
+msgid "Everything in the library"
+msgstr ""
+
+msgid "The chosen files: {}"
+msgstr ""
+
+msgid "Videos: {} ({})"
+msgstr ""
+
+msgid "Photos: {photos}"
+msgstr ""
+
+msgid "Missing, left out: {gone}"
+msgstr ""
+
+msgid "Song"
+msgstr ""
+
+msgid "No song"
+msgstr ""
+
+msgid "Import a song"
+msgstr ""
+
+msgid "Calm"
+msgstr ""
+
+msgid "Lively"
+msgstr ""
+
+msgid "Long shots and soft transitions, for travel, family and nature"
+msgstr ""
+
+msgid "A cut every second or two and a zoom now and then, for nearly everything"
+msgstr ""
+
+msgid "Quick cuts, shakes and fast transitions, for games, sports and edits"
+msgstr ""
+
+msgid "Whole song"
+msgstr ""
+
+msgid "All good parts"
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Sound of the footage"
+msgstr ""
+
+msgid "Quiet"
+msgstr ""
+
+msgid "Just audible under the song"
+msgstr ""
+
+msgid "For footage in which somebody speaks"
+msgstr ""
+
+msgid "Sentences stay whole, and the song gets quieter while somebody speaks"
+msgstr ""
+
+msgid "Recognise the speech of the files first and sentences stay whole"
+msgstr ""
+
+msgid "It measures movement, sharpness, shaking and how loud the song is. It doesn't understand what a picture shows, so look at the result. It comes on a timeline of its own, nothing else changes."
+msgstr ""
+
+msgid "Too dark"
+msgstr ""
+
+msgid "Blurred"
+msgstr ""
+
+msgid "Shaking"
+msgstr ""
+
+msgid "Nothing moves"
+msgstr ""
+
+msgid "Twice the same"
+msgstr ""
+
+msgid "Too short"
+msgstr ""
+
+msgid "1 shot, {secs}"
+msgstr ""
+
+msgid "{n} shots, {secs}"
+msgstr ""
+
+msgid "Without a song, so the cuts go by time."
+msgstr ""
+
+msgid "Every cut is on a beat. The liveliest shot is at {}, where the song gets loud."
+msgstr ""
+
+msgid "Every cut is on a beat."
+msgstr ""
+
+msgid "This song has no steady beat, so the cuts go by time."
+msgstr ""
+
+msgid "The good parts only last for {}. More footage makes it longer."
+msgstr ""
+
+msgid "Left out"
+msgstr ""
+
+msgid "Use it all the same"
+msgstr ""
+
+msgid "Everything on the timeline can be changed as usual."
+msgstr ""
+
+msgid "Another one"
+msgstr ""
+
+msgid "The same wishes, other shots. This one stays"
+msgstr ""
+
+msgid "Other wishes"
+msgstr ""
+
+msgid "Keep only this one"
+msgstr ""
+
+msgid "Removes the other rough cuts of this list"
+msgstr ""
 
 # ---------- ui/saved.rs ----------
 

@@ -33,6 +33,45 @@ msgstr "क्लिप अब नहीं है"
 msgid "these clips are silent, or too short to measure"
 msgstr "ये क्लिप साइलेंट हैं, या नापने के लिए बहुत छोटी हैं"
 
+# ---------- audio/made.rs ----------
+
+msgid "Whoosh"
+msgstr ""
+
+msgid "Quick whoosh"
+msgstr ""
+
+msgid "Deep whoosh"
+msgstr ""
+
+msgid "Hit"
+msgstr ""
+
+msgid "Deep hit"
+msgstr ""
+
+msgid "Soft hit"
+msgstr ""
+
+msgid "Riser"
+msgstr ""
+
+msgid "Long riser"
+msgstr ""
+
+msgid "Click"
+msgstr "क्लिक"
+
+msgid "Key"
+msgstr ""
+
+msgctxt "speech"
+msgid "Pop"
+msgstr "बड़ा"
+
+msgid "Pop"
+msgstr "पॉप"
+
 # ---------- audio/pcm.rs ----------
 
 msgid "this timeline is longer than a day"
@@ -1352,13 +1391,6 @@ msgstr "ज़ूम इन"
 
 msgid "Zoom out"
 msgstr "ज़ूम आउट"
-
-msgctxt "speech"
-msgid "Pop"
-msgstr "बड़ा"
-
-msgid "Pop"
-msgstr "पॉप"
 
 msgid "Slam"
 msgstr "स्लैम"
@@ -2969,9 +3001,6 @@ msgstr "माउस हाइलाइट"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
 msgstr "कर्सर क्लिक पॉइंटर रिंग गोला स्पॉट ट्यूटोरियल स्क्रीन रिकॉर्डिंग"
-
-msgid "Click"
-msgstr "क्लिक"
 
 msgid "Ring"
 msgstr "रिंग"
@@ -4791,6 +4820,14 @@ msgstr "नई फ़ाइल में आवाज़ नहीं है"
 
 msgid "a compound clip can't be a take"
 msgstr "कंपाउंड क्लिप टेक नहीं बन सकती"
+
+# ---------- model/rough.rs ----------
+
+msgid "Nothing in this footage can be used: it is black or too short"
+msgstr ""
+
+msgid "Every shot in this footage is shorter than a beat of the song"
+msgstr ""
 
 # ---------- model/shape.rs ----------
 
@@ -7160,6 +7197,12 @@ msgstr "सीन बदलने पर स्प्लिट करें"
 msgid "Find highlights"
 msgstr "हाइलाइट खोजें"
 
+msgid "Make a rough cut"
+msgstr ""
+
+msgid "Add a fitting sound"
+msgstr ""
+
 msgid "Trim start to playhead"
 msgstr "शुरुआत प्लेहेड तक ट्रिम करें"
 
@@ -7606,6 +7649,12 @@ msgstr "कट स्लाइस कैंची ऐड एडिट काट�
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "सीन एडिट डिटेक्शन शॉट पहचान कट तैयार वीडियो ऑटोमैटिक"
+
+msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+msgstr ""
+
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop transition title suggest matching"
+msgstr ""
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
 msgstr "हाइलाइट बेस्ट मोमेंट स्ट्रीम vod twitch shorts छोटी क्लिप reels tiktok वर्टिकल तेज़ आवाज़ मज़ेदार ऑटो ऑटोमैटिक ai"
@@ -9583,6 +9632,65 @@ msgstr "{name} अब छोटी है, और एक क्लिप उस�
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name} अब छोटी है, और {n} क्लिप उसके अंत से आगे जाती हैं"
+
+# ---------- ui/fitting.rs ----------
+
+msgid "Select a clip with a transition, an edit or an animation first"
+msgstr ""
+
+msgid "The clip has changed in the meantime, try again"
+msgstr ""
+
+msgid "The sound is there and ends at that moment"
+msgstr ""
+
+msgid "The sound is there, its loudest moment is where it happens"
+msgstr ""
+
+msgid "Add a sound"
+msgstr ""
+
+msgid "Sounds that suit it, out of those you have"
+msgstr ""
+
+msgid "The cut"
+msgstr ""
+
+msgid "For: {}"
+msgstr ""
+
+msgid "The song gets loud here: a riser before it and a hit on it belong together."
+msgstr ""
+
+msgid "None of your own sounds suits it. These are made by rustcut and free to use."
+msgstr ""
+
+msgid "Listening to your sounds"
+msgstr ""
+
+msgid "Search freesound.org for \"{word}\""
+msgstr ""
+
+msgid "Opens the search in the library, with this word in it"
+msgstr ""
+
+msgid "Add {name}"
+msgstr ""
+
+msgid "Play it with the picture"
+msgstr ""
+
+msgid "In this project"
+msgstr ""
+
+msgid "Yours, in the library"
+msgstr ""
+
+msgid "Made by rustcut"
+msgstr ""
+
+msgid "Puts it on a sound track, so that it is at its loudest when it happens"
+msgstr ""
 
 # ---------- ui/fonts.rs ----------
 
@@ -14087,6 +14195,9 @@ msgstr "पहला वीडियो साइज़ और फ़्रे�
 msgid "Choose files on this computer"
 msgstr "इस कंप्यूटर पर फ़ाइलें चुनें"
 
+msgid "rustcut picks the good parts and puts them on the beat of a song"
+msgstr ""
+
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
@@ -14519,6 +14630,167 @@ msgstr "मार्क की गई रेंज में कई ट्रै
 
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "यहाँ कोई गैप नहीं है। दो क्लिप के बीच के गैप पर राइट क्लिक करें, या वह हिस्सा मार्क करें जो शांत होना चाहिए"
+
+# ---------- ui/rough.rs ----------
+
+msgid "None of these files can be read"
+msgstr ""
+
+msgid "This song can't be read, so the cut goes without it"
+msgstr ""
+
+msgid "Stop looking through the footage"
+msgstr ""
+
+msgid "Rough cut {percent}%"
+msgstr ""
+
+msgid "The rough cut is ready"
+msgstr ""
+
+msgid "Rough cut"
+msgstr ""
+
+msgid "Looking through the footage"
+msgstr ""
+
+msgid "Bring in the videos and photos first. Then rustcut picks the good parts and puts them on the beat of a song."
+msgstr ""
+
+msgid "Footage"
+msgstr ""
+
+msgid "Everything in the library"
+msgstr ""
+
+msgid "The chosen files: {}"
+msgstr ""
+
+msgid "Videos: {} ({})"
+msgstr ""
+
+msgid "Photos: {photos}"
+msgstr ""
+
+msgid "Missing, left out: {gone}"
+msgstr ""
+
+msgid "Song"
+msgstr ""
+
+msgid "No song"
+msgstr ""
+
+msgid "Import a song"
+msgstr ""
+
+msgid "Calm"
+msgstr ""
+
+msgid "Lively"
+msgstr ""
+
+msgid "Long shots and soft transitions, for travel, family and nature"
+msgstr ""
+
+msgid "A cut every second or two and a zoom now and then, for nearly everything"
+msgstr ""
+
+msgid "Quick cuts, shakes and fast transitions, for games, sports and edits"
+msgstr ""
+
+msgid "Whole song"
+msgstr ""
+
+msgid "All good parts"
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Sound of the footage"
+msgstr ""
+
+msgid "Quiet"
+msgstr ""
+
+msgid "Just audible under the song"
+msgstr ""
+
+msgid "For footage in which somebody speaks"
+msgstr ""
+
+msgid "Sentences stay whole, and the song gets quieter while somebody speaks"
+msgstr ""
+
+msgid "Recognise the speech of the files first and sentences stay whole"
+msgstr ""
+
+msgid "It measures movement, sharpness, shaking and how loud the song is. It doesn't understand what a picture shows, so look at the result. It comes on a timeline of its own, nothing else changes."
+msgstr ""
+
+msgid "Too dark"
+msgstr ""
+
+msgid "Blurred"
+msgstr ""
+
+msgid "Shaking"
+msgstr ""
+
+msgid "Nothing moves"
+msgstr ""
+
+msgid "Twice the same"
+msgstr ""
+
+msgid "Too short"
+msgstr ""
+
+msgid "1 shot, {secs}"
+msgstr ""
+
+msgid "{n} shots, {secs}"
+msgstr ""
+
+msgid "Without a song, so the cuts go by time."
+msgstr ""
+
+msgid "Every cut is on a beat. The liveliest shot is at {}, where the song gets loud."
+msgstr ""
+
+msgid "Every cut is on a beat."
+msgstr ""
+
+msgid "This song has no steady beat, so the cuts go by time."
+msgstr ""
+
+msgid "The good parts only last for {}. More footage makes it longer."
+msgstr ""
+
+msgid "Left out"
+msgstr ""
+
+msgid "Use it all the same"
+msgstr ""
+
+msgid "Everything on the timeline can be changed as usual."
+msgstr ""
+
+msgid "Another one"
+msgstr ""
+
+msgid "The same wishes, other shots. This one stays"
+msgstr ""
+
+msgid "Other wishes"
+msgstr ""
+
+msgid "Keep only this one"
+msgstr ""
+
+msgid "Removes the other rough cuts of this list"
+msgstr ""
 
 # ---------- ui/saved.rs ----------
 
