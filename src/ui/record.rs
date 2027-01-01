@@ -39,6 +39,14 @@ pub struct Choice {
     pub computer: bool,
     pub fps: u32,
     pub cursor: bool,
+    /// how many times as large a recording gets on a click, and whether it does
+    pub zoom: f32,
+    pub zooms: bool,
+    /// a spot around the mouse and rings on clicks
+    pub spot: bool,
+    pub keys: bool,
+    /// also what is typed
+    pub all_keys: bool,
     /// this window goes out of the way
     pub away: bool,
     /// the time in a small window that is always in front
@@ -63,6 +71,11 @@ impl Default for Choice {
             computer: true,
             fps: 60,
             cursor: true,
+            zoom: Aid::USUAL,
+            zooms: false,
+            spot: false,
+            keys: false,
+            all_keys: false,
             away: true,
             badge: true,
         }

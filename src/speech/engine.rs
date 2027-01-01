@@ -3,9 +3,10 @@ use super::{Order, Progress};
 use crate::lock::Mutex;
 use crate::media::gentle;
 use crate::model::{Said, words_of};
+use std::ffi::OsStr;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, ChildStderr, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::time::{Duration, Instant};
@@ -51,6 +52,41 @@ fn end(mut c: Child) {
     let _ = c.wait();
 }
 
+/// half the counted cores are real; more than eight are slower again
+pub fn threads() -> usize {
+    (std::thread::available_parallelism().map_or(4, |n| n.get()) / 2).clamp(1, 8)
+}
+
+/// the program while it runs, and what goes in and comes out
+pub struct Pipes {
+    pub id: u32,
+    pub input: ChildStdin,
+    pub output: ChildStdout,
+    pub errors: ChildStderr,
+}
+
+/// Starts the program below normal priority. It ends with rustcut, or when somebody calls `kill`.
+pub fn start(program: &Path, args: &[&OsStr]) -> Result<Pipes, String> {
+    let mut c = Command::new(program);
+    c.args(args);
+    let mut c = gentle(c);
+    // it looks for its libraries there too
+    if let Some(dir) = program.parent().filter(|d| d.is_dir()) {
+        c.current_dir(dir);
+    }
+    // held until it is in the list, or it could start while rustcut closes
+    let mut running = RUNNING.lock().unwrap();
+    let mut child = running.begin(c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()))?;
+    let (input, output, errors) = (child.stdin.take().unwrap(), child.stdout.take().unwrap(), child.stderr.take().unwrap());
+    let id = child.id();
+    running.all.push(child);
+    Ok(Pipes { id, input, output, errors })
+}
+pub fn kill(id: u32) {
+    let all = &mut RUNNING.lock().unwrap().all;
+    all.iter().position(|c| c.id() == id).map(|i| all.swap_remove(i)).into_iter().for_each(end);
+}
+
 static NO_CARD: AtomicBool = AtomicBool::new(false);
 
 #[cfg(test)]
@@ -85,29 +121,9 @@ fn once(
     card: bool,
     out: &mut Listener,
 ) -> Result<(), String> {
-    let mut c = Command::new(program);
-    // half the counted cores are real; more than eight are slower again
-    let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
-    c.arg(&order.model).arg(&order.language).arg((cores / 2).clamp(1, 8).to_string());
-    if !card {
-        c.arg("no-gpu");
-    }
-    let mut c = gentle(c);
-    // it looks for its libraries there too
-    if let Some(dir) = program.parent().filter(|d| d.is_dir()) {
-        c.current_dir(dir);
-    }
-    // held until it is in the list, or it could start while rustcut closes
-    let mut running = RUNNING.lock().unwrap();
-    let mut child = running.begin(c.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()))?;
-    let (mut input, output, mut errors) = (child.stdin.take().unwrap(), child.stdout.take().unwrap(), child.stderr.take().unwrap());
-    let id = child.id();
-    running.all.push(child);
-    drop(running);
-    let kill = || {
-        let all = &mut RUNNING.lock().unwrap().all;
-        all.iter().position(|c| c.id() == id).map(|i| all.swap_remove(i)).into_iter().for_each(end);
-    };
+    let threads = threads().to_string();
+    let args = [order.model.as_os_str(), order.language.as_ref(), threads.as_ref(), "no-gpu".as_ref()];
+    let Pipes { id, mut input, output, mut errors } = start(program, &args[..if card { 3 } else { 4 }])?;
     std::thread::scope(|s| {
         s.spawn(move || {
             for block in sound {
@@ -162,7 +178,7 @@ fn once(
                 Err(RecvTimeoutError::Timeout) => {}
             }
         };
-        kill();
+        kill(id);
         let said = words.join().unwrap_or_default();
         r.map_err(|e| if e.is_empty() { said } else { e.to_string() })
     })

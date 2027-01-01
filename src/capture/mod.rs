@@ -1,12 +1,14 @@
 //! Recording the screen and sounds, all at once and exactly together. Every picture is an ffmpeg with a file of its own
 //! (film), every sound a WAV (audio/record). All of them begin at the same second on the clock of the system, `zero`.
 mod film;
+mod hands;
 mod screens;
 #[cfg(test)]
 mod tests;
 mod webcams;
 
 pub use film::*;
+pub use hands::Watch;
 pub use screens::*;
 pub use webcams::*;
 
@@ -33,6 +35,8 @@ pub struct Plan {
     pub computer: bool,
     pub fps: u32,
     pub cursor: bool,
+    /// None: nobody looks at the mouse or the keys at all
+    pub watch: Option<Watch>,
     pub countdown: Duration,
     /// ends it while another program is in front
     pub key: Option<Combo>,
@@ -224,6 +228,7 @@ fn record(
     // the last number of the countdown is still on the screen
     std::thread::sleep(Duration::from_millis(200));
     let from = wall();
+    let watcher = plan.watch.zip(plan.screen.clone()).map(|(w, s)| hands::Watcher::start(w, s, zero));
 
     let size = |sounds: &Sounds, films: &Films| {
         let all = sounds.iter().map(|s| &s.1.path).chain(films.iter().map(|f| &f.1.path));
@@ -270,6 +275,8 @@ fn record(
         show(&films, &mut state.lock().unwrap());
     }
     let to = wall();
+    let clicked = stop.load(Relaxed);
+    let mut hands = watcher.and_then(|w| w.done(to - zero, clicked, plan.key).map_err(|e| trouble.push(e)).ok());
     state.lock().unwrap().ending = true;
     news();
     // the last pictures and sounds are still on their way
@@ -280,7 +287,12 @@ fn record(
         let path = f.path.clone();
         drop(f);
         match finished(&path).and_then(|p| probe(&p)) {
-            Ok(media) => parts.push(Part { role, media, src: from - zero, side: Channel::Both }),
+            Ok(mut media) => {
+                if role == Role::Screen {
+                    media.hands = hands.take().filter(|h| !h.is_empty()).map(Arc::new);
+                }
+                parts.push(Part { role, media, src: from - zero, side: Channel::Both })
+            }
             Err(e) => trouble.push(e),
         }
     }

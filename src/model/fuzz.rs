@@ -131,6 +131,10 @@ pub fn start() -> Project {
     let trail = std::sync::Arc::new(Trail { fps: p.fps, first: 2, spots: vec![Sight { at, sure: 1.0 }; 100] });
     let word = |i: i64| Said { text: format!("word{i}"), start: 200 + i * 450, end: 500 + i * 450, sure: 90 };
     p.media[0].talks.push(Talk { words: std::sync::Arc::new((0..20).map(word).collect()), ..Default::default() });
+    let mouse = (0..20).map(|i| [i as f32 * 0.5, (i % 7) as f32 / 5.0 - 0.1, (i % 3) as f32 / 2.0]).collect();
+    let clicks = (0..6).map(|i| Tap { at: 0.3 + i as f32 * 1.7, len: 0.2, spot: [i as f32 / 5.0, 0.5] }).collect();
+    let keys = (0..6).map(|i| Press { at: i as f32 * 1.5, len: 0.1, key: ["Ctrl+S", "a"][i % 2].into(), typed: i % 2 == 1 }).collect();
+    p.media[0].hands = Some(Arc::new(Hands { mouse, clicks, keys }));
     p.media[0].traces.push(Trace { id, name: "Thing".into(), flat: false, smooth: 0.2, hand: [2].into(), trail });
     p
 }
@@ -147,7 +151,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
     let ripple = d.yes();
     let near = p.clip(id).map_or(0, |c| if d.yes() { c.start } else { c.end() }) + d.small();
     let edge = if d.yes() { near } else { at };
-    let what = d.below(71);
+    let what = d.below(72);
     let few = d.small();
     let other = d.pick(&clips).and_then(|id| p.clip(id)).map_or(0, |c| c.family());
     let speed = [0.01, 0.1, 0.37, 1.0, 1.5, 8.0, 100.0, 1000.0][d.below(8)];
@@ -388,6 +392,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
                 _ => p.media.iter_mut().filter(|x| x.id == m).for_each(|m| (m.filed.folder, m.filed.stars) = (f, 3)),
             }
         }
+        71 => p.aid(id, Aid::ALL[d.below(3)], d.below(3) > 0, 1.2 + d.below(18) as f32 / 10.0),
         36 => match d.below(4) {
             0 => _ = p.next_take(&some, if d.yes() { 1 } else { -1 }),
             1 => _ = p.put_takes(&some),

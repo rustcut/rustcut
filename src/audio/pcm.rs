@@ -55,7 +55,6 @@ impl Pcm {
         let (bands, looking, looked) = (OnceLock::new(), AtomicBool::new(false), AtomicUsize::new(0));
         Ok(Pcm { map, count, channels, peaks, bands, looking, looked, lacks: None, path: path.into(), _file: f })
     }
-    #[cfg(test)]
     pub(super) fn path(&self) -> &Path {
         &self.path
     }
@@ -238,7 +237,7 @@ static GROWING: Mutex<Vec<(PathBuf, u64)>> = Mutex::new(vec![]);
 
 /// An error when the disk would be full after this file and those that are being made beside it: whatever else runs on this
 /// computer needs some of it too.
-fn room_for(part: &Path, secs: f64, channels: usize) -> Result<(), String> {
+pub(super) fn room_for(part: &Path, secs: f64, channels: usize) -> Result<(), String> {
     let needs = ((secs * SR as f64) as u64).saturating_mul(4 * channels as u64);
     let mut growing = GROWING.lock().unwrap();
     if !fits(free_space(&cache_dir()).unwrap_or(u64::MAX), needs, &growing) {
@@ -254,7 +253,7 @@ fn fits(free: u64, needs: u64, growing: &[(PathBuf, u64)]) -> bool {
 }
 
 /// when a file was made and how long it is
-type Stamp = (u64, Option<std::time::SystemTime>);
+pub(super) type Stamp = (u64, Option<std::time::SystemTime>);
 
 fn stamp(path: &Path) -> Result<Stamp, String> {
     let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
@@ -262,7 +261,7 @@ fn stamp(path: &Path) -> Result<Stamp, String> {
 }
 
 /// A sound from the cache, `make` writes its samples when it is missing. It says what is missing in them, see `Pcm::lacks`.
-fn cached(
+pub(super) fn cached(
     of: (&Path, &[Stamp]),
     how: Heard,
     channels: u8,

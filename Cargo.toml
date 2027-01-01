@@ -56,6 +56,8 @@ features = ["naga-ir"]
 # comes with eframe anyway: which screens there are, and a key that works everywhere
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
 x11rb = { version = "0.13", default-features = false, features = ["randr"] }
+# winit brings it along: which sign a key types
+xkeysym = "0.2"
 
 # comes with nearly everything: signals, for src/crash.rs
 [target.'cfg(unix)'.dependencies]

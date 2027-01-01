@@ -310,6 +310,7 @@ impl App {
         super::record::screen::badge(ed, &ctx);
         speech::show(ed, &ctx);
         super::voice::show(ed, &ctx);
+        super::split::show(ed, &ctx);
         super::templates::show(ed, &ctx);
         trouble::no_ffmpeg(ed, &ctx);
         tutorial::show(ed, &ctx);
@@ -533,6 +534,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                 ui.spinner();
             }
             speech::progress(ed, ui);
+            crate::ui::split::progress(ed, ui);
             crate::ui::scenes::progress(ed, ui);
             let ready = if let State::Ready(r) = &*ed.update.lock().unwrap() { Some(r.version.clone()) } else { None };
             if let Some(version) = ready {

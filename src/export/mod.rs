@@ -22,3 +22,4 @@ pub use format::*;
 pub use review::{Flaw, What};
 pub use run::*;
 pub use settings::*;
+pub use stems::tame;

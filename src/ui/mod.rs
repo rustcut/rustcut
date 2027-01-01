@@ -55,6 +55,7 @@ mod spectrum;
 mod speech;
 mod speech_files;
 mod spelling;
+mod split;
 mod strokes;
 mod takes;
 mod templates;

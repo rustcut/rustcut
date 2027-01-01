@@ -149,6 +149,17 @@ msgstr "No se pudo escribir en {}: {}"
 msgid "This folder has too many files in it."
 msgstr "Esta carpeta tiene demasiados archivos."
 
+# ---------- audio/split.rs ----------
+
+msgid "The song could not be split: {e}"
+msgstr ""
+
+msgid "the graphics card is not responding"
+msgstr "la tarjeta gráfica no responde"
+
+msgid "The song is not in the project any more"
+msgstr ""
+
 # ---------- capture/film.rs ----------
 
 msgid "Windows Graphics Capture"
@@ -159,6 +170,11 @@ msgstr "No se pudo grabar la pantalla: no llegó ninguna imagen"
 
 msgid "The screen could not be recorded: {said}"
 msgstr "No se pudo grabar la pantalla: {said}"
+
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
 
 # ---------- capture/mod.rs ----------
 
@@ -850,6 +866,15 @@ msgstr "EdgeTAM, de Meta"
 msgid "Finds what you click on in a video, and follows it"
 msgstr "Encuentra lo que pulsas en un video y lo sigue"
 
+msgid "Stem Fission, by Meta, file 1 of 2"
+msgstr ""
+
+msgid "Splits a song into voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Stem Fission, by Meta, file 2 of 2"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "Otra ventana de rustcut ya lo está descargando"
 
@@ -1035,8 +1060,24 @@ msgstr "Cámara web"
 msgid "Computer"
 msgstr "Equipo"
 
+msgid "Keys"
+msgstr ""
+
 msgid "Slot"
 msgstr "Espacio"
+
+msgid "Drums"
+msgstr "Batería"
+
+msgid "Bass"
+msgstr "Graves"
+
+msgctxt "name"
+msgid "Rest"
+msgstr ""
+
+msgid "Rest"
+msgstr "Resto"
 
 # ---------- media/hardware.rs ----------
 
@@ -2359,6 +2400,18 @@ msgstr "Ambos"
 msgid "Colour 2"
 msgstr "Color 2"
 
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "Anillo"
+
 # ---------- model/effects/particles.rs ----------
 
 msgid "Particles"
@@ -3412,6 +3465,12 @@ msgstr "Un texto puede tener hasta 12 contornos, sombras y resplandores más"
 msgid "A text can have up to 2000 parts that look different"
 msgstr "Un texto puede tener hasta 2000 partes con distinto aspecto"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "El guion puede tener hasta 200000 caracteres"
 
@@ -3808,12 +3867,6 @@ msgstr "Hecho"
 
 msgid "Bar"
 msgstr "Barra"
-
-msgid "Ring"
-msgstr "Anillo"
-
-msgid "Rest"
-msgstr "Resto"
 
 msgid "Timer"
 msgstr "Temporizador"
@@ -4845,9 +4898,6 @@ msgstr "Graves y brillo"
 
 msgid "Gentle"
 msgstr "Suave"
-
-msgid "Drums"
-msgstr "Batería"
 
 msgid "Loud"
 msgstr "Fuerte"
@@ -6026,9 +6076,6 @@ msgstr "rustcut se cerró"
 msgid "Speech recognition has stopped: {e}"
 msgstr "El reconocimiento de voz se detuvo: {e}"
 
-msgid "the graphics card is not responding"
-msgstr "la tarjeta gráfica no responde"
-
 # ---------- speech/mod.rs ----------
 
 msgid "Afrikaans"
@@ -6522,6 +6569,9 @@ msgstr "Separar pistas de sonido"
 msgid "Separate left and right"
 msgstr "Separar izquierda y derecha"
 
+msgid "Split the song"
+msgstr ""
+
 msgid "Ungroup"
 msgstr "Desagrupar"
 
@@ -6965,6 +7015,9 @@ msgstr "desvincular separar extraer audio"
 
 msgid "audio channels unlink"
 msgstr "audio canales desvincular"
+
+msgid "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing"
+msgstr ""
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "audición toma selector versiones alternativas pila mejor intento"
@@ -9058,6 +9111,41 @@ msgstr "1 clip"
 msgid "From {name} to {to}"
 msgstr "De {name} a {to}"
 
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
+
 # ---------- ui/inspector/drive.rs ----------
 
 msgid "Follow the music"
@@ -9104,9 +9192,6 @@ msgstr "Cae en"
 
 msgid "How loud it is"
 msgstr "Lo fuerte que suena"
-
-msgid "Bass"
-msgstr "Graves"
 
 msgid "Kick and bass, below 160 Hz"
 msgstr "Bombo y bajo, por debajo de 160 Hz"
@@ -9553,6 +9638,10 @@ msgstr "A las siguientes"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "Todas las claves después de esta toman la forma que ves ahora"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "Todas las claves"
@@ -13395,6 +13484,18 @@ msgstr "Solo {w} x {h}"
 msgid "All of it"
 msgstr "Toda"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "Atajos"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "Buscando webcams"
 
@@ -13728,9 +13829,6 @@ msgstr "Mostrar rustcut en Discord"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence estado actividad"
-
-msgid "Shortcuts"
-msgstr "Atajos"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "teclado teclas atajos mapa de teclas"
@@ -14541,6 +14639,95 @@ msgstr "Añadir a mis palabras"
 
 msgid "Names and terms, the list is in the settings"
 msgstr "Nombres y términos, la lista está en los ajustes"
+
+# ---------- ui/split.rs ----------
+
+msgid "Four parts"
+msgstr ""
+
+msgid "Voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Voice and music"
+msgstr ""
+
+msgid "Two parts, to set how loud each is"
+msgstr ""
+
+msgid "Only the voice"
+msgstr ""
+
+msgid "For a remix or to understand the words"
+msgstr ""
+
+msgid "Only the music"
+msgstr ""
+
+msgid "To sing or speak over it"
+msgstr ""
+
+msgid "Select a clip with sound first"
+msgstr ""
+
+msgid "Splitting {part:.0}%"
+msgstr ""
+
+msgid "Splits a song into its parts. Click to see more"
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
+msgstr ""
+
+msgid "Writing the files"
+msgstr ""
+
+msgid "Listening to the first seconds"
+msgstr ""
+
+msgid "You can close this window and keep editing. The parts appear when it is done."
+msgstr ""
+
+msgid "What the clip uses, {}"
+msgstr ""
+
+msgid "The whole file, {}"
+msgstr ""
+
+msgid "Then the clips can be made longer afterwards"
+msgstr ""
+
+msgid "It takes about {time} on this computer. You can keep editing meanwhile."
+msgstr ""
+
+msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
+msgstr ""
+
+msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
+msgstr ""
+
+msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs"
+msgstr ""
+
+msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
+msgstr ""
+
+msgid "There is no sound in this part"
+msgstr ""
+
+msgid "The parts of the song are in your files ({many})"
+msgstr ""
+
+msgid "The parts of the song are in {name}, which is open now"
+msgstr ""
+
+msgid "The clip with the song has changed, so its parts are only in your files"
+msgstr ""
+
+msgid "The song is split, its parts are under the clip"
+msgstr ""
 
 # ---------- ui/strokes.rs ----------
 
