@@ -93,6 +93,8 @@ mod spoken;
 mod stagger;
 mod sync;
 mod take;
+#[cfg(test)]
+mod take_tests;
 mod talk;
 #[cfg(test)]
 pub mod talk_tests;

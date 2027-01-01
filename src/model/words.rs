@@ -208,9 +208,14 @@ fn said_less(a: &Project, b: &Project) -> Option<String> {
 fn come_and_go(a: &Project, b: &Project, old: &BTreeMap<Id, (usize, &Clip)>, new: &BTreeMap<Id, (usize, &Clip)>) -> Option<String> {
     let come: Vec<&Clip> = new.iter().filter(|c| !old.contains_key(c.0)).map(|c| c.1.1).collect();
     let gone: Vec<&Clip> = old.iter().filter(|c| !new.contains_key(c.0)).map(|c| c.1.1).collect();
+    let takes = |c: &&&Clip, all: &BTreeMap<Id, (usize, &Clip)>| all.get(&c.id).map_or(0, |c| c.1.takes.len());
     if come.is_empty() {
         if gone.is_empty() {
             return None;
+        }
+        let of: Vec<&Clip> = new.values().map(|c| c.1).filter(|c| c.takes.len() > takes(&c, old)).collect();
+        if let Some(c) = of.first() {
+            return Some(tf!("Put {} takes together", c.takes.len()));
         }
         return Some(said_less(b, a).map_or_else(|| tf!("Deleted {}", some(a, &gone)), |w| tf!("Brought back “{w}”")));
     }
@@ -226,6 +231,10 @@ fn come_and_go(a: &Project, b: &Project, old: &BTreeMap<Id, (usize, &Clip)>, new
         n => return Some(tf!("Filled {n} gaps with room tone")),
     }
     if gone.is_empty() {
+        let of: Vec<&Clip> = old.values().map(|c| c.1).filter(|c| c.takes.len() > 1 && takes(&c, new) == 0).collect();
+        if !of.is_empty() {
+            return Some(tf!("Took the takes of {} apart", some(a, &of)));
+        }
         // the clip each new one was cut from, when that got as much shorter
         let from = |c: &Clip| old.values().map(|o| o.1).find(|o| c.kind == o.kind && c.seed != 0 && (c.seed == o.id || c.seed == o.seed));
         let hosts: BTreeSet<Id> = come.iter().filter_map(|c| from(c)).map(|c| c.id).collect();
@@ -310,11 +319,13 @@ fn what(a: &Clip, b: &Clip, fps: Fps, same_track: bool) -> Vec<Did> {
             _ => vec![Did::Set("look")],
         };
     }
+    if a.takes.len() == b.takes.len() && a.take() != b.take() {
+        return say("Chose another take for {}");
+    }
     if a.kind != b.kind && !trimmed && a.shape().is_none() {
         return match (&a.kind, &b.kind) {
             (Kind::Text(x), Kind::Text(y)) if x.text != y.text => say("Wrote {}"),
             (Kind::Text(_), Kind::Text(_)) => vec![Did::Set("text style")],
-            (Kind::Media(_), Kind::Media(_)) if !b.takes.is_empty() => say("Chose another take for {}"),
             (Kind::Media(_), Kind::Media(_)) => vec![Did::Replaced],
             (Kind::Camera(_), Kind::Camera(_)) => vec![Did::Set("camera")],
             (Kind::Light(_), Kind::Light(_)) => vec![Did::Set("light")],

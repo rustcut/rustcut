@@ -93,6 +93,10 @@ impl Project {
         let was = c.clone();
         c.move_source(d);
         c.settle_source();
+        // one that was recorded for this moment takes the others along
+        if let Some(n) = c.take().filter(|n| c.takes[*n].part.is_some()) {
+            c.takes[n].at += c.src_in - was.src_in;
+        }
         c.keep_marks(&was, self.fps);
     }
 

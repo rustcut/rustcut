@@ -63,6 +63,10 @@ pub enum Action {
     SeparateSides,
     Group,
     Ungroup,
+    PutTakes,
+    NextTake,
+    PrevTake,
+    SpreadTakes,
     MakeCompound,
     TakeApart,
     OpenCompound,
@@ -229,6 +233,10 @@ impl Action {
             SeparateSides,
             Group,
             Ungroup,
+            PutTakes,
+            NextTake,
+            PrevTake,
+            SpreadTakes,
             MakeCompound,
             TakeApart,
             OpenCompound,
@@ -404,6 +412,10 @@ impl Action {
             Action::SeparateSides => ("Separate left and right", "Ctrl+Shift+L"),
             Action::Group => ("Group", "Ctrl+G"),
             Action::Ungroup => ("Ungroup", "Ctrl+Shift+G"),
+            Action::PutTakes => ("Put together as takes", ""),
+            Action::NextTake => ("Next take", "Alt+Right"),
+            Action::PrevTake => ("Previous take", "Alt+Left"),
+            Action::SpreadTakes => ("Make the takes clips again", ""),
             Action::MakeCompound => ("Make a compound clip", "Ctrl+Alt+G"),
             Action::TakeApart => ("Take the compound clip apart", "Ctrl+Shift+Alt+G"),
             Action::OpenCompound => ("Open the compound clip", "Ctrl+Down"),
@@ -553,6 +565,9 @@ impl Action {
             Action::SeparateSounds => "audio channels unlink",
             Action::Group => "link",
             Action::Ungroup => "unlink",
+            Action::PutTakes | Action::NextTake | Action::PrevTake | Action::SpreadTakes => {
+                "audition take selector alternative versions stack best try"
+            }
             Action::MakeCompound => "nest nested sequence precompose merge",
             Action::TakeApart => "unnest decompose break",
             Action::NewTimeline => "sequence composition",
@@ -753,6 +768,7 @@ impl Editor {
                     }
                 }
             }
+            Action::PutTakes | Action::NextTake | Action::PrevTake | Action::SpreadTakes => self.take_act(a),
             Action::MakeCompound
             | Action::TakeApart
             | Action::OpenCompound
@@ -1022,6 +1038,7 @@ impl Editor {
             | Action::BehindPeople
             | Action::MakeDefault
             | Action::MakeCompound => !self.sel.is_empty(),
+            Action::PutTakes | Action::NextTake | Action::PrevTake | Action::SpreadTakes => self.can_take(a),
             Action::Paste => self.clipboard.is_some() || !self.keys.clipboard.is_empty() || self.something_elsewhere(),
             Action::PasteSettings => self.clipboard.is_some() && !self.sel.is_empty(),
             Action::Lift | Action::Extract => self.p.range.is_some(),

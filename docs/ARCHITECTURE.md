@@ -36,6 +36,7 @@ src/
     filler   what one would cut anyway: "um", sentences said twice
     captions  tracks for captions: put them there, split, join, shift, and what of them is seen through compound clips
     words    what happened between two states of a project, for the history
+    take     several takes in one place, and how the files of a recording go onto tracks
     gaps     select one side of the playhead, close gaps, take a range out of all tracks
     match_frame  from a clip to the picture of its file, and back
     thing    a mask around something that was clicked on: its clicks, and lines around it

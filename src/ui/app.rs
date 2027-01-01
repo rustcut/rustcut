@@ -453,6 +453,10 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                         item(ed, ui, a, ed.can(a));
                     }
                     ui.separator();
+                    for a in [PutTakes, PrevTake, NextTake, SpreadTakes] {
+                        item(ed, ui, a, ed.can(a));
+                    }
+                    ui.separator();
                     ui.menu_button(t!("Compound clip"), |ui| {
                         ui.set_min_width(330.0);
                         for a in [MakeCompound, OpenCompound, LeaveTimeline, TakeApart, MakeIndependent, NewTimeline, Bake, Unbake] {
