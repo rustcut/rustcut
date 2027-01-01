@@ -119,8 +119,9 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     let mut open = true;
     window(ctx, TITLE, "split", &mut open, 440.0, None, |ui| {
         ui.spacing_mut().item_spacing.y = 8.0;
-        if let Some(r) = &st.run {
-            if running(ui, &r.prog) {
+        if st.run.is_some() {
+            // what it still says after that nobody hears
+            if let Some(r) = st.run.take_if(|r| running(ui, &r.prog)) {
                 r.prog.stop.store(true, Relaxed);
             }
         } else if !speech::ready() {
@@ -150,7 +151,7 @@ fn running(ui: &mut Ui, prog: &Progress) -> bool {
 }
 
 /// How long a second of sound takes where nobody has tried it yet, for the processor: the time of one core that counts.
-const CORE: f32 = 20.0;
+const CORE: f32 = 25.0;
 /// Before it begins it reads 1.8 GB from the disk, and it listens to some seconds around the part.
 const BEFORE: f32 = 10.0;
 const AROUND: f32 = 4.0;
@@ -224,7 +225,7 @@ fn begin(ed: &mut Editor, st: &mut State, of: Of, part: (f64, f64)) {
     ed.spawn_here(move || {
         let done = work(&p, &bank, &of, part, parts, &folder, &prog);
         // from the first piece on, before that it reads the model from the disk
-        let pace = prog.first.lock().unwrap().and_then(|(at, done)| {
+        let pace = prog.first.lock().unwrap().filter(|_| done.is_ok()).and_then(|(at, done)| {
             let secs = (prog.done.load(Relaxed) - done) as f32 / 1000.0;
             (secs > 20.0).then(|| at.elapsed().as_secs_f32() / secs)
         });
@@ -239,7 +240,6 @@ fn begin(ed: &mut Editor, st: &mut State, of: Of, part: (f64, f64)) {
             }
             match done {
                 Ok(apart) => ed.came_apart(&p, &of, apart),
-                Err(e) if e == engine::CANCELLED => {}
                 Err(e) => ed.complain(e),
             }
         }))
@@ -263,6 +263,9 @@ fn work(
     let song = song_of(bank, p, &of.clip, &prog.stop)?;
     let span = span_of(&song, part).ok_or(t!("There is no sound in this part"))?;
     let three = apart(&program, [&a, &b], &song, span, prog)?;
+    // it can also come from the cache, then nothing was said about it
+    prog.all.fetch_max(1, Relaxed);
+    prog.done.store(prog.all.load(Relaxed), Relaxed);
     let m = p.media_of(&of.clip).ok_or(t!("The song is not in the project any more"))?;
     let name = m.path.file_stem().filter(|_| !m.is_line()).map_or(m.shown().to_string(), |s| s.to_string_lossy().into_owned());
     let hidden = m.hidden(of.clip.sound, of.clip.side);

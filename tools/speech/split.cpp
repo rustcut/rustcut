@@ -698,8 +698,8 @@ int split(FILE * encoder, FILE * separator, int threads, int64_t length, bool gp
     Separator part{ m };
     // the model knows them as drums, bass, rest, voice
     const int ORDER[STEMS] = { 3, 0, 1, 2 };
-    // Its authors look at every moment in two pieces. On a processor most have to do with one: two thirds of the time, and less
-    // than 0.1 dB worse
+    // Its authors look at every moment in two pieces. On a processor most have to do with one: two thirds of the time, and about
+    // 0.1 dB worse
     const int step = m.where.size() > 1 ? CHUNK / 2 : CHUNK * 3 / 4;
     const double pieces = std::max<double>(1, (double) ((length + CHUNK - 1) / step));
     int piece = 0;
