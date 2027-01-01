@@ -136,7 +136,7 @@ fn all(home: &Path) -> Vec<Kept> {
 /// why this one is nothing for the library
 pub fn refuses(m: &Media) -> Option<&'static str> {
     (m.is_line() || m.video && !m.still && !m.loops && !m.alpha)
-        .then_some("Only pictures, stickers, sounds and videos with transparency can be kept in the library")
+        .then_some("only pictures, stickers, sounds and videos with transparency can be kept")
 }
 
 /// A file for the library, and what the project knows about it.
@@ -411,8 +411,12 @@ pub fn picture(ed: &mut Editor, paint: &Painter, rect: Rect, k: &Kept, secs: f64
         paint.rect_filled(rect, theme::ROUND, theme::BACK);
         return match k.bars.is_empty() {
             true if rect.width() < 60.0 => icons::paint(paint, rect.center(), icons::MUSIC_NOTES, icons::SIZE, theme::DIM, false),
-            true => freesound::wave(paint, rect.shrink2(vec2(32.0, 8.0)), ed.freesound.wave(number(&k.sha256)), None),
-            false => freesound::wave(paint, rect.shrink2(vec2(rect.width() * 0.08, 6.0)), Some(&k.bars), None),
+            _ => {
+                let bars = if k.bars.is_empty() { ed.freesound.wave(number(&k.sha256)) } else { Some(&k.bars) };
+                // the button to listen has its place at the left
+                let left = if rect.width() < 60.0 { 3.0 } else { 32.0 };
+                freesound::wave(paint, rect.shrink2(vec2(3.0, 6.0)).with_min_x(rect.left() + left), bars, None)
+            }
         };
     }
     let s = &mut ed.packs.yours;
