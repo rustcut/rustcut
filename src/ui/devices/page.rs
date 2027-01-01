@@ -28,6 +28,19 @@ pub fn page(ed: &mut Editor, ui: &mut Ui) {
     }
     heading(ui, t!("Connected"));
     connected(ed, ui);
+    let mut shortcuts = false;
+    fold(ui, "Stream Deck and other devices", "deck", |ui| {
+        ui.add(egui::Label::new(t!(
+            "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+        )).wrap());
+        ui.add_space(4.0);
+        if ui.button(t!("Shortcuts")).clicked() {
+            shortcuts = true;
+        }
+    });
+    if shortcuts {
+        go(ed, Section::Shortcuts, "");
+    }
     heading(ui, t!("Knobs, faders and sticks"));
     for v in Value::all() {
         line(ed, ui, Does::Turn(v), &v.name(), v.about());
@@ -55,14 +68,6 @@ pub fn page(ed: &mut Editor, ui: &mut Ui) {
         if fits(&a) {
             line(ed, ui, Does::Act(a), a.name(), "");
         }
-    }
-    heading(ui, t!("Stream Deck and other devices"));
-    ui.add(egui::Label::new(t!(
-        "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
-    )).wrap());
-    ui.add_space(4.0);
-    if ui.button(t!("Shortcuts")).clicked() {
-        go(ed, Section::Shortcuts, "");
     }
 }
 
@@ -153,7 +158,7 @@ fn set_on(ui: &mut Ui, d: &Device, own: &[Bind]) {
         ui.weak(t!("Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"));
         return;
     }
-    fold(ui, "What it does", &tf!("device {}", d.id), |ui| {
+    fold(ui, "What it does", &["device", &d.id.to_string()].concat(), |ui| {
         egui::Grid::new(("device", d.id)).spacing(vec2(20.0, 3.0)).show(ui, |ui| {
             for b in &all {
                 ui.label(RichText::new(bind::control_name(&b.control, b.how, &d.name)).color(theme::DIM));
