@@ -1,16 +1,20 @@
 //! "Find footage by describing it", in the library in the place of the files: what was typed, and the moments that come closest to
 //! it. What looks through the files is in media/find.
 use crate::fetch::{self, FOOTAGE};
-use crate::media::{FOOTAGE_RATE, Moment, Sought, footage_find, footage_fits, footage_going, footage_ready, footage_reel, footage_wanted};
+use crate::media::{FOOTAGE_RATE, Frame, Moment, Sought, footage_find, footage_fits, footage_going, footage_picture, footage_ready, footage_reel, footage_wanted};
 use crate::model::*;
 use crate::ui::library::{media, show_tab};
 use crate::ui::widgets::{self, chip, clock, elide, ghost, grid, icon_button, icons, main, ring};
 use crate::ui::workspace::Panel;
 use crate::ui::{Editor, Msg, fetching, theme};
 use eframe::egui::{self, Align2, Color32, Painter, Rect, RichText, Sense, TextEdit, TextureHandle, Ui, pos2, vec2};
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+/// so many pictures are made at a time, and kept
+const AT_ONCE: usize = 2;
+const KEPT: usize = 200;
 /// While files are looked through the answer gets better, but not so often that nobody can look at it.
 const AGAIN: Duration = Duration::from_secs(5);
 /// what people could type, for an empty field
@@ -25,6 +29,8 @@ pub struct State {
     like: Option<(Id, f64)>,
     answer: Answer,
     reel: Option<Reel>,
+    /// sharper than those of the timeline, by file and millisecond, None while one is made
+    pictures: HashMap<(PathBuf, i64), Option<TextureHandle>>,
     /// the field wants the keyboard
     focus: bool,
     /// it begins as soon as its model is here
@@ -85,6 +91,36 @@ impl State {
     pub fn forget(&mut self) {
         *self = State { wanted: self.wanted, paused: self.paused, was_on: self.was_on, ..Default::default() };
     }
+
+    /// The picture of a file at this second, whole and in the middle. First one as the timeline has it, then the exact one.
+    pub fn picture(&mut self, ed: &Editor, paint: &Painter, rect: Rect, m: &Media, secs: f64) {
+        let of = (m.path.clone(), (secs * 1000.0) as i64);
+        if let Some(Some(tex)) = self.pictures.get(&of) {
+            return whole(paint, rect, tex);
+        }
+        still(ed, paint, rect, m, secs);
+        if self.pictures.contains_key(&of) || self.pictures.values().filter(|p| p.is_none()).count() >= AT_ONCE || !ed.may_make_thumbs() {
+            return;
+        }
+        if self.pictures.len() > KEPT {
+            self.pictures.retain(|_, p| p.is_none());
+        }
+        self.pictures.insert(of.clone(), None);
+        let m = m.clone();
+        ed.spawn(move || {
+            let made = footage_picture(&m, secs);
+            Msg::Do(Box::new(move |ed| {
+                match made {
+                    Some(f) => {
+                        let tex = load(&ed.ctx, &f);
+                        ed.footage.pictures.insert(of, Some(tex));
+                    }
+                    // the small one has to do
+                    None => _ = ed.footage.pictures.remove(&of),
+                }
+            }))
+        });
+    }
 }
 
 impl Editor {
@@ -129,6 +165,8 @@ impl Editor {
             match FOOTAGE.state() {
                 fetch::State::Here => {
                     (self.footage.wanted, self.settings.footage) = (false, true);
+                    // whoever waited for it wants to type now, unless he went on with something else
+                    self.footage.focus = self.footage.open && self.ctx.memory(|m| m.focused().is_none());
                     self.save_settings();
                 }
                 fetch::State::Loading(_) | fetch::State::Checking => self.ctx.request_repaint_after(Duration::from_millis(300)),
@@ -242,6 +280,7 @@ fn set_up(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
         ui.label(t!(
             "For this your videos and pictures are looked through once, in the background: an hour of video in about ten minutes on a laptop. It pauses while something plays or is exported."
         ));
+        ui.label(t!("Nothing of your footage leaves this computer."));
         if FOOTAGE.state() != fetch::State::Here {
             st.wanted |= fetching::show(ed, ui, FOOTAGE);
         } else if !footage_ready() {
@@ -249,7 +288,6 @@ fn set_up(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
         } else if ui.add(main("Look through the files").min_size(vec2(ui.available_width().min(260.0), theme::BAR))).clicked() {
             st.wanted = true;
         }
-        ui.weak(t!("Nothing of your footage leaves this computer."));
     });
 }
 
@@ -320,7 +358,7 @@ fn answers(ed: &mut Editor, ui: &mut Ui, st: &mut State) -> Option<Do> {
         .on_hover_text(t!("The best comes first. When nothing in your files fits, this still shows what comes closest to it"));
     ui.add_space(2.0);
     let (mut run, mut moving) = (None, false);
-    grid(ui, found.len(), 128.0, |w| (w * 9.0 / 16.0).round() + 34.0, &mut |ui, i, rect| {
+    grid(ui, found.len(), 112.0, |w| (w * 9.0 / 16.0).round() + 34.0, &mut |ui, i, rect| {
         let (f, m) = &found[i];
         run = card(ed, ui, st, f, m, rect, &mut moving).or(run.take());
     });
@@ -338,7 +376,7 @@ fn card(ed: &mut Editor, ui: &mut Ui, st: &mut State, f: &Moment, m: &Media, rec
     let pic = Rect::from_min_size(rect.min, vec2(rect.width(), rect.height() - 34.0));
     let paint = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
     let over = r.contains_pointer();
-    still(ed, &paint, pic, m, f.at);
+    st.picture(ed, &paint, pic, m, f.at);
     if over && !m.still && !r.dragged() {
         *moving = true;
         play(ed, ui, &paint, st, f, m, pic);
@@ -389,12 +427,23 @@ fn card(ed: &mut Editor, ui: &mut Ui, st: &mut State, f: &Moment, m: &Media, rec
 }
 
 /// a picture of a file, whole and in the middle
-pub fn still(ed: &Editor, paint: &Painter, rect: Rect, m: &Media, secs: f64) {
+fn still(ed: &Editor, paint: &Painter, rect: Rect, m: &Media, secs: f64) {
     paint.rect_filled(rect, theme::ROUND, theme::BACK);
     let Some(s) = ed.strip_of(m) else { return };
     let k = (rect.width() / s.aspect).min(rect.height());
     let (tex, uv) = ed.picture_of(m, secs, 0.01, rect.width()).unwrap_or((s.tex.id(), s.uv(secs)));
     paint.image(tex, Rect::from_center_size(rect.center(), vec2(k * s.aspect, k)), uv, Color32::WHITE);
+}
+
+fn load(ctx: &egui::Context, f: &Frame) -> TextureHandle {
+    let image = egui::ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data);
+    ctx.load_texture("moment", image, Default::default())
+}
+fn whole(paint: &Painter, rect: Rect, tex: &TextureHandle) {
+    let k = (rect.size() / tex.resolution_vec2()).min_elem();
+    let all = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+    paint.rect_filled(rect, theme::ROUND, theme::BACK);
+    paint.image(tex.id(), Rect::from_center_size(rect.center(), tex.resolution_vec2() * k), all, Color32::WHITE);
 }
 
 /// The moment moves under the mouse, as soon as its pictures are there.
@@ -408,21 +457,13 @@ fn play(ed: &Editor, ui: &Ui, paint: &Painter, st: &mut State, f: &Moment, m: &M
             Msg::Do(Box::new(move |ed| {
                 let (ctx, now) = (ed.ctx.clone(), ed.ctx.input(|i| i.time));
                 let Some(r) = ed.footage.reel.as_mut().filter(|r| r.of == of) else { return };
-                let load = |f: &crate::media::Frame| {
-                    let image = egui::ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data);
-                    ctx.load_texture("moment", image, Default::default())
-                };
-                (r.frames, r.since) = (Some(frames.iter().map(load).collect()), now);
+                (r.frames, r.since) = (Some(frames.iter().map(|f| load(&ctx, f)).collect()), now);
             }))
         });
     }
     let Some(r) = &st.reel else { return };
     let Some(frames) = r.frames.as_ref().filter(|f| !f.is_empty()) else { return };
-    let tex = &frames[((now - r.since) * FOOTAGE_RATE as f64) as usize % frames.len()];
-    let k = (rect.size() / tex.resolution_vec2()).min_elem();
-    let whole = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
-    paint.rect_filled(rect, theme::ROUND, theme::BACK);
-    paint.image(tex.id(), Rect::from_center_size(rect.center(), tex.resolution_vec2() * k), whole, Color32::WHITE);
+    whole(paint, rect, &frames[((now - r.since) * FOOTAGE_RATE as f64) as usize % frames.len()]);
     ui.ctx().request_repaint_after(Duration::from_secs_f64(1.0 / FOOTAGE_RATE as f64));
 }
 

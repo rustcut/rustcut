@@ -191,17 +191,20 @@ impl Shop {
     fn closed(&self) -> Option<PathBuf> {
         self.of_project().find(|f| !f.opened).map(|f| f.m.path.clone())
     }
-    fn next(&self) -> Option<PathBuf> {
+    /// What to look through now: a film, or as many photos as there are threads.
+    fn next(&self) -> Vec<PathBuf> {
         if self.rest || self.leaving || self.broken || !here() {
-            return None;
+            return vec![];
         }
-        self.of_project().find(|f| f.opened && !f.done && f.failed.is_none()).map(|f| f.m.path.clone())
+        let mut left = self.of_project().filter(|f| f.opened && !f.done && f.failed.is_none()).peekable();
+        let many = if left.peek().is_some_and(|f| f.m.still) { threads() } else { 1 };
+        left.take_while(|f| f.m.still || many == 1).take(many).map(|f| f.m.path.clone()).collect()
     }
     /// Have somebody look when there is something to look at.
     fn begin(&mut self) {
         if self.running {
             NEWS.notify_all();
-        } else if self.closed().is_some() || self.next().is_some() {
+        } else if self.closed().is_some() || !self.next().is_empty() {
             self.running = true;
             std::thread::spawn(|| {
                 let r = std::panic::catch_unwind(work);
@@ -344,7 +347,7 @@ fn work() {
     step_back();
     loop {
         let mut s = shop();
-        let path = loop {
+        let paths = loop {
             while let Some(path) = s.closed() {
                 // the disk may be asleep, nobody should wait for that
                 let Some(mut f) = s.film(&path).map(|f| Film::new(&f.m)) else { break };
@@ -354,12 +357,13 @@ fn work() {
                 s.change(&path).into_iter().for_each(|old| *old = std::mem::replace(&mut f, Film::new(&old.m)));
                 NEWS.notify_all();
             }
-            if let Some(path) = s.next() {
-                break path;
+            let next = s.next();
+            if !next.is_empty() {
+                break next;
             }
             let (next, late) = NEWS.wait_timeout(s, STAY).unwrap();
             s = next;
-            if s.leaving || late.timed_out() && s.closed().is_none() && s.next().is_none() {
+            if s.leaving || late.timed_out() && s.closed().is_none() && s.next().is_empty() {
                 return;
             }
         };
@@ -370,11 +374,19 @@ fn work() {
             s.broken = here();
             return;
         };
-        if let Err(e) = look_through(&net, &path)
-            && let Some(f) = shop().change(&path)
-        {
-            f.failed = Some(e);
-        }
+        std::thread::scope(|s| {
+            for path in &paths {
+                let net = &net;
+                s.spawn(move || {
+                    step_back();
+                    if let Err(e) = look_through(net, path)
+                        && let Some(f) = shop().change(path)
+                    {
+                        f.failed = Some(e);
+                    }
+                });
+            }
+        });
         NEWS.notify_all();
     }
 }
@@ -455,7 +467,7 @@ fn go_on(path: &Path) -> bool {
 }
 
 fn pass(net: &Arc<Net>, m: &Media, spec: &Spec, hwaccel: bool, gap: Option<f64>) -> Result<Pass, String> {
-    let (n, mut c) = (threads(), ffmpeg());
+    let (n, mut c) = (if m.still { 1 } else { threads() }, ffmpeg());
     c.args(["-threads", &n.to_string()]);
     if gap.is_some() {
         c.args(["-skip_frame", "nokey"]);
@@ -564,17 +576,31 @@ fn picture(m: &Media, secs: f64) -> Result<Vec<u8>, String> {
     Some(out.stdout).filter(|d| d.len() == SIDE * SIDE * 3).ok_or_else(|| tf!("{} could not be read", m.name))
 }
 
+/// all of the picture, `CARD` pixels along its longer side
+fn card_spec(m: &Media, secs: f64) -> Spec {
+    const CARD: f64 = 320.0;
+    let k = CARD / m.w.max(m.h).max(1) as f64;
+    let [w, h] = [m.w, m.h].map(|v| ((v as f64 * k / 2.0).round() as u32 * 2).max(2));
+    Spec { fps: Fps { num: FOOTAGE_RATE, den: 1 }, w, h, alpha: true, ..spec(m, secs) }
+}
+/// The picture of a file at this second, for a card.
+pub fn footage_picture(m: &Media, secs: f64) -> Option<Frame> {
+    cards(card_spec(m, secs), 1).pop()
+}
+fn cards(s: Spec, many: usize) -> Vec<Frame> {
+    let (w, h) = (s.w, s.h);
+    let mut c = ffmpeg();
+    c.args(["-threads", "2"]);
+    let mut c = s.filtered(c, 0, false, None, ",format=rgba");
+    c.args(["-frames:v", &many.to_string(), "-f", "rawvideo", "pipe:1"]);
+    let Ok(out) = within(c, Duration::from_secs(20)) else { return vec![] };
+    out.stdout.chunks_exact((w * h * 4) as usize).map(|f| Frame { w, h, rgba: true, data: f.to_vec() }).collect()
+}
+
 /// A moment as it moves, for the card under the mouse: small pictures, `FOOTAGE_RATE` a second and three seconds at most.
 pub fn footage_reel(m: &Media, f: &Moment) -> Vec<Frame> {
     const MOST: f64 = 3.0;
     let from = (f.at - MOST / 2.0).min(f.to - MOST).max(f.from);
-    let k = 320.0 / m.w.max(m.h).max(1) as f64;
-    let [w, h] = [m.w, m.h].map(|v| ((v as f64 * k / 2.0).round() as u32 * 2).max(2));
-    let s = Spec { fps: Fps { num: FOOTAGE_RATE, den: 1 }, w, h, alpha: true, ..spec(m, from) };
-    let many = ((f.to - from).clamp(0.1, MOST) * FOOTAGE_RATE as f64).ceil();
-    let mut c = s.filtered(ffmpeg(), 0, false, None, ",format=rgba");
-    c.args(["-frames:v", &many.to_string(), "-f", "rawvideo", "pipe:1"]);
-    let Ok(out) = within(c, Duration::from_secs(20)) else { return vec![] };
-    out.stdout.chunks_exact((w * h * 4) as usize).map(|f| Frame { w, h, rgba: true, data: f.to_vec() }).collect()
+    cards(card_spec(m, from), ((f.to - from).clamp(0.1, MOST) * FOOTAGE_RATE as f64).ceil() as usize)
 }
 pub const FOOTAGE_RATE: u32 = 12;

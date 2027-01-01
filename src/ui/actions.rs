@@ -593,7 +593,7 @@ impl Action {
             Action::RippleDelete => "extract ripple",
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
-            Action::FindFootage => "search what is seen in picture content describe visual media intelligence intellisearch ai smart look for",
+            Action::FindFootage => "describe seen content visual media intelligence intellisearch ai smart scene",
             Action::FindLike => "similar shots same looks alike more picture visual search ai",
             Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
             Action::FindHighlights => {

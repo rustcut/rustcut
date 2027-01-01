@@ -511,20 +511,19 @@ fn find(
             out.push(Line::Unheard);
         }
     }
+    // There is always something that comes closest. Behind all that fits by its name, so nothing moves when it comes a moment later
+    if let Some(n) = seen.filter(|n| *n > 0) {
+        out.push(Line::Head(Group::Seen.name()));
+        out.extend((0..n.min(FEW)).map(Line::Moment));
+        if n > FEW {
+            out.push(Line::More(Group::Seen, n - FEW));
+        }
+    }
     if said.1 && said.0.is_empty() {
         out.extend([Line::Head(Group::Said.name()), Line::Unheard]);
     }
-    // There is always something that comes closest. Behind all that fits by its name, so nothing moves when it comes a moment later
-    match seen {
-        Some(0) => {}
-        Some(n) => {
-            out.push(Line::Head(Group::Seen.name()));
-            out.extend((0..n.min(FEW)).map(Line::Moment));
-            if n > FEW {
-                out.push(Line::More(Group::Seen, n - FEW));
-            }
-        }
-        None => out.extend([Line::Head(Group::Seen.name()), Line::Unseen]),
+    if seen.is_none() {
+        out.extend([Line::Head(Group::Seen.name()), Line::Unseen]);
     }
     if let Some(i) = sounds {
         out.extend([Line::Head(Group::Elsewhere.name()), Line::Hit(i)]);
@@ -607,7 +606,8 @@ impl Search {
         let Some(a) = &self.footage else { return };
         self.shown = a.edition;
         self.moments = a.found.iter().filter_map(|f| Some((f.clone(), ed.media_of_moment(f)?.clone()))).collect();
-        let at = self.lines.get(self.at).copied();
+        // who has not chosen a line yet stays on the first
+        let at = self.lines.get(self.at).copied().filter(|_| self.at > 1);
         self.again(&ed.settings.searched);
         self.at = at.and_then(|l| self.lines.iter().position(|o| *o == l)).unwrap_or(0);
         self.step(0);
@@ -808,7 +808,9 @@ fn list(ed: &mut Editor, ui: &mut Ui, s: &mut Search, moved: bool) -> Option<usi
                 continue;
             }
             if let Line::Moment(i) = line {
-                seen(ed, ui.painter(), rect, &s.moments[i]);
+                let mut st = std::mem::take(&mut ed.footage);
+                seen(ed, &mut st, ui.painter(), rect, &s.moments[i]);
+                ed.footage = st;
                 continue;
             }
             if let Line::Unheard | Line::Unseen = line {
@@ -906,9 +908,9 @@ fn sentence(ed: &Editor, paint: &Painter, rect: Rect, t: &Talks, q: &Quote) {
 }
 
 /// a moment with its picture, file and time
-fn seen(ed: &Editor, paint: &Painter, rect: Rect, (f, m): &(Moment, Media)) {
+fn seen(ed: &Editor, st: &mut find_footage::State, paint: &Painter, rect: Rect, (f, m): &(Moment, Media)) {
     let pic = Rect::from_min_size(rect.min + vec2(8.0, 3.0), vec2(71.0, 40.0));
-    find_footage::still(ed, paint, pic, m, f.at);
+    st.picture(ed, paint, pic, m, f.at);
     let (left, wide) = (pic.right() + 12.0, rect.right() - pic.right() - 22.0);
     widgets::elide(paint, pos2(left, rect.top() + 15.0), wide, &m.shown(), theme::BODY, theme::TEXT);
     let time = if m.still { t!("Picture").to_string() } else { tf!("{} to {}", widgets::clock(f.from), widgets::clock(f.to)) };
