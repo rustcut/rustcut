@@ -291,3 +291,26 @@ fn the_box_of_a_text_goes_with_the_mouse() {
         assert_eq!(size(&s), own);
     }
 }
+
+#[test]
+fn the_picture_before_the_effects_is_kept_beside_the_other() {
+    let gpu = Gpu::headless().unwrap();
+    let mut r = Renderer::new(gpu.clone());
+    let mut p = Project::default();
+    let mut c = MATERIAL_PRESETS.iter().find(|m| m.name == "Colour bars").unwrap().clip(p.fps, 0);
+    let id = c.add_effect(EffectKind::find("colour").unwrap());
+    let s = c.effect(id).unwrap().slot("exposure", 0).unwrap();
+    c.anim_mut(s).unwrap().v = -3.0;
+    p.tracks[0].clips.push(Clip { id: 1, ..c });
+    let (p, mut before) = (Arc::new(p), super::Before::default());
+    let plain = before.project(&p);
+    assert!(Arc::ptr_eq(&plain, &before.project(&p)), "it is made once");
+    let read = |r: &mut Renderer| r.grab(false).read(&gpu).unwrap().iter().map(|v| *v as u64).sum::<u64>();
+    r.draw(&plain, 0, (64, 36), true);
+    assert!(r.keep(&mut before.tex) && !r.keep(&mut before.tex));
+    let bright = read(&mut r);
+    r.draw(&p, 0, (64, 36), true);
+    assert!(read(&mut r) < bright);
+    r.target = before.tex.take().unwrap();
+    assert_eq!(read(&mut r), bright, "the copy does not change with the next picture");
+}

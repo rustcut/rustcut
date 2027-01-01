@@ -50,6 +50,7 @@ pub enum Action {
     CloseAllGaps,
     JoinCuts,
     AroundCut,
+    BeforeAfter,
     MatchColour,
     Lift,
     Extract,
@@ -223,6 +224,7 @@ impl Action {
             CloseAllGaps,
             JoinCuts,
             AroundCut,
+            BeforeAfter,
             MatchColour,
             Lift,
             Extract,
@@ -404,6 +406,7 @@ impl Action {
             Action::CloseGaps => ("Close the gaps on this track", "Alt+G"),
             Action::CloseAllGaps => ("Close the gaps in all tracks", "Shift+G"),
             Action::JoinCuts => ("Take away cuts that cut nothing", ""),
+            Action::BeforeAfter => ("Before and after the effects, side by side", ""),
             Action::AroundCut => ("Play around the cut, again and again", "Shift+Space"),
             Action::MatchColour => ("Match the colours to the clip beside it", ""),
             Action::Lift => ("Remove the range, leave a gap", "Semicolon"),
@@ -557,6 +560,7 @@ impl Action {
             Action::SelectSameFile => "source media",
             Action::SelectSameColor => "color label",
             Action::SelectSameEffect => "shared effects audio video",
+            Action::BeforeAfter => "compare split screen original without effects grade",
             Action::AroundCut => "loop repeat preview edit trim playback",
             Action::MatchColour => "color colour grade same look camera similar copy tone balance",
             Action::JoinCuts => "through edits join clips heal merge unsplit",
@@ -947,6 +951,7 @@ impl Editor {
                 self.save_settings();
             }
             Action::MatchColour => self.match_colour(),
+            Action::BeforeAfter => self.overlay.split = !self.overlay.split,
             Action::AroundCut if self.around.is_some() => self.play(0.0),
             Action::AroundCut => self.play_around_cut(),
             Action::JoinCuts => {

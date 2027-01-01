@@ -6328,6 +6328,9 @@ msgstr "Закрыть промежутки на всех дорожках"
 msgid "Take away cuts that cut nothing"
 msgstr "Убрать лишние склейки"
 
+msgid "Before and after the effects, side by side"
+msgstr "До и после эффектов, рядом"
+
 msgid "Play around the cut, again and again"
 msgstr "Крутить место вокруг склейки"
 
@@ -6756,6 +6759,9 @@ msgstr "цвет метка"
 
 msgid "shared effects audio video"
 msgstr "общие эффекты звук видео"
+
+msgid "compare split screen original without effects grade"
+msgstr "сравнить до после разделить экран оригинал без эффектов"
 
 msgid "loop repeat preview edit trim playback"
 msgstr "петля повтор склейка подрезка просмотр"
@@ -12858,6 +12864,12 @@ msgstr "Идёт запись"
 msgid "Drag, turn or scale a clip to record how it moves"
 msgstr "Тяните, поворачивайте или увеличивайте клип, движение запишется"
 
+msgid "Without effects"
+msgstr "Без эффектов"
+
+msgid "With effects"
+msgstr "С эффектами"
+
 msgid "Drop videos, pictures or music here"
 msgstr "Перетащите сюда видео, картинки или музыку"
 
@@ -14972,6 +14984,9 @@ msgstr "Что закроет приложение"
 
 msgid "Buttons and texts of the app lie over the red part. Keep faces, titles and captions out of it"
 msgstr "Поверх красного лежат кнопки и надписи приложения. Лица, титры и субтитры держите вне его"
+
+msgid "Drag the line over the picture"
+msgstr "Линию можно таскать по картинке"
 
 msgid "Loop   {}"
 msgstr "Повтор   {}"

@@ -34,6 +34,8 @@ pub struct Overlay {
     pub meter: bool,
     /// a 360° timeline as somebody sees it who looks around in it, and not all of it at once
     pub around: bool,
+    /// without effects on the left of a line, and with them on the right
+    pub split: bool,
 }
 
 /// project, frame, size, speed, whether it had to be quick, and the state of the effects from files
@@ -65,6 +67,32 @@ pub struct Screen {
     level: [meter::Level; 2],
     /// what the window was last told
     full: bool,
+    before: Before,
+}
+
+/// The picture without effects, for the left side.
+#[derive(Default)]
+struct Before {
+    /// a project, and the same without effects
+    of: Option<(Arc<Project>, Arc<Project>)>,
+    tex: Option<eframe::wgpu::Texture>,
+    id: Option<egui::TextureId>,
+    /// where the line is, from 0 to 1
+    at: Option<f32>,
+    on: bool,
+}
+
+impl Before {
+    fn project(&mut self, p: &Arc<Project>) -> Arc<Project> {
+        if let Some((_, plain)) = self.of.as_ref().filter(|o| Arc::ptr_eq(&o.0, p)) {
+            return plain.clone();
+        }
+        let mut q = (**p).clone();
+        q.tracks.iter_mut().flat_map(|t| &mut t.clips).for_each(|c| c.effects.clear());
+        let plain = Arc::new(q);
+        self.of = Some((p.clone(), plain.clone()));
+        plain
+    }
 }
 
 impl Screen {
@@ -86,6 +114,7 @@ impl Screen {
             looked: None,
             level: Default::default(),
             full: false,
+            before: Before::default(),
         }
     }
 
@@ -122,7 +151,8 @@ impl Screen {
         // The window is drawn whenever the mouse moves over it. The picture stays the same, and it can be a lot of work
         let same = |s: &Shown| Arc::ptr_eq(&s.0, &now.0) && (s.1, s.2, s.3, s.4, s.5) == (now.1, now.2, now.3, now.4, now.5);
         let now_globe = now.0.globe;
-        let mut drawn = !self.shown.as_ref().is_some_and(same);
+        let split = ed.overlay.split && !ed.fullscreen;
+        let mut drawn = !self.shown.as_ref().is_some_and(same) || split != self.before.on;
         // A new effect has to be built by the driver first. Until then the last picture stays, and the window goes on
         if drawn && !ed.renderer.warm_for(&now.0, head, ed.renderer.footage.unwrap_or(size)) {
             ed.ctx.request_repaint_after(std::time::Duration::from_millis(30));
@@ -134,6 +164,19 @@ impl Screen {
         if drawn {
             ed.renderer.quick = quick;
             let crowded = ed.renderer.crowded().to_vec();
+            self.before.on = split;
+            if split {
+                let plain = self.before.project(&now.0);
+                ed.renderer.draw(&plain, head, size, false);
+                if ed.renderer.keep(&mut self.before.tex)
+                    && let Some(t) = &self.before.tex
+                {
+                    let mut r = self.state.renderer.write();
+                    self.before.id.take().iter().for_each(|old| r.free_texture(old));
+                    let view = t.create_view(&Default::default());
+                    self.before.id = Some(r.register_native_texture(&self.state.device, &view, wgpu::FilterMode::Linear));
+                }
+            }
             let ready = ed.renderer.draw(&now.0, head, size, false);
             if crowded != ed.renderer.crowded() {
                 ed.ctx.request_repaint(); // the panel that says so may be drawn before the player
@@ -262,6 +305,9 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     let head = shown(ed);
     let tex = screen.draw(ed, head);
     picture(&painter, tex, view.canvas);
+    if let Some(id) = screen.before.id.filter(|_| screen.before.on && !around) {
+        beside(screen, id, view.canvas, ui, &painter);
+    }
     handles::overlays(ed.overlay, view.canvas, &painter);
     pipette::first_guess(ed);
     draw::dropped(ed, &r, view, &painter);
@@ -306,6 +352,30 @@ pub fn show(ed: &mut Editor, screen: &mut Screen, ui: &mut egui::Ui) {
     }
     crate::ui::music::overlay(ed, &painter, area);
     meter::show(ed, &mut screen.level, ui, all);
+}
+
+/// The picture without effects up to a line that can be moved.
+fn beside(screen: &mut Screen, id: egui::TextureId, canvas: Rect, ui: &mut egui::Ui, painter: &egui::Painter) {
+    let at = screen.before.at.get_or_insert(0.5);
+    let line = |at: f32| canvas.left() + canvas.width() * at;
+    let hold = Rect::from_x_y_ranges(line(*at) - 6.0..=line(*at) + 6.0, canvas.y_range()).intersect(painter.clip_rect());
+    let r = ui.interact(hold, ui.scope_id().with("before and after"), Sense::drag()).on_hover_cursor(CursorIcon::ResizeHorizontal);
+    if let Some(p) = r.interact_pointer_pos() {
+        *at = ((p.x - canvas.left()) / canvas.width()).clamp(0.02, 0.98);
+    }
+    let x = line(*at);
+    let left = painter.with_clip_rect(painter.clip_rect().intersect(canvas.with_max_x(x)));
+    picture(&left, id, canvas);
+    painter.vline(x, canvas.y_range(), egui::Stroke::new(3.0, theme::BACK));
+    painter.vline(x, canvas.y_range(), egui::Stroke::new(1.0, theme::TEXT));
+    let (before, after) = (t!("Without effects"), t!("With effects"));
+    for (word, side) in [(before, -1.0), (after, 1.0)] {
+        let text = painter.layout_no_wrap(word.into(), theme::SMALL, theme::TEXT);
+        let size = text.size() + vec2(12.0, 6.0);
+        let back = Rect::from_center_size(pos2(x + side * (size.x / 2.0 + 8.0), canvas.bottom() - size.y / 2.0 - 8.0), size);
+        painter.rect_filled(back, theme::ROUND, theme::BACK.gamma_multiply(0.8));
+        painter.galley(back.min + vec2(6.0, 3.0), text, theme::TEXT);
+    }
 }
 
 /// Nothing to see yet, so say how to begin. Files dropped anywhere in the window land on the timeline.

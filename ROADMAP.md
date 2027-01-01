@@ -260,7 +260,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 - [x] Grading steps you can stack, switch off, mix and reorder
 - [x] LUTs: import, preview, strength and export
 - [ ] Film looks with grain, halation and bloom. *So far: 28 ready-made looks on your own footage, with grain and glow, no halation.*
-- [ ] Saved looks, still gallery and split screen comparison. *So far: saved looks.*
+- [ ] Saved looks, still gallery and split screen comparison. *So far: all but the gallery. Before and after is in the menu of the player.*
 - [ ] Grade a clip, a group, a track or the whole timeline
 
 **Measure and manage**
