@@ -113,6 +113,12 @@ fn the_old_picture_goes_as_far_as_the_new_one_moves() {
     q.clip_mut(new).unwrap().src_in = 0.8;
     set(q.clip_mut(new).unwrap(), TRANS, &[("through", 0.0), ("heal", 0.0)]);
     assert!((edges(&s.of(&q, 50))[0] - 320.0).abs() <= 2.0);
+    // and the finished file
+    let out = crate::export::tests::go(&p, &d.join("out.mp4"), |_| ()).unwrap();
+    let mut done = Project { w: SIZE.0, h: SIZE.1, ..Default::default() };
+    put(&mut done, 0, &out, 0, 90, 0);
+    let off = far(&s.of(&done, 61), &played[31], W, 1);
+    assert!(off < 3.0, "exported: {off}");
     // it begins as the old one and ends as the new one
     let mut plain = s.p.clone();
     plain.clip_mut(new).unwrap().trans = None;
@@ -147,13 +153,13 @@ fn a_moment_repeats_its_movement() {
     let id = put(&mut s.p, 0, &film(&d, [4, -2]), 0, 60, 0);
     let plain: Vec<Vec<u8>> = (0..60).map(|f| s.shot(f)).collect();
     let e = s.p.clip_mut(id).unwrap().add_effect(EffectKind::find(MOSH).unwrap());
-    set(s.p.clip_mut(id).unwrap(), e, &[("push", 1.0), ("start", 0.3), ("every", 0.0), ("hold", 1.0), ("heal", 0.4)]);
-    for f in [0, 5, 8, 51, 59] {
+    set(s.p.clip_mut(id).unwrap(), e, &[("push", 1.0), ("start", 0.3), ("every", 0.0), ("hold", 0.7), ("heal", 0.4)]);
+    for f in [0, 5, 8, 42, 59] {
         assert!(s.shot(f) == plain[f as usize], "nothing happens at {f}");
     }
     // the picture of frame 9 goes along with the film, and as far again as that went in its first step
     let inner = |v: &[u8]| -> Vec<u8> { (60..300).flat_map(|y| v[(y * W + 260) * 4..(y * W + 600) * 4].to_vec()).collect() };
-    for n in [1, 10, 24] {
+    for n in [1, 10, 19] {
         let got = s.shot(9 + n);
         let off = |dx: i64, dy: i64| -> u64 {
             let all = (60..250).step_by(3).flat_map(|y| (280..600).step_by(3).map(move |x| (y, x)));
@@ -171,20 +177,20 @@ fn a_moment_repeats_its_movement() {
     set(s.p.clip_mut(id).unwrap(), e, &[("push", 2.0)]);
 
     // the same in the second half of a clip that was cut, in a compound clip, and at another size
-    let whole: Vec<Vec<u8>> = [30, 44].map(|f| s.shot(f)).into();
+    let whole: Vec<Vec<u8>> = [27, 36].map(|f| s.shot(f)).into();
     let mut p = s.p.clone();
-    p.split(id, 20).unwrap();
-    assert!(s.of(&p, 30) == whole[0] && s.of(&p, 44) == whole[1]);
+    p.split(id, 18).unwrap();
+    assert!(s.of(&p, 27) == whole[0] && s.of(&p, 36) == whole[1]);
     let mut p = s.p.clone();
     p.make_compound(&[id].into()).unwrap();
-    assert!(far(&s.of(&p, 30), &whole[0], W, 1) < 0.6);
+    assert!(far(&s.of(&p, 27), &whole[0], W, 1) < 0.6);
     // the movement inside of a compound clip is found too
     let mut p = s.p.clone();
     p.clip_mut(id).unwrap().effects.clear();
     let (outer, _) = p.make_compound(&[id].into()).unwrap();
     let c = p.clip_mut(outer).unwrap();
     c.effects = s.p.clip(id).unwrap().effects.clone();
-    let got = s.of(&p, 30);
+    let got = s.of(&p, 27);
     let off = far(&inner(&got), &inner(&whole[0]), 340, 1);
     assert!(off < 3.0, "around a compound clip: {off}");
 
@@ -192,7 +198,7 @@ fn a_moment_repeats_its_movement() {
     set(s.p.clip_mut(id).unwrap(), e, &[("amount", 0.0)]);
     assert!(s.shot(30) == plain[30]);
     set(s.p.clip_mut(id).unwrap(), e, &[("amount", 1.0)]);
-    let off: Vec<f32> = [38, 42, 46, 49].map(|f| far(&s.shot(f), &plain[f as usize], W, 1)).into();
+    let off: Vec<f32> = [28, 32, 36, 40].map(|f| far(&s.shot(f), &plain[f as usize], W, 1)).into();
     assert!(off.windows(2).all(|w| w[1] < w[0]) && off[3] < off[0] * 0.4, "{off:?}");
     clear(&d);
 }

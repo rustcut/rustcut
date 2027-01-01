@@ -38,9 +38,12 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a new effect, transition or sound effect somebody asked for | `ed.settings.defaults().effect(kind)`, `ed.new_turn(key)`, `defaults().sound(name)`: with what they have made the default. A clip that was just added and is selected: `ed.dress_new()` |
 | background work | `ed.spawn(\|\| Msg::...)`, the answer arrives in `Editor::receive`. With numbers of clips or files in it: `ed.spawn_here`, it is dropped when another project is open by then |
 | show a change in the player while the mouse is on it | `ed.try_on(&ids, \|clip\| ...)` in every frame, nothing is changed |
+| an effect that goes by another track or a file | `VisualEffect::guide`, the shader gets that picture in the place of the mask in every pass but the last, `chain.given` |
+| how a clip moves from one of its frames to the next | `moves_in` in render/renderer/mosh.rs, in blocks, found once in the background |
+| an effect with values of its own as a card | an entry in `READY` (model/ready.rs), values that follow the beat too |
 | what an effect does to a small picture | `renderer.effect_picture` |
 | a new kind of card in the library | `Card::plus` for the click, a `put` that adds it without the panel, and a variant of `What` in ui/search.rs |
-| effects as a clip of their own | `ed.add_layer(&effects, None)` at the playhead, one to drop somewhere: `Clip::layer` |
+| effects as a clip of their own | `ed.add_layer(Clip::layer(fps, &effects), None)` at the playhead, one to drop somewhere: `Clip::layer` |
 | tell the user | `ed.say("...")`, a problem: `ed.complain("...")` |
 | a text on the screen, in every language | plain English and `tools/lang.py wrap`, see "A text on the screen" |
 | a large file a tool needs, a model for example | an entry in `fetch::ALL`, `fetching::show(ed, ui, &item)` draws its button, bar and errors, `item.path()` is where it is once it is whole and right. Never fetch anything without that button |
@@ -297,6 +300,8 @@ One entry in `Edit::ALL` (model/edits.rs): a function that puts ordinary effects
 - Move the picture with the effect `move` ("Zoom and shake") and not with values of the clip: it goes on mirrored at its edges, so there is never a black one, and it works on adjustment layers. `no_edit_shows_a_black_edge` tries every frame.
 - `m.pace` says how fast at which second of the clip. What is slow is made up for by what is quick, so the clip shows the same part of its file in the same time, and its neighbours stay where they are.
 - `SHEET="one.mp4 other.mp4" cargo test sheet_of_edits -- --ignored` draws twelve moments of each into `shots/edit-*.png`, `ONLY=phonk` one, `TALL=1` upright, `STRONG=2`. Use real footage, on colour bars everything looks alike.
+
+`FOOTAGE="one.mp4 other.mp4" cargo test moshes_on_footage -- --ignored` draws a datamosh cut beside a file whose key frame ffmpeg took out.
 
 `sheet_of_animations` does the same for the ready-made animations, `NEW=1` for the last ones.
 

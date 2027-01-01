@@ -1909,9 +1909,11 @@ fn speed_of_looks() {
     let clip = put(&mut moving, 0, &film, 0, 80, 0);
     let plain_film = time(&moving, 60);
     for k in EffectKind::all().filter(|k| wanted(k.key)) {
-        let (mut p, id, plain) = if k.looks_back() { (moving.clone(), clip, plain_film) } else { (p.clone(), back, plain) };
+        let films = k.looks_back() || k.key == MOSH;
+        let (mut p, id, plain) = if films { (moving.clone(), clip, plain_film) } else { (p.clone(), back, plain) };
         p.clip_mut(id).unwrap().add_effect(k);
-        rows.push((time(&p, if k.looks_back() { 60 } else { 30 }) - plain, k.key.into()));
+        let at = if k.key == MOSH { 30 } else { 60 };
+        rows.push((time(&p, if films { at } else { 30 }) - plain, k.key.into()));
     }
     for k in TransKind::all().filter(|k| wanted(k.look.key)) {
         let mut p = p.clone();
