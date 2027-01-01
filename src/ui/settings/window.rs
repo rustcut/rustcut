@@ -542,16 +542,22 @@ fn updates(ed: &mut Editor, find: Find, ui: &mut Ui) {
 }
 
 fn ai(ed: &mut Editor, find: Find, ui: &mut Ui) {
+    let alone = find.list.is_none() && find.words.is_empty();
+    if alone {
+        mcp::heading(ui);
+    }
     let about = t!(
-        "An assistant such as Claude can see and edit the open project while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing listens. The technology is called MCP"
+        "An assistant such as Claude works on it while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing can connect"
     );
-    row(ui, find, mcp::NAME, about, |ui| {
+    row(ui, find, mcp::SWITCH, about, |ui| {
         ui.checkbox(&mut ed.settings.ai, "");
         usual(ui, &mut ed.settings.ai, &USUAL.ai);
     });
     let about = t!("It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others");
-    row(ui, find, "Folders for the AI", about, |ui| mcp::folders(ed, ui));
-    if find.list.is_none() && find.words.is_empty() {
+    row(ui, find, "Folders for the AI", about, |ui| mcp::add_folder(ed, ui));
+    if alone {
+        mcp::folders(ed, ui);
+        group(ui, find, "Connect a program");
         mcp::help(ed, ui);
     }
 }

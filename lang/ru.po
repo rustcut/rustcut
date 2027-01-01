@@ -1209,11 +1209,6 @@ msgstr "Хайлайт"
 msgid "Highlights"
 msgstr "Света"
 
-# ---------- lib.rs ----------
-
-msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
-msgstr ""
-
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -9401,7 +9396,7 @@ msgid "The timeline is still being written. Wait for it, or stop that first"
 msgstr "Таймлайн ещё сохраняется. Подождите или сначала остановите это"
 
 msgid "The AI is still exporting. Wait for it, or end it with the button at the top"
-msgstr ""
+msgstr "ИИ ещё экспортирует видео. Дождитесь конца или отключите его кнопкой вверху"
 
 msgid "An export is still running"
 msgstr "Экспорт ещё идёт"
@@ -13137,73 +13132,61 @@ msgstr "{}  {:.1} LUFS, пик {:.1} дБ"
 # ---------- ui/mcp.rs ----------
 
 msgid "Control by an AI"
-msgstr ""
+msgstr "Управление через ИИ"
 
-msgid "rustcut has asked the person whether you may edit, and there is no answer yet. Nothing was done. Tell them to answer in the window of rustcut, then try again."
-msgstr ""
-
-msgid "The person does not want you to edit this project. You may still read it. Do not try again until they ask you to."
-msgstr ""
-
-msgid "There is nothing of yours to take back, or the person has changed something since. They can undo with Ctrl+Z"
-msgstr ""
+msgid "Let it see and edit the open project"
+msgstr "Разрешить ИИ смотреть и менять открытый проект"
 
 msgid "Programs can't reach rustcut: {e}"
-msgstr ""
+msgstr "Программы не могут подключиться к rustcut: {e}"
 
 msgid "An AI"
-msgstr ""
+msgstr "ИИ"
 
 msgid "End the connection to {name}"
-msgstr ""
+msgstr "Отключить {name}"
 
 msgid "End the connection"
-msgstr ""
+msgstr "Отключить"
 
 msgid "This AI sees the open project and can edit it. {key} takes back what it does"
-msgstr ""
+msgstr "Этот ИИ видит открытый проект и может его менять. {key} отменяет то, что он сделал"
 
 msgid "{name} has no access any more"
-msgstr ""
+msgstr "{name}: доступ закрыт"
 
 msgid "Listening"
 msgstr "Прослушивание"
 
 msgid "Looking through the video"
-msgstr ""
+msgstr "Просмотр видео"
 
 msgid "May {name} edit this project?"
-msgstr ""
+msgstr "Разрешить {name} менять этот проект?"
 
 msgid "It cuts, adds and exports until it's done or you end it with the button at the top. You see every change, and {key} takes it back. It can't delete or replace files."
-msgstr ""
+msgstr "Он сможет резать, добавлять и экспортировать, пока не закончит или пока вы не отключите его кнопкой вверху. Вы видите каждое изменение, {key} его отменяет. Удалить или заменить файлы он не может."
 
 msgid "The name is what the program calls itself."
-msgstr ""
+msgstr "Так программа называет себя сама."
 
 msgid "Allow"
-msgstr ""
+msgstr "Разрешить"
 
 msgid "Only let it read"
-msgstr ""
-
-msgid "claude mcp add rustcut -- {} mcp"
-msgstr ""
-
-msgid "Connect a program"
-msgstr ""
+msgstr "Разрешить только смотреть"
 
 msgid "Claude Code: run this once in a terminal, then start Claude Code again"
-msgstr ""
+msgstr "Claude Code: выполните это один раз в терминале и запустите Claude Code заново"
 
 msgid "Claude Desktop and other programs: put this into their file for MCP servers"
-msgstr ""
+msgstr "Claude Desktop и другие программы: вставьте это в их файл с серверами MCP"
 
 msgid "Then open your project here and ask it for something, for example: \"Take out the pauses and put captions on it\". Leave rustcut open while it works."
-msgstr ""
+msgstr "Затем откройте здесь проект и попросите о чём-нибудь, например: «Убери паузы и добавь субтитры». Пока ИИ работает, не закрывайте rustcut."
 
 msgid "Add a folder"
-msgstr ""
+msgstr "Добавить папку"
 
 # ---------- ui/mixer/effects.rs ----------
 
@@ -15193,14 +15176,17 @@ msgstr "Ключ Freesound"
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "В системе нет связки ключей, поэтому ключ и прокси хранятся в файле настроек, который можете прочитать только вы"
 
-msgid "An assistant such as Claude can see and edit the open project while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing listens. The technology is called MCP"
-msgstr ""
+msgid "An assistant such as Claude works on it while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing can connect"
+msgstr "Помощник вроде Claude монтирует у вас на глазах. Всё, что он запросит, то есть слова и кадры из вашего видео, уходит компании, которая его сделала. Больше ничего не отправляется, а пока это выключено, подключиться нельзя"
 
 msgid "It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others"
-msgstr ""
+msgstr "ИИ может добавлять видео, картинки и звуки из папок проекта и его файлов. Здесь можно разрешить другие папки"
 
 msgid "Folders for the AI"
-msgstr ""
+msgstr "Папки для ИИ"
+
+msgid "Connect a program"
+msgstr "Подключить программу"
 
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "Все серые без оттенка, поэтому цвета видео рядом с ними не искажаются"

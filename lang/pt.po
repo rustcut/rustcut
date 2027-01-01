@@ -1208,11 +1208,6 @@ msgstr "Destaque"
 msgid "Highlights"
 msgstr "Realces"
 
-# ---------- lib.rs ----------
-
-msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
-msgstr ""
-
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -13136,13 +13131,7 @@ msgstr "{}  {:.1} LUFS, pico {:.1} dB"
 msgid "Control by an AI"
 msgstr ""
 
-msgid "rustcut has asked the person whether you may edit, and there is no answer yet. Nothing was done. Tell them to answer in the window of rustcut, then try again."
-msgstr ""
-
-msgid "The person does not want you to edit this project. You may still read it. Do not try again until they ask you to."
-msgstr ""
-
-msgid "There is nothing of yours to take back, or the person has changed something since. They can undo with Ctrl+Z"
+msgid "Let it see and edit the open project"
 msgstr ""
 
 msgid "Programs can't reach rustcut: {e}"
@@ -13182,12 +13171,6 @@ msgid "Allow"
 msgstr ""
 
 msgid "Only let it read"
-msgstr ""
-
-msgid "claude mcp add rustcut -- {} mcp"
-msgstr ""
-
-msgid "Connect a program"
 msgstr ""
 
 msgid "Claude Code: run this once in a terminal, then start Claude Code again"
@@ -15190,13 +15173,16 @@ msgstr "Chave do Freesound"
 msgid "Your system has no keyring for these, so they are in the settings file, which only you can read"
 msgstr "Seu sistema não tem chaveiro para isso, então fica no arquivo de configurações, que só você pode ler"
 
-msgid "An assistant such as Claude can see and edit the open project while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing listens. The technology is called MCP"
+msgid "An assistant such as Claude works on it while you watch. What it asks for, words and pictures of your video, goes to the company behind it. Nothing else does, and while this is off nothing can connect"
 msgstr ""
 
 msgid "It may add videos, pictures and sounds from the folders of the project and of its files. Here you allow it others"
 msgstr ""
 
 msgid "Folders for the AI"
+msgstr ""
+
+msgid "Connect a program"
 msgstr ""
 
 msgid "Greys without any tint, so the colours of your video look right beside them"

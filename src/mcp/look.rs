@@ -103,10 +103,16 @@ pub fn look(kit: &Kit, c: &Call) -> Answer {
         let (x, y) = ((i as u32 % cols) * (w + GAP), (i as u32 / cols) * (h + LOW + GAP));
         r.draw(&p, *f, (w, h), true);
         put(&r.grab(false).read(&r.gpu)?, (w, h), (x, y));
-        let time = TextStyle { text: format!("{} s", told(&p, *f)), size: 760.0, ..Default::default() };
-        let t = r.text_picture(&time, w, LOW);
-        let over: Vec<u8> = t.data.chunks_exact(4).flat_map(|p| [p[0].max(24), p[1].max(24), p[2].max(24), 255]).collect();
-        put(&over, (w, LOW), (x, y + h));
+        let time = TextStyle { text: format!("{} s", told(&p, *f)), size: 20.0, ..Default::default() };
+        // as large as its letters are
+        let t = r.text_picture(&time, w, 1080);
+        if t.w <= w && t.h <= LOW {
+            let over = |p: &[u8]| {
+                [0, 1, 2, 3].map(|i| if i == 3 { 255 } else { ((p[i] as u32 * p[3] as u32 + 24 * (255 - p[3] as u32)) / 255) as u8 })
+            };
+            let over: Vec<u8> = t.data.chunks_exact(4).flat_map(over).collect();
+            put(&over, (t.w, t.h), (x + (w - t.w) / 2, y + h + (LOW - t.h) / 2));
+        }
     }
     r.pool.close_unused(std::time::Duration::ZERO);
     let times: Vec<String> = frames.iter().map(|f| told(&p, *f)).collect();

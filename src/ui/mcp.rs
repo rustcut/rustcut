@@ -1,6 +1,5 @@
 //! "Control by an AI": the open window as the place where the tools of crate::mcp work. Calls come from threads of their own and
 //! wait here until nobody holds the mouse. What an assistant does is a step of undo like any other.
-use crate::lang::text_in;
 use crate::lock::Mutex;
 use crate::mcp::alone::{settled, tried};
 use crate::mcp::door::Door;
@@ -11,8 +10,7 @@ use crate::ui::files::Pick;
 use crate::ui::settings::{Section, Settings, config_dir, go};
 use crate::ui::widgets::{self, big, icon_button, icons, main, modal};
 use crate::ui::{Action, Editor, theme};
-use eframe::egui::{self, Popup, RichText, Ui, vec2};
-use std::cell::RefCell;
+use eframe::egui::{self, Popup, RichText, Ui, pos2};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::SeqCst};
@@ -20,6 +18,7 @@ use std::sync::mpsc::sync_channel;
 use std::time::{Duration, Instant};
 
 pub const NAME: &str = "Control by an AI";
+pub const SWITCH: &str = "Let it see and edit the open project";
 /// Programs give up on an answer after a minute.
 const PATIENCE: Duration = Duration::from_secs(50);
 /// so long after the last key somebody is still writing
@@ -27,7 +26,12 @@ const WRITES: f64 = 1.5;
 
 // stays English
 const BUSY: &str = "The person is using rustcut right now, or a question is open there. Nothing was done. Try again in a moment.";
+// stays English
 const ASKED: &str = "rustcut has asked the person whether you may edit, and there is no answer yet. Nothing was done. Tell them to answer in the window of rustcut, then try again.";
+// stays English
+const NOTHING_MINE: &str =
+    "There is nothing of yours to take back, or the person has changed something since. They can undo it themselves.";
+// stays English
 const NOT_ALLOWED: &str =
     "The person does not want you to edit this project. You may still read it. Do not try again until they ask you to.";
 
@@ -64,7 +68,7 @@ pub struct State {
     trouble: Option<String>,
     /// the project after each change of an assistant, for its own undo
     mine: Vec<Arc<Project>>,
-    folder: RefCell<Pick>,
+    folder: Pick,
 }
 
 /// what the tools need to know of the settings
@@ -209,9 +213,7 @@ impl Editor {
     fn undo_for_ai(&mut self) -> Result<Now, String> {
         self.commit();
         let Some(n) = self.mcp.mine.iter().rposition(|p| **p == *self.p).filter(|_| self.can_undo()) else {
-            return Err(
-                t!("There is nothing of yours to take back, or the person has changed something since. They can undo with Ctrl+Z").into()
-            );
+            return Err(NOTHING_MINE.into());
         };
         self.mcp.mine.truncate(n);
         self.undo();
@@ -310,16 +312,16 @@ pub fn sign(ed: &mut Editor, ui: &mut Ui) {
     for run in door.guests() {
         let name = called(&w, &run);
         let hint = tf!("End the connection to {name}", name = widgets::seen(&name));
-        let r = icon_button(ui, icons::X, None, "End the connection");
-        if r.on_hover_text(hint).clicked() {
+        // from right to left: the way out, and who it is
+        if icon_button(ui, icons::X, None, "End the connection").on_hover_text(hint).clicked() {
             end = Some(run.clone());
         }
         let jobs = ed.mcp.kit.iter().flat_map(|k| k.jobs.running()).collect::<Vec<_>>();
-        let text = match jobs.first() {
-            Some(j) if j.part() > 0.0 => format!("{} {:.0}%", widgets::seen(&name), (j.part() * 100.0).floor()),
-            _ => widgets::seen(&name).into_owned(),
-        };
-        let r = ui.add(big(&text));
+        let part = jobs.first().map(|j| (j.part() * 100.0).floor()).filter(|p| *p > 0.0).map_or(String::new(), |p| format!(" {p:.0}%"));
+        // room for the sign in front of the name
+        let r = ui.add(big(&format!("      {}{part}", widgets::seen(&name))));
+        icons::paint(ui.painter(), pos2(r.rect.left() + 20.0, r.rect.center().y), icons::ROBOT, icons::SIZE, theme::accent(), false);
+        ui.add_space(-6.0);
         r.clone()
             .on_hover_text(tf!("This AI sees the open project and can edit it. {key} takes back what it does", key = ed.key(Action::Undo)));
         Popup::menu(&r).show(|ui| {
@@ -337,7 +339,7 @@ pub fn sign(ed: &mut Editor, ui: &mut Ui) {
                 ui.close();
             }
             if ui.button(t!("Settings")).clicked() {
-                go(ed, Section::Ai, NAME);
+                go(ed, Section::Ai, SWITCH);
                 ui.close();
             }
         });
@@ -395,7 +397,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
 
 /// what to paste, with a button that copies it
 fn copied(ui: &mut Ui, about: &str, text: &str) {
-    ui.label(t!(about));
+    ui.label(about);
     egui::Frame::new().fill(theme::BACK).corner_radius(theme::ROUND).inner_margin(8.0).show(ui, |ui| {
         ui.horizontal_top(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
@@ -423,8 +425,21 @@ fn quoted(path: &str) -> String {
 
 /// what goes into the settings of other programs, a command and a block of JSON
 fn to_paste(exe: &str) -> [String; 2] {
-    let json = serde_json::json!({ "mcpServers": { "rustcut": { "command": exe, "args": ["mcp"] } } });
-    [tf!("claude mcp add rustcut -- {} mcp", quoted(exe)), format!("{json:#}")]
+    // stays English
+    let command = format!("claude mcp add rustcut -- {} mcp", quoted(exe));
+    let exe = serde_json::json!(exe);
+    // stays English
+    let json = format!("{{\n  \"mcpServers\": {{\n    \"rustcut\": {{ \"command\": {exe}, \"args\": [\"mcp\"] }}\n  }}\n}}");
+    [command, json]
+}
+
+/// The heading of the section in the settings, with the word people search for.
+pub fn heading(ui: &mut Ui) {
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(t!(NAME)).font(theme::strong(theme::TITLE)));
+        ui.label(RichText::new("MCP").font(theme::SMALL).weak());
+    });
+    ui.add_space(6.0);
 }
 
 /// what stands below the switch in the settings
@@ -432,36 +447,33 @@ pub fn help(ed: &mut Editor, ui: &mut Ui) {
     if let Some(e) = &ed.mcp.trouble {
         ui.label(RichText::new(e).color(theme::BAD));
     }
-    ui.label(RichText::new(t!("Connect a program")).font(theme::strong(theme::TITLE)));
-    ui.add_space(4.0);
     let exe = std::env::current_exe().map(|e| e.to_string_lossy().into_owned()).unwrap_or("rustcut".into());
     let [command, json] = to_paste(&exe);
     copied(ui, t!("Claude Code: run this once in a terminal, then start Claude Code again"), &command);
     copied(ui, t!("Claude Desktop and other programs: put this into their file for MCP servers"), &json);
-    ui.weak(t!("Then open your project here and ask it for something, for example: \"Take out the pauses and put captions on it\". Leave rustcut open while it works."));
+    ui.weak(t!(
+        "Then open your project here and ask it for something, for example: \"Take out the pauses and put captions on it\". Leave rustcut open while it works."
+    ));
 }
 
-/// the folders whose files an assistant may add, besides those of the project
-pub fn folders(ed: &mut Editor, ui: &mut Ui) {
-    let pick = &ed.mcp.folder;
-    if let Some(new) = pick.borrow_mut().poll()
-        && !ed.settings.ai_folders.contains(&new)
-    {
-        ed.settings.ai_folders.push(new);
+/// The button that allows it another folder.
+pub fn add_folder(ed: &mut Editor, ui: &mut Ui) {
+    let new = ed.mcp.folder.poll();
+    ed.settings.ai_folders.extend(new.filter(|n| !ed.settings.ai_folders.contains(n)));
+    if ui.button(t!("Add a folder")).clicked() {
+        ed.mcp.folder.start(ui.ctx(), |d| d.pick_folder());
     }
-    ui.vertical(|ui| {
-        let mut gone = None;
-        for (i, f) in ed.settings.ai_folders.iter().enumerate() {
-            ui.horizontal(|ui| {
-                gone = gone.or(icon_button(ui, icons::X, None, "Remove").clicked().then_some(i));
-                let name = f.to_string_lossy();
-                ui.add_sized(vec2(150.0, theme::ROW), egui::Label::new(widgets::seen(&name).as_ref()).truncate()).on_hover_text(name);
-            });
-        }
-        gone.into_iter().for_each(|i| _ = ed.settings.ai_folders.remove(i));
-        if ui.button(text_in("folder", "Add a folder")).clicked() {
-            pick.borrow_mut().start(ui.ctx(), |d| d.pick_folder());
-        }
+}
+/// those that are allowed, each with a sign to take it back
+pub fn folders(ed: &mut Editor, ui: &mut Ui) {
+    ed.settings.ai_folders.retain(|f| {
+        ui.horizontal(|ui| {
+            let gone = icon_button(ui, icons::X, None, "Remove").clicked();
+            let name = f.to_string_lossy();
+            ui.add(egui::Label::new(widgets::seen(&name).as_ref()).truncate()).on_hover_text(name);
+            !gone
+        })
+        .inner
     });
 }
 

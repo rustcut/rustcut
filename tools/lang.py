@@ -28,7 +28,7 @@ NOT_SHOWN = re.compile(
 # Calls whose strings are for the program and not for people.
 HIDDEN = set("""expect env var_os var contains starts_with ends_with split split_once strip_prefix strip_suffix trim_end_matches
     unique id_salt make_persistent_id from_id_salt load_texture join arg args push_id cfg serde ns_string transmute get insert
-    include_str include_bytes copy_text class_addMethod unreachable eprintln println print panic assert assert_eq assert_ne
+    include_str include_bytes copy_text class_addMethod unreachable eprintln println print panic compile_error assert assert_eq assert_ne
     with_extension dropdown our_dir extension is_none_or contains_key eq_ignore_ascii_case link from_hash_of key with_title run_native
     pretty parse value slot unwrap_or_default modal concat t tf text_in writeln write eq all env_remove words change own now rename_all
     split_terminator debug_assert Some_key user_of bind by_name add_bus preset with keyed asks look_for beside open_first open_part refused Tab Named Details Job in_details spot""".split())
