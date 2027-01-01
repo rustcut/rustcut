@@ -27,7 +27,7 @@ pub static ALL: &[EffectKind] = &[
             Value::share("wear", "Wear", 0.6),
             Value::share("bleed", "Bleeding", 0.5),
             Value::share("noise", "Noise", 0.4),
-            Value::share("tracking", "Tracking", 0.4),
+            Value::share("tracking", "Tape slip", 0.4),
         ],
         passes: &[full("tape")],
         room: Room::No,

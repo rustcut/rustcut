@@ -153,7 +153,7 @@ impl Project {
     }
 
     /// Have an item for the timeline that is open, a project with a single one does without.
-    fn name_the_open_one(&mut self) {
+    pub(super) fn name_the_open_one(&mut self) {
         if self.open == 0 {
             let (id, line) = (self.id(), Timeline::stand_in());
             // a rustcut that knows nothing of timelines must not open and save this

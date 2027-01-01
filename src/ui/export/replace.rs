@@ -1,4 +1,4 @@
-use super::{State, begin, size_name};
+use super::{State, size_name};
 use crate::ui::Editor;
 use crate::ui::widgets::{big, main, modal};
 use eframe::egui::{self, RichText};
@@ -50,10 +50,7 @@ pub fn show(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
                 s.path = st.free(s).unwrap_or(std::mem::take(&mut s.path));
             }
         }
-        // from inside of a compound clip it is still the whole video
-        let main = st.main.as_ref().filter(|m| !st.inner && std::sync::Arc::ptr_eq(&m.0, &ed.p));
-        let p = main.map_or_else(|| ed.p.clone(), |m| m.1.clone());
-        begin(ed, st, &p, all);
+        super::start(ed, st, all);
     } else if r.should_close() {
         st.ask = None;
     }

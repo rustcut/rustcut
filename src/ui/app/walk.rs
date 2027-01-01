@@ -10,6 +10,7 @@ use eframe::egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, pos2
 use std::collections::{BTreeMap, BTreeSet};
 
 mod details_tests;
+mod export_tests;
 mod highlight_tests;
 mod keys_tests;
 mod transcript_tests;

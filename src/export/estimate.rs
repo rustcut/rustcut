@@ -31,3 +31,10 @@ pub fn estimate(set: &Settings, frames: i64) -> u64 {
     let picture = set.bitrate.map_or(pixels * bits / 8.0, |b| b as f64 * 1000.0 / 8.0 * secs);
     (picture + sound) as u64
 }
+
+/// Bits for the picture in kbit/s with which a file of this length stays below `most` bytes. 0 when the sound alone is too much.
+pub fn rate_for(most: u64, secs: f64, sound_kbit: u32) -> u32 {
+    // an encoder is off by some percent, and the file around it needs some too
+    let all = most as f64 * 8.0 / 1000.0 * 0.94 / secs.max(0.1);
+    (all - sound_kbit as f64).clamp(0.0, 800_000.0) as u32
+}

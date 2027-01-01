@@ -41,7 +41,7 @@ pub(super) fn row(ed: &mut Editor, ui: &mut Ui, p: &Project, set: &Settings, pat
                 });
             }
         }
-        ui.add_space(12.0);
+        ui.end_row();
         if ui.button(t!("Copy title")).clicked() {
             ui.ctx().copy_text(path.file_stem().unwrap_or_default().to_string_lossy().into_owned());
             ed.say("Copied");

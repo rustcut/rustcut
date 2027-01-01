@@ -620,14 +620,14 @@ msgstr "Копирование кадров"
 msgid "A 360° video is always drawn anew."
 msgstr "Видео 360° всегда кодируется заново."
 
-msgid "The rustcut logo is switched on, see More."
-msgstr "Включён логотип rustcut, он в разделе «Ещё»."
+msgid "The rustcut logo is switched on."
+msgstr "Включён логотип rustcut."
 
-msgid "Another resolution is chosen above."
-msgstr "Выше выбрано другое разрешение."
+msgid "Another resolution is chosen."
+msgstr "Выбрано другое разрешение."
 
-msgid "Another frame rate is chosen above."
-msgstr "Выше выбрана другая частота кадров."
+msgid "Another frame rate is chosen."
+msgstr "Выбрана другая частота кадров."
 
 msgid "There is text over the video at {time}."
 msgstr "На {time} поверх видео лежит текст."
@@ -829,6 +829,9 @@ msgstr "в rustcut произошла ошибка во время экспор�
 
 msgid "The {name} encoder gave up, so the processor made this video. That is slower, but looks the same."
 msgstr "Кодировщик не справился ({name}), поэтому видео сделал процессор. Это дольше, но выглядит так же."
+
+msgid "The file came out too large, so it was made once more to fit."
+msgstr "Файл получился слишком большим, поэтому он записан ещё раз, уже меньше."
 
 msgid "These effects came with the project and aren't allowed on this computer, so the export is missing them: {strange}"
 msgstr "Эти эффекты пришли вместе с проектом, и на этом компьютере их никто не разрешил, поэтому в файле их нет: {strange}"
@@ -1095,6 +1098,9 @@ msgid "Freesound could not be reached: the program curl did not start"
 msgstr "Не удалось обратиться к Freesound: программа curl не запустилась"
 
 # ---------- lang.rs ----------
+
+msgid "Upright"
+msgstr "Вертикальный"
 
 msgid "Video"
 msgstr "Видео"
@@ -2794,8 +2800,8 @@ msgstr "Расплывание"
 msgid "Noise"
 msgstr "Шум"
 
-msgid "Tracking"
-msgstr "Трекинг"
+msgid "Tape slip"
+msgstr "Трекинг плёнки"
 
 msgid "Old screen"
 msgstr "Старый экран"
@@ -8693,6 +8699,413 @@ msgstr "{name}, картинки"
 msgid "{name} stems"
 msgstr "{name}, дорожки"
 
+# ---------- ui/export/details.rs ----------
+
+msgid "Format"
+msgstr "Формат"
+
+msgid "Plays everywhere"
+msgstr "Играет везде"
+
+msgid "For players on a computer. A file that was cut off still plays"
+msgstr "Для плееров на компьютере. Даже оборванный файл будет играть"
+
+msgid "Chapters"
+msgstr "Главы"
+
+msgid "Make chapters of the {marks} markers"
+msgstr "Сделать главы из маркеров ({marks})"
+
+msgid "Players show them as places to jump to"
+msgstr "Плееры показывают их как места для перехода"
+
+msgid "Watermark"
+msgstr "Водяной знак"
+
+msgid "Small rustcut logo in the corner"
+msgstr "Маленький логотип rustcut в углу"
+
+msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
+msgstr "Так о rustcut узнают другие. Знак будет на всех ваших видео, пока вы его не выключите."
+
+msgid "Other files"
+msgstr "Другие файлы"
+
+msgid "Also as"
+msgstr "Ещё как"
+
+msgid "One press of the button makes all of these files, one after the other"
+msgstr "Одно нажатие, и все эти файлы готовятся по очереди"
+
+msgid "A small one to send: 480 pixels, 20 pictures a second"
+msgstr "Небольшой, чтобы отправить: 480 пикселей, 20 кадров в секунду"
+
+msgid "Keep these settings"
+msgstr "Сохранить эти настройки"
+
+msgid "It gets a line of its own among the goals above"
+msgstr "Они появятся отдельной строкой в списке выше"
+
+msgid "Resolution"
+msgstr "Разрешение"
+
+msgid "Same as project, {w} x {h}"
+msgstr "Как в проекте, {w} x {h}"
+
+msgid "Own size, {w} x {h}"
+msgstr "Свой размер, {w} x {h}"
+
+msgid "Same as project"
+msgstr "Как в проекте"
+
+msgid "Own size"
+msgstr "Свой размер"
+
+msgid "W "
+msgstr "Ш "
+
+msgid "Exact width"
+msgstr "Точная ширина"
+
+msgid "H "
+msgstr "В "
+
+msgid "Exact height"
+msgstr "Точная высота"
+
+msgid "Another shape than the project, so there are bars beside the video. The picture shows them."
+msgstr "Форма другая, чем у проекта, поэтому по краям будут полосы. Они видны на картинке."
+
+msgid "Frame rate"
+msgstr "Частота кадров"
+
+msgid "Same as project, {}"
+msgstr "Как в проекте, {}"
+
+msgid "{} frames per second"
+msgstr "{1} {1|кадр|кадра|кадров} в секунду"
+
+msgid "Exact frame rate"
+msgstr "Точная частота кадров"
+
+msgid "Quality"
+msgstr "Качество"
+
+msgid "Smaller file"
+msgstr "Меньше размер"
+
+msgid "For sending in a chat"
+msgstr "Чтобы отправить в чат"
+
+msgid "Recommended"
+msgstr "Рекомендуется"
+
+msgid "Looks very good everywhere"
+msgstr "Везде выглядит очень хорошо"
+
+msgid "Best"
+msgstr "Лучшее"
+
+msgid "Hard to tell from the original, large file"
+msgstr "Трудно отличить от оригинала, большой файл"
+
+msgid "Original"
+msgstr "Оригинал"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "Копирует кадры клипов, которые только резали, без потерь и намного быстрее"
+
+msgid "Set size by"
+msgstr "Размер по"
+
+msgid "The file gets as large as it takes"
+msgstr "Файл будет такого размера, какой нужен"
+
+msgid "Bitrate"
+msgstr "Битрейт"
+
+msgid "A fixed amount of data per second, when a site asks for it"
+msgstr "Постоянный объём данных в секунду, если этого требует сайт"
+
+msgid "File size"
+msgstr "Размер"
+
+msgid "Never larger than this, for chats and mail"
+msgstr "Не больше этого, для чатов и почты"
+
+msgid " MB"
+msgstr " МБ"
+
+msgid " Mbit/s"
+msgstr " Мбит/с"
+
+msgid "YouTube suggests 8 for 1080p and 45 for 4K"
+msgstr "YouTube советует 8 для 1080p и 45 для 4K"
+
+msgid "Encoder"
+msgstr "Кодировщик"
+
+msgid "Automatic: {}"
+msgstr "Автоматически: {}"
+
+msgid "Finding out what this computer can do"
+msgstr "Проверка возможностей компьютера"
+
+msgid "Sound quality"
+msgstr "Качество звука"
+
+msgid "{} kbit/s"
+msgstr "{} кбит/с"
+
+msgid "{k} kbit/s"
+msgstr "{k} кбит/с"
+
+msgid "Speakers"
+msgstr "Динамики"
+
+msgid "All {wide} of the project"
+msgstr "Все каналы проекта ({wide})"
+
+msgid "Two"
+msgstr "Два"
+
+msgid "Everything mixed down to left and right, plays everywhere"
+msgstr "Всё сводится в левый и правый канал, играет везде"
+
+msgid "One mix"
+msgstr "Один микс"
+
+msgid "The sound as you hear it"
+msgstr "Звук, каким вы его слышите"
+
+msgid "Each track"
+msgstr "Каждая дорожка"
+
+msgid "A file for every track that can be heard, also through its group"
+msgstr "Файл для каждой дорожки, которую слышно, и через её шину тоже"
+
+msgid "Each group"
+msgstr "Каждая шина"
+
+msgid "A file for every group and shared effect, and for tracks that are in no group"
+msgstr "Файл для каждой шины и общего эффекта и для дорожек без шины"
+
+msgid "Files"
+msgstr "Файлы"
+
+msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
+msgstr "Все начинаются вместе. Эффекты, фейдеры, приглушение и громкость мастера в них есть, его лимитера нет."
+
+msgid "Not included"
+msgstr "Не включать"
+
+msgid "Their track is hidden"
+msgstr "Их дорожка скрыта"
+
+msgid "In the picture"
+msgstr "В картинке"
+
+msgid "Always visible, on every phone and site"
+msgstr "Видны всегда, на любом телефоне и сайте"
+
+msgid "Can be turned off"
+msgstr "Можно включать"
+
+msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
+msgstr "Отдельная дорожка в файле. Плееры вроде VLC её показывают, многие сайты и телефоны нет"
+
+# ---------- ui/export/goal.rs ----------
+
+msgid "Highest quality"
+msgstr "Лучшее качество"
+
+# ---------- ui/export/going.rs ----------
+
+msgid "{n} seconds"
+msgstr "{n} {n|секунды|секунд|секунд}"
+
+msgid "a minute"
+msgstr "минуты"
+
+msgid "{n} minutes"
+msgstr "{n} {n|минуты|минут|минут}"
+
+msgid "{h} h {m} min"
+msgstr "{h} ч {m} мин"
+
+msgid "Stopping"
+msgstr "Остановка"
+
+msgid "About {time} left"
+msgstr "Осталось около {time}"
+
+msgid "Starting"
+msgstr "Запуск"
+
+msgid "You can close this window and keep editing."
+msgstr "Можно закрыть это окно и монтировать дальше."
+
+msgid ", {speed:.0} frames per second"
+msgstr ", {speed:.0} кадров в секунду"
+
+msgid "Encoder: {}"
+msgstr "Кодировщик: {}"
+
+msgid "Worth another look before you send it"
+msgstr "Стоит посмотреть ещё раз, прежде чем отправлять"
+
+msgid "black"
+msgstr "чёрный экран"
+
+msgid "Nothing but black, and no fade around it. Often a gap between two clips"
+msgstr "Полностью чёрный кадр, и это не затухание. Часто это щель между двумя клипами"
+
+msgid "silence"
+msgstr "тишина"
+
+msgid "No sound at all for more than three seconds"
+msgstr "Больше трёх секунд вообще без звука"
+
+msgid "too loud"
+msgstr "слишком громко"
+
+msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
+msgstr "Звук здесь срезан сверху и может хрипеть. От этого спасает лимитер в микшере"
+
+msgid ", {:.0} s"
+msgstr ", {:.0} с"
+
+msgid "and {} more"
+msgstr "и ещё {}"
+
+msgid "This video was made from another timeline, open that one first"
+msgstr "Это видео сделано из другого таймлайна, сначала откройте его"
+
+msgid "Copied. Paste it into a chat, a mail or a folder"
+msgstr "Скопировано. Вставьте файл в чат, письмо или папку"
+
+msgid "The file could not be copied: {e}"
+msgstr "Не удалось скопировать файл: {e}"
+
+msgid "Opens it with the player of your system"
+msgstr "Откроет видео в вашем обычном проигрывателе"
+
+msgid "Your files are ready"
+msgstr "Файлы готовы"
+
+msgid "Your export is ready"
+msgstr "Экспорт готов"
+
+msgid "{}, finished in {}"
+msgstr "{}, готово за {}"
+
+msgid "Open folder"
+msgstr "Открыть папку"
+
+msgid "Play"
+msgstr "Посмотреть"
+
+msgid "Then paste it into a chat, a mail or a folder"
+msgstr "Потом его можно вставить в чат, письмо или папку"
+
+msgid "Copy the file"
+msgstr "Скопировать файл"
+
+msgid "Export again"
+msgstr "Экспортировать снова"
+
+msgid "Back to the settings, they are as you left them"
+msgstr "Назад к настройкам, они остались как были"
+
+msgid "The export did not work"
+msgstr "Экспорт не удался"
+
+msgid "Nothing was left behind, and an older file with this name is untouched."
+msgstr "Лишних файлов не осталось, а старый файл с этим именем не тронут."
+
+msgid "Back to the settings"
+msgstr "Назад к настройкам"
+
+msgid "Copy the message"
+msgstr "Копировать сообщение"
+
+msgid "Copied"
+msgstr "Скопировано"
+
+msgid "Details for a bug report"
+msgstr "Подробности для сообщения об ошибке"
+
+# ---------- ui/export/list.rs ----------
+
+msgid "{w} x {h} at {fps} fps"
+msgstr "{w} x {h}, {fps} кадр/с"
+
+msgid "Full detail, {shape}"
+msgstr "Со всеми деталями, {shape}"
+
+msgid "Upright, {shape}"
+msgstr "Вертикальное, {shape}"
+
+msgid "Never more than {limit}, {shape}"
+msgstr "Не больше {limit}, {shape}"
+
+msgid "{} MB"
+msgstr "{} МБ"
+
+msgid "Copies your clips as they are, without loss and fast"
+msgstr "Копирует клипы как есть, быстро и без потерь"
+
+msgid "Hard to tell from the original, {shape}"
+msgstr "Почти не отличить от оригинала, {shape}"
+
+msgid "Your own settings"
+msgstr "Ваши настройки"
+
+msgid "{name}, changed"
+msgstr "{name}, изменено"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Changed under All settings."
+msgstr "Изменено во всех настройках."
+
+msgid "What Discord takes from you. For another limit type it under All settings"
+msgstr "Сколько Discord у вас принимает. Другой размер можно ввести во всех настройках"
+
+msgid "This video is long for so few bytes, so it will look blurred. A marked part of it looks better."
+msgstr "Для такого размера видео слишком длинное, картинка будет мутной. Лучше выделить отрезок."
+
+msgid "Takes this line away. The settings stay as they are now"
+msgstr "Убирает эту строку. Сами настройки останутся как сейчас"
+
+msgid "Fill the screen"
+msgstr "На весь экран"
+
+msgid "What reaches past the sides is cut off, the picture shows it dark"
+msgstr "Что выходит за края, обрезается. На картинке это затемнено"
+
+msgid "Show all of it"
+msgstr "Показать целиком"
+
+msgid "The whole picture in the middle, blurred above and below"
+msgstr "Вся картинка посередине, сверху и снизу размытый фон"
+
+msgid "Upright already:"
+msgstr "Уже вертикальные:"
+
+msgid "Export this timeline instead"
+msgstr "Экспортировать этот таймлайн"
+
+msgid "Makes an upright timeline out of this one and opens it, so you can move what is not in the picture"
+msgstr "Сделает из этого таймлайна вертикальный и откроет его, чтобы вы сдвинули то, что не попало в кадр"
+
+msgid "Adjust it by hand"
+msgstr "Поправить вручную"
+
+msgid "This is an upright timeline of its own. Move what isn't in the picture, then press Export"
+msgstr "Это отдельный вертикальный таймлайн. Сдвиньте то, что не попало в кадр, и нажмите «Экспорт»"
+
 # ---------- ui/export/mod.rs ----------
 
 msgid "PNG pictures in a new folder"
@@ -8737,47 +9150,14 @@ msgstr "Картинка этого кадра"
 msgid ", {} long"
 msgstr ", длина {}"
 
-msgid "Give the video a name."
-msgstr "Дайте видео имя."
+msgid "All settings"
+msgstr "Все настройки"
 
-msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
-msgstr "Для DNxHR нужно хотя бы 256 x 120. ProRes подходит и для меньших размеров."
+msgid "Everything, {}"
+msgstr "Всё, {}"
 
-msgid "This computer can't write this format. Choose another one under More."
-msgstr "Этот компьютер не может записать этот формат. Выберите другой в разделе «Ещё»."
-
-msgid "The marked range is empty."
-msgstr "Выделенный отрезок пуст."
-
-msgid ", marked range only"
-msgstr ", только выделенный отрезок"
-
-msgid ", {bits} bit"
-msgstr ", {bits} бит"
-
-msgid ", also as {}"
-msgstr ", ещё и {}"
-
-msgid "{what}, about {}"
-msgstr "{what}, около {}"
-
-msgid "This name is taken, so this export becomes {}."
-msgstr "Это имя занято, поэтому получится {}."
-
-msgid "{} is already there. You will be asked what to do with it."
-msgstr "{} уже есть. Перед экспортом rustcut спросит, что с ним делать."
-
-msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
-msgstr "Длинные GIF получаются огромными и требуют много памяти. Лучше выделить короткий отрезок."
-
-msgid "The folder will be called {}."
-msgstr "Папка будет называться {}."
-
-msgid "Copied pictures are as large as in their files."
-msgstr "Кадры займут столько же, сколько в исходных файлах."
-
-msgid "The actual size depends on what is in the video."
-msgstr "Настоящий размер зависит от того, что в видео."
+msgid "Marked range, {} to {}"
+msgstr "Выделенный отрезок, от {} до {}"
 
 msgid "Ends with"
 msgstr "Кончается"
@@ -8793,6 +9173,60 @@ msgstr "Последний звук"
 
 msgid "All of the music, the picture stays black until it ends"
 msgstr "Вся музыка, картинка остаётся чёрной, пока она не кончится"
+
+msgid "Give the video a name."
+msgstr "Дайте видео имя."
+
+msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
+msgstr "Для DNxHR нужно хотя бы 256 x 120. ProRes подходит и для меньших размеров."
+
+msgid "This computer can't write this format. Choose another one under All settings."
+msgstr "Этот компьютер не может записать этот формат. Выберите другой во всех настройках."
+
+msgid "The marked range is empty."
+msgstr "Выделенный отрезок пуст."
+
+msgid "The video is too long for such a small file. Mark a part of it, or allow a larger file."
+msgstr "Видео слишком длинное для такого маленького файла. Выделите отрезок или разрешите файл побольше."
+
+msgid ", marked range only"
+msgstr ", только выделенный отрезок"
+
+msgid ", {bits} bit"
+msgstr ", {bits} бит"
+
+msgid ", also as {}"
+msgstr ", ещё и {}"
+
+msgid ", takes about {time}"
+msgstr ", займёт около {time}"
+
+msgid "{what}, about {}"
+msgstr "{what}, около {}"
+
+msgid "This name is taken, so this export becomes {}."
+msgstr "Это имя занято, поэтому получится {}."
+
+msgid "Only {} are free in this folder, that may not be enough."
+msgstr "В этой папке свободно только {}, может не хватить."
+
+msgid "{} is already there. You will be asked what to do with it."
+msgstr "{} уже есть. Перед экспортом rustcut спросит, что с ним делать."
+
+msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
+msgstr "Длинные GIF получаются огромными и требуют много памяти. Лучше выделить короткий отрезок."
+
+msgid "The folder will be called {}."
+msgstr "Папка будет называться {}."
+
+msgid "It never gets larger than you allow."
+msgstr "Больше, чем вы разрешили, файл не станет."
+
+msgid "Copied pictures are as large as in their files."
+msgstr "Кадры займут столько же, сколько в исходных файлах."
+
+msgid "The actual size depends on what is in the video."
+msgstr "Настоящий размер зависит от того, что в видео."
 
 msgid "The sound is {long} longer than the video and fades out with the last picture."
 msgstr "Звук на {long} длиннее видео и затихает вместе с последней картинкой."
@@ -8833,288 +9267,6 @@ msgstr "Скопировать авторов"
 msgid "Copied, paste it into the description of your video"
 msgstr "Скопировано, вставьте в описание видео"
 
-msgid "Resolution"
-msgstr "Разрешение"
-
-msgid "Same as project, {w} x {h}"
-msgstr "Как в проекте, {w} x {h}"
-
-msgid "Own size, {w} x {h}"
-msgstr "Свой размер, {w} x {h}"
-
-msgid "Frame rate"
-msgstr "Частота кадров"
-
-msgid "Same as project, {}"
-msgstr "Как в проекте, {}"
-
-msgid "{} frames per second"
-msgstr "{1} {1|кадр|кадра|кадров} в секунду"
-
-msgid "Quality"
-msgstr "Качество"
-
-msgid "Smaller file"
-msgstr "Меньше размер"
-
-msgid "For sending in a chat"
-msgstr "Чтобы отправить в чат"
-
-msgid "Recommended"
-msgstr "Рекомендуется"
-
-msgid "Looks very good everywhere"
-msgstr "Везде выглядит очень хорошо"
-
-msgid "Best"
-msgstr "Лучшее"
-
-msgid "Hard to tell from the original, large file"
-msgstr "Трудно отличить от оригинала, большой файл"
-
-msgid "Original"
-msgstr "Оригинал"
-
-msgid "Copies the pictures of clips that were only cut, without loss and much faster"
-msgstr "Копирует кадры клипов, которые только резали, без потерь и намного быстрее"
-
-msgid "Format"
-msgstr "Формат"
-
-msgid "Also as"
-msgstr "Ещё как"
-
-msgid "One press of the button makes all of these files, one after the other"
-msgstr "Одно нажатие, и все эти файлы готовятся по очереди"
-
-msgid "A small one to send: 480 pixels, 20 pictures a second"
-msgstr "Небольшой, чтобы отправить: 480 пикселей, 20 кадров в секунду"
-
-msgid "One mix"
-msgstr "Один микс"
-
-msgid "The sound as you hear it"
-msgstr "Звук, каким вы его слышите"
-
-msgid "Each track"
-msgstr "Каждая дорожка"
-
-msgid "A file for every track that can be heard, also through its group"
-msgstr "Файл для каждой дорожки, которую слышно, и через её шину тоже"
-
-msgid "Each group"
-msgstr "Каждая шина"
-
-msgid "A file for every group and shared effect, and for tracks that are in no group"
-msgstr "Файл для каждой шины и общего эффекта и для дорожек без шины"
-
-msgid "Files"
-msgstr "Файлы"
-
-msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
-msgstr "Все начинаются вместе. Эффекты, фейдеры, приглушение и громкость мастера в них есть, его лимитера нет."
-
-msgid "Not included"
-msgstr "Не включать"
-
-msgid "Their track is hidden"
-msgstr "Их дорожка скрыта"
-
-msgid "In the picture"
-msgstr "В картинке"
-
-msgid "Always visible, on every phone and site"
-msgstr "Видны всегда, на любом телефоне и сайте"
-
-msgid "Can be turned off"
-msgstr "Можно включать"
-
-msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
-msgstr "Отдельная дорожка в файле. Плееры вроде VLC её показывают, многие сайты и телефоны нет"
-
-msgid "My presets"
-msgstr "Мои пресеты"
-
-msgid "Type a name and save one"
-msgstr "Введите имя и сохраните первый"
-
-msgid "name for a new preset"
-msgstr "имя нового пресета"
-
-msgid "Save these settings"
-msgstr "Сохранить эти настройки"
-
-msgid "Plays everywhere"
-msgstr "Играет везде"
-
-msgid "For players on a computer. A file that was cut off still plays"
-msgstr "Для плееров на компьютере. Даже оборванный файл будет играть"
-
-msgid "Everything, {}"
-msgstr "Всё, {}"
-
-msgid "Marked range"
-msgstr "Выделенный отрезок"
-
-msgid "Marked range, {} to {}"
-msgstr "Выделенный отрезок, от {} до {}"
-
-msgid "Mark a start and an end on the timeline first"
-msgstr "Сначала отметьте начало и конец на таймлайне"
-
-msgid "Exact size"
-msgstr "Точный размер"
-
-msgid "different shape from the project"
-msgstr "другая форма, чем у проекта"
-
-msgid "Exact frame rate"
-msgstr "Точная частота кадров"
-
-msgid "Set size by"
-msgstr "Размер по"
-
-msgid "Bitrate"
-msgstr "Битрейт"
-
-msgid "A fixed amount of data per second, when a site asks for it"
-msgstr "Постоянный объём данных в секунду, если этого требует сайт"
-
-msgid " Mbit/s"
-msgstr " Мбит/с"
-
-msgid "YouTube suggests 8 for 1080p and 45 for 4K"
-msgstr "YouTube советует 8 для 1080p и 45 для 4K"
-
-msgid "Exact quality"
-msgstr "Точное качество"
-
-msgid "Encoder"
-msgstr "Кодировщик"
-
-msgid "Automatic: {}"
-msgstr "Автоматически: {}"
-
-msgid "Finding out what this computer can do"
-msgstr "Проверка возможностей компьютера"
-
-msgid "Watermark"
-msgstr "Водяной знак"
-
-msgid "Small rustcut logo in the corner"
-msgstr "Маленький логотип rustcut в углу"
-
-msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
-msgstr "Так о rustcut узнают другие. Знак будет на всех ваших видео, пока вы его не выключите."
-
-msgid "Chapters"
-msgstr "Главы"
-
-msgid "Make chapters of the {marks} markers"
-msgstr "Сделать главы из маркеров ({marks})"
-
-msgid "Players show them as places to jump to"
-msgstr "Плееры показывают их как места для перехода"
-
-msgid "Speakers"
-msgstr "Динамики"
-
-msgid "All {wide} of the project"
-msgstr "Все каналы проекта ({wide})"
-
-msgid "Two"
-msgstr "Два"
-
-msgid "Everything mixed down to left and right, plays everywhere"
-msgstr "Всё сводится в левый и правый канал, играет везде"
-
-msgid "Sound quality"
-msgstr "Качество звука"
-
-msgid "{} kbit/s"
-msgstr "{} кбит/с"
-
-msgid "{k} kbit/s"
-msgstr "{k} кбит/с"
-
-msgid "Stopping"
-msgstr "Остановка"
-
-msgid "{} left, {speed:.0} frames per second"
-msgstr "Осталось {}, {speed:.0} кадров в секунду"
-
-msgid "Starting"
-msgstr "Запуск"
-
-msgid "Encoder: {}. "
-msgstr "Кодировщик: {}. "
-
-msgid "{by}You can close this window and keep editing."
-msgstr "{by}Можно закрыть это окно и монтировать дальше."
-
-msgid "Worth another look before you send it"
-msgstr "Стоит посмотреть ещё раз, прежде чем отправлять"
-
-msgid "black"
-msgstr "чёрный экран"
-
-msgid "Nothing but black, and no fade around it. Often a gap between two clips"
-msgstr "Полностью чёрный кадр, и это не затухание. Часто это щель между двумя клипами"
-
-msgid "silence"
-msgstr "тишина"
-
-msgid "No sound at all for more than three seconds"
-msgstr "Больше трёх секунд вообще без звука"
-
-msgid "too loud"
-msgstr "слишком громко"
-
-msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
-msgstr "Звук здесь срезан сверху и может хрипеть. От этого спасает лимитер в микшере"
-
-msgid ", {:.0} s"
-msgstr ", {:.0} с"
-
-msgid "and {} more"
-msgstr "и ещё {}"
-
-msgid "This video was made from another timeline, open that one first"
-msgstr "Это видео сделано из другого таймлайна, сначала откройте его"
-
-msgid "Your files are ready"
-msgstr "Файлы готовы"
-
-msgid "Your export is ready"
-msgstr "Экспорт готов"
-
-msgid "{}, finished in {}"
-msgstr "{}, готово за {}"
-
-msgid "Open folder"
-msgstr "Открыть папку"
-
-msgid "Open file"
-msgstr "Открыть файл"
-
-msgid "Export again"
-msgstr "Экспортировать снова"
-
-msgid "The export did not work"
-msgstr "Экспорт не удался"
-
-msgid "Nothing was left behind, and an older file with this name is untouched."
-msgstr "Лишних файлов не осталось, а старый файл с этим именем не тронут."
-
-msgid "Details for a bug report"
-msgstr "Подробности для сообщения об ошибке"
-
-msgid "Copy the message"
-msgstr "Копировать сообщение"
-
-msgid "Copied"
-msgstr "Скопировано"
-
 # ---------- ui/export/original.rs ----------
 
 msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
@@ -9141,8 +9293,8 @@ msgstr "Клипы могут начинаться чуть раньше"
 msgid "Up to {:.1} s, where a key frame is."
 msgstr "Не больше чем на {:.1} с, там, где есть опорный кадр."
 
-msgid "So it is encoded in the best quality instead."
-msgstr "Поэтому видео будет закодировано заново в лучшем качестве."
+msgid "The clips can't be copied as they are. {why} So the video is encoded in the best quality."
+msgstr "Скопировать клипы как есть нельзя. {why} Поэтому видео кодируется в лучшем качестве."
 
 msgid "Copy it and let clips begin up to {off:.1} s earlier"
 msgstr "Копировать, а клипы начать раньше, максимум на {off:.1} с"
@@ -9152,6 +9304,11 @@ msgstr "Всё, что дальше, сдвинется, и ничего не п
 
 msgid "Show the place"
 msgstr "Показать место"
+
+# ---------- ui/export/picture.rs ----------
+
+msgid "Look through the video"
+msgstr "Просмотр видео"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9205,6 +9362,9 @@ msgstr "Не удалось: {bad} из {all}"
 
 msgid "Remove it from the list"
 msgstr "Убрать из списка"
+
+msgid "Open file"
+msgstr "Открыть файл"
 
 msgid "Try again"
 msgstr "Повторить"
@@ -10248,9 +10408,6 @@ msgstr "Выключить"
 msgid "Double"
 msgstr "Дублировать"
 
-msgid "Reset"
-msgstr "Сбросить"
-
 msgid "This version does not know this effect. It stays in the project for one that does."
 msgstr "Эта версия не знает такого эффекта. Он останется в проекте для той, которая знает."
 
@@ -10616,12 +10773,6 @@ msgstr "Нарисуйте форму в плеере. Щелчок ставит
 
 msgid "{} points"
 msgstr "{1} {1|точка|точки|точек}"
-
-msgid "W "
-msgstr "Ш "
-
-msgid "H "
-msgstr "В "
 
 # ---------- ui/inspector/material.rs ----------
 
@@ -11406,6 +11557,9 @@ msgid "Space around"
 msgstr "Отступ"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "Трекинг"
 
 msgid "Follow a thing"
 msgstr "Отследить объект"

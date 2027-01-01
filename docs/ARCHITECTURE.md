@@ -115,7 +115,7 @@ src/
     split     the window "Split the song"
     voice     the window "Text to speech", and what a voice says in the details
     transcript  what is said as text, in transcript/tidy what "Clean up" marks in it
-    export/  the export window, queue: the exports that wait, each with the project as it was, share: the way to the upload pages
+    export/  the export window, goal: where a video goes and what that sets, list: the goals on screen, details: all settings, picture: the frame as the file has it, going: running and finished, queue: the exports that wait, each with the project as it was, share: the way to the upload pages
     jumps    hides them where words were cut out, and looks in the background whether the pictures at a cut fit
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
