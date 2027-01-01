@@ -1,4 +1,5 @@
 mod cache;
+mod footage;
 #[cfg(test)]
 mod formats;
 mod frame;
@@ -29,6 +30,7 @@ mod trace_tests;
 mod tracker;
 
 pub use cache::*;
+pub use footage::{Survey, survey};
 pub use frame::*;
 pub use hardware::*;
 #[cfg(feature = "testing")]

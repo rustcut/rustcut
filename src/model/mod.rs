@@ -90,6 +90,9 @@ mod remix;
 mod repair;
 mod replace;
 mod room;
+mod rough;
+#[cfg(feature = "testing")]
+pub mod rough_tests;
 mod scramble;
 mod shape;
 #[cfg(test)]
@@ -189,6 +192,7 @@ pub use quote::*;
 pub use reading::*;
 pub use repair::*;
 pub use room::*;
+pub use rough::*;
 pub use scramble::*;
 pub use shape::*;
 pub use slot::*;

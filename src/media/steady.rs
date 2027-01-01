@@ -151,7 +151,7 @@ pub(super) fn look(m: &Media, mut progress: impl FnMut(f32)) -> Option<Way> {
     let mut pipe = std::io::BufReader::with_capacity(1 << 20, child.stdout.take()?);
     // moved, light, and whether it is the first after a cut
     let mut all: Vec<[f32; 6]> = vec![];
-    let mut before: Option<Views> = None;
+    let mut before: Option<Sizes> = None;
     let whole = (m.dur * s.fps.f64()).max(1.0);
     loop {
         let mut data = vec![0u8; w * h];
@@ -159,10 +159,10 @@ pub(super) fn look(m: &Media, mut progress: impl FnMut(f32)) -> Option<Way> {
             break;
         }
         let light = data.iter().map(|v| *v as u64).sum::<u64>() as f32 / data.len() as f32;
-        let now = Views::new(&data, w, h, light);
+        let now = Sizes::new(&data, w, h, light);
         let last = all.last().copied().unwrap_or_default();
         // after a cut there is nothing to compare, the way just goes on from there
-        let step = before.as_ref().and_then(|b| moved(b, &now));
+        let step = before.as_ref().and_then(|b| moved(b, &now)).map(|m| m.0);
         let m = step.unwrap_or_default();
         all.push([last[0] + m[0], last[1] + m[1], last[2] + m[2], last[3] + m[3], light, step.is_none() as u8 as f32]);
         before = Some(now);
@@ -181,11 +181,11 @@ pub(super) fn look(m: &Media, mut progress: impl FnMut(f32)) -> Option<Way> {
 }
 
 /// a picture and smaller ones of it, each half as large
-struct Views(Vec<(usize, usize, Vec<f32>)>);
+pub(super) struct Sizes(Vec<(usize, usize, Vec<f32>)>);
 
-impl Views {
+impl Sizes {
     /// `light` is the average brightness. All are compared at the same brightness, so a flickering lamp is no cut.
-    fn new(data: &[u8], w: usize, h: usize, light: f32) -> Views {
+    pub(super) fn new(data: &[u8], w: usize, h: usize, light: f32) -> Sizes {
         let gain = 110.0 / light.max(25.0);
         let mut all = vec![(w, h, data.iter().map(|v| *v as f32 * gain).collect::<Vec<_>>())];
         while all.len() < 4 {
@@ -198,7 +198,7 @@ impl Views {
             };
             all.push((nw, nh, (0..nw * nh).map(half).collect()));
         }
-        Views(all)
+        Sizes(all)
     }
 }
 
@@ -229,7 +229,8 @@ pub(super) fn jump(small: &[f32], other: &[f32], w: usize, h: usize) -> (i32, i3
 
 /// How `b` moved against `a`, None when they have nothing to do with each other. First the whole picture is tried in many
 /// places at its smallest, then the movement is made exact from small to large (Lucas and Kanade, for the picture as one).
-fn moved(a: &Views, b: &Views) -> Option<Pose4> {
+/// Also how different they still are after that, in steps of 255: what moved by itself.
+pub(super) fn moved(a: &Sizes, b: &Sizes) -> Option<(Pose4, f32)> {
     let (w, h, small) = a.0.last()?;
     let (dx, dy) = jump(small, &b.0.last()?.2, *w, *h);
     // from here on in heights of the picture
@@ -246,7 +247,7 @@ fn moved(a: &Views, b: &Views) -> Option<Pose4> {
         }
     }
     // a cut: too much is different, or the picture would have to jump further than a hand can shake
-    (left < 40.0 && m[0].abs() < 0.4 && m[1].abs() < 0.4 && m[2].abs() < 0.35 && m[3].abs() < 0.25).then_some(m)
+    (left < 40.0 && m[0].abs() < 0.4 && m[1].abs() < 0.4 && m[2].abs() < 0.35 && m[3].abs() < 0.25).then_some((m, left))
 }
 
 /// one step closer: what has to be added to `m`, and how different the pictures are now
