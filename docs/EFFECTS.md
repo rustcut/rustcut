@@ -113,4 +113,4 @@ Effects that come with a project of somebody else do not run before you say yes 
 
 Think of it when an effect of somebody else may not be passed on.
 
-Saved animations and saved sets of effects only know the `id`, they do not have the file in them yet. Pass the `.wgsl` files on together with them.
+Saved animations and saved sets of effects have the file in them too, and ask the same way. Those saved before 0.4.0-beta.9 only know the `id`: save them once more, or share them from the menu.
