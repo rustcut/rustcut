@@ -449,6 +449,14 @@ msgstr "время не читается"
 msgid "it is a drawing"
 msgstr "это рисунок"
 
+# ---------- export/copy/make.rs ----------
+
+msgid "Encoding the pictures at the cuts"
+msgstr "Кодирование кадров у склеек"
+
+msgid "Copying the pictures"
+msgstr "Копирование кадров"
+
 # ---------- export/copy/mod.rs ----------
 
 msgid "A 360° video is always drawn anew."
@@ -517,8 +525,8 @@ msgstr "Этот компьютер не умеет кодировать так�
 msgid "{name} can only be cut at its key frames without loss, and some clips begin elsewhere."
 msgstr "{name} режется без потерь только по опорным кадрам, а некоторые клипы начинаются не с них."
 
-msgid "The pieces are so short that nearly everything would be encoded anyway."
-msgstr "Куски такие короткие, что почти всё пришлось бы кодировать заново."
+msgid "Nearly everything would be encoded anyway: the clips are short, or their files have few places where a video can begin."
+msgstr "Почти всё пришлось бы кодировать заново: клипы короткие или в файлах мало мест, с которых может начаться видео."
 
 msgid "{codec} can't be copied into this kind of file."
 msgstr "{codec} нельзя скопировать в файл такого типа."
@@ -7870,8 +7878,8 @@ msgstr "Длинные GIF получаются огромными и требу
 msgid "The folder will be called {}."
 msgstr "Папка будет называться {}."
 
-msgid "As large as its pieces of the files."
-msgstr "Столько же, сколько эти куски занимают в исходных файлах."
+msgid "Copied pictures are as large as in their files."
+msgstr "Кадры займут столько же, сколько в исходных файлах."
 
 msgid "The actual size depends on what is in the video."
 msgstr "Настоящий размер зависит от того, что в видео."
@@ -7989,8 +7997,8 @@ msgstr "Трудно отличить от оригинала, большой ф
 msgid "Original"
 msgstr "Оригинал"
 
-msgid "Copies the pictures of clips that were only cut: no loss, and many times faster"
-msgstr "Копирует кадры клипов, которые только резали: без потерь и во много раз быстрее"
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "Копирует кадры клипов, которые только резали, без потерь и намного быстрее"
 
 msgid "Format"
 msgstr "Формат"
@@ -8234,14 +8242,20 @@ msgstr "Скопировано"
 
 # ---------- ui/export/original.rs ----------
 
-msgid "Your clips are only cut. \"Original\" copies them: no loss, and many times faster."
-msgstr "Клипы только нарезаны. «Оригинал» скопирует их без потерь и во много раз быстрее."
+msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
+msgstr "Клипы только нарезаны. «Оригинал» скопирует их без потерь и намного быстрее."
 
-msgid "No loss, and many times faster: every picture is copied as it is."
-msgstr "Без потерь и во много раз быстрее: все кадры копируются как есть."
+msgid "No loss and much faster. Every picture is copied."
+msgstr "Без потерь и намного быстрее. Все кадры копируются."
 
-msgid "No loss, and many times faster: the pictures are copied as they are, only {} of {} next to the cuts are encoded."
-msgstr "Без потерь и во много раз быстрее: кадры копируются как есть, заново кодируются только {} из {}, рядом со склейками."
+msgid "No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "Без потерь и намного быстрее. Заново кодируются только кадры у самых склеек: {anew} из {all}."
+
+msgid "No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "Без потерь и быстрее. Заново кодируются кадры у самых склеек: {anew} из {all}."
+
+msgid "The video stays {codec}."
+msgstr "Формат останется {codec}."
 
 msgid "The video stays HDR."
 msgstr "Видео останется в HDR."
@@ -8252,14 +8266,14 @@ msgstr "Клипы могут начинаться чуть раньше"
 msgid "Up to {:.1} s, where a key frame is."
 msgstr "Не больше чем на {:.1} с, там, где есть опорный кадр."
 
-msgid "Let clips begin up to {off:.1} s earlier instead"
-msgstr "Пусть клипы начинаются раньше, максимум на {off:.1} с"
+msgid "So it is encoded in the best quality instead."
+msgstr "Поэтому видео будет закодировано заново в лучшем качестве."
+
+msgid "Copy it and let clips begin up to {off:.1} s earlier"
+msgstr "Копировать, а клипы начать раньше, максимум на {off:.1} с"
 
 msgid "What comes after them makes room, so nothing is lost. Music under them stays where it is"
 msgstr "Всё, что дальше, сдвинется, и ничего не потеряется. Музыка под ними останется на месте"
-
-msgid "As it is, the video is encoded in the best quality."
-msgstr "Поэтому видео будет закодировано заново в лучшем качестве."
 
 msgid "Show the place"
 msgstr "Показать место"

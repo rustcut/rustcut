@@ -1,7 +1,7 @@
 //! Writes the film of a plan, and looks at the finished file before anybody gets it.
 use super::film::{self, Film, Sample};
 use super::nal::{Codec, Mix, Sets};
-use super::packets::{COLOURS, Listed, Packet, asked, packets, ticks};
+use super::packets::{COLOURS, Listed, Packet, look, packets};
 use super::{Part, Plan};
 use crate::export::encoders::{rate_args, short_of_memory};
 use crate::export::{CANCELLED, Format, Progress};
@@ -27,6 +27,11 @@ fn args(encoder: &str, l: &Listed) -> Option<Vec<String>> {
         _ => return None,
     };
     let mut a = rate_args(encoder, 100, None);
+    if encoder.starts_with("lib") && l.rate > 0 {
+        // enough for pictures without B-frames, and no end of it where the file itself has little
+        let most = (l.rate * 3).to_string();
+        a.extend(["-maxrate", &most, "-bufsize", &most].map(String::from));
+    }
     a.extend(["-c:v", encoder, "-pix_fmt", &pixels, "-bf", "0", "-g", "600"].map(String::from));
     match encoder {
         "libx264" => {
@@ -40,13 +45,14 @@ fn args(encoder: &str, l: &Listed) -> Option<Vec<String>> {
         "libx265" => a.extend(["-x265-params", "log-level=error:bframes=0:scenecut=0:open-gop=0:info=0"].map(String::from)),
         _ => {}
     }
-    for (what, option) in COLOURS {
-        let v = l.says(what);
-        if !["", "unknown", "reserved", "gbr"].contains(&v) {
-            a.extend([option, v].map(String::from));
-        }
-    }
+    a.extend(colours(l).flat_map(|(_, option, v)| [option, v].map(String::from)));
     Some(a)
+}
+
+/// What a file says about its colours: the name that filters have for it, the option of ffmpeg, and the value.
+fn colours(l: &Listed) -> impl Iterator<Item = (&'static str, &'static str, &str)> {
+    let all = ["range", "colorspace", "color_trc", "color_primaries"].into_iter().zip(COLOURS);
+    all.map(|(filter, (what, option))| (filter, option, l.says(what))).filter(|x| !["", "unknown", "reserved", "gbr"].contains(&x.2))
 }
 
 /// The first encoder here that can make pictures of this kind. Tries it once.
@@ -61,13 +67,26 @@ pub fn encoder(l: &Listed) -> Option<&'static str> {
     let all = all.iter().rev().filter(|e| !e.ends_with("_vaapi"));
     let found = all.copied().find(|e| {
         let Some(a) = args(e, l) else { return false };
+        let same: String = colours(l).map(|(filter, _, v)| format!(":{filter}={v}")).collect();
+        let source = format!("testsrc2=s=640x360:r=30,format={},setparams=field_mode=prog{same}", l.pixels);
         let mut c = ffmpeg();
-        c.args(["-f", "lavfi", "-i", &format!("testsrc2=s=640x360:r=30,format={}", l.pixels), "-frames:v", "3"]).args(a);
+        c.args(["-f", "lavfi", "-i", &source, "-frames:v", "3"]).args(a);
         c.args(["-f", "null", "-"]);
         within(c, Duration::from_secs(60)).is_ok_and(|o| o.status.success())
     });
     FOUND.lock().unwrap().insert(of, found);
     found
+}
+
+/// How far it is, of `WHOLE`: when the pictures are written, and when the sound is beside them.
+pub const WHOLE: usize = 1000;
+const WRITTEN: usize = 500;
+pub const MUXED: usize = 750;
+/// how much longer a picture takes that is encoded than one that is copied
+const HARD: usize = 20;
+
+fn tell(prog: &Progress, encodes: bool) {
+    *prog.stage.lock().unwrap() = if encodes { "Encoding the pictures at the cuts" } else { "Copying the pictures" };
 }
 
 /// one that was encoded
@@ -126,6 +145,12 @@ impl Plan {
                 _ => 0,
             });
         }
+        let (weight, done) = (self.pictures - self.anew + self.anew * HARD, AtomicUsize::new(0));
+        let on = |n: usize| {
+            let part = (done.fetch_add(n, Relaxed) + n) * WRITTEN / weight.max(1);
+            prog.done.store(part as i64, Relaxed);
+        };
+        tell(prog, self.anew > 0);
         let parts: Vec<(&super::Piece, &Part)> = self.pieces.iter().flat_map(|p| p.parts.iter().map(move |x| (p, x))).collect();
         let anew: Vec<_> = (0..parts.len()).filter(|i| matches!(parts[*i].1, Part::Anew(_))).collect();
         let mut samples: Vec<Vec<Sample>> = parts.iter().map(|_| vec![]).collect();
@@ -158,11 +183,12 @@ impl Plan {
                     let data = p.of(&made.data).ok_or("a piece is damaged")?;
                     let data = mix.fit(data, n, k == 0)?;
                     samples[i].push(film.put(&data, p.key, piece.times[r.start + k - piece.first]).map_err(io)?);
-                    prog.done.fetch_add(1, Relaxed);
+                    on(HARD);
                 }
             }
             Ok(())
         })?;
+        tell(prog, false);
         for (i, (piece, part)) in parts.iter().enumerate() {
             let Part::As(r) = part else { continue };
             let l = &self.files[piece.file].1;
@@ -178,7 +204,7 @@ impl Plan {
                 }
                 let at = piece.times[l.nth[k] as usize - piece.first];
                 samples[i].push(film.put(&data, l.packets[k].key, at).map_err(io)?);
-                prog.done.fetch_add(1, Relaxed);
+                on(1);
             }
         }
         if prog.stop.load(Relaxed) {
@@ -194,17 +220,15 @@ impl Plan {
     /// Is every picture there, at its time, and can the places be played where something was put together?
     pub fn check(&self, file: &Path, prog: &Progress) -> Result<(), String> {
         let want: Vec<i64> = self.pieces.iter().flat_map(|p| &p.times).copied().collect();
-        let all = packets(file, &prog.stop)?;
-        let tick = ticks(asked(file)?["streams"][0]["time_base"].as_str().unwrap_or("")).ok_or("no clock")?;
-        let mut got: Vec<(f64, bool)> = all.iter().filter_map(|p| Some((p.at? as f64 * tick, p.key))).collect();
-        got.sort_by(|a, b| a.0.total_cmp(&b.0));
-        if got.len() != want.len() {
-            return Err(format!("{} pictures instead of {}", got.len(), want.len()));
+        let l = look(file, &prog.stop)?;
+        let got = l.shown.len();
+        if got != want.len() {
+            return Err(format!("{got} pictures instead of {}", want.len()));
         }
-        let zero = got[0].0;
         // MKV counts in milliseconds
-        if let Some(n) = (0..want.len()).find(|n| (got[*n].0 - zero - want[*n] as f64 / self.rate as f64).abs() > 0.0015) {
-            return Err(format!("picture {n} is shown at {}", got[n].0 - zero));
+        let off = |n: &usize| (l.time(*n) - l.time(0) - want[*n] as f64 / self.rate as f64).abs() > 0.0015;
+        if let Some(n) = (0..got).find(off) {
+            return Err(format!("picture {n} is shown at {}", l.time(n) - l.time(0)));
         }
         // from a key frame over each seam, a few pictures on
         const ON: usize = 12;
@@ -221,10 +245,10 @@ impl Plan {
         }
         seams.sort();
         seams.dedup();
-        let mut looks: Vec<Range<usize>> = vec![];
+        let (mut looks, mut f): (Vec<Range<usize>>, _) = (vec![], l.open()?);
         for n in seams {
-            let from = (0..n).rev().find(|k| got[*k].1).unwrap_or(0);
-            let to = (n + ON).min(got.len());
+            let from = (0..n).rev().find(|k| l.starts(&mut f, l.shown[*k] as usize)).unwrap_or(0);
+            let to = (n + ON).min(got);
             match looks.last_mut().filter(|l| l.end >= from) {
                 Some(l) => l.end = l.end.max(to),
                 None => looks.push(from..to),
@@ -235,7 +259,8 @@ impl Plan {
             for _ in 0..4 {
                 s.spawn(|| {
                     while let Some(r) = looks.get(next.fetch_add(1, Relaxed)).filter(|_| !prog.stop.load(Relaxed)) {
-                        if let Err(e) = plays(file, (got[r.start].0, got[r.end - 1].0), r.len()) {
+                        prog.done.fetch_add(((WHOLE - MUXED) / looks.len()) as i64, Relaxed);
+                        if let Err(e) = plays(file, (l.time(r.start) + l.zero, l.time(r.end - 1) + l.zero), r.len()) {
                             *bad.lock().unwrap() = Some(e);
                             next.store(looks.len(), Relaxed);
                         }

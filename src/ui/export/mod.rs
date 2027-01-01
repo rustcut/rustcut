@@ -151,8 +151,11 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         }
         st.presets = presets;
     }
-    if st.was_open && !ed.show_export && st.run.is_none() {
-        st.jobs.clear();
+    if st.was_open && !ed.show_export {
+        st.original = None;
+        if st.run.is_none() {
+            st.jobs.clear();
+        }
     }
     st.was_open = ed.show_export;
     ed.export = st;
@@ -371,7 +374,7 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                 RichText::new(tf!("The folder will be called {}.", queue::name(&path))).color(theme::DIM)
             } else {
                 let text = if st.copied_size().is_some() {
-                    t!("As large as its pieces of the files.")
+                    t!("Copied pictures are as large as in their files.")
                 } else {
                     t!("The actual size depends on what is in the video.")
                 };
@@ -593,7 +596,7 @@ fn simple(ed: &mut Editor, st: &mut State, p: &Project, ui: &mut Ui) {
         (Some(SMALL), t!("Smaller file"), t!("For sending in a chat")),
         (Some(GOOD), t!("Recommended"), t!("Looks very good everywhere")),
         (Some(BEST), t!("Best"), t!("Hard to tell from the original, large file")),
-        (None, t!("Original"), t!("Copies the pictures of clips that were only cut: no loss, and many times faster")),
+        (None, t!("Original"), t!("Copies the pictures of clips that were only cut, without loss and much faster")),
     ];
     let (rect, _) = ui.allocate_exact_size(vec2(WIDE, theme::ROW), egui::Sense::hover());
     let now = if c.original { None } else { Some(c.quality) };

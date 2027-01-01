@@ -91,11 +91,16 @@ impl State {
 /// The line under the quality.
 pub(super) fn row(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, ui: &mut Ui) {
     let Some(l) = &st.original else { return };
-    let line = |ui: &mut Ui, text: RichText| _ = ui.add(Label::new(text).wrap());
+    let line = |ui: &mut Ui, text: RichText| {
+        ui.set_max_width(super::WIDE);
+        ui.add(Label::new(text).wrap());
+    };
     if !c.original {
         if l.why.is_none() {
             ui.label("");
-            line(ui, RichText::new(t!("Your clips are only cut. \"Original\" copies them: no loss, and many times faster.")).weak());
+            ui.vertical(|ui| {
+                line(ui, RichText::new(t!("Your clips are only cut. \"Original\" copies them, without loss and much faster.")).weak())
+            });
             ui.end_row();
         }
         return;
@@ -115,15 +120,18 @@ pub(super) fn row(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, ui: 
         (None, Some(Ok(f))) => {
             ui.label("");
             ui.vertical(|ui| {
-                let mut text = if f.anew == 0 {
-                    t!("No loss, and many times faster: every picture is copied as it is.").to_string()
+                let (anew, all) = (f.anew, f.pictures);
+                let mut text = if anew == 0 {
+                    t!("No loss and much faster. Every picture is copied.").to_string()
+                } else if anew * 10 < all {
+                    tf!("No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded.")
                 } else {
-                    tf!(
-                        "No loss, and many times faster: the pictures are copied as they are, only {} of {} next to the cuts are encoded.",
-                        f.anew,
-                        f.pictures
-                    )
+                    tf!("No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded.")
                 };
+                if !f.codec.eq_ignore_ascii_case(&format!("{:?}", c.format)) {
+                    text += " ";
+                    text += &tf!("The video stays {codec}.", codec = f.codec.to_uppercase());
+                }
                 if f.hdr {
                     text += " ";
                     text += t!("The video stays HDR.");
@@ -142,11 +150,11 @@ pub(super) fn row(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, ui: 
     ui.label("");
     ui.vertical(|ui| {
         line(ui, RichText::new(&why.text).color(theme::KEY));
+        line(ui, RichText::new(t!("So it is encoded in the best quality instead.")).weak());
         if let Some(off) = why.off {
-            ui.checkbox(&mut c.keys, tf!("Let clips begin up to {off:.1} s earlier instead"))
+            ui.checkbox(&mut c.keys, tf!("Copy it and let clips begin up to {off:.1} s earlier"))
                 .on_hover_text(t!("What comes after them makes room, so nothing is lost. Music under them stays where it is"));
         }
-        line(ui, RichText::new(t!("As it is, the video is encoded in the best quality.")).weak());
         if let Some(at) = why.at
             && ui.button(t!("Show the place")).clicked()
         {

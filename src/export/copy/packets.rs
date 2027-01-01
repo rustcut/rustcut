@@ -35,6 +35,8 @@ pub struct Listed {
     pub profile: String,
     pub pixels: String,
     pub size: (u32, u32),
+    /// bits a second of its picture
+    pub rate: u64,
     /// how many pictures a decoder keeps
     pub refs: u32,
     /// what has to be the same in all files of one film, as ffprobe says it
@@ -83,7 +85,7 @@ pub fn listed(path: &Path, stop: &AtomicBool) -> Result<Arc<Listed>, String> {
     Ok(l)
 }
 
-pub fn asked(path: &Path) -> Result<Value, String> {
+fn asked(path: &Path) -> Result<Value, String> {
     let mut c = tool("ffprobe");
     c.args(["-v", "quiet", "-of", "json", "-show_format", "-show_streams", "-select_streams", "V:0"]);
     open(&mut c, path);
@@ -91,7 +93,8 @@ pub fn asked(path: &Path) -> Result<Value, String> {
     serde_json::from_slice(&out.stdout).map_err(|e| e.to_string())
 }
 
-fn look(path: &Path, stop: &AtomicBool) -> Result<Listed, String> {
+/// The same, and nothing is remembered.
+pub fn look(path: &Path, stop: &AtomicBool) -> Result<Listed, String> {
     let unfit = || t!("This kind of file can't be taken apart. MP4, MOV, MKV and TS can.").to_string();
     let j = asked(path)?;
     let format = j["format"]["format_name"].as_str().unwrap_or("").to_string();
@@ -126,7 +129,11 @@ fn look(path: &Path, stop: &AtomicBool) -> Result<Listed, String> {
     let same = ["codec_name", "pix_fmt", "sample_aspect_ratio"].into_iter().chain(COLOURS.map(|c| c.0));
     let same = same.map(|k| (k, own(k))).chain([("rotation", turned)]).collect();
     let side = |k: &str| v[k].as_u64().unwrap_or(0) as u32;
+    let bytes: u64 = packets.iter().map(|p| p.size as u64).sum();
+    let at = |i: Option<&u32>| i.and_then(|i| packets[*i as usize].at).unwrap_or(0) as f64 * tick;
+    let long = at(shown.last()) - at(shown.first());
     Ok(Listed {
+        rate: if long > 0.0 { (bytes as f64 * 8.0 / long) as u64 } else { 0 },
         shown,
         nth,
         packets,
@@ -145,7 +152,7 @@ fn look(path: &Path, stop: &AtomicBool) -> Result<Listed, String> {
     })
 }
 
-pub fn ticks(base: &str) -> Option<f64> {
+fn ticks(base: &str) -> Option<f64> {
     let (a, b) = base.split_once('/')?;
     Some(a.parse::<f64>().ok()? / b.parse::<f64>().ok().filter(|b| *b > 0.0)?)
 }

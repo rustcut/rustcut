@@ -418,7 +418,7 @@ fn work(
 
     let film = sound.with_extension("film");
     if let Some(plan) = plan {
-        prog.total.store(plan.pictures as i64, Ordering::Relaxed);
+        prog.total.store(copy::make::WHOLE as i64, Ordering::Relaxed);
         plan.write(&film, prog)?;
     }
     let rate = SR.to_string();
@@ -670,7 +670,10 @@ fn work(
     }
     if let Some(plan) = plan {
         *prog.stage.lock().unwrap() = "Checking the file";
+        prog.done.store(copy::make::MUXED as i64, Ordering::Relaxed);
         plan.check(part, prog)?;
+        // what it did is counted in pictures again
+        [&prog.done, &prog.total].iter().for_each(|n| n.store(plan.pictures as i64, Ordering::Relaxed));
     }
     if set.format == Format::Frames {
         frames::check(part, to - from)?;

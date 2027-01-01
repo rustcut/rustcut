@@ -2,7 +2,7 @@
 //! frames needs the few pictures up to the next one encoded anew, that works for H.264 and HEVC. The sound is always mixed and
 //! encoded: its packets are 21 ms long, so cuts would be heard and sound and picture would drift apart.
 mod film;
-mod make;
+pub mod make;
 mod nal;
 mod packets;
 #[cfg(test)]
@@ -276,7 +276,10 @@ pub fn plan(p: &Project, set: &Settings, stop: &AtomicBool) -> Result<Plan, Why>
         return Err(Why { text, at, off });
     };
     if anew as f64 > pictures as f64 * MOST {
-        return no(t!("The pieces are so short that nearly everything would be encoded anyway."), None);
+        return no(
+            t!("Nearly everything would be encoded anyway: the clips are short, or their files have few places where a video can begin."),
+            None,
+        );
     }
     let hdr = all.iter().any(|c| p.media_of(c).is_some_and(|m| m.hdr));
     Ok(Plan { files, pieces, rate, end: (to - from) * unit, fps: p.fps, encoder, pictures, anew, bytes, codec, hdr })

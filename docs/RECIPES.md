@@ -21,6 +21,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | hide words under a beep, or take that back | `p.hide(&words, on)`, what is hidden of a sound: `media.hidden(sound, side)`. Whoever has to understand the sound calls `hide_nothing` on a copy |
 | how loud a clip is at one of its frames | `audio::level` |
 | what a clip is called | `p.called(clip)`, its own name or that of its file |
+| was this only cut, and what of it has to be encoded | `export::copy::why_not(p, set)`, quick, names the clip that is in the way. With a look into the files, off the ui thread: `copy::plan` |
 | how long the video is, or the timeline | `p.duration()` is where playing and exporting end, with the last picture. `p.length()` has the rest of the music too, `p.end()` also what is switched off. What an export makes: `p.part(range)` |
 | the project as one hears it | `p.ended()`: music that is longer than the video fades out |
 | turn a clip around | `clip.turn_around()`, keyframes of the time are mirrored |
