@@ -36,20 +36,21 @@ pub fn gentle(mut c: Command) -> Command {
     c
 }
 
-/// Bytes of memory in this computer. One that does not say counts as a large one.
+/// Bytes of memory in this computer. One that does not say counts as a large one. RUSTCUT_MEMORY in MB for a debug build.
 pub fn memory() -> u64 {
-    static ALL: LazyLock<u64> = LazyLock::new(|| found("MemTotal:", 1).filter(|b| *b > 0).unwrap_or(16 << 30));
+    static ALL: LazyLock<u64> =
+        LazyLock::new(|| pretended("RUSTCUT_MEMORY").or_else(|| found("MemTotal:", 1)).filter(|b| *b > 0).unwrap_or(16 << 30));
     *ALL
 }
 
 /// Bytes that programs can still take right now, None when the system does not say. RUSTCUT_FREE in MB for a debug build.
 pub fn free_memory() -> Option<u64> {
-    if cfg!(debug_assertions)
-        && let Some(mb) = std::env::var("RUSTCUT_FREE").ok().and_then(|v| v.parse::<u64>().ok())
-    {
-        return Some(mb << 20);
-    }
-    if cfg!(target_os = "macos") { None } else { found("MemAvailable:", 2) }
+    pretended("RUSTCUT_FREE").or_else(|| if cfg!(target_os = "macos") { None } else { found("MemAvailable:", 2) })
+}
+
+fn pretended(name: &str) -> Option<u64> {
+    let mb = std::env::var(name).ok().filter(|_| cfg!(debug_assertions))?;
+    Some(mb.parse::<u64>().ok()? << 20)
 }
 
 #[cfg(windows)]
