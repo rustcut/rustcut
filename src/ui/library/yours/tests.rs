@@ -83,7 +83,7 @@ fn what_is_refused_says_why_and_leaves_nothing() {
     let (home, bank) = (d.join("home"), Bank::default());
     std::fs::write(d.join("bad.png"), "no picture").unwrap();
     std::fs::write(d.join("empty.wav"), "").unwrap();
-    make(&["-f", "lavfi", "-i", "testsrc=s=64x64:d=1"], &d.join("film.mp4"));
+    make(&["-f", "lavfi", "-i", "testsrc=s=64x64:d=1,format=yuv420p"], &d.join("film.mp4"));
     for name in ["bad.png", "empty.wav", "film.mp4", "gone.png"] {
         let e = keep(&wish(&d.join(name)), &home, &bank).unwrap_err();
         assert!(e.starts_with(name.split('.').next().unwrap()) && e.len() > name.len() + 5, "{e}");
