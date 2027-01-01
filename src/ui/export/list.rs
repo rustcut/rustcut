@@ -36,7 +36,7 @@ fn line(ed: &Editor, c: &Choice, p: &Project, goal: Option<Goal>) -> Line {
     let (w, h) = c.size_of(if turns(&c, p) { shaped(p, 9, 16) } else { (p.w, p.h) });
     let mut set = export::Settings { w, h, ..c.settings(p, 0, PathBuf::from("a").with_extension(c.ext())) };
     set.mark = super::marked(ed, c.format);
-    let copied = goal == Some(Goal::Best) && export::copy::why_not(p, &set).is_none();
+    let copied = goal == Some(Goal::Best) && secs > 0.0 && export::copy::why_not(p, &set).is_none();
     let shape = shape(&set);
     let about = match &goal {
         Some(Goal::YouTube) => tf!("Full detail, {shape}"),

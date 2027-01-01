@@ -25,6 +25,15 @@ fn one_of(ui: &mut Ui, all: &[(&str, &str, bool)]) -> Option<usize> {
     widgets::choice(ui, rect, all)
 }
 
+/// What stands before a row, as wide in every group.
+fn called(ui: &mut Ui, text: &str) -> egui::Response {
+    ui.horizontal(|ui| {
+        ui.set_min_width(72.0 + 24.0 * crate::lang::now().room);
+        ui.weak(text)
+    })
+    .inner
+}
+
 fn note(ui: &mut Ui, text: &str) {
     ui.label("");
     ui.vertical(|ui| {
@@ -38,7 +47,7 @@ fn note(ui: &mut Ui, text: &str) {
 pub(super) fn show(ed: &mut Editor, st: &mut State, c: &mut Choice, p: &Project, known: Option<&[&'static str]>, ui: &mut Ui) {
     let picture = !c.format.sound_only();
     group(ui, if picture { t!("Picture") } else { t!("Format") }, |ui| {
-        ui.weak(t!("Format"));
+        called(ui, t!("Format"));
         let name = Format::ALL.iter().find(|f| f.0 == c.format).unwrap().1;
         dropdown("format", WIDE, t!(name)).show_ui(ui, |ui| {
             for (f, name, _) in Format::ALL {
@@ -58,7 +67,7 @@ pub(super) fn show(ed: &mut Editor, st: &mut State, c: &mut Choice, p: &Project,
             quality(ed, st, c, p, known, ui);
             captions(st, p, ui);
             if !c.format.editing() {
-                ui.weak(t!("File"));
+                called(ui, t!("File"));
                 let all = [
                     ("MP4", t!("Plays everywhere"), !c.mkv),
                     ("MKV", t!("For players on a computer. A file that was cut off still plays"), c.mkv),
@@ -71,13 +80,13 @@ pub(super) fn show(ed: &mut Editor, st: &mut State, c: &mut Choice, p: &Project,
         }
         let marks = p.marks().iter().filter(|m| !m.2.found).count() + p.marks_inside().len();
         if c.format.video() && marks > 0 {
-            ui.weak(t!("Chapters"));
+            called(ui, t!("Chapters"));
             ui.checkbox(&mut c.chapters, tf!("Make chapters of the {marks} markers"))
                 .on_hover_text(t!("Players show them as places to jump to"));
             ui.end_row();
         }
         if (c.format.video() || c.format == Format::Gif) && !p.globe {
-            ui.weak(t!("Watermark"));
+            called(ui, t!("Watermark"));
             ui.checkbox(&mut ed.settings.mark, t!("Small rustcut logo in the corner"))
                 .on_hover_text(t!("Tells others about rustcut. It stays on for all your videos until you switch it off."));
             ui.end_row();
@@ -87,7 +96,7 @@ pub(super) fn show(ed: &mut Editor, st: &mut State, c: &mut Choice, p: &Project,
         sound(c, p, ui);
     }
     group(ui, "Other files", |ui| {
-        ui.weak(t!("Also as")).on_hover_text(t!("One press of the button makes all of these files, one after the other"));
+        called(ui, t!("Also as")).on_hover_text(t!("One press of the button makes all of these files, one after the other"));
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             for f in c.can_also().collect::<Vec<_>>() {
@@ -105,7 +114,7 @@ pub(super) fn show(ed: &mut Editor, st: &mut State, c: &mut Choice, p: &Project,
         crate::ui::exchange::offer(ed, ui);
     });
     group(ui, "Keep these settings", |ui| {
-        ui.weak(t!("Name"));
+        called(ui, t!("Name"));
         ui.horizontal(|ui| {
             let word = t!("Save");
             let room = widgets::toggle_room(ui, word, 60.0);
@@ -124,7 +133,7 @@ pub(super) fn show(ed: &mut Editor, st: &mut State, c: &mut Choice, p: &Project,
 
 fn size(ed: &Editor, c: &mut Choice, p: &Project, ui: &mut Ui) {
     let most = ed.renderer.gpu.device.limits().max_texture_dimension_2d;
-    ui.weak(t!("Resolution"));
+    called(ui, t!("Resolution"));
     ui.horizontal(|ui| {
         let name = |s: Size| {
             let (w, h) = Choice { size: s, ..Default::default() }.size_of((p.w, p.h));
@@ -165,7 +174,7 @@ fn size(ed: &Editor, c: &mut Choice, p: &Project, ui: &mut Ui) {
 }
 
 fn rate(c: &mut Choice, p: &Project, ui: &mut Ui) {
-    ui.weak(t!("Frame rate"));
+    called(ui, t!("Frame rate"));
     let name = |f: Option<Fps>| match f {
         None => tf!("Same as project, {}", fps_name(p.fps)),
         Some(f) => tf!("{} frames per second", fps_name(f)),
@@ -188,7 +197,7 @@ fn rate(c: &mut Choice, p: &Project, ui: &mut Ui) {
 }
 
 fn quality(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, known: Option<&[&'static str]>, ui: &mut Ui) {
-    ui.weak(t!("Quality"));
+    called(ui, t!("Quality"));
     if let Some(now) = c.format.profile(&c.profile) {
         let all: Vec<_> = PROFILES.iter().filter(|q| q.format == c.format).collect();
         if let Some(i) = one_of(ui, &all.iter().map(|q| (q.name, q.hint, q.key == now.key)).collect::<Vec<_>>()) {
@@ -223,7 +232,7 @@ fn quality(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, known: Opti
     if c.original {
         return;
     }
-    ui.weak(t!("Set size by"));
+    called(ui, t!("Set size by"));
     let all = [
         (t!("Quality"), t!("The file gets as large as it takes"), free),
         (t!("Bitrate"), t!("A fixed amount of data per second, when a site asks for it"), c.by_rate && !c.by_size),
@@ -250,7 +259,7 @@ fn quality(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, known: Opti
     });
     ui.end_row();
 
-    ui.weak(t!("Encoder"));
+    called(ui, t!("Encoder"));
     // one from another format or another PC does not count
     if known.is_some_and(|k| !k.contains(&c.encoder.as_str())) {
         c.encoder.clear();
@@ -284,7 +293,7 @@ fn sound(c: &mut Choice, p: &Project, ui: &mut Ui) {
     }
     group(ui, "Sound", |ui| {
         if packed {
-            ui.weak(t!("Sound quality"));
+            called(ui, t!("Sound quality"));
             dropdown("sound", 140.0, tf!("{} kbit/s", c.sound_kbit)).show_ui(ui, |ui| {
                 for k in [96, 128, 192, 256, 320] {
                     ui.selectable_value(&mut c.sound_kbit, k, tf!("{k} kbit/s"));
@@ -293,7 +302,7 @@ fn sound(c: &mut Choice, p: &Project, ui: &mut Ui) {
             ui.end_row();
         }
         if wide {
-            ui.weak(t!("Speakers"));
+            called(ui, t!("Speakers"));
             let wide = tf!("All {wide} of the project", wide = p.speakers.names().len());
             let all = [(&*wide, "", !c.stereo), (t!("Two"), t!("Everything mixed down to left and right, plays everywhere"), c.stereo)];
             if let Some(i) = one_of(ui, &all) {
@@ -319,7 +328,7 @@ fn parts(c: &mut Choice, p: &Project, ui: &mut Ui) {
         (Some(By::Group), groups, t!("Each group"), t!("A file for every group and shared effect, and for tracks that are in no group")),
     ];
     let all: Vec<_> = all.into_iter().filter(|a| a.1).collect();
-    ui.weak(t!("Files"));
+    called(ui, t!("Files"));
     let now = c.stems.filter(|by| if *by == By::Track { tracks } else { groups });
     if let Some(i) = one_of(ui, &all.iter().map(|a| (a.2, a.3, now == a.0)).collect::<Vec<_>>()) {
         c.stems = all[i].0;
@@ -333,7 +342,7 @@ fn parts(c: &mut Choice, p: &Project, ui: &mut Ui) {
 /// A row for every list of captions, most videos have one or none.
 fn captions(st: &mut State, p: &Project, ui: &mut Ui) {
     for (n, (name, _, hidden)) in p.caption_names().into_iter().enumerate() {
-        ui.weak(if n == 0 { t!("Captions") } else { "" });
+        called(ui, if n == 0 { t!("Captions") } else { "" });
         let on = st.apart.contains(&name);
         let burnt = if hidden {
             (t!("Not included"), t!("Their track is hidden"))

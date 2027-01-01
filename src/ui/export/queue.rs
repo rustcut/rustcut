@@ -2,7 +2,7 @@
 use super::{Done, Run, State, clock, size_name, summary};
 use crate::export::{self, Progress, Settings, free_beside};
 use crate::model::Project;
-use crate::ui::widgets::{big, icon_button, icons, main, seen};
+use crate::ui::widgets::{big, icon_button, icons, seen};
 use crate::ui::{Editor, theme};
 use eframe::egui::{self, Align, Label, Layout, RichText, Ui, vec2};
 use std::path::{Path, PathBuf};
@@ -205,9 +205,8 @@ pub(super) fn below(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     }
 }
 
-pub(super) fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
+pub(super) fn finished(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) {
     let (bad, all) = (st.bad(), st.jobs.len());
-    ui.add_space(8.0);
     let text = if bad == 0 && all == 2 {
         t!("Both exports are ready").into()
     } else if bad == 0 {
@@ -215,13 +214,28 @@ pub(super) fn finished(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     } else {
         tf!("{bad} of {all} exports did not work")
     };
-    ui.label(RichText::new(text).font(theme::strong(theme::BIG)));
-    list(ed, st, ui);
-    ui.add_space(10.0);
-    if st.run.is_none() && ui.add(main("Export again").min_size(vec2(140.0, theme::BAR))).clicked() {
-        st.jobs.clear();
-        st.exists = None;
-    }
+    let mut shot = std::mem::take(&mut st.shot);
+    let seen = st.jobs.iter().find(|j| !j.set.format.sound_only()).map(|j| (j.project.clone(), j.set.clone()));
+    let picture = |ed: &Editor, ui: &mut Ui, rect| {
+        if let Some((p, set)) = seen {
+            super::going::still(ed, &mut shot, &p, &set, ui, rect);
+        }
+    };
+    super::beside(ed, ui, high, picture, |ed, ui| {
+        ui.label(RichText::new(text).font(theme::strong(theme::BIG)));
+        list(ed, st, ui);
+        let film = st.jobs.iter().find_map(|j| Some((j, j.done.as_ref()?.result.as_ref().ok()?)).filter(|j| j.0.set.format.video()));
+        if let Some((j, path)) = film {
+            ui.add_space(8.0);
+            super::share::row(ed, ui, &j.project, &j.set, path);
+        }
+        ui.add_space(14.0);
+        if st.run.is_none() && ui.add(big("Export again")).clicked() {
+            st.jobs.clear();
+            st.exists = None;
+        }
+    });
+    st.shot = shot;
 }
 
 enum Do {
@@ -244,7 +258,7 @@ fn list(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
                 ui.add_space(6.0);
                 ui.weak(if i < now { t!("Done") } else { t!("Next") });
             }
-            ui.push_id(i, |ui| row(j, (i > first, i + 1 < st.jobs.len()), ui, |a| act = Some((i, a))));
+            ui.push_id(i, |ui| row(ed, j, (i > first, i + 1 < st.jobs.len()), ui, |a| act = Some((i, a))));
         }
     });
     let Some((i, act)) = act else { return };
@@ -265,7 +279,7 @@ fn list(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
 }
 
 /// One export with its name, what it is or became, and what can be done with it. `can` says whether it can go up and down.
-fn row(j: &Job, can: (bool, bool), ui: &mut Ui, mut act: impl FnMut(Do)) {
+fn row(ed: &mut Editor, j: &Job, can: (bool, bool), ui: &mut Ui, mut act: impl FnMut(Do)) {
     let path = j.done.as_ref().and_then(|d| d.result.as_ref().ok()).unwrap_or(&j.set.path);
     ui.allocate_ui_with_layout(vec2(ui.available_width(), theme::BAR), Layout::right_to_left(Align::Center), |ui| {
         let about = match &j.done {
@@ -286,6 +300,9 @@ fn row(j: &Job, can: (bool, bool), ui: &mut Ui, mut act: impl FnMut(Do)) {
                 let folder = path.is_dir();
                 if !folder && icon_button(ui, icons::PLAY, None, "Open file").on_hover_text(t!("Open file")).clicked() {
                     super::open_with_system(path);
+                }
+                if !folder && icon_button(ui, icons::COPY, None, "Copy the file").on_hover_text(t!("Copy the file")).clicked() {
+                    super::going::take_along(ed, path);
                 }
                 let word = if folder { t!("Open folder") } else { t!("Show in folder") };
                 if icon_button(ui, icons::FOLDER_OPEN, None, word).on_hover_text(word).clicked() {

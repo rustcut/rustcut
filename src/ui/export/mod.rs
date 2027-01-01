@@ -24,7 +24,7 @@ use crate::ui::files::{Pick, clock, name_trouble, videos};
 use crate::ui::widgets::{self, big, dropdown, fold, main};
 use crate::ui::{Editor, theme};
 use eframe::egui::{self, Align, Label, Layout, RichText, TextEdit, TextureHandle, Ui, vec2};
-use going::{Left, finished, go_to, places, roughly, running};
+use going::{Left, beside, finished, go_to, places, roughly, running};
 use picture::Shot;
 use queue::{Job, begin, follow};
 use std::collections::{BTreeSet, HashMap};
@@ -122,31 +122,23 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         }
         let on = st.run.is_some() && !st.more;
         let high = (widgets::room(ctx) - 158.0).clamp(200.0, 400.0);
-        widgets::window(
-            ctx,
-            &if on { st.heading() } else { t!("Export").into() },
-            "export",
-            &mut open,
-            WINDOW,
-            None,
-            |ui| {
-                // from the settings to the finished file the window and its picture stay where they are
-                ui.set_min_height(high + 110.0);
-                let picture = high - theme::ROW - 6.0;
-                if on {
-                    if running(ed, &mut st, picture, ui) {
-                        st.cancel();
-                    }
-                    queue::below(ed, &mut st, ui);
-                } else if st.jobs.is_empty() || st.more {
-                    choose(ed, &mut st, high, ui);
-                } else if st.jobs.len() > 1 {
-                    queue::finished(ed, &mut st, ui);
-                } else {
-                    finished(ed, &mut st, picture, ui);
+        widgets::window(ctx, &if on { st.heading() } else { t!("Export").into() }, "export", &mut open, WINDOW, None, |ui| {
+            // from the settings to the finished file the window and its picture stay where they are
+            ui.set_min_height(high + 110.0);
+            let picture = high - theme::ROW - 6.0;
+            if on {
+                if running(ed, &mut st, picture, ui) {
+                    st.cancel();
                 }
-            },
-        );
+                queue::below(ed, &mut st, ui);
+            } else if st.jobs.is_empty() || st.more {
+                choose(ed, &mut st, high, ui);
+            } else if st.jobs.len() > 1 {
+                queue::finished(ed, &mut st, picture, ui);
+            } else {
+                finished(ed, &mut st, picture, ui);
+            }
+        });
         replace::show(ed, &mut st, ctx);
         ed.show_export &= open;
         // presets at once, the rest when the window closes
@@ -363,7 +355,15 @@ fn choose(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) {
 }
 
 /// The picture, the line to look through it, and which part of all there is gets exported.
-fn left(ed: &mut Editor, st: &mut State, c: &mut Choice, (p, wide): (&Arc<Project>, Option<&Arc<Project>>), frame: i64, high: f32, ui: &mut Ui) {
+fn left(
+    ed: &mut Editor,
+    st: &mut State,
+    c: &mut Choice,
+    (p, wide): (&Arc<Project>, Option<&Arc<Project>>),
+    frame: i64,
+    high: f32,
+    ui: &mut Ui,
+) {
     let lines = timelines(&ed.p);
     let (range, lines) = (p.range.filter(|_| c.format != Format::Png), Some(lines).filter(|l| l.len() > 1));
     let ending = ends(c, p);
@@ -468,12 +468,22 @@ fn footer(
     let secs = p.fps.secs(if c.format == Format::Png { 1 } else { to - from }).max(0.0);
     let frames = (secs * set.fps.f64()).round() as i64;
     if st.exists.as_ref().is_none_or(|e| e.0 != path || e.1.elapsed() > Duration::from_secs(2)) {
-        st.exists = Some((path.clone(), Instant::now(), path.exists(), path.parent().is_some_and(|d| d.is_dir()), path.parent().and_then(free_space)));
+        st.exists = Some((
+            path.clone(),
+            Instant::now(),
+            path.exists(),
+            path.parent().is_some_and(|d| d.is_dir()),
+            path.parent().and_then(free_space),
+        ));
     }
     let (exists, folder, free) = st.exists.as_ref().map_or((false, true, None), |e| (e.2, e.3, e.4));
     let none = c.format.video() && known.is_some_and(|k| k.is_empty());
+    let gone;
     let trouble = if p.duration() == 0 {
         Some(t!("The timeline is empty, there is nothing to export yet."))
+    } else if let Some(m) = p.needs().into_iter().find(|m| ed.is_gone(m)) {
+        gone = tf!("{} is missing. File > Find missing files helps you find it again", m.name);
+        Some(&*gone)
     } else if st.name.trim().is_empty() {
         Some(t!("Give the video a name."))
     } else if let Some(e) = name_trouble(st.name.trim()) {
@@ -638,4 +648,3 @@ fn credits(ed: &mut Editor, p: &Project, ui: &mut Ui) {
         }
     });
 }
-

@@ -1,6 +1,6 @@
 //! What the export window shows and remembers between runs: format, size, rate, sound and where the file goes.
-use crate::audio::{By, stems};
 use super::goal::Goal;
+use crate::audio::{By, stems};
 use crate::export::{Copy, Format, Settings, estimate, rate_for};
 use crate::model::{Fps, Project};
 use serde::{Deserialize, Serialize};

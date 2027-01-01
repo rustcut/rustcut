@@ -61,7 +61,13 @@ pub(super) fn roughly(secs: f64) -> String {
 }
 
 /// The picture at the left, and beside it what there is to say, as in the settings before.
-fn beside(ed: &mut Editor, ui: &mut Ui, high: f32, picture: impl FnOnce(&Editor, &mut Ui, Rect), add: impl FnOnce(&mut Editor, &mut Ui)) {
+pub(super) fn beside(
+    ed: &mut Editor,
+    ui: &mut Ui,
+    high: f32,
+    picture: impl FnOnce(&Editor, &mut Ui, Rect),
+    add: impl FnOnce(&mut Editor, &mut Ui),
+) {
     ui.add_space(4.0);
     ui.horizontal_top(|ui| {
         if let Some(wide) = super::left_side(ui) {
@@ -131,7 +137,7 @@ pub(super) fn running(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) -
 }
 
 /// A frame out of the part that is exported.
-fn still(ed: &Editor, shot: &mut super::picture::Shot, p: &Arc<Project>, set: &Settings, ui: &Ui, rect: Rect) {
+pub(super) fn still(ed: &Editor, shot: &mut super::picture::Shot, p: &Arc<Project>, set: &Settings, ui: &Ui, rect: Rect) {
     let (from, to) = p.part(set.range);
     let frame = shot.frame(p, from, false).clamp(from, (to - 1).max(from));
     shot.show(ed, (p, set), None, frame, ui, rect);
@@ -180,6 +186,12 @@ pub(super) fn go_to(ed: &mut Editor, p: &Project, at: f64) {
     ed.show_export = false;
 }
 
+pub(super) fn take_along(ed: &mut Editor, path: &std::path::Path) {
+    match copy_file(path) {
+        Ok(()) => ed.say("Copied. Paste it into a chat, a mail or a folder"),
+        Err(e) => ed.complain(tf!("The file could not be copied: {e}")),
+    }
+}
 
 pub(super) fn finished(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) {
     let Some(job) = st.jobs.first() else { return };
@@ -224,10 +236,7 @@ pub(super) fn finished(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) 
                         open.set(open.get() || play.clicked());
                         let hint = t!("Then paste it into a chat, a mail or a folder");
                         if ui.add(big("Copy the file")).on_hover_text(hint).clicked() {
-                            match copy_file(path) {
-                                Ok(()) => ed.say("Copied. Paste it into a chat, a mail or a folder"),
-                                Err(e) => ed.complain(tf!("The file could not be copied: {e}")),
-                            }
+                            take_along(ed, path);
                         }
                     }
                     crate::ui::drag_out::handle(ui, path);

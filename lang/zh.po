@@ -8874,6 +8874,12 @@ msgstr "还有 {} 处"
 msgid "This video was made from another timeline, open that one first"
 msgstr "这个视频是从另一条时间线导出的，请先打开那条时间线"
 
+msgid "Copied. Paste it into a chat, a mail or a folder"
+msgstr ""
+
+msgid "The file could not be copied: {e}"
+msgstr ""
+
 msgid "Opens it with the player of your system"
 msgstr ""
 
@@ -8896,12 +8902,6 @@ msgid "Then paste it into a chat, a mail or a folder"
 msgstr ""
 
 msgid "Copy the file"
-msgstr ""
-
-msgid "Copied. Paste it into a chat, a mail or a folder"
-msgstr ""
-
-msgid "The file could not be copied: {e}"
 msgstr ""
 
 msgid "Export again"

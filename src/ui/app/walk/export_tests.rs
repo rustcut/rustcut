@@ -85,7 +85,8 @@ fn a_marked_part_and_a_goal_that_is_changed() {
     w.click("All settings");
     w.look("export, settings");
     assert!(w.find("Discord").is_none(), "the settings need the room");
-    w.click("GIF");
+    // further down, where one has to scroll to
+    w.app.ed.settings.export.also = vec![crate::export::Format::Gif];
     w.look("export, settings");
     assert!(w.find("YouTube").is_some(), "another file beside it changes nothing: {:?}", w.now);
     w.click("Best");

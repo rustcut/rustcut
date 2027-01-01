@@ -66,7 +66,15 @@ impl Shot {
     }
 
     /// Frame `frame` of `p` in `rect`. `wide` is the project before it was turned upright: what is lost of it stays to be seen, dark.
-    pub(super) fn show(&mut self, ed: &Editor, (p, set): (&Arc<Project>, &Settings), wide: Option<&Arc<Project>>, frame: i64, ui: &Ui, rect: Rect) {
+    pub(super) fn show(
+        &mut self,
+        ed: &Editor,
+        (p, set): (&Arc<Project>, &Settings),
+        wide: Option<&Arc<Project>>,
+        frame: i64,
+        ui: &Ui,
+        rect: Rect,
+    ) {
         let ctx = ui.ctx();
         if let Some((r, images)) = self.job.as_ref().and_then(|j| j.try_recv().ok()) {
             (self.renderer, self.job) = (Some(r), None);

@@ -8877,6 +8877,12 @@ msgstr "и ещё {}"
 msgid "This video was made from another timeline, open that one first"
 msgstr "Это видео сделано из другого таймлайна, сначала откройте его"
 
+msgid "Copied. Paste it into a chat, a mail or a folder"
+msgstr "Скопировано. Вставьте файл в чат, письмо или папку"
+
+msgid "The file could not be copied: {e}"
+msgstr "Не удалось скопировать файл: {e}"
+
 msgid "Opens it with the player of your system"
 msgstr "Откроет видео в вашем обычном проигрывателе"
 
@@ -8900,12 +8906,6 @@ msgstr "Потом его можно вставить в чат, письмо и
 
 msgid "Copy the file"
 msgstr "Скопировать файл"
-
-msgid "Copied. Paste it into a chat, a mail or a folder"
-msgstr "Скопировано. Вставьте файл в чат, письмо или папку"
-
-msgid "The file could not be copied: {e}"
-msgstr "Не удалось скопировать файл: {e}"
 
 msgid "Export again"
 msgstr "Экспортировать снова"
