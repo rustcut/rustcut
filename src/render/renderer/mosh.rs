@@ -201,6 +201,8 @@ impl Grid {
 }
 
 type Map = Vec<[f32; 2]>;
+/// for a cell that shows the new picture: something came up there that was nowhere before
+const FRESH: [f32; 2] = [-9.0; 2];
 
 /// Where each cell of a sheet comes from in the old picture, for as many steps as were asked for.
 #[derive(Default)]
@@ -220,7 +222,7 @@ impl Step {
         self.ways.iter().flatten().flatten().for_each(|v| v.to_bits().hash(&mut h));
         h.finish()
     }
-    /// How far back each block was, one number for all of its cells.
+    /// How far back each block was, for all of its cells, or `FRESH`.
     fn blocks(&self, g: &Grid) -> (usize, Map) {
         let (wide, high) = (g.wide.div_ceil(g.per), g.high.div_ceil(g.per));
         let [was, now] = &self.ways;
@@ -236,22 +238,27 @@ impl Step {
             let middle = corner.map(|v| (v + 0.5) * g.block);
             let [u, v] = at(&back, middle);
             let inside = (0.0..1.0).contains(&u) && (0.0..1.0).contains(&v);
-            let moved = self.moves.as_ref().filter(|_| inside).map_or([0.0; 2], |m| {
-                let mut all: Vec<[f32; 2]> = (0..many * many)
+            let (moved, fresh) = self.moves.as_ref().filter(|_| inside).map_or(([0.0; 2], false), |m| {
+                let all: Vec<([f32; 2], bool)> = (0..many * many)
                     .filter_map(|n| {
                         let to = [n % many, n / many].map(|k| (k as f32 + 0.5) / many as f32);
                         let [u, v] = at(&back, [0, 1].map(|k| (corner[k] + to[k]) * g.block));
                         m.at(u, v)
                     })
                     .collect();
+                let fresh = all.iter().filter(|m| m.1).count() * 2 > all.len();
+                let mut all: Vec<[f32; 2]> = all.into_iter().map(|m| m.0).collect();
                 let mid = |k: usize, all: &mut Vec<[f32; 2]>| {
                     all.sort_by(|a, b| a[k].total_cmp(&b[k]));
                     all.get(all.len() / 2).map_or(0.0, |v| v[k])
                 };
-                [mid(0, &mut all), mid(1, &mut all)]
+                ([mid(0, &mut all), mid(1, &mut all)], fresh)
             });
             if !inside {
                 return [0.0; 2];
+            }
+            if fresh && self.push > 0.0 {
+                return FRESH;
             }
             let from = at(was, [u + moved[0], v + moved[1]]);
             [0, 1].map(|k| (from[k] - middle[k]) * self.push).map(|v| if v.is_finite() { v } else { 0.0 })
@@ -286,11 +293,17 @@ impl Trail {
             let one = |i: usize| {
                 let [x, y] = [i % grid.wide, i / grid.wide];
                 let [dx, dy] = blocks[y / grid.per * wide + x / grid.per];
+                if dx == FRESH[0] {
+                    return FRESH;
+                }
                 let here = grid.place(i);
                 // beside the sheet its edge goes on
                 let from = [(here[0] + dx).clamp(0.0, grid.size[0]), (here[1] + dy).clamp(0.0, grid.size[1])];
                 let [cx, cy] = [(from[0] / cell) as usize, (from[1] / cell) as usize];
                 let c = cy.min(grid.high - 1) * grid.wide + cx.min(grid.wide - 1);
+                if map[c] == FRESH {
+                    return FRESH;
+                }
                 let middle = grid.place(c);
                 [map[c][0] + from[0] - middle[0], map[c][1] + from[1] - middle[1]]
             };
@@ -371,7 +384,7 @@ impl Renderer {
             let (Some(m), Some(now)) = (p.media_of(c), e.moshes(t + c.done, p.fps)) else { return false };
             let (from, bloom) = (t - now.gone, e.get("kind") < 0.5);
             // all that the event will need, so it is there when somebody plays on
-            let last = if bloom { from + 1 } else { from + now.all };
+            let last = from + now.all.max(1);
             let (all, known) = self.moves_in(p, c, (from, last), false);
             let (all, known) = if wait && !known { self.moves_in(p, c, (from, last), true) } else { (all, known) };
             self.looking |= !known;
@@ -381,11 +394,13 @@ impl Renderer {
             let lies = way(&flat, c);
             let moves_itself = c.effect(e.id).and_then(|x| x.slot("push", 0)).filter(|s| c.drive(*s).is_some() || c.anim_at(*s).is_some_and(|a| !a.keys.is_empty()));
             let push = |k: i64| moves_itself.map_or(e.get("push"), |s| leads.live(p, c, k as f64).get(s, k as f64));
-            let steps = (1..=now.gone).map(|n| {
-                let moves = all.get(if bloom { 0 } else { n as usize - 1 }).cloned().flatten();
-                Step { moves, push: push(from + n), ways: [lies; 2] }
+            let step = |n: i64, push: f32| Step { moves: all.get(n as usize - 1).cloned().flatten(), push, ways: [lies; 2] };
+            // the first movement comes again with every picture, on top of its own
+            let steps = (1..=now.gone).flat_map(|n| {
+                let push = push(from + n);
+                if bloom { [Some(step(n, 1.0)), Some(step(1, push))] } else { [Some(step(n, push)), None] }
             });
-            let steps: Vec<Step> = steps.collect();
+            let steps: Vec<Step> = steps.flatten().collect();
             let grid = Grid::new(e.get("size") * scene.unit / h.max(1.0), w / h.max(1.0));
             let Some(old) = self.old_picture(p, c, m, (key, e.id), (from, size), wait, &mut ready) else { return false };
             let mut u = sheet.parts[0];
@@ -427,7 +442,9 @@ impl Renderer {
         let map = mosh.trail.after(grid, steps);
         let far = |(i, v): (usize, &[f32; 2])| {
             let here = grid.place(i);
-            [half(v[0] - here[0]), half(v[1] - here[1]), 0, half(1.0)]
+            let fresh = *v == FRESH;
+            let [x, y] = if fresh { [0.0; 2] } else { [v[0] - here[0], v[1] - here[1]] };
+            [half(x), half(y), half(fresh as u8 as f32), half(1.0)]
         };
         let data: Vec<[u16; 4]> = map.iter().enumerate().map(far).collect();
         let t = self.chain.shelf.take(&self.gpu.device, grid.wide as u32, grid.high as u32, DEEP);
@@ -503,8 +520,10 @@ impl Renderer {
         let bloom = e.get("kind") < 0.5;
         let (w, h) = (sheet.size.0 as f32, sheet.size.1 as f32);
         let lies = [[w / h, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
-        let one = |n: usize| Step { moves: Some(Arc::new(moves_between(&greys[n - 1], &greys[n]))), push: e.get("push"), ways: [lies; 2] };
-        let steps: Vec<Step> = (1..greys.len()).map(|n| one(if bloom { 1 } else { n })).collect();
+        let found: Vec<_> = greys.windows(2).map(|g| Arc::new(moves_between(&g[0], &g[1]))).collect();
+        let one = |n: usize, push: f32| Step { moves: Some(found[n].clone()), push, ways: [lies; 2] };
+        let all = (0..found.len()).flat_map(|n| if bloom { vec![one(n, 1.0), one(0, e.get("push"))] } else { vec![one(n, e.get("push"))] });
+        let steps: Vec<Step> = all.collect();
         let grid = Grid::new(e.get("size") * unit / h, w / h);
         let id = GUIDE | clip;
         self.upload(id, film[from].clone());

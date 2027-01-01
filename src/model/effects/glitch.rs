@@ -103,7 +103,7 @@ pub static ALL: &[EffectKind] = &[
         values: &[
             Value::choice("kind", "Kind", &["Smear", "Held picture"]),
             Value::share("amount", "Strength", 1.0),
-            Value::number("push", "Movement", 0.0, 4.0, 1.0).percent(4.0),
+            Value::number("push", "Movement", 0.0, 4.0, 2.0).percent(4.0),
             Value { min: 0.01, ..Value::length("size", "Blocks", 0.2, 0.03) },
             Value::number("hold", "Holds", 0.1, 5.0, 1.2).unit(" s"),
             Value::number("heal", "Heals", 0.0, 3.0, 0.6).unit(" s"),

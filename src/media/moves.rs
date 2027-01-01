@@ -7,6 +7,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 const SIDE: usize = 360;
 /// pixels of a block in there
 const BLOCK: usize = 8;
+/// A block that differs by less than this, of 255, is no new one, however even it is.
+const NEW: f32 = 7.0;
 /// steps in a pixel
 const FINE: f32 = 32.0;
 
@@ -19,6 +21,8 @@ pub struct Moves {
     /// pixels of the pictures that were compared
     size: [f32; 2],
     at: Vec<[i16; 2]>,
+    /// what is there was nowhere before, like the one behind a door that opens
+    fresh: Vec<bool>,
 }
 
 /// how large the pictures have to be for a film of this shape
@@ -34,10 +38,11 @@ impl Moves {
         let [dx, dy] = self.at[y.min(self.high - 1) * self.wide + x.min(self.wide - 1)];
         [dx as f32 / FINE / self.size[0], dy as f32 / FINE / self.size[1]]
     }
-    /// The same for a place in the picture, both from 0 to 1. None outside.
-    pub fn at(&self, u: f32, v: f32) -> Option<[f32; 2]> {
+    /// The same for a place in the picture, both from 0 to 1, and whether that is new there. None outside.
+    pub fn at(&self, u: f32, v: f32) -> Option<([f32; 2], bool)> {
         let inside = (0.0..1.0).contains(&u) && (0.0..1.0).contains(&v);
-        inside.then(|| self.of((u * self.size[0]) as usize / BLOCK, (v * self.size[1]) as usize / BLOCK))
+        let (x, y) = ((u * self.size[0]) as usize / BLOCK, (v * self.size[1]) as usize / BLOCK);
+        inside.then(|| (self.of(x, y), self.fresh[y.min(self.high - 1) * self.wide + x.min(self.wide - 1)]))
     }
 }
 
@@ -142,9 +147,16 @@ pub fn moves_between(was: &Greys, now: &Greys) -> Moves {
     };
     let mut all = (0..field.len()).map(fine).collect();
     calm(&mut all, wide, high);
-    let at = all.iter().map(|v| v.map(|v| v.clamp(-32000, 32000) as i16)).collect();
+    let at: Vec<[i16; 2]> = all.iter().map(|v| v.map(|v| v.clamp(-32000, 32000) as i16)).collect();
+    // an encoder gives up on a block when it is easier to write down as it is: when it differs by more than its own ups and downs
+    let gone = |i: usize| {
+        let corner = [i % wide, i / wide].map(|i| (i * BLOCK) as i32);
+        let look = Look { now: &now.0[0], was: &was.0[0], corner, size: BLOCK as i32 };
+        look.cost(field[i]) > rough(&now.0[0], corner, BLOCK as i32).max(NEW)
+    };
+    let fresh = (0..field.len()).map(gone).collect();
     static COUNT: AtomicU64 = AtomicU64::new(1);
-    Moves { id: COUNT.fetch_add(1, Ordering::Relaxed), wide, high, size: [w as f32, h as f32], at }
+    Moves { id: COUNT.fetch_add(1, Ordering::Relaxed), wide, high, size: [w as f32, h as f32], at, fresh }
 }
 
 /// What is missing to the whole pixels `v`, by how bright it is there and how steep (Lucas and Kanade). Nothing where all is even.
@@ -165,6 +177,17 @@ fn rest(now: &Grey, was: &Grey, at: [i32; 2], v: [i32; 2]) -> [f32; 2] {
         return [0.0; 2];
     }
     [(yy * off[0] - xy * off[1]) / det, (xx * off[1] - xy * off[0]) / det].map(|v| v.clamp(-0.75, 0.75))
+}
+
+/// how much the pixels of a square differ from their mean
+fn rough(g: &Grey, at: [i32; 2], size: i32) -> f32 {
+    let all = || {
+        let places = (0..size).flat_map(|y| (0..size).map(move |x| (at[0] + x, at[1] + y)));
+        places.map(|(x, y)| g.data[y.min(g.h as i32 - 1) as usize * g.w + x.min(g.w as i32 - 1) as usize] as f32)
+    };
+    let n = (size * size) as f32;
+    let mean = all().sum::<f32>() / n;
+    all().map(|v| (v - mean).abs()).sum::<f32>() / n
 }
 
 /// so far everything can go from one picture to the next, a fifth of it

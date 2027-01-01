@@ -61,10 +61,11 @@ fn film(d: &Path, by: [i32; 2]) -> PathBuf {
     f
 }
 
-/// where the edge of a red picture ends that began at 200 across and 150 down, in the middle of the rest
+/// How far from the left and from the top a red picture goes that began at 200 across and 150 down. Where the grey film shows something
+/// that was nowhere before it is not red.
 fn edges(s: &[u8]) -> [f32; 2] {
-    let red = |x: usize, y: usize| (s[(y * W + x) * 4] > 127) as u8 as f32;
-    [(0..W).map(|x| 1.0 - red(x, 320)).sum(), (0..H).map(|y| 1.0 - red(560, y)).sum()]
+    let red = |x: usize, y: usize| s[(y * W + x) * 4] > 127 && s[(y * W + x) * 4 + 1] < 60;
+    [(0..W).rposition(|x| !red(x, 320)).map_or(0, |x| x + 1) as f32, (0..H).rposition(|y| !red(560, y)).map_or(0, |y| y + 1) as f32]
 }
 
 #[test]
@@ -143,14 +144,14 @@ fn plain_picture(p: &mut Project, d: &Path) -> Id {
 fn a_moment_repeats_its_movement() {
     let d = dir("moshbloom");
     let mut s = Stage::new();
-    let id = put(&mut s.p, 0, &film(&d, [8, -4]), 0, 60, 0);
+    let id = put(&mut s.p, 0, &film(&d, [4, -2]), 0, 60, 0);
     let plain: Vec<Vec<u8>> = (0..60).map(|f| s.shot(f)).collect();
     let e = s.p.clip_mut(id).unwrap().add_effect(EffectKind::find(MOSH).unwrap());
-    set(s.p.clip_mut(id).unwrap(), e, &[("start", 0.3), ("every", 0.0), ("hold", 1.0), ("heal", 0.4)]);
+    set(s.p.clip_mut(id).unwrap(), e, &[("push", 1.0), ("start", 0.3), ("every", 0.0), ("hold", 1.0), ("heal", 0.4)]);
     for f in [0, 5, 8, 51, 59] {
         assert!(s.shot(f) == plain[f as usize], "nothing happens at {f}");
     }
-    // the picture of frame 9, pushed on by the same way again and again
+    // the picture of frame 9 goes along with the film, and as far again as that went in its first step
     let inner = |v: &[u8]| -> Vec<u8> { (60..300).flat_map(|y| v[(y * W + 260) * 4..(y * W + 600) * 4].to_vec()).collect() };
     for n in [1, 10, 24] {
         let got = s.shot(9 + n);
@@ -161,10 +162,12 @@ fn a_moment_repeats_its_movement() {
         let (dx, dy) = (-3..=3).flat_map(|a| (-3..=3).map(move |b| (-8 * n + a, 4 * n + b))).min_by_key(|(x, y)| off(*x, *y)).unwrap();
         // a tenth of a pixel for each
         assert!((dx + 8 * n).abs() <= 1 + n / 20 && (dy - 4 * n).abs() <= 1 + n / 20, "{n}: {dx} {dy}");
-        assert!(far(&inner(&got), &inner(&plain[9 + n as usize]), 340, 1) < 12.0, "the film went on like that");
+        assert!(n < 10 || far(&inner(&got), &inner(&plain[9 + n as usize]), 340, 1) > 10.0, "the film is not there yet");
     }
+    set(s.p.clip_mut(id).unwrap(), e, &[("push", 0.0)]);
+    let off = far(&inner(&s.shot(30)), &inner(&plain[30]), 340, 1);
+    assert!(off < 4.0, "what moves as it should looks as it should: {off}");
     set(s.p.clip_mut(id).unwrap(), e, &[("push", 2.0)]);
-    assert!(far(&inner(&s.shot(33)), &inner(&plain[33]), 340, 1) > 10.0, "twice as far is another place");
 
     // the same in the second half of a clip that was cut, in a compound clip, and at another size
     let whole: Vec<Vec<u8>> = [30, 44].map(|f| s.shot(f)).into();
@@ -190,5 +193,70 @@ fn a_moment_repeats_its_movement() {
     set(s.p.clip_mut(id).unwrap(), e, &[("amount", 1.0)]);
     let off: Vec<f32> = [38, 42, 46, 49].map(|f| far(&s.shot(f), &plain[f as usize], W, 1)).into();
     assert!(off.windows(2).all(|w| w[1] < w[0]) && off[3] < off[0] * 0.4, "{off:?}");
+    clear(&d);
+}
+
+/// Not a test, pictures: `FOOTAGE="a.mp4 b.mp4" cargo test moshes_on_footage -- --ignored`, then shots/mosh-cut.png has the transition, in
+/// the lower row a file whose key frame was taken out, and shots/mosh-effect.png the effect on the second one. `SET="push=2 size=0.05"`
+#[test]
+#[ignore]
+fn moshes_on_footage() {
+    let files: Vec<PathBuf> = std::env::var("FOOTAGE").unwrap().split(' ').map(PathBuf::from).collect();
+    let values = std::env::var("SET").unwrap_or_default();
+    let values: Vec<(&str, f32)> = values.split(' ').filter_map(|w| w.split_once('=')).map(|(k, v)| (k, v.parse().unwrap())).collect();
+    let d = dir("moshreal");
+    let size = (960u32, 540u32);
+    let mut s = Stage::new();
+    (s.p.w, s.p.h, s.p.fps) = (size.0, size.1, Fps { num: 24, den: 1 });
+    const CUT: i64 = 24;
+    put(&mut s.p, 0, &files[0], 0, CUT, 0);
+    let new = put(&mut s.p, 0, &files[1], CUT, 72, 0);
+    let mut draw = |p: &Project, at: &[i64], raw: &mut Vec<u8>| {
+        for f in at {
+            assert!(s.r.draw(p, *f, size, true));
+            raw.extend(s.r.grab(false).read(&s.gpu).unwrap());
+        }
+    };
+    let at = [1, 6, 14, 26, 40, 56].map(|n| CUT + n);
+    // a real one: everything after the first key frame is only what changed
+    let (one, broken) = (d.join("one.avi"), d.join("broken.avi"));
+    let filter = "[0]trim=end_frame=24,setpts=PTS-STARTPTS,scale=960:540,setsar=1,fps=24[a];[1]trim=end_frame=72,setpts=PTS-STARTPTS,scale=960:540,setsar=1,fps=24[b];[a][b]concat";
+    let run = |args: &[&str], out: &Path| {
+        let done = std::process::Command::new("ffmpeg").args(["-v", "error", "-y"]).args(args).arg(out).status().unwrap();
+        assert!(done.success());
+    };
+    let names = [files[0].to_str().unwrap(), files[1].to_str().unwrap()];
+    let first = ["-i", names[0], "-i", names[1], "-filter_complex", filter, "-c:v", "mpeg4", "-q:v", "3", "-g", "999", "-bf", "0", "-sc_threshold", "1000000000"];
+    run(&[&first[..], &["-force_key_frames", "expr:eq(n,24)"]].concat(), &one);
+    run(&["-i", one.to_str().unwrap(), "-c", "copy", "-bsf:v", "noise=drop=gt(n\\,0)*key"], &broken);
+    let mut p = Project { w: size.0, h: size.1, fps: s.p.fps, ..Default::default() };
+    put(&mut p, 0, &broken, 0, 90, 0);
+    let mut raw = vec![];
+    let mut q = s.p.clone();
+    q.clip_mut(new).unwrap().trans = Some(Trans { sits: Sits::After, ..Trans::new(TO_MOSH, 72) });
+    for (k, v) in &values {
+        if q.clip(new).unwrap().trans.as_ref().unwrap().look.slot(k, 0).is_some() {
+            set(q.clip_mut(new).unwrap(), TRANS, &[(k, *v)]);
+        }
+    }
+    draw(&q, &at, &mut raw);
+    // one picture was taken out
+    draw(&p, &at.map(|f| f - 1), &mut raw);
+    let mut effect = vec![];
+    let mut q = s.p.clone();
+    let c = q.clip_mut(new).unwrap();
+    let e = c.add_effect(EffectKind::find(MOSH).unwrap());
+    for (k, v) in &values {
+        if c.effects[0].slot(k, 0).is_some() {
+            set(c, e, &[(k, *v)]);
+        }
+    }
+    draw(&q, &[2, 8, 16, 26, 32, 38].map(|n| CUT + n), &mut effect);
+    std::fs::create_dir_all("shots").unwrap();
+    for (name, raw, rows) in [("mosh-cut", raw, 4), ("mosh-effect", effect, 2)] {
+        let file = d.join("x.raw");
+        std::fs::write(&file, raw).unwrap();
+        run(&["-f", "rawvideo", "-pix_fmt", "rgba", "-s", "960x540", "-i", file.to_str().unwrap(), "-vf", &format!("scale=640:-2,tile=3x{rows}:padding=4"), "-frames:v", "1"], &PathBuf::from(format!("shots/{name}.png")));
+    }
     clear(&d);
 }
