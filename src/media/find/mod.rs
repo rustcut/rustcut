@@ -89,6 +89,8 @@ pub struct LookedThrough {
     pub left: Option<f64>,
     pub resting: bool,
     pub broken: bool,
+    /// grows with everything that was seen, so that somebody can ask again
+    pub looks: usize,
 }
 
 /// what somebody looks for
@@ -171,7 +173,8 @@ impl Film {
     }
 }
 
-fn fits(m: &Media) -> bool {
+/// Is there something to see in it?
+pub fn footage_fits(m: &Media) -> bool {
     m.video && !m.is_line() && !m.is_lottie()
 }
 
@@ -221,9 +224,9 @@ pub fn footage_ready() -> bool {
 
 /// The files that shall be looked through, once for each picture of the window, none when nobody has asked for it. With `rest` the
 /// computer has something better to do.
-pub fn footage_wanted(all: &[Media], rest: bool) {
+pub fn footage_wanted(all: &[&Media], rest: bool) {
     let mut s = shop();
-    let mut files: Vec<&Media> = all.iter().filter(|m| fits(m)).collect();
+    let mut files: Vec<&Media> = all.iter().copied().filter(|m| footage_fits(m)).collect();
     // a question finds the most when many short ones are done
     files.sort_by(|a, b| (!a.still, a.dur).partial_cmp(&(!b.still, b.dur)).unwrap_or(std::cmp::Ordering::Equal));
     let same = s.rest == rest && s.wanted.iter().eq(files.iter().map(|m| &m.path)) && files.iter().all(|m| s.film(&m.path).is_some());
@@ -247,6 +250,7 @@ pub fn footage_going() -> LookedThrough {
     for f in s.of_project() {
         g.files += 1;
         g.done += f.done as usize;
+        g.looks += f.pieces.len();
         all += f.long();
         match &f.failed {
             Some(_) => g.failed.push(f.m.shown().into()),
@@ -559,3 +563,18 @@ fn picture(m: &Media, secs: f64) -> Result<Vec<u8>, String> {
     let out = within(c, Duration::from_secs(30)).map_err(|e| no_start("ffmpeg", e))?;
     Some(out.stdout).filter(|d| d.len() == SIDE * SIDE * 3).ok_or_else(|| tf!("{} could not be read", m.name))
 }
+
+/// A moment as it moves, for the card under the mouse: small pictures, `FOOTAGE_RATE` a second and three seconds at most.
+pub fn footage_reel(m: &Media, f: &Moment) -> Vec<Frame> {
+    const MOST: f64 = 3.0;
+    let from = (f.at - MOST / 2.0).min(f.to - MOST).max(f.from);
+    let k = 320.0 / m.w.max(m.h).max(1) as f64;
+    let [w, h] = [m.w, m.h].map(|v| ((v as f64 * k / 2.0).round() as u32 * 2).max(2));
+    let s = Spec { fps: Fps { num: FOOTAGE_RATE, den: 1 }, w, h, alpha: true, ..spec(m, from) };
+    let many = ((f.to - from).clamp(0.1, MOST) * FOOTAGE_RATE as f64).ceil();
+    let mut c = s.filtered(ffmpeg(), 0, false, None, ",format=rgba");
+    c.args(["-frames:v", &many.to_string(), "-f", "rawvideo", "pipe:1"]);
+    let Ok(out) = within(c, Duration::from_secs(20)) else { return vec![] };
+    out.stdout.chunks_exact((w * h * 4) as usize).map(|f| Frame { w, h, rgba: true, data: f.to_vec() }).collect()
+}
+pub const FOOTAGE_RATE: u32 = 12;

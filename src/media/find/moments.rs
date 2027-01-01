@@ -153,7 +153,8 @@ impl Cutter {
     }
 
     fn close(&mut self, to: f64) -> Option<Look> {
-        let (from, i) = (self.from, self.span.len() / 2);
+        // the middle one of those that are surely from before `to`
+        let (from, i) = (self.from, (((to - self.from) / STEP).ceil() as usize).clamp(1, self.span.len()) / 2);
         let (rgb, s) = self.span.drain(..).nth(i)?;
         if blank(&s) {
             return self.held.take().map(|h| h.0);
@@ -284,6 +285,9 @@ mod tests {
         let all: Vec<Vec<u8>> = [(20, 0), (20, 40), (20, 80), (200, 0), (200, 40)].iter().flat_map(|p| vec![picture(p.0, p.1); 4]).collect();
         let found = cut(&all, 1.0, 5.0);
         assert_eq!(found[2], (2.0, 2.25, 2.5));
+        // it changes in the middle of four pictures
+        let odd: Vec<Vec<u8>> = [(20, 0), (20, 0), (200, 0), (200, 40)].iter().flat_map(|p| vec![picture(p.0, p.1); 3]).collect();
+        assert_eq!(cut(&odd, 0.75, 3.0)[..2], [(0.0, 0.75, 0.25), (1.5, 2.25, 1.75)]);
         assert_eq!(found[3].0, 3.0);
     }
 

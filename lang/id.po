@@ -998,6 +998,12 @@ msgstr "Memisah lagu jadi vokal, drum, bass, dan sisanya"
 msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Stem Fission, dari Meta, file 2 dari 2"
 
+msgid "SigLIP 2, by Google"
+msgstr ""
+
+msgid "Finds footage by describing what is in it"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "Jendela rustcut lain sedang mengunduhnya"
 
@@ -1208,6 +1214,19 @@ msgstr "Highlight"
 msgid "Highlights"
 msgstr "Highlight"
 
+# ---------- lib.rs ----------
+
+msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
+msgstr ""
+
+# ---------- media/find/mod.rs ----------
+
+msgid "The part of rustcut that finds footage does not work here"
+msgstr ""
+
+msgid "{} could not be read"
+msgstr "{} tidak bisa dibaca"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1218,11 +1237,6 @@ msgstr "Kartu grafismu tidak bisa membaca sebuah video, jadi sekarang prosesor y
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Kartu grafismu tidak bisa membaca video {name}, jadi sekarang prosesor yang membacanya. Info lengkap di Pengaturan > Periksa komputer ini"
-
-# ---------- media/highlights.rs ----------
-
-msgid "{} could not be read"
-msgstr "{} tidak bisa dibaca"
 
 # ---------- media/lacks.rs ----------
 
@@ -7157,6 +7171,12 @@ msgstr "Split di playhead"
 msgid "Split at scene changes"
 msgstr "Split di pergantian adegan"
 
+msgid "Find footage by describing it"
+msgstr ""
+
+msgid "Find footage like this"
+msgstr ""
+
 msgid "Find highlights"
 msgstr "Cari highlight"
 
@@ -7603,6 +7623,12 @@ msgstr "in out potong cut"
 
 msgid "cut slice scissors add edit"
 msgstr "potong iris gunting tambah edit split"
+
+msgid "search what is seen in picture content describe visual media intelligence intellisearch ai smart look for"
+msgstr ""
+
+msgid "similar shots same looks alike more picture visual search ai"
+msgstr ""
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "deteksi adegan shot deteksi potong video jadi otomatis"
@@ -9583,6 +9609,113 @@ msgstr "{name} sekarang lebih pendek, dan ada klip yang melewati ujungnya"
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name} sekarang lebih pendek, dan {n} klip melewati ujungnya"
+
+# ---------- ui/find_footage.rs ----------
+
+msgid "Car at night"
+msgstr ""
+
+msgid "Somebody laughing"
+msgstr ""
+
+msgid "The sea from above"
+msgstr ""
+
+msgid "A dog in the snow"
+msgstr ""
+
+msgid "Select a video or picture first, or move the playhead over one"
+msgstr ""
+
+msgid "Import videos or pictures first"
+msgstr ""
+
+msgid "Then describe the moment you look for"
+msgstr ""
+
+msgid "Back to the files"
+msgstr ""
+
+msgid "Like this picture"
+msgstr ""
+
+msgid "Describe something instead"
+msgstr ""
+
+msgid "Describe what you look for"
+msgstr ""
+
+msgid "Find moments by what is seen in them"
+msgstr ""
+
+msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
+msgstr ""
+
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in about ten minutes on a laptop. It pauses while something plays or is exported."
+msgstr ""
+
+msgid "Look through the files"
+msgstr ""
+
+msgid "Nothing of your footage leaves this computer."
+msgstr ""
+
+msgid "Go on looking through the files"
+msgstr ""
+
+msgid "Pause looking through the files"
+msgstr ""
+
+msgid "Paused at file {n} of {all}"
+msgstr ""
+
+msgid "File {n} of {all}, waits until the computer is free"
+msgstr ""
+
+msgid "Looking through file {n} of {all}, {} left"
+msgstr ""
+
+msgid "Looking through file {n} of {all}"
+msgstr ""
+
+msgid "What is done can be found already. You can go on working meanwhile"
+msgstr ""
+
+msgid "Could not be read: {names}"
+msgstr ""
+
+msgid "For example"
+msgstr ""
+
+msgid "Nothing has been looked through yet"
+msgstr ""
+
+msgid "The first moments show up here soon"
+msgstr ""
+
+msgid "The closest there is"
+msgstr ""
+
+msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
+msgstr ""
+
+msgid "Add at the playhead"
+msgstr "Tambah di playhead"
+
+msgid "Open in Source"
+msgstr "Buka di Sumber"
+
+msgid "Add to timeline"
+msgstr "Tambah ke timeline"
+
+msgid "More like this"
+msgstr ""
+
+msgid "Next use on the timeline"
+msgstr "Pemakaian berikutnya di timeline"
+
+msgid "Show the file in the library"
+msgstr ""
 
 # ---------- ui/fonts.rs ----------
 
@@ -12232,9 +12365,6 @@ msgstr "Kreditnya disalin"
 msgid "Listen"
 msgstr "Dengarkan"
 
-msgid "Add at the playhead"
-msgstr "Tambah di playhead"
-
 msgid "by {}, {}"
 msgstr "oleh {}, {}"
 
@@ -12379,15 +12509,6 @@ msgstr "Sedang dibuka"
 
 msgid "New folder with this"
 msgstr "Folder baru berisi ini"
-
-msgid "Add to timeline"
-msgstr "Tambah ke timeline"
-
-msgid "Open in Source"
-msgstr "Buka di Sumber"
-
-msgid "Next use on the timeline"
-msgstr "Pemakaian berikutnya di timeline"
 
 msgid "Replace everywhere"
 msgstr "Ganti di semua tempat"
@@ -14621,6 +14742,9 @@ msgstr "Animasi berulang"
 msgid "Said in your files"
 msgstr "Diucapkan di file-mu"
 
+msgid "Seen in your files, the closest there is"
+msgstr ""
+
 msgid "Not here? On the internet"
 msgstr "Tidak ada di sini? Di internet"
 
@@ -14803,6 +14927,9 @@ msgstr "Cari perintah, efek, klip, pengaturan, atau yang diucapkan"
 
 msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "Atas dan Bawah untuk memilih, Enter untuk menjalankan, Tab untuk grup berikutnya"
+
+msgid "Find moments by describing what is seen in them"
+msgstr ""
 
 msgid "{n} more"
 msgstr "{n} lagi"
@@ -15018,6 +15145,15 @@ msgstr "Yang jadi awal klip, efek, dan transisi baru. Klik kanan salah satu lalu
 
 msgid "None yet"
 msgstr "Belum ada"
+
+msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
+msgstr ""
+
+msgid "Look through footage"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
 
 msgid "Speech and spelling"
 msgstr "Ucapan dan ejaan"

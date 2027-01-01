@@ -154,6 +154,7 @@ impl Net {
         x
     }
 
+    // stays English
     /// What is in a picture: red, green and blue, as wide as high.
     pub fn see(&self, crew: &Crew, rgb: &[u8]) -> Vec<f32> {
         let places = &self.small["vision_model.embeddings.position_embedding.weight"];
@@ -184,6 +185,7 @@ impl Net {
     pub fn say(&self, crew: &Crew, text: &str) -> Vec<f32> {
         self.say_tokens(crew, &self.tokens(text))
     }
+    // stays English
     fn say_tokens(&self, crew: &Crew, tokens: &[u32]) -> Vec<f32> {
         let places = &self.small["text_model.embeddings.position_embedding.weight"];
         let table: &[i8] = bytemuck::cast_slice(self.bytes("text_model.embeddings.token_embedding.weight"));

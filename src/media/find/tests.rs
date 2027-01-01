@@ -63,7 +63,7 @@ fn film(to: &Path, colours: &[&str]) -> Media {
     probe(to).unwrap()
 }
 #[cfg(test)]
-fn finish(all: &[Media]) -> LookedThrough {
+fn finish(all: &[&Media]) -> LookedThrough {
     let begin = Instant::now();
     loop {
         footage_wanted(all, false);
@@ -93,11 +93,11 @@ fn looked_through_once_and_found_by_words() {
     let sound = Media { video: false, path: d.join("x.wav"), ..a.clone() };
 
     // nothing is looked at while something plays
-    footage_wanted(std::slice::from_ref(&a), true);
+    footage_wanted(&[&a], true);
     std::thread::sleep(Duration::from_millis(300));
     assert_eq!((footage_going().done, footage_going().resting), (0, true));
 
-    let all = [a.clone(), b.clone(), photo.clone(), gone, sound];
+    let all = [&a, &b, &photo, &gone, &sound];
     let g = finish(&all);
     assert_eq!((g.files, g.done, g.failed), (4, 3, vec!["gone.mp4".to_string()]));
     assert_eq!(g.left.map(|l| l.round()), Some(0.0));
@@ -120,7 +120,7 @@ fn looked_through_once_and_found_by_words() {
     let a = Media { path: moved.join("a.mp4"), ..a };
     footage_wanted(&[], false);
     let looks = LOOKS.load(std::sync::atomic::Ordering::Relaxed);
-    finish(std::slice::from_ref(&a));
+    finish(&[&a]);
     assert_eq!((LOOKS.load(std::sync::atomic::Ordering::Relaxed), ask("green").len()), (looks, 3));
 
     // it breaks off in the middle of a write
@@ -128,14 +128,14 @@ fn looked_through_once_and_found_by_words() {
     let whole = std::fs::read(&cached).unwrap();
     footage_wanted(&[], false);
     std::fs::write(&cached, &whole[..whole.len() - 1000]).unwrap();
-    finish(std::slice::from_ref(&a));
+    finish(&[&a]);
     assert_eq!(ask("blue")[0], ("a.mp4".into(), 6.0, 9.0));
     assert_eq!(std::fs::read(&cached).unwrap().len(), whole.len());
 
     // another film under the same name
     film(&a.path, &["green"]);
     forget(&a.path);
-    finish(std::slice::from_ref(&a));
+    finish(&[&a]);
     assert_eq!(ask("blue"), [("a.mp4".into(), 0.0, 3.0)]);
     footage_wanted(&[], false);
     clear(&d);
@@ -153,7 +153,7 @@ fn look_through_footage() {
     println!("keys {:?}, {} threads", key_gap(&m), threads());
     let begin = Instant::now();
     loop {
-        footage_wanted(std::slice::from_ref(&m), false);
+        footage_wanted(&[&m], false);
         if footage_going().done + footage_going().failed.len() == 1 {
             break;
         }

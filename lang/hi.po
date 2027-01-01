@@ -998,6 +998,12 @@ msgstr "गाने को आवाज़, ड्रम, बेस और ब�
 msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Meta का Stem Fission, फ़ाइल 2/2"
 
+msgid "SigLIP 2, by Google"
+msgstr ""
+
+msgid "Finds footage by describing what is in it"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "rustcut की एक और विंडो इसे पहले से डाउनलोड कर रही है"
 
@@ -1208,6 +1214,19 @@ msgstr "हाइलाइट"
 msgid "Highlights"
 msgstr "हाइलाइट"
 
+# ---------- lib.rs ----------
+
+msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
+msgstr ""
+
+# ---------- media/find/mod.rs ----------
+
+msgid "The part of rustcut that finds footage does not work here"
+msgstr ""
+
+msgid "{} could not be read"
+msgstr "{} पढ़ी नहीं जा सकी"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1218,11 +1237,6 @@ msgstr "आपका ग्राफ़िक्स कार्ड एक व�
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "आपका ग्राफ़िक्स कार्ड एक {name} वीडियो नहीं पढ़ सका, इसलिए अब यह काम प्रोसेसर करता है। ज़्यादा जानकारी: सेटिंग्स > इस कंप्यूटर की जाँच"
-
-# ---------- media/highlights.rs ----------
-
-msgid "{} could not be read"
-msgstr "{} पढ़ी नहीं जा सकी"
 
 # ---------- media/lacks.rs ----------
 
@@ -7157,6 +7171,12 @@ msgstr "प्लेहेड पर स्प्लिट करें"
 msgid "Split at scene changes"
 msgstr "सीन बदलने पर स्प्लिट करें"
 
+msgid "Find footage by describing it"
+msgstr ""
+
+msgid "Find footage like this"
+msgstr ""
+
 msgid "Find highlights"
 msgstr "हाइलाइट खोजें"
 
@@ -7603,6 +7623,12 @@ msgstr "इन आउट कट"
 
 msgid "cut slice scissors add edit"
 msgstr "कट स्लाइस कैंची ऐड एडिट काटना"
+
+msgid "search what is seen in picture content describe visual media intelligence intellisearch ai smart look for"
+msgstr ""
+
+msgid "similar shots same looks alike more picture visual search ai"
+msgstr ""
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "सीन एडिट डिटेक्शन शॉट पहचान कट तैयार वीडियो ऑटोमैटिक"
@@ -9583,6 +9609,113 @@ msgstr "{name} अब छोटी है, और एक क्लिप उस�
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name} अब छोटी है, और {n} क्लिप उसके अंत से आगे जाती हैं"
+
+# ---------- ui/find_footage.rs ----------
+
+msgid "Car at night"
+msgstr ""
+
+msgid "Somebody laughing"
+msgstr ""
+
+msgid "The sea from above"
+msgstr ""
+
+msgid "A dog in the snow"
+msgstr ""
+
+msgid "Select a video or picture first, or move the playhead over one"
+msgstr ""
+
+msgid "Import videos or pictures first"
+msgstr ""
+
+msgid "Then describe the moment you look for"
+msgstr ""
+
+msgid "Back to the files"
+msgstr ""
+
+msgid "Like this picture"
+msgstr ""
+
+msgid "Describe something instead"
+msgstr ""
+
+msgid "Describe what you look for"
+msgstr ""
+
+msgid "Find moments by what is seen in them"
+msgstr ""
+
+msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
+msgstr ""
+
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in about ten minutes on a laptop. It pauses while something plays or is exported."
+msgstr ""
+
+msgid "Look through the files"
+msgstr ""
+
+msgid "Nothing of your footage leaves this computer."
+msgstr ""
+
+msgid "Go on looking through the files"
+msgstr ""
+
+msgid "Pause looking through the files"
+msgstr ""
+
+msgid "Paused at file {n} of {all}"
+msgstr ""
+
+msgid "File {n} of {all}, waits until the computer is free"
+msgstr ""
+
+msgid "Looking through file {n} of {all}, {} left"
+msgstr ""
+
+msgid "Looking through file {n} of {all}"
+msgstr ""
+
+msgid "What is done can be found already. You can go on working meanwhile"
+msgstr ""
+
+msgid "Could not be read: {names}"
+msgstr ""
+
+msgid "For example"
+msgstr ""
+
+msgid "Nothing has been looked through yet"
+msgstr ""
+
+msgid "The first moments show up here soon"
+msgstr ""
+
+msgid "The closest there is"
+msgstr ""
+
+msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
+msgstr ""
+
+msgid "Add at the playhead"
+msgstr "प्लेहेड पर जोड़ें"
+
+msgid "Open in Source"
+msgstr "सोर्स में खोलें"
+
+msgid "Add to timeline"
+msgstr "टाइमलाइन पर जोड़ें"
+
+msgid "More like this"
+msgstr ""
+
+msgid "Next use on the timeline"
+msgstr "टाइमलाइन पर अगला इस्तेमाल"
+
+msgid "Show the file in the library"
+msgstr ""
 
 # ---------- ui/fonts.rs ----------
 
@@ -12232,9 +12365,6 @@ msgstr "इसका क्रेडिट कॉपी हो गया"
 msgid "Listen"
 msgstr "सुनें"
 
-msgid "Add at the playhead"
-msgstr "प्लेहेड पर जोड़ें"
-
 msgid "by {}, {}"
 msgstr "{} का, {}"
 
@@ -12379,15 +12509,6 @@ msgstr "अभी खुली है"
 
 msgid "New folder with this"
 msgstr "इसके साथ नया फ़ोल्डर"
-
-msgid "Add to timeline"
-msgstr "टाइमलाइन पर जोड़ें"
-
-msgid "Open in Source"
-msgstr "सोर्स में खोलें"
-
-msgid "Next use on the timeline"
-msgstr "टाइमलाइन पर अगला इस्तेमाल"
 
 msgid "Replace everywhere"
 msgstr "हर जगह बदलें"
@@ -14621,6 +14742,9 @@ msgstr "लूप एनिमेशन"
 msgid "Said in your files"
 msgstr "आपकी फ़ाइलों में कहा गया"
 
+msgid "Seen in your files, the closest there is"
+msgstr ""
+
 msgid "Not here? On the internet"
 msgstr "यहाँ नहीं? इंटरनेट पर"
 
@@ -14803,6 +14927,9 @@ msgstr "कमांड, इफ़ेक्ट, क्लिप, सेटिं
 
 msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "चुनने के लिए ऊपर-नीचे, चलाने के लिए Enter, अगले ग्रुप के लिए Tab"
+
+msgid "Find moments by describing what is seen in them"
+msgstr ""
 
 msgid "{n} more"
 msgstr "{n} और"
@@ -15018,6 +15145,15 @@ msgstr "नई क्लिप, इफ़ेक्ट और ट्रांज�
 
 msgid "None yet"
 msgstr "अभी कोई नहीं"
+
+msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
+msgstr ""
+
+msgid "Look through footage"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
 
 msgid "Speech and spelling"
 msgstr "बोली और स्पेलिंग"

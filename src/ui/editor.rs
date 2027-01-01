@@ -214,6 +214,7 @@ pub struct Editor {
     /// somebody waits for a video to be cut at its scene changes
     pub scenes: Option<crate::ui::scenes::Job>,
     pub highlights: crate::ui::highlights::State,
+    pub footage: crate::ui::find_footage::State,
     /// the details should show this tab next
     pub open_tab: Option<&'static str>,
     /// a colour is being taken from the picture of this clip, and where it goes
@@ -380,6 +381,7 @@ impl Editor {
             tracing: Default::default(),
             scenes: None,
             highlights: Default::default(),
+            footage: Default::default(),
             pipette: None,
             open_tab: None,
             show_keys: false,
@@ -627,7 +629,7 @@ impl Editor {
             // the project
             trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, exchange, music, record, lines, bake, jumps, prompter, captions, speech, split, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
-            multicam, quoted, around, highlights,
+            multicam, quoted, around, highlights, footage,
         } = self;
         (*typing, *picked) = Default::default();
         (*writing, *at_rest) = (None, None);
@@ -652,6 +654,7 @@ impl Editor {
         spectrum.forget();
         multicam.forget();
         highlights.forget();
+        footage.forget();
     }
 
     /// load another project, with a clean history
@@ -1292,6 +1295,7 @@ impl Editor {
         self.source_tick();
         self.freesound_tick();
         self.voice_tick();
+        self.footage_tick();
     }
 
     pub(super) fn receive(&mut self, m: Msg) {

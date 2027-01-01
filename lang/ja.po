@@ -998,6 +998,12 @@ msgstr "曲をボーカル、ドラム、ベース、その他に分けます"
 msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Meta製Stem Fission、ファイル2/2"
 
+msgid "SigLIP 2, by Google"
+msgstr ""
+
+msgid "Finds footage by describing what is in it"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "別のrustcutウィンドウがダウンロード中です"
 
@@ -1208,6 +1214,19 @@ msgstr "ハイライト"
 msgid "Highlights"
 msgstr "ハイライト"
 
+# ---------- lib.rs ----------
+
+msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
+msgstr ""
+
+# ---------- media/find/mod.rs ----------
+
+msgid "The part of rustcut that finds footage does not work here"
+msgstr ""
+
+msgid "{} could not be read"
+msgstr "{}を読み込めませんでした"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1218,11 +1237,6 @@ msgstr "グラフィックボードで動画を読み込めなかったため、
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "グラフィックボードで{name}動画を読み込めなかったため、プロセッサーで読み込みます。詳しくは「設定」>「パソコンの診断」"
-
-# ---------- media/highlights.rs ----------
-
-msgid "{} could not be read"
-msgstr "{}を読み込めませんでした"
 
 # ---------- media/lacks.rs ----------
 
@@ -7157,6 +7171,12 @@ msgstr "再生ヘッドで分割"
 msgid "Split at scene changes"
 msgstr "シーンの切り替わりで分割"
 
+msgid "Find footage by describing it"
+msgstr ""
+
+msgid "Find footage like this"
+msgstr ""
+
 msgid "Find highlights"
 msgstr "ハイライトを探す"
 
@@ -7603,6 +7623,12 @@ msgstr "イン アウト 切る"
 
 msgid "cut slice scissors add edit"
 msgstr "カット スライス はさみ 編集点を追加"
+
+msgid "search what is seen in picture content describe visual media intelligence intellisearch ai smart look for"
+msgstr ""
+
+msgid "similar shots same looks alike more picture visual search ai"
+msgstr ""
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "シーン検出 ショット 検出 カット 完成動画 自動"
@@ -9583,6 +9609,113 @@ msgstr "{name}が短くなり、1個のクリップが末尾を超えていま�
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name}が短くなり、{n}個のクリップが末尾を超えています"
+
+# ---------- ui/find_footage.rs ----------
+
+msgid "Car at night"
+msgstr ""
+
+msgid "Somebody laughing"
+msgstr ""
+
+msgid "The sea from above"
+msgstr ""
+
+msgid "A dog in the snow"
+msgstr ""
+
+msgid "Select a video or picture first, or move the playhead over one"
+msgstr ""
+
+msgid "Import videos or pictures first"
+msgstr ""
+
+msgid "Then describe the moment you look for"
+msgstr ""
+
+msgid "Back to the files"
+msgstr ""
+
+msgid "Like this picture"
+msgstr ""
+
+msgid "Describe something instead"
+msgstr ""
+
+msgid "Describe what you look for"
+msgstr ""
+
+msgid "Find moments by what is seen in them"
+msgstr ""
+
+msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
+msgstr ""
+
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in about ten minutes on a laptop. It pauses while something plays or is exported."
+msgstr ""
+
+msgid "Look through the files"
+msgstr ""
+
+msgid "Nothing of your footage leaves this computer."
+msgstr ""
+
+msgid "Go on looking through the files"
+msgstr ""
+
+msgid "Pause looking through the files"
+msgstr ""
+
+msgid "Paused at file {n} of {all}"
+msgstr ""
+
+msgid "File {n} of {all}, waits until the computer is free"
+msgstr ""
+
+msgid "Looking through file {n} of {all}, {} left"
+msgstr ""
+
+msgid "Looking through file {n} of {all}"
+msgstr ""
+
+msgid "What is done can be found already. You can go on working meanwhile"
+msgstr ""
+
+msgid "Could not be read: {names}"
+msgstr ""
+
+msgid "For example"
+msgstr ""
+
+msgid "Nothing has been looked through yet"
+msgstr ""
+
+msgid "The first moments show up here soon"
+msgstr ""
+
+msgid "The closest there is"
+msgstr ""
+
+msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
+msgstr ""
+
+msgid "Add at the playhead"
+msgstr "再生ヘッドに追加"
+
+msgid "Open in Source"
+msgstr "ソースで開く"
+
+msgid "Add to timeline"
+msgstr "タイムラインに追加"
+
+msgid "More like this"
+msgstr ""
+
+msgid "Next use on the timeline"
+msgstr "タイムラインの次の使用箇所"
+
+msgid "Show the file in the library"
+msgstr ""
 
 # ---------- ui/fonts.rs ----------
 
@@ -12232,9 +12365,6 @@ msgstr "クレジットをコピーしました"
 msgid "Listen"
 msgstr "試聴"
 
-msgid "Add at the playhead"
-msgstr "再生ヘッドに追加"
-
 msgid "by {}, {}"
 msgstr "作者: {}、{}"
 
@@ -12379,15 +12509,6 @@ msgstr "表示中"
 
 msgid "New folder with this"
 msgstr "これを入れて新規フォルダー"
-
-msgid "Add to timeline"
-msgstr "タイムラインに追加"
-
-msgid "Open in Source"
-msgstr "ソースで開く"
-
-msgid "Next use on the timeline"
-msgstr "タイムラインの次の使用箇所"
 
 msgid "Replace everywhere"
 msgstr "すべて置き換え"
@@ -14621,6 +14742,9 @@ msgstr "ループアニメーション"
 msgid "Said in your files"
 msgstr "ファイル内の発言"
 
+msgid "Seen in your files, the closest there is"
+msgstr ""
+
 msgid "Not here? On the internet"
 msgstr "ここにない場合はインターネットで"
 
@@ -14803,6 +14927,9 @@ msgstr "コマンド、エフェクト、クリップ、設定、発言を検索
 
 msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "上下で選択、Enterで実行、Tabで次のグループ"
+
+msgid "Find moments by describing what is seen in them"
+msgstr ""
 
 msgid "{n} more"
 msgstr "ほか{n}件"
@@ -15018,6 +15145,15 @@ msgstr "新しいクリップ・エフェクト・トランジションの初期
 
 msgid "None yet"
 msgstr "まだありません"
+
+msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
+msgstr ""
+
+msgid "Look through footage"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
 
 msgid "Speech and spelling"
 msgstr "音声認識とスペル"

@@ -1,7 +1,9 @@
 //! One field for everything: commands, all that can be added, the files and clips of the project, settings. Enter does it, the
 //! same way its key, its card or a click on it would.
 use crate::lang;
+use crate::media::{Moment, Sought, footage_fits};
 use crate::model::*;
+use crate::ui::find_footage::{self, Answer};
 use crate::ui::inspector::{Sel, sound};
 use crate::ui::layouts::{self, LAYOUTS, Layout};
 use crate::ui::library::{
@@ -84,6 +86,7 @@ enum Group {
     Sounds,
     Emoji,
     Settings,
+    Seen,
     Elsewhere,
 }
 
@@ -111,6 +114,7 @@ impl Group {
             Group::Emoji => "Emoji",
             Group::Settings => "Settings",
             Group::Said => "Said in your files",
+            Group::Seen => "Seen in your files, the closest there is",
             Group::Elsewhere => "Not here? On the internet",
         }
     }
@@ -411,12 +415,18 @@ enum Line {
     Quote(usize),
     /// there are files nobody has listened to
     Unheard,
+    /// something that is seen in a file, by its place in the answer
+    Moment(usize),
+    /// nobody has asked yet that files are looked through
+    Unseen,
     /// so many more in this group
     More(Group, usize),
 }
 
 /// as many of a group are shown until somebody wants to see the others
 const FEW: usize = 5;
+/// letters of a description, a shorter one means nothing
+const LEAST: usize = 3;
 
 /// How well a sentence fits. Who types one word more likely means a thing that is called so, and a sentence comes before those
 /// that only have to do with it. Several words that were said in a row are rarely anything else.
@@ -430,7 +440,15 @@ fn said_fits(whole: &str, first: &Quote) -> u32 {
 
 /// The lines for what was typed. `said` are the sentences with it, and whether there are files nobody has listened to. `last` are
 /// the ones used last, `open` the groups that show everything.
-fn find(all: &[Entry], typed: &str, said: (&[Quote], bool), last: &[String], open: &BTreeSet<Group>) -> Vec<Line> {
+/// `seen`: how many moments come closest to it, None when nobody has looked through the files.
+fn find(
+    all: &[Entry],
+    typed: &str,
+    said: (&[Quote], bool),
+    seen: Option<usize>,
+    last: &[String],
+    open: &BTreeSet<Group>,
+) -> Vec<Line> {
     let whole = lang::low(typed.trim());
     let mut out = vec![];
     // the later it was used the smaller, so the last one comes first
@@ -461,7 +479,8 @@ fn find(all: &[Entry], typed: &str, said: (&[Quote], bool), last: &[String], ope
         hits
     };
     let mut hits = rate(fit);
-    if hits.is_empty() && said.0.is_empty() {
+    // several words that are nowhere are a description and no slip of the finger
+    if hits.is_empty() && said.0.is_empty() && !(seen.is_some_and(|n| n > 0) && whole.contains(' ')) {
         hits = rate(nearly);
         // the closest ones only, or a slip of the finger finds half of the emoji
         let best = hits.first().map_or(0, |h| h.0);
@@ -495,6 +514,18 @@ fn find(all: &[Entry], typed: &str, said: (&[Quote], bool), last: &[String], ope
     if said.1 && said.0.is_empty() {
         out.extend([Line::Head(Group::Said.name()), Line::Unheard]);
     }
+    // There is always something that comes closest. Behind all that fits by its name, so nothing moves when it comes a moment later
+    match seen {
+        Some(0) => {}
+        Some(n) => {
+            out.push(Line::Head(Group::Seen.name()));
+            out.extend((0..n.min(FEW)).map(Line::Moment));
+            if n > FEW {
+                out.push(Line::More(Group::Seen, n - FEW));
+            }
+        }
+        None => out.extend([Line::Head(Group::Seen.name()), Line::Unseen]),
+    }
     if let Some(i) = sounds {
         out.extend([Line::Head(Group::Elsewhere.name()), Line::Hit(i)]);
     }
@@ -520,6 +551,13 @@ pub struct Search {
     quotes: Vec<Quote>,
     lines: Vec<Line>,
     open: BTreeSet<Group>,
+    /// what is seen in the files, None while nobody has looked or there are none
+    footage: Option<Answer>,
+    moments: Vec<(Moment, Media)>,
+    /// the answer that `moments` are from
+    shown: usize,
+    /// there is something to look through, and nobody has asked for it
+    offers: bool,
     /// the line Enter is for
     at: usize,
     seen: bool,
@@ -535,7 +573,9 @@ impl Search {
         let talks = self.talks.as_ref();
         self.quotes = talks.map_or(vec![], |t| t.places.once(t.all.find(&self.typed)));
         let said = (&self.quotes[..], talks.is_some_and(|t| t.unheard > 0));
-        self.lines = find(&self.all, &self.typed, said, last, &self.open);
+        let some = self.typed.trim().chars().count() >= LEAST;
+        let seen = if self.footage.is_some() && some { Some(self.moments.len()) } else { (!self.offers || !some).then_some(0) };
+        self.lines = find(&self.all, &self.typed, said, seen, last, &self.open);
     }
     /// The project is another one. What was said in it comes a moment later.
     fn listen(&mut self, ed: &Editor) {
@@ -552,6 +592,25 @@ impl Search {
                 s.step(0);
             }))
         });
+    }
+    /// Ask what comes closest to what was typed, and show it once that is known.
+    fn look(&mut self, ed: &Editor) {
+        let (words, Some(a)) = (self.typed.trim(), &mut self.footage) else { return };
+        if words.chars().count() >= LEAST {
+            a.ask(ed, |ed| ed.search.as_mut()?.footage.as_mut(), &Sought::Words(words.into()), true);
+        }
+        if a.edition != self.shown {
+            self.take_moments(ed);
+        }
+    }
+    fn take_moments(&mut self, ed: &Editor) {
+        let Some(a) = &self.footage else { return };
+        self.shown = a.edition;
+        self.moments = a.found.iter().filter_map(|f| Some((f.clone(), ed.media_of_moment(f)?.clone()))).collect();
+        let at = self.lines.get(self.at).copied();
+        self.again(&ed.settings.searched);
+        self.at = at.and_then(|l| self.lines.iter().position(|o| *o == l)).unwrap_or(0);
+        self.step(0);
     }
     /// to the next line somebody can choose, `by` lines on
     fn step(&mut self, by: i64) {
@@ -574,7 +633,7 @@ impl Search {
 fn high(l: &Line) -> f32 {
     match l {
         Line::Head(_) => HEAD,
-        Line::Quote(_) => TALL,
+        Line::Quote(_) | Line::Moment(_) => TALL,
         _ => HIGH,
     }
 }
@@ -606,6 +665,13 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             s.all = everything(ed, settings);
             s.of = Some(ed.p.clone());
             s.listen(ed);
+            let looks = ed.finds_footage();
+            s.offers = !looks && ed.p.media.iter().any(footage_fits);
+            if !looks {
+                s.footage = None;
+            } else if s.footage.is_none() {
+                s.footage = Some(Answer::default());
+            }
             s.again(&ed.settings.searched);
         }
         let hint = t!("Search commands, effects, clips, settings, or what was said");
@@ -633,6 +699,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             s.at = 0;
             s.step(0);
         }
+        s.look(ed);
         if by != 0 {
             s.step(by);
         }
@@ -673,6 +740,12 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             return;
         }
         Some(Line::Unheard) => return speech_files::open(ed),
+        Some(Line::Moment(i)) => {
+            ed.show_moment(&s.moments[i].0);
+            ed.quoted = Some(s);
+            return;
+        }
+        Some(Line::Unseen | Line::More(Group::Seen, _)) => return ed.find_footage(Some(s.typed)),
         Some(Line::More(g, _)) => {
             s.open.insert(g);
             s.again(&ed.settings.searched);
@@ -714,6 +787,8 @@ fn list(ed: &mut Editor, ui: &mut Ui, s: &mut Search, moved: bool) -> Option<usi
                 }
                 Line::Hit(i) => s.all[i].shown.clone(),
                 Line::Quote(i) => s.talks.as_ref().map_or(String::new(), |t| t.p.quoted(&s.quotes[i]).concat()),
+                Line::Moment(i) => s.moments[i].1.shown().to_string(),
+                Line::Unseen => t!("Find moments by describing what is seen in them").to_string(),
                 Line::Unheard => unheard(ed, s.talks.as_ref().map_or(0, |t| t.unheard)),
                 Line::More(_, n) => tf!("{n} more"),
             };
@@ -732,8 +807,13 @@ fn list(ed: &mut Editor, ui: &mut Ui, s: &mut Search, moved: bool) -> Option<usi
                 sentence(ed, ui.painter(), rect, t, &s.quotes[i]);
                 continue;
             }
-            if line == Line::Unheard {
-                icons::paint(ui.painter(), rect.min + vec2(29.5, 15.0), icons::WAVEFORM, icons::SIZE, theme::DIM, false);
+            if let Line::Moment(i) = line {
+                seen(ed, ui.painter(), rect, &s.moments[i]);
+                continue;
+            }
+            if let Line::Unheard | Line::Unseen = line {
+                let sign = if line == Line::Unheard { icons::WAVEFORM } else { icons::BINOCULARS };
+                icons::paint(ui.painter(), rect.min + vec2(29.5, 15.0), sign, icons::SIZE, theme::DIM, false);
                 widgets::elide(ui.painter(), rect.left_center() + vec2(64.0, 0.0), wide - 74.0, &name, theme::BODY, theme::TEXT);
                 continue;
             }
@@ -823,6 +903,16 @@ fn sentence(ed: &Editor, paint: &Painter, rect: Rect, t: &Talks, q: &Quote) {
     let at = pos2(left, y - name.size().y / 2.0);
     paint.galley(at + vec2(name.size().x, 0.0), time, theme::DIM);
     paint.galley(at, name, theme::DIM);
+}
+
+/// a moment with its picture, file and time
+fn seen(ed: &Editor, paint: &Painter, rect: Rect, (f, m): &(Moment, Media)) {
+    let pic = Rect::from_min_size(rect.min + vec2(8.0, 3.0), vec2(71.0, 40.0));
+    find_footage::still(ed, paint, pic, m, f.at);
+    let (left, wide) = (pic.right() + 12.0, rect.right() - pic.right() - 22.0);
+    widgets::elide(paint, pos2(left, rect.top() + 15.0), wide, &m.shown(), theme::BODY, theme::TEXT);
+    let time = if m.still { t!("Picture").to_string() } else { tf!("{} to {}", widgets::clock(f.from), widgets::clock(f.to)) };
+    widgets::elide(paint, pos2(left, rect.top() + 33.0), wide, &time, theme::SMALL, theme::DIM);
 }
 
 /// What it looks like, the same pictures as on its card. They are made one after the other.
@@ -1046,7 +1136,7 @@ mod tests {
                 None
             }
         };
-        find(all, typed, (&[], false), &[], &Default::default()).into_iter().filter_map(hit).collect()
+        find(all, typed, (&[], false), Some(0), &[], &Default::default()).into_iter().filter_map(hit).collect()
     }
 
     #[test]
@@ -1118,7 +1208,7 @@ mod tests {
         let mut ed = editor(film());
         let all = all_of(&mut ed);
         for a in Action::ALL.iter().filter(|a| **a != Action::Search) {
-            let hits = find(&all, a.info().0, (&[], false), &[], &Default::default());
+            let hits = find(&all, a.info().0, (&[], false), Some(0), &[], &Default::default());
             let first = hits.iter().find_map(|l| if let Line::Hit(i) = l { Some(&all[*i].what) } else { None });
             assert!(matches!(first, Some(What::Run(b)) if b == a), "{a:?}");
         }
@@ -1139,7 +1229,7 @@ mod tests {
         let all = all_of(&mut ed);
         let find = |typed: &str, last: &[&str], open: &[Group]| {
             let last: Vec<String> = last.iter().map(|s| s.to_string()).collect();
-            super::find(&all, typed, (&[], false), &last, &open.iter().copied().collect())
+            super::find(&all, typed, (&[], false), Some(0), &last, &open.iter().copied().collect())
         };
         let name = |l: Line| if let Line::Hit(i) = l { all[i].name.as_str() } else { "" };
         let lines = find("", &["Emoji Fire", "Run Split", "Look Gone"], &[]);
@@ -1176,7 +1266,7 @@ mod tests {
         let mut worst = std::time::Duration::ZERO;
         for typed in ["e", "ev", "evening take 4", "heart", "gausian", "qwertyuiop", ""] {
             let start = std::time::Instant::now();
-            find(&all, typed, (&[], false), &[], &Default::default());
+            find(&all, typed, (&[], false), Some(0), &[], &Default::default());
             worst = worst.max(start.elapsed());
             println!("{typed}: {:?}", start.elapsed());
         }
