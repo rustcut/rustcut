@@ -14158,8 +14158,8 @@ msgstr "Левый  "
 msgid "Right  "
 msgstr "Правый  "
 
-msgid "  take {} of {}"
-msgstr "  дубль {} из {}"
+msgid "Take {} of {}  "
+msgstr "Дубль {} из {}  "
 
 msgid "Off: "
 msgstr "Выкл.: "

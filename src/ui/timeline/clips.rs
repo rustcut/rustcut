@@ -356,7 +356,8 @@ fn label(ed: &Editor, c: &Clip, gone: bool) -> String {
         Channel::Right => s.insert_str(0, t!("Right  ")),
     }
     if let Some(n) = c.take().filter(|_| c.takes.len() > 1) {
-        s += &tf!("  take {} of {}", n + 1, c.takes.len());
+        // in front, short clips show only the beginning
+        s.insert_str(0, &tf!("Take {} of {}  ", n + 1, c.takes.len()));
     }
     if c.off {
         s.insert_str(0, t!("Off: "));
