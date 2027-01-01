@@ -771,7 +771,7 @@ msgid "AMD or Intel graphics"
 msgstr "gráficos AMD o Intel"
 
 msgid "Apple video chip"
-msgstr "chip de video de Apple"
+msgstr "chip de Apple"
 
 msgid "Processor"
 msgstr "Procesador"

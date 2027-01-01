@@ -108,11 +108,15 @@ fn looked_through_once_and_found_by_words() {
     let g = finish(&all);
     assert_eq!((g.files, g.done, g.failed), (4, 3, vec!["gone.mp4".to_string()]));
     assert_eq!(g.left.map(|l| l.round()), Some(0.0));
-    let green = ask("something green");
-    assert_eq!(green[1], ("a.mp4".into(), 3.0, 6.0));
-    assert_eq!(green[0].0, "c.png");
-    let mut red = ask("red")[..2].to_vec();
-    red.sort_by(|a, b| a.0.cmp(&b.0));
+    // which of the two with the same colour comes first is a matter of rounding
+    let first_two = |words| {
+        let mut two = ask(words)[..2].to_vec();
+        two.sort_by(|a, b| a.0.cmp(&b.0));
+        two
+    };
+    let green = first_two("something green");
+    assert_eq!((&green[0], &green[1].0[..]), (&("a.mp4".into(), 3.0, 6.0), "c.png"));
+    let red = first_two("red");
     assert_eq!(red, [("a.mp4".into(), 0.0, 3.0), ("b.mp4".into(), 3.0, 6.0)]);
 
     // like second 7 of the first film, which is blue, and not itself
