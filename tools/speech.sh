@@ -46,7 +46,7 @@ if [ "$mac" ]; then
             strip "$out/macos/rustcut-speech" && codesign --force --sign - "$out/macos/rustcut-speech"
     }
     step macos macos
-    cp whisper/LICENSE "$out/macos/LICENSE.txt"
+    cat whisper/LICENSE "$here/speech/split-license.txt" > "$out/macos/LICENSE.txt"
     ls -la "$out/macos"
     exit
 fi
@@ -98,7 +98,7 @@ build() { # windows or linux
         cp -L $(printf "$b/bin/libggml-cpu-%s.so " $cpus) $b/bin/libggml-vulkan.so $b/bin/lib{ggml,ggml-base,whisper,parakeet}.so.1 "$to/" &&
             "$zig/c++" "${cpp[@]}" -o "$to/rustcut-speech" -L$b/bin -lwhisper -lparakeet -lggml -lggml-base \
                 -Wl,-rpath,'$ORIGIN' && strip "$to"/*
-    fi && cp whisper/LICENSE "$to/LICENSE.txt" || return
+    fi && cat whisper/LICENSE "$here/speech/split-license.txt" > "$to/LICENSE.txt" || return
     # A library that asks for one nobody has is left out without a word, and then nothing listens
     local asks
     if [ $1 = windows ]; then

@@ -1,5 +1,6 @@
 //! A song that was taken apart: its parts come under the clip that plays it, each on a track of its own, and that clip falls silent.
 use super::*;
+use serde::{Deserialize, Serialize};
 
 /// What can be taken out of a song.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -23,6 +24,15 @@ impl SongPart {
             SongPart::Music => "Music",
         }
     }
+}
+
+/// Which sound a file is a part of, and from which second of it on. At another speed all parts have to be put together from the same
+/// pieces as the song, or they would drift apart by some ms and not add up to it any more.
+#[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
+pub struct PartOf {
+    pub media: Id,
+    pub sound: u8,
+    pub from: f64,
 }
 
 /// Files with parts of a sound, all from the same second of it on.
@@ -61,8 +71,9 @@ impl Project {
         let places = self.still_play(of, apart.from, apart.to);
         let mut out = vec![];
         let ids: Vec<(usize, Id)> = places.iter().map(|&(t, i)| (t, self.tracks[t].clips[i].id)).collect();
+        let song = of.media().map(|media| PartOf { media, sound: of.sound, from: apart.from });
         let Some(&(first, _)) = ids.first() else {
-            self.add_apart(apart.files);
+            self.add_apart(song, apart.files);
             return out;
         };
         let (video, like) = (self.tracks[first].kind == TrackKind::Video, self.tracks[first].clone());
@@ -88,7 +99,7 @@ impl Project {
         }
         let mut under = if video { self.of_kind(TrackKind::Audio).first().copied().unwrap_or(self.tracks.len()) } else { first + 1 };
         let names: Vec<&str> = apart.files.iter().map(|f| f.0.name()).collect();
-        let media = self.add_apart(apart.files);
+        let media = self.add_apart(song, apart.files);
         for (name, media) in names.into_iter().zip(media) {
             let free = |t: &Track| t.kind == TrackKind::Audio && !t.lock && !t.mute && t.name == name && way(t) == way(&like);
             let free = |t: &Track| free(t) && pieces.iter().all(|c| t.free(c.start, c.end()));
@@ -108,12 +119,12 @@ impl Project {
         out
     }
 
-    /// Only the files, when they are not wanted on the timeline. In the same folder as the song would be better known to whoever
-    /// sorts them, so they go where `Media::filed` of each says.
-    pub fn add_apart(&mut self, files: Vec<(SongPart, Media)>) -> Vec<Id> {
+    /// Only the files, when they are not wanted on the timeline. They go into the folder of the song.
+    pub fn add_apart(&mut self, song: Option<PartOf>, files: Vec<(SongPart, Media)>) -> Vec<Id> {
+        let folder = song.and_then(|s| self.media(s.media)).map_or(0, |m| m.filed.folder);
         let add = |(_, m): (SongPart, Media)| {
             let id = self.id();
-            self.media.push(Media { id, ..m });
+            self.media.push(Media { id, song, filed: Filed { folder, ..m.filed.clone() }, ..m });
             id
         };
         files.into_iter().map(add).collect()

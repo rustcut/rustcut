@@ -11,8 +11,8 @@ use std::ffi::OsStr;
 use std::io::{BufRead, BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{RecvTimeoutError, sync_channel};
 use std::time::{Duration, Instant};
 
@@ -125,7 +125,8 @@ fn once(
 
     std::thread::scope(|s| {
         s.spawn(move || {
-            let (rate, old) = (Rate::new(SR, RATE), |i: i64| usize::try_from(i).ok().and_then(|i| song.get(i)).copied().unwrap_or_default());
+            let (rate, old) =
+                (Rate::new(SR, RATE), |i: i64| usize::try_from(i).ok().and_then(|i| song.get(i)).copied().unwrap_or_default());
             for begin in (0..many).step_by(RATE as usize) {
                 let block: Vec<Frame> = (begin..(begin + RATE).min(many)).map(|n| rate.at(n, |i| old(from - AROUND + i))).collect();
                 if input.write_all(bytemuck::cast_slice(&block)).is_err() {
@@ -331,11 +332,11 @@ mod tests {
     /// A program that stands in for the network: a half of the sound is the voice, a quarter the drums, an eighth the bass. On a
     /// graphics card it breaks in the middle.
     #[cfg(unix)]
-    fn stand_in(d: &Path) -> PathBuf {
+    fn stand_in(d: &Path, more: &str) -> PathBuf {
         use std::os::unix::fs::PermissionsExt;
         let p = d.join("split.sh");
         let parts = "pan=7.1|c0=0.5*c0|c1=0.5*c1|c2=0.25*c0|c3=0.25*c1|c4=0.125*c0|c5=0.125*c1|c6=0*c0|c7=0*c0";
-        let run = format!("ffmpeg -v quiet -f f32le -ar 44100 -ac 2 -i pipe:0 -af '{parts}' -f f32le pipe:1");
+        let run = format!("ffmpeg -v quiet -f f32le -ar 44100 -ac 2 -i pipe:0 -af '{parts}{more}' -f f32le pipe:1");
         let script = format!(
             "#!/bin/sh\necho x >> {0}/runs\necho 'some driver says hello' >&2\necho 'on It' >&2\necho 'done 0.25' >&2\n[ \"$6\" ] || {{ head -c 999999 | {run} | head -c 640000; echo broken >&2; exit 1; }}\n{run}\n",
             d.display()
@@ -349,7 +350,7 @@ mod tests {
     #[test]
     fn parts_are_in_their_place_and_add_up_to_the_song() {
         let d = dir("apart");
-        let program = stand_in(&d);
+        let program = stand_in(&d, "");
         let mut s = Studio::new("apart song");
         let m = s.media(6.0, |i| (TAU * (200.0 + i as f32 / 500.0) * i as f32 / SR as f32).sin() * 0.9);
         let pcm = s.bank.wait(&s.p, s.p.media(m).unwrap(), Heard::plain(), &[], &AtomicBool::new(false)).unwrap();
@@ -380,10 +381,57 @@ mod tests {
         let (said, before) = (read(&again[0].1), &all[0]);
         let quiet = SR as usize / 2..SR as usize;
         assert!(said.samples()[quiet.clone()].iter().all(|s| *s == [0.0; 2]), "a hidden word stays hidden");
-        assert!(said.samples()[..quiet.start] == before.samples()[..quiet.start] && said.samples()[quiet.end..] == before.samples()[quiet.end..]);
+        assert!(
+            said.samples()[..quiet.start] == before.samples()[..quiet.start]
+                && said.samples()[quiet.end..] == before.samples()[quiet.end..]
+        );
         go.store(true, Ordering::Relaxed);
         assert!(write_parts(&pcm, &three, span, &four, &[], (&d.join("Songs"), "B"), &go).is_err());
         assert_eq!(std::fs::read_dir(d.join("Songs")).unwrap().count(), 5);
+        clear(&d);
+    }
+
+    /// From the file to what comes out of the mixer, before and after.
+    #[cfg(unix)]
+    #[test]
+    fn the_mix_stays_the_same() {
+        let d = dir("apart mix");
+        let program = stand_in(&d, ",highpass=f=900:c=FL+FR");
+        let sweep = "aevalsrc=0.5*sin(300*t*(1+t))+0.2*sin(4000*t)";
+        let more = "|0.3*sin(2000*t)|0.2*sin(900*t)|0.1*sin(300*t)|0.1*sin(5000*t)|0.1*sin(700*t)";
+        let kinds = [
+            ("mono.wav", format!("{sweep}:s=44100:d=7"), "pcm_s16le", 1.0, false),
+            ("stereo.flac", format!("{sweep}|0.4*sin(1500*t):s=44100:d=7"), "flac", 1.0, false),
+            ("around.flac", format!("{sweep}{more}:s=48000:c=5.1:d=7"), "flac", 1.0, false),
+            ("tape.flac", format!("{sweep}|0.4*sin(1500*t):s=44100:d=7"), "flac", 1.25, true),
+            ("quick.flac", format!("{sweep}|0.4*sin(1500*t):s=44100:d=7"), "flac", 1.25, false),
+        ];
+        for (name, what, codec, speed, tape) in kinds {
+            let mut s = Studio::new("apart mix");
+            let file = d.join(name);
+            crate::media::tests::make(&["-f", "lavfi", "-i", &what, "-c:a", codec], &file);
+            let media = s.p.id();
+            s.p.media.push(Media { id: media, ..probe(&file).unwrap() });
+            let fps = s.p.fps;
+            let c = s.clip(0, media, 20, 90, 0);
+            (c.src_in, c.speed, c.tape, c.gain) = (1.37, speed, tape, -2.0);
+            let of = c.clone();
+            s.p.tracks[0].volume = 0.7;
+            let from = fps.sample(20) - 100;
+            let before = s.mix(from, 3 * SR as usize, 1000);
+            let stop = AtomicBool::new(false);
+            let song = song_of(&s.bank, &s.p, &of, &stop).unwrap();
+            let span = span_of(&song, of.part(fps)).unwrap();
+            let three = apart(&program, [Path::new("a"), Path::new("b")], &song, span, &Progress::default()).unwrap();
+            let four = [SongPart::Voice, SongPart::Drums, SongPart::Bass, SongPart::Rest];
+            let files = write_parts(&song, &three, span, &four, &[], (&d.join("Songs"), name), &stop).unwrap();
+            let at = |n: i64| n as f64 / SR as f64;
+            assert_eq!(s.p.lay_apart(&of, Apart { from: at(span.0), to: at(span.1), files }).len(), 4);
+            let after = s.mix(from, 3 * SR as usize, 1000);
+            let db = off(before.into_iter().flatten(), after.into_iter().flatten());
+            println!("{name}: the mix is {db:.0} dB close to what it was");
+            assert!(db > if speed == 1.0 || tape { 110.0 } else { 70.0 }, "{name}: {db}");
+        }
         clear(&d);
     }
 
@@ -396,7 +444,7 @@ mod tests {
         let pcm = s.bank.wait(&s.p, s.p.media(m).unwrap(), Heard::plain(), &[], &AtomicBool::new(false)).unwrap();
         let prog = Progress::default();
         prog.stop.store(true, Ordering::Relaxed);
-        let program = stand_in(&d);
+        let program = stand_in(&d, "");
         let models = [Path::new("a"), Path::new("b")];
         assert_eq!(apart(&program, models, &pcm, (0, SR), &prog).err().unwrap(), CANCELLED);
         let broken = d.join("broken.sh");

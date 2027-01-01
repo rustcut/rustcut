@@ -848,6 +848,7 @@ impl Project {
         let mut m = Media { id: new, traces, filed, ..m.clone() };
         // its number is that of another clip here
         m.reading.iter_mut().for_each(|r| r.of = None);
+        m.song = m.song.and_then(|s| Some(PartOf { media: *known.get(&s.media)?, ..s }));
         if let Some(line) = &mut m.line {
             self.name_the_open_one();
             let mut t = (*line.0).clone();

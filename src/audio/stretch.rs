@@ -105,9 +105,15 @@ pub(super) struct Stretch {
 
 impl Stretch {
     /// Samples `from..` as heard, `map` gives the sound's place for each one and how fast it moves there. All channels get the same grains.
-    pub fn fill(&mut self, pcm: Sound, from: i64, out: &mut [f32], map: impl Fn(f64) -> f64) {
+    /// With `lead`, those of that sound, which is where this one is so many samples later: then both stay together.
+    pub fn fill(&mut self, pcm: Sound, lead: Option<(Sound, f64)>, from: i64, out: &mut [f32], map: impl Fn(f64) -> f64) {
         // rounded, or two halves of a cut clip would pick other grains
         let map = |x: f64| (map(x) * 64.0).round() / 64.0;
+        let (like, later) = lead.unwrap_or((pcm, 0.0));
+        let after = |me: &mut Stretch, last: Grain, n: i64| {
+            let g = me.follow(like, Grain { at: last.at + later, ..last }, n, &|x| map(x) + later);
+            Grain { at: g.at - later, ..g }
+        };
         let hop = HOP as i64;
         let n = pcm.channels;
         let mut other = vec![0f32; n];
@@ -122,11 +128,11 @@ impl Stretch {
                 let at = map((n * hop) as f64).round();
                 let way = if map((n * hop + hop) as f64) < at { -1.0 } else { 1.0 };
                 let a = Grain { at, way };
-                (self.first, self.grains) = (n, Some([a, self.follow(pcm, a, n + 1, &map)]));
+                (self.first, self.grains) = (n, Some([a, after(self, a, n + 1)]));
             }
             let [_, b] = self.grains.unwrap();
             if n != self.first {
-                (self.first, self.grains) = (n, Some([b, self.follow(pcm, b, n + 1, &map)]));
+                (self.first, self.grains) = (n, Some([b, after(self, b, n + 1)]));
             }
             let [a, b] = self.grains.unwrap();
             let t = (x - n * hop) as f64;

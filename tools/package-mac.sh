@@ -17,15 +17,16 @@ speech=~/rustcut/speech-small/macos # made by tools/speech.sh
 cp target/dist/rustcut "$ffmpeg"/bin/* "$speech/rustcut-speech" $app/MacOS/
 cp "$speech/LICENSE.txt" $app/Resources/speech-license.txt
 cp tools/speech.sh $app/Resources/speech-build.txt
-cp tools/speech/speech.cpp $app/Resources/
+cp tools/speech/*.cpp $app/Resources/
 cat > $app/Resources/speech-readme.txt <<'T'
-rustcut-speech is the program that rustcut starts to write down what is said. Its source is speech.cpp, under the GPL
-version 3 like rustcut. Inside are whisper.cpp 1.9.6 and the voice detection Silero, unchanged, under the MIT licence in
+rustcut-speech is the program that rustcut starts to write down what is said and to take songs apart. Its source is
+speech.cpp and split.cpp, under the GPL version 3 like rustcut. Inside are whisper.cpp 1.9.6 and the voice detection Silero, unchanged, under the MIT licence in
 speech-license.txt. speech-build.txt is the script that made it.
 
 The models are not in here. rustcut fetches one when you ask for it: Parakeet TDT 0.6B v3 by NVIDIA
 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, converted and made smaller by the ggml authors), or
-Whisper large v3 turbo by OpenAI (MIT licence).
+Whisper large v3 turbo by OpenAI (MIT licence). To take a song apart it fetches Stem Fission v1-Small by Meta, with the
+audio encoder PupuM2D (MIT licence, both unchanged). rustcut is not a product of Meta.
 T
 cp assets/rustcut.icns $app/Resources/
 cp LICENSE $app/Resources/LICENSE.txt

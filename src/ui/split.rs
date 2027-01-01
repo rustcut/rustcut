@@ -278,7 +278,8 @@ impl Editor {
         self.split.open = false;
         if of.file {
             let many = apart.files.len();
-            let ids = self.edit().add_apart(apart.files);
+            let song = of.clip.media().map(|media| PartOf { media, sound: of.clip.sound, from: apart.from });
+            let ids = self.edit().add_apart(song, apart.files);
             self.lit = ids.first().copied();
             return self.say(tf!("The parts of the song are in your files ({many})"));
         }
