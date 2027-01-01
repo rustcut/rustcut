@@ -1,5 +1,6 @@
 //! Recording the screen and sounds, all at once and exactly together. Every picture is an ffmpeg with a file of its own
 //! (film), every sound a WAV (audio/record). All of them begin at the same second on the clock of the system, `zero`.
+pub(crate) mod cast;
 mod film;
 mod hands;
 mod screens;
@@ -7,6 +8,7 @@ mod screens;
 mod tests;
 mod webcams;
 
+pub use cast::{asks, choose, permit, refused};
 pub use film::*;
 pub use hands::Watch;
 pub use screens::*;
@@ -29,6 +31,8 @@ use std::time::{Duration, Instant};
 pub struct Plan {
     pub dir: PathBuf,
     pub screen: Option<Screen>,
+    /// only this part of a screen, a window is always recorded whole
+    pub part: [f32; 4],
     pub webcam: Option<Webcam>,
     /// a microphone that is open
     pub mic: Option<Tape>,
@@ -59,6 +63,8 @@ pub struct State {
     pub deaf: bool,
     /// what stopped on the way while the rest goes on, and why
     pub trouble: Vec<(Role, String)>,
+    /// What the desktop calls the chosen screen or window from now on, the name before counts only once. Empty: it does not remember it
+    pub chosen: Option<String>,
 }
 
 /// one file of a finished recording
@@ -78,6 +84,8 @@ pub struct Taken {
     pub secs: f64,
     /// what went wrong on the way, the rest is there
     pub trouble: Vec<String>,
+    /// who ended it when it was not rustcut, which is no mistake: the button in the bar of the desktop is a way to stop
+    pub note: Option<String>,
 }
 
 /// A recording that goes on by itself, whatever the window does.
@@ -92,7 +100,19 @@ const SPARE: u64 = 300 << 20;
 
 impl Session {
     /// Goes on until somebody stops it. None when that was in the countdown. `news` is called when something changes.
-    pub fn run(&self, plan: Plan, player: &Player, news: &dyn Fn()) -> Result<Option<Taken>, String> {
+    pub fn run(&self, mut plan: Plan, player: &Player, news: &dyn Fn()) -> Result<Option<Taken>, String> {
+        if let Some(s) = plan.screen.take() {
+            let go = || !self.stop.load(Relaxed);
+            let opened = cast::open(s, plan.fps, plan.cursor, plan.watch.is_some_and(|w| w.mouse), &go);
+            if !go() {
+                return Ok(None);
+            }
+            let s = opened?;
+            if asks() {
+                self.state.lock().unwrap().chosen = Some(s.name.clone());
+            }
+            plan.screen = Some(if s.window { s } else { s.part(plan.part) });
+        }
         let lenses = [(Role::Screen, plan.screen.clone().map(Lens::Screen)), (Role::Webcam, plan.webcam.clone().map(Lens::Webcam))];
         let shoots = lenses.into_iter().filter_map(|(r, l)| Some((r, shoot(l?, plan.fps, plan.cursor)))).collect();
         record(plan, shoots, player, &self.state, &self.stop, news)
@@ -234,10 +254,15 @@ fn record(
         let all = sounds.iter().map(|s| &s.1.path).chain(films.iter().map(|f| &f.1.path));
         all.filter_map(|p| p.metadata().ok()).map(|m| m.len()).sum()
     };
-    let mut trouble: Vec<String> = vec![];
+    let (mut trouble, mut note): (Vec<String>, _) = (vec![], None);
     let mut looked: Option<Instant> = None;
     while !pressed() {
         std::thread::sleep(Duration::from_millis(20));
+        // whoever ends the sharing in the bar of his desktop wants to end the recording, and rustcut may be out of sight
+        if let Some(why) = films.iter().find_map(|f| f.1.ended()) {
+            note = Some(why);
+            break;
+        }
         let mut lost = |role: Role, e: String| {
             if !trouble.contains(&e) {
                 state.lock().unwrap().trouble.push((role, e.clone()));
@@ -308,7 +333,7 @@ fn record(
     if parts.is_empty() {
         return Err(trouble.join(" "));
     }
-    Ok(Some(Taken { parts, secs: to - from, trouble }))
+    Ok(Some(Taken { parts, secs: to - from, trouble, note }))
 }
 
 /// Has a copy all that is in the file it was made from?
@@ -356,10 +381,16 @@ pub fn check(dir: &Path) -> Vec<Line> {
         Line { what: what.into(), state, result, said }
     };
     let mut all = vec![];
-    match screens() {
+    let first = screens().and_then(|mut all| if asks() { Ok(all.remove(0)) } else { cast::open(all.remove(0), 60, true, false, &|| true) });
+    match first {
+        // a window of the desktop that asks something is no part of a check
+        Ok(_) if asks() => {
+            let result = t!("Your desktop asks what to record when a recording begins").into();
+            all.push(Line { what: t!("The screen").into(), state: Good::Good, result, said: String::new() });
+        }
         Err(e) => all.push(Line { what: t!("The screen").into(), state: Good::NotHere, result: e, said: String::new() }),
         Ok(s) => {
-            let shoot = shoot(Lens::Screen(s[0].clone()), 60, true);
+            let shoot = shoot(Lens::Screen(s), 60, true);
             for (name, way) in shoot.ways() {
                 let begin = Instant::now();
                 let r = shoot.start(&way, &dir.join("screen.mkv"), wall(), &|| true).and_then(|mut f| {

@@ -3,15 +3,16 @@ use crate::audio::{Bank, Frame};
 use crate::media::tests::{clear, dir};
 use std::process::Command;
 
-fn slow(lens: Lens) -> Shoot {
+pub(super) fn slow(lens: Lens) -> Shoot {
     let encode = ["-c:v:0", "libx264", "-preset", "ultrafast", "-crf", "12"].map(String::from).to_vec();
     Shoot { lens, fps: 30, cursor: true, encode, pixels: "yuv420p" }
 }
 
-fn plan(dir: PathBuf, mic: Option<Tape>) -> Plan {
+pub(super) fn plan(dir: PathBuf, mic: Option<Tape>) -> Plan {
     Plan {
         dir,
         screen: None,
+        part: [0.0, 0.0, 1.0, 1.0],
         webcam: None,
         mic,
         computer: false,
@@ -442,4 +443,67 @@ mod notes {
         // the second one is outside
         assert_eq!(seen.1, [[0.5, 0.5], [-0.1875, -0.4444]]);
     }
+}
+
+/// On the machines at GitHub it depends on them whether the screen may be recorded, the log says so.
+#[cfg(target_os = "macos")]
+#[test]
+fn the_screen_of_a_mac() {
+    let say = |s: String| println!("SCREEN {s}");
+    if refused() {
+        let why = screens().unwrap_err();
+        say(format!("is not allowed here: {why}"));
+        return assert!(why.contains("Privacy & Security") && windows().is_empty());
+    }
+    let d = dir("mac");
+    let mut all = screens().unwrap();
+    say(format!("{all:?}, windows {:?}", windows().iter().map(|w| (&w.name, w.size)).collect::<Vec<_>>()));
+    all.truncate(1);
+    all.push(all[0].clone().part([0.25, 0.25, 0.75, 0.5]));
+    all.extend(windows().into_iter().next());
+    for (n, screen) in all.into_iter().enumerate() {
+        let begin = Instant::now();
+        let s = cast::open(screen.clone(), 30, true, true, &|| true).unwrap();
+        say(format!("{n} the first picture after {:.1?}, {:?} of {:?}", begin.elapsed(), s.size, screen.size));
+        assert_eq!(s.size, screen.size);
+        let place = cast::mac::place(&s);
+        let mut f = Shoot { lens: Lens::Screen(s), ..slow(Lens::Clock) }.film(&d.join(format!("{n}.mkv")), wall(), &|| true).unwrap();
+        std::thread::sleep(Duration::from_secs(2));
+        let bright = f.picture().iter().map(|v| *v as u64).sum::<u64>() / f.picture().len() as u64;
+        f.end();
+        let m = probe(&f.path).unwrap();
+        say(format!("{n} {}x{}, {:.2} s, mean {bright}, at {place:?}, the mouse {:?}", m.w, m.h, m.dur, cast::mac::mouse()));
+        assert!([m.w, m.h] == screen.seen() && m.dur > 1.5 && place.is_some());
+    }
+    clear(&d);
+}
+
+/// By hand in a session with Wayland and a portal: `cargo test the_screen_of_wayland -- --ignored --nocapture`. `RUSTCUT_SHOW` keeps
+/// what it recorded in that folder.
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore]
+fn the_screen_of_wayland() {
+    assert!(asks(), "this is no Wayland");
+    println!("{:?} {:?}", screens().unwrap(), can());
+    let d = std::env::var_os("RUSTCUT_SHOW").map_or_else(|| dir("wayland"), PathBuf::from);
+    let (first, small) = choose(true).unwrap();
+    println!("chosen {first:?}, mean of the picture {}", small.iter().map(|v| *v as u64).sum::<u64>() / small.len() as u64);
+    let session = Session::default();
+    let other = session.clone();
+    std::thread::spawn(move || {
+        while other.state().since.is_none() {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        // whoever wants to try what the desktop does to it takes his time
+        std::thread::sleep(Duration::from_secs(std::env::var("RUSTCUT_SECS").map_or(4, |s| s.parse().unwrap())));
+        other.stop();
+    });
+    let screen = Some(first.clone());
+    let plan = Plan { screen, watch: Some(Watch { mouse: true, keys: false, all: false }), ..plan(d, None) };
+    let begin = Instant::now();
+    let t = session.run(plan, &Player::new(Bank::default()), &|| ()).unwrap().unwrap();
+    println!("{:.1?} {:?} {:?}", begin.elapsed(), t, session.state().chosen);
+    let m = &t.parts[0].media;
+    assert!(m.dur + 0.1 >= t.secs && [m.w, m.h] == first.seen());
 }

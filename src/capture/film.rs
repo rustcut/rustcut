@@ -1,4 +1,5 @@
 //! One picture that is recorded: an ffmpeg that writes a file, and shows us small pictures of what it sees.
+use crate::capture::cast::{self, Cast};
 use crate::capture::{Screen, Webcam, together, webcam_args, webcam_words};
 use crate::lock::Mutex;
 use crate::media::{input, no_start, tool, within};
@@ -43,8 +44,15 @@ struct Seen {
 pub struct Film {
     pub path: PathBuf,
     child: Child,
-    keys: Option<ChildStdin>,
+    stop: Option<Stop>,
     seen: Arc<Mutex<Seen>>,
+}
+
+/// how the ffmpeg is told to close its file
+enum Stop {
+    Key(ChildStdin),
+    /// it gets its pictures from us, and ends with the last one
+    Cast(Arc<Cast>),
 }
 
 pub(super) fn list(a: &[&str]) -> Vec<String> {
@@ -66,6 +74,13 @@ impl Shoot {
                 let [w, h] = s.seen();
                 let [left, top, right, bottom] = s.crop;
                 let size = format!("{w}x{h}");
+                if s.cast.is_some() {
+                    let raw = ["-f", "rawvideo", "-pixel_format", "bgr0", "-video_size", &size, "-framerate", &fps];
+                    // a few large pictures that wait are enough, the clock counts when they are taken
+                    // stays English
+                    let name = if cfg!(target_os = "macos") { "ScreenCaptureKit" } else { "PipeWire" };
+                    return vec![(name, list(&[&raw[..], &["-thread_queue_size", "2", "-i", "pipe:0"]].concat()))];
+                }
                 let (x, y) = ((s.at[0] + left as i32).to_string(), (s.at[1] + top as i32).to_string());
                 if cfg!(windows) {
                     // a window that changes its size keeps the one of the video
@@ -127,6 +142,11 @@ impl Shoot {
 
     /// What is seen now, as a small picture, or why nothing is. It is written nowhere.
     pub fn peek(lens: Lens, cursor: bool) -> Result<Vec<u8>, String> {
+        if let Lens::Screen(s) = &lens
+            && let Some(cast) = cast::open(s.clone(), 30, cursor, false, &|| true)?.cast
+        {
+            return Ok(cast.small(cursor));
+        }
         let shoot = Shoot { lens, fps: 30, cursor, encode: vec![], pixels: "" };
         let mut why = String::new();
         for (_, way) in shoot.ways() {
@@ -205,7 +225,22 @@ impl Shoot {
                 }
             }
         });
-        let mut film = Film { path: path.to_path_buf(), keys: child.stdin.take(), child, seen };
+        let mut pipe = child.stdin.take().unwrap();
+        let stop = match &self.lens {
+            Lens::Screen(s @ Screen { cast: Some(cast), .. }) => {
+                // a picture in 4K is 33 MB, and goes through in pieces of 64 KB otherwise
+                #[cfg(target_os = "linux")]
+                // SAFETY: it takes only numbers, and the pipe is open
+                unsafe {
+                    libc::fcntl(std::os::fd::AsRawFd::as_raw_fd(&pipe), libc::F_SETPIPE_SZ, 1 << 20)
+                };
+                let (from, s, cursor, fps) = (cast.clone(), Screen { cast: None, ..s.clone() }, self.cursor, self.fps);
+                std::thread::spawn(move || from.feed(&mut pipe, &s, cursor, fps));
+                Stop::Cast(cast.clone())
+            }
+            _ => Stop::Key(pipe),
+        };
+        let mut film = Film { path: path.to_path_buf(), stop: Some(stop), child, seen };
         let begin = Instant::now();
         while go() && begin.elapsed() < Duration::from_secs(8) && !film.over() {
             if film.pictures() > 0 {
@@ -231,6 +266,10 @@ impl Film {
     pub fn over(&self) -> bool {
         self.seen.lock().unwrap().over
     }
+    /// Why the system sends no more pictures, when it is the system that ended it.
+    pub fn ended(&self) -> Option<String> {
+        if let Some(Stop::Cast(c)) = &self.stop { c.over() } else { None }
+    }
     /// as if the computer had lost its power
     #[cfg(feature = "testing")]
     pub(super) fn crash(mut self) {
@@ -242,8 +281,11 @@ impl Film {
 
     /// Write the rest and close the file.
     pub fn end(&mut self) {
-        if let Some(mut k) = self.keys.take() {
-            let _ = k.write_all(b"q");
+        if let Some(mut stop) = self.stop.take() {
+            match &mut stop {
+                Stop::Key(k) => _ = k.write_all(b"q"),
+                Stop::Cast(c) => c.end(),
+            }
             let begin = Instant::now();
             // the encoder may still have a second of pictures in it, on a slow disk
             while begin.elapsed() < Duration::from_secs(20) {

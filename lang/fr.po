@@ -96,6 +96,9 @@ msgstr "Pour enregistrer le son de l'ordinateur, rustcut a besoin du programme p
 msgid "The computer's sound has stopped"
 msgstr "Le son de l'ordinateur s'est arrêté"
 
+msgid "To record the computer's sound, rustcut needs macOS 14.6 or newer."
+msgstr ""
+
 msgid "No speakers or headphones were found."
 msgstr "Aucun haut-parleur ni casque détecté."
 
@@ -104,6 +107,9 @@ msgstr "Ce micro n'est pas branché. Choisissez-en un autre."
 
 msgid "No microphone was found. Plug one in and look again."
 msgstr "Aucun micro détecté. Branchez-en un et relancez la recherche."
+
+msgid "macOS does not let rustcut record the computer's sound. Open System Settings, Privacy & Security, Screen & System Audio Recording, and switch rustcut on."
+msgstr ""
 
 msgid "The computer's sound can't be recorded: {e}"
 msgstr "Impossible d'enregistrer le son de l'ordinateur : {e}"
@@ -199,16 +205,60 @@ msgstr "la carte graphique ne répond pas"
 msgid "The song is not in the project any more"
 msgstr "Le morceau n'est plus dans le projet"
 
-# ---------- capture/film.rs ----------
+# ---------- capture/cast.rs ----------
 
-msgid "Windows Graphics Capture"
-msgstr "Windows Graphics Capture"
+msgid "The screen could not be recorded: {said}"
+msgstr "Impossible d'enregistrer l'écran : {said}"
 
 msgid "The screen could not be recorded: no picture arrived"
 msgstr "Impossible d'enregistrer l'écran : aucune image reçue"
 
-msgid "The screen could not be recorded: {said}"
-msgstr "Impossible d'enregistrer l'écran : {said}"
+# ---------- capture/cast/mac.rs ----------
+
+msgid "macOS has ended it: {}"
+msgstr ""
+
+msgid "To record the screen of a Mac, rustcut needs macOS 12.3 or newer."
+msgstr ""
+
+msgid "macOS did not answer."
+msgstr ""
+
+msgid "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
+msgstr ""
+
+msgid "What you chose is not there any more. Look for screens and windows again."
+msgstr ""
+
+# ---------- capture/cast/pipewire.rs ----------
+
+msgid "To record the screen on Wayland, rustcut needs PipeWire. Install the package pipewire, then log in again."
+msgstr ""
+
+msgid "PipeWire could not be opened: {what}"
+msgstr ""
+
+# ---------- capture/cast/portal.rs ----------
+
+msgid "Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more."
+msgstr ""
+
+msgid "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
+msgstr ""
+
+msgid "Your desktop did not allow the recording of the screen."
+msgstr ""
+
+msgid "Nothing was chosen."
+msgstr ""
+
+msgid "The window was closed or the sharing was stopped, so the recording ended there. Everything up to then is saved."
+msgstr ""
+
+# ---------- capture/film.rs ----------
+
+msgid "Windows Graphics Capture"
+msgstr "Windows Graphics Capture"
 
 # ---------- capture/hands.rs ----------
 
@@ -235,6 +285,9 @@ msgstr "Le disque est presque plein, l'enregistrement a donc été arrêté."
 msgid "Does not work"
 msgstr "Ne marche pas"
 
+msgid "Your desktop asks what to record when a recording begins"
+msgstr ""
+
 msgid "The screen"
 msgstr "L'écran"
 
@@ -258,14 +311,8 @@ msgstr "Le son de l'ordinateur"
 msgid "No screen was found."
 msgstr "Aucun écran détecté."
 
-msgid "This desktop runs on Wayland, where rustcut can't record the screen yet. Log in with an X11 (Xorg) session to do that."
-msgstr "Ce bureau tourne sous Wayland, où rustcut ne sait pas encore enregistrer l'écran. Pour le faire, ouvrez une session X11 (Xorg)."
-
 msgid "The screens could not be found: {e}"
 msgstr "Impossible de trouver les écrans : {e}"
-
-msgid "rustcut can't record the screen on a Mac yet. Record it with Cmd+Shift+5 and drop the video here."
-msgstr "rustcut ne sait pas encore enregistrer l'écran sur Mac. Enregistrez-le avec Cmd+Maj+5 et déposez la vidéo ici."
 
 # ---------- capture/webcams.rs ----------
 
@@ -14940,6 +14987,9 @@ msgstr "Écran {n}, {w} x {h}"
 msgid "Looking for screens"
 msgstr "Recherche des écrans"
 
+msgid "Open the settings"
+msgstr ""
+
 msgid "Look for screens and windows again"
 msgstr "Rechercher écrans et fenêtres"
 
@@ -14949,8 +14999,41 @@ msgstr "{w} x {h} seulement"
 msgid "All of it"
 msgstr "En entier"
 
+msgid "Your desktop is asking"
+msgstr ""
+
+msgid "A window, {w} x {h}"
+msgstr ""
+
+msgid "A screen, {w} x {h}"
+msgstr ""
+
+msgid "The same as the last time"
+msgstr ""
+
+msgid "Nothing chosen yet"
+msgstr ""
+
+msgid "Choose another"
+msgstr ""
+
+msgid "Only a part of it"
+msgstr ""
+
+msgid "Your desktop does not remember this, so it asks again when the recording begins."
+msgstr ""
+
 msgid "For a tutorial"
 msgstr "Pour un tutoriel"
+
+msgid "A Mac shows keys only to programs that may watch everything you type. rustcut does not ask for that, so there are none in the video."
+msgstr ""
+
+msgid "On Wayland no program sees clicks and keys. The spot works, without rings on clicks."
+msgstr ""
+
+msgid "On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is."
+msgstr ""
 
 msgid "Shortcuts"
 msgstr "Raccourcis"
@@ -14975,6 +15058,12 @@ msgstr "Rien trouvé"
 
 msgid "Only sound"
 msgstr "Son seul"
+
+msgid "Choose a screen or a window"
+msgstr ""
+
+msgid "Your desktop shows what there is"
+msgstr ""
 
 msgid "Drag over the picture to record only part of the screen, double click to take all of it"
 msgstr "Glissez sur l'image pour n'enregistrer qu'une partie de l'écran, double-cliquez pour tout prendre"
@@ -15059,6 +15148,9 @@ msgstr "Une petite fenêtre toujours au premier plan, avec le temps et un bouton
 
 msgid "Show the time on the screen"
 msgstr "Afficher le temps à l'écran"
+
+msgid "On a Mac it is visible in the video, drag it to where it does not matter."
+msgstr ""
 
 msgid "On Linux it is visible in the video, drag it to where it does not matter."
 msgstr "Sous Linux, elle est visible dans la vidéo, glissez-la où elle ne gêne pas."

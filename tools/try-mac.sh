@@ -69,6 +69,7 @@ echo "saved: $(basename "$project")"
 
 echo "== a double click on the project"
 open "$project"; sleep 7; runs; shot 8-project
+osascript -e 'tell application "System Events" to key code 101 using command down'; sleep 4; shot 8-record # Cmd+F9, and macOS has not allowed it
 cmd w; gone "Cmd+W"
 ls "$HOME/Library/Application Support/rustcut" "$HOME/Library/Caches/rustcut"
 [ ! -e "$HOME/.config/rustcut" ] && [ ! -e "$HOME/.cache/rustcut" ]
