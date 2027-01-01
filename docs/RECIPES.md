@@ -17,6 +17,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | which moment of its file a clip shows, and back | `clip.source_at(k, fps)`, `clip.moment(t, fps)`, `clip.frame_at(secs, fps)`, the part it uses: `clip.part(fps)` |
 | the picture of its file a frame shows, and every use of one | `p.picture_at(clip, k)`, `p.uses_of(media, n)`, show it: `ed.source_open(media, Some(n))` |
 | what is said, and where on the timeline | `p.transcript()`, the text of a word: `p.word(told.word)`. Cut words out: `without` finds the places, `p.cut_out` does it with all tracks that belong together. Say them elsewhere: `to_move`, `p.change_places` |
+| find what was said in any file | `AllSaid::new(&p).find(typed)` gives every `Quote`, where it is heard: `Places::new(&p).of(&quote)`, both off the ui thread. Its sentence: `p.sentence_part(&quote)`, in the Source panel: `ed.source_show` |
 | hide words under a beep, or take that back | `p.hide(&words, on)`, what is hidden of a sound: `media.hidden(sound, side)`. Whoever has to understand the sound calls `hide_nothing` on a copy |
 | how loud a clip is at one of its frames | `audio::level` |
 | what a clip is called | `p.called(clip)`, its own name or that of its file |

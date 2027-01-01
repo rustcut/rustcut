@@ -475,7 +475,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Macros: record steps and replay them
 - [ ] Settings per project that override the global ones
 - [ ] Profiles, reset per setting, and export and import of everything. *So far: all but profiles, and an import brings only what fits another computer.*
-- [ ] Search everything that was said across all media
+- [x] Search everything that was said across all media
 - [ ] Search footage by describing what is in it
 - [ ] First rough cut from raw footage, fully editable afterwards
 - [ ] Suggest matching sound effects and cutaway shots from your own library
