@@ -348,12 +348,10 @@ pub fn sign(ed: &mut Editor, ui: &mut Ui) {
         Popup::menu(&r).show(|ui| {
             ui.set_min_width(240.0);
             for j in &jobs {
-                ui.horizontal(|ui| {
-                    ui.label(format!("{} {:.0}%", t!(job_name(j.what)), (j.part() * 100.0).floor()));
-                    if ui.button(t!("Stop")).clicked() {
-                        j.stop();
-                    }
-                });
+                let what = format!("{} {:.0}%", t!(job_name(j.what)), (j.part() * 100.0).floor());
+                if ui.add(egui::Button::new(what).shortcut_text(RichText::new(t!("Stop")).weak())).clicked() {
+                    j.stop();
+                }
             }
             if ui.button(t!("End the connection")).clicked() {
                 end = Some(run.clone());

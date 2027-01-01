@@ -19,7 +19,7 @@ struct Bench {
 }
 impl Bench {
     fn new(name: &str, p: Option<Project>, folders: Vec<PathBuf>) -> Bench {
-        let dir = dir(name).canonicalize().unwrap();
+        let dir = dir(name);
         let path = dir.join("film.rustcut");
         p.into_iter().for_each(|p| p.save(&path).unwrap());
         let gpu = Gpu::headless().unwrap();
@@ -250,7 +250,7 @@ fn random_steps_leave_a_sound_project() {
 
 #[test]
 fn only_allowed_folders_are_reached() {
-    let d = dir("mcp-folders").canonicalize().unwrap();
+    let d = dir("mcp-folders");
     let (mine, far) = (d.join("far/mine"), d.join("far"));
     for f in [&mine, &far.join("open/.hidden"), &far.join("open/deep")] {
         std::fs::create_dir_all(f).unwrap();
@@ -261,13 +261,11 @@ fn only_allowed_folders_are_reached() {
     }
     std::fs::write(far.join("open/key.txt"), "secret").unwrap();
     std::fs::write(far.join("open/list.m3u8"), "secret").unwrap();
-    let mut links = vec![];
     #[cfg(unix)]
     for (from, to) in [("secret.wav", "link.wav"), (".", "up")] {
         std::os::unix::fs::symlink(far.join(from), mine.join(to)).unwrap();
-        links.push(mine.join(to));
+        assert!(mine.join(to).exists());
     }
-    links.iter().for_each(|l| assert!(l.exists()));
 
     let gpu = Gpu::headless().unwrap();
     let wishes = Wishes { folders: vec![far.join("open")], ..Default::default() };
@@ -341,7 +339,7 @@ fn nothing_is_written_over() {
 
 #[test]
 fn moments_in_one_picture() {
-    let d = dir("mcp-look").canonicalize().unwrap();
+    let d = dir("mcp-look");
     let args = counter("30", 90);
     make(&args.iter().map(|s| s.as_str()).collect::<Vec<_>>(), &d.join("a.mp4"));
     let gpu = Gpu::headless().unwrap();
