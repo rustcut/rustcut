@@ -2580,6 +2580,12 @@ msgstr "Основные"
 msgid "crossfade fade blend soft"
 msgstr "плавный кроссфейд наплыв смешать мягко"
 
+msgid "Morph cut"
+msgstr "Плавная склейка"
+
+msgid "smooth cut flow jump interview talking hide seamless face"
+msgstr "морф морфинг скачок рывок интервью говорящая голова скрыть незаметно лицо"
+
 msgid "Through black"
 msgstr "Через чёрный"
 
@@ -5625,6 +5631,12 @@ msgstr "Клипы следуют за основной дорожкой: вкл
 msgid "Clips follow the main track: off"
 msgstr "Клипы следуют за основной дорожкой: выкл"
 
+msgid "Hid the jumps"
+msgstr "Скачки на склейках скрыты"
+
+msgid "Let the cuts jump again"
+msgstr "Скачки на склейках снова видны"
+
 msgid "The video ends with the last sound"
 msgstr "Видео кончается с последним звуком"
 
@@ -6364,6 +6376,9 @@ msgstr "Подрезать конец до плейхеда"
 msgid "Freeze frame"
 msgstr "Стоп-кадр"
 
+msgid "Hide the jump at the selected cuts"
+msgstr "Скрыть скачок на выбранных склейках"
+
 msgid "Speed curve on the clip"
 msgstr "Кривая скорости на клипе"
 
@@ -6807,6 +6822,9 @@ msgstr "рипл конец хвост следующая склейка"
 
 msgid "hold still stop"
 msgstr "замереть остановить заморозка фриз"
+
+msgid "morph cut smooth flow jump cut interview seamless transition"
+msgstr "плавная склейка морф морфинг джамп-кат рывок интервью незаметный переход"
 
 msgid "time remapping ramp velocity slow motion"
 msgstr "тайм-ремап рампа ускорение замедление слоумо"
@@ -10279,6 +10297,9 @@ msgstr "Настройки новых"
 msgid "Easing"
 msgstr "Плавность"
 
+msgid "These two pictures differ too much to flow into each other, so this is a short dissolve."
+msgstr "Кадры слишком разные, плавно соединить их не получится. Поэтому здесь короткое растворение."
+
 msgid "This version does not know this transition and shows a dissolve. It stays in the project."
 msgstr "Эта версия не знает такого перехода и показывает растворение. Он останется в проекте."
 
@@ -10480,6 +10501,20 @@ msgstr "Затухание"
 
 msgid "Mass"
 msgstr "Масса"
+
+# ---------- ui/jumps.rs ----------
+
+msgid "One cut stays as it is, its two pictures differ too much"
+msgstr "Одна склейка осталась как была: кадры на ней слишком разные"
+
+msgid "{n} cuts stay as they are, their two pictures differ too much"
+msgstr "Без изменений {n|осталась|остались|осталось} {n} {n|склейка|склейки|склеек}: кадры на них слишком разные"
+
+msgid "Nothing jumps here. Select two clips that touch"
+msgstr "Здесь нет скачка. Выберите два соседних клипа"
+
+msgid "Only a cut inside of one recording can be hidden like this"
+msgstr "Так можно скрыть только склейку внутри одной записи"
 
 # ---------- ui/keyframes/list.rs ----------
 
@@ -14732,6 +14767,12 @@ msgid "The whole video is upright now. Choose Fill for the other clips, or follo
 msgstr "Теперь всё видео вертикальное. Для других клипов выберите «Заполнить» или отследите что-нибудь и в них"
 
 # ---------- ui/transcript.rs ----------
+
+msgid "Hide the jumps"
+msgstr "Скрыть скачки"
+
+msgid "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are"
+msgstr "Там, где вырезаны слова, картинка плавно продолжается, без скачка. Склейки между разными планами остаются как есть"
 
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "Можно продолжать монтаж. Когда всё будет готово, текст появится здесь."

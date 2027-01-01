@@ -549,6 +549,24 @@ fn a_crossfade_lies_where_its_transition_does() {
 }
 
 #[test]
+fn nobody_hears_what_lies_under_a_morph_cut() {
+    let mut s = Studio::new("morph");
+    // 500 Hz, a second of 2000 Hz that was cut out, and 500 Hz again
+    let m = s.media(6.0, |i| 0.4 * (TAU * if (2.0..3.0).contains(&(i / SR as f32)) { 2000.0 } else { 500.0 } * i / SR as f32).sin());
+    s.clip(0, m, 0, 60, 0);
+    s.clip(0, m, 60, 60, 90);
+    s.p.tracks[0].clips[1].seam = Seam::Torn;
+    let plain = s.mix(0, 4 * SR as usize, 480);
+    for sits in [Sits::Before, Sits::Middle, Sits::After] {
+        s.p.tracks[0].clips[1].trans = Some(Trans { sits, ..Trans::new(MORPH, 12) });
+        assert!(s.mix(0, 4 * SR as usize, 480) == plain, "it changes the sound");
+    }
+    // a cut by hand has no fades of its own, and gets the short ones so nothing clicks
+    s.p.tracks[0].clips[1].seam = Seam::None;
+    assert!(s.mix(0, 4 * SR as usize, 480) == plain);
+}
+
+#[test]
 fn a_clip_effect_that_is_off_changes_nothing() {
     let mut s = Studio::new("offlate");
     s.tone(0, 743.0, 0.6);

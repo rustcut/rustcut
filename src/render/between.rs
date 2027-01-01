@@ -10,12 +10,12 @@ const LINES: f32 = 360.0;
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
-struct Job {
-    size: [f32; 2],
-    x: f32,
-    flow: f32,
-    rgba: f32,
-    top: f32,
+pub(super) struct Job {
+    pub size: [f32; 2],
+    pub x: f32,
+    pub flow: f32,
+    pub rgba: f32,
+    pub top: f32,
 }
 
 /// the passes that make a picture between two others
@@ -26,6 +26,10 @@ pub(super) struct Passes {
     refine: wgpu::RenderPipeline,
     calm: wgpu::RenderPipeline,
     mix: wgpu::RenderPipeline,
+    pub(super) pieces: wgpu::RenderPipeline,
+    pub(super) trust: wgpu::RenderPipeline,
+    pub(super) whole: wgpu::RenderPipeline,
+    pub(super) morph: wgpu::RenderPipeline,
     sampler: wgpu::Sampler,
 }
 
@@ -44,7 +48,8 @@ pub(super) struct Tween {
 
 impl Passes {
     pub fn new(d: &wgpu::Device) -> Passes {
-        let shader = d.create_shader_module(wgpu::include_wgsl!("flow.wgsl"));
+        let source = concat!(include_str!("flow.wgsl"), include_str!("morph.wgsl"));
+        let shader = d.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("flow"), source: wgpu::ShaderSource::Wgsl(source.into()) });
         let pipe = |f: &str, format: wgpu::TextureFormat| {
             d.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some(f),
@@ -75,6 +80,10 @@ impl Passes {
             refine: pipe("refine_f", Rgba16Float),
             calm: pipe("calm_f", Rgba16Float),
             mix: pipe("mix_f", Rgba8Unorm),
+            pieces: pipe("pieces_f", Rgba16Float),
+            trust: pipe("trust_f", Rgba8Unorm),
+            whole: pipe("whole_f", Rgba8Unorm),
+            morph: pipe("morph_f", Rgba16Float),
             sampler: d.create_sampler(&wgpu::SamplerDescriptor {
                 mag_filter: wgpu::FilterMode::Linear,
                 min_filter: wgpu::FilterMode::Linear,
@@ -118,7 +127,7 @@ impl Passes {
         let mut enc = d.create_command_encoder(&Default::default());
         let flow = how == Between::Flow && !t.cut;
         if flow && t.flow.is_none() {
-            t.flow = Some(self.flow(d, &mut enc, &t.tex, a));
+            t.flow = Some(self.flow(d, &mut enc, [&t.tex[0][0], &t.tex[1][0]], (a.w, a.h), (a.rgba as u8 as f32, LINES)).0);
         }
         let none = canvas(d, 1, 1, Rgba16Float);
         let [there, back] = t.flow.as_ref().filter(|_| flow).map_or([&none, &none], |f| [&f[0], &f[1]]);
@@ -128,24 +137,34 @@ impl Passes {
         gpu.submit(enc);
     }
 
-    fn flow(&self, d: &wgpu::Device, enc: &mut wgpu::CommandEncoder, tex: &[[wgpu::Texture; 2]; 2], f: &Frame) -> [wgpu::Texture; 2] {
-        let k = (LINES / f.w.min(f.h) as f32).min(1.0);
-        let mut sizes = vec![((f.w as f32 * k).round().max(1.0) as u32, (f.h as f32 * k).round().max(1.0) as u32)];
+    /// How everything moves from the first picture to the second, and back, and both as small and grey as they were compared.
+    /// `rgba` as in flow.wgsl,
+    /// `lines` is how many lines are looked at, at most.
+    pub(super) fn flow(
+        &self,
+        d: &wgpu::Device,
+        enc: &mut wgpu::CommandEncoder,
+        tex: [&wgpu::Texture; 2],
+        (w, h): (u32, u32),
+        (rgba, lines): (f32, f32),
+    ) -> ([wgpu::Texture; 2], [wgpu::Texture; 2]) {
+        let k = (lines / w.min(h) as f32).min(1.0);
+        let mut sizes = vec![((w as f32 * k).round().max(1.0) as u32, (h as f32 * k).round().max(1.0) as u32)];
         while let Some(&(w, h)) = sizes.last().filter(|s| s.0.min(s.1) > 24) {
             sizes.push((w.div_ceil(2), h.div_ceil(2)));
         }
-        let job = |(w, h): (u32, u32)| Job { size: [w as f32, h as f32], x: 0.0, flow: 0.0, rgba: f.rgba as u8 as f32, top: 0.0 };
+        let job = |(w, h): (u32, u32)| Job { size: [w as f32, h as f32], x: 0.0, flow: 0.0, rgba, top: 0.0 };
         let small = [0, 1].map(|i| {
             let mut all: Vec<wgpu::Texture> = vec![];
             for &s in &sizes {
                 let to = canvas(d, s.0, s.1, R16Float);
-                let (pipe, from) = all.last().map_or((&self.gray, &tex[i][0]), |t| (&self.half, t));
+                let (pipe, from) = all.last().map_or((&self.gray, tex[i]), |t| (&self.half, t));
                 self.pass(d, enc, pipe, job(s), &[(2, from)], &to);
                 all.push(to);
             }
             all
         });
-        [(0, 1), (1, 0)].map(|(from, to)| {
+        let flow = [(0, 1), (1, 0)].map(|(from, to)| {
             let mut found = canvas(d, 1, 1, Rgba16Float);
             for (i, &s) in sizes.iter().enumerate().rev() {
                 let (a, b) = (&small[from][i], &small[to][i]);
@@ -160,10 +179,11 @@ impl Passes {
                 }
             }
             found
-        })
+        });
+        (flow, small.map(|all| all[0].clone()))
     }
 
-    fn pass(
+    pub(super) fn pass(
         &self,
         d: &wgpu::Device,
         enc: &mut wgpu::CommandEncoder,

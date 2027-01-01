@@ -561,6 +561,7 @@ fn rest(a: &Project, b: &Project) -> Option<String> {
         _ if a.linked != b.linked => {
             t!(if b.linked { "Clips follow the main track: on" } else { "Clips follow the main track: off" }).into()
         }
+        _ if a.hide_jumps != b.hide_jumps => t!(if b.hide_jumps { "Hid the jumps" } else { "Let the cuts jump again" }).into(),
         _ if a.sound_end != b.sound_end => {
             t!(if b.sound_end { "The video ends with the last sound" } else { "The video ends with the last picture" }).into()
         }

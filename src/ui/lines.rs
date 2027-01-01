@@ -34,7 +34,7 @@ pub struct State {
     naming: Option<(Id, String, bool)>,
 }
 
-type Job<T> = Box<dyn FnOnce(&mut Renderer) -> Option<T>>;
+pub(super) type Job<T> = Box<dyn FnOnce(&mut Renderer) -> Option<T>>;
 
 /// pictures in the strip of a timeline, each has to be drawn with everything that is in it
 const PICTURES: f64 = 24.0;
@@ -270,7 +270,7 @@ impl Editor {
     }
 
     /// Runs a job with the renderer for timelines, one job at a time. None when it panicked. Not for the ui thread.
-    fn painter<T: 'static>(&self) -> impl FnOnce(Job<T>) -> Option<T> + Send + use<T> {
+    pub(super) fn painter<T: 'static>(&self) -> impl FnOnce(Job<T>) -> Option<T> + Send + use<T> {
         let (painter, gpu, bank) = (self.lines.painter.clone(), self.renderer.gpu.clone(), self.bank.clone());
         move |job| {
             let _turn = painter.0.lock().unwrap();

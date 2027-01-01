@@ -76,7 +76,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let shortest = fps.secs(1);
     let n = Num { min: shortest, max: 60.0, slide: (shortest, longest.min(3.0)), log: false, step: 0.02, decimals: 2, unit: " s" };
     let len = row::seconds(sel.same(|c| c.trans.as_ref().map_or(0, |t| t.len)), fps);
-    if let Some(s) = row::plain(ui, "Length", len, &n, ed.settings.transition) {
+    if let Some(s) = row::plain(ui, "Length", len, &n, ed.usual_turn(&first.look.kind)) {
         change(ed, &sel, |t| t.len = ((s * fps.f64()).round() as i64).max(1));
     }
     if sel.clips().any(touches) {
@@ -120,6 +120,12 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     let around = |c: &Clip| place(c).map_or((0, 0), |(t, i)| t.around(i));
     let missing = |c: &Clip| place(c).map_or((0, 0), |(t, i)| p.missing(t, i));
     effect_files::trouble(ed, ui, &first.look.kind, (sel.clips().next().map_or(0, |c| c.id), TRANS));
+    if let Some(c) = sel.clips().find(|c| c.trans.as_ref().is_some_and(|t| t.morphs())).filter(|c| !sound && touches(c))
+        && ed.pictures_fit(c.id) == Some(false)
+    {
+        let text = t!("These two pictures differ too much to flow into each other, so this is a short dissolve.");
+        ui.label(egui::RichText::new(text).color(theme::KEY));
+    }
     if unknown && file.is_none() {
         ui.weak(t!("This version does not know this transition and shows a dissolve. It stays in the project."));
     }

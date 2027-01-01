@@ -149,6 +149,7 @@ pub struct Editor {
     pub record: crate::ui::record::State,
     pub lines: crate::ui::lines::State,
     pub bake: crate::ui::bake::State,
+    pub jumps: crate::ui::jumps::State,
     pub multicam: crate::ui::multicam::State,
     pub prompter: crate::ui::prompter::State,
     pub captions: crate::ui::captions::State,
@@ -331,6 +332,7 @@ impl Editor {
             record: Default::default(),
             lines: Default::default(),
             bake: Default::default(),
+            jumps: Default::default(),
             multicam: Default::default(),
             prompter: Default::default(),
             captions: Default::default(),
@@ -617,7 +619,7 @@ impl Editor {
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
-            trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
+            trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, music, record, lines, bake, jumps, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
             multicam, quoted, around,
         } = self;
@@ -626,7 +628,7 @@ impl Editor {
         (*folder, *quoted, *around) = (0, None, None);
         (*trial, *pasting, *skim, *pipette, *source, *lit, *scenes, viewer.expect) = (None, None, None, None, None, None, None, None);
         [tried, focus_text, focus_name, cropping, start_crop, capture].into_iter().for_each(|on| *on = false);
-        (*music, *lines, *captions, *loud, *tracing) = Default::default();
+        (*music, *lines, *captions, *loud, *tracing, *jumps) = Default::default();
         (draw.tool, layouts.open) = (None, None);
         masking.close();
         mixer.forget();
@@ -688,10 +690,11 @@ impl Editor {
     /// frames of a new transition
     /// a new transition of this kind
     pub fn new_turn(&self, key: &str) -> Trans {
-        self.settings.defaults().turn(key, self.usual_turn())
+        self.settings.defaults().turn(key, (self.usual_turn(key) * self.p.fps.f64()).round().max(1.0) as i64)
     }
-    pub fn usual_turn(&self) -> i64 {
-        (self.settings.transition * self.p.fps.f64()).round().max(1.0) as i64
+    /// seconds of a new one
+    pub fn usual_turn(&self, key: &str) -> f64 {
+        if key == MORPH { self.settings.transition.min(MORPH_SECS) } else { self.settings.transition }
     }
     pub fn head(&self) -> i64 {
         if self.rate == 0.0 || self.held { self.at } else { self.player.frame().max(0) }

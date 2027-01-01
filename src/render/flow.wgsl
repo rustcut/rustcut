@@ -4,7 +4,7 @@ struct Job {
     size: vec2f,  // of the picture this pass writes
     x: f32,       // how far from the first picture to the second
     flow: f32,    // 0: only lay both on top of each other
-    rgba: f32,    // the pictures are rgba, nv12 otherwise
+    rgba: f32,    // 0: the pictures are nv12, 1: rgba, 2: rgba with the colours multiplied with their opacity
     top: f32,     // the smallest version, nothing is known yet
 }
 @group(0) @binding(0) var<uniform> job: Job;
@@ -25,7 +25,7 @@ struct Job {
     var sum = 0.0;
     for (var i = 0; i < 16; i++) {
         let c = textureSampleLevel(t0, smp, (p.xy + (vec2f(f32(i & 3), f32(i >> 2u)) - 1.5) / 4.0) / job.size, 0.0);
-        sum += select(c.r, dot(c.rgb, vec3f(0.2126, 0.7152, 0.0722)) * c.a, job.rgba > 0.5);
+        sum += select(c.r, dot(c.rgb, vec3f(0.2126, 0.7152, 0.0722)) * select(c.a, 1.0, job.rgba > 1.5), job.rgba > 0.5);
     }
     return vec4f(sum / 16.0);
 }
@@ -165,7 +165,7 @@ fn cost(at: vec2f, v: vec2f) -> f32 {
 fn seen(second: bool, uv: vec2f) -> vec4f {
     if job.rgba > 0.5 {
         let c = select(textureSampleLevel(t0, smp, uv, 0.0), textureSampleLevel(t2, smp, uv, 0.0), second);
-        return vec4f(c.rgb * c.a, c.a);
+        return select(vec4f(c.rgb * c.a, c.a), c, job.rgba > 1.5);
     }
     let at = uv + vec2f(0.5 / job.size.x, 0.0); // where nv12 has its colour
     let y = (select(textureSampleLevel(t0, smp, uv, 0.0).r, textureSampleLevel(t2, smp, uv, 0.0).r, second) * 255.0 - 16.0) / 219.0;
@@ -174,7 +174,7 @@ fn seen(second: bool, uv: vec2f) -> vec4f {
 }
 fn bright(second: bool, uv: vec2f) -> f32 {
     let c = select(textureSampleLevel(t0, smp, uv, 0.0), textureSampleLevel(t2, smp, uv, 0.0), second);
-    return select(c.r, dot(c.rgb, vec3f(0.2126, 0.7152, 0.0722)) * c.a, job.rgba > 0.5);
+    return select(c.r, dot(c.rgb, vec3f(0.2126, 0.7152, 0.0722)) * select(c.a, 1.0, job.rgba > 1.5), job.rgba > 0.5);
 }
 
 // All guesses about what is here and how likely each is. Mixing the likely ones leaves no hard edges between them.
@@ -207,29 +207,34 @@ fn guess(uv: vec2f, v: vec2f, rest: bool) {
     all += likely;
 }
 
+// The picture `x` of the way, colour times opacity. `least` leaves out that many of the four places around.
+fn between(uv: vec2f, x: f32, least: i32) -> vec4f {
+    // where nothing fits the plain mix is the least wrong
+    sum = mix(seen(false, uv), seen(true, uv), x) * exp(-0.12 * 60.0);
+    all = exp(-0.12 * 60.0);
+    // no movement at all is the first guess, then what both pictures say about this place and those around it
+    guess(uv, vec2f(0.0), true);
+    let step = 1.5 / vec2f(textureDimensions(there));
+    for (var i = least; i < 5; i++) {
+        let side = f32(i & 1) * 2.0 - 1.0;
+        let to = select(vec2f(side, select(-side, side, i > 1)), vec2f(0.0), i == 4) * step;
+        var u = textureSampleLevel(there, smp, uv + to, 0.0).xy;
+        var w = -textureSampleLevel(back, smp, uv + to, 0.0).xy;
+        for (var n = 0; n < 2; n++) {
+            u = textureSampleLevel(there, smp, uv + to - u * x, 0.0).xy;
+            w = -textureSampleLevel(back, smp, uv + to + w * (1.0 - x), 0.0).xy;
+        }
+        guess(uv, u, false);
+        guess(uv, w, false);
+    }
+    return sum / all;
+}
+
 @fragment fn mix_f(@builtin(position) p: vec4f) -> @location(0) vec4f {
     let uv = p.xy / job.size;
-    let x = job.x;
-    var c = mix(seen(false, uv), seen(true, uv), x);
+    var c = mix(seen(false, uv), seen(true, uv), job.x);
     if job.flow > 0.5 {
-        // where nothing fits the plain mix is the least wrong
-        sum = c * exp(-0.12 * 60.0);
-        all = exp(-0.12 * 60.0);
-        // no movement at all is the first guess, then what both pictures say about this place and those around it
-        guess(uv, vec2f(0.0), true);
-        let step = 1.5 / vec2f(textureDimensions(there));
-        for (var i = 0; i < 5; i++) {
-            let to = select(vec2f(f32(i & 1) * 2.0 - 1.0, f32(i >> 1u) * 2.0 - 1.0), vec2f(0.0), i == 4) * step;
-            var u = textureSampleLevel(there, smp, uv + to, 0.0).xy;
-            var w = -textureSampleLevel(back, smp, uv + to, 0.0).xy;
-            for (var n = 0; n < 2; n++) {
-                u = textureSampleLevel(there, smp, uv + to - u * x, 0.0).xy;
-                w = -textureSampleLevel(back, smp, uv + to + w * (1.0 - x), 0.0).xy;
-            }
-            guess(uv, u, false);
-            guess(uv, w, false);
-        }
-        c = sum / all;
+        c = between(uv, job.x, 0);
     }
     return vec4f(c.rgb / max(c.a, 1e-4), c.a);
 }

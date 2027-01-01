@@ -17,6 +17,7 @@ mod fonts;
 mod history;
 mod inspector;
 mod inspector_animation;
+mod jumps;
 mod keyframes;
 mod keys;
 #[cfg(test)]

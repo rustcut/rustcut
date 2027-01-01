@@ -73,6 +73,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | markers, also those of clips | `Project::marks`, `mark_mut`, `remove_mark`, `chapters` |
 | the cameras of a multicam clip, the one it shows, another one | `p.cameras(media)`, `p.camera_of(clip)`, `p.choose_camera(id, track, frame, cut)`, when one was running: `p.filmed(clip, track)` |
 | what a compound clip shows | `p.inside_seen(media, clip.camera)`, `p.inside(media)` is all that lies in it |
+| does the picture jump at a cut inside of one recording, where words were cut out | `p.jumps_at(track, i)`, `p.word_jumps()`. Do its two pictures fit for a morph cut: `ed.pictures_fit(clip)`, off the ui thread `renderer.morph_fit(p, clip)` |
 | does a clip go on where the one before it ends | `p.goes_on(a, b)` |
 | where recordings of one moment belong | `sync_all(sounds, first)` by what is heard, `media::timecode(path)` by the time of day |
 | something in every timeline, not only the open one | `p.in_all_lines(\|p\| ...)`, only looking: `p.all_tracks()`, clips that use a file: `p.uses(media)` |
@@ -390,6 +391,12 @@ Any word is a key there, `wrong`, `limit` and `down` are the ones that fail, and
 tools/remote.sh "RUSTCUT_FOOTAGE=~/some-video.mp4 cargo test play_ramps -- --ignored --nocapture"       # what comes too late
 tools/remote.sh "RUSTCUT_FOOTAGE=~/film.mp4 CUTS='1.2 3.4' cargo test scenes_in_footage -- --ignored --nocapture"  # how quick, what is missed and wrong
 tools/remote.sh "RUSTCUT_FOOTAGE=~/people.mp4 AT=0.4,2 cargo test flow_on_footage -- --ignored --nocapture"  # how far off, pictures in shots/
+```
+
+For a morph cut, with six moments of it in shots/, a dissolve to compare and a map of what was trusted:
+
+```
+tools/remote.sh "FOOTAGE=~/interview.mp4 AT='4.5,0.7 7,2' cargo test morph_on_footage -- --ignored --nocapture"  # cut at 4.5 s, 0.7 s left out
 ```
 
 ## Finding people

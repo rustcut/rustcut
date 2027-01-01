@@ -33,12 +33,14 @@ impl<'a> Piece<'a> {
     fn new(p: &'a Project, track: &'a Track, i: usize) -> Piece<'a> {
         let c = &track.clips[i];
         let after = track.clips.get(i + 1).filter(|n| n.start == c.end() && !n.off);
-        let some = |t: (i64, i64)| Some(t).filter(|t| t.0 + t.1 > 0);
-        let next = after.and_then(|_| some(track.around(i + 1)));
+        // Under a morph cut plays what was cut out, and nobody wants to hear that again: its sounds do not overlap.
+        let morphs = |i: usize| track.clips[i].trans.as_ref().is_some_and(|t| t.morphs());
+        let some = |i: usize| Some(track.around(i)).filter(|t| t.0 + t.1 > 0 && !morphs(i));
+        let next = after.and_then(|_| some(i + 1));
         let before = track.touching(i);
-        let lead = before.and_then(|_| some(track.around(i)));
+        let lead = before.and_then(|_| some(i));
         // without footage there is no sound either, it begins and ends where the file does
-        let missing = p.missing(track, i);
+        let missing = if morphs(i) { (0, 0) } else { p.missing(track, i) };
         let (early, late) = (lead.map_or(0, |t| t.0 - missing.0), next.map_or(0, |t| t.1 - p.missing(track, i + 1).1));
         // A timeline that is heard from its first moment, or to its last, has the short fades at its edges in it already.
         let whole = p.media_of(c).filter(|m| m.is_line() && !c.remapped()).map_or([false; 2], |m| {
@@ -49,7 +51,7 @@ impl<'a> Piece<'a> {
         // no fade between these two. Cuts made by hand get none, a loop of whole waves would have holes
         let smooth = |a: &Clip, b: &Clip| {
             let goes_on = || a.kind == b.kind && (a.moment(a.len as f64, p.fps) - b.moment(0.0, p.fps)).abs() < 0.001;
-            p.sounds(a) && p.sounds(b) && (b.seam == Seam::None || goes_on())
+            p.sounds(a) && p.sounds(b) && (b.seam == Seam::None && !b.trans.as_ref().is_some_and(|t| t.morphs()) || goes_on())
         };
         Piece {
             p,
