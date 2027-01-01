@@ -253,6 +253,31 @@ fn what_stays_here_is_said_before() {
 }
 
 #[test]
+fn every_sound_keeps_its_channels() {
+    let (mut p, m) = film(fps(25, 1), fps(25, 1));
+    p.media[0].sounds = [2, 1, 6].map(|channels| Sound { name: String::new(), channels }).into();
+    let a = put(&mut p, 0, m, 0, 50, 0.0);
+    p.clip_mut(a).unwrap().side = Channel::Right;
+    let b = put(&mut p, 1, m, 0, 25, 0.0);
+    p.clip_mut(b).unwrap().sound = 1;
+    let c = put(&mut p, 1, m, 25, 25, 0.0);
+    p.clip_mut(c).unwrap().sound = 2;
+    let text = write(&p, Program::Premiere);
+    // the picture, its one channel, and a track for each of 5.1, where a single channel comes out of both sides
+    assert_eq!(text.matches("<track ").count(), 8);
+    assert!(text.contains("premiereTrackType=\"5.1\"") && text.contains("premiereTrackType=\"Mono\""));
+    let sources: Vec<&str> = text.split("<sourcetrack>").skip(1).map(|t| all(t, "trackindex")[0]).collect();
+    assert_eq!(sources, ["2", "3", "4", "3", "5", "6", "7", "8", "9"]);
+    let text = write(&p, Program::FinalCut);
+    // what hangs on a clip stands before its own sounds
+    let all_others = "4, 5, 6, 7, 8, 9";
+    let sources = ["3", "1, 2", all_others, all_others, "1, 2", "3", "2", "1", "3", all_others];
+    assert_eq!(with(&text, "audio-channel-source", "srcCh"), sources);
+    assert_eq!(with(&text, "audio-channel-source", "active").len(), 7);
+    assert_eq!(with(&text, "asset-clip", "srcEnable"), ["audio", "audio"]);
+}
+
+#[test]
 fn a_compound_clip_is_a_timeline_in_the_timeline() {
     let (mut p, m) = film(fps(25, 1), fps(25, 1));
     let a = put(&mut p, 0, m, 0, 50, 3.0);

@@ -189,7 +189,7 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     ui.checkbox(&mut c.collect, t!("Copy the media too, into one folder with the timeline"))
         .on_hover_text(t!("To take all of it to another computer. Without this the timeline points to your files where they are now"));
     let clips = t!("Make video files of clips that would look different");
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.checkbox(&mut c.bake, clips)
             .on_hover_text(t!("They look and sound as they do here, but their effects can't be changed there any more"));
         if let Some(l) = st.looked.as_ref().filter(|l| l.bakes > 0) {
@@ -233,10 +233,14 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     }
     ui.add_space(8.0);
     let fresh = same && !st.looks;
-    match &st.looked {
-        None => _ = ui.weak(t!("Looking at the timeline...")),
-        Some(l) => ui.add_enabled_ui(fresh, |ui| lost(l, ui)).inner,
-    }
+    ui.vertical(|ui| {
+        // another program loses something else, the buttons below stay where they are
+        ui.set_min_height(190.0);
+        match &st.looked {
+            None => _ = ui.weak(t!("Looking at the timeline...")),
+            Some(l) => ui.add_enabled_ui(fresh, |ui| lost(l, ui)).inner,
+        }
+    });
     if let Some(Err(e)) = &st.done {
         ui.add_space(4.0);
         ui.add(egui::Label::new(RichText::new(e).color(theme::BAD)).wrap());
@@ -279,7 +283,7 @@ fn lost(l: &Preview, ui: &mut Ui) {
     } else {
         ui.label(RichText::new(t!("Not everything goes along:")).color(theme::KEY));
         ui.add_space(2.0);
-        let room = (ui.ctx().content_rect().height() - 420.0).clamp(80.0, 260.0);
+        let room = (ui.ctx().content_rect().height() - 420.0).clamp(80.0, 230.0);
         ScrollArea::vertical().max_height(room).auto_shrink([false, true]).show(ui, |ui| {
             for (what, names) in &gone {
                 ui.add(egui::Label::new(t!(what.text())).wrap());

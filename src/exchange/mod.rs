@@ -113,7 +113,7 @@ impl Lost {
             Lost::Title => "Titles",
             Lost::Look => "The look of titles. Words, font, size and colour stay",
             Lost::Turn => "Special transitions. They become crossfades",
-            Lost::Short => "Crossfades without enough frames in the file. They get shorter",
+            Lost::Short => "Crossfades without enough frames in the file. They get shorter or become cuts",
             Lost::Between => "Generated frames in slow motion",
             Lost::Blur => "Motion blur",
             Lost::Place => "Position, size, rotation, crop and opacity",
@@ -455,11 +455,11 @@ impl<'a> Cutting<'a> {
         let sound = track.kind == TrackKind::Audio;
         let mut out: Vec<Item> = vec![];
         for (i, c) in track.clips.iter().enumerate().filter(|(_, c)| !c.unseen()) {
-            let name = p.called(c).to_string();
+            let (name, shown) = (p.called(c).to_string(), p.shown(c).into_owned());
             let spot = (line.0, line.1, c.id);
             let media = p.media_of(c);
             let seen = !sound && media.is_none_or(|m| m.video || m.still);
-            let clip = Clipped { p, track, i, c, name: &name, seen };
+            let clip = Clipped { p, track, i, c, name: &name, shown: &shown, seen };
             let marked = c.marks.iter().any(|m| !m.found);
             let others = media.is_some_and(|m| m.cams);
             for (on, what) in [
@@ -469,7 +469,7 @@ impl<'a> Cutting<'a> {
                 (c.takes.len() > 1, Lost::Takes),
             ] {
                 if on {
-                    self.lose(what, &name);
+                    self.lose(what, &shown);
                 }
             }
             let (turn, tail) = (self.turn(&clip, i), if i + 1 < track.clips.len() { self.turn(&clip, i + 1).1 } else { 0 });
@@ -512,12 +512,12 @@ impl<'a> Cutting<'a> {
         let have = ((wish.0 - short.0).max(0), (wish.1 - short.1).max(0));
         if i == c.i && wish != (0, 0) {
             if have != wish {
-                self.lose(Lost::Short, c.name);
+                self.lose(Lost::Short, c.shown);
             }
             let plain = to.trans.as_ref().is_some_and(|t| t.kind().look.key == "to_dissolve");
             let sound = |c: &&Clip| c.media().is_some();
-            if !plain && c.seen && (sound(&from) || sound(&to)) {
-                self.lose(Lost::Turn, c.name);
+            if !plain && have != (0, 0) && c.seen && (sound(&from) || sound(&to)) {
+                self.lose(Lost::Turn, c.shown);
             }
         }
         have
@@ -565,7 +565,7 @@ impl<'a> Cutting<'a> {
             speed = (c.moment(c.len as f64, p.fps) - at) / p.fps.secs(c.len);
             let taken = self.to != Program::Edl && xmeml::goes_on(&curve) || self.to == Program::FinalCut;
             if !taken {
-                self.lose(Lost::Curve, x.name);
+                self.lose(Lost::Curve, x.shown);
             }
         }
         if let Some(grid) = grid.filter(|_| curve.is_empty()) {
@@ -573,10 +573,10 @@ impl<'a> Cutting<'a> {
             at = grid.secs(first) + if c.freeze { grid.secs(1) / 2.0 } else { p.fps.secs(1) * (-speed).max(0.0) };
         }
         if c.freeze && !still && p.fps.secs(c.len) * xmeml::SLOWEST * grid.map_or(0.0, |g| g.f64()) > 0.5 {
-            self.lose(Lost::Hold, x.name);
+            self.lose(Lost::Hold, x.shown);
         }
         if c.between != Between::Repeat && speed.abs() < 1.0 && !still {
-            self.lose(Lost::Between, x.name);
+            self.lose(Lost::Between, x.shown);
         }
         let marks = c.marks.iter().filter(|m| (0..c.len).contains(&m.t)).cloned().collect();
         Item {
@@ -637,10 +637,10 @@ impl<'a> Cutting<'a> {
             }
         }
         if c.shutter.unwrap_or(p.shutter) > 0.0 && moves(c) {
-            self.lose(Lost::Blur, x.name);
+            self.lose(Lost::Blur, x.shown);
         }
         if c.blend != Blend::Normal && !has_blend(self.to, c.blend) {
-            self.lose(Lost::Blend, x.name);
+            self.lose(Lost::Blend, x.shown);
         }
 
         let leads = self.r.leads(p, c).waiting(true);
@@ -701,7 +701,7 @@ impl<'a> Cutting<'a> {
         let fit = crate::render::fit(own.0, own.1, (p.w as f32, p.h as f32)).0 / own.0;
         let plain = Look { size: vec![(look.size[0].0, [fit; 2])], ..Look::still(look.size[0].0, look.blend) };
         if !look.near(&plain) {
-            self.lose(Lost::Place, x.name);
+            self.lose(Lost::Place, x.shown);
         }
         item.look = Some(look);
         self.bake(x, item, lost, TrackKind::Video, hands, spot);
@@ -763,10 +763,10 @@ impl<'a> Cutting<'a> {
         });
         let level: Keys<1> = keys(level.collect(), 0.002);
         if level.iter().any(|l| l.1[0] > LOUDEST_THERE) {
-            self.lose(Lost::Loud, x.name);
+            self.lose(Lost::Loud, x.shown);
         }
         if level.len() > 1 || (level[0].1[0] - 1.0).abs() > 0.002 {
-            self.lose(Lost::Volume, x.name);
+            self.lose(Lost::Volume, x.shown);
         }
         item.heard = Some(Heard { nth, channels, level, turn });
         self.bake(x, item, lost, TrackKind::Audio, (turn.0, tail), spot);
@@ -810,7 +810,7 @@ impl<'a> Cutting<'a> {
             self.bakes.push(Bake { spot, kind, name: x.name.into(), p: x.alone(kind, hands), range, lead: hands.0 });
         }
         if !(can && self.bake) {
-            lost.into_iter().for_each(|l| self.lose(l, x.name));
+            lost.into_iter().for_each(|l| self.lose(l, x.shown));
         }
     }
 }
@@ -822,6 +822,8 @@ struct Clipped<'a> {
     i: usize,
     c: &'a Clip,
     name: &'a str,
+    /// the same in the language of the window
+    shown: &'a str,
     seen: bool,
 }
 

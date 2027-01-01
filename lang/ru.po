@@ -497,8 +497,8 @@ msgstr "Оформление титров: останутся слова, шри
 msgid "Special transitions. They become crossfades"
 msgstr "Особые переходы: вместо них будет кроссфейд"
 
-msgid "Crossfades without enough frames in the file. They get shorter"
-msgstr "Кроссфейды, для которых в файле не хватает кадров: они станут короче"
+msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
+msgstr "Кроссфейды, для которых в файле не хватает кадров: они станут короче или исчезнут"
 
 msgid "Generated frames in slow motion"
 msgstr "Дорисованные кадры в замедлении"
