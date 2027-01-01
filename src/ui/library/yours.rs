@@ -239,7 +239,7 @@ pub struct State {
 /// it moves while the mouse is on it
 struct Film {
     strip: Strip,
-    /// black on nothing would not be seen on our black
+    /// it would not be seen on our dark ground
     dark: bool,
 }
 
@@ -430,7 +430,7 @@ pub fn picture(ed: &mut Editor, paint: &Painter, rect: Rect, k: &Kept, secs: f64
                 let (sum, n) = seen.fold((0u64, 0u64), |(s, n), p| (s + p[0].max(p[1]).max(p[2]) as u64, n + 1));
                 let mut strip = Strip::new(&ctx, &t);
                 strip.round = Some(m.dur).filter(|d| *d > 0.0);
-                Film { strip, dark: m.alpha && n > 0 && sum / n < 60 }
+                Film { strip, dark: m.alpha && n > 0 && sum / n < 90 }
             });
             Msg::Do(Box::new(move |ed| {
                 ed.packs.yours.making -= 1;
@@ -439,12 +439,14 @@ pub fn picture(ed: &mut Editor, paint: &Painter, rect: Rect, k: &Kept, secs: f64
         });
     }
     // a white logo and a black one are seen in every look
-    theme::dark(rect.intersect(paint.clip_rect()));
+    let paint = paint.with_clip_rect(rect.intersect(paint.clip_rect()));
+    theme::dark(paint.clip_rect());
+    let ground = if k.media.alpha { theme::STAGE } else { theme::BACK };
     let Some(Some(f)) = ed.packs.yours.strips.get(&k.sha256) else {
-        paint.rect_filled(rect, theme::ROUND, theme::BACK);
+        paint.rect_filled(rect, theme::ROUND, ground);
         return;
     };
-    paint.rect_filled(rect, theme::ROUND, if f.dark { theme::TEXT } else { theme::BACK });
+    paint.rect_filled(rect, theme::ROUND, if f.dark { theme::TEXT } else { ground });
     let room = rect.shrink(if k.media.alpha { 4.0 } else { 0.0 });
     let high = (room.width() / f.strip.aspect).min(room.height());
     let at = Rect::from_center_size(rect.center(), vec2(high * f.strip.aspect, high));
