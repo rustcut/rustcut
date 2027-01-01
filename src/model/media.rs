@@ -67,6 +67,31 @@ pub struct Media {
     /// what a voice of the computer reads in it, see reading.rs
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reading: Option<Box<Reading>>,
+    #[serde(default, skip_serializing_if = "Treat::none")]
+    pub treat: Treat,
+}
+
+/// How to read a file that says it wrongly. `w` and `h` of its `Media` follow from it.
+#[derive(Clone, Copy, PartialEq, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Treat {
+    /// quarter turns to the right, on top of what the file says
+    pub turn: u8,
+    /// how wide a pixel is for its height, None: as the file says
+    pub pixel: Option<f32>,
+    /// None: as the file says
+    pub halves: Option<bool>,
+    /// Each picture is two, taken one after the other: every second line is later, as old cameras and television made them.
+    pub combed: bool,
+}
+impl Treat {
+    fn none(&self) -> bool {
+        *self == Treat::default()
+    }
+    /// Only what somebody chose, without what the file said.
+    pub fn chosen(self) -> Treat {
+        Treat { combed: false, ..self }
+    }
 }
 
 /// `vcodec` of one that we draw ourselves
@@ -79,7 +104,7 @@ impl Media {
     }
     /// The file was found again, maybe as another version. Takes what the file says from `new`, and keeps what somebody did to it.
     pub fn found_as(self, new: Media) -> Media {
-        let Media { path, name, dur, w, h, fps, video, audio, still, loops, alpha, hdr, matrix, vcodec, sounds, .. } = new;
+        let Media { path, name, dur, w, h, fps, video, audio, still, loops, alpha, hdr, matrix, vcodec, sounds, treat, .. } = new;
         let Media { id, globe, parts, traces, talks, beats, line, cams, born, credit, filed, baked, reading, .. } = self;
         // no `..` here, so a new field has to be put on one of the two sides
         Media {
@@ -111,6 +136,7 @@ impl Media {
             filed,
             baked,
             reading,
+            treat,
         }
     }
 }

@@ -11072,6 +11072,60 @@ msgstr "{n} {n|раз|раза|раз}"
 msgid "A note, to find it by later"
 msgstr "Заметка, по ней файл легко найти"
 
+msgid "As the file says"
+msgstr "Как в файле"
+
+msgid "A quarter to the right"
+msgstr "На четверть вправо"
+
+msgid "A quarter to the left"
+msgstr "На четверть влево"
+
+msgid "Square pixels"
+msgstr "Квадратные пиксели"
+
+msgid "PAL 4:3"
+msgstr "PAL 4:3"
+
+msgid "PAL 16:9"
+msgstr "PAL 16:9"
+
+msgid "NTSC 4:3"
+msgstr "NTSC 4:3"
+
+msgid "NTSC 16:9"
+msgstr "NTSC 16:9"
+
+msgid "HDV, 1.33"
+msgstr "HDV, 1.33"
+
+msgid "Anamorphic, 2x"
+msgstr "Анаморфот, 2x"
+
+msgid "Smooth them out"
+msgstr "Убирать"
+
+msgid "Leave them"
+msgstr "Оставить"
+
+msgid "When the picture looks wrong"
+msgstr "Если картинка выглядит неправильно"
+
+msgid "Changes how rustcut reads the file, everywhere in the project"
+msgstr "Меняет, как rustcut читает файл, сразу во всём проекте"
+
+msgid "Shape of its pixels"
+msgstr "Форма пикселей"
+
+msgid "Own value"
+msgstr "Своё значение"
+
+msgid "Comb lines"
+msgstr "Гребёнка"
+
+msgid "Fine lines at the edges of what moves, in films of old cameras, DVDs and television"
+msgstr "Тонкие полоски по краям движущегося: бывают у старых камер, DVD и телевидения"
+
 # ---------- ui/library/mod.rs ----------
 
 msgid "Elements"
@@ -13406,9 +13460,6 @@ msgstr "Настройки импортированы"
 
 msgid "Back to the usual"
 msgstr "Вернуть как было"
-
-msgid "Own value"
-msgstr "Своё значение"
 
 msgid "Language"
 msgstr "Язык"

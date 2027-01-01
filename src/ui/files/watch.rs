@@ -1,5 +1,5 @@
 //! Which files of the project are there, which did not work and can be tried again, and which were written over.
-use crate::media::probe;
+use crate::media::probe_as;
 use crate::model::{Kind, Media, away};
 use crate::ui::{Editor, Msg};
 use std::collections::{BTreeMap, HashSet};
@@ -103,8 +103,9 @@ impl Editor {
             self.try_again(back);
         }
         for (path, old) in over {
+            let treat = self.p.media.iter().find(|m| m.path == path).map(|m| m.treat.chosen()).unwrap_or_default();
             self.spawn_here(move || {
-                let new = probe(&path);
+                let new = probe_as(&path, treat);
                 Msg::Do(Box::new(move |ed| match new {
                     Ok(new) => ed.written_over(new),
                     // whoever writes it may not be done: what was there stays, and the next looks try again
@@ -114,8 +115,8 @@ impl Editor {
         }
     }
 
-    /// Another program has written over a file of the project. No step for undo: all of them show the new one.
-    fn written_over(&mut self, new: Media) {
+    /// Another program has written over a file of the project, or it is read in another way now. No step for undo: all of them show the new one.
+    pub(in crate::ui) fn written_over(&mut self, new: Media) {
         self.forget_file(&new.path);
         self.files.watch.told.remove(&new.path);
         let mine = |m: &Media| !m.is_line() && m.path == new.path;

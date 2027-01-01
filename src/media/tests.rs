@@ -88,6 +88,7 @@ pub fn spec(m: &Media, fps: Fps) -> Spec {
         hdr: m.hdr,
         matrix: m.matrix.clone(),
         vcodec: m.vcodec.clone(),
+        treat: m.treat,
         dur: m.dur,
     }
 }
@@ -949,4 +950,55 @@ fn unknown_colours_are_read_as_rec_709() {
     let of = |matrix| scaled(Path::new("a.mp4"), Some(matrix), false, (64, 36), "area", Some("bt709"), "");
     assert_eq!(of("ycgco"), of("bt709"));
     assert_ne!(of("bt601"), of("bt709"));
+}
+
+#[test]
+fn a_file_is_read_as_somebody_says() {
+    let d = dir("treat");
+    // 60 x 40: red on the left, blue on the right
+    let f = d.join("wrong.mkv");
+    let two = "color=black:s=60x40:r=25:d=1,format=gbrp,geq=r='if(lt(X,30),255,0)':g=0:b='if(lt(X,30),0,255)'";
+    make(&["-f", "lavfi", "-i", two, "-c:v", "ffv1", "-pix_fmt", "yuv444p"], &f);
+    let look = |treat: Treat| {
+        let m = probe_as(&f, treat).unwrap();
+        let s = Spec { w: m.w, h: m.h, alpha: true, ..spec(&m, Fps { num: 25, den: 1 }) };
+        let out = s.command(3, Some(1), false, false).output().unwrap().stdout;
+        let red = |x: u32, y: u32| out[((y * m.w + x) * 4) as usize] > 128;
+        ((m.w, m.h), [red(3, 3), red(m.w - 4, 3), red(3, m.h - 4), red(m.w - 4, m.h - 4)])
+    };
+    let turned = |turn| look(Treat { turn, ..Default::default() });
+    assert_eq!(turned(0), ((60, 40), [true, false, true, false]));
+    assert_eq!(turned(1), ((40, 60), [true, true, false, false]));
+    assert_eq!(turned(2), ((60, 40), [false, true, false, true]));
+    assert_eq!(turned(3), ((40, 60), [false, false, true, true]));
+    assert_eq!(look(Treat { pixel: Some(2.0), ..Default::default() }).0, (120, 40));
+    assert_eq!(look(Treat { pixel: Some(2.0), turn: 1, ..Default::default() }).0, (40, 120));
+    clear(&d);
+}
+
+#[test]
+fn comb_lines_go() {
+    let d = dir("comb");
+    // a white bar that runs, every second line a fiftieth of a second later
+    let film = "color=black:s=320x64:r=25:d=1,format=yuv420p,geq=lum='if(between(X-6*(2*N+mod(Y,2)),0,20),235,16)':cb=128:cr=128";
+    let film = |name: &str, field: &str| {
+        let f = d.join(name);
+        make(&["-f", "lavfi", "-i", film, "-c:v", "ffv1", "-field_order", field], &f);
+        f
+    };
+    let comb = |f: &Path, halves| {
+        let m = probe_as(f, Treat { halves, ..Default::default() }).unwrap();
+        let s = Spec { w: 320, h: 64, ..spec(&m, Fps { num: 50, den: 1 }) };
+        let out = s.command(20, Some(1), false, false).output().unwrap().stdout;
+        let line = |y: usize| &out[y * 320..][..320];
+        // how much each line differs from the next
+        let apart = (16..48).map(|y| line(y).iter().zip(line(y + 1)).map(|(a, b)| a.abs_diff(*b) as u32).sum::<u32>()).sum::<u32>();
+        (m.treat.combed, apart / 32)
+    };
+    let (old, new) = (film("old.mkv", "tt"), film("new.mkv", "progressive"));
+    let (on, off) = (comb(&old, None), comb(&old, Some(false)));
+    assert!(on.0 && !off.0 && off.1 > 1500 && on.1 * 5 < off.1, "{on:?} {off:?}");
+    assert_eq!(comb(&new, None).1, off.1);
+    assert!(comb(&new, Some(true)).0);
+    clear(&d);
 }

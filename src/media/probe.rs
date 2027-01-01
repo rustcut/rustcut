@@ -5,6 +5,11 @@ use crate::model::*;
 use std::path::Path;
 
 pub fn probe(path: &Path) -> Result<Media, String> {
+    probe_as(path, Treat::default())
+}
+
+/// The same, read as somebody said.
+pub fn probe_as(path: &Path, treat: Treat) -> Result<Media, String> {
     let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
     if !path.is_file() {
         return Err(tf!("{name}: file not found"));
@@ -36,7 +41,8 @@ pub fn probe(path: &Path) -> Result<Media, String> {
         m.still = format == "image2" || format.ends_with("_pipe") || is_heif(&j);
         m.vcodec = text("codec_name");
         let (w, h) = (num(&v["width"]).unwrap_or(0.0), num(&v["height"]).unwrap_or(0.0));
-        let w = w * ratio(&v["sample_aspect_ratio"]).unwrap_or(1.0);
+        let pixel = treat.pixel.map(f64::from).filter(|p| (0.1..=10.0).contains(p));
+        let w = w * pixel.or(ratio(&v["sample_aspect_ratio"])).unwrap_or(1.0);
         let mut turn = turned(v);
         let (mut w, mut h) = (w, h);
         if m.still && turn.is_none() {
@@ -46,7 +52,7 @@ pub fn probe(path: &Path) -> Result<Media, String> {
         if let Some(g) = known.grid {
             (w, h, turn) = (g.w, g.h, g.turn);
         }
-        let turn = turn.unwrap_or(0.0);
+        let turn = turn.unwrap_or(0.0) + 90.0 * treat.turn as f64;
         let (w, h) = if (turn.abs() % 180.0 - 90.0).abs() < 1.0 { (h, w) } else { (w, h) };
         (m.w, m.h) = (w.round() as u32, h.round() as u32);
         m.fps = ratio(&v["avg_frame_rate"]).or(ratio(&v["r_frame_rate"])).unwrap_or(30.0);
@@ -65,6 +71,8 @@ pub fn probe(path: &Path) -> Result<Media, String> {
         }
         .into();
         m.globe = around(v);
+        let says = ["tt", "bb", "tb", "bt"].contains(&text("field_order").as_str());
+        m.treat = Treat { combed: !m.still && treat.halves.unwrap_or(says), ..treat };
         if m.dur == 0.0 {
             m.dur = num(&v["duration"]).unwrap_or(0.0);
         }

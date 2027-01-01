@@ -123,6 +123,7 @@ impl Film {
             hdr: m.hdr,
             matrix: m.matrix.clone(),
             vcodec: m.vcodec.clone(),
+            treat: m.treat,
             dur: m.dur,
         };
         let count = if m.still { 1 } else { usize::MAX };

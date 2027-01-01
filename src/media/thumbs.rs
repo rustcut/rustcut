@@ -26,7 +26,7 @@ pub fn thumbs(m: &Media) -> Option<Thumbs> {
     open(&mut c, &m.path);
     let rate = if m.still { String::new() } else { format!("fps=1/{every}:start_time=0:round=up,") };
     let colours = scaled(&m.path, (!m.hdr).then_some(&m.matrix), m.alpha, (w, h), "area", None, ",format=rgba");
-    filter(&mut c, &m.path, &(rate + &colours));
+    filter(&mut c, &m.path, &(treated(m.treat, false) + &rate + &colours));
     c.args(["-f", "rawvideo", "pipe:1"]);
     // ffmpeg hangs here now and then, the timeout grows with the length of the file
     let out = within(c, Duration::from_secs_f64(60.0 + m.dur / 8.0)).ok()?;
@@ -91,7 +91,7 @@ pub fn reel(m: &Media, at: f64, rate: f64) -> Vec<Frame> {
     let rate = if m.still { String::new() } else { format!("fps={rate},") };
     let cut = format!(",crop={w}:{h},format=rgba");
     let colours = scaled(&m.path, (!m.hdr).then_some(&m.matrix), m.alpha, cover.into(), "area", None, &cut);
-    filter(&mut c, &m.path, &(rate + &colours));
+    filter(&mut c, &m.path, &(treated(m.treat, false) + &rate + &colours));
     c.args(["-frames:v", if m.still { "1" } else { "48" }]);
     let Ok(out) = c.args(["-f", "rawvideo", "pipe:1"]).stdout(Stdio::piped()).output() else { return vec![] };
     out.stdout.chunks_exact((w * h * 4) as usize).map(|f| Frame { w, h, rgba: true, data: f.to_vec() }).collect()

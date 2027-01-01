@@ -166,6 +166,8 @@ impl Project {
             left.anim_loop[i] = m.clone();
             right.anim_loop[i] = Motion { done: m.done + d, seed: right.anim_loop[i].seed, ..m.clone() };
         }
+        // or an hour of a song that is cut at every hit has all hits in every piece
+        [left, &mut right].into_iter().for_each(Clip::drop_far_finds);
         self.tracks[t].clips.insert(i + 1, right);
         Some(new)
     }

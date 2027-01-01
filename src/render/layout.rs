@@ -833,6 +833,7 @@ pub fn spec(p: &Project, c: &Clip, m: &Media, canvas: (u32, u32), limit: u32) ->
         hdr: m.hdr,
         matrix: m.matrix.clone(),
         vcodec: m.vcodec.clone(),
+        treat: m.treat,
         dur: m.dur,
     }
 }
