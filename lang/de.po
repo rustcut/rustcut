@@ -1214,11 +1214,6 @@ msgstr "Highlight"
 msgid "Highlights"
 msgstr "Lichter"
 
-# ---------- lib.rs ----------
-
-msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
-msgstr ""
-
 # ---------- media/find/mod.rs ----------
 
 msgid "The part of rustcut that finds footage does not work here"
@@ -7624,7 +7619,7 @@ msgstr "in out schneiden"
 msgid "cut slice scissors add edit"
 msgstr "schneiden zerschneiden schere edit hinzufügen cut"
 
-msgid "search what is seen in picture content describe visual media intelligence intellisearch ai smart look for"
+msgid "describe seen content visual media intelligence intellisearch ai smart scene"
 msgstr ""
 
 msgid "similar shots same looks alike more picture visual search ai"
@@ -9651,13 +9646,13 @@ msgstr ""
 msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
 msgstr ""
 
-msgid "For this your videos and pictures are looked through once, in the background: an hour of video in about ten minutes on a laptop. It pauses while something plays or is exported."
-msgstr ""
-
-msgid "Look through the files"
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
 msgstr ""
 
 msgid "Nothing of your footage leaves this computer."
+msgstr ""
+
+msgid "Look through the files"
 msgstr ""
 
 msgid "Go on looking through the files"

@@ -15,7 +15,7 @@ use moments::{Cutter, Look, Piece, STEP, closest};
 #[cfg(not(feature = "testing"))]
 use net::Net;
 use net::SIDE;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::hash::{Hash, Hasher};
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -30,7 +30,7 @@ use tests::Net;
 const MAGIC: [u8; 8] = *b"rcfind01";
 /// A thread stays that long when there is nothing to do.
 const STAY: Duration = Duration::from_secs(20);
-/// Decoding only key frames is ten times quicker, so it is done where these seconds or fewer lie between two. In a very long
+/// Decoding only key frames takes a fifth of the time, so it is done where these seconds or fewer lie between two. In a very long
 /// file, of so many seconds, more of them do.
 const KEYS: f64 = 1.1;
 const LONG: f64 = 2.0 * 3600.0;
@@ -42,7 +42,9 @@ const PHOTO: f64 = 2.0;
 struct Film {
     m: Media,
     opened: bool,
-    /// for writing, when no other rustcut does
+    /// where it is kept, by the name and date the file had then
+    cached: Option<PathBuf>,
+    /// for writing, while it is looked through and when no other rustcut does that
     file: Option<File>,
     pieces: Arc<Vec<Piece>>,
     /// how many seconds are done
@@ -112,7 +114,7 @@ pub struct Moment {
 
 impl Film {
     fn new(m: &Media) -> Film {
-        Film { m: m.clone(), opened: false, file: None, pieces: Arc::default(), upto: 0.0, done: false, failed: None }
+        Film { m: m.clone(), opened: false, cached: None, file: None, pieces: Arc::default(), upto: 0.0, done: false, failed: None }
     }
 
     /// Name of its file in the cache. Not by its folder: who moves or renames a folder does not wait an hour again.
@@ -123,35 +125,44 @@ impl Film {
         Ok(cache_dir().join(format!("{:016x}.find", h.finish())))
     }
 
-    /// Take what is there from an earlier time. Another window that has it open writes, this one only reads then.
+    /// Take what is there from an earlier time.
     fn open(&mut self) {
         self.opened = true;
-        let path = match Film::name(&self.m) {
-            Ok(p) => p,
-            Err(e) => return self.failed = Some(crate::model::plain(&e)),
-        };
-        // not for appending, Windows lets nobody shorten a file then
-        let Ok(mut file) = File::options().read(true).write(true).create(true).truncate(false).open(path) else { return };
-        let mut all = vec![];
-        if file.read_to_end(&mut all).is_err() {
-            return;
+        match Film::name(&self.m) {
+            Ok(path) => {
+                self.take(&std::fs::read(&path).unwrap_or_default());
+                self.cached = Some(path);
+            }
+            Err(e) => self.failed = Some(crate::model::plain(&e)),
         }
-        let _ = file.set_modified(std::time::SystemTime::now());
+    }
+    /// what a file of the cache has, and how many bytes of it are good
+    fn take(&mut self, all: &[u8]) -> usize {
         const SIZE: usize = size_of::<Piece>();
-        let rest = all.strip_prefix(&MAGIC).unwrap_or(&[]);
+        (self.pieces, self.upto, self.done) = Default::default();
+        let Some(rest) = all.strip_prefix(&MAGIC) else { return 0 };
         let mut pieces: Vec<Piece> = rest.chunks_exact(SIZE).map(bytemuck::pod_read_unaligned).take_while(Piece::is_good).collect();
-        let good = pieces.len();
+        let good = MAGIC.len() + pieces.len() * SIZE;
         self.done = pieces.pop_if(|p| p.is_end()).is_some();
         self.upto = pieces.last().map_or(0.0, |p| p.to as f64);
         self.pieces = Arc::new(pieces);
-        if file.try_lock().is_err() {
+        good
+    }
+
+    /// From now on what is seen is written down. Not when another window does it already, this one only remembers then. Held only
+    /// while somebody looks: a project can have more photos than a program may have files open.
+    fn hold(&mut self) {
+        let Some(path) = &self.cached else { return };
+        // not for appending, Windows lets nobody shorten a file then
+        let Ok(mut file) = File::options().read(true).write(true).create(true).truncate(false).open(path) else { return };
+        let mut all = vec![];
+        if file.try_lock().is_err() || file.read_to_end(&mut all).is_err() {
             return;
         }
-        // rustcut was ended while it wrote the last one
-        let begin = if all.starts_with(&MAGIC) {
-            file.set_len((MAGIC.len() + good * SIZE) as u64)
-        } else {
-            file.set_len(0).and_then(|_| file.rewind()).and_then(|_| file.write_all(&MAGIC))
+        // rustcut may have ended while it wrote the last one
+        let begin = match self.take(&all) {
+            0 => file.set_len(0).and_then(|_| file.rewind()).and_then(|_| file.write_all(&MAGIC)),
+            good => file.set_len(good as u64),
         };
         if begin.and_then(|_| file.seek(SeekFrom::End(0))).is_ok() {
             self.file = Some(file);
@@ -229,12 +240,15 @@ pub fn footage_ready() -> bool {
 /// computer has something better to do.
 pub fn footage_wanted(all: &[&Media], rest: bool) {
     let mut s = shop();
-    let mut files: Vec<&Media> = all.iter().copied().filter(|m| footage_fits(m)).collect();
+    let mut seen = HashSet::new();
+    let mut files: Vec<&Media> = all.iter().copied().filter(|m| footage_fits(m) && seen.insert(&m.path)).collect();
     // a question finds the most when many short ones are done
     files.sort_by(|a, b| (!a.still, a.dur).partial_cmp(&(!b.still, b.dur)).unwrap_or(std::cmp::Ordering::Equal));
     let same = s.rest == rest && s.wanted.iter().eq(files.iter().map(|m| &m.path)) && files.iter().all(|m| s.film(&m.path).is_some());
     if same {
-        return if !s.running { s.begin() };
+        return if !s.running {
+            s.begin()
+        };
     }
     let films = s.films.get_or_insert_default();
     for m in &files {
@@ -242,7 +256,6 @@ pub fn footage_wanted(all: &[&Media], rest: bool) {
     }
     films.retain(|p, _| files.iter().any(|m| m.path == *p));
     (s.wanted, s.rest) = (files.iter().map(|m| m.path.clone()).collect(), rest);
-    s.wanted.dedup();
     s.begin();
 }
 
@@ -415,10 +428,30 @@ fn spec(m: &Media, from: f64) -> Spec {
 fn key_gap(m: &Media) -> Option<f64> {
     let mut c = tool("ffprobe");
     // stays English
-    c.args(["-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time,flags", "-of", "csv=p=0", "-read_intervals", "%+30"]);
-    let out = within({ c.arg(input(&m.path)); c }, Duration::from_secs(20)).ok()?.stdout;
+    c.args([
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "packet=pts_time,flags",
+        "-of",
+        "csv=p=0",
+        "-read_intervals",
+        "%+30",
+    ]);
+    let out = within(
+        {
+            c.arg(input(&m.path));
+            c
+        },
+        Duration::from_secs(20),
+    )
+    .ok()?
+    .stdout;
     let text = String::from_utf8_lossy(&out);
-    let keys: Vec<f64> = text.lines().filter_map(|l| l.split_once(',')).filter(|l| l.1.contains('K')).filter_map(|l| l.0.parse().ok()).collect();
+    let keys: Vec<f64> =
+        text.lines().filter_map(|l| l.split_once(',')).filter(|l| l.1.contains('K')).filter_map(|l| l.0.parse().ok()).collect();
     (keys.len() > 3).then(|| keys.windows(2).map(|k| k[1] - k[0]).fold(0.0, f64::max))
 }
 
@@ -432,16 +465,25 @@ enum Pass {
 
 fn look_through(net: &Arc<Net>, path: &Path) -> Result<(), String> {
     let Some(m) = shop().film(path).map(|f| f.m.clone()) else { return Ok(()) };
-    let gap = if m.still { None } else { key_gap(&m) };
+    shop().change(path).into_iter().for_each(Film::hold);
+    let r = passes(net, path, &m);
+    shop().change(path).into_iter().for_each(|f| f.file = None);
+    r
+}
+fn passes(net: &Arc<Net>, path: &Path, m: &Media) -> Result<(), String> {
+    let gap = if m.still { None } else { key_gap(m) };
     let gap = gap.filter(|g| *g <= if m.dur > LONG { LONG_KEYS } else { KEYS });
+    if shop().film(path).is_none_or(|f| f.done) {
+        return Ok(()); // another window was quicker
+    }
     // graphics cards refuse some files halfway, then the processor goes on
     for hwaccel in [true, false] {
         let Some(from) = shop().film(path).map(|f| f.upto) else { return Ok(()) };
-        let spec = spec(&m, from);
+        let spec = spec(m, from);
         if hwaccel && (m.still || hardware::usable(&spec, true) != Some(true)) {
             continue;
         }
-        match pass(net, &m, &spec, hwaccel, gap)? {
+        match pass(net, m, &spec, hwaccel, gap)? {
             Pass::Left => return Ok(()),
             Pass::Broken(_) if hwaccel => continue,
             // an error in the file does not take away what came before it
@@ -451,7 +493,6 @@ fn look_through(net: &Arc<Net>, path: &Path) -> Result<(), String> {
         if let Some(f) = shop().change(path) {
             f.put(&[Piece::END]);
         }
-        cache_grew();
         return Ok(());
     }
     Ok(())

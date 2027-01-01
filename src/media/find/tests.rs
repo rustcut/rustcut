@@ -47,7 +47,8 @@ impl Net {
 
 /// Three seconds of each colour, with something dark in it.
 pub fn film(to: &Path, colours: &[&str]) -> Media {
-    let yuv = |c: &str| ["red", "green", "blue"].iter().position(|k| *k == c).map(|i| [[81, 90, 240], [145, 54, 34], [41, 240, 110]][i]).unwrap();
+    let yuv =
+        |c: &str| ["red", "green", "blue"].iter().position(|k| *k == c).map(|i| [[81, 90, 240], [145, 54, 34], [41, 240, 110]][i]).unwrap();
     let plane = |i: usize| {
         let of = |(n, c): (usize, &&str)| format!("{}*between(T,{},{}.99)", yuv(c)[i], n * 3, n * 3 + 2);
         colours.iter().enumerate().map(of).collect::<Vec<_>>().join("+")

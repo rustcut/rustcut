@@ -69,6 +69,8 @@ src/
     highlights  how loud each track of a long recording is and how much its picture changes, read as a stream
     lottie/  Lottie animations, which ffmpeg does not know: read the JSON, value what moves in it, draw one frame of it
     people   finds people for "No background", from the playhead on, kept in the cache picture by picture     people/net  the network that does it, only sums
+    find/    footage by words: looks through every file of a project once in the background, asks what comes closest. moments which pictures are
+             worth a look and how hits become moments, net the sums and the words of the network
     things/  finds what somebody clicked on in every picture, for masks: the clicks are followed in the background, net has the sums
     trace    follows a marked thing through a file in the background     tracker  how it is found from picture to picture, only math
     reader   the thread that decodes proxy pictures
@@ -119,6 +121,7 @@ src/
     jumps    hides them where words were cut out, and looks in the background whether the pictures at a cut fit
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
+    find_footage  "Describe what you look for", in the library in the place of the files, and the answers for the search
     highlights  "Find highlights": the list of suggestions, their ends to pull, and a small player that only decodes the sound it needs
     alike    "Find sounds like this": the bar above the timeline and the lines on the wave
     listen   the rows of a loop that listens, with the equaliser

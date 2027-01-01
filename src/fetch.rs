@@ -486,7 +486,8 @@ mod tests {
             // a version, not "the newest"
             let version = |p: &str| p.len() == 40 && p.chars().all(|c| c.is_ascii_hexdigit());
             let fixed = match i.host() {
-                "github.com" => i.from.contains("/releases/download/v"),
+                // what lies in our own is never replaced, a new one gets another name
+                "github.com" => i.from == OURS || i.from.contains("/releases/download/v"),
                 host => host == "huggingface.co" && i.from.split('/').any(version),
             };
             assert!(fixed, "{}", i.file);

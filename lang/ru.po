@@ -1215,11 +1215,6 @@ msgstr "Хайлайт"
 msgid "Highlights"
 msgstr "Света"
 
-# ---------- lib.rs ----------
-
-msgid "without -p rustcut, or with --features testing: crates/testing switches on what the tests need"
-msgstr ""
-
 # ---------- media/find/mod.rs ----------
 
 msgid "The part of rustcut that finds footage does not work here"
@@ -7627,8 +7622,8 @@ msgstr "начало конец вырезать"
 msgid "cut slice scissors add edit"
 msgstr "резать ножницы нож добавить склейку"
 
-msgid "search what is seen in picture content describe visual media intelligence intellisearch ai smart look for"
-msgstr "искать что видно на картинке содержимое описание описать визуальный умный поиск ии нейросеть кадр сцена"
+msgid "describe seen content visual media intelligence intellisearch ai smart scene"
+msgstr "описать описание видно содержимое визуальный умный поиск ии нейросеть кадр сцена"
 
 msgid "similar shots same looks alike more picture visual search ai"
 msgstr "похожие такие же кадры планы картинка ещё визуальный поиск ии"
@@ -9654,14 +9649,14 @@ msgstr "Поиск по тому, что видно в кадре"
 msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
 msgstr "Напишите «машина ночью» и увидите самые подходящие моменты из своих видео и картинок."
 
-msgid "For this your videos and pictures are looked through once, in the background: an hour of video in about ten minutes on a laptop. It pauses while something plays or is exported."
-msgstr "Для этого файлы один раз просматриваются в фоне: час видео занимает на ноутбуке около десяти минут. Во время воспроизведения и экспорта просмотр останавливается."
-
-msgid "Look through the files"
-msgstr "Просмотреть файлы"
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
+msgstr "Для этого файлы один раз просматриваются в фоне: час видео занимает на ноутбуке от пяти до десяти минут. Во время воспроизведения и экспорта просмотр останавливается."
 
 msgid "Nothing of your footage leaves this computer."
 msgstr "Ваши файлы никуда не отправляются, всё происходит на этом компьютере."
+
+msgid "Look through the files"
+msgstr "Просмотреть файлы"
 
 msgid "Go on looking through the files"
 msgstr "Продолжить просмотр файлов"

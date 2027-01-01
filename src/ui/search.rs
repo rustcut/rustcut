@@ -441,14 +441,7 @@ fn said_fits(whole: &str, first: &Quote) -> u32 {
 /// The lines for what was typed. `said` are the sentences with it, and whether there are files nobody has listened to. `last` are
 /// the ones used last, `open` the groups that show everything.
 /// `seen`: how many moments come closest to it, None when nobody has looked through the files.
-fn find(
-    all: &[Entry],
-    typed: &str,
-    said: (&[Quote], bool),
-    seen: Option<usize>,
-    last: &[String],
-    open: &BTreeSet<Group>,
-) -> Vec<Line> {
+fn find(all: &[Entry], typed: &str, said: (&[Quote], bool), seen: Option<usize>, last: &[String], open: &BTreeSet<Group>) -> Vec<Line> {
     let whole = lang::low(typed.trim());
     let mut out = vec![];
     // the later it was used the smaller, so the last one comes first
@@ -1249,6 +1242,30 @@ mod tests {
         let few = find("heart", &[], &[]);
         let more = few.iter().find_map(|l| if let Line::More(Group::Emoji, n) = l { Some(*n) } else { None }).unwrap();
         assert_eq!(find("heart", &[], &[Group::Emoji]).len(), few.len() + more - 1);
+    }
+
+    #[test]
+    fn what_is_seen_comes_behind_what_has_that_name() {
+        let mut ed = editor(film());
+        let all = all_of(&mut ed);
+        let lines = |typed: &str, unheard: bool, seen: Option<usize>, open: &[Group]| {
+            super::find(&all, typed, (&[], unheard), seen, &[], &open.iter().copied().collect())
+        };
+        let head = |g: Group| Line::Head(g.name());
+        let place = |l: &[Line], g: Group| l.iter().position(|l| *l == head(g));
+        let evening = lines("evening", true, Some(30), &[]);
+        let at = place(&evening, Group::Seen).unwrap();
+        assert_eq!(evening[0], head(Group::Clips));
+        assert_eq!(
+            evening[at + 1..at + 7],
+            [0, 1, 2, 3, 4].map(Line::Moment).into_iter().chain([Line::More(Group::Seen, 25)]).collect::<Vec<_>>()
+        );
+        assert_eq!(evening[at + 7..at + 9], [head(Group::Said), Line::Unheard], "an answer comes before an offer");
+        // a description is no slip of the finger, without an answer it may be one
+        assert_eq!(lines("trasnition blurr", false, Some(3), &[])[0], head(Group::Seen));
+        assert!(place(&lines("trasnition", false, Some(3), &[]), Group::Transitions).is_some());
+        assert!(place(&lines("evening", false, Some(0), &[]), Group::Seen).is_none());
+        assert!(lines("evening", false, None, &[]).contains(&Line::Unseen));
     }
 
     #[test]

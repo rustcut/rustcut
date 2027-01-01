@@ -120,10 +120,11 @@ impl Cutter {
         if far > CUT {
             let end = self.now.min((self.since + STEP).max(self.now - self.gap));
             // a flash is no shot
-            if self.span.len() > 1 {
+            if self.span.len() > 1 && end > self.from {
                 out.extend(self.close(end));
-            } else if let Some(h) = &mut self.held {
-                h.0.to = h.0.to.min(end);
+            } else if let Some((h, _)) = &mut self.held {
+                h.to = h.to.min(end).max(h.from);
+                h.at = h.at.min(h.to - STEP).max(h.from);
             }
             self.span.clear();
             out.extend(self.held.take().map(|h| h.0));
@@ -282,12 +283,13 @@ mod tests {
     #[test]
     fn key_frames_do_not_reach_into_the_next_shot() {
         // one each second, the shot changes somewhere between the third and the fourth
-        let all: Vec<Vec<u8>> = [(20, 0), (20, 40), (20, 80), (200, 0), (200, 40)].iter().flat_map(|p| vec![picture(p.0, p.1); 4]).collect();
+        let all: Vec<Vec<u8>> =
+            [(20, 0), (20, 40), (20, 80), (200, 0), (200, 40)].iter().flat_map(|p| vec![picture(p.0, p.1); 4]).collect();
         let found = cut(&all, 1.0, 5.0);
-        assert_eq!(found[2], (2.0, 2.25, 2.5));
+        assert_eq!(found[2], (2.0, 2.25, 2.0));
         // it changes in the middle of four pictures
         let odd: Vec<Vec<u8>> = [(20, 0), (20, 0), (200, 0), (200, 40)].iter().flat_map(|p| vec![picture(p.0, p.1); 3]).collect();
-        assert_eq!(cut(&odd, 0.75, 3.0)[..2], [(0.0, 0.75, 0.25), (1.5, 2.25, 1.75)]);
+        assert_eq!(cut(&odd, 0.75, 3.0)[..2], [(0.0, 0.75, 0.5), (1.5, 2.5, 2.0)]);
         assert_eq!(found[3].0, 3.0);
     }
 
@@ -304,7 +306,10 @@ mod tests {
         let found = closest(&[Arc::new(a), Arc::new(b)], &piece(0.0, 0.0));
         let short: Vec<_> = found.iter().map(|f| (f.film, f.from, f.to, f.at)).collect();
         // seconds 5 and 6 of the first film show again what 1 and 4 did, so they go to the end
-        assert_eq!(short, [(1, 1.0, 2.0, 1.5), (0, 2.0, 5.0, 4.5), (1, 0.0, 1.0, 0.5), (0, 0.0, 2.0, 1.5), (0, 6.0, 7.0, 6.5), (0, 5.0, 6.0, 5.5)]);
+        assert_eq!(
+            short,
+            [(1, 1.0, 2.0, 1.5), (0, 2.0, 5.0, 4.5), (1, 0.0, 1.0, 0.5), (0, 0.0, 2.0, 1.5), (0, 6.0, 7.0, 6.5), (0, 5.0, 6.0, 5.5)]
+        );
         assert!(closest(&[], &piece(0.0, 0.0)).is_empty());
     }
 

@@ -1,7 +1,10 @@
 //! "Find footage by describing it", in the library in the place of the files: what was typed, and the moments that come closest to
 //! it. What looks through the files is in media/find.
 use crate::fetch::{self, FOOTAGE};
-use crate::media::{FOOTAGE_RATE, Frame, Moment, Sought, footage_find, footage_fits, footage_going, footage_picture, footage_ready, footage_reel, footage_wanted};
+use crate::media::{
+    FOOTAGE_RATE, Frame, Moment, Sought, footage_find, footage_fits, footage_going, footage_picture, footage_ready, footage_reel,
+    footage_wanted,
+};
 use crate::model::*;
 use crate::ui::library::{media, show_tab};
 use crate::ui::widgets::{self, chip, clock, elide, ghost, grid, icon_button, icons, main, ring};
@@ -129,9 +132,9 @@ impl Editor {
     pub fn find_footage(&mut self, words: Option<String>) {
         let st = &mut self.footage;
         if let Some(words) = words.filter(|w| !w.trim().is_empty()) {
-            (st.words, st.like) = (words, None);
+            st.words = words;
         }
-        (st.open, st.focus) = (true, true);
+        (st.open, st.focus, st.like) = (true, true, None);
         show_tab(&self.ctx, "Media");
         self.show_panel = Some(Panel::Library);
     }
@@ -257,7 +260,14 @@ fn field(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
             if let Some(m) = ed.p.media(id) {
                 still(ed, ui.painter(), pic, m, secs);
             }
-            elide(ui.painter(), pic.right_center() + vec2(8.0, 0.0), rect.width() - 52.0, t!("Like this picture"), theme::BODY, theme::TEXT);
+            elide(
+                ui.painter(),
+                pic.right_center() + vec2(8.0, 0.0),
+                rect.width() - 52.0,
+                t!("Like this picture"),
+                theme::BODY,
+                theme::TEXT,
+            );
             if icon_button(ui, icons::X, None, "Describe something instead").on_hover_text(t!("Describe something instead")).clicked() {
                 (st.like, st.focus) = (None, true);
             }
@@ -278,7 +288,7 @@ fn set_up(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
         ui.label(RichText::new(t!("Find moments by what is seen in them")).font(theme::strong(theme::TITLE)));
         ui.label(t!("Type “car at night”, in your language, and the moments that come closest to it are shown."));
         ui.label(t!(
-            "For this your videos and pictures are looked through once, in the background: an hour of video in about ten minutes on a laptop. It pauses while something plays or is exported."
+            "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
         ));
         ui.label(t!("Nothing of your footage leaves this computer."));
         if FOOTAGE.state() != fetch::State::Here {
@@ -297,7 +307,11 @@ fn progress(ui: &mut Ui, st: &mut State) {
     if g.done + g.failed.len() < g.files {
         ui.ctx().request_repaint_after(Duration::from_millis(500));
         ui.horizontal(|ui| {
-            let (sign, hint) = if st.paused { (icons::PLAY, t!("Go on looking through the files")) } else { (icons::PAUSE, t!("Pause looking through the files")) };
+            let (sign, hint) = if st.paused {
+                (icons::PLAY, t!("Go on looking through the files"))
+            } else {
+                (icons::PAUSE, t!("Pause looking through the files"))
+            };
             if icon_button(ui, sign, None, hint).on_hover_text(hint).clicked() {
                 st.paused = !st.paused;
             }

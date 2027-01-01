@@ -211,7 +211,11 @@ fn tools(ed: &mut Editor, ui: &mut Ui, view: &mut View, sound: bool, none: bool)
             }
         });
         view.filter.button(ui);
-        if !sound && widgets::icon_button(ui, icons::BINOCULARS, None, Action::FindFootage.name()).on_hover_text(tip(ed, Action::FindFootage)).clicked() {
+        if !sound
+            && widgets::icon_button(ui, icons::BINOCULARS, None, Action::FindFootage.name())
+                .on_hover_text(tip(ed, Action::FindFootage))
+                .clicked()
+        {
             ed.find_footage(Some(view.words.clone()));
         }
         ui.add(TextEdit::singleline(&mut view.words).hint_text(t!("Search files")).desired_width(f32::INFINITY));
