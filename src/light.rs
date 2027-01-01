@@ -1,4 +1,4 @@
-//! Light mode: is this computer weak, and what does rustcut do less of then. Only how things are shown and kept ready. Whoever writes
+//! Light mode, in the settings "For weak computers": is this computer weak, and what does rustcut do less of then. Only how things are shown and kept ready. Whoever writes
 //! a file or changes a project does not ask here.
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU8, Ordering::Relaxed};

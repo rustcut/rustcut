@@ -226,7 +226,7 @@ const SETTINGS: [(&str, &str); 15] = [
     ("Density", "compact spacing rows small dense"),
     ("Snow around New Year", "christmas winter holiday snowflakes off"),
     ("Your defaults", "default values presets start settings of new clips"),
-    ("Light mode", "low end performance slow weak old laptop computer pc memory ram lag speed power saving"),
+    ("For weak computers", "low end performance slow weak old laptop computer pc memory ram lag speed power saving"),
     ("Preview quality", "playback resolution"),
     ("Smooth before sharp", "playback stutter lag slow adaptive quality"),
     ("Use the graphics card to read videos", "gpu hardware acceleration decoding"),

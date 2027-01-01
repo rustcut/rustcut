@@ -1,4 +1,4 @@
-//! Light mode in the window: it follows the setting at once, and says once that it has switched itself on.
+//! Light mode in the window, where it is called "For weak computers": it follows the setting at once, and says once that it has switched itself on.
 use super::{HEIGHT, PROXIES, SNOW};
 use crate::light::{self, Light, Short};
 use crate::media::{kept_pictures, memory};
@@ -14,9 +14,9 @@ pub fn light_hint(ed: &Editor) -> Option<String> {
     let s = here(ed);
     let gb = (memory() as f64 / (1u64 << 30) as f64).ceil();
     let hint = if s.drawing {
-        t!("Light mode is on, this computer has no graphics card that helps. Exports stay the same").into()
+        t!("rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same").into()
     } else {
-        tf!("Light mode is on, this computer has {gb:.0} GB of memory. Exports stay the same")
+        tf!("rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same")
     };
     (ed.settings.light == Light::Auto && s.any()).then_some(hint)
 }
@@ -25,14 +25,12 @@ pub fn light_off(ed: &mut Editor) {
     ed.toasts.clear();
     ed.settings.light = Light::Off;
     ed.save_settings();
-    ed.say("Light mode is off. You find it in the settings, under Playback");
+    ed.say("It is off now. You find it in the settings, under Playback: For weak computers");
 }
 
 /// The words below its name in the settings.
 pub(super) fn about(ed: &Editor) -> String {
-    let what = t!(
-        "For weak computers: keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
-    );
+    let what = t!("Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays");
     match (ed.settings.light, light_hint(ed)) {
         (Light::Auto, Some(hint)) => format!("{what}\n{hint}"),
         (Light::Auto, None) => format!("{what}\n{}", t!("It is off, this computer does not need it")),
@@ -48,7 +46,7 @@ pub(super) fn or_light(s: &Settings, name: &str, about: &'static str) -> &'stati
         SNOW => s.snows() != s.snow,
         _ => false,
     };
-    if changed { t!("Light mode has set this. Choose something else and it stays so") } else { about }
+    if changed { t!("Set by \"For weak computers\". Choose something else and it stays so") } else { about }
 }
 
 impl Editor {

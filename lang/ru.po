@@ -13497,8 +13497,8 @@ msgstr "Свои настройки по умолчанию"
 msgid "default values presets start settings of new clips"
 msgstr "по умолчанию пресеты начальные значения новых клипов"
 
-msgid "Light mode"
-msgstr "Лёгкий режим"
+msgid "For weak computers"
+msgstr "Для слабых компьютеров"
 
 msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
 msgstr "производительность медленно тормозит лагает слабый старый ноутбук компьютер пк память оперативка скорость"
@@ -13659,23 +13659,23 @@ msgstr "нет клавиши"
 
 # ---------- ui/settings/light.rs ----------
 
-msgid "Light mode is on, this computer has no graphics card that helps. Exports stay the same"
-msgstr "Включён лёгкий режим: нет подходящей видеокарты. На экспорт не влияет"
+msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
+msgstr "rustcut бережёт этот компьютер: нет подходящей видеокарты. На экспорт не влияет"
 
-msgid "Light mode is on, this computer has {gb:.0} GB of memory. Exports stay the same"
-msgstr "Включён лёгкий режим: всего {gb:.0} ГБ памяти. На экспорт не влияет"
+msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
+msgstr "rustcut бережёт этот компьютер: всего {gb:.0} ГБ памяти. На экспорт не влияет"
 
-msgid "Light mode is off. You find it in the settings, under Playback"
-msgstr "Лёгкий режим выключен. Он есть в настройках, в разделе «Просмотр»"
+msgid "It is off now. You find it in the settings, under Playback: For weak computers"
+msgstr "Теперь выключено. В настройках это «Просмотр», «Для слабых компьютеров»"
 
-msgid "For weak computers: keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
-msgstr "Для слабых компьютеров: меньше держит в памяти, играет прокси и показывает видео не так чётко. То, что выбрано вручную, не меняется"
+msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
+msgstr "Меньше держит в памяти, играет прокси и показывает видео не так чётко. То, что выбрано вручную, не меняется"
 
 msgid "It is off, this computer does not need it"
 msgstr "Сейчас выключен, этому компьютеру он не нужен"
 
-msgid "Light mode has set this. Choose something else and it stays so"
-msgstr "Так выбрал лёгкий режим. Выберите другое, и оно останется"
+msgid "Set by \"For weak computers\". Choose something else and it stays so"
+msgstr "Так выбрано настройкой «Для слабых компьютеров». Выберите другое, и оно останется"
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -13933,9 +13933,6 @@ msgstr "Страницы и панели"
 
 msgid "Right click a page at the top to rename, copy, move or remove it. View > Arrange panels lets you drag every panel"
 msgstr "Щёлкните правой кнопкой по странице вверху, чтобы переименовать, скопировать, передвинуть или убрать её. Вид > Расставить панели позволяет двигать каждую панель"
-
-msgid "Slow computers"
-msgstr "Слабые компьютеры"
 
 msgid "Player"
 msgstr "Плеер"

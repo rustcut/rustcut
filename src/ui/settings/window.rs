@@ -601,8 +601,7 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
 fn playback(ed: &mut Editor, find: Find, ui: &mut Ui) {
     let about = super::light::about(ed);
     let s = &mut ed.settings;
-    group(ui, find, "Slow computers");
-    row(ui, find, "Light mode", &about, |ui| {
+    row(ui, find, "For weak computers", &about, |ui| {
         pick(ui, "light", &mut s.light, &[(Light::Auto, t!("Automatic")), (Light::On, t!("On")), (Light::Off, t!("Off"))]);
         usual(ui, &mut s.light, &USUAL.light);
     });

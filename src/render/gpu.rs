@@ -29,8 +29,6 @@ impl Gpu {
         crate::crash::watch(None);
         // a driver can show up and still refuse, so try the next backend
         let mut why = String::new();
-        // An old laptop has a Vulkan that only the processor draws with, and a card that OpenGL knows. So that one comes last
-        let mut slow = None;
         for backends in Gpu::backends() {
             let mut desc = wgpu::InstanceDescriptor::new_without_display_handle_from_env();
             desc.backends = backends;
@@ -46,16 +44,12 @@ impl Gpu {
             match pollster::block_on(adapter.request_device(&Gpu::wants(&adapter))) {
                 Ok((device, queue)) => {
                     let (i, weak) = (adapter.get_info(), Gpu::is_weak(&adapter));
-                    let gpu = Gpu { device, queue, backend: i.backend, name: format!("{} ({:?})", i.name, i.backend), weak };
-                    if !weak {
-                        return Ok(gpu);
-                    }
-                    slow = slow.or(Some(gpu));
+                    return Ok(Gpu { device, queue, backend: i.backend, name: format!("{} ({:?})", i.name, i.backend), weak });
                 }
                 Err(e) => why += &format!("\n{backends:?}: {e}"),
             }
         }
-        slow.ok_or_else(|| tf!("no usable graphics driver{why}"))
+        Err(tf!("no usable graphics driver{why}"))
     }
 
     pub fn is_weak(adapter: &wgpu::Adapter) -> bool {

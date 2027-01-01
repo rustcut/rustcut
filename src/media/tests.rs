@@ -1042,3 +1042,31 @@ fn a_decoder_says_when_the_picture_is_there() {
     }
     clear(&d);
 }
+
+/// What the system does when memory runs out, see `dies_first`.
+#[cfg(unix)]
+#[test]
+fn a_killed_decoder_is_started_again_where_it_was() {
+    let d = dir("killed");
+    let f = d.join("a.mp4");
+    make(&["-f", "lavfi", "-i", "testsrc2=s=320x180:r=30:d=4,format=yuv420p", "-c:v", "libx264", "-crf", "1", "-g", "30"], &f);
+    let m = probe(&f).unwrap();
+    let s = Spec { w: 320, h: 180, ..spec(&m, Fps { num: 30, den: 1 }) };
+    let all = |kill: bool| {
+        let mut pool = Pool::default();
+        let mut pictures = vec![];
+        for k in 0..100 {
+            if kill && k == 20 {
+                let id = pool.streams[&1].process().expect("it waits for somebody to take pictures");
+                // SAFETY: a signal to a program of ours that has not ended
+                assert_eq!(unsafe { libc::kill(id as i32, libc::SIGKILL) }, 0);
+            }
+            let (f, right) = pool.get(1, &s, k, true);
+            assert!(right, "{k}");
+            pictures.push(f.unwrap().data.clone());
+        }
+        pictures
+    };
+    assert!(all(true) == all(false), "a picture is missing or there twice");
+    clear(&d);
+}
