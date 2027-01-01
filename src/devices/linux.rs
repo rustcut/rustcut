@@ -238,8 +238,15 @@ impl Reader {
         }
     }
 
+    /// Says where the sticks of a gamepad are. A jog wheel has to move first, nobody knows where its counter stands.
+    pub fn begin(&mut self, feed: &Feed, id: u64) {
+        if matches!(self, Reader::Pad { .. }) {
+            self.event((0, 0, 0), feed, id);
+        }
+    }
+
     /// After a while in which nobody listened: where the sticks are now, and nothing is pressed.
-    fn again(&mut self, range: impl Fn(u16) -> Option<Range>) {
+    pub fn again(&mut self, range: impl Fn(u16) -> Option<Range>) {
         match self {
             Reader::Pad { now, told, axes, .. } => {
                 (*now, *told) = Default::default();
@@ -379,7 +386,10 @@ impl Files {
         let file = file.ok();
         let id = self.0.remove(name).map_or_else(|| feed.id(), |o| o.id);
         feed.came(id, kind, &has.name, file.is_none().then_some(Trouble::Locked));
-        let reader = Reader::new(&has, |n| file.as_ref().and_then(|f| range(f, n)));
+        let mut reader = Reader::new(&has, |n| file.as_ref().and_then(|f| range(f, n)));
+        if file.is_some() {
+            reader.begin(feed, id);
+        }
         self.0.insert(name.into(), Open { id, file, reader });
     }
 
@@ -388,7 +398,7 @@ impl Files {
             let Some(f) = &mut o.file else { continue };
             while f.read(&mut [0; 4096]).is_ok_and(|n| n > 0) {}
             o.reader.again(|n| range(f, n));
-            o.reader.event((0, 0, 0), feed, o.id);
+            o.reader.begin(feed, o.id);
         }
     }
 

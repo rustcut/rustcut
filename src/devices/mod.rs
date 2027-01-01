@@ -150,10 +150,10 @@ pub struct Devices {
 }
 
 impl Devices {
-    /// `wake` is called from other threads, when there is something to `take`.
+    /// `wake` is called from other threads, when there is something to `take`. Nobody is heard before `front` says so.
     pub fn open(wake: impl Fn() + Send + Sync + 'static) -> Devices {
         let inner =
-            Arc::new(Inner { news: Mutex::default(), wake: Box::new(wake), front: true.into(), over: false.into(), next: 1.into() });
+            Arc::new(Inner { news: Mutex::default(), wake: Box::new(wake), front: false.into(), over: false.into(), next: 1.into() });
         #[cfg(debug_assertions)]
         pretend::open(Feed(inner.clone()));
         Devices { system: system::open(Feed(inner.clone())), inner }

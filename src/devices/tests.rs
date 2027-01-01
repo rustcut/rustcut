@@ -189,6 +189,25 @@ mod on_linux {
         assert_eq!(go(&[(2, 7, 255), (1, 0x104, 0)]), [is("wheel jog", Move::Turn(-42.0)), is("wheel button 5", Move::Up)]);
     }
 
+    /// Another program was in front, and the wheel was turned there.
+    #[test]
+    fn a_wheel_does_not_jump_when_the_window_comes_back() {
+        let (f, _) = feed();
+        let has = Has { vendor: 0x0b33, ..has("ShuttleXpress", "1f0 0 0 0 0", "180", "0") };
+        let mut r = Reader::new(&has, |_| None);
+        r.begin(&f, 1);
+        for jog in [40, 41] {
+            [(2, 7, jog), WHOLE].iter().for_each(|e| _ = r.event(*e, &f, 1));
+        }
+        r.again(|_| None);
+        r.begin(&f, 1);
+        for jog in [90, 91] {
+            [(2, 7, jog), WHOLE].iter().for_each(|e| _ = r.event(*e, &f, 1));
+        }
+        let turns: Vec<Move> = did(&f).into_iter().filter(|d| d.0 == "wheel jog").map(|d| d.1).collect();
+        assert_eq!(turns, [Move::Turn(1.0), Move::Turn(1.0)]);
+    }
+
     #[test]
     fn any_event_is_survived() {
         let (f, _) = feed();
@@ -214,6 +233,7 @@ mod on_linux {
 fn it_can_be_switched_on_and_off() {
     for _ in 0..3 {
         let mut d = Devices::open(|| ());
+        d.front(true);
         d.front(false);
         d.front(true);
         std::thread::sleep(std::time::Duration::from_millis(50));
