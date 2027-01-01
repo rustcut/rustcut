@@ -4,7 +4,7 @@ use crate::lock::Mutex;
 use crate::model::*;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicI64};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering::Relaxed};
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct Settings {
@@ -37,6 +37,8 @@ pub struct Settings {
     pub mark: bool,
     /// Take over the pictures of the files instead of encoding them, when that is possible. They stay in their codec then.
     pub copy: Copy,
+    /// bytes the finished video may have. It is made once more, with fewer bits, when it has more
+    pub most: Option<u64>,
 }
 
 impl Settings {
@@ -61,6 +63,7 @@ impl Settings {
             stems: None,
             mark: false,
             copy: Copy::No,
+            most: None,
         }
     }
     /// Does it make a folder of files? That one is always new, nothing is put into one that is there.
@@ -78,7 +81,33 @@ impl Settings {
     }
 }
 
+/// A small copy of a picture that was just encoded, RGB.
+pub struct Small {
+    pub size: [usize; 2],
+    pub rgb: Vec<u8>,
+}
+
 impl Progress {
+    /// Keeps a small copy of this picture when somebody looks and the last one was taken by then.
+    pub(super) fn show(&self, f: &[u8], (w, h): (usize, usize), nv12: bool) {
+        if !self.watched.load(Relaxed) || self.seen.lock().unwrap().is_some() {
+            return;
+        }
+        let step = (w.max(h) / 480).max(1);
+        let size = [w / step, h / step];
+        let mut rgb = Vec::with_capacity(size[0] * size[1] * 3);
+        for (y, x) in (0..size[1]).flat_map(|y| (0..size[0]).map(move |x| (y * step, x * step))) {
+            if !nv12 {
+                rgb.extend(&f[(y * w + x) * 4..][..3]);
+                continue;
+            }
+            let all = (0..step * step).map(|i| f[(y + i / step) * w + x + i % step] as u32).sum::<u32>();
+            let light = (all as f32 / (step * step) as f32 - 16.0) * 255.0 / 219.0;
+            let [u, v] = [0, 1].map(|i| (f[w * h + y / 2 * w + x / 2 * 2 + i] as f32 - 128.0) * 255.0 / 224.0);
+            rgb.extend([light + 1.5748 * v, light - 0.1873 * u - 0.4681 * v, light + 1.8556 * u].map(|c| c.round() as u8));
+        }
+        *self.seen.lock().unwrap() = Some(Small { size, rgb });
+    }
     pub fn note(&self, text: impl Into<String>) {
         self.notes.lock().unwrap().push(text.into());
     }
@@ -89,6 +118,9 @@ pub struct Progress {
     pub done: AtomicI64,
     pub total: AtomicI64,
     pub stop: Arc<AtomicBool>,
+    /// somebody looks at the pictures while they are made, see `seen`
+    pub watched: AtomicBool,
+    pub seen: Mutex<Option<Small>>,
     pub encoder: Mutex<String>,
     /// what ffmpeg said when it gave up
     pub said: Mutex<String>,
