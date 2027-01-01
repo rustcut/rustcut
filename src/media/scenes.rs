@@ -37,6 +37,7 @@ pub fn scene_changes(m: &Media, (from, to): (f64, f64), mut go: impl FnMut(f64) 
         hdr: m.hdr,
         matrix: m.matrix.clone(),
         vcodec: m.vcodec.clone(),
+        treat: m.treat,
         dur: m.dur,
     };
     // graphics cards refuse some files halfway, then the processor starts over

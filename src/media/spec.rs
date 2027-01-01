@@ -21,6 +21,7 @@ pub struct Spec {
     pub hdr: bool,
     pub matrix: String,
     pub vcodec: String,
+    pub treat: Treat,
     pub dur: f64,
 }
 
@@ -60,7 +61,9 @@ impl Spec {
     /// The same with another filter that says which frames come out. Without one it is each as it is in the file, `T` in the
     /// filters of `out` is then a millisecond less than the seconds since frame `first`.
     pub(super) fn paced(&self, mut c: Command, first: i64, hwaccel: bool, pace: &str, to: Option<&str>, out: &str) -> Command {
-        let mut vf = String::new();
+        // where each picture counts it has to stay one
+        let right = treated(self.treat, !pace.is_empty());
+        let mut vf = if self.still { right.clone() } else { String::new() };
         if !self.still {
             // -noaccurate_seek starts at the key frame before `at`, fps holds the last frame shown at or before each time.
             // Times stay as they are in the file, `zero` is the one that belongs to `at`.
@@ -84,13 +87,25 @@ impl Spec {
             if seek > 0.1 {
                 c.args(["-noaccurate_seek", "-ss", &format!("{seek:.6}")]);
             }
-            vf += &format!("settb=AVTB,setpts=(PTS-{:.0})/{},{pace}", zero * 1e6 + 1000.0, self.speed);
+            vf += &format!("{right}settb=AVTB,setpts=(PTS-{:.0})/{},{pace}", zero * 1e6 + 1000.0, self.speed);
         }
         open(&mut c, &self.path);
         vf += &scaled(&self.path, (!self.hdr).then_some(self.matrix.as_str()), self.alpha, (self.w, self.h), "bicubic", to, out);
         filter(&mut c, &self.path, &vf);
         c
     }
+}
+
+/// Filters that put right what the file says wrongly. They come before those that choose pictures by their time.
+/// `smooth` makes a picture of each half.
+pub(super) fn treated(t: Treat, smooth: bool) -> String {
+    let combed = match (t.combed, smooth) {
+        (false, _) => "",
+        (true, true) => "bwdif=mode=send_field:deint=all,",
+        (true, false) => "bwdif=mode=send_frame:deint=all,",
+    };
+    let turn = ["", "transpose=clock,", "hflip,vflip,", "transpose=cclock,"][t.turn as usize % 4];
+    format!("{combed}{turn}")
 }
 
 /// Filters for the size and Rec.709 colours. HDR has no `matrix` here, it is always BT.2020. `to` is the matrix of

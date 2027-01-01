@@ -439,7 +439,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [ ] Camera RAW, ProRes, DNxHR, CineForm, EXR and image sequences
 - [ ] Copy from camera cards with checksums
 - [ ] Timecode, drop frame, reel names and burned-in information
-- [ ] Old camera, DVD and television footage without comb lines
+- [ ] Old camera, DVD and television footage without comb lines. *So far: smoothed out by itself when the file says it has them, or in Note and details of a file. Only tried with a computed film.*
 - [ ] EDL, FCPXML, AAF and OpenTimelineIO, and projects of Premiere and Resolve
 - [ ] Quality check after export: black frames, silence, clipping and flashing
 - [ ] Limits for line length, line count and reading speed
@@ -447,7 +447,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [x] Marks where the same shot is used twice, and where a cut cuts nothing. *In the menu View. One command takes such cuts away.*
 - [x] Choose which tracks insert, overwrite and paste go to. *Right click left of a track.*
 - [ ] Several takes in one place, changed with a key
-- [ ] Say how a file is to be read when it says it wrongly: frame rate, shape of its pixels, rotation, sound channels
+- [ ] Say how a file is to be read when it says it wrongly: frame rate, shape of its pixels, rotation, sound channels. *So far: rotation, pixels and comb lines, under Note and details of a file. Sound channels are chosen on the clip.*
 - [ ] Trim view and typing exact values anywhere. *So far: exact values can be typed everywhere, with sums.*
 - [ ] Play a few seconds around a cut, again and again while it is trimmed
 
