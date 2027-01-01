@@ -118,6 +118,8 @@ pub enum PassSize {
     Half,
     /// Halved until this length is 16 pixels or less, so a big blur costs as much as a small one.
     By(&'static str),
+    /// the same, and never more than half the size
+    HalfBy(&'static str),
 }
 
 /// Space around the picture that an effect draws on: the sum of these lengths, each times its number.

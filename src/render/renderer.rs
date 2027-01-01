@@ -1076,7 +1076,7 @@ impl Renderer {
                 let whole = |t: f64| same(first.nth, t).u;
                 if let Some(from) = drags.filter(|_| side == 1) {
                     let ways: Vec<Uniform> = (from..=frame).map(|f| whole((f - c.start) as f64)).collect();
-                    self.mosh_turn(p, c, key, from - c.start, &ways, wait);
+                    ready &= self.mosh_turn(p, c, key, from - c.start, &ways, wait);
                 }
                 let mut pic = pic;
                 let mut letters = None;

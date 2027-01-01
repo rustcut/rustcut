@@ -93,8 +93,8 @@ fn soft(uv: vec2f, way: vec2f) -> vec4f {
     }
     var sum = vec4f(0.0);
     var all = 0.0;
-    for (var i = -16; i <= 16; i++) {
-        let x = f32(i) / 16.0;
+    for (var i = -8; i <= 8; i++) {
+        let x = f32(i) / 8.0;
         let k = bell(x);
         sum += textureSampleLevel(src, smp, uv + to_uv(way * x * r), 0.0) * k;
         all += k;
@@ -114,7 +114,8 @@ fn high(uv: vec2f) -> f32 {
 // how steep it is there, 1 is what a soft edge or the side of a wave has
 fn slope(uv: vec2f) -> vec2f {
     let wide = select(0.1 * v.size, max(v.soft, 0.01), given());
-    let d = to_uv(vec2f(max(px(wide) * 0.15, 1.0)));
+    // the picture is smaller here, closer together there is nothing between two of its pixels
+    let d = to_uv(vec2f(max(px(wide) * 0.15, e.size.y / f32(textureDimensions(src).y))));
     let far = 2.0 * d.y * e.size.y / e.unit;
     let s = vec2f(high(uv + vec2f(d.x, 0.0)) - high(uv - vec2f(d.x, 0.0)), high(uv + vec2f(0.0, d.y)) - high(uv - vec2f(0.0, d.y)));
     let steep = s / far * wide;
@@ -145,6 +146,10 @@ fn beyond_at_orig(uv: vec2f) -> vec4f {
 fn bent(uv: vec2f) -> vec4f {
     let c = textureSampleLevel(src, smp, uv, 0.0).rgb;
     var way = vec2f(0.0);
+    var steep = vec2f(0.0);
+    if v.by == 2u || v.light > 0.0 {
+        steep = slope(uv);
+    }
     switch v.by {
         case 0u: {
             way = vec2f(luma(c)) - MIDDLE;
@@ -153,7 +158,7 @@ fn bent(uv: vec2f) -> vec4f {
             way = c.rg - MIDDLE;
         }
         default: {
-            way = slope(uv) * (1.0 - MIDDLE);
+            way = steep * (1.0 - MIDDLE);
         }
     }
     way = way / (1.0 - MIDDLE);
@@ -168,8 +173,8 @@ fn bent(uv: vec2f) -> vec4f {
         // from red to blue in so many steps that no single copy shows
         var all = vec3f(0.0);
         out = vec4f(0.0);
-        for (var i = 0; i < 9; i++) {
-            let x = f32(i) / 4.0 - 1.0;
+        for (var i = 0; i < 7; i++) {
+            let x = f32(i) / 3.0 - 1.0;
             let w = max(1.0 - abs(vec3f(x + 0.7, x, x - 0.7)) * 1.5, vec3f(0.0));
             let c = moved(uv - by * (1.0 - 0.4 * v.fringe * x));
             out += vec4f(c.rgb * w, c.a * w.g);
@@ -179,7 +184,7 @@ fn bent(uv: vec2f) -> vec4f {
         out.a = max(out.a, max(out.r, max(out.g, out.b)));
     }
     if v.light > 0.0 {
-        let s = dot(slope(uv), vec2f(-0.6, -0.8)) * v.light;
+        let s = dot(steep, vec2f(-0.6, -0.8)) * v.light;
         out = vec4f(min(out.rgb * (1.0 + 0.6 * s) + max(s - 0.25, 0.0) * 0.5 * out.a, vec3f(out.a)), out.a);
     }
     return out;

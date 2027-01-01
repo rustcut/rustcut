@@ -582,11 +582,13 @@ impl Chain {
         let (mut src, mut small) = (first.clone(), 0);
         for (i, p) in e.kind.passes.iter().enumerate() {
             let last = i + 1 == e.kind.passes.len();
+            let by = |length| (e.get(length) * scene.turn[2] * scene.unit / 16.0).max(1.0).log2().ceil() as u32;
             let want = match p.size {
                 _ if last => 0,
                 PassSize::Full => 0,
                 PassSize::Half => 1,
-                PassSize::By(length) => (e.get(length) * scene.turn[2] * scene.unit / 16.0).max(1.0).log2().ceil() as u32,
+                PassSize::By(length) => by(length),
+                PassSize::HalfBy(length) => by(length).max(1),
             };
             // step by step, or fine details would flicker
             let steps = (small + 1..want).map(|n| (&OWN, HALF, n)).chain([(e.kind, i, want)]);

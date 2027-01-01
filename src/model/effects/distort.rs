@@ -1,7 +1,11 @@
-use super::{by, full};
+use super::{full, half};
 use crate::model::*;
 
 const GROUP: &str = "Distort";
+
+const fn small(run: &'static str) -> Pass {
+    Pass { run, size: PassSize::HalfBy("soft") }
+}
 
 pub static ALL: &[EffectKind] = &[
     EffectKind {
@@ -153,7 +157,7 @@ pub static ALL: &[EffectKind] = &[
             Value::share("light", "Light", 0.2),
             Value::choice("edges", "Edges", &["Mirrored", "Repeated", "Empty"]).more(),
         ],
-        passes: &[full("taken"), by("across_it", "soft"), by("down_it", "soft"), full("bent")],
+        passes: &[half("taken"), small("across_it"), small("down_it"), full("bent")],
         room: Room::Soft(&[("across", 1.0), ("down", 1.0)]),
         shader: include_str!("../../render/effects/displace.wgsl"),
     },

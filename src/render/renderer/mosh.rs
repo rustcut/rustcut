@@ -10,6 +10,7 @@ use crate::render::chain::{DEEP, Given};
 use crate::render::layout::{Mat, mul};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::atomic::AtomicU64;
+use std::time::{Duration, Instant};
 
 /// Set in the key of a clip for a second copy of it that stands still, the first picture of the new one.
 pub(super) const STILL: u64 = 1 << (SLOT - 2);
@@ -21,6 +22,8 @@ const SOME: usize = 16;
 const CELLS: f32 = 360.0;
 /// Every so often a `Trail` keeps what it has.
 const KEPT: usize = 24;
+/// The player spends so long on adding up for one picture, a jump into a long smear is hundreds of steps.
+const AT_ONCE: Duration = Duration::from_millis(15);
 
 /// what pictures come from that are compared
 #[derive(Clone)]
@@ -279,8 +282,9 @@ impl Step {
 }
 
 impl Trail {
-    /// The map after all of these steps.
-    fn after(&mut self, grid: Grid, steps: &[Step]) -> &Map {
+    /// The map after all of these steps, and whether it is that already: with `most` it stops then, and goes on when it is asked again.
+    fn after(&mut self, grid: Grid, steps: &[Step], most: Option<Duration>) -> (&Map, bool) {
+        let begin = Instant::now();
         if self.grid != Some(grid) {
             *self = Trail { grid: Some(grid), ..Default::default() };
         }
@@ -298,27 +302,11 @@ impl Trail {
                 kept.push((n, map.clone()));
             }
         };
-        while n < steps.len() {
+        let first = n;
+        // one at least, or it would never end
+        while n < steps.len() && (n == first || most.is_none_or(|m| begin.elapsed() < m)) {
             let (wide, blocks) = steps[n].blocks(&grid);
-            let cell = grid.cell();
-            let one = |i: usize| {
-                let [x, y] = [i % grid.wide, i / grid.wide];
-                let [dx, dy] = blocks[y / grid.per * wide + x / grid.per];
-                if dx == FRESH[0] {
-                    return FRESH;
-                }
-                let here = grid.place(i);
-                // beside the sheet its edge goes on
-                let from = [(here[0] + dx).clamp(0.0, grid.size[0]), (here[1] + dy).clamp(0.0, grid.size[1])];
-                let [cx, cy] = [(from[0] / cell) as usize, (from[1] / cell) as usize];
-                let c = cy.min(grid.high - 1) * grid.wide + cx.min(grid.wide - 1);
-                if map[c] == FRESH {
-                    return FRESH;
-                }
-                let middle = grid.place(c);
-                [map[c][0] + from[0] - middle[0], map[c][1] + from[1] - middle[1]]
-            };
-            map = (0..map.len()).map(one).collect();
+            map = one_more(&map, &grid, &blocks, wide);
             n += 1;
             if n % KEPT == 0 {
                 keep(&mut self.kept, n, &map);
@@ -326,8 +314,36 @@ impl Trail {
         }
         keep(&mut self.kept, n, &map);
         self.prints = prints;
-        &self.kept.last().unwrap().1
+        (&self.kept.last().unwrap().1, n == steps.len())
     }
+}
+
+/// Where each cell comes from after one more step, in which every block came from as far away as `blocks` says, `wide` of them in a row.
+fn one_more(map: &Map, g: &Grid, blocks: &Map, wide: usize) -> Map {
+    let (cell, [right, low]) = (g.cell(), g.size);
+    let per_cell = 1.0 / cell;
+    let mut out = Vec::with_capacity(map.len());
+    for y in 0..g.high {
+        let here = (y as f32 + 0.5) * cell;
+        for (bx, [dx, dy]) in blocks[y / g.per * wide..][..wide].iter().enumerate() {
+            let cells = bx * g.per..((bx + 1) * g.per).min(g.wide);
+            if *dx == FRESH[0] {
+                out.extend(cells.map(|_| FRESH));
+                continue;
+            }
+            // beside the sheet its edge goes on
+            let from = (here + dy).clamp(0.0, low);
+            let cy = ((from * per_cell) as usize).min(g.high - 1);
+            let (row, rest) = (&map[cy * g.wide..][..g.wide], from - (cy as f32 + 0.5) * cell);
+            out.extend(cells.map(|x| {
+                let from = ((x as f32 + 0.5) * cell + dx).clamp(0.0, right);
+                let cx = ((from * per_cell) as usize).min(g.wide - 1);
+                let old = row[cx];
+                if old == FRESH { FRESH } else { [old[0] + from - (cx as f32 + 0.5) * cell, old[1] + rest] }
+            }));
+        }
+    }
+    out
 }
 
 /// what is kept of a clip from picture to picture
@@ -420,7 +436,8 @@ impl Renderer {
             let mut u = sheet.parts[0];
             (u.more[1], u.texel[0], u.texel[1]) = (old.2, old.1.0 as f32, old.1.1 as f32);
             let first = self.laid(&old.0, &u, sheet.size);
-            let by = self.trail((key, e.id), grid, &steps);
+            let (by, all) = self.trail((key, e.id), grid, &steps, wait);
+            ready &= all;
             e.turn = [1.0 / grid.cell(), now.heals, grid.block, 2.0];
             self.chain.given.insert((key, e.id), Given { first: Some(first), by });
             true
@@ -430,12 +447,12 @@ impl Renderer {
         ready
     }
 
-    /// The same for the transition into a clip, `ways` is where the clip lies on the canvas in its frames from `from` on.
-    pub(super) fn mosh_turn(&mut self, p: &Project, c: &Clip, key: u64, from: i64, ways: &[Uniform], wait: bool) {
-        let Some(look) = c.trans_now().filter(|_| !ways.is_empty()) else { return };
+    /// The same for the transition into a clip, `ways` is where the clip lies on the canvas in its frames from `from` on. False when something is still to come.
+    pub(super) fn mosh_turn(&mut self, p: &Project, c: &Clip, key: u64, from: i64, ways: &[Uniform], wait: bool) -> bool {
+        let Some(look) = c.trans_now().filter(|_| !ways.is_empty()) else { return true };
         let film = p.media_of(c).is_some_and(|m| m.video && !m.still && !c.freeze);
         if !film && !c.animated() && c.follow.is_none() {
-            return; // a photo at rest drags nothing, the shader makes something up
+            return true; // a photo at rest drags nothing, the shader makes something up
         }
         let (n, all) = (ways.len() as i64 - 1, p.find(c.id).map_or((0, 0), |(t, i)| p.tracks[t].around(i)));
         let whole = (all.0 + all.1 - 1).max(n);
@@ -448,16 +465,18 @@ impl Renderer {
         });
         let steps: Vec<Step> = steps.collect();
         let grid = Grid::new(look.get("size"), ways[0].origin[2] / ways[0].origin[3]);
-        let by = self.trail((key, TRANS), grid, &steps);
+        let (by, all) = self.trail((key, TRANS), grid, &steps, wait);
         self.cells.insert(key, 1.0 / grid.cell());
         self.chain.given.insert((key, TRANS), Given { first: None, by });
+        all
     }
 
     /// Where every cell comes from, as a texture: how far from itself.
-    fn trail(&mut self, id: (u64, Id), grid: Grid, steps: &[Step]) -> wgpu::Texture {
+    /// False when that is not all yet, `wait` stays until it is.
+    fn trail(&mut self, id: (u64, Id), grid: Grid, steps: &[Step], wait: bool) -> (wgpu::Texture, bool) {
         let mosh = self.moshes.entry(id).or_default();
         mosh.used = true;
-        let map = mosh.trail.after(grid, steps);
+        let (map, all) = mosh.trail.after(grid, steps, (!wait).then_some(AT_ONCE));
         let far = |(i, v): (usize, &[f32; 2])| {
             let here = grid.place(i);
             let fresh = *v == FRESH;
@@ -468,7 +487,7 @@ impl Renderer {
         let t = self.chain.shelf.take(&self.gpu.device, grid.wide as u32, grid.high as u32, DEEP);
         let layout = wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(grid.wide as u32 * 8), rows_per_image: None };
         self.gpu.queue.write_texture(t.as_image_copy(), bytemuck::cast_slice(&data), layout, t.size());
-        t
+        (t, all)
     }
 
     /// Frame `k` of a clip, which stays while newer ones are shown: what to draw, its size and which kind it is.
@@ -547,7 +566,7 @@ impl Renderer {
         self.upload(id, film[from].clone());
         let (bind, u) = (self.pictures[&id].bind.clone(), sheet.parts[0]);
         let first = self.laid(&bind, &u, sheet.size);
-        let by = self.trail((clip, e.id), grid, &steps);
+        let (by, _) = self.trail((clip, e.id), grid, &steps, true);
         e.turn = [1.0 / grid.cell(), now.heals, grid.block, 2.0];
         if let Some(old) = self.chain.given.insert((clip, e.id), Given { first: Some(first), by }) {
             [Some(old.by), old.first].into_iter().flatten().for_each(|t| self.chain.shelf.give(t));
@@ -573,20 +592,27 @@ mod tests {
         let steps: Vec<Step> = (0..40).map(|n| moved([0.001 * n as f32, 0.002])).collect();
         let (mut played, mut all) = (Trail::default(), vec![]);
         for n in 0..=40 {
-            all.push(played.after(grid, &steps[..n]).clone());
+            all.push(played.after(grid, &steps[..n], None).0.clone());
         }
         for n in [40, 3, 25, 24, 0, 39] {
-            assert!(Trail::default().after(grid, &steps[..n]) == &all[n], "jumped to {n}");
-            assert!(played.after(grid, &steps[..n]) == &all[n], "went back to {n}");
+            assert!(Trail::default().after(grid, &steps[..n], None).0 == &all[n], "jumped to {n}");
+            assert!(played.after(grid, &steps[..n], None).0 == &all[n], "went back to {n}");
         }
         let middle = (grid.high / 2) * grid.wide + grid.wide / 2;
         let here = grid.place(middle);
         let far = [all[40][middle][0] - here[0], all[40][middle][1] - here[1]];
         assert!((far[0] + 0.78).abs() < 1e-3 && (far[1] + 0.08).abs() < 1e-3, "{far:?}");
+        // a little at a time comes to the same
+        let mut slow = Trail::default();
+        let mut rounds = 1;
+        while !slow.after(grid, &steps, Some(Duration::from_nanos(1))).1 {
+            rounds += 1;
+        }
+        assert!(rounds > 1 && slow.after(grid, &steps, None).0 == &all[40], "{rounds} rounds");
         // a change in the middle counts from there on
         let mut other: Vec<Step> = (0..40).map(|n| moved([0.001 * n as f32, 0.002])).collect();
         other[30].push = 0.0;
-        let now = played.after(grid, &other)[middle];
+        let now = played.after(grid, &other, None).0[middle];
         assert!((now[0] - here[0] + 0.75).abs() < 1e-3, "{now:?}");
         assert!(played.kept.len() < 4);
     }
@@ -601,21 +627,21 @@ mod tests {
             Greys::new(&Frame { w, h, rgba: false, data: (0..w * h * 3 / 2).map(at).collect() })
         };
         let (a, b) = (grey(0), grey(5));
-        let begin = std::time::Instant::now();
+        let begin = Instant::now();
         let found: Vec<_> = (0..20).map(|_| Arc::new(moves_between(&a, &b))).collect();
         println!("movement between two pictures: {:.2} ms", begin.elapsed().as_secs_f64() * 1e3 / 20.0);
         let grid = Grid::new(0.03, 16.0 / 9.0);
         // the longest there is in the window: eight seconds at 60 pictures, two steps each
         let steps: Vec<Step> = (0..960).map(|n| Step { moves: Some(found[n % 20].clone()), push: 1.0, ways: [LIES; 2] }).collect();
         let mut trail = Trail::default();
-        let begin = std::time::Instant::now();
-        trail.after(grid, &steps);
+        let begin = Instant::now();
+        trail.after(grid, &steps, None);
         println!("a jump to the end of 960 steps: {:.1} ms", begin.elapsed().as_secs_f64() * 1e3);
-        let begin = std::time::Instant::now();
-        (0..20).for_each(|n| _ = trail.after(grid, &steps[..940 + n]));
+        let begin = Instant::now();
+        (0..20).for_each(|n| _ = trail.after(grid, &steps[..940 + n], None));
         println!("the next picture: {:.2} ms", begin.elapsed().as_secs_f64() * 1e3 / 20.0);
-        let begin = std::time::Instant::now();
-        trail.after(grid, &steps[..500]);
+        let begin = Instant::now();
+        trail.after(grid, &steps[..500], None);
         println!("back into the middle: {:.1} ms", begin.elapsed().as_secs_f64() * 1e3);
         let bytes: usize = trail.kept.iter().map(|k| k.1.len() * 8).sum();
         println!("{} x {} cells, {} maps kept, {:.0} MB", grid.wide, grid.high, trail.kept.len(), bytes as f64 / 1e6);

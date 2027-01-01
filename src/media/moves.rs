@@ -49,11 +49,16 @@ impl Moves {
 /// A grey picture and smaller ones of it, each half as large.
 pub struct Greys(Vec<Grey>);
 
+/// with its edges going on for `PAD` pixels on every side, so that nobody has to look where it ends
 struct Grey {
     w: usize,
     h: usize,
+    row: usize,
     data: Vec<u8>,
 }
+
+/// A square that lies beside the picture sees only its edge, however far away it is: the largest square, and one more for slopes.
+const PAD: i32 = 2 * BLOCK as i32 + 1;
 
 impl Greys {
     /// `f` is as large as `moves_size` says, or smaller for a card
@@ -61,7 +66,7 @@ impl Greys {
         let (w, h) = (f.w as usize, f.h as usize);
         let bright = |c: &[u8]| ((c[0] as u32 * 54 + c[1] as u32 * 183 + c[2] as u32 * 19) >> 8) as u8;
         let data = if f.rgba { f.data.chunks_exact(4).take(w * h).map(bright).collect() } else { f.data[..w * h].to_vec() };
-        let mut all = vec![Grey { w, h, data }];
+        let mut all = vec![Grey::new(w, h, &data)];
         while all.len() < 4 {
             all.push(all[all.len() - 1].half());
         }
@@ -70,38 +75,47 @@ impl Greys {
 }
 
 impl Grey {
+    fn new(w: usize, h: usize, data: &[u8]) -> Grey {
+        let pad = PAD as usize;
+        let mut out = Vec::with_capacity((w + 2 * pad) * (h + 2 * pad));
+        for y in 0..h + 2 * pad {
+            let line = &data[y.saturating_sub(pad).min(h - 1) * w..][..w];
+            out.extend(std::iter::repeat_n(line[0], pad));
+            out.extend_from_slice(line);
+            out.extend(std::iter::repeat_n(line[w - 1], pad));
+        }
+        Grey { w, h, row: w + 2 * pad, data: out }
+    }
+    /// `N` pixels to the right of a place, which has to be at most `PAD` outside
+    fn from<const N: usize>(&self, x: i32, y: i32) -> &[u8; N] {
+        let at = (y + PAD) as usize * self.row + (x + PAD) as usize;
+        self.data[at..at + N].try_into().expect("N of them")
+    }
+    /// where a square of this size sees the same as it does here, without leaving what there is
+    fn near(&self, [x, y]: [i32; 2], size: i32) -> [i32; 2] {
+        [x.clamp(1 - PAD, self.w as i32 + PAD - 1 - size), y.clamp(1 - PAD, self.h as i32 + PAD - 1 - size)]
+    }
     fn half(&self) -> Grey {
         let (w, h) = ((self.w / 2).max(1), (self.h / 2).max(1));
         let mut data = Vec::with_capacity(w * h);
-        for y in 0..h {
-            let [a, b] = [2 * y, (2 * y + 1).min(self.h - 1)].map(|y| &self.data[y * self.w..][..self.w]);
-            for x in 0..w {
-                let (l, r) = (2 * x, (2 * x + 1).min(self.w - 1));
-                data.push(((a[l] as u32 + a[r] as u32 + b[l] as u32 + b[r] as u32 + 2) / 4) as u8);
+        for y in 0..h as i32 {
+            for x in 0..w as i32 {
+                let ([a, b], [c, d]) = (self.from::<2>(2 * x, 2 * y), self.from::<2>(2 * x, 2 * y + 1));
+                data.push(((*a as u32 + *b as u32 + *c as u32 + *d as u32 + 2) / 4) as u8);
             }
         }
-        Grey { w, h, data }
+        Grey::new(w, h, &data)
     }
 }
 
-/// How different a square of `now` with its corner at `at` is from that in `was` at `to`, for each pixel. Beside the picture its edge goes on.
-fn differ(now: &Grey, was: &Grey, at: [i32; 2], to: [i32; 2], size: i32) -> f32 {
-    let inside = |g: &Grey, [x, y]: [i32; 2]| x >= 0 && y >= 0 && x + size <= g.w as i32 && y + size <= g.h as i32;
-    let mut sum = 0u32;
-    if inside(now, at) && inside(was, to) {
-        let n = size as usize;
-        for y in 0..n {
-            let a = &now.data[(at[1] as usize + y) * now.w + at[0] as usize..][..n];
-            let b = &was.data[(to[1] as usize + y) * was.w + to[0] as usize..][..n];
-            sum += a.iter().zip(b).map(|(a, b)| a.abs_diff(*b) as u32).sum::<u32>();
-        }
-    } else {
-        let pixel = |g: &Grey, x: i32, y: i32| g.data[y.clamp(0, g.h as i32 - 1) as usize * g.w + x.clamp(0, g.w as i32 - 1) as usize];
-        for (y, x) in (0..size).flat_map(|y| (0..size).map(move |x| (y, x))) {
-            sum += pixel(now, at[0] + x, at[1] + y).abs_diff(pixel(was, to[0] + x, to[1] + y)) as u32;
-        }
-    }
-    sum as f32 / (size * size) as f32
+/// How different a square of `now` with its corner at `at` is from that in `was` at `to`, for each pixel.
+fn differ<const N: usize>(now: &Grey, was: &Grey, at: [i32; 2], to: [i32; 2]) -> f32 {
+    let (at, to) = (now.near(at, N as i32), was.near(to, N as i32));
+    let line = |y: i32| {
+        let (a, b) = (now.from::<N>(at[0], at[1] + y), was.from::<N>(to[0], to[1] + y));
+        (0..N).map(|i| a[i].abs_diff(b[i]) as u32).sum::<u32>()
+    };
+    (0..N as i32).map(line).sum::<u32>() as f32 / (N * N) as f32
 }
 
 /// one block at one size of the picture, whose surroundings are looked at too
@@ -114,7 +128,11 @@ struct Look<'a> {
 
 impl Look<'_> {
     fn cost(&self, v: [i32; 2]) -> f32 {
-        differ(self.now, self.was, self.corner, [self.corner[0] + v[0], self.corner[1] + v[1]], self.size)
+        let to = [self.corner[0] + v[0], self.corner[1] + v[1]];
+        match self.size {
+            16 => differ::<16>(self.now, self.was, self.corner, to),
+            _ => differ::<8>(self.now, self.was, self.corner, to),
+        }
     }
 }
 
@@ -152,7 +170,7 @@ pub fn moves_between(was: &Greys, now: &Greys) -> Moves {
     let gone = |i: usize| {
         let corner = [i % wide, i / wide].map(|i| (i * BLOCK) as i32);
         let look = Look { now: &now.0[0], was: &was.0[0], corner, size: BLOCK as i32 };
-        look.cost(field[i]) > rough(&now.0[0], corner, BLOCK as i32).max(NEW)
+        look.cost(field[i]) > rough(&now.0[0], corner).max(NEW)
     };
     let fresh = (0..field.len()).map(gone).collect();
     static COUNT: AtomicU64 = AtomicU64::new(1);
@@ -161,15 +179,19 @@ pub fn moves_between(was: &Greys, now: &Greys) -> Moves {
 
 /// What is missing to the whole pixels `v`, by how bright it is there and how steep (Lucas and Kanade). Nothing where all is even.
 fn rest(now: &Grey, was: &Grey, at: [i32; 2], v: [i32; 2]) -> [f32; 2] {
-    let pixel = |g: &Grey, x: i32, y: i32| g.data[y.clamp(0, g.h as i32 - 1) as usize * g.w + x.clamp(0, g.w as i32 - 1) as usize] as f32;
-    let size = 2 * BLOCK as i32;
+    const N: usize = 2 * BLOCK;
+    let (at, to) = (now.near(at, N as i32), was.near([at[0] + v[0], at[1] + v[1]], N as i32));
     let ([mut xx, mut yy, mut xy], mut off) = ([0.0f32; 3], [0.0f32; 2]);
-    for (y, x) in (0..size).flat_map(|y| (0..size).map(move |x| (at[1] + y, at[0] + x))) {
-        let there = |dx: i32, dy: i32| pixel(was, x + v[0] + dx, y + v[1] + dy);
-        let steep = [(there(1, 0) - there(-1, 0)) / 2.0, (there(0, 1) - there(0, -1)) / 2.0];
-        let d = pixel(now, x, y) - there(0, 0);
-        (xx, yy, xy) = (xx + steep[0] * steep[0], yy + steep[1] * steep[1], xy + steep[0] * steep[1]);
-        off = [off[0] + steep[0] * d, off[1] + steep[1] * d];
+    for y in 0..N as i32 {
+        let line = now.from::<N>(at[0], at[1] + y);
+        let [above, here, below] = [-1, 0, 1].map(|d| was.from::<{ N + 2 }>(to[0] - 1, to[1] + y + d));
+        for x in 0..N {
+            let sx = (here[x + 2] as f32 - here[x] as f32) / 2.0;
+            let sy = (below[x + 1] as f32 - above[x + 1] as f32) / 2.0;
+            let d = line[x] as f32 - here[x + 1] as f32;
+            (xx, yy, xy) = (xx + sx * sx, yy + sy * sy, xy + sx * sy);
+            off = [off[0] + sx * d, off[1] + sy * d];
+        }
     }
     let det = xx * yy - xy * xy;
     // along a line nobody can tell how far it went
@@ -179,13 +201,11 @@ fn rest(now: &Grey, was: &Grey, at: [i32; 2], v: [i32; 2]) -> [f32; 2] {
     [(yy * off[0] - xy * off[1]) / det, (xx * off[1] - xy * off[0]) / det].map(|v| v.clamp(-0.75, 0.75))
 }
 
-/// how much the pixels of a square differ from their mean
-fn rough(g: &Grey, at: [i32; 2], size: i32) -> f32 {
-    let all = || {
-        let places = (0..size).flat_map(|y| (0..size).map(move |x| (at[0] + x, at[1] + y)));
-        places.map(|(x, y)| g.data[y.min(g.h as i32 - 1) as usize * g.w + x.min(g.w as i32 - 1) as usize] as f32)
-    };
-    let n = (size * size) as f32;
+/// how much the pixels of a block differ from their mean
+fn rough(g: &Grey, at: [i32; 2]) -> f32 {
+    let at = g.near(at, BLOCK as i32);
+    let all = || (0..BLOCK as i32).flat_map(|y| g.from::<BLOCK>(at[0], at[1] + y)).map(|v| *v as f32);
+    let n = (BLOCK * BLOCK) as f32;
     let mean = all().sum::<f32>() / n;
     all().map(|v| (v - mean).abs()).sum::<f32>() / n
 }
@@ -198,11 +218,12 @@ fn far(g: &Grey) -> i32 {
 /// Where the picture as one went, up to `far` from `near`: of fine grass or gravel a single block alone can not tell.
 fn whole(now: &Grey, was: &Grey, near: [i32; 2], far: i32) -> [i32; 2] {
     let (w, h) = (now.w as i32, now.h as i32);
+    let line = |g: &Grey, x: i32, y: i32| ((y + PAD) * g.row as i32 + x + PAD) as usize;
     let off = |dx: i32, dy: i32| {
         let (rows, n) = ((-dy).max(0)..h - dy.max(0), (w - dx.abs()).max(0) as usize);
         let many = rows.len() * n;
         let one = |y: i32| {
-            let (a, b) = (&now.data[(y * w + (-dx).max(0)) as usize..][..n], &was.data[((y + dy) * w + dx.max(0)) as usize..][..n]);
+            let (a, b) = (&now.data[line(now, (-dx).max(0), y)..][..n], &was.data[line(was, dx.max(0), y + dy)..][..n]);
             a.iter().zip(b).map(|(a, b)| a.abs_diff(*b) as u64).sum::<u64>()
         };
         rows.map(one).sum::<u64>() as f32 / many.max(1) as f32
