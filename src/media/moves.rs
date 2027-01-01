@@ -16,13 +16,15 @@ pub struct Moves {
     pub id: u64,
     pub wide: usize,
     pub high: usize,
+    /// pixels of the pictures that were compared
+    size: [f32; 2],
     at: Vec<[i16; 2]>,
 }
 
 /// how large the pictures have to be for a film of this shape
 pub fn moves_size(w: u32, h: u32) -> (u32, u32) {
     let k = SIDE as f64 / w.min(h).max(1) as f64;
-    let even = |x: u32| (((x as f64 * k / 16.0).round() * 16.0) as u32).clamp(SIDE as u32 / 16 * 16, SIDE as u32 * 4);
+    let even = |x: u32| ((x as f64 * k / 2.0).round() as u32 * 2).clamp(SIDE as u32, SIDE as u32 * 4);
     (even(w), even(h))
 }
 
@@ -30,12 +32,12 @@ impl Moves {
     /// Where what is seen in a block was in the picture before, seen from there, as a part of the width and of the height.
     pub fn of(&self, x: usize, y: usize) -> [f32; 2] {
         let [dx, dy] = self.at[y.min(self.high - 1) * self.wide + x.min(self.wide - 1)];
-        [dx as f32 / FINE / (self.wide * BLOCK) as f32, dy as f32 / FINE / (self.high * BLOCK) as f32]
+        [dx as f32 / FINE / self.size[0], dy as f32 / FINE / self.size[1]]
     }
     /// The same for a place in the picture, both from 0 to 1. None outside.
     pub fn at(&self, u: f32, v: f32) -> Option<[f32; 2]> {
         let inside = (0.0..1.0).contains(&u) && (0.0..1.0).contains(&v);
-        inside.then(|| self.of((u * self.wide as f32) as usize, (v * self.high as f32) as usize))
+        inside.then(|| self.of((u * self.size[0]) as usize / BLOCK, (v * self.size[1]) as usize / BLOCK))
     }
 }
 
@@ -115,6 +117,7 @@ impl Look<'_> {
 pub fn moves_between(was: &Greys, now: &Greys) -> Moves {
     let (w, h) = (now.0[0].w, now.0[0].h);
     let (mut wide, mut high, mut field) = (0, 0, vec![]);
+    let mut pan = [0, 0];
     for level in (0..now.0.len()).rev() {
         let (a, b) = (&now.0[level], &was.0[level]);
         // blocks of four pixels up to half the size, and as many of eight in the whole one
@@ -122,10 +125,11 @@ pub fn moves_between(was: &Greys, now: &Greys) -> Moves {
         let (nw, nh) = (a.w.div_ceil(block), a.h.div_ceil(block));
         let size = 2 * block as i32;
         let old = (wide, high, std::mem::take(&mut field));
+        pan = whole(a, b, pan.map(|v| v * 2), if level + 1 == now.0.len() { far(a) } else { 1 });
         for (y, x) in (0..nh).flat_map(|y| (0..nw).map(move |x| (y, x))) {
             let corner = [x, y].map(|i| (i * block) as i32 - (size - block as i32) / 2);
             let look = Look { now: a, was: b, corner, size };
-            field.push(if level + 1 == now.0.len() { first(&look) } else { closer(&look, &old, (x, y), level) });
+            field.push(if level + 1 == now.0.len() { first(&look) } else { closer(&look, &old, (x, y), level, pan) });
         }
         calm(&mut field, nw, nh);
         (wide, high) = (nw, nh);
@@ -134,12 +138,13 @@ pub fn moves_between(was: &Greys, now: &Greys) -> Moves {
     let fine = |i: usize| {
         let corner = [i % wide, i / wide].map(|i| (i * BLOCK) as i32 - BLOCK as i32 / 2);
         let part = rest(&now.0[0], &was.0[0], corner, field[i]);
-        [0, 1].map(|k| ((field[i][k] as f32 + part[k]) * FINE).round().clamp(-32000.0, 32000.0) as i16)
+        [0, 1].map(|k| ((field[i][k] as f32 + part[k]) * FINE).round() as i32)
     };
-    let at = (0..field.len()).map(fine).collect();
-    debug_assert_eq!((wide, high), (w.div_ceil(BLOCK), h.div_ceil(BLOCK)));
+    let mut all = (0..field.len()).map(fine).collect();
+    calm(&mut all, wide, high);
+    let at = all.iter().map(|v| v.map(|v| v.clamp(-32000, 32000) as i16)).collect();
     static COUNT: AtomicU64 = AtomicU64::new(1);
-    Moves { id: COUNT.fetch_add(1, Ordering::Relaxed), wide, high, at }
+    Moves { id: COUNT.fetch_add(1, Ordering::Relaxed), wide, high, size: [w as f32, h as f32], at }
 }
 
 /// What is missing to the whole pixels `v`, by how bright it is there and how steep (Lucas and Kanade). Nothing where all is even.
@@ -162,9 +167,30 @@ fn rest(now: &Grey, was: &Grey, at: [i32; 2], v: [i32; 2]) -> [f32; 2] {
     [(yy * off[0] - xy * off[1]) / det, (xx * off[1] - xy * off[0]) / det].map(|v| v.clamp(-0.75, 0.75))
 }
 
-/// Everywhere up to a fifth of the picture away. Of two that are as good the shorter way.
+/// so far everything can go from one picture to the next, a fifth of it
+fn far(g: &Grey) -> i32 {
+    (g.w.min(g.h) as i32 / 5).max(2)
+}
+
+/// Where the picture as one went, up to `far` from `near`: of fine grass or gravel a single block alone can not tell.
+fn whole(now: &Grey, was: &Grey, near: [i32; 2], far: i32) -> [i32; 2] {
+    let (w, h) = (now.w as i32, now.h as i32);
+    let off = |dx: i32, dy: i32| {
+        let (rows, n) = ((-dy).max(0)..h - dy.max(0), (w - dx.abs()).max(0) as usize);
+        let many = rows.len() * n;
+        let one = |y: i32| {
+            let (a, b) = (&now.data[(y * w + (-dx).max(0)) as usize..][..n], &was.data[((y + dy) * w + dx.max(0)) as usize..][..n]);
+            a.iter().zip(b).map(|(a, b)| a.abs_diff(*b) as u64).sum::<u64>()
+        };
+        rows.map(one).sum::<u64>() as f32 / many.max(1) as f32
+    };
+    let all = (-far..=far).flat_map(|y| (-far..=far).map(move |x| [near[0] + x, near[1] + y])).filter(|v| v[0].abs() < w / 2 && v[1].abs() < h / 2);
+    all.map(|v| (off(v[0], v[1]), v)).min_by(|a, b| a.0.total_cmp(&b.0)).map_or([0, 0], |b| b.1)
+}
+
+/// Everywhere. Of two that are as good the shorter way.
 fn first(look: &Look) -> [i32; 2] {
-    let far = (look.now.w.min(look.now.h) as i32 / 5).max(2);
+    let far = far(look.now);
     let mut best = (look.cost([0, 0]) - 0.5, [0, 0]);
     for (y, x) in (-far..=far).flat_map(|y| (-far..=far).map(move |x| (y, x))) {
         let c = look.cost([x, y]) + 0.03 * (x.abs() + y.abs()) as f32;
@@ -175,8 +201,8 @@ fn first(look: &Look) -> [i32; 2] {
     best.1
 }
 
-/// What was found in the picture half as large, here and beside, each tried one pixel around.
-fn closer(look: &Look, (wide, high, old): &(usize, usize, Vec<[i32; 2]>), (x, y): (usize, usize), level: usize) -> [i32; 2] {
+/// What was found in the picture half as large, here and beside, and for the whole, each tried one pixel around.
+fn closer(look: &Look, (wide, high, old): &(usize, usize, Vec<[i32; 2]>), (x, y): (usize, usize), level: usize, pan: [i32; 2]) -> [i32; 2] {
     // the whole picture has as many blocks as the one of half the size
     let k = if level == 0 { 1 } else { 2 };
     let (px, py) = ((x / k) as i32, (y / k) as i32);
@@ -197,7 +223,7 @@ fn closer(look: &Look, (wide, high, old): &(usize, usize, Vec<[i32; 2]>), (x, y)
             }
         }
     };
-    for v in [[0, 0], of(-1, 0), of(1, 0), of(0, -1), of(0, 1)] {
+    for v in [[0, 0], pan, of(-1, 0), of(1, 0), of(0, -1), of(0, 1)] {
         attempt(v, &mut best);
     }
     for _ in 0..2 {
@@ -259,7 +285,7 @@ mod tests {
     #[test]
     fn blocks_are_found_again() {
         let (w, h) = moves_size(1920, 1080);
-        assert_eq!((w, h), (640, 368));
+        assert_eq!((w, h), (640, 360));
         let rest = scene(w, h, [0.0; 2], [0.0; 2]);
         let still = moves_between(&rest, &rest);
         assert!(still.at.iter().all(|v| *v == [0, 0]), "nothing moved");
@@ -277,6 +303,6 @@ mod tests {
             let good = free.iter().filter(|(x, y)| near(px(*x, *y), by)).count();
             assert!(good * 100 >= free.len() * 94, "{good} of {} went {by:?}", free.len());
         }
-        assert!(moves_size(1080, 1920) == (368, 640) && moves_size(0, 0).0 > 0);
+        assert!(moves_size(1080, 1920) == (360, 640) && moves_size(0, 0).0 > 0);
     }
 }

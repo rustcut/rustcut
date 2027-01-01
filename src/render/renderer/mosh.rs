@@ -351,8 +351,8 @@ impl Renderer {
         moves(id, &reel, &pairs, wait)
     }
 
-    /// Puts the effects that drag old pictures along first and has ready what they need, `fits` is the sheet they work on. Those
-    /// that do nothing at this frame are left out. False when something is still to come.
+    /// Puts the effects that drag old pictures along first and has ready what they need, `sheet` is what they work on. Those
+    /// without an old picture are left out. False when something is still to come.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn mosh(
         &mut self,
@@ -368,8 +368,7 @@ impl Renderer {
         let (mut mine, rest): (Vec<_>, Vec<_>) = std::mem::take(effects).into_iter().partition(|e| e.kind.key == MOSH);
         let t = frame - c.start;
         mine.retain_mut(|e| {
-            let film = p.media_of(c).filter(|m| m.video && !m.still && !c.freeze);
-            let (Some(m), Some(now)) = (film, e.moshes(t + c.done, p.fps)) else { return false };
+            let (Some(m), Some(now)) = (p.media_of(c), e.moshes(t + c.done, p.fps)) else { return false };
             let (from, bloom) = (t - now.gone, e.get("kind") < 0.5);
             // all that the event will need, so it is there when somebody plays on
             let last = if bloom { from + 1 } else { from + now.all };
@@ -402,7 +401,7 @@ impl Renderer {
         ready
     }
 
-    /// The same for the transition into a clip, `ways` is where the clip lies on the canvas in the frames from `from` on.
+    /// The same for the transition into a clip, `ways` is where the clip lies on the canvas in its frames from `from` on.
     pub(super) fn mosh_turn(&mut self, p: &Project, c: &Clip, key: u64, from: i64, ways: &[Uniform], wait: bool) {
         let Some(look) = c.trans_now().filter(|_| !ways.is_empty()) else { return };
         let (n, all) = (ways.len() as i64 - 1, p.find(c.id).map_or((0, 0), |(t, i)| p.tracks[t].around(i)));

@@ -38,9 +38,7 @@ impl Renderer {
             let given = match e.guide {
                 None => return true,
                 Some(Guide::Track { track, .. }) => {
-                    let by = p.tracks.iter().position(|t| track != 0 && t.id == track && t.kind == TrackKind::Video);
-                    let by = by.filter(|by| *by != n && p.tracks[*by].showing(frame).is_some());
-                    by.and_then(|by| self.track_picture(p, (n, by), (size, frame), wait, &mut ready)).map(|t| {
+                    bending(p, n, track, frame).and_then(|by| self.track_picture(p, (n, by), (size, frame), wait, &mut ready)).map(|t| {
                         let bind = self.bind([&t.create_view(&Default::default()), &self.chain.white]);
                         let mut u = Uniform::sheet((size.0 as f32, size.1 as f32));
                         let canvas = [[size.0 as f32, 0.0, 0.0], [0.0, size.1 as f32, 0.0], [0.0, 0.0, 1.0]];
@@ -50,8 +48,7 @@ impl Renderer {
                     })
                 }
                 Some(Guide::File(m)) => {
-                    let m = p.media(m).filter(|m| m.video && !m.is_line());
-                    m.and_then(|m| self.file_picture(p, c, m, (key, e.id), (px, frame), wait, &mut ready))
+                    p.media(m).and_then(|m| self.file_picture(p, c, m, (key, e.id), (px, frame), wait, &mut ready))
                 }
             };
             let Some((bind, mut u)) = given else { return false };
@@ -162,6 +159,25 @@ impl Renderer {
         self.gpu.submit(enc);
         t
     }
+}
+
+/// Does this effect of a clip on track `n` have what it needs at a frame? Else it is not there at all, which is not the same as a way
+/// through a shader that changes nothing.
+pub(super) fn works(p: &Project, c: &Clip, n: usize, e: &EffectNow, frame: i64) -> bool {
+    match e.guide {
+        _ if e.kind.key == MOSH => {
+            p.media_of(c).is_some_and(|m| m.video && !m.still && !c.freeze) && e.moshes(frame - c.start + c.done, p.fps).is_some()
+        }
+        None => true,
+        Some(Guide::Track { track, .. }) => bending(p, n, track, frame).is_some(),
+        Some(Guide::File(m)) => p.media(m).is_some_and(|m| m.video && !m.is_line()),
+    }
+}
+
+/// The track with this number, when something on it is seen at a frame and it is not the one of the clip itself.
+fn bending(p: &Project, n: usize, track: Id, frame: i64) -> Option<usize> {
+    let by = p.tracks.iter().position(|t| track != 0 && t.id == track && t.kind == TrackKind::Video);
+    by.filter(|by| *by != n && p.tracks[*by].showing(frame).is_some())
 }
 
 /// From canvas pixels to uv again. As large as it happens to be, for places that makes no difference.

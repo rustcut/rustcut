@@ -38,6 +38,8 @@ mod morph;
 #[cfg(test)]
 mod morph_tests;
 #[cfg(test)]
+mod mosh_tests;
+#[cfg(test)]
 mod nested_tests;
 mod people;
 #[cfg(test)]
