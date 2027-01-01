@@ -53,6 +53,7 @@ mod spectrum;
 mod speech;
 mod speech_files;
 mod spelling;
+mod strokes;
 mod takes;
 mod templates;
 #[cfg(test)]

@@ -13879,20 +13879,62 @@ msgstr "Свои"
 msgid "Reset all"
 msgstr "Сбросить все"
 
+msgid "or"
+msgstr "или"
+
+msgid "Only in {p}"
+msgstr "Только: {p}"
+
+msgid "In {p} instead"
+msgstr "{p}: своя"
+
+msgid "Back to no key"
+msgstr "Вернуть как было: без клавиши"
+
 msgid "Back to {}"
 msgstr "Вернуть {}"
 
 msgid "Leave this action without a key"
 msgstr "Оставить это действие без клавиши"
 
+msgid "Take this key away"
+msgstr "Убрать эту клавишу"
+
+msgid "Another key for this action"
+msgstr "Ещё клавиша для этого действия"
+
+msgid "One more key"
+msgstr "Ещё одна клавиша"
+
+msgid "Another key in one panel"
+msgstr "Своя клавиша в одной панели"
+
 msgid "Press a key"
 msgstr "Нажмите клавишу"
 
-msgid "Click, then press the new key"
-msgstr "Щёлкните и нажмите новую клавишу"
+msgid "Click, then press the new key. Two keys after each other or a button of the mouse work too"
+msgstr "Щёлкните и нажмите новую клавишу. Можно и две подряд или кнопку мыши"
 
-msgid "{} is used by \"{}\"."
-msgstr "{} уже занято: «{}»."
+msgid "{key} is used by \"{}\"."
+msgstr "{key} уже занято: «{}»."
+
+msgid "In the panel {} {key} is \"{}\"."
+msgstr "В панели «{}» {key} — это «{}»."
+
+msgid "Waits a moment, because {key}, {long} is \"{}\"."
+msgstr "Срабатывает с задержкой: {key}, {long} — это «{}»."
+
+msgid "Elsewhere {key} is \"{}\"."
+msgstr "В других местах {key} — это «{}»."
+
+msgid "{key} begins with {other}, which is \"{name}\"."
+msgstr "{key} начинается с {other}, а это «{name}»."
+
+msgid "{other} for \"{name}\" begins with {key}."
+msgstr "С {key} начинается {other}, а это «{name}»."
+
+msgid "The shorter one then waits a moment for a second key"
+msgstr "Короткое сочетание будет немного ждать вторую клавишу"
 
 msgid "Use it here"
 msgstr "Использовать здесь"
@@ -14178,6 +14220,29 @@ msgstr "Добавить в «Мои слова»"
 
 msgid "Names and terms, the list is in the settings"
 msgstr "Имена и термины, список лежит в настройках"
+
+# ---------- ui/strokes.rs ----------
+
+msgid "Middle click"
+msgstr "Средняя кнопка"
+
+msgid "Mouse back"
+msgstr "Мышь: назад"
+
+msgid "Mouse forward"
+msgstr "Мышь: вперёд"
+
+msgid "{key} does nothing"
+msgstr "{key}: такого сочетания нет"
+
+msgid "{key}, then"
+msgstr "{key}, а затем"
+
+msgid "nothing"
+msgstr "ничего"
+
+msgid "and {} more"
+msgstr "и ещё {}"
 
 # ---------- ui/templates.rs ----------
 

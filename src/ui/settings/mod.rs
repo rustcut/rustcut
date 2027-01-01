@@ -54,6 +54,9 @@ pub struct Settings {
     /// only the shortcuts that differ from the defaults
     #[serde(deserialize_with = "known_keys")]
     pub keys: BTreeMap<Action, String>,
+    /// what older versions can not read, and what is not for the whole window
+    #[serde(deserialize_with = "known_more")]
+    pub more_keys: Vec<keys::More>,
     /// code of a language, empty: that of the system
     pub language: String,
     /// a crash costs at most this much work
@@ -164,6 +167,7 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             keys: BTreeMap::new(),
+            more_keys: vec![],
             language: String::new(),
             autosave_secs: 5,
             hwaccel: true,
@@ -380,6 +384,17 @@ fn known_keys<'d, D: Deserializer<'d>>(d: D) -> Result<BTreeMap<Action, String>,
             let a = serde_json::from_value(Value::String(a)).ok()?;
             let k = if k.is_empty() { k } else { keys::parse(&k).map(|s| keys::write(s.modifiers, s.logical_key))? };
             Some((a, k))
+        })
+        .collect())
+}
+
+fn known_more<'d, D: Deserializer<'d>>(d: D) -> Result<Vec<keys::More>, D::Error> {
+    let all = Vec::<Value>::deserialize(d)?;
+    Ok(all
+        .into_iter()
+        .filter_map(|v| {
+            let m: keys::More = serde_json::from_value(v).ok()?;
+            Some(keys::More { key: keys::clean(&m.key)?, ..m })
         })
         .collect())
 }

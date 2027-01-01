@@ -3,7 +3,7 @@ use crate::audio::{Bank, Lost, Match, Onsets, Pcm, find_beats, remix, sync_all, 
 use crate::model::*;
 use crate::ui::editor::Msg;
 use crate::ui::widgets::{clock, math, tip, window};
-use crate::ui::{Action, Editor, keys, theme};
+use crate::ui::{Action, Editor, theme};
 use eframe::egui::{self, DragValue, Painter, Rect, RichText, Ui, vec2};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -179,7 +179,7 @@ impl Editor {
         }
         self.music.busy.extend(files.iter().map(|f| f.0.id));
         let (bank, p) = (self.bank.clone(), self.p.clone());
-        let tap = keys::bound(&self.settings.keys, Action::TapBeat).to_string();
+        let tap = self.key(Action::TapBeat);
         self.spawn_here(move || {
             let found: Vec<_> = files
                 .into_iter()

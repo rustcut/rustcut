@@ -1,6 +1,6 @@
 //! Buttons, toggles, tabs and windows the interface is built from.
 use super::{fitting, icons};
-use crate::ui::{Action, Editor, keys, theme};
+use crate::ui::{Action, Editor, theme};
 use eframe::egui::text::LayoutJob;
 use eframe::egui::{
     self, Align, Align2, Button, Color32, ComboBox, Context, FontId, Id, Layout, Painter, Pos2, Rect, Response, RichText, Role, Sense,
@@ -275,7 +275,7 @@ pub fn slider(ui: &mut Ui, s: egui::Slider) -> Response {
 }
 
 pub fn tip(ed: &Editor, a: Action) -> String {
-    let key = keys::pretty(keys::bound(&ed.settings.keys, a));
+    let key = ed.key(a);
     if key.is_empty() { a.name().into() } else { format!("{} ({key})", a.name()) }
 }
 
@@ -303,7 +303,7 @@ pub fn ticked(ui: &mut Ui, on: bool, name: &str) -> Response {
 }
 
 pub fn item(ed: &mut Editor, ui: &mut Ui, a: Action, on: bool) {
-    let key = keys::pretty(keys::bound(&ed.settings.keys, a));
+    let key = ed.key(a);
     if ui.add_enabled(on, Button::new(a.name()).shortcut_text(RichText::new(key).weak())).clicked() {
         ed.act(a);
         ui.close();

@@ -4,7 +4,7 @@ use crate::ui::editor::Msg;
 use crate::ui::preview::zones::App;
 use crate::ui::settings::UseProxies;
 use crate::ui::widgets::{self, icons};
-use crate::ui::{Action, Editor, keys, theme, tutorial};
+use crate::ui::{Action, Editor, theme, tutorial};
 use eframe::egui::{self, Align, Layout, RichText, Sense, Ui, Vec2, vec2};
 use std::path::{Path, PathBuf};
 
@@ -118,7 +118,7 @@ fn view(ed: &mut Editor, ui: &mut Ui, room: Room) {
     ui.separator();
     ui.checkbox(&mut o.meter, t!("Sound level"));
     let mut looping = ed.looping;
-    if ui.checkbox(&mut looping, tf!("Loop   {}", keys::bound(&ed.settings.keys, Action::Loop))).changed() {
+    if ui.checkbox(&mut looping, tf!("Loop   {}", ed.key(Action::Loop))).changed() {
         ed.act(Action::Loop);
     }
     ui.separator();

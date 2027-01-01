@@ -235,7 +235,7 @@ pub fn window(ed: &mut Editor, ctx: &Context) {
         let own = ui.ctx().clone();
         ui.painter().rect_filled(ui.max_rect(), 0.0, theme::PANEL);
         page_keys(ed, &own);
-        for a in keys::pressed(&own, &ed.settings.keys) {
+        for a in keys::pressed(ed, &own) {
             ed.act(a);
         }
         egui::Frame::new().inner_margin(8).show(ui, |ui| inside(ed, ui));

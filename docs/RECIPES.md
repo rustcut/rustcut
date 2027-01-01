@@ -313,7 +313,7 @@ One entry in `SOLID_PRESETS` (model/solid.rs), only what differs from the defaul
 
 ## A new command
 
-Add it to `Action` (ui/actions.rs): the enum, `ALL`, `info()` with name and key, `act()`. It then has a key (empty for rare commands that have a menu entry), can be rebound, is found by the search, and `keys` tests that no two share one. What people from other editors call it goes into `words()`. Buttons and menus call `ed.act(...)`, tooltips use `keys::bound`. If a panel needs keys for itself, look how `source_focus` and the keyframes panel take them first.
+Add it to `Action` (ui/actions.rs): the enum, `ALL`, `info()` with name and key, `act()`. It then has a key (empty for rare commands that have a menu entry), can be rebound, is found by the search, and `keys` tests that no two share one. What people from other editors call it goes into `words()`. Buttons and menus call `ed.act(...)`, tooltips use `ed.key(a)`, the key that does it in the panel in use. If a panel needs keys for itself, look how `source_focus` and the keyframes panel take them first.
 
 ## A new panel
 

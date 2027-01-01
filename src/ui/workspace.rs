@@ -461,7 +461,7 @@ impl Workspace {
             ready_for(ctx, window_of(panel));
             ctx.show_viewport_immediate(window_of(panel), look, |ui, _| {
                 let own = ui.ctx().clone();
-                for a in keys::pressed(&own, &ed.settings.keys) {
+                for a in keys::pressed(ed, &own) {
                     ed.act(a);
                 }
                 let files: Vec<_> = own.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
@@ -857,7 +857,9 @@ impl Behavior<Panel> for Panes<'_> {
         ui.painter().rect_filled(ui.max_rect(), 0.0, theme::PANEL);
         tutorial::spot(ui, panel.name(), ui.max_rect());
         // keys act on the source or on the timeline, whichever was clicked last
-        if ui.input(|i| i.pointer.any_pressed()) && ui.rect_contains_pointer(ui.max_rect()) {
+        let clicked = ui.input(|i| i.pointer.any_pressed()) && ui.rect_contains_pointer(ui.max_rect());
+        ed.use_panel(ui.ctx(), *panel, clicked);
+        if clicked {
             match panel {
                 Panel::Source => ed.source_focus = true,
                 Panel::Timeline | Panel::Player => ed.source_focus = false,

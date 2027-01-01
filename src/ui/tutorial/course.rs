@@ -285,7 +285,7 @@ impl Tour {
                 by.x.max(by.y) > 20.0
             }),
             Is::Hidden(name) => find(&ed.ctx, name).is_none() && find(&ed.ctx, Panel::Timeline.name()).is_some(),
-            Is::NoKey(a) => keys::bound(&ed.settings.keys, a).is_empty(),
+            Is::NoKey(a) => keys::key_of(&ed.settings, a, &[]).is_empty(),
             Is::Any(all) => all.iter().any(|w| self.is(ed, *w)),
         }
     }
@@ -318,7 +318,7 @@ impl Tour {
         let line = step.lines.iter().find(|l| !self.is(ed, l.until))?;
         let (text, spot) = line.or.filter(|or| self.is(ed, or.0)).map_or((line.text, line.at), |or| (or.1, or.2));
         let Some(at) = self.at(ed, spot) else { return bring_back(ed) };
-        let undo = keys::pretty(keys::bound(&ed.settings.keys, Action::Undo));
+        let undo = ed.key(Action::Undo);
         let to = match line.to {
             To::Nowhere => None,
             To::Time(m) => self.moment(&ed.p, m).map(At::Frame),
