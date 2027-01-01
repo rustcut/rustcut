@@ -2175,6 +2175,179 @@ msgstr "右下"
 msgid "Bottom left"
 msgstr "左下"
 
+msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
+msgstr ""
+
+msgid "Edges"
+msgstr ""
+
+# ---------- model/effects/edits.rs ----------
+
+msgid "For edits"
+msgstr ""
+
+msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
+msgstr ""
+
+msgid "Hits"
+msgstr "打击声"
+
+msgid "Zoom"
+msgstr "缩放"
+
+msgid "Lens zoom"
+msgstr ""
+
+msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
+msgstr ""
+
+msgid "Fringe"
+msgstr ""
+
+msgid "Ghost zoom"
+msgstr ""
+
+msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
+msgstr ""
+
+msgid "Grows by"
+msgstr ""
+
+msgid "Flash"
+msgstr "闪光"
+
+msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
+msgstr ""
+
+msgid "Plain colour"
+msgstr ""
+
+msgid "Impact"
+msgstr ""
+
+msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
+msgstr ""
+
+msgid "Paper"
+msgstr "纸张"
+
+msgid "White"
+msgstr "白色"
+
+msgid "Speed lines"
+msgstr "速度线"
+
+msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
+msgstr ""
+
+msgid "Amount"
+msgstr "数量"
+
+msgid "Free middle"
+msgstr ""
+
+msgid "Thickness"
+msgstr "粗细"
+
+msgid "To the middle"
+msgstr "向中间收拢"
+
+msgid "To both sides"
+msgstr ""
+
+msgid "Motion tile"
+msgstr ""
+
+msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
+msgstr ""
+
+msgid "Direction"
+msgstr "方向"
+
+msgctxt "key"
+msgid "Up"
+msgstr "向上"
+
+msgid "Up"
+msgstr "向上"
+
+msgctxt "key"
+msgid "Down"
+msgstr "向下"
+
+msgid "Down"
+msgstr "向下"
+
+msgctxt "Direction"
+msgid "Left"
+msgstr "向左"
+
+msgctxt "Goes"
+msgid "Left"
+msgstr "向左"
+
+msgctxt "key"
+msgid "Left"
+msgstr "左方向键"
+
+msgctxt "place"
+msgid "Left"
+msgstr "左侧"
+
+msgid "Left"
+msgstr "左侧"
+
+msgctxt "Direction"
+msgid "Right"
+msgstr "向右"
+
+msgctxt "Goes"
+msgid "Right"
+msgstr "向右"
+
+msgctxt "key"
+msgid "Right"
+msgstr "右方向键"
+
+msgid "Right"
+msgstr "右侧"
+
+msgid "Mirrored"
+msgstr "镜像"
+
+msgid "Panels"
+msgstr ""
+
+msgid "split screen comic triptych collage strips parts multi edit amv montage"
+msgstr ""
+
+msgid "Number"
+msgstr "数量"
+
+msgid "Closer"
+msgstr "推近"
+
+msgid "Slant"
+msgstr "倾斜"
+
+msgid "Slices"
+msgstr ""
+
+msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
+msgstr ""
+
+msgid "Shadow"
+msgstr "阴影"
+
+msgid "Zoom tunnel"
+msgstr ""
+
+msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
+msgstr ""
+
+msgid "Next size"
+msgstr ""
+
 # ---------- model/effects/glitch.rs ----------
 
 msgid "RGB split"
@@ -2207,9 +2380,6 @@ msgstr "老式屏幕"
 msgid "scan lines crt tv monitor tube retro arcade"
 msgstr "扫描线 crt 电视 显示器 显像管 复古 街机"
 
-msgid "Number"
-msgstr "数量"
-
 msgid "Colour dots"
 msgstr "彩色像点"
 
@@ -2230,6 +2400,27 @@ msgstr "色块"
 
 msgid "Colour split"
 msgstr "颜色分离"
+
+msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
+msgstr ""
+
+msgid "Strips"
+msgstr "条带"
+
+msgid "Pixel sort"
+msgstr ""
+
+msgid "sort melt drip stretch streaks datamosh art glitch edit"
+msgstr ""
+
+msgid "Sorts"
+msgstr ""
+
+msgid "What is bright"
+msgstr "亮的部分"
+
+msgid "What is dark"
+msgstr "暗的部分"
 
 # ---------- model/effects/key.rs ----------
 
@@ -2359,40 +2550,6 @@ msgstr "范围"
 msgid "Side"
 msgstr "方向侧"
 
-msgctxt "Direction"
-msgid "Left"
-msgstr "向左"
-
-msgctxt "Goes"
-msgid "Left"
-msgstr "向左"
-
-msgctxt "key"
-msgid "Left"
-msgstr "左方向键"
-
-msgctxt "place"
-msgid "Left"
-msgstr "左侧"
-
-msgid "Left"
-msgstr "左侧"
-
-msgctxt "Direction"
-msgid "Right"
-msgstr "向右"
-
-msgctxt "Goes"
-msgid "Right"
-msgstr "向右"
-
-msgctxt "key"
-msgid "Right"
-msgstr "右方向键"
-
-msgid "Right"
-msgstr "右侧"
-
 msgctxt "channels"
 msgid "Both"
 msgstr "两个"
@@ -2402,6 +2559,39 @@ msgstr "两者"
 
 msgid "Colour 2"
 msgstr "颜色 2"
+
+msgid "Neon"
+msgstr "霓虹"
+
+msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
+msgstr ""
+
+msgid "Picture"
+msgstr "画面"
+
+msgid "Changing"
+msgstr ""
+
+msgid "Of the picture"
+msgstr ""
+
+msgid "Light streaks"
+msgstr ""
+
+msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
+msgstr ""
+
+msgid "Sparkle"
+msgstr ""
+
+msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
+msgstr ""
+
+msgid "Film burn"
+msgstr "胶片灼烧"
+
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
+msgstr ""
 
 msgid "Mouse highlight"
 msgstr ""
@@ -2425,9 +2615,6 @@ msgstr "下雪"
 
 msgid "winter flakes blizzard christmas weather"
 msgstr "冬天 雪花 暴风雪 圣诞 天气"
-
-msgid "Amount"
-msgstr "数量"
 
 msgid "Wind"
 msgstr "风"
@@ -2524,6 +2711,95 @@ msgstr "去闪烁"
 msgid "deflicker flickering light lamp timelapse exposure pumping"
 msgstr "消除频闪 闪烁 灯光 灯 延时摄影 曝光 呼吸效应"
 
+# ---------- model/effects/screens.rs ----------
+
+msgid "Screens"
+msgstr ""
+
+msgid "Camcorder"
+msgstr ""
+
+msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
+msgstr ""
+
+msgid "Security camera"
+msgstr ""
+
+msgid "Viewfinder"
+msgstr ""
+
+msgid "Writing"
+msgstr ""
+
+msgid "Night vision"
+msgstr ""
+
+msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
+msgstr ""
+
+msgid "View"
+msgstr "视图"
+
+msgid "Whole picture"
+msgstr ""
+
+msgid "One tube"
+msgstr ""
+
+msgid "Two tubes"
+msgstr ""
+
+msgid "Thermal"
+msgstr ""
+
+msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
+msgstr ""
+
+msgid "Iron"
+msgstr ""
+
+msgid "Rainbow"
+msgstr ""
+
+msgid "White is hot"
+msgstr ""
+
+msgid "Old computer"
+msgstr ""
+
+msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
+msgstr ""
+
+msgid "Green handheld"
+msgstr ""
+
+msgid "Sixteen"
+msgstr ""
+
+msgid "Pink and cyan"
+msgstr ""
+
+msgid "Black and white"
+msgstr "黑白"
+
+msgid "Amber"
+msgstr ""
+
+msgid "Dots"
+msgstr "圆点"
+
+msgid "letters text art characters code matrix hacker terminal numbers digits"
+msgstr ""
+
+msgid "Made of"
+msgstr ""
+
+msgid "0 and 1"
+msgstr ""
+
+msgid "Movement"
+msgstr "运动"
+
 # ---------- model/effects/shadow.rs ----------
 
 msgid "Shadow and edge"
@@ -2610,9 +2886,6 @@ msgstr "方块"
 msgid "Hexagons"
 msgstr "六边形"
 
-msgid "Dots"
-msgstr "圆点"
-
 msgid "Film grain"
 msgstr "胶片颗粒"
 
@@ -2636,9 +2909,6 @@ msgstr "四色"
 
 msgid "Black"
 msgstr "黑色"
-
-msgid "Paper"
-msgstr "纸张"
 
 msgid "Posterise"
 msgstr "色调分离"
@@ -2667,9 +2937,6 @@ msgstr "叠在画面上"
 msgid "Pencil"
 msgstr "铅笔"
 
-msgid "Neon"
-msgstr "霓虹"
-
 msgid "Cartoon"
 msgstr "卡通"
 
@@ -2681,6 +2948,33 @@ msgstr "简化"
 
 msgid "Shades"
 msgstr "色阶数"
+
+msgid "Manga"
+msgstr ""
+
+msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
+msgstr ""
+
+msgid "Paper cut"
+msgstr ""
+
+msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
+msgstr ""
+
+msgid "Border"
+msgstr "边框"
+
+msgid "Uneven"
+msgstr "参差度"
+
+msgid "Wobble"
+msgstr ""
+
+msgid "Colour wave"
+msgstr ""
+
+msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
+msgstr ""
 
 # ---------- model/effects/time.rs ----------
 
@@ -2708,12 +3002,6 @@ msgstr "显示内容"
 msgid "Everything"
 msgstr "全部"
 
-msgid "What is bright"
-msgstr "亮的部分"
-
-msgid "What is dark"
-msgstr "暗的部分"
-
 msgid "Time slices"
 msgstr "时间切片"
 
@@ -2735,21 +3023,16 @@ msgstr "底部"
 msgid "Clouds"
 msgstr "云"
 
+msgid "Colour trails"
+msgstr ""
+
+msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
+msgstr ""
+
+msgid "Two colours"
+msgstr "双色"
+
 # ---------- model/effects/transition.rs ----------
-
-msgctxt "key"
-msgid "Up"
-msgstr "向上"
-
-msgid "Up"
-msgstr "向上"
-
-msgctxt "key"
-msgid "Down"
-msgstr "向下"
-
-msgid "Down"
-msgstr "向下"
 
 msgid "Up left"
 msgstr "向左上"
@@ -2778,6 +3061,12 @@ msgstr "基础"
 msgid "crossfade fade blend soft"
 msgstr "交叉淡化 叠化 混合 柔和 过渡"
 
+msgid "Morph cut"
+msgstr ""
+
+msgid "smooth cut flow jump interview talking hide seamless face"
+msgstr ""
+
 msgid "Through black"
 msgstr "闪黑"
 
@@ -2796,9 +3085,6 @@ msgstr "淡化 闪白 红色 纯色"
 msgid "mosaic squares censor retro blocks 8 bit"
 msgstr "马赛克 方块 打码 复古 色块 8 位"
 
-msgid "Flash"
-msgstr "闪光"
-
 msgid "white photo camera strobe burst"
 msgstr "白色 照片 相机 频闪 爆发 闪白"
 
@@ -2807,12 +3093,6 @@ msgstr "漏光"
 
 msgid "film flare warm sun orange glow"
 msgstr "胶片 光晕 暖色 太阳 橙色 辉光"
-
-msgid "Direction"
-msgstr "方向"
-
-msgid "Film burn"
-msgstr "胶片灼烧"
 
 msgid "fire hole melt paper flame"
 msgstr "火 烧洞 融化 纸 火焰 燃烧"
@@ -2850,9 +3130,6 @@ msgstr "烟 云 薄雾 蒸汽 梦境"
 msgid "Push"
 msgstr "推移"
 
-msgid "Movement"
-msgstr "运动"
-
 msgid "move shove scroll"
 msgstr "移动 推开 滚动"
 
@@ -2862,9 +3139,6 @@ msgstr "覆盖 盖上 移入"
 msgid "Old moves"
 msgstr "旧画面移出"
 
-msgid "Shadow"
-msgstr "阴影"
-
 msgid "Whip pan"
 msgstr "甩镜"
 
@@ -2873,9 +3147,6 @@ msgstr "滑动 快速 相机 嗖 运动模糊 甩镜头"
 
 msgid "rotate turn roll whirl"
 msgstr "旋转 转动 翻滚 漩涡"
-
-msgid "Zoom"
-msgstr "缩放"
 
 msgid "scale grow closer"
 msgstr "放大 变大 拉近"
@@ -2936,9 +3207,6 @@ msgstr "线条"
 
 msgid "Line colour"
 msgstr "线条颜色"
-
-msgid "Strips"
-msgstr "条带"
 
 msgid "bars columns rows slide stagger slices"
 msgstr "长条 列 行 滑动 错落 切片"
@@ -3102,9 +3370,6 @@ msgstr "六边形 格子 蜜蜂 科技 游戏 未来"
 msgid "From the middle"
 msgstr "从中间向外"
 
-msgid "To the middle"
-msgstr "向中间收拢"
-
 msgid "Colour stripes"
 msgstr "彩色条纹"
 
@@ -3123,14 +3388,8 @@ msgstr "撕纸"
 msgid "rip sheet collage scrapbook edge"
 msgstr "撕开 纸张 拼贴 手账 边缘"
 
-msgid "Slant"
-msgstr "倾斜"
-
 msgid "Torn edge"
 msgstr "撕边"
-
-msgid "Speed lines"
-msgstr "速度线"
 
 msgid "anime manga comic action rays focus"
 msgstr "动漫 漫画 动作 射线 集中线"
@@ -3197,9 +3456,6 @@ msgstr "流下 滴落 doom 游戏 竖条 擦除"
 
 msgid "Columns"
 msgstr "列数"
-
-msgid "Uneven"
-msgstr "参差度"
 
 msgid "mirror star pattern psychedelic trippy"
 msgstr "镜子 星形 图案 迷幻"
@@ -3488,9 +3744,6 @@ msgstr "这个项目有一部分已损坏，已略去"
 
 # ---------- model/looks.rs ----------
 
-msgid "Black and white"
-msgstr "黑白"
-
 msgid "Film"
 msgstr "电影"
 
@@ -3628,9 +3881,6 @@ msgstr "吓人 暗 绿色 僵尸 诡异 万圣节 惊悚 病态 幽灵"
 
 msgid "cyberpunk synthwave night city purple pink club party music gaming 80s vaporwave"
 msgstr "赛博朋克 合成波 夜城 紫色 粉色 夜店 派对 音乐 游戏 80 年代 蒸汽波"
-
-msgid "Two colours"
-msgstr "双色"
 
 msgid "duotone two colors colour poster spotify gradient map music cover"
 msgstr "双色调 两种颜色 海报 spotify 渐变映射 音乐 封面"
@@ -3816,9 +4066,6 @@ msgstr "射线"
 msgid "Ground"
 msgstr "底色"
 
-msgid "Thickness"
-msgstr "粗细"
-
 msgid "Bokeh lights"
 msgstr "光斑灯光"
 
@@ -3882,9 +4129,6 @@ msgstr "十分位"
 
 msgid "Digits"
 msgstr "数字"
-
-msgid "White"
-msgstr "白色"
 
 msgid "solid blank empty background fon colour"
 msgstr "纯色 空白 底 背景 颜色 白底"
@@ -4603,9 +4847,6 @@ msgstr "最多"
 msgid "Above"
 msgstr "高于"
 
-msgid "Hits"
-msgstr "打击声"
-
 msgid "Sustain"
 msgstr "延音"
 
@@ -5165,9 +5406,6 @@ msgstr "绕着中心走一段弧线"
 
 msgid "camera orbit arc circle"
 msgstr "相机 环绕 弧线 圆"
-
-msgid "Closer"
-msgstr "推近"
 
 msgid "Slowly towards it"
 msgstr "缓缓向它靠近"
@@ -5814,6 +6052,12 @@ msgstr "片段跟随主轨道：开"
 
 msgid "Clips follow the main track: off"
 msgstr "片段跟随主轨道：关"
+
+msgid "Hid the jumps"
+msgstr ""
+
+msgid "Let the cuts jump again"
+msgstr ""
 
 msgid "The video ends with the last sound"
 msgstr "视频在最后一个声音处结束"
@@ -6557,6 +6801,9 @@ msgstr "将结尾修剪到播放头"
 msgid "Freeze frame"
 msgstr "定格"
 
+msgid "Hide the jump at the selected cuts"
+msgstr ""
+
 msgid "Speed curve on the clip"
 msgstr "在片段上显示变速曲线"
 
@@ -7010,6 +7257,9 @@ msgstr "波纹 结尾 片尾 下一个剪辑点"
 msgid "hold still stop"
 msgstr "定住 静止 停住 定格 冻结帧"
 
+msgid "morph cut smooth flow jump cut interview seamless transition"
+msgstr ""
+
 msgid "time remapping ramp velocity slow motion"
 msgstr "时间重映射 变速 曲线变速 慢动作"
 
@@ -7406,9 +7656,6 @@ msgstr "复合片段"
 
 msgid "Tools"
 msgstr "工具"
-
-msgid "View"
-msgstr "视图"
 
 msgid "rustcut {} is downloaded and will be installed when you close rustcut. Click to do it now"
 msgstr "rustcut {} 已下载，关闭 rustcut 时安装。点击立即安装"
@@ -9856,9 +10103,6 @@ msgstr "对下方全部生效"
 msgid "Multicam clip"
 msgstr "多机位片段"
 
-msgid "Picture"
-msgstr "画面"
-
 msgid "Baked, {}"
 msgstr "已烘焙，{}"
 
@@ -10728,6 +10972,9 @@ msgstr "设为新转场默认"
 msgid "Easing"
 msgstr "缓动"
 
+msgid "These two pictures differ too much to flow into each other, so this is a short dissolve."
+msgstr ""
+
 msgid "This version does not know this transition and shows a dissolve. It stays in the project."
 msgstr "这个版本不认识这个转场，显示为溶解。它会保留在项目里。"
 
@@ -10756,9 +11003,6 @@ msgstr "项目里的图片或视频：新片段先从它暗的地方显现。视
 
 msgid "The low tones in the middle, the same on both sides"
 msgstr "低音在中间，两侧对称"
-
-msgid "Mirrored"
-msgstr "镜像"
 
 msgid "Both ways"
 msgstr "双向"
@@ -10929,6 +11173,20 @@ msgstr "阻尼"
 
 msgid "Mass"
 msgstr "质量"
+
+# ---------- ui/jumps.rs ----------
+
+msgid "One cut stays as it is, its two pictures differ too much"
+msgstr ""
+
+msgid "{n} cuts stay as they are, their two pictures differ too much"
+msgstr ""
+
+msgid "Nothing jumps here. Select two clips that touch"
+msgstr ""
+
+msgid "Only a cut inside of one recording can be hidden like this"
+msgstr ""
 
 # ---------- ui/keyframes/list.rs ----------
 
@@ -11501,9 +11759,6 @@ msgid "Nothing on the timeline needs credit"
 msgstr "时间线上没有需要署名的内容"
 
 # ---------- ui/library/layouts.rs ----------
-
-msgid "Border"
-msgstr "边框"
 
 msgid "Small pictures: {}"
 msgstr "小画面：{}"
@@ -15262,6 +15517,12 @@ msgstr "整个视频现在是竖屏了。其他片段请选“填满”，或在
 
 # ---------- ui/transcript.rs ----------
 
+msgid "Hide the jumps"
+msgstr ""
+
+msgid "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are"
+msgstr ""
+
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "可以继续剪辑。完成后文字会出现在这里。"
 
@@ -16417,6 +16678,9 @@ msgstr " 半音"
 
 msgid "in "
 msgstr "用时 "
+
+msgid " /s"
+msgstr ""
 
 # ---------- model/emoji.rs ----------
 

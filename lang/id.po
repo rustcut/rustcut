@@ -2175,6 +2175,179 @@ msgstr "Kanan bawah"
 msgid "Bottom left"
 msgstr "Kiri bawah"
 
+msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
+msgstr ""
+
+msgid "Edges"
+msgstr ""
+
+# ---------- model/effects/edits.rs ----------
+
+msgid "For edits"
+msgstr ""
+
+msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
+msgstr ""
+
+msgid "Hits"
+msgstr "Hentakan"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Lens zoom"
+msgstr ""
+
+msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
+msgstr ""
+
+msgid "Fringe"
+msgstr ""
+
+msgid "Ghost zoom"
+msgstr ""
+
+msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
+msgstr ""
+
+msgid "Grows by"
+msgstr ""
+
+msgid "Flash"
+msgstr "Flash"
+
+msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
+msgstr ""
+
+msgid "Plain colour"
+msgstr ""
+
+msgid "Impact"
+msgstr ""
+
+msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
+msgstr ""
+
+msgid "Paper"
+msgstr "Kertas"
+
+msgid "White"
+msgstr "Putih"
+
+msgid "Speed lines"
+msgstr "Garis kecepatan"
+
+msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
+msgstr ""
+
+msgid "Amount"
+msgstr "Jumlah"
+
+msgid "Free middle"
+msgstr ""
+
+msgid "Thickness"
+msgstr "Ketebalan"
+
+msgid "To the middle"
+msgstr "Ke tengah"
+
+msgid "To both sides"
+msgstr ""
+
+msgid "Motion tile"
+msgstr ""
+
+msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
+msgstr ""
+
+msgid "Direction"
+msgstr "Arah"
+
+msgctxt "key"
+msgid "Up"
+msgstr "Atas"
+
+msgid "Up"
+msgstr "Atas"
+
+msgctxt "key"
+msgid "Down"
+msgstr "Bawah"
+
+msgid "Down"
+msgstr "Bawah"
+
+msgctxt "Direction"
+msgid "Left"
+msgstr "Kiri"
+
+msgctxt "Goes"
+msgid "Left"
+msgstr "Kiri"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Kiri"
+
+msgctxt "place"
+msgid "Left"
+msgstr "Kiri"
+
+msgid "Left"
+msgstr "Kiri"
+
+msgctxt "Direction"
+msgid "Right"
+msgstr "Kanan"
+
+msgctxt "Goes"
+msgid "Right"
+msgstr "Kanan"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Kanan"
+
+msgid "Right"
+msgstr "Kanan"
+
+msgid "Mirrored"
+msgstr "Dicerminkan"
+
+msgid "Panels"
+msgstr ""
+
+msgid "split screen comic triptych collage strips parts multi edit amv montage"
+msgstr ""
+
+msgid "Number"
+msgstr "Jumlah"
+
+msgid "Closer"
+msgstr "Mendekat"
+
+msgid "Slant"
+msgstr "Kemiringan"
+
+msgid "Slices"
+msgstr ""
+
+msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
+msgstr ""
+
+msgid "Shadow"
+msgstr "Bayangan"
+
+msgid "Zoom tunnel"
+msgstr ""
+
+msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
+msgstr ""
+
+msgid "Next size"
+msgstr ""
+
 # ---------- model/effects/glitch.rs ----------
 
 msgid "RGB split"
@@ -2207,9 +2380,6 @@ msgstr "Layar jadul"
 msgid "scan lines crt tv monitor tube retro arcade"
 msgstr "garis scan crt tv monitor tabung retro arcade jadul"
 
-msgid "Number"
-msgstr "Jumlah"
-
 msgid "Colour dots"
 msgstr "Titik warna"
 
@@ -2230,6 +2400,27 @@ msgstr "Blok"
 
 msgid "Colour split"
 msgstr "Pisah warna"
+
+msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
+msgstr ""
+
+msgid "Strips"
+msgstr "Strip"
+
+msgid "Pixel sort"
+msgstr ""
+
+msgid "sort melt drip stretch streaks datamosh art glitch edit"
+msgstr ""
+
+msgid "Sorts"
+msgstr ""
+
+msgid "What is bright"
+msgstr "Yang terang"
+
+msgid "What is dark"
+msgstr "Yang gelap"
 
 # ---------- model/effects/key.rs ----------
 
@@ -2359,40 +2550,6 @@ msgstr "Jangkauan"
 msgid "Side"
 msgstr "Sisi"
 
-msgctxt "Direction"
-msgid "Left"
-msgstr "Kiri"
-
-msgctxt "Goes"
-msgid "Left"
-msgstr "Kiri"
-
-msgctxt "key"
-msgid "Left"
-msgstr "Kiri"
-
-msgctxt "place"
-msgid "Left"
-msgstr "Kiri"
-
-msgid "Left"
-msgstr "Kiri"
-
-msgctxt "Direction"
-msgid "Right"
-msgstr "Kanan"
-
-msgctxt "Goes"
-msgid "Right"
-msgstr "Kanan"
-
-msgctxt "key"
-msgid "Right"
-msgstr "Kanan"
-
-msgid "Right"
-msgstr "Kanan"
-
 msgctxt "channels"
 msgid "Both"
 msgstr "Keduanya"
@@ -2402,6 +2559,39 @@ msgstr "Keduanya"
 
 msgid "Colour 2"
 msgstr "Warna 2"
+
+msgid "Neon"
+msgstr "Neon"
+
+msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
+msgstr ""
+
+msgid "Picture"
+msgstr "Gambar"
+
+msgid "Changing"
+msgstr ""
+
+msgid "Of the picture"
+msgstr ""
+
+msgid "Light streaks"
+msgstr ""
+
+msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
+msgstr ""
+
+msgid "Sparkle"
+msgstr ""
+
+msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
+msgstr ""
+
+msgid "Film burn"
+msgstr "Film burn"
+
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
+msgstr ""
 
 msgid "Mouse highlight"
 msgstr ""
@@ -2425,9 +2615,6 @@ msgstr "Salju"
 
 msgid "winter flakes blizzard christmas weather"
 msgstr "musim dingin serpihan badai salju natal cuaca"
-
-msgid "Amount"
-msgstr "Jumlah"
 
 msgid "Wind"
 msgstr "Angin"
@@ -2524,6 +2711,95 @@ msgstr "Hilangkan kedip"
 msgid "deflicker flickering light lamp timelapse exposure pumping"
 msgstr "deflicker berkedip lampu timelapse eksposur naik turun"
 
+# ---------- model/effects/screens.rs ----------
+
+msgid "Screens"
+msgstr ""
+
+msgid "Camcorder"
+msgstr ""
+
+msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
+msgstr ""
+
+msgid "Security camera"
+msgstr ""
+
+msgid "Viewfinder"
+msgstr ""
+
+msgid "Writing"
+msgstr ""
+
+msgid "Night vision"
+msgstr ""
+
+msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
+msgstr ""
+
+msgid "View"
+msgstr "Tampilan"
+
+msgid "Whole picture"
+msgstr ""
+
+msgid "One tube"
+msgstr ""
+
+msgid "Two tubes"
+msgstr ""
+
+msgid "Thermal"
+msgstr ""
+
+msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
+msgstr ""
+
+msgid "Iron"
+msgstr ""
+
+msgid "Rainbow"
+msgstr ""
+
+msgid "White is hot"
+msgstr ""
+
+msgid "Old computer"
+msgstr ""
+
+msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
+msgstr ""
+
+msgid "Green handheld"
+msgstr ""
+
+msgid "Sixteen"
+msgstr ""
+
+msgid "Pink and cyan"
+msgstr ""
+
+msgid "Black and white"
+msgstr "Hitam putih"
+
+msgid "Amber"
+msgstr ""
+
+msgid "Dots"
+msgstr "Titik"
+
+msgid "letters text art characters code matrix hacker terminal numbers digits"
+msgstr ""
+
+msgid "Made of"
+msgstr ""
+
+msgid "0 and 1"
+msgstr ""
+
+msgid "Movement"
+msgstr "Pergerakan"
+
 # ---------- model/effects/shadow.rs ----------
 
 msgid "Shadow and edge"
@@ -2610,9 +2886,6 @@ msgstr "Kotak"
 msgid "Hexagons"
 msgstr "Segi enam"
 
-msgid "Dots"
-msgstr "Titik"
-
 msgid "Film grain"
 msgstr "Film grain"
 
@@ -2636,9 +2909,6 @@ msgstr "Empat warna"
 
 msgid "Black"
 msgstr "Hitam"
-
-msgid "Paper"
-msgstr "Kertas"
 
 msgid "Posterise"
 msgstr "Posterize"
@@ -2667,9 +2937,6 @@ msgstr "Di atas gambar"
 msgid "Pencil"
 msgstr "Pensil"
 
-msgid "Neon"
-msgstr "Neon"
-
 msgid "Cartoon"
 msgstr "Kartun"
 
@@ -2681,6 +2948,33 @@ msgstr "Ratakan"
 
 msgid "Shades"
 msgstr "Tingkat warna"
+
+msgid "Manga"
+msgstr ""
+
+msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
+msgstr ""
+
+msgid "Paper cut"
+msgstr ""
+
+msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
+msgstr ""
+
+msgid "Border"
+msgstr "Bingkai"
+
+msgid "Uneven"
+msgstr "Ketidakrataan"
+
+msgid "Wobble"
+msgstr ""
+
+msgid "Colour wave"
+msgstr ""
+
+msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
+msgstr ""
 
 # ---------- model/effects/time.rs ----------
 
@@ -2708,12 +3002,6 @@ msgstr "Menampilkan"
 msgid "Everything"
 msgstr "Semua"
 
-msgid "What is bright"
-msgstr "Yang terang"
-
-msgid "What is dark"
-msgstr "Yang gelap"
-
 msgid "Time slices"
 msgstr "Irisan waktu"
 
@@ -2735,21 +3023,16 @@ msgstr "Bawah"
 msgid "Clouds"
 msgstr "Awan"
 
+msgid "Colour trails"
+msgstr ""
+
+msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
+msgstr ""
+
+msgid "Two colours"
+msgstr "Dua warna"
+
 # ---------- model/effects/transition.rs ----------
-
-msgctxt "key"
-msgid "Up"
-msgstr "Atas"
-
-msgid "Up"
-msgstr "Atas"
-
-msgctxt "key"
-msgid "Down"
-msgstr "Bawah"
-
-msgid "Down"
-msgstr "Bawah"
 
 msgid "Up left"
 msgstr "Kiri atas"
@@ -2778,6 +3061,12 @@ msgstr "Dasar"
 msgid "crossfade fade blend soft"
 msgstr "crossfade fade blend halus lembut melebur campur"
 
+msgid "Morph cut"
+msgstr ""
+
+msgid "smooth cut flow jump interview talking hide seamless face"
+msgstr ""
+
 msgid "Through black"
 msgstr "Lewat hitam"
 
@@ -2796,9 +3085,6 @@ msgstr "fade dip putih merah solid"
 msgid "mosaic squares censor retro blocks 8 bit"
 msgstr "mosaik kotak sensor retro blok 8 bit"
 
-msgid "Flash"
-msgstr "Flash"
-
 msgid "white photo camera strobe burst"
 msgstr "putih foto kamera strobe kilat"
 
@@ -2807,12 +3093,6 @@ msgstr "Light leak"
 
 msgid "film flare warm sun orange glow"
 msgstr "film flare hangat matahari oranye glow"
-
-msgid "Direction"
-msgstr "Arah"
-
-msgid "Film burn"
-msgstr "Film burn"
 
 msgid "fire hole melt paper flame"
 msgstr "api lubang leleh kertas nyala terbakar"
@@ -2850,9 +3130,6 @@ msgstr "asap awan kabut uap mimpi"
 msgid "Push"
 msgstr "Dorong"
 
-msgid "Movement"
-msgstr "Pergerakan"
-
 msgid "move shove scroll"
 msgstr "geser dorong scroll"
 
@@ -2862,9 +3139,6 @@ msgstr "tutup di atas masuk timpa"
 msgid "Old moves"
 msgstr "Yang lama bergerak"
 
-msgid "Shadow"
-msgstr "Bayangan"
-
 msgid "Whip pan"
 msgstr "Whip pan"
 
@@ -2873,9 +3147,6 @@ msgstr "swipe cepat kamera swish motion blur sapuan"
 
 msgid "rotate turn roll whirl"
 msgstr "putar rotasi guling pusaran"
-
-msgid "Zoom"
-msgstr "Zoom"
 
 msgid "scale grow closer"
 msgstr "skala membesar mendekat"
@@ -2936,9 +3207,6 @@ msgstr "Garis"
 
 msgid "Line colour"
 msgstr "Warna garis"
-
-msgid "Strips"
-msgstr "Strip"
 
 msgid "bars columns rows slide stagger slices"
 msgstr "bar kolom baris geser berurutan irisan"
@@ -3102,9 +3370,6 @@ msgstr "segi enam sel lebah teknologi game masa depan"
 msgid "From the middle"
 msgstr "Dari tengah"
 
-msgid "To the middle"
-msgstr "Ke tengah"
-
 msgid "Colour stripes"
 msgstr "Garis warna"
 
@@ -3123,14 +3388,8 @@ msgstr "Kertas sobek"
 msgid "rip sheet collage scrapbook edge"
 msgstr "sobek robek lembaran kolase scrapbook tepi"
 
-msgid "Slant"
-msgstr "Kemiringan"
-
 msgid "Torn edge"
 msgstr "Tepi sobek"
-
-msgid "Speed lines"
-msgstr "Garis kecepatan"
 
 msgid "anime manga comic action rays focus"
 msgstr "anime manga komik aksi garis fokus"
@@ -3197,9 +3456,6 @@ msgstr "luntur tetes doom game kolom wipe"
 
 msgid "Columns"
 msgstr "Kolom"
-
-msgid "Uneven"
-msgstr "Ketidakrataan"
 
 msgid "mirror star pattern psychedelic trippy"
 msgstr "cermin bintang pola psikedelik trippy"
@@ -3488,9 +3744,6 @@ msgstr "Ada bagian proyek ini yang rusak dan dibuang"
 
 # ---------- model/looks.rs ----------
 
-msgid "Black and white"
-msgstr "Hitam putih"
-
 msgid "Film"
 msgstr "Film"
 
@@ -3628,9 +3881,6 @@ msgstr "seram gelap hijau zombie creepy halloween thriller sakit hantu"
 
 msgid "cyberpunk synthwave night city purple pink club party music gaming 80s vaporwave"
 msgstr "cyberpunk synthwave kota malam ungu pink klub pesta musik gaming 80an vaporwave"
-
-msgid "Two colours"
-msgstr "Dua warna"
 
 msgid "duotone two colors colour poster spotify gradient map music cover"
 msgstr "duotone dua warna poster spotify gradient map musik sampul cover"
@@ -3816,9 +4066,6 @@ msgstr "Sinar"
 msgid "Ground"
 msgstr "Dasar"
 
-msgid "Thickness"
-msgstr "Ketebalan"
-
 msgid "Bokeh lights"
 msgstr "Lampu bokeh"
 
@@ -3882,9 +4129,6 @@ msgstr "Persepuluhan"
 
 msgid "Digits"
 msgstr "Digit"
-
-msgid "White"
-msgstr "Putih"
 
 msgid "solid blank empty background fon colour"
 msgstr "solid kosong polos latar background warna"
@@ -4603,9 +4847,6 @@ msgstr "Maksimal"
 msgid "Above"
 msgstr "Di atas"
 
-msgid "Hits"
-msgstr "Hentakan"
-
 msgid "Sustain"
 msgstr "Sustain"
 
@@ -5165,9 +5406,6 @@ msgstr "Melengkung mengelilingi bagian tengah"
 
 msgid "camera orbit arc circle"
 msgstr "kamera orbit busur lingkaran keliling"
-
-msgid "Closer"
-msgstr "Mendekat"
 
 msgid "Slowly towards it"
 msgstr "Pelan-pelan menuju objek"
@@ -5814,6 +6052,12 @@ msgstr "Klip mengikuti track utama: nyala"
 
 msgid "Clips follow the main track: off"
 msgstr "Klip mengikuti track utama: mati"
+
+msgid "Hid the jumps"
+msgstr ""
+
+msgid "Let the cuts jump again"
+msgstr ""
 
 msgid "The video ends with the last sound"
 msgstr "Video berakhir di suara terakhir"
@@ -6557,6 +6801,9 @@ msgstr "Trim akhir sampai playhead"
 msgid "Freeze frame"
 msgstr "Freeze frame"
 
+msgid "Hide the jump at the selected cuts"
+msgstr ""
+
 msgid "Speed curve on the clip"
 msgstr "Kurva kecepatan di klip"
 
@@ -7010,6 +7257,9 @@ msgstr "ripple ekor edit berikutnya"
 msgid "hold still stop"
 msgstr "tahan diam berhenti freeze beku"
 
+msgid "morph cut smooth flow jump cut interview seamless transition"
+msgstr ""
+
 msgid "time remapping ramp velocity slow motion"
 msgstr "time remapping ramp velocity slow motion gerak lambat"
 
@@ -7406,9 +7656,6 @@ msgstr "Klip gabungan"
 
 msgid "Tools"
 msgstr "Alat"
-
-msgid "View"
-msgstr "Tampilan"
 
 msgid "rustcut {} is downloaded and will be installed when you close rustcut. Click to do it now"
 msgstr "rustcut {} sudah diunduh dan akan dipasang saat rustcut ditutup. Klik untuk memasang sekarang"
@@ -9856,9 +10103,6 @@ msgstr "Berlaku ke semua yang di bawah"
 msgid "Multicam clip"
 msgstr "Klip multicam"
 
-msgid "Picture"
-msgstr "Gambar"
-
 msgid "Baked, {}"
 msgstr "Sudah di-bake, {}"
 
@@ -10728,6 +10972,9 @@ msgstr "Bawaan untuk yang baru"
 msgid "Easing"
 msgstr "Easing"
 
+msgid "These two pictures differ too much to flow into each other, so this is a short dissolve."
+msgstr ""
+
 msgid "This version does not know this transition and shows a dissolve. It stays in the project."
 msgstr "Versi ini tidak mengenal transisi ini dan menampilkan dissolve. Transisinya tetap ada di proyek."
 
@@ -10756,9 +11003,6 @@ msgstr "Gambar atau video dari proyek: klip baru muncul dulu di bagian yang gela
 
 msgid "The low tones in the middle, the same on both sides"
 msgstr "Nada rendah di tengah, sama di kedua sisi"
-
-msgid "Mirrored"
-msgstr "Dicerminkan"
 
 msgid "Both ways"
 msgstr "Dua arah"
@@ -10929,6 +11173,20 @@ msgstr "Redaman"
 
 msgid "Mass"
 msgstr "Massa"
+
+# ---------- ui/jumps.rs ----------
+
+msgid "One cut stays as it is, its two pictures differ too much"
+msgstr ""
+
+msgid "{n} cuts stay as they are, their two pictures differ too much"
+msgstr ""
+
+msgid "Nothing jumps here. Select two clips that touch"
+msgstr ""
+
+msgid "Only a cut inside of one recording can be hidden like this"
+msgstr ""
 
 # ---------- ui/keyframes/list.rs ----------
 
@@ -11501,9 +11759,6 @@ msgid "Nothing on the timeline needs credit"
 msgstr "Tidak ada yang wajib kredit di timeline"
 
 # ---------- ui/library/layouts.rs ----------
-
-msgid "Border"
-msgstr "Bingkai"
 
 msgid "Small pictures: {}"
 msgstr "Gambar kecil: {}"
@@ -15262,6 +15517,12 @@ msgstr "Seluruh video sekarang vertikal. Pilih Penuhi untuk klip lain, atau laca
 
 # ---------- ui/transcript.rs ----------
 
+msgid "Hide the jumps"
+msgstr ""
+
+msgid "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are"
+msgstr ""
+
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "Kamu bisa lanjut mengedit. Kata-katanya muncul di sini kalau sudah selesai."
 
@@ -16417,6 +16678,9 @@ msgstr " st"
 
 msgid "in "
 msgstr "dalam "
+
+msgid " /s"
+msgstr ""
 
 # ---------- model/emoji.rs ----------
 

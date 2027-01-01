@@ -5,11 +5,13 @@ mod blur;
 mod colour;
 mod cover;
 mod distort;
+mod edits;
 mod glitch;
 mod key;
 mod light;
 mod particles;
 mod repair;
+mod screens;
 mod shadow;
 mod stylise;
 mod time;
@@ -19,11 +21,13 @@ impl EffectKind {
     /// in the order lists show them, groups stay together. Materials are not in here, they are no effects.
     pub fn all() -> impl Iterator<Item = &'static EffectKind> {
         [
+            edits::ALL,
             colour::ALL,
             blur::ALL,
             light::ALL,
             stylise::ALL,
             glitch::ALL,
+            screens::ALL,
             time::ALL,
             distort::ALL,
             particles::ALL,
