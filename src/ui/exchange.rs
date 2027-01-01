@@ -235,7 +235,7 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     let fresh = same && !st.looks;
     ui.vertical(|ui| {
         // another program loses something else, the buttons below stay where they are
-        ui.set_min_height(190.0);
+        ui.set_min_height(room(ui));
         match &st.looked {
             None => _ = ui.weak(t!("Looking at the timeline...")),
             Some(l) => ui.add_enabled_ui(fresh, |ui| lost(l, ui)).inner,
@@ -274,6 +274,11 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     });
 }
 
+/// for what is lost, so that the buttons below stay on the screen
+fn room(ui: &Ui) -> f32 {
+    (ui.ctx().content_rect().height() - 460.0).clamp(125.0, 230.0)
+}
+
 /// What the other program does not get, each with the names of its clips.
 fn lost(l: &Preview, ui: &mut Ui) {
     let gone: Vec<_> = l.lost.iter().filter(|(l, _)| !l.fine()).collect();
@@ -283,7 +288,7 @@ fn lost(l: &Preview, ui: &mut Ui) {
     } else {
         ui.label(RichText::new(t!("Not everything goes along:")).color(theme::KEY));
         ui.add_space(2.0);
-        let room = (ui.ctx().content_rect().height() - 420.0).clamp(80.0, 230.0);
+        let room = room(ui) - 45.0;
         ScrollArea::vertical().max_height(room).auto_shrink([false, true]).show(ui, |ui| {
             for (what, names) in &gone {
                 ui.add(egui::Label::new(t!(what.text())).wrap());

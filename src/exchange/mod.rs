@@ -700,7 +700,7 @@ impl<'a> Cutting<'a> {
         }
         let fit = crate::render::fit(own.0, own.1, (p.w as f32, p.h as f32)).0 / own.0;
         let plain = Look { size: vec![(look.size[0].0, [fit; 2])], ..Look::still(look.size[0].0, look.blend) };
-        if !look.near(&plain) {
+        if !look.near(&plain) && c.kind != Kind::Adjust {
             self.lose(Lost::Place, x.shown);
         }
         item.look = Some(look);
