@@ -46,6 +46,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | who has to be named for a video | `p.credits(timeline)`, `credit_text` |
 | a small picture out of a file of a stranger | `packs::small_png`, it looks at the size before it makes room |
 | something dragged from the library that is fetched when it is let go | `library::Far` as the payload |
+| what somebody keeps in the library, with what they took from packs | `yours::list(ed)`, onto the timeline: `yours::put(ed, &kept, None)`, its picture: `yours::picture` |
 | hear a sound that is in no project | `freesound::hear(ed, number, \|\| probe(..))`, and `ed.freesound.heard(number, ..)` in every picture that shows it |
 | a file dialog | `ed.ask(Ask::...)` |
 | point at a button in the tutorial | `tutorial::spot(ui, name, rect)` where it is drawn, those of the toolbar and the player do so already. A step of a course is data in `ui/tutorial/first.rs`, one of a short lesson a branch in `lessons.rs`, see [A course](#a-course) |
