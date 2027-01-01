@@ -66,6 +66,6 @@ The rest is in [ROADMAP.md](../ROADMAP.md). What only film studios and teams nee
 
 ## How we work
 
-[START.md](START.md) for building, [LEAD.md](LEAD.md) for merging and releasing. After one changed line the tests are built in 13 seconds. `tools/try-linux.sh` and `tools/try-windows.sh` run everything at GitHub, `tools/shot.sh` opens the window and presses buttons by their names. The file version is 22, 23 is for recordings with notes of the mouse, edits and the animations of 0.5, the next thing an older rustcut can not read takes 24, in the order of the releases (17 and 18 were never used).
+[START.md](START.md) for building, [LEAD.md](LEAD.md) for merging and releasing. After one changed line in the window the tests are built in about 8 seconds on the busy build machine, below it in 16, see "Two crates" in [DECISIONS.md](DECISIONS.md). `tools/try-linux.sh` and `tools/try-windows.sh` run everything at GitHub, `tools/shot.sh` opens the window and presses buttons by their names. The file version is 22, 23 is for recordings with notes of the mouse, edits and the animations of 0.5, the next thing an older rustcut can not read takes 24, in the order of the releases (17 and 18 were never used).
 
 Only the owner can sign a release. Everything else can be done by anybody with a pull request.

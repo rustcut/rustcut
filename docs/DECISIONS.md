@@ -380,5 +380,15 @@ New ones go on top of their section. If you want to change one, bring a reason t
 
 - **Tests on a real Windows** run at GitHub for every change of the code, and on a Mac too. Wine let a broken file lock through that stopped all saving on Windows.
 - **Our own crate is not optimised while we work on it,** the libraries are. (December 2026) After one changed line the tests were built in 91 s, now in 13, and the window in 9 instead of 55: nearly all of that went into optimising the whole crate again, linking takes one second. The window plays as before, 14 pictures a second instead of 15 without a graphics card. Sums over sound and looking for people take four to twenty times as long, so all tests together, at GitHub and in `tools/check.sh`, run with `CARGO_PROFILE_DEV_OPT_LEVEL=1`, and so does whoever works on such a sum.
+- **Two crates, the window and everything below it,** (January 2027) in one package and one `src/`, so that no path, no section of a translation and no link moved. Seconds on the build machine with a load of 33 to 54, after one changed line:
+
+  | changed | tests before | now | program before | now |
+  |---|---|---|---|---|
+  | `ui/` | 21 | 8 | 14 | 7 |
+  | `render/` | 20 | 17 | 15 | 14 |
+  | `model/` | 21 | 16 | 14 | 15 |
+  | all of ours from nothing | 121 | 97 | 91 | 81 |
+
+  A third crate for `render/`, `export/` and what goes with them would help a change there by about six seconds more, and nothing else: of 700 commits 90 touched only these. It needs a package of its own, whose tests start in another folder, and ten tests of the lower folders use exports. Not worth it now.
 - **Features are split over people by area,** the foundation is built first and merged before others build on it.
 - **Mathematical exactness is checked, taste is checked by eye.** Both, not one of them.
