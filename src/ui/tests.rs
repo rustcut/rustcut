@@ -705,3 +705,26 @@ fn nothing_that_can_be_made_is_lost_in_a_file() {
     drop(ed);
     clear(&d);
 }
+
+#[test]
+fn a_cut_is_played_again_and_again_while_it_is_trimmed() {
+    let mut ed = Editor::new(Default::default(), Renderer::new(Gpu::headless().unwrap()));
+    let mut p = Project { next_id: 4, magnetic: false, ..Default::default() };
+    p.tracks[0].clips = [(1, 0), (2, 300), (3, 600)].map(|(id, start)| Clip::new(id, Kind::Adjust, start, 300)).into();
+    ed.replace_project(p, None);
+    ed.seek(330);
+    ed.act(Action::AroundCut);
+    let two = (ed.p.fps.f64() * 2.0).round() as i64;
+    assert_eq!((ed.around, ed.rate, ed.renderer.round), (Some(2), 1.0, None));
+    assert!((300 - two..300).contains(&ed.head()));
+    ed.edit().trim_start(2, 310, false);
+    ed.tick();
+    assert_eq!(ed.renderer.round, Some((310 - two, 310 + two)), "it goes along with the cut");
+    ed.act(Action::AroundCut);
+    assert_eq!((ed.around, ed.rate), (None, 0.0));
+    ed.act(Action::AroundCut);
+    ed.edit().delete(&[2].into(), false);
+    ed.tick();
+    ed.act(Action::Play);
+    assert_eq!((ed.around, ed.rate), (None, 0.0));
+}

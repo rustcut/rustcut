@@ -449,7 +449,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 - [x] Several takes in one place, changed with a key. *Select them and right click, then Alt+Left and Alt+Right. Compound clips can not be takes yet.*
 - [ ] Say how a file is to be read when it says it wrongly: frame rate, shape of its pixels, rotation, sound channels. *So far: rotation, pixels and comb lines, under Note and details of a file. Sound channels are chosen on the clip.*
 - [ ] Trim view and typing exact values anywhere. *So far: exact values can be typed everywhere, with sums.*
-- [ ] Play a few seconds around a cut, again and again while it is trimmed
+- [x] Play a few seconds around a cut, again and again while it is trimmed. *Shift+Space.*
 
 **Teams and many computers**
 - [ ] Shared projects on a network drive, with locks so nobody overwrites work

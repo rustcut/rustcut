@@ -6328,6 +6328,9 @@ msgstr "Закрыть промежутки на всех дорожках"
 msgid "Take away cuts that cut nothing"
 msgstr "Убрать лишние склейки"
 
+msgid "Play around the cut, again and again"
+msgstr "Крутить место вокруг склейки"
+
 msgid "Match the colours to the clip beside it"
 msgstr "Подогнать цвет под соседний клип"
 
@@ -6753,6 +6756,9 @@ msgstr "цвет метка"
 
 msgid "shared effects audio video"
 msgstr "общие эффекты звук видео"
+
+msgid "loop repeat preview edit trim playback"
+msgstr "петля повтор склейка подрезка просмотр"
 
 msgid "color colour grade same look camera similar copy tone balance"
 msgstr "цвет подогнать одинаковый камера похожий скопировать тон баланс"
@@ -7472,6 +7478,9 @@ msgstr "Как было при открытии"
 
 msgid "The files that were still being imported belong to the other project, so they were left out"
 msgstr "Файлы, которые ещё загружались, относятся к другому проекту и не добавлены"
+
+msgid "There is no cut here yet"
+msgstr "Здесь пока нет склеек"
 
 msgid "rustcut was updated to {now}"
 msgstr "rustcut обновлён до {now}"
