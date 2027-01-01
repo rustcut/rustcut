@@ -2,7 +2,8 @@
 //! of the computer. Recording itself is in src/capture, this shows it and puts the files on the timeline.
 use super::*;
 use crate::capture::{
-    Combo, Lens, Plan, Role, SMALL, Screen, Session, Shoot, State as Now, Taken, Watch, Webcam, free_space, screens, webcams, windows,
+    Combo, Lens, Plan, Role, SMALL, Screen, Session, Shoot, State as Now, Taken, Watch, Webcam, asks, can, choose, free_space, screens,
+    webcams, windows,
 };
 use crate::lang::text_in;
 use crate::ui::export::size_name;
@@ -18,7 +19,10 @@ pub struct State {
     windows: Vec<Screen>,
     webcams: Option<Vec<Webcam>>,
     /// a window, only until rustcut is closed: the next one with this name is another one
+    /// Where the desktop asks it is what was chosen there, a window or a screen
     window: Option<Screen>,
+    /// the desktop is asking
+    choosing: bool,
     from: Option<egui::Pos2>,
     looking: bool,
     /// what the screen and the webcam showed when they were chosen, those pictures are never written anywhere
@@ -82,17 +86,20 @@ impl Editor {
             return self.complain(tf!("{why} Switch it off to record without it."));
         }
         self.play(0.0);
+        let can = can();
+        let watch = Watch { mouse: c.zooms && can.clicks || c.spot && can.mouse, keys: c.keys && can.keys, all: c.all_keys };
         let plan = Plan {
             dir: self.recordings(),
-            screen: screen.map(|s| if s.window { s } else { s.part(c.part) }),
+            screen,
+            part: c.part,
             webcam,
             mic: c.voice.then(|| self.record.tape.clone()),
             computer: c.computer,
             fps: c.fps,
             cursor: c.cursor,
-            watch: (c.zooms || c.spot || c.keys).then_some(Watch { mouse: c.zooms || c.spot, keys: c.keys, all: c.all_keys }),
+            watch: (watch.mouse || watch.keys).then_some(watch),
             countdown: Duration::from_secs(c.countdown as u64),
-            key: Combo::read(keys::bound(&self.settings.keys, Action::RecordScreen)),
+            key: Combo::read(keys::bound(&self.settings.keys, Action::RecordScreen)).filter(|_| can.stop),
         };
         let (at, was) = (self.head(), self.p.clone());
         let (ctx, now, player, session) = (self.ctx.clone(), self.opened(), self.player.clone(), Session::default());
@@ -110,6 +117,9 @@ impl Editor {
     /// The files are closed, now they get their place.
     fn filmed(&mut self, r: Result<Option<Taken>, String>, opened: usize) {
         let Some(run) = self.record.screen.session.take() else { return };
+        if let Some(name) = run.session.state().chosen {
+            self.chosen_here(name);
+        }
         if run.away {
             self.ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
             self.ctx.send_viewport_cmd(ViewportCommand::Focus);
@@ -178,8 +188,43 @@ impl Editor {
             Msg::Do(Box::new(|ed| {
                 let s = &mut ed.record.screen;
                 // it may have been closed, or have another size now
-                s.window = s.window.take().and_then(|w| open.iter().find(|o| o.handle == w.handle).cloned());
+                if !asks() {
+                    s.window = s.window.take().and_then(|w| open.iter().find(|o| o.handle == w.handle).cloned());
+                }
                 (s.screens, s.windows, s.webcams, s.looking) = (Some(all), open, Some(cams), false);
+            }))
+        });
+    }
+
+    /// What the desktop calls it from now on. It is kept like the name of a screen, and opens it the next time.
+    fn chosen_here(&mut self, name: String) {
+        if let Some(w) = &mut self.record.screen.window {
+            w.name = name.clone();
+        }
+        self.settings.record.screen = name;
+    }
+
+    /// Let the desktop ask, and show what was chosen.
+    fn let_choose(&mut self) {
+        if std::mem::replace(&mut self.record.screen.choosing, true) {
+            return;
+        }
+        let cursor = self.settings.record.cursor;
+        self.spawn(move || {
+            let r = choose(cursor);
+            crate::capture::encoder();
+            Msg::Do(Box::new(move |ed| {
+                let s = &mut ed.record.screen;
+                s.choosing = false;
+                match r {
+                    Ok((screen, picture)) => {
+                        (s.look[0], s.blind[0]) = (Some((Lens::Screen(screen.clone()), Arc::new(picture))), None);
+                        s.window = Some(screen.clone());
+                        ed.settings.record.part = ALL;
+                        ed.chosen_here(screen.name);
+                    }
+                    Err(e) => s.blind[0] = Some(e),
+                }
             }))
         });
     }
@@ -219,6 +264,9 @@ fn chosen(ed: &Editor) -> Option<Screen> {
         return Some(w.clone());
     }
     let all = ed.record.screen.screens.as_ref()?.as_ref().ok()?;
+    if asks() {
+        return Some(Screen { name: ed.settings.record.screen.clone(), ..Default::default() });
+    }
     all.iter().find(|s| s.name == ed.settings.record.screen).or(all.first()).cloned()
 }
 
@@ -236,8 +284,13 @@ fn called(n: usize, s: &Screen) -> String {
 fn rate(screen: Option<Screen>, c: &Choice) -> f64 {
     let area = |[w, h]: [u32; 2]| w as f64 * h as f64;
     // a face in 1080p, and most cameras give 30 pictures a second
-    let pixels = screen.map_or(0.0, |s| area(if s.window { s } else { s.part(c.part) }.seen()) * c.fps as f64)
-        + if c.webcam { area([1920, 1080]) * 15.0 } else { 0.0 };
+    let seen = |s: Screen| match s.size {
+        // what the desktop will ask for
+        [0, 0] => [1920, 1080],
+        _ if s.window => s.seen(),
+        _ => s.part(c.part).seen(),
+    };
+    let pixels = screen.map_or(0.0, |s| area(seen(s)) * c.fps as f64) + if c.webcam { area([1920, 1080]) * 15.0 } else { 0.0 };
     let sound = |on: bool, wide: f64| if on { 48000.0 * wide } else { 0.0 };
     pixels * BITS / 8.0 + sound(c.voice, 3.0) + sound(c.computer, 6.0)
 }
@@ -252,7 +305,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
     let c = ed.settings.record.clone();
     let (screen, webcam) = (chosen(ed).filter(|_| c.desktop), camera(ed).filter(|_| c.webcam));
     if !on {
-        ed.look_at(0, screen.clone().map(Lens::Screen));
+        if !asks() {
+            ed.look_at(0, screen.clone().map(Lens::Screen));
+        }
         ed.look_at(1, webcam.clone().map(Lens::Webcam));
     }
     let pictures = [Role::Screen, Role::Webcam].map(|role| match &running {
@@ -294,8 +349,12 @@ fn choose_screen(ed: &mut Editor, ui: &mut Ui, now: Option<&Screen>) {
         }
         Some(Err(e)) => {
             said(ui, e);
+            if ui.button(t!("Look again")).clicked() {
+                ed.find_screens();
+            }
             return;
         }
+        Some(Ok(_)) if asks() => return ask_desktop(ed, ui),
         Some(Ok(all)) => all.clone(),
     };
     let mut names = all.iter().enumerate().map(|(i, s)| (called(i + 1, s), Some(s) == now)).collect::<Vec<_>>();
@@ -323,6 +382,43 @@ fn choose_screen(ed: &mut Editor, ui: &mut Ui, now: Option<&Screen>) {
     }
 }
 
+/// Where the desktop itself asks what may be recorded: what was chosen there, and the way to choose something else.
+fn ask_desktop(ed: &mut Editor, ui: &mut Ui) {
+    let s = &ed.record.screen;
+    let (known, again) = (s.window.as_ref(), !ed.settings.record.screen.is_empty());
+    let name = match known {
+        _ if s.choosing => t!("Your desktop is asking").to_string(),
+        Some(Screen { window, size: [w, h], .. }) if *window => tf!("A window, {w} x {h}"),
+        Some(Screen { size: [w, h], .. }) => tf!("A screen, {w} x {h}"),
+        None if again => t!("The same as the last time").into(),
+        None => t!("Nothing chosen yet").into(),
+    };
+    let (chosen, forgets, free) = (known.is_some(), known.is_some() && !again, !s.choosing);
+    let mut hit = false;
+    ui.horizontal(|ui| {
+        hit = ui.add_enabled(free, egui::Button::new(if chosen || again { t!("Choose another") } else { t!("Choose") })).clicked();
+        ui.label(name);
+    });
+    if let Some(e) = &ed.record.screen.blind[0] {
+        said(ui, e);
+    }
+    if !chosen && ed.settings.record.part != ALL {
+        ui.horizontal(|ui| {
+            ui.label(t!("Only a part of it"));
+            if ui.button(t!("All of it")).clicked() {
+                ed.settings.record.part = ALL;
+            }
+        });
+    }
+    if forgets {
+        let text = t!("Your desktop does not remember this, so it asks again when the recording begins.");
+        ui.add(egui::Label::new(RichText::new(text).weak()).wrap());
+    }
+    if hit {
+        ed.let_choose();
+    }
+}
+
 /// what makes a tutorial of it. Nobody looks at mouse or keys while these are off.
 fn tutorial(ed: &mut Editor, ui: &mut Ui) {
     // what can not be recorded says so itself
@@ -333,19 +429,32 @@ fn tutorial(ed: &mut Editor, ui: &mut Ui) {
     ui.add_space(4.0);
     ui.label(RichText::new(t!("For a tutorial")).color(theme::DIM));
     let row = ui.allocate_exact_size(vec2(ui.available_width(), theme::BAR), Sense::hover()).0;
-    match buttons(ui, row, [c.zooms, c.spot, c.keys], [true; 3]) {
+    let can = can();
+    let on = [c.zooms && can.clicks, c.spot && can.mouse, c.keys && can.keys];
+    match buttons(ui, row, on, [can.clicks, can.mouse, can.keys]) {
         Some(Aid::Zoom) => c.zooms = !c.zooms,
         Some(Aid::Mouse) => c.spot = !c.spot,
         Some(Aid::Keys) => c.keys = !c.keys,
         None => {}
     }
-    if c.zooms {
+    let missing = match can {
+        _ if can.keys => None,
+        _ if can.clicks => Some(t!(
+            "A Mac shows keys only to programs that may watch everything you type. rustcut does not ask for that, so there are none in the video."
+        )),
+        _ if can.mouse => Some(t!("On Wayland no program sees clicks and keys. The spot works, without rings on clicks.")),
+        _ => Some(t!("On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is.")),
+    };
+    if let Some(text) = missing {
+        ui.add(egui::Label::new(RichText::new(text).weak()).wrap());
+    }
+    if on[0] {
         let area = super::line(ui, t!("Closer"));
         ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
             crate::ui::widgets::slider(ui, egui::Slider::new(&mut c.zoom, ZOOMS).step_by(0.1).suffix(t!("x")));
         });
     }
-    if c.keys {
+    if on[2] {
         let area = super::line(ui, t!("Keys"));
         let all = [(t!("Shortcuts"), "", !c.all_keys), (text_in("keyboard", "All keys"), "", c.all_keys)];
         if let Some(i) = choice(ui, area, &all) {
@@ -436,7 +545,15 @@ fn film(ed: &mut Editor, ui: &mut Ui, pictures: [Option<Arc<Vec<u8>>>; 2], on: b
         }
     }
     if !on && ed.settings.record.desktop {
-        part(ed, ui, rect, r);
+        let blank = ed.record.screen.shown.iter().all(|s| s.is_none());
+        if asks() && blank && ed.record.screen.screens.as_ref().is_some_and(|s| s.is_ok()) {
+            empty(ui, rect, icons::MONITOR, "Choose a screen or a window", "Your desktop shows what there is");
+            if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                ed.let_choose();
+            }
+        } else {
+            part(ed, ui, rect, r);
+        }
     }
     if on {
         ui.painter().rect_stroke(rect, theme::ROUND, Stroke::new(2.0, theme::BAD), StrokeKind::Inside);
@@ -446,7 +563,7 @@ fn film(ed: &mut Editor, ui: &mut Ui, pictures: [Option<Arc<Vec<u8>>>; 2], on: b
 
 /// Dragged over the picture of a screen: only this part of it is recorded. A double click takes all of it again.
 fn part(ed: &mut Editor, ui: &Ui, rect: Rect, r: egui::Response) {
-    let Some(screen) = chosen(ed).filter(|s| !s.window) else { return };
+    let Some(screen) = chosen(ed).filter(|s| !s.window && s.size[0] > 0) else { return };
     // the picture has black beside it when it has another shape
     let size = vec2(screen.size[0] as f32, screen.size[1] as f32);
     let picture = Rect::from_center_size(rect.center(), size * (rect.width() / size.x).min(rect.height() / size.y));
@@ -526,7 +643,7 @@ fn button(ed: &mut Editor, ui: &mut Ui, running: &Option<Now>) {
     let line = match running {
         _ if key.is_empty() => t!("Set a key for \"Record the screen\" in the settings, it stops the recording from every program.").into(),
         Some(s) if s.deaf => tf!("Another program uses {key}. Come back here to stop, or set another key in the settings."),
-        _ if Combo::read(&key_of(ed)).is_none() => tf!("{key} only works while rustcut is in front."),
+        _ if !can().stop || Combo::read(&key_of(ed)).is_none() => tf!("{key} only works while rustcut is in front."),
         _ => tf!("{key} stops it, whatever program is in front."),
     };
     ui.add(egui::Label::new(RichText::new(line).color(theme::DIM)).wrap());
@@ -627,7 +744,7 @@ pub fn badge(ed: &Editor, ctx: &Context) {
         .with_always_on_top();
     // on the main screen when a window is recorded, not on the window
     let main = || ed.record.screen.screens.as_ref()?.as_ref().ok()?.first().cloned();
-    if let Some(s) = chosen(ed).filter(|s| !s.window).or_else(main) {
+    if let Some(s) = chosen(ed).filter(|s| !s.window).or_else(main).filter(|s| s.size[0] > 0) {
         let end = vec2(s.at[0] as f32 + s.size[0] as f32, s.at[1] as f32 + s.size[1] as f32) / ctx.pixels_per_point();
         look = look.with_position((end - size - vec2(24.0, 64.0)).to_pos2());
     }

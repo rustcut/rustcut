@@ -171,12 +171,23 @@ impl Watcher {
         let end = Arc::new(AtomicBool::new(false));
         let over = end.clone();
         let job = std::thread::spawn(move || {
-            let mut eyes = Eyes::open(screen, watch.keys)?;
             let mut notes = Notes::new(watch);
+            let mut eyes = None;
+            let told = screen.cast.clone().filter(|_| crate::capture::asks());
+            if told.is_none() {
+                eyes = Some(Eyes::open(screen.clone(), watch.keys)?);
+            }
             while !over.load(Relaxed) {
-                let (look, t) = (eyes.look(), wall() - zero);
+                let look = match (&told, &mut eyes) {
+                    // all there is: the place of the mouse, which comes beside the pictures
+                    (Some(cast), _) => {
+                        cast.spot(&screen).map(|spot| Look { spot, button: false, down: [false; 256], mods: Mods::default() })
+                    }
+                    (_, eyes) => eyes.as_mut().and_then(|e| e.look()),
+                };
+                let t = wall() - zero;
                 if let Some(look) = look {
-                    notes.look(t, look, &|code| eyes.key(code));
+                    notes.look(t, look, &|code| eyes.as_ref().and_then(|e| e.key(code)));
                 }
                 std::thread::sleep(Duration::from_millis(5));
             }

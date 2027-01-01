@@ -1,5 +1,7 @@
 //! What can be recorded, the key that ends a recording while another program is in front, and programs that end with us.
+use crate::capture::cast::{Cast, asks};
 use std::process::Child;
+use std::sync::Arc;
 
 /// a screen or a window, in pixels of the whole desktop
 #[derive(Clone, PartialEq, Debug, Default)]
@@ -14,6 +16,8 @@ pub struct Screen {
     pub main: bool,
     /// how many pixels are left out at the left, above, at the right and below
     pub crop: [u32; 4],
+    /// where its pictures come from when ffmpeg can not get them itself
+    pub cast: Option<Arc<Cast>>,
 }
 
 impl Screen {
@@ -35,7 +39,7 @@ impl Screen {
 
 /// All windows one could record, those of rustcut are not among them.
 pub fn windows() -> Vec<Screen> {
-    let mut all = if screens().is_ok() { system::windows() } else { vec![] };
+    let mut all = if !asks() && screens().is_ok() { system::windows() } else { vec![] };
     all.retain(|w| w.size[0] >= 64 && w.size[1] >= 64 && !w.name.trim().is_empty());
     all.sort_by_key(|w| w.name.to_lowercase());
     all
@@ -84,13 +88,32 @@ impl Combo {
     }
 }
 
-pub use system::{Listener, together};
+pub use system::{Listener, can, together};
+
+/// What this system tells about what one does while the screen is recorded.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Can {
+    /// where the mouse is
+    pub mouse: bool,
+    pub clicks: bool,
+    pub keys: bool,
+    /// a key that stops the recording while another program is in front
+    pub stop: bool,
+}
+
+impl Can {
+    const ALL: Can = Can { mouse: true, clicks: true, keys: true, stop: true };
+}
 
 #[cfg(windows)]
 mod system {
     use super::*;
     use std::ffi::c_void;
     use std::sync::OnceLock;
+
+    pub fn can() -> Can {
+        Can::ALL
+    }
 
     #[repr(C)]
     struct Info {
@@ -246,19 +269,26 @@ mod system {
 #[cfg(all(unix, not(target_os = "macos")))]
 mod system {
     use super::*;
+    use crate::capture::cast::portal;
+    use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
     use x11rb::connection::Connection;
     use x11rb::protocol::Event;
     use x11rb::protocol::randr::ConnectionExt as _;
     use x11rb::protocol::xproto::{AtomEnum, ConnectionExt as _, GrabMode, MapState, ModMask};
     use x11rb::rust_connection::RustConnection;
 
+    /// whether the desktop said where the mouse is, when it was asked the last time
+    static MOUSE: AtomicBool = AtomicBool::new(false);
+
+    pub fn can() -> Can {
+        if asks() { Can { mouse: MOUSE.load(Relaxed), clicks: false, keys: false, stop: false } } else { Can::ALL }
+    }
+
     pub fn screens() -> Result<Vec<Screen>, String> {
-        let has = |k: &str| std::env::var(k).unwrap_or_default();
-        if has("XDG_SESSION_TYPE") == "wayland" || !has("WAYLAND_DISPLAY").is_empty() {
-            return Err(t!(
-                "This desktop runs on Wayland, where rustcut can't record the screen yet. Log in with an X11 (Xorg) session to do that."
-            )
-            .into());
+        if asks() {
+            MOUSE.store(portal::there()?, Relaxed);
+            // what it is the user says later, in a window of his desktop
+            return Ok(vec![Screen::default()]);
         }
         let ask = || -> Result<Vec<Screen>, Box<dyn std::error::Error>> {
             let (x, n) = x11rb::connect(None)?;

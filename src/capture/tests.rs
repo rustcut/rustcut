@@ -12,6 +12,7 @@ fn plan(dir: PathBuf, mic: Option<Tape>) -> Plan {
     Plan {
         dir,
         screen: None,
+        part: [0.0, 0.0, 1.0, 1.0],
         webcam: None,
         mic,
         computer: false,
@@ -442,4 +443,33 @@ mod notes {
         // the second one is outside
         assert_eq!(seen.1, [[0.5, 0.5], [-0.1875, -0.4444]]);
     }
+}
+
+/// By hand in a session with Wayland and a portal: `cargo test the_screen_of_wayland -- --ignored --nocapture`. `RUSTCUT_SHOW` keeps
+/// what it recorded in that folder.
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore]
+fn the_screen_of_wayland() {
+    assert!(asks(), "this is no Wayland");
+    println!("{:?} {:?}", screens().unwrap(), can());
+    let d = std::env::var_os("RUSTCUT_SHOW").map_or_else(|| dir("wayland"), PathBuf::from);
+    let (first, small) = choose(true).unwrap();
+    println!("chosen {first:?}, mean of the picture {}", small.iter().map(|v| *v as u64).sum::<u64>() / small.len() as u64);
+    let session = Session::default();
+    let other = session.clone();
+    std::thread::spawn(move || {
+        while other.state().since.is_none() {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        std::thread::sleep(Duration::from_secs(4));
+        other.stop();
+    });
+    let screen = Some(first.clone());
+    let plan = Plan { screen, watch: Some(Watch { mouse: true, keys: false, all: false }), ..plan(d, None) };
+    let begin = Instant::now();
+    let t = session.run(plan, &Player::new(Bank::default()), &|| ()).unwrap().unwrap();
+    println!("{:.1?} {:?} {:?}", begin.elapsed(), t, session.state().chosen);
+    let m = &t.parts[0].media;
+    assert!(m.dur > 4.0 && [m.w, m.h] == first.size && t.trouble.is_empty());
 }
