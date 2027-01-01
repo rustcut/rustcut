@@ -25,7 +25,8 @@ pub(super) fn show(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &mut egui::Ui, 
         if t.goal && !t.lock {
             ui.painter().rect_filled(r.with_max_x(r.left() + 3.0).shrink2(vec2(0.0, 1.0)), 0.0, theme::accent());
         }
-        let head = ui.interact(r, id, Sense::CLICK);
+        let head = ui.interact(r, id, Sense::click());
+        super::keyed::head(&p, i, &head);
 
         ui.spacing_mut().item_spacing.x = 1.0;
         if let Some((_, name)) = v.rename.as_mut().filter(|r| r.0 == i) {

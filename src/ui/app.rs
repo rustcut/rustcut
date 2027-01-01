@@ -7,7 +7,7 @@ use crate::ui::preview::Screen;
 use crate::ui::widgets::{self, item};
 use crate::ui::workspace::Workspace;
 use crate::ui::{
-    Action, Drop, Editor, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, search, settings,
+    Action, Drop, Editor, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, reach, search, settings,
     speech, theme, trouble, tutorial, updating,
 };
 use crate::update::State;
@@ -257,6 +257,7 @@ impl App {
             let part = ed.export.progress().map(|p| Doing::Exporting((p * 100.0) as u8));
             Now { doing: part.unwrap_or(self.space.doing()), video: ed.p.fps.secs(ed.p.duration()) }
         }));
+        reach::keys(ed, &ctx);
         // the second stroke of a sequence is nobody else's
         if ed.strokes.is_none() {
             ed.tutorial_keys();
@@ -272,7 +273,12 @@ impl App {
             egui::CentralPanel::no_frame().show(ui, |ui| preview::show(ed, &mut self.screen, ui));
             self.space.windows(ed, &mut self.screen, &ctx);
         } else {
-            egui::Panel::top("bar").show_separator_line(false).show(ui, |ui| bar(ed, &mut self.space, ui));
+            egui::Panel::top("bar").show_separator_line(false).show(ui, |ui| {
+                let from = reach::from(ui);
+                bar(ed, &mut self.space, ui);
+                reach::together(ui, from, None);
+                reach::part(ui, from);
+            });
             ui.painter().rect_filled(ui.available_rect_before_wrap(), 0.0, theme::BACK);
             ui.add_space(3.0);
             if let Some(p) = ed.show_panel.take() {
@@ -347,6 +353,7 @@ impl App {
             });
             up += r.response.rect.height() + 4.0;
         }
+        reach::show(&ctx);
         ed.settle();
         if ed.tried && ed.trial.is_none() {
             ctx.request_repaint(); // the player still shows what was tried on

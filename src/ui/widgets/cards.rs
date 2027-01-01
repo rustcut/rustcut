@@ -1,6 +1,6 @@
 //! Cards of the library: a grid of them, the click that adds one, and the copy that follows the mouse.
 use super::{chip, elide, fitting, icons};
-use crate::ui::theme;
+use crate::ui::{reach, theme};
 use eframe::egui::{self, Id, Painter, PointerButton, Pos2, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
 /// `count` things next to each other, as many per line as fit. Only those on screen are asked for.
@@ -10,6 +10,7 @@ pub fn grid(ui: &mut Ui, count: usize, narrowest: f32, height: impl Fn(f32) -> f
     let columns = ((wide + GAP) / (narrowest + GAP)).floor().max(1.0) as usize;
     let w = ((wide + GAP) / columns as f32 - GAP).floor();
     let h = height(w);
+    let from = reach::from(ui);
     egui::ScrollArea::vertical().auto_shrink(false).show_rows(ui, h, count.div_ceil(columns), |ui, rows| {
         for row in rows {
             let (line, _) = ui.allocate_exact_size(vec2(wide, h), Sense::hover());
@@ -21,6 +22,7 @@ pub fn grid(ui: &mut Ui, count: usize, narrowest: f32, height: impl Fn(f32) -> f
             }
         }
     });
+    reach::together(ui, from, None);
 }
 
 /// A thing of the library with its picture and name.
@@ -91,7 +93,12 @@ pub fn adds(ui: &Ui, r: &Response, one: bool, pic: Rect) -> bool {
         }
     }
     // a key can not click twice
-    r.double_clicked() || r.clicked() && !r.clicked_by(PointerButton::Primary)
+    r.double_clicked() || by_key(r)
+}
+
+/// pressed with Enter, or by a screen reader
+pub fn by_key(r: &Response) -> bool {
+    r.clicked() && !r.clicked_by(PointerButton::Primary)
 }
 
 /// Of a double click only the first one counts, or everybody who is used to those gets two of everything.

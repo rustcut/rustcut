@@ -216,20 +216,10 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui) {
     ed.focus_text = false;
 }
 
-/// what is selected, with a small picture, and what can be done with all its values at once
-fn title(ed: &mut Editor, ui: &mut egui::Ui, sel: &Sel) {
-    let (p, mine) = (ed.p.clone(), meant(ed));
-    let clips: Vec<&Clip> = p.tracks.iter().flat_map(|t| &t.clips).filter(|c| mine.contains(&c.id)).collect();
-    let Some(&first) = clips.first() else { return };
-    let mut rect = row::line(ui, 36.0);
-    // the name is worth more than the picture
-    let pic = if rect.width() < 260.0 { Rect::NOTHING } else { row::take(&mut rect, 58.0).with_max_x(rect.left() - row::GAP) };
-    let pic = Rect::from_center_size(pic.center(), vec2(58.0, 33.0));
-    let paint = ui.painter().with_clip_rect(pic.intersect(ui.clip_rect()));
-    let media = p.media_of(first);
-    let strip = ed.tiles(first).filter(|_| media.is_none_or(|m| m.video));
-    let (fill, sign, kind) = match (&first.kind, media) {
-        (Kind::Text(_), _) if text::is_emoji(first) => (theme::TEXT_CLIP, icons::SMILEY, t!("Emoji")),
+/// the colour, the sign and the word for what a clip is
+pub fn kind(p: &Project, c: &Clip) -> (egui::Color32, &'static str, &'static str) {
+    match (&c.kind, p.media_of(c)) {
+        (Kind::Text(_), _) if text::is_emoji(c) => (theme::TEXT_CLIP, icons::SMILEY, t!("Emoji")),
         (Kind::Text(_), _) => (theme::TEXT_CLIP, icons::TEXT_T, t!("Text")),
         (Kind::Adjust, _) => (theme::ADJUST_CLIP, icons::CIRCLE_HALF, t!("Works on everything below")),
         (Kind::Visual(_), _) => (theme::AUDIO_CLIP, icons::WAVEFORM, t!("Visualiser")),
@@ -244,7 +234,22 @@ fn title(ed: &mut Editor, ui: &mut egui::Ui, sel: &Sel) {
         (_, Some(m)) if !m.video => (theme::AUDIO_CLIP, icons::WAVEFORM, t!("Sound")),
         (_, Some(m)) if m.still => (theme::VIDEO_CLIP, icons::IMAGE, t!("Picture")),
         _ => (theme::VIDEO_CLIP, icons::FILM_STRIP, t!("Video")),
-    };
+    }
+}
+
+/// what is selected, with a small picture, and what can be done with all its values at once
+fn title(ed: &mut Editor, ui: &mut egui::Ui, sel: &Sel) {
+    let (p, mine) = (ed.p.clone(), meant(ed));
+    let clips: Vec<&Clip> = p.tracks.iter().flat_map(|t| &t.clips).filter(|c| mine.contains(&c.id)).collect();
+    let Some(&first) = clips.first() else { return };
+    let mut rect = row::line(ui, 36.0);
+    // the name is worth more than the picture
+    let pic = if rect.width() < 260.0 { Rect::NOTHING } else { row::take(&mut rect, 58.0).with_max_x(rect.left() - row::GAP) };
+    let pic = Rect::from_center_size(pic.center(), vec2(58.0, 33.0));
+    let paint = ui.painter().with_clip_rect(pic.intersect(ui.clip_rect()));
+    let media = p.media_of(first);
+    let strip = ed.tiles(first).filter(|_| media.is_none_or(|m| m.video));
+    let (fill, sign, kind) = kind(&p, first);
     let baked = media.and_then(|m| ed.bake_stage(m)).map(|s| match s {
         Stage::Ready(size) => tf!("Baked, {}", size_name(size)),
         Stage::Bakes(part) => tf!("Baking, {} %", (part * 100.0) as u32),

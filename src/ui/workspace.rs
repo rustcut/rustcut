@@ -6,8 +6,8 @@ use crate::ui::settings::config_dir;
 use crate::ui::shared::{Lists, Was, merge};
 use crate::ui::widgets::{icon_button, icons, tab};
 use crate::ui::{
-    Action, Editor, captions, history, inspector, keyframes, keys, library, loudness, mixer, prompter, record, scopes, source, spectrum,
-    templates, theme, timeline, transcript, transport, tutorial,
+    Action, Editor, captions, history, inspector, keyframes, keys, library, loudness, mixer, prompter, reach, record, scopes, source,
+    spectrum, templates, theme, timeline, transcript, transport, tutorial,
 };
 use eframe::egui::{self, Color32, Frame, Margin, Role, Sense, Stroke, Ui, WidgetInfo, WidgetText, vec2};
 use egui_tiles::{
@@ -856,8 +856,9 @@ impl Behavior<Panel> for Panes<'_> {
         let ed = &mut *self.ed;
         ui.painter().rect_filled(ui.max_rect(), 0.0, theme::PANEL);
         tutorial::spot(ui, panel.name(), ui.max_rect());
-        // keys act on the source or on the timeline, whichever was clicked last
-        let clicked = ui.input(|i| i.pointer.any_pressed()) && ui.rect_contains_pointer(ui.max_rect());
+        let (from, before) = (reach::from(ui), ed.reached);
+        // keys act on the source or on the timeline, whichever was clicked last, or got the keyboard
+        let clicked = ui.input(|i| i.pointer.any_pressed()) && ui.rect_contains_pointer(ui.max_rect()) || before == Some(*panel);
         ed.use_panel(ui.ctx(), *panel, clicked);
         if clicked {
             match panel {
@@ -892,6 +893,11 @@ impl Behavior<Panel> for Panes<'_> {
                 egui::Panel::bottom("transport").show_separator_line(false).show(ui, |ui| transport::show(ed, ui));
                 preview::show(ed, self.screen, ui);
             }
+        }
+        if reach::part(ui, from) {
+            ed.reached = Some(*panel);
+        } else if before == Some(*panel) {
+            ed.reached = None;
         }
         UiResponse::None
     }

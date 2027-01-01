@@ -7,7 +7,7 @@ use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_
 use crate::ui::files::Pick;
 use crate::ui::widgets::{big, dropdown, icon_button, icons, main, modal, ring, room, scrolls, window};
 use crate::ui::workspace::Panel;
-use crate::ui::{Action, Editor, Settings, export, fetching, keys, mcp, theme, updating};
+use crate::ui::{Action, Editor, Settings, export, fetching, keys, mcp, reach, theme, updating};
 use crate::update::{self, Channel, State};
 use eframe::egui::{self, Align, DragValue, Layout, RichText, TextEdit, Ui, vec2};
 use std::cell::RefCell;
@@ -136,7 +136,8 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             ui.horizontal_top(|ui| {
                 ui.vertical(|ui| {
                     ui.set_width(140.0);
-                    ui.add(TextEdit::singleline(&mut v.search).hint_text(t!("Search")).desired_width(132.0));
+                    let r = ui.add(TextEdit::singleline(&mut v.search).hint_text(t!("Search")).desired_width(132.0));
+                    reach::named(r, t!("Search"));
                     ui.add_space(6.0);
                     for (s, name) in Section::ALL {
                         let on = v.section == s && v.search.is_empty();

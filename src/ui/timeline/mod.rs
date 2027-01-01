@@ -1,8 +1,10 @@
 mod clips;
 mod drag;
 mod headers;
+mod keyed;
 mod line;
 mod menu;
+mod nudge;
 mod overview;
 mod ruler;
 mod speed;
@@ -11,12 +13,13 @@ mod toolbar;
 pub use clips::{thumbs, wave};
 pub use drag::{Level, magnet};
 pub use menu::{colors, select};
+pub use nudge::{Nudge, nudge, nudged};
 pub use toolbar::change as change_toolbar;
 
 use crate::model::*;
 use crate::ui::transport::timecode;
 use crate::ui::widgets::{self, icons};
-use crate::ui::{Editor, theme, tutorial};
+use crate::ui::{Editor, reach, theme, tutorial};
 use drag::Drag;
 use eframe::egui::{self, Pos2, Rect, Response, Sense, Stroke, pos2, vec2};
 use std::collections::BTreeSet;
@@ -73,6 +76,8 @@ struct View {
     swap: Option<Id>,
     /// `ed.p` holds something from the library that was not let go yet
     dropping: bool,
+    /// clips are being added to the selection with keys, so arrows leave it alone
+    picking: bool,
     /// it was let go just now, on a track that may be new and half out of sight
     dropped: bool,
 }
@@ -144,7 +149,9 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui) {
 fn inside(ed: &mut Editor, ui: &mut egui::Ui) {
     let id = egui::Id::unique("timeline");
     let mut v = ui.data_mut(|d| d.remove_temp::<View>(id)).unwrap_or_default();
+    let from = reach::from(ui);
     toolbar::show(ed, ui);
+    reach::together(ui, from, None);
     crate::ui::lines::line(ed, ui);
     crate::ui::alike::bar(ed, ui);
 
@@ -160,6 +167,9 @@ fn inside(ed: &mut Editor, ui: &mut egui::Ui) {
     let bar = ui.interact(above, id.with("ruler"), sense);
     let area = ui.interact(rect, id.with("lanes"), sense);
     let strip = ui.interact(whole, id.with("strip"), sense);
+    for (r, name) in [(&bar, t!("Ruler")), (&area, t!("Timeline")), (&strip, t!("Overview of the whole video"))] {
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Pane, true, name));
+    }
 
     tutorial::spot(ui, "ruler", above);
 
@@ -177,10 +187,13 @@ fn inside(ed: &mut Editor, ui: &mut egui::Ui) {
 
     // everything above may have moved things, so the picture is drawn from fresh numbers
     let l = Lanes::new(ed, &v, rect);
+    let from = reach::from(ui);
     headers::show(ed, &mut v, &l, ui, heads);
+    reach::together(ui, from, None);
     ui.painter().rect_filled(rect, 0.0, theme::BACK);
     crate::ui::library::materials::refresh(ed);
     clips::paint(ed, &v, &l, ui);
+    keyed::show(ed, &mut v, &l, ui);
     line::heads(ed, &l, ui, heads);
     line::show(ed, &mut v, &l, ui);
     out_of_sight(ed, &mut v, &l, ui, heads);

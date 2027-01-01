@@ -14,6 +14,7 @@ mod fitting_tests;
 mod footage_tests;
 mod highlight_tests;
 mod keys_tests;
+mod reach_tests;
 mod rough_tests;
 mod transcript_tests;
 mod tutorial_tests;
@@ -31,6 +32,11 @@ struct Walk {
     place: String,
     english: BTreeMap<String, String>,
     cut: BTreeMap<String, String>,
+    /// what can be clicked or has the keyboard and says nothing to a screen reader, when accesskit is on
+    nameless: BTreeMap<String, String>,
+    /// the name of everything in the last picture
+    labels: BTreeMap<egui::accesskit::NodeId, String>,
+    nodes: Vec<(egui::accesskit::NodeId, egui::accesskit::Node)>,
     /// all there was to read
     seen: BTreeSet<String>,
     /// what microphones and the like are called on this computer, nobody translates that
@@ -64,6 +70,7 @@ impl Walk {
     fn new(p: Project, size: egui::Vec2) -> Walk {
         let ctx = egui::Context::default();
         theme::apply(&ctx);
+        ctx.enable_accesskit();
         ctx.all_styles_mut(|s| (s.interaction.tooltip_delay, s.interaction.show_tooltips_only_when_still) = (0.0, false));
         let gpu = Gpu::headless().unwrap();
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
@@ -100,6 +107,9 @@ impl Walk {
             place: String::new(),
             english: BTreeMap::new(),
             cut: BTreeMap::new(),
+            nameless: BTreeMap::new(),
+            labels: BTreeMap::new(),
+            nodes: vec![],
             seen: BTreeSet::new(),
             devices: crate::audio::mics().into_iter().map(|m| m.name).filter(|n| !n.trim().is_empty()).collect(),
         };
@@ -121,6 +131,11 @@ impl Walk {
         let mut out = self.ctx.run_ui(input, |ui| app.draw(ui));
         out.textures_delta.clear();
         self.cursor = out.platform_output.cursor_icon;
+        if let Some(update) = out.platform_output.accesskit_update {
+            let name = |n: &egui::accesskit::Node| n.label().or(n.value()).unwrap_or_default().to_string();
+            self.labels = update.nodes.iter().map(|(id, n)| (*id, name(n))).collect();
+            self.nodes = update.nodes;
+        }
         self.now.clear();
         for s in &out.shapes {
             self.read(&s.shape, s.clip_rect);
@@ -128,6 +143,28 @@ impl Walk {
         for (i, (a, at, clip)) in self.now.iter().enumerate() {
             for (b, _, _) in self.now[i + 1..].iter().filter(|b| b.2 == *clip && b.1.shrink2(vec2(2.0, 4.0)).intersects(*at)) {
                 tell("lies on each other", &format!("{a} / {b}"), &self.place, &mut self.cut);
+            }
+        }
+    }
+    /// what has no name, in the last picture. Before, a menu was only being measured
+    fn names(&mut self) {
+        let nodes = std::mem::take(&mut self.nodes);
+        let of: BTreeMap<_, _> = nodes.iter().map(|(id, n)| (*id, n)).collect();
+        let all: Vec<Vec<egui::WidgetRect>> = self.ctx.viewport(|v| v.prev_pass.widgets.layers().map(|l| l.1.to_vec()).collect());
+        let wants = |w: &egui::WidgetRect, all: &[egui::WidgetRect]| {
+            (w.sense.senses_click() || w.sense.is_focusable()) && w.interact_rect.is_positive() && !crate::ui::reach::only_frame(w, all)
+        };
+        for w in all.iter().flat_map(|l| l.iter().filter(|w| wants(w, l))) {
+            let node = of.get(&w.id.accesskit_id());
+            let role = node.map(|n| n.role());
+            if matches!(role, Some(egui::Role::Window | egui::Role::Dialog)) {
+                continue;
+            }
+            let name = node.and_then(|n| n.label().or(n.value()).or(n.placeholder())).unwrap_or_default();
+            if !name.contains(|c: char| c.is_alphanumeric()) {
+                let r = w.interact_rect;
+                let what = format!("{role:?} {name:?} {:.0}x{:.0}", r.width(), r.height());
+                tell("has no name", &what, &format!("{}, at {:.0} {:.0}", self.place, r.left(), r.top()), &mut self.nameless);
             }
         }
     }
@@ -170,6 +207,7 @@ impl Walk {
     fn look(&mut self, place: &str) {
         self.place = place.into();
         (0..3).for_each(|_| self.frame(vec![]));
+        self.names();
     }
     fn go(&mut self, to: Pos2) {
         self.mouse = to;
@@ -468,14 +506,29 @@ fn folders_are_no_english() {
     assert!(is("Folder") && is("Папка: here") && !is("Папка"));
 }
 
+/// what is still English and what has no name, after one walk for both tests
+fn walked() -> &'static [BTreeMap<String, String>; 2] {
+    static FOUND: std::sync::OnceLock<[BTreeMap<String, String>; 2]> = std::sync::OnceLock::new();
+    FOUND.get_or_init(|| {
+        let d = dir("walk");
+        let p = film(&d);
+        let mut w = walk(&p, vec2(1600.0, 900.0), None);
+        let found = [std::mem::take(&mut w.english), std::mem::take(&mut w.nameless)];
+        drop(w);
+        clear(&d);
+        found
+    })
+}
+
+#[test]
+fn a_screen_reader_has_a_name_for_everything() {
+    let nameless = &walked()[1];
+    assert!(nameless.is_empty(), "these need a widget_info: {nameless:#?}");
+}
+
 #[test]
 fn everything_is_translated() {
-    let d = dir("walk");
-    let p = film(&d);
-    let mut w = walk(&p, vec2(1600.0, 900.0), None);
-    let english = std::mem::take(&mut w.english);
-    drop(w);
-    clear(&d);
+    let english = &walked()[0];
     let ours = |t: &&String| "zoom".starts_with(t.as_str());
     let english: Vec<_> = english.keys().filter(|t| !ours(t)).collect();
     assert!(english.is_empty(), "still English, see docs/RECIPES.md, A text on the screen: {english:#?}");

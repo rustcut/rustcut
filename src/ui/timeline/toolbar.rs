@@ -214,7 +214,7 @@ pub(super) fn show(ed: &mut Editor, ui: &mut Ui) {
             (middle..tools.len()).rev().for_each(|i| one(ed, ui, i));
             // the free place between both ends has the menu too
             let (rect, _) = ui.allocate_exact_size(ui.available_size().max(vec2(0.0, 0.0)), Sense::hover());
-            ui.interact(rect, changing().with("free"), Sense::click())
+            ui.interact(rect, changing().with("free"), Sense::CLICK)
         })
         .inner
     });

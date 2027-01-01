@@ -1,6 +1,6 @@
 //! Buttons, toggles, tabs and windows the interface is built from.
 use super::{fitting, icons};
-use crate::ui::{Action, Editor, theme};
+use crate::ui::{Action, Editor, reach, theme};
 use eframe::egui::text::LayoutJob;
 use eframe::egui::{
     self, Align, Align2, Button, Color32, ComboBox, Context, FontId, Id, Layout, Painter, Pos2, Rect, Response, RichText, Role, Sense,
@@ -31,6 +31,7 @@ pub fn icon_at(ui: &Ui, rect: Rect, id: Id, icon: &str, on: Option<bool>, name: 
     let on = on == Some(true);
     let color = under(ui.painter(), rect, &r, on, Color32::TRANSPARENT);
     icons::paint(ui.painter(), rect.center(), icon, icons::SIZE, color, on);
+    reach::says(&r, name);
     r
 }
 
@@ -39,6 +40,7 @@ pub fn play_at(ui: &Ui, rect: Rect, id: Id, icon: &str, name: &str) -> Response 
     r.widget_info(|| WidgetInfo::labeled(Role::Button, ui.is_enabled(), t!(name)));
     under(ui.painter(), rect, &r, false, Color32::TRANSPARENT);
     icons::paint(ui.painter(), rect.center(), icon, 22.0, theme::TEXT, true);
+    reach::says(&r, t!(name));
     r
 }
 
@@ -107,6 +109,7 @@ pub fn choice(ui: &Ui, rect: Rect, items: &[(&str, &str, bool)]) -> Option<usize
     wide.iter_mut().for_each(|w| *w = if fits { even } else { *w / sum * rect.width() });
     let mut left = rect.left();
     let mut hit = None;
+    let (from, mut first) = (reach::from(ui), None);
     ui.painter().rect_filled(rect, theme::ROUND, theme::BACK);
     for (i, &(sign, hint, on)) in items.iter().enumerate() {
         let icon = icons::is(sign);
@@ -116,6 +119,10 @@ pub fn choice(ui: &Ui, rect: Rect, items: &[(&str, &str, bool)]) -> Option<usize
         let r = ui.interact(cell, ui.scope_id().with(name), Sense::click());
         let (name, hint) = (t!(name), t!(hint));
         r.widget_info(|| WidgetInfo::selected(Role::Button, true, on, name));
+        first = first.or(on.then_some(r.id));
+        if icon {
+            reach::says(&r, name);
+        }
         // only what is on has a ground, or the one under the mouse would look chosen too
         if on || r.is_pointer_button_down_on() {
             ui.painter().rect_filled(cell.shrink2(vec2(0.5, 0.0)), theme::ROUND, theme::ON);
@@ -131,6 +138,7 @@ pub fn choice(ui: &Ui, rect: Rect, items: &[(&str, &str, bool)]) -> Option<usize
             hit = Some(i);
         }
     }
+    reach::together(ui, from, first);
     hit
 }
 
@@ -179,7 +187,15 @@ fn tabs_in_rows(ui: &mut Ui, tabs: &[(&str, Option<&str>)], words: &[f32], first
 }
 
 /// Tabs over a panel; returns the clicked one. Words go into two rows when they do not fit in one.
-pub fn tabs(ui: &mut Ui, tabs: &[(&str, Option<&str>)], open: usize) -> Option<usize> {
+pub fn tabs(ui: &mut Ui, all: &[(&str, Option<&str>)], open: usize) -> Option<usize> {
+    let from = reach::from(ui);
+    let hit = tabs_in(ui, all, open);
+    let on = all.get(open).map(|t| ui.scope_id().with(("tab", t.0)));
+    reach::together(ui, from, on);
+    hit
+}
+
+fn tabs_in(ui: &mut Ui, tabs: &[(&str, Option<&str>)], open: usize) -> Option<usize> {
     let have = tabs.iter().all(|t| t.1.is_some());
     let wide =
         |ui: &Ui, word: &str, font| ui.painter().layout_no_wrap(crate::lang::text_in("tab", word).into(), font, theme::TEXT).size().x;
@@ -269,7 +285,9 @@ pub fn slider(ui: &mut Ui, s: egui::Slider) -> Response {
         for w in [&mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active] {
             (w.bg_fill, w.fg_stroke.width) = (theme::HOVER, 4.0);
         }
-        ui.add(s)
+        let r = ui.add(s);
+        reach::keep_arrows(&r, true, false, false);
+        r
     })
     .inner
 }
@@ -370,7 +388,9 @@ pub fn window(ctx: &Context, title: &str, id: &str, open: &mut bool, width: f32,
             });
         });
         ui.add_space(4.0);
+        let from = reach::from(ui);
         scrolls(ui, id, room(ctx), add);
+        reach::heart_since(ui, from);
     });
     let field = ctx.text_edit_focused();
     ctx.data_mut(|d| d.insert_temp(typing(), field));

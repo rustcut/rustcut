@@ -240,6 +240,10 @@ pub struct Editor {
 
     /// the source panel was clicked last, so the playback keys and I, O act on it
     pub source_focus: bool,
+    /// clips are being moved or trimmed with keys
+    pub nudge: Option<crate::ui::timeline::Nudge>,
+    /// the panel somebody came to with the keyboard, as long as that is there
+    pub reached: Option<crate::ui::workspace::Panel>,
     /// the panel that was clicked last, and when it was drawn last
     pub panel_used: Option<(crate::ui::workspace::Panel, u64)>,
     /// the first stroke of a sequence of keys
@@ -400,6 +404,8 @@ impl Editor {
             over_tracks: false,
             source_focus: false,
             panel_used: None,
+            reached: None,
+            nudge: None,
             strokes: None,
             viewer: Viewer::default(),
             mixer: Default::default(),
@@ -493,7 +499,8 @@ impl Editor {
     pub fn settle(&mut self) {
         // going from one text field to the next ends a step too
         let field = self.ctx.memory(|m| m.focused()).filter(|_| self.ctx.text_edit_focused());
-        let busy = self.ctx.input(|i| i.pointer.any_down()) || (field.is_some() && field == self.field);
+        let nudged = crate::ui::timeline::nudged(self);
+        let busy = nudged || self.ctx.input(|i| i.pointer.any_down()) || (field.is_some() && field == self.field);
         self.field = field;
         if !busy {
             self.commit();
@@ -617,7 +624,7 @@ impl Editor {
             // the window
             ctx: _, look: _, elsewhere: _, field: _, looping: _, player: _, reel: _, cut: _, swatches: _, points: _, proxies: _, settings: _, settings_view: _,
             search: _, luts: _, plugins: _, effect_files: _, fonts_told: _, scopes: _, freesound: _, packs: _, show_panel: _, float_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
-            show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, panel_used: _, strokes: _, fullscreen: _, sharp: _, overlay: _,
+            show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, panel_used: _, reached: _, nudge: _, strokes: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
             spell: _, mcp: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project

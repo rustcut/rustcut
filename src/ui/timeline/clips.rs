@@ -343,7 +343,7 @@ fn beats(ed: &Editor, l: &Lanes, paint: &Painter, c: &Clip, rect: Rect) {
 }
 
 /// the name and everything that is unusual about the clip
-fn label(ed: &Editor, c: &Clip, gone: bool) -> String {
+pub(super) fn label(ed: &Editor, c: &Clip, gone: bool) -> String {
     let mut s = crate::ui::multicam::label(&ed.p, c).unwrap_or_else(|| ed.p.shown(c).to_string());
     // separated parts of one sound would all have the same name
     let sound = ed.p.media_of(c).filter(|m| m.sounds.len() > 1 && c.name.is_empty()).and_then(|m| m.sounds.get(c.sound as usize));
