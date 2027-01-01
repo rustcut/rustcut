@@ -475,7 +475,7 @@ fn captions_break_anew_in_another_shape() {
     let all: Vec<&Clip> = p.tracks.iter().filter(|t| t.captions).flat_map(|t| &t.clips).collect();
     let sizes: BTreeSet<u32> =
         all.iter().filter_map(|c| if let Kind::Text(s) = &c.kind { Some(s.size.round() as u32) } else { None }).collect();
-    assert_eq!(sizes, [59].into(), "0.7 of 84, and the same for all");
+    assert!(sizes.len() == 1 && sizes.iter().all(|s| (30..40).contains(s)), "{sizes:?}: the same for all, and no line breaks twice");
     assert!(
         all.iter().all(|c| c.words().unwrap().lines().all(|l| l.len() <= 28)),
         "{:?}",

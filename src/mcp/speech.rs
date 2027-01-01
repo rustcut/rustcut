@@ -270,6 +270,9 @@ pub fn captions(kit: &Kit, c: &Call) -> Result<String, String> {
             color.into_iter().for_each(|c| s.color = c);
             a.size.into_iter().for_each(|v| s.size = v);
         }
+        if a.size.is_none() {
+            super::shape::whole_lines(&mut like, &cues, p.w as f32 / p.h as f32);
+        }
         // those from speech make room for the new ones, those of a file stay
         p.tracks.retain(|t| !(t.captions && !t.lock && t.clips.iter().any(|c| !c.said.is_empty())));
         let (first, _) = p.add_captions("Captions", cues, 0, &like);

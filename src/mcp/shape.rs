@@ -82,6 +82,14 @@ fn shape(p: &mut Project, size: (u32, u32), fill: bool) {
     }
 }
 
+/// Captions come in lines already, so none of them may break once more: all get the size at which the longest line fits.
+pub(super) fn whole_lines(like: &mut Clip, cues: &[Cue], wide: f32) {
+    let letters = cues.iter().flat_map(|c| c.text.lines()).map(|l| l.chars().count()).max().unwrap_or(1).max(1) as f32;
+    if let Kind::Text(s) = &mut like.kind {
+        s.size = s.size.min(0.92 * 1080.0 * wide / letters / if s.bold { 0.64 } else { 0.56 });
+    }
+}
+
 /// Captions from speech break their lines for another shape, all of them in one size.
 fn captions_again(p: &mut Project, was: f32, wide: f32) {
     if (was < 1.0) == (wide < 1.0) {
@@ -108,6 +116,8 @@ fn captions_again(p: &mut Project, was: f32, wide: f32) {
         }
         *like.anim(Param::Y) = Anim { v: usual, ..Default::default() };
         p.tracks.retain(|t| !mine(t));
-        p.add_captions(&name, captions_of(&words, amount, wide), 0, &like);
+        let cues = captions_of(&words, amount, wide);
+        whole_lines(&mut like, &cues, wide);
+        p.add_captions(&name, cues, 0, &like);
     }
 }
