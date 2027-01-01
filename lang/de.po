@@ -8841,6 +8841,9 @@ msgstr "Startet"
 msgid "You can close this window and keep editing."
 msgstr ""
 
+msgid ", {speed:.0} frames per second"
+msgstr ""
+
 msgid "Encoder: {}"
 msgstr ""
 

@@ -42,6 +42,11 @@ impl Left {
             }
         });
     }
+    /// pictures in a second, from the first one on
+    fn speed(&self, now: Instant, done: i64) -> Option<f64> {
+        let (since, from) = self.first.filter(|_| self.end.is_some())?;
+        Some((done - from) as f64 / (now - since).as_secs_f64())
+    }
     /// seconds from now on, None while nobody can know
     pub(super) fn secs(&self, now: Instant) -> Option<f64> {
         Some((self.end?.1 - (now - self.first?.0).as_secs_f64()).max(0.0))
@@ -92,6 +97,7 @@ pub(super) fn running(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) -
     let seen = r.seen.clone();
     let prog = r.prog.clone();
     let left = r.left.secs(now);
+    let speed = r.left.speed(now, prog.done.load(Ordering::Relaxed));
     let part = st.progress().unwrap_or(0.0);
     let job = st.jobs.iter().find(|j| j.done.is_none()).map(|j| (j.project.clone(), j.set.clone()));
     let mut cancel = false;
@@ -125,7 +131,8 @@ pub(super) fn running(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) -
         ui.add(Label::new(RichText::new(t!("You can close this window and keep editing.")).weak()).wrap());
         let enc = prog.encoder.lock().unwrap().clone();
         if !enc.is_empty() {
-            ui.add(Label::new(RichText::new(tf!("Encoder: {}", t!(encoder_name(&enc)))).weak()).wrap());
+            let speed = speed.map_or(String::new(), |speed| tf!(", {speed:.0} frames per second"));
+            ui.add(Label::new(RichText::new(tf!("Encoder: {}", t!(encoder_name(&enc))) + &speed).weak()).wrap());
         }
         for n in prog.notes.lock().unwrap().iter() {
             ui.add(Label::new(n).wrap());
@@ -315,6 +322,8 @@ fn the_time_that_is_left_does_not_jump() {
     assert!(told[0].0 >= LISTEN && last.unwrap() < 5.0, "{:?} {last:?}", told[0]);
     let half = told.iter().find(|x| x.0 > 60.0).unwrap();
     assert!((half.1 - 46.0).abs() < 12.0, "{half:?}");
+    let speed = left.speed(at(100.0), 2800).unwrap();
+    assert!((27.0..29.0).contains(&speed), "{speed}");
     // another encoder begins at zero
     left.next(at(300.0), 0, 3000);
     assert_eq!(left.secs(at(300.0)), None);

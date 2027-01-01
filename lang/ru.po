@@ -8844,6 +8844,9 @@ msgstr "Запуск"
 msgid "You can close this window and keep editing."
 msgstr "Можно закрыть это окно и монтировать дальше."
 
+msgid ", {speed:.0} frames per second"
+msgstr ", {speed:.0} кадров в секунду"
+
 msgid "Encoder: {}"
 msgstr "Кодировщик: {}"
 
