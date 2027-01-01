@@ -1001,6 +1001,12 @@ msgstr "把歌曲分成人声、鼓、贝斯和其余部分"
 msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Meta 的 Stem Fission，文件 2/2"
 
+msgid "SigLIP 2, by Google"
+msgstr ""
+
+msgid "Finds footage by describing what is in it"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "另一个 rustcut 窗口正在下载它"
 
@@ -1214,6 +1220,14 @@ msgstr "高光"
 msgid "Highlights"
 msgstr "高光"
 
+# ---------- media/find/mod.rs ----------
+
+msgid "The part of rustcut that finds footage does not work here"
+msgstr ""
+
+msgid "{} could not be read"
+msgstr "无法读取 {}"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1224,11 +1238,6 @@ msgstr "你的显卡读不了一个视频，现在改由处理器处理。详情
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "你的显卡读不了一个 {name} 视频，现在改由处理器处理。详情见“设置 > 检查这台电脑”"
-
-# ---------- media/highlights.rs ----------
-
-msgid "{} could not be read"
-msgstr "无法读取 {}"
 
 # ---------- media/lacks.rs ----------
 
@@ -7337,6 +7346,12 @@ msgstr "在播放头处分割"
 msgid "Split at scene changes"
 msgstr "按场景切换分割"
 
+msgid "Find footage by describing it"
+msgstr ""
+
+msgid "Find footage like this"
+msgstr ""
+
 msgid "Find highlights"
 msgstr "查找高光"
 
@@ -7783,6 +7798,12 @@ msgstr "入点 出点 剪掉"
 
 msgid "cut slice scissors add edit"
 msgstr "剪 切 剪刀 添加剪辑点 分割"
+
+msgid "describe seen content visual media intelligence intellisearch ai smart scene"
+msgstr ""
+
+msgid "similar shots same looks alike more picture visual search ai"
+msgstr ""
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "场景检测 镜头 检测 成片 自动切分"
@@ -9909,6 +9930,113 @@ msgstr "{name} 现在变短了，有一个片段超出了它的结尾"
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name} 现在变短了，有 {n} 个片段超出了它的结尾"
+
+# ---------- ui/find_footage.rs ----------
+
+msgid "Car at night"
+msgstr ""
+
+msgid "Somebody laughing"
+msgstr ""
+
+msgid "The sea from above"
+msgstr ""
+
+msgid "A dog in the snow"
+msgstr ""
+
+msgid "Select a video or picture first, or move the playhead over one"
+msgstr ""
+
+msgid "Import videos or pictures first"
+msgstr ""
+
+msgid "Then describe the moment you look for"
+msgstr ""
+
+msgid "Back to the files"
+msgstr ""
+
+msgid "Like this picture"
+msgstr ""
+
+msgid "Describe something instead"
+msgstr ""
+
+msgid "Describe what you look for"
+msgstr ""
+
+msgid "Find moments by what is seen in them"
+msgstr ""
+
+msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
+msgstr ""
+
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
+msgstr ""
+
+msgid "Nothing of your footage leaves this computer."
+msgstr ""
+
+msgid "Look through the files"
+msgstr ""
+
+msgid "Go on looking through the files"
+msgstr ""
+
+msgid "Pause looking through the files"
+msgstr ""
+
+msgid "Paused at file {n} of {all}"
+msgstr ""
+
+msgid "File {n} of {all}, waits until the computer is free"
+msgstr ""
+
+msgid "Looking through file {n} of {all}, {} left"
+msgstr ""
+
+msgid "Looking through file {n} of {all}"
+msgstr ""
+
+msgid "What is done can be found already. You can go on working meanwhile"
+msgstr ""
+
+msgid "Could not be read: {names}"
+msgstr ""
+
+msgid "For example"
+msgstr ""
+
+msgid "Nothing has been looked through yet"
+msgstr ""
+
+msgid "The first moments show up here soon"
+msgstr ""
+
+msgid "The closest there is"
+msgstr ""
+
+msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
+msgstr ""
+
+msgid "Add at the playhead"
+msgstr "添加到播放头处"
+
+msgid "Open in Source"
+msgstr "在源素材中打开"
+
+msgid "Add to timeline"
+msgstr "添加到时间线"
+
+msgid "More like this"
+msgstr ""
+
+msgid "Next use on the timeline"
+msgstr "时间线上的下一处使用"
+
+msgid "Show the file in the library"
+msgstr ""
 
 # ---------- ui/fonts.rs ----------
 
@@ -12575,9 +12703,6 @@ msgstr "署名已复制"
 msgid "Listen"
 msgstr "试听"
 
-msgid "Add at the playhead"
-msgstr "添加到播放头处"
-
 msgid "by {}, {}"
 msgstr "作者 {}，{}"
 
@@ -12722,15 +12847,6 @@ msgstr "当前打开"
 
 msgid "New folder with this"
 msgstr "用它新建文件夹"
-
-msgid "Add to timeline"
-msgstr "添加到时间线"
-
-msgid "Open in Source"
-msgstr "在源素材中打开"
-
-msgid "Next use on the timeline"
-msgstr "时间线上的下一处使用"
 
 msgid "Replace everywhere"
 msgstr "全部替换"
@@ -14957,6 +15073,9 @@ msgstr "循环动画"
 msgid "Said in your files"
 msgstr "文件里说过的话"
 
+msgid "Seen in your files, the closest there is"
+msgstr ""
+
 msgid "Not here? On the internet"
 msgstr "这里没有？上网找"
 
@@ -15139,6 +15258,9 @@ msgstr "搜索命令、特效、片段、设置或说过的话"
 
 msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "上下键选择，Enter 执行，Tab 切换到下一组"
+
+msgid "Find moments by describing what is seen in them"
+msgstr ""
 
 msgid "{n} more"
 msgstr "还有 {n} 个"
@@ -15354,6 +15476,15 @@ msgstr "新片段、特效和转场的初始设置。右键点击某一个并选
 
 msgid "None yet"
 msgstr "还没有"
+
+msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
+msgstr ""
+
+msgid "Look through footage"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
 
 msgid "Speech and spelling"
 msgstr "语音与拼写"

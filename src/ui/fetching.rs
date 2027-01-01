@@ -86,10 +86,11 @@ pub fn manage(ed: &mut Editor, ui: &mut Ui, item: &'static Item) {
         }
         State::Checking => _ = ui.label(t!("Checking it")),
         state => {
-            if ui.button(t!("Delete")).clicked()
-                && let Err(e) = item.remove()
-            {
-                ed.complain(e);
+            if ui.button(t!("Delete")).clicked() {
+                if item == fetch::FOOTAGE {
+                    crate::media::footage_let_go();
+                }
+                item.remove().unwrap_or_else(|e| ed.complain(e));
             }
             ui.label(match state {
                 State::Part(got) => tf!("{} of {}", size_name(got), size_name(item.size)),

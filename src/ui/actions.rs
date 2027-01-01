@@ -58,6 +58,8 @@ pub enum Action {
     Extract,
     Split,
     SplitScenes,
+    FindFootage,
+    FindLike,
     FindHighlights,
     TrimStart,
     TrimEnd,
@@ -238,6 +240,8 @@ impl Action {
             Extract,
             Split,
             SplitScenes,
+            FindFootage,
+            FindLike,
             TrimStart,
             TrimEnd,
             Freeze,
@@ -425,6 +429,8 @@ impl Action {
             Action::Extract => ("Remove the range and close the gap", "Quote"),
             Action::Split => ("Split at playhead", "Ctrl+B"),
             Action::SplitScenes => ("Split at scene changes", ""),
+            Action::FindFootage => ("Find footage by describing it", ""),
+            Action::FindLike => ("Find footage like this", ""),
             Action::FindHighlights => ("Find highlights", ""),
             Action::TrimStart => ("Trim start to playhead", "Q"),
             Action::TrimEnd => ("Trim end to playhead", "W"),
@@ -587,6 +593,8 @@ impl Action {
             Action::RippleDelete => "extract ripple",
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
+            Action::FindFootage => "describe seen content visual media intelligence intellisearch ai smart scene",
+            Action::FindLike => "similar shots same looks alike more picture visual search ai",
             Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
             Action::FindHighlights => {
                 "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
@@ -763,6 +771,8 @@ impl Editor {
                 }
             }
             Action::SplitScenes => self.split_scenes(),
+            Action::FindFootage => self.find_footage(None),
+            Action::FindLike => self.find_like(),
             Action::FindHighlights => self.find_highlights(),
             Action::TrimStart | Action::TrimEnd => {
                 for id in self.under_head(head) {

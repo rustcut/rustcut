@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod details_tests;
 mod export_tests;
+mod footage_tests;
 mod highlight_tests;
 mod keys_tests;
 mod transcript_tests;
