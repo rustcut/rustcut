@@ -869,7 +869,7 @@ msgid "{}: following an object failed: {e}"
 msgstr "{}: Objekt verfolgen fehlgeschlagen: {e}"
 
 msgid "{}: it could not be read to the end. Remove \"Shake reduction\" and \"Flicker removal\" from its clips to export without them"
-msgstr "{}: ließ sich nicht bis zum Ende lesen. Entferne „Verwacklung reduzieren“ und „Flimmern entfernen“ von den Clips, um ohne sie zu exportieren"
+msgstr "{}: ließ sich nicht bis zum Ende lesen. Entferne „Stabilisieren“ und „Flimmern entfernen“ von den Clips, um ohne sie zu exportieren"
 
 msgid "Analysing the camera movement"
 msgstr "Kamerabewegung wird analysiert"
@@ -2183,7 +2183,7 @@ msgid "Radius"
 msgstr "Radius"
 
 msgid "Directional blur"
-msgstr "Bewegungsunschärfe"
+msgstr "Richtungsunschärfe"
 
 msgid "motion speed smear linear streak"
 msgstr "bewegung tempo schlieren verwischen linear streifen motion blur"
@@ -2844,7 +2844,7 @@ msgid "Keep more"
 msgstr "Mehr behalten"
 
 msgid "Black screen"
-msgstr "Schwarzer Hintergrund"
+msgstr "Schwarzer Grund"
 
 msgid "remove by brightness luma key black white background overlay smoke fire dark bright"
 msgstr "nach helligkeit entfernen luma key schwarz weiß hintergrund overlay rauch feuer dunkel hell"
@@ -3041,7 +3041,7 @@ msgid "Skip noise"
 msgstr "Rauschen auslassen"
 
 msgid "Noise reduction"
-msgstr "Rauschunterdrückung"
+msgstr "Entrauschen"
 
 msgid "denoise grain clean iso dark smooth"
 msgstr "entrauschen körnung sauber iso dunkel glätten denoise"
@@ -3068,7 +3068,7 @@ msgid "Corners"
 msgstr "Ecken"
 
 msgid "Shake reduction"
-msgstr "Verwacklung reduzieren"
+msgstr "Stabilisieren"
 
 msgid "stabilise stabilize steady warp shaky handheld camera smooth gimbal"
 msgstr "stabilisieren stabilisierung ruhig warp wackelig handkamera glätten gimbal"
@@ -4922,7 +4922,7 @@ msgid "both ends distance between"
 msgstr "beide enden abstand zwischen"
 
 msgid "Dashed arrow"
-msgstr "Gestrichelter Pfeil"
+msgstr "Strichelpfeil"
 
 msgid "dotted line point way route"
 msgstr "gepunktete linie weg route"
@@ -14087,7 +14087,7 @@ msgstr "Dateien auf diesem Computer wählen"
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
-msgstr "Das ist fast grau. „Schwarzer Hintergrund“ ist für schwarze und weiße Hintergründe gemacht."
+msgstr "Das ist fast grau. „Schwarzer Grund“ ist für schwarze und weiße Hintergründe gemacht."
 
 # ---------- ui/preview/space.rs ----------
 

@@ -10,16 +10,16 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 |---|---|---|---|---|
 | 0.1 | Cut a real video and export it | 44 | 3 | 47 |
 | 0.2 | Animate anything: keyframes, tweens, speed ramps | 27 | 2 | 29 |
-| 0.3 | Effects, masks, green screen, transitions, 3D | 24 | 9 | 33 |
+| 0.3 | Effects, masks, green screen, transitions, 3D | 25 | 9 | 34 |
 | 0.4 | Text, speech to text, captions, editing by transcript | 17 | 7 | 25 |
 | 0.5 | Mix, clean up and record sound | 21 | 4 | 25 |
 | 0.6 | Colour grading | 4 | 7 | 12 |
-| 0.7 | Large projects and several cameras | 7 | 11 | 23 |
-| 0.8 | Background removal, tracking and other smart tools | 4 | 3 | 14 |
-| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 15 | 14 | 35 |
-| 1.0 | **Ready for production:** safe, tested, fast, packaged | 6 | 12 | 27 |
+| 0.7 | Large projects and several cameras | 9 | 11 | 23 |
+| 0.8 | Background removal, tracking and other smart tools | 5 | 4 | 14 |
+| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 15 | 15 | 35 |
+| 1.0 | **Ready for production:** safe, tested, fast, packaged | 7 | 13 | 27 |
 
-**Until production:** 169 of 270 done, 72 started.
+**Until production:** 174 of 271 done, 75 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -352,7 +352,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 **Languages**
 - [x] Every text of the program in one place, with a test that finds forgotten ones
 - [x] Language of the system by default, changed in the settings without a restart
-- [ ] English and Russian first, then German, Spanish, Portuguese, French, Polish, Ukrainian, Turkish, Chinese, Japanese and Korean. *So far: English and Russian, and first versions by a machine of Chinese, Hindi, Spanish, French, Portuguese, Indonesian, German and Japanese, which nobody who speaks them has read yet.*
+- [ ] English and Russian first, then German, Spanish, Portuguese, French, Polish, Ukrainian, Turkish, Chinese, Japanese and Korean. *So far: English and Russian, and first versions by a machine of Chinese, Hindi, Spanish, French, Portuguese, Indonesian, German, Japanese and Polish, which nobody who speaks them has read yet.*
 - [x] Plural forms, numbers, dates and units as each language has them
 - [ ] Room for longer words, fonts for every script, and a mirrored layout for right-to-left languages *So far: letters of every script are drawn with fonts of the system, names from right to left are in order. Not yet: text fields, where egui puts words from left to right and the caret a few letters beside its place.*
 - [x] Search finds commands and settings in the own language and in English

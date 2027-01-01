@@ -519,7 +519,7 @@ msgid "Generated frames in slow motion"
 msgstr "Quadros gerados em câmera lenta"
 
 msgid "Motion blur"
-msgstr "Desfoque de movimento"
+msgstr "Desf. movimento"
 
 msgid "Position, size, rotation, crop and opacity"
 msgstr "Posição, tamanho, rotação, recorte e opacidade"
@@ -869,7 +869,7 @@ msgid "{}: following an object failed: {e}"
 msgstr "{}: falha ao rastrear um objeto: {e}"
 
 msgid "{}: it could not be read to the end. Remove \"Shake reduction\" and \"Flicker removal\" from its clips to export without them"
-msgstr "{}: não foi possível ler até o fim. Remova “Redução de tremor” e “Remoção de cintilação” dos clipes para exportar sem eles"
+msgstr "{}: não foi possível ler até o fim. Remova “Redução de tremor” e “Tirar cintilação” dos clipes para exportar sem eles"
 
 msgid "Analysing the camera movement"
 msgstr "Analisando o movimento da câmera"
@@ -2183,7 +2183,7 @@ msgid "Radius"
 msgstr "Raio"
 
 msgid "Directional blur"
-msgstr "Desfoque de movimento"
+msgstr "Desf. direcional"
 
 msgid "motion speed smear linear streak"
 msgstr "movimento velocidade rastro linear borrão direcional blur"
@@ -2494,7 +2494,7 @@ msgid "waves water drop rings pond"
 msgstr "ondas água gota anéis lago"
 
 msgid "Wavelength"
-msgstr "Comprimento de onda"
+msgstr "Comp. de onda"
 
 msgid "Fades out"
 msgstr "Vai sumindo"
@@ -2606,7 +2606,7 @@ msgid "White"
 msgstr "Branco"
 
 msgid "Speed lines"
-msgstr "Linhas de velocidade"
+msgstr "Linhas de ação"
 
 msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
 msgstr "anime mangá ação foco zoom radial linhas quadrinhos correr rápido edit amv montagem"
@@ -3077,7 +3077,7 @@ msgid "Crop limit"
 msgstr "Limite de recorte"
 
 msgid "Flicker removal"
-msgstr "Remoção de cintilação"
+msgstr "Tirar cintilação"
 
 msgid "deflicker flickering light lamp timelapse exposure pumping"
 msgstr "deflicker piscando cintilando luz lâmpada timelapse exposição"
@@ -3204,7 +3204,7 @@ msgid "Middle"
 msgstr "No meio"
 
 msgid "Rounded corners"
-msgstr "Cantos arredondados"
+msgstr "Cantos curvos"
 
 msgid "round border radius circle pill crop"
 msgstr "redondo borda raio círculo pílula recorte arredondar"
@@ -3445,7 +3445,7 @@ msgid "defocus soft dreamy"
 msgstr "desfocar suave sonho blur embaçar"
 
 msgid "Through a colour"
-msgstr "Passando por uma cor"
+msgstr "Por uma cor"
 
 msgid "fade dip white red solid"
 msgstr "fade mergulho branco vermelho cor sólida"
@@ -3505,7 +3505,7 @@ msgid "Old moves"
 msgstr "A anterior se move"
 
 msgid "Whip pan"
-msgstr "Giro rápido de câmera"
+msgstr "Chicote"
 
 msgid "swipe fast camera swish motion blur"
 msgstr "whip pan deslizar rápido câmera chicote desfoque de movimento"
@@ -4795,7 +4795,7 @@ msgstr "um clipe composto não pode ser um take"
 # ---------- model/shape.rs ----------
 
 msgid "Drawn from"
-msgstr "Desenhado a partir de"
+msgstr "Desenhar de"
 
 msgid "Drawn to"
 msgstr "Desenhado até"
@@ -4814,7 +4814,7 @@ msgid "Round gradient"
 msgstr "Degradê circular"
 
 msgid "Fill colour"
-msgstr "Cor do preenchimento"
+msgstr "Preenchimento"
 
 msgid "Line width"
 msgstr "Espessura da linha"
@@ -4961,7 +4961,7 @@ msgid "square box filled"
 msgstr "quadrado caixa retângulo cheio"
 
 msgid "Round box"
-msgstr "Caixa arredondada"
+msgstr "Caixa redonda"
 
 msgid "rectangle pill button filled corners"
 msgstr "retângulo pílula botão cheio cantos"

@@ -465,7 +465,7 @@ msgid "Files that aren't there"
 msgstr "找不到的文件"
 
 msgid "Effects"
-msgstr "音效"
+msgstr "特效"
 
 msgid "Masks"
 msgstr "蒙版"

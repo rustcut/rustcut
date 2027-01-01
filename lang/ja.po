@@ -12753,7 +12753,7 @@ msgid "lower third typewriter person"
 msgstr "ローワーサード タイプライター 人物 テロップ"
 
 msgid "Big title"
-msgstr "大タイトル"
+msgstr "大見出し"
 
 msgid "intro opening film"
 msgstr "イントロ オープニング 映画"
@@ -12840,10 +12840,10 @@ msgid "A film by you"
 msgstr "あなたの作品"
 
 msgid "BIG TITLE"
-msgstr "大タイトル"
+msgstr "タイトル"
 
 msgid "Here we go"
-msgstr "さあ始めよう"
+msgstr "スタート"
 
 msgid "TOP SECRET"
 msgstr "極秘"

@@ -1,6 +1,6 @@
 # Where to go on
 
-Written on 27 December 2026, when work paused, and brought up to 0.4.0-beta.9 on 1 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
+Written on 27 December 2026, when work paused, and brought up to 0.5.0-beta.1 on 1 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
 
 ## First: what people report
 
@@ -32,14 +32,24 @@ What a person hits goes before anything below. These parts are new and were only
 | "Open with" for videos | Windows by hand, KDE and GNOME, does the usual player stay |
 | What an export found: black, silent, too loud | Finished films of people |
 | Several cameras, voice recording, beats | Real cameras, microphones and songs |
+| Exports that copy ("Original") | Players on Windows, phones, browsers, televisions, footage of real cameras |
+| Highlights | A real stream. How loud is loud stands in `LEAST` and `unusual()`, src/model/highlights.rs |
+| Recordings with zoom, mouse and keys | Windows by hand, several screens, a German keyboard |
+| A timeline for other editors | Premiere, Resolve and Final Cut themselves |
+| One-click edits, 26 effects | Real songs, a real graphics card |
+| Morph cut | A real graphics card, more than one interview |
+| A song taken apart | A real graphics card, the Mac |
+| For weak computers | A real weak laptop |
+| Installers | The setup was tried by a script on Windows, the disk image by one on a Mac, the .deb not at all as a whole |
+| Nine languages | Anybody who speaks them |
 
 ## Then, in this order
 
 1. **It runs on more computers:** Intel graphics, laptops without a graphics card, 8 GB of memory.
-2. **Short videos and gameplay:** show key presses and zoom on clicks in a recording, find highlights.
+2. **Short videos and gameplay:** what people say to the edits, highlights and recordings of 0.5.
 3. **Text:** text along a drawn line, voices that sound better than those of the system, translating captions (needs an engine of its own).
-4. **Handing it out:** an installer that Windows does not warn about, crash reports one reads first, files built at GitHub.
-5. **More languages:** German, Spanish, Portuguese, Polish. A .po file, no code.
+4. **Handing it out:** a certificate, so that Windows does not warn about the installer, crash reports one reads first, files built at GitHub.
+5. **Languages:** people who read the nine that a machine translated. Then Arabic and Urdu, which need the window mirrored.
 
 The rest is in [ROADMAP.md](../ROADMAP.md). What only film studios and teams need stands under "After 1.0" there. Smaller things for one or two evenings are in [issue 4](https://github.com/rustcut/rustcut/issues/4).
 
@@ -60,6 +70,6 @@ Every change builds all of 176,000 lines again, 19 s on the busy machine, 60 to 
 
 ## How we work
 
-[START.md](START.md) for building, [LEAD.md](LEAD.md) for merging and releasing. After one changed line the tests are built in 13 seconds. `tools/try-linux.sh` and `tools/try-windows.sh` run everything at GitHub, `tools/shot.sh` opens the window and presses buttons by their names. The file version is 22, the next thing an older rustcut can not read takes 23, in the order of the releases (17 and 18 were never used).
+[START.md](START.md) for building, [LEAD.md](LEAD.md) for merging and releasing. After one changed line the tests are built in 13 seconds. `tools/try-linux.sh` and `tools/try-windows.sh` run everything at GitHub, `tools/shot.sh` opens the window and presses buttons by their names. The file version is 22, 23 is for recordings with notes of the mouse, edits and the animations of 0.5, the next thing an older rustcut can not read takes 24, in the order of the releases (17 and 18 were never used).
 
 Only the owner can sign a release. Everything else can be done by anybody with a pull request.

@@ -4997,7 +4997,7 @@ msgid "polygon six"
 msgstr "polygone six"
 
 msgid "Focus corners"
-msgstr "Coins de mise au point"
+msgstr "Coins de viseur"
 
 msgid "camera viewfinder frame target"
 msgstr "appareil photo viseur cadre cible"
@@ -5734,7 +5734,7 @@ msgid "text room floor shadow stage logo intro"
 msgstr "texte pièce sol ombre scène logo intro"
 
 msgid "Photos in space"
-msgstr "Photos dans l'espace"
+msgstr "Photos en 3D"
 
 msgid "The selected pictures stand one behind the other, and the camera flies past them"
 msgstr "Les images sélectionnées sont placées l'une derrière l'autre, et la caméra vole devant elles"
