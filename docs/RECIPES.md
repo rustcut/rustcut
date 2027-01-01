@@ -22,6 +22,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | what is said, and where on the timeline | `p.transcript()`, the text of a word: `p.word(told.word)`. Cut words out: `without` finds the places, `p.cut_out` does it with all tracks that belong together. Say them elsewhere: `to_move`, `p.change_places` |
 | find what was said in any file | `AllSaid::new(&p).find(typed)` gives every `Quote`, where it is heard: `Places::new(&p).of(&quote)`, both off the ui thread. Its sentence: `p.sentence_part(&quote)`, in the Source panel: `ed.source_show` |
 | hide words under a beep, or take that back | `p.hide(&words, on)`, what is hidden of a sound: `media.hidden(sound, side)`. Whoever has to understand the sound calls `hide_nothing` on a copy |
+| footage by what is seen in it | `footage_find(&Sought::Words(..))` or `Sought::Like(media, secs)`, off the ui thread, in all files that were looked through. In the window an `Answer` asks it: `answer.ask(ed, where it is, &what, calm)`, the picture of a moment: `ed.footage.picture` |
 | how loud a clip is at one of its frames | `audio::level` |
 | what a clip is called | `p.called(clip)`, its own name or that of its file |
 | was this only cut, and what of it has to be encoded | `export::copy::why_not(p, set)`, quick, names the clip that is in the way. With a look into the files, off the ui thread: `copy::plan` |
@@ -38,9 +39,12 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | a new effect, transition or sound effect somebody asked for | `ed.settings.defaults().effect(kind)`, `ed.new_turn(key)`, `defaults().sound(name)`: with what they have made the default. A clip that was just added and is selected: `ed.dress_new()` |
 | background work | `ed.spawn(\|\| Msg::...)`, the answer arrives in `Editor::receive`. With numbers of clips or files in it: `ed.spawn_here`, it is dropped when another project is open by then |
 | show a change in the player while the mouse is on it | `ed.try_on(&ids, \|clip\| ...)` in every frame, nothing is changed |
+| an effect that goes by another track or a file | `VisualEffect::guide`, the shader gets that picture in the place of the mask in every pass but the last, `chain.given` |
+| how a clip moves from one of its frames to the next | `moves_in` in render/renderer/mosh.rs, in blocks, found once in the background |
+| an effect with values of its own as a card | an entry in `READY` (model/ready.rs), values that follow the beat too |
 | what an effect does to a small picture | `renderer.effect_picture` |
 | a new kind of card in the library | `Card::plus` for the click, a `put` that adds it without the panel, and a variant of `What` in ui/search.rs |
-| effects as a clip of their own | `ed.add_layer(&effects, None)` at the playhead, one to drop somewhere: `Clip::layer` |
+| effects as a clip of their own | `ed.add_layer(Clip::layer(fps, &effects), None)` at the playhead, one to drop somewhere: `Clip::layer` |
 | tell the user | `ed.say("...")`, a problem: `ed.complain("...")` |
 | a text on the screen, in every language | plain English and `tools/lang.py wrap`, see "A text on the screen" |
 | a large file a tool needs, a model for example | an entry in `fetch::ALL`, `fetching::show(ed, ui, &item)` draws its button, bar and errors, `item.path()` is where it is once it is whole and right. Never fetch anything without that button |
@@ -135,6 +139,12 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | where it stands in the world | `stands_in_space(p, clip, frame, leads)`, with leads from `leads_with(p, clip, Some(clip.family()))` |
 | where a new shot begins in a file | `media::scene_changes(media, part, go)`, seconds of the file, exact also at a variable rate. Cut a clip there: `p.cut_at_scenes(id, &seconds)` |
 | the lively moments of a long file | `media::liveliness(media, part, &go)` measures it as a stream, `Heat::new` compares it with itself, `heat.pick(many, secs)` chooses. Clips, markers or timelines of them: `p.highlights_in_a_row`, `mark_highlights`, `highlights_apart` |
+| a first cut out of footage and a song | `media::survey(files, &go)` measures, `audio::tune_of(samples, beats)` says how loud the song is where and `tune.drop()` where it lets go, `p.rough_cut(..)` makes a timeline of it. In the window `ed.rough_cut()`, which keeps what was measured |
+| how bright, sharp, shaky and lively a file is from moment to moment | `Footage` from the same `media::survey` |
+| what a sound could go with in a clip, and when it is at its fastest | `p.moments(id)` |
+| what kind of sound a file is: length, peak, rise, noise or tone, loudness | `audio::traits(samples)`, does it suit: `Wants::Hit.fits(name, &traits)` |
+| a whoosh, hit, riser or click without a file | `audio::MADE_SOUNDS` |
+| a sound whose peak is on a frame, together with a clip | `p.add_fitting(media, peak, at, gain, clip)` |
 | a few seconds of the sound of a long file at once, without decoding all of it | `media::sound_part` |
 | the line around a thing that was clicked on | `media::thing_at`, None until it was looked at. Everything the project needs: `render::things_in`, for `things_wanted` in the window and `things_finish` before an export. In a mask that is ready to be drawn it is in `MaskNow::rings` |
 | what the mouse and the keys did in a recording, and a zoom, a spot or labels from it | `p.hands(clip)`, `p.aid(id, Aid::Zoom, on, 1.8)`, is it there: `p.has_aid(clip, aid)` |
@@ -298,6 +308,8 @@ One entry in `Edit::ALL` (model/edits.rs): a function that puts ordinary effects
 - `m.pace` says how fast at which second of the clip. What is slow is made up for by what is quick, so the clip shows the same part of its file in the same time, and its neighbours stay where they are.
 - `SHEET="one.mp4 other.mp4" cargo test sheet_of_edits -- --ignored` draws twelve moments of each into `shots/edit-*.png`, `ONLY=phonk` one, `TALL=1` upright, `STRONG=2`. Use real footage, on colour bars everything looks alike.
 
+`FOOTAGE="one.mp4 other.mp4" cargo test moshes_on_footage -- --ignored` draws a datamosh cut beside a file whose key frame ffmpeg took out.
+
 `sheet_of_animations` does the same for the ready-made animations, `NEW=1` for the last ones.
 
 ## A new material
@@ -450,6 +462,16 @@ A build for development looks ten times slower than a release. The window takes 
 ## Finding things
 
 Tests take bright things for the one that was clicked on and need no download. The real network is compared with that of its authors by `tools/things.py`, which says how. In the window it can come from a folder: `XDG_DATA_HOME=/tmp/rustcut-<yours>-data RUSTCUT_MODELS=file:///folder/`. A build for development is far too slow for it, `CARGO_PROFILE_DEV_OPT_LEVEL=2` makes it usable.
+
+## Finding footage by words
+
+Tests know red, green and blue and need no download. A small made-up network is compared with torch in every run (`the_sums_are_those_of_torch`), the real one by hand: `tools/find.py` says how its file is made and compared, `same_as_its_authors` prints the order of the pictures for every question. What it finds in a film, how quick, with pictures in shots/:
+
+```
+tools/remote.sh "RUSTCUT_FIND=~/siglip2-b32-256-int8.safetensors RUSTCUT_FOOTAGE=~/film.mp4 ASK='car at night;@12.5' cargo test --release --lib look_through_footage -- --ignored --nocapture"
+```
+
+`@12.5` asks for what is like that second. In the window it can come from a folder, as the one for things.
 
 ## Comparing Lottie files
 

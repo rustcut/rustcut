@@ -159,3 +159,26 @@ fn lag(s: &[Frame], a: f64, b: f64) -> f64 {
     let (d, v) = (0..=2 * REACH).map(|d| (d, same(d))).max_by(|a, b| a.1.total_cmp(&b.1)).unwrap();
     if v > 0.3 { (d - REACH) as f64 * 4.0 / SR as f64 } else { 0.0 }
 }
+
+/// How loud a song is from moment to moment, and its bass, for a rough cut. Takes a moment, not for the ui thread.
+pub fn tune_of(s: &[Frame], beats: Beats) -> Tune {
+    let block = (SR as f64 * GLANCE) as usize;
+    let keep = (-std::f32::consts::TAU * 150.0 / SR as f32).exp();
+    let (mut a, mut b) = (0f32, 0f32);
+    let db = |sum: f32, n: usize| 10.0 * (sum / n.max(1) as f32).max(1e-9).log10();
+    let (loud, low) = s
+        .chunks(block)
+        .map(|c| {
+            let (mut all, mut deep) = (0f32, 0f32);
+            for f in c {
+                let v = (f[0] + f[1]) / 2.0;
+                a = v + (a - v) * keep;
+                b = a + (b - a) * keep;
+                all += (f[0] * f[0] + f[1] * f[1]) / 2.0;
+                deep += b * b;
+            }
+            (db(all, c.len()), db(deep, c.len()))
+        })
+        .unzip();
+    Tune { beats, loud, low }
+}

@@ -43,6 +43,8 @@ src/
     match_frame  from a clip to the picture of its file, and back
     thing    a mask around something that was clicked on: its clicks, and lines around it
     trace    things in a video that were followed, what goes along with them, and how calm     plane  flat things in perspective
+    guide    the picture an effect or a transition goes by: another track or a file     ready  effects with values that make something of their own, as cards
+    mosh     datamosh: when an old picture is dragged along, and how long
     material  colours, patterns, clocks: pictures without a file, entries like those of effects, and the list of ready ones
     room     holes in speech, and laying noise into them
     clicks   what the mouse and the keys did in a recording, and the zoom, the spot and the labels made from it
@@ -53,6 +55,7 @@ src/
     put      a marked part of a file onto the timeline, three-point editing
     bake     compound clips that play from a finished picture: what that depends on, and a project that shows it
     highlights  which moments of a recording stand out, and the clips, markers and timelines made of them. Loudness and movement, it understands nothing
+    rough    a first cut out of footage and a song: what is left out, which shot goes on which beat     fitting  which sounds suit a transition, an edit or a title
     folder   folders of the library, and stars, colour and note of a file
     file     save, load, relink     limits  how many of everything there can be, for the window and for files alike
     template  slots that others fill: a file of any shape and length in the place of another     song  another song, the cuts go to its beats
@@ -67,8 +70,12 @@ src/
     steady   how the camera of a file moves and how bright its frames are, found once and kept in the cache
     scenes   where a finished video changes from one shot to the next
     highlights  how loud each track of a long recording is and how much its picture changes, read as a stream
+    footage  how bright, sharp, shaky and lively files are ten times a second, for a rough cut
+    moves    how the blocks of a picture moved since the one before, as an encoder finds it. Only math
     lottie/  Lottie animations, which ffmpeg does not know: read the JSON, value what moves in it, draw one frame of it
     people   finds people for "No background", from the playhead on, kept in the cache picture by picture     people/net  the network that does it, only sums
+    find/    footage by words: looks through every file of a project once in the background, asks what comes closest. moments which pictures are
+             worth a look and how hits become moments, net the sums and the words of the network
     things/  finds what somebody clicked on in every picture, for masks: the clicks are followed in the background, net has the sums
     trace    follows a marked thing through a file in the background     tracker  how it is found from picture to picture, only math
     reader   the thread that decodes proxy pictures
@@ -80,6 +87,8 @@ src/
     between  pictures between two frames (flow.wgsl finds how things move)    morph  the same between the two sides of a cut, and how far it can be trusted    blur  motion blur of layers
     shape    shapes and drawings to pixels, on the processor
     space    where layers stand and how a camera sees them, their order and where they cut each other. Only math
+    renderer/guide  what another track or a file shows, laid where a clip lies, for an effect that goes by it
+    renderer/mosh  datamosh: finds the movements in the background and adds up where each place came from
     renderer/deep  light, shadows, focus and cuts: what a layer in space needs besides a place
     people   tells "No background" where people are, and which pictures the project needs
     chain    runs a picture through effects      effects/  one shader per effect, header.wgsl is in front of all      chain/lut  tables on the card, and a grade as a table
@@ -93,6 +102,7 @@ src/
     stems    the mix in parts, for each track or group, all at once and in sum the mix
     stage    one effect with its memory, and chains of them, late ones included
     effects  equaliser and levels    space  reverb, delay    shape  distortion    sweep  chorus and the like    tape  worn cassettes and old records
+    made     whooshes, hits, risers and clicks out of noise and sines, and what is measured of any sound to see what it suits
     spectral noise, echo, voice      isolate  only the voice, a small trained network      clean  hum, clicks, wind    declip  recordings that were too loud    room  more of the quiet of a recording    learn  effects that listen first
     speakers surround and folding down    limiter    spectrum  the Fourier transform
     record   microphone to file      drive  levels that pictures and values follow    listen  hits in a part of the spectrum, and where they stand out
@@ -119,7 +129,9 @@ src/
     jumps    hides them where words were cut out, and looks in the background whether the pictures at a cut fit
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
+    find_footage  "Describe what you look for", in the library in the place of the files, and the answers for the search
     highlights  "Find highlights": the list of suggestions, their ends to pull, and a small player that only decodes the sound it needs
+    rough    "Make a rough cut": the wishes, and as many cuts as one likes to compare     fitting  "Add a sound" for a transition, an edit or a title
     alike    "Find sounds like this": the bar above the timeline and the lines on the wave
     listen   the rows of a loop that listens, with the equaliser
     tracing  things that are followed: jobs, corrections, blur and names. The player marks them in preview/trace, the list is in inspector/trace
@@ -167,6 +179,7 @@ Lower folders never use higher ones: `model` knows nothing else, `ui` may use ev
 - **Any speed is played from the one decoded sound.** `Clip::pitch` says how: `clips.rs` bends it like a tape or puts it together anew with `Stretch`, for all channels at once and over cuts, so a new speed is heard at once and nothing is decoded twice.
 - **A layer that moves under an open shutter** is drawn up to 64 times next to the picture, added up and laid on it like any other layer. One that stands still is drawn once, exactly as without blur.
 - **Sound is mixed in chunks of 256 samples** counted from where playing began, so the size of a block changes nothing. An effect that has to look ahead says so in `stage::late`, and `Plan` lets everything before it run earlier.
+- **What depends on all pictures before is not made from pictures.** Datamosh adds up where each place came from (`Trail`), out of movements that are kept by file and frame number. So any frame is the same whether one jumps, plays or exports, and the decoder only needs the old picture and the one of now.
 - **Whoever draws a clip starts from the live one.** `Project::live(clip, t, ears)` writes into a copy what does not come from its own keys: music, beats, links, formulas, turning along the path. In render and ui ask `leads.live`, `renderer.leads(p, clip)` also knows the sizes of the clips it follows. A plain `clip.get` is its own number, for the fields that change it. Nothing may depend on what was drawn before.
 - **A thing that was followed belongs to the file** (`Media::traces`) and counts in its pictures, so nobody who cuts, trims or speeds up a clip has to think of it. `Project::traced(clip, trace, t)` says where it is in the picture of a clip, mirrored when the clip is. Masks and effects go along through a `Stick`, `live` writes their place into them. Other clips go along through `Follow::trace`.
 - **Changing the project** in the ui happens through `ed.edit()`. Undo is automatic: `ed.settle()` makes one step of everything that changed once the mouse is up and no text field is active. Never push undo steps by hand.

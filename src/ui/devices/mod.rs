@@ -170,6 +170,20 @@ pub fn tick(ed: &mut Editor) {
     }
 }
 
+/// One of each kind is connected, one of them can not be read, and a knob is learnt.
+#[cfg(test)]
+pub fn pretend(ed: &mut Editor) {
+    use crate::devices::{Kind, Trouble};
+    let all =
+        [(Kind::Pad, "Xbox", None), (Kind::Midi, "Xbox", None), (Kind::Wheel, "Xbox", None), (Kind::Midi, "Xbox", Some(Trouble::Taken))];
+    for (i, (kind, name, trouble)) in all.into_iter().enumerate() {
+        ed.devices.said.push(News::Came(Device { id: i as u64, kind, name: name.into(), trouble }));
+        ed.devices.said.push(News::Did(i as u64, "cc 2 7".into(), Move::At(0.5)));
+    }
+    let locked = Device { id: 9, kind: Kind::Wheel, name: "Xbox".into(), trouble: Some(Trouble::Locked) };
+    ed.devices.said.push(News::Came(locked));
+}
+
 fn hear(ed: &mut Editor, n: News) {
     let s = &mut ed.devices;
     match n {

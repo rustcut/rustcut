@@ -645,7 +645,7 @@ fn effects(part: usize) {
             grade_tests::touch(&mut c.effects[0]);
             let a = shot(&mut r, &p, at, small);
             let moved = far(&a, rest, 640, 1);
-            let still = kind.looks_back() || kind.knows_footage() || kind.finds_people();
+            let still = kind.looks_back() || kind.knows_footage() || kind.finds_people() || kind.key == MOSH;
             assert!(moved > 0.02 || id == text || still, "{} does nothing: {moved}", kind.key);
             assert!(shot(&mut r, &p, at, small) == a, "{} is different every time", kind.key);
             let apart = far(&shot(&mut r, &p, at, big), &a, 640, 3);
@@ -1624,7 +1624,7 @@ fn transitions(part: usize) {
                 panic!("{key}: {e}");
             }
             let mut p = p.clone();
-            p.clip_mut(next).unwrap().trans = Some(Trans { ease: Some(Ease::Linear), ..Trans::new(key, 100) });
+            p.clip_mut(next).unwrap().trans = Some(Trans { ease: Some(Ease::Linear), sits: Sits::Middle, ..Trans::new(key, 100) });
             let all = far(&old, &new, 640, 1);
             let [first, last] = [(10, &old), (109, &new)].map(|(f, side)| far(&shot(&mut r, &p, f, small), side, 640, 1));
             if first >= near * all || last >= near * all {
@@ -1909,9 +1909,11 @@ fn speed_of_looks() {
     let clip = put(&mut moving, 0, &film, 0, 80, 0);
     let plain_film = time(&moving, 60);
     for k in EffectKind::all().filter(|k| wanted(k.key)) {
-        let (mut p, id, plain) = if k.looks_back() { (moving.clone(), clip, plain_film) } else { (p.clone(), back, plain) };
+        let films = k.looks_back() || k.key == MOSH;
+        let (mut p, id, plain) = if films { (moving.clone(), clip, plain_film) } else { (p.clone(), back, plain) };
         p.clip_mut(id).unwrap().add_effect(k);
-        rows.push((time(&p, if k.looks_back() { 60 } else { 30 }) - plain, k.key.into()));
+        let at = if k.key == MOSH { 30 } else { 60 };
+        rows.push((time(&p, if films { at } else { 30 }) - plain, k.key.into()));
     }
     for k in TransKind::all().filter(|k| wanted(k.look.key)) {
         let mut p = p.clone();

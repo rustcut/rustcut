@@ -58,7 +58,11 @@ pub enum Action {
     Extract,
     Split,
     SplitScenes,
+    FindFootage,
+    FindLike,
     FindHighlights,
+    RoughCut,
+    FitSound,
     TrimStart,
     TrimEnd,
     Freeze,
@@ -232,12 +236,16 @@ impl Action {
             AroundCut,
             BeforeAfter,
             FindHighlights,
+            RoughCut,
+            FitSound,
             ShowLost,
             MatchColour,
             Lift,
             Extract,
             Split,
             SplitScenes,
+            FindFootage,
+            FindLike,
             TrimStart,
             TrimEnd,
             Freeze,
@@ -425,7 +433,11 @@ impl Action {
             Action::Extract => ("Remove the range and close the gap", "Quote"),
             Action::Split => ("Split at playhead", "Ctrl+B"),
             Action::SplitScenes => ("Split at scene changes", ""),
+            Action::FindFootage => ("Find footage by describing it", ""),
+            Action::FindLike => ("Find footage like this", ""),
             Action::FindHighlights => ("Find highlights", ""),
+            Action::RoughCut => ("Make a rough cut", ""),
+            Action::FitSound => ("Add a fitting sound", ""),
             Action::TrimStart => ("Trim start to playhead", "Q"),
             Action::TrimEnd => ("Trim end to playhead", "W"),
             Action::Freeze => ("Freeze frame", "Shift+F"),
@@ -587,7 +599,13 @@ impl Action {
             Action::RippleDelete => "extract ripple",
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
+            Action::FindFootage => "describe seen content visual media intelligence intellisearch ai smart scene",
+            Action::FindLike => "similar shots same looks alike more picture visual search ai",
             Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
+            Action::RoughCut => {
+                "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+            }
+            Action::FitSound => "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching",
             Action::FindHighlights => {
                 "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
             }
@@ -766,7 +784,11 @@ impl Editor {
                 }
             }
             Action::SplitScenes => self.split_scenes(),
+            Action::FindFootage => self.find_footage(None),
+            Action::FindLike => self.find_like(),
             Action::FindHighlights => self.find_highlights(),
+            Action::RoughCut => self.rough_cut(),
+            Action::FitSound => self.fit_sound(),
             Action::TrimStart | Action::TrimEnd => {
                 for id in self.under_head(head) {
                     let ripple = self.ripple;
@@ -898,7 +920,7 @@ impl Editor {
                 let sel = self.selected();
                 let clips = || sel.iter().filter_map(|id| self.p.clip(*id));
                 let span = clips().map(|c| c.start).min().zip(clips().map(|c| c.end()).max());
-                self.add_layer(&[], span);
+                self.add_layer(Clip::layer(self.p.fps, &[]), span);
             }
             Action::AddCamera => {
                 let what = SPACE_PRESETS.iter().find(|p| p.name == "Camera").expect("it is in the table");

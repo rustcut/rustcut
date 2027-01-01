@@ -15,6 +15,7 @@ pub mod effects;
 mod follow;
 mod globe;
 mod grading;
+mod guide;
 mod mask;
 mod material;
 mod picture;

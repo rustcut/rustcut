@@ -8,7 +8,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::sync::{Arc, Barrier};
 
 /// so many channels are worked out at once, two registers of most processors
-const LANE: usize = 16;
+pub(in crate::media) const LANE: usize = 16;
 
 #[derive(Default)]
 pub(in crate::media) struct Map {
@@ -123,6 +123,8 @@ pub(in crate::media) enum Then {
     Tanh,
     Exp,
     Gelu,
+    /// nearly the same, with tanh in the place of the bell curve
+    SoftGelu,
 }
 impl Then {
     #[inline(always)]
@@ -136,6 +138,7 @@ impl Then {
             Then::Tanh => v.iter_mut().for_each(|v| *v = 2.0 * sigmoid(2.0 * *v) - 1.0),
             Then::Exp => v.iter_mut().for_each(|v| *v = exp(*v)),
             Then::Gelu => v.iter_mut().for_each(|v| *v *= bell(*v)),
+            Then::SoftGelu => v.iter_mut().for_each(|v| *v *= sigmoid(1.595_769_1 * (*v + 0.044715 * *v * *v * *v))),
         }
     }
 }
@@ -278,7 +281,7 @@ fn add<const FMA: bool>(a: f32, b: f32, c: f32) -> f32 {
 }
 /// one place of the kernel, for `P` places of the picture side by side
 #[inline(always)]
-fn mix<const FMA: bool, const P: usize>(v: [&[f32]; P], k: &[f32], sums: &mut [[f32; LANE]; P]) {
+pub(in crate::media) fn mix<const FMA: bool, const P: usize>(v: [&[f32]; P], k: &[f32], sums: &mut [[f32; LANE]; P]) {
     let mut s = *sums;
     for (c, k) in k.as_chunks::<LANE>().0.iter().enumerate() {
         for p in 0..P {

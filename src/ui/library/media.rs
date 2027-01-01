@@ -3,7 +3,7 @@ use super::yours;
 use crate::media::probe_as;
 use crate::model::*;
 use crate::ui::editor::Msg;
-use crate::ui::widgets::{self, big, chip, choice, drop_frame, dropdown, elide, ghost, grid, icons, main, modal, ring, seen};
+use crate::ui::widgets::{self, big, chip, choice, drop_frame, dropdown, elide, ghost, grid, icons, main, modal, ring, seen, tip};
 use crate::ui::workspace::Panel;
 use crate::ui::{Action, Ask, Editor, Swap, theme};
 use eframe::egui::{self, Align2, Color32, Painter, Rect, RichText, Sense, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2};
@@ -61,10 +61,14 @@ enum Do {
     Name(Id),
     Copy(Id),
     Highlights(Id),
+    Rough(Id),
 }
 
 /// The imported files.
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
+    if ed.footage.open {
+        return crate::ui::find_footage::show(ed, ui);
+    }
     bin(ed, ui, false);
 }
 
@@ -108,18 +112,24 @@ pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
         Some(Do::Find(m)) => ed.ask(Ask::Relink(m)),
         Some(Do::Source(m)) => ed.source_open(m, None),
         Some(Do::Highlights(m)) => ed.find_highlights_in(Looked::File(m)),
+        Some(Do::Rough(m)) => {
+            if !ed.multicam.picked.contains(&m) {
+                ed.multicam.picked = [m].into();
+            }
+            ed.act(Action::RoughCut)
+        }
         Some(Do::Details(m)) => view.details = Some(m),
         Some(Do::Remove(m)) if m == ed.p.open => ed.say("This timeline is open. Switch to another one to remove it"),
         Some(Do::Remove(m)) if ed.p.uses(m) > 0 => view.remove = Some((ed.opened(), m)),
         Some(Do::Remove(m)) => {
             // a file is still on the disk, but a timeline is work that is nowhere else. Nothing is lost, so nobody is asked
             let line = ed.p.media(m).filter(|m| m.is_line()).map(|m| m.shown().to_string());
-            let guides = ed.p.all_tracks().flat_map(|t| &t.clips).any(|c| c.trans.as_ref().is_some_and(|t| t.picture == Some(m)));
+            let guides = ed.p.all_tracks().flat_map(|t| &t.clips).any(|c| c.guides().any(|g| g == m));
             ed.edit().remove_media(m);
             if let Some(name) = line {
                 ed.say(tf!("{name} was removed. Undo brings it back"));
             } else if guides {
-                ed.say("A transition has lost its picture. Undo brings it back");
+                ed.say("A transition or an effect has lost its picture. Undo brings it back");
             }
         }
         Some(Do::Open(m)) => ed.open_line(m),
@@ -208,6 +218,13 @@ fn tools(ed: &mut Editor, ui: &mut Ui, view: &mut View, sound: bool, none: bool)
             }
         });
         view.filter.button(ui);
+        if !sound
+            && widgets::icon_button(ui, icons::BINOCULARS, None, Action::FindFootage.name())
+                .on_hover_text(tip(ed, Action::FindFootage))
+                .clicked()
+        {
+            ed.find_footage(Some(view.words.clone()));
+        }
         ui.add(TextEdit::singleline(&mut view.words).hint_text(t!("Search files")).desired_width(f32::INFINITY));
     });
     made
@@ -416,6 +433,7 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             (t!("Add to timeline"), Do::Add(m.id)),
             (t!("Open in Source"), Do::Source(m.id)),
             (t!("Find highlights"), Do::Highlights(m.id)),
+            (Action::RoughCut.name(), Do::Rough(m.id)),
             (t!("Next use on the timeline"), Do::Next(m.id)),
             (t!("Replace everywhere"), Do::Swap(m.id)),
             (t!("Split the song"), Do::Split(m.id)),
@@ -424,7 +442,7 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
             (t!("Note and details"), Do::Details(m.id)),
             (t!("Remove from project"), Do::Remove(m.id)),
         ]) {
-            if m.is_line() && matches!(what, Do::Find(_) | Do::Keep(_) | Do::Highlights(_)) {
+            if m.is_line() && matches!(what, Do::Find(_) | Do::Keep(_) | Do::Highlights(_) | Do::Rough(_)) {
                 continue;
             }
             let can = match what {
@@ -432,6 +450,7 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
                 Do::Swap(_) => ed.p.uses(m.id) > 0,
                 Do::Split(_) => !missing && m.audio,
                 Do::Highlights(_) => !missing && !m.still && !m.is_lottie(),
+                Do::Rough(_) => m.is_footage(),
                 Do::Keep(_) => !missing && yours::refuses(m).is_none(),
                 Do::Add(_) | Do::Source(_) if m.is_line() => ed.p.refuses(m.id).is_none(),
                 Do::Open(_) | Do::Remove(_) => m.id != ed.p.open,
@@ -486,12 +505,19 @@ fn wave(ed: &Editor, paint: &Painter, rect: Rect, m: &Media) {
 }
 
 pub fn add(ed: &mut Editor, media: Id) {
-    let (head, sel) = (ed.head(), ed.sel.clone());
+    let head = ed.head();
     let p = ed.edit();
     if let Some(why) = p.refuses(media) {
         return ed.say(why);
     }
-    let Some((kind, mut c)) = p.clip_from(media, head) else { return };
+    let Some((kind, c)) = p.clip_from(media, head) else { return };
+    add_clip(ed, kind, c);
+}
+
+/// put a clip where a click in the library puts one
+pub fn add_clip(ed: &mut Editor, kind: TrackKind, mut c: Clip) {
+    let (head, sel) = (ed.head(), ed.sel.clone());
+    let p = ed.edit();
     let (id, main) = (c.id, p.of_kind(TrackKind::Video).first().copied());
     match main.filter(|&t| kind == TrackKind::Video && p.magnetic && !p.tracks[t].lock) {
         // the clips of the main track make room, one more on top would hide them

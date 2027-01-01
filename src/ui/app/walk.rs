@@ -4,14 +4,18 @@ use super::*;
 use crate::lang;
 use crate::media::tests::{clear, dir, make};
 use crate::model::*;
+use crate::ui::library::effects::Item;
 use crate::ui::workspace::Panel;
 use eframe::egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, pos2};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod details_tests;
 mod export_tests;
+mod fitting_tests;
+mod footage_tests;
 mod highlight_tests;
 mod keys_tests;
+mod rough_tests;
 mod transcript_tests;
 mod tutorial_tests;
 mod typing_tests;
@@ -429,7 +433,8 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
     sweep(&mut w, whole);
     w.app.space = Workspace::default();
     w.app.ed.act(Action::Settings);
-    for section in ["General", "Look", "Playback", "Storage", "Shortcuts", "Check this computer"] {
+    crate::ui::devices::pretend(&mut w.app.ed);
+    for section in ["General", "Look", "Playback", "Storage", "Shortcuts", "Gamepads and MIDI", "Check this computer"] {
         w.look("settings");
         let at = w.now.iter().rfind(|n| n.0 == t!(section)).unwrap().1.center();
         w.click_at(at, PointerButton::Primary);
@@ -556,13 +561,13 @@ fn an_effect_dropped_beside_the_clips_becomes_one() {
     assert_eq!((on(&w), layers(&w).len(), start(&w)), (0, 1, Some((true, 90, 150))));
     w.app.ed.undo();
     w.app.ed.sel.clear();
-    crate::ui::library::effects::put(&mut w.app.ed, kind);
+    crate::ui::library::effects::put(&mut w.app.ed, Item { kind, ready: None });
     assert_eq!((on(&w), layers(&w).len()), (1, 0));
     w.look("on the clip");
     w.app.ed.undo();
     w.app.ed.sel.clear();
     w.app.ed.seek(600);
-    crate::ui::library::effects::put(&mut w.app.ed, kind);
+    crate::ui::library::effects::put(&mut w.app.ed, Item { kind, ready: None });
     assert_eq!((on(&w), layers(&w).len(), start(&w)), (0, 1, Some((true, 450, 150))));
 }
 

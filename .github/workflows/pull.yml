@@ -62,7 +62,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -qq -y libasound2t64 mesa-vulkan-drivers > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -qq -y libasound2t64 mesa-vulkan-drivers fonts-noto-cjk > /dev/null
           # not from the release: six downloads for every run of the tests looked like six people
           gh release download ffmpeg-small -p ffmpeg-small-linux.tar.gz -O r.tgz && mkdir shipped && tar xzf r.tgz -C shipped
           echo "$PWD/shipped" >> "$GITHUB_PATH"

@@ -217,6 +217,9 @@ pub struct Editor {
     /// somebody waits for a video to be cut at its scene changes
     pub scenes: Option<crate::ui::scenes::Job>,
     pub highlights: crate::ui::highlights::State,
+    pub footage: crate::ui::find_footage::State,
+    pub rough: crate::ui::rough::State,
+    pub fitting: crate::ui::fitting::State,
     /// the details should show this tab next
     pub open_tab: Option<&'static str>,
     /// a colour is being taken from the picture of this clip, and where it goes
@@ -385,6 +388,9 @@ impl Editor {
             tracing: Default::default(),
             scenes: None,
             highlights: Default::default(),
+            footage: Default::default(),
+            rough: Default::default(),
+            fitting: Default::default(),
             pipette: None,
             open_tab: None,
             show_keys: false,
@@ -620,7 +626,7 @@ impl Editor {
             // the project
             trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, exchange, music, record, lines, bake, jumps, prompter, captions, speech, split, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
-            multicam, quoted, around, highlights, devices,
+            multicam, quoted, around, highlights, footage, rough, fitting, devices,
         } = self;
         (*typing, *picked) = Default::default();
         (*writing, *at_rest) = (None, None);
@@ -645,6 +651,9 @@ impl Editor {
         spectrum.forget();
         multicam.forget();
         highlights.forget();
+        footage.forget();
+        rough.forget();
+        fitting.forget();
         devices.forget();
     }
 
@@ -697,7 +706,12 @@ impl Editor {
     }
     /// seconds of a new one
     pub fn usual_turn(&self, key: &str) -> f64 {
-        if key == MORPH { self.settings.transition.min(MORPH_SECS) } else { self.settings.transition }
+        match key {
+            MORPH => self.settings.transition.min(MORPH_SECS),
+            // it takes a while until something has been dragged anywhere
+            TO_MOSH => self.settings.transition.max(1.5),
+            _ => self.settings.transition,
+        }
     }
     pub fn head(&self) -> i64 {
         if self.rate == 0.0 || self.held { self.at } else { self.player.frame().max(0) }
@@ -790,9 +804,8 @@ impl Editor {
     }
 
     /// Effects as a clip of their own, an adjustment layer over everything: from the playhead on, or where `span` says.
-    pub fn add_layer(&mut self, effects: &[VisualEffect], span: Option<(i64, i64)>) {
+    pub fn add_layer(&mut self, mut c: Clip, span: Option<(i64, i64)>) {
         let (head, end) = (self.head(), self.p.duration());
-        let mut c = Clip::layer(self.p.fps, effects);
         // after playing it the playhead is at the end of the video, a layer there would have nothing below it
         let start = if (1..=head).contains(&end) { (end - c.len).max(0) } else { head };
         (c.start, c.len) = span.map_or((start, c.len), |(a, b)| (a, b - a));
@@ -1086,6 +1099,10 @@ impl Editor {
         });
     }
 
+    /// for who has more than one answer, see `spawn`
+    pub(super) fn tx(&self) -> std::sync::mpsc::Sender<Msg> {
+        self.tx.clone()
+    }
     /// run something in the background and hand its result to `receive`
     pub fn spawn(&self, job: impl FnOnce() -> Msg + Send + 'static) {
         let (tx, ctx) = (self.tx.clone(), self.ctx.clone());
@@ -1286,6 +1303,7 @@ impl Editor {
         self.source_tick();
         self.freesound_tick();
         self.voice_tick();
+        self.footage_tick();
     }
 
     pub(super) fn receive(&mut self, m: Msg) {

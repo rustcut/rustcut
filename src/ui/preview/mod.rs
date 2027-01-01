@@ -423,9 +423,21 @@ fn empty(ed: &mut Editor, ui: &mut egui::Ui, area: Rect) {
     let first = ed.p.media.is_empty();
     let text = if first { t!("Drop videos, pictures or music here") } else { t!("Drag something from the left here") };
     widgets::empty(ui, area.translate(vec2(0.0, -20.0)), icons::FILM_STRIP, text, "The first video sets the size and frame rate");
-    let button = Rect::from_center_size(area.center() + vec2(0.0, 44.0), vec2(96.0, theme::BAR));
+    let middle = area.center() + vec2(0.0, 44.0);
+    // who has files and does not know how to begin
+    let cuts = ed.p.media.iter().any(|m| m.is_footage());
+    let button = Rect::from_center_size(middle - vec2(if cuts { 86.0 } else { 0.0 }, 0.0), vec2(96.0, theme::BAR));
     if ui.put(button, big("Import")).on_hover_text(t!("Choose files on this computer")).clicked() {
         ed.act(Action::Import);
+    }
+    let button = Rect::from_center_size(middle + vec2(54.0, 0.0), vec2(168.0, theme::BAR));
+    if cuts
+        && ui
+            .put(button, big("Make a rough cut"))
+            .on_hover_text(t!("rustcut picks the good parts and puts them on the beat of a song"))
+            .clicked()
+    {
+        ed.act(Action::RoughCut);
     }
 }
 

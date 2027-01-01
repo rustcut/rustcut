@@ -50,7 +50,7 @@ impl Editor {
             self.begin_write(head);
         }
         if self.mixer.live.is_empty() {
-            return self.p.clone();
+            return self.fitting.with(&self.p);
         }
         // around the loop, or somebody jumped
         let far = self.p.fps.f64().ceil() as i64;

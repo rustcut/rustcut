@@ -203,7 +203,9 @@ fn an_open_window_is_found_and_found_again() {
         c.say(&stop(n));
         assert!(!c.call("echo", json!({})).1, "the window goes on after a call was cancelled");
         drop(door);
-        assert!(c.call("echo", json!({})).0.contains("is not open"));
+        // the first call can still be on its way when the connection ends
+        let said = (0..100).map(|_| c.call("echo", json!({}))).inspect(|a| assert!(a.1)).find(|a| !a.0.contains("ended before"));
+        assert!(said.unwrap().0.contains("is not open"));
     }
     clear(&d);
 }

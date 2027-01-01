@@ -175,7 +175,8 @@ impl Editor {
         Some(self.tiles(&c)?.at(secs * fps, (secs + span * 4.0) * fps, wide))
     }
 
-    fn may_make_thumbs(&self) -> bool {
+    /// nothing plays, is exported or recorded
+    pub(super) fn may_make_thumbs(&self) -> bool {
         self.rate == 0.0 && self.viewer.rate == 0.0 && !self.export.running() && !self.recording()
     }
 

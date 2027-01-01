@@ -1,6 +1,6 @@
 use super::light::or_light;
 use super::{FREESOUND, HEIGHT, PROXIES, PROXY, SNOW, UseProxies, config_dir, keymap, portable, presets};
-use crate::fetch;
+use crate::fetch::{self, FOOTAGE};
 use crate::lang;
 use crate::light::Light;
 use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_cache, prepare_cache};
@@ -433,6 +433,21 @@ fn editing(ed: &mut Editor, find: Find, ui: &mut Ui) {
     });
     if let Some(key) = gone {
         ed.forget_default(&key);
+    }
+    let (s, mut set_up) = (&mut ed.settings, false);
+    let about = t!(
+        "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
+    );
+    row(ui, find, "Look through footage", about, |ui| {
+        if s.footage || FOOTAGE.state() == fetch::State::Here {
+            ui.checkbox(&mut s.footage, "");
+        } else if ui.button(t!("Set up")).clicked() {
+            set_up = true;
+        }
+    });
+    if set_up {
+        ed.show_settings = false;
+        ed.find_footage(None);
     }
     let s = &mut ed.settings;
     group(ui, find, "Speech and spelling");

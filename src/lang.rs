@@ -402,7 +402,7 @@ pub fn fits(typed: &str, texts: &[&str]) -> bool {
 }
 
 /// Names rustcut gives by itself. They are saved in English, and a number may stand behind them.
-const GIVEN: [&str; 29] = [
+const GIVEN: [&str; 30] = [
     "Upright",
     "Video",
     "Audio",
@@ -432,6 +432,7 @@ const GIVEN: [&str; 29] = [
     "Music",
     "Highlight",
     "Highlights",
+    "Rough cut",
 ];
 
 /// A name out of a project as it is shown: "Video 2" is one that rustcut gave, all others were typed by somebody.

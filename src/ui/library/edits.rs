@@ -5,7 +5,7 @@ use crate::model::*;
 use crate::ui::inspector::effects::targets;
 use crate::ui::inspector::row::{self, Num};
 use crate::ui::widgets::{self, CARD_NAME, Card, empty, grid, icon_at, icons, ring};
-use crate::ui::{Action, Editor, inspector_animation, theme};
+use crate::ui::{Action, Editor, fitting, inspector_animation, theme};
 use eframe::egui::{self, Color32, ColorImage, Painter, Rect, RichText, Sense, TextEdit, TextureHandle, Ui, pos2, vec2};
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
@@ -133,7 +133,7 @@ fn try_on(ed: &mut Editor, e: &'static Edit) {
     }
 }
 
-fn knows_beats(p: &Project) -> bool {
+pub fn knows_beats(p: &Project) -> bool {
     !p.beat_frames(&BTreeSet::new(), 1).is_empty()
 }
 
@@ -187,7 +187,7 @@ fn layer(ed: &mut Editor, e: &'static Edit) {
     if ed.p.duration() == 0 {
         return ed.say("Add a video or a photo first, an effect needs something below it");
     }
-    ed.add_layer(&[], None);
+    ed.add_layer(Clip::layer(ed.p.fps, &[]), None);
     let ids = ed.sel.clone();
     let every = ed.p.usual_every(e);
     ed.edit().put_edit(&ids, e, 1.0, every);
@@ -256,6 +256,7 @@ pub fn bar(ed: &mut Editor, ui: &mut Ui, ids: &BTreeSet<Id>) {
         return take_off(ed, ids);
     }
     settings(ed, ui, ids, Some(&w));
+    fitting::button(ed, ui, ids, Happens::Edit);
     ui.interact(all.with_max_x(cross.left()), ui.scope_id().with("edit name"), Sense::hover())
         .on_hover_text(t!("It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"));
     ui.add_space(6.0);

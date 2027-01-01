@@ -5,7 +5,7 @@ use crate::model::Project;
 use crate::render::Renderer;
 use crate::ui::widgets::clock;
 use crate::ui::{Editor, theme};
-use eframe::egui::{self, Align2, Color32, ColorImage, CornerRadius, CursorIcon, Rect, Sense, TextureHandle, Ui, pos2, vec2};
+use eframe::egui::{self, Align2, Color32, ColorImage, CursorIcon, Rect, Sense, TextureHandle, Ui, pos2, vec2};
 use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};

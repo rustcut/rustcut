@@ -147,7 +147,7 @@ impl Editor {
 
     /// What the player plays: the project, while recording without its sound or without the takes that are replaced.
     pub fn heard(&mut self) -> Arc<Project> {
-        let Some(job) = &self.record.job else { return self.p.clone() };
+        let Some(job) = &self.record.job else { return self.fitting.with(&self.p) };
         if let Some((of, made)) = &self.record.heard
             && Arc::ptr_eq(of, &self.p)
         {

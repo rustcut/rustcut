@@ -33,6 +33,45 @@ msgstr "クリップはもうありません"
 msgid "these clips are silent, or too short to measure"
 msgstr "これらのクリップは無音か、短すぎて測定できません"
 
+# ---------- audio/made.rs ----------
+
+msgid "Whoosh"
+msgstr "ウーシュ"
+
+msgid "Quick whoosh"
+msgstr "速いウーシュ"
+
+msgid "Deep whoosh"
+msgstr "低いウーシュ"
+
+msgid "Hit"
+msgstr "ヒット"
+
+msgid "Deep hit"
+msgstr "重いヒット"
+
+msgid "Soft hit"
+msgstr "軽いヒット"
+
+msgid "Riser"
+msgstr "ライザー"
+
+msgid "Long riser"
+msgstr "長いライザー"
+
+msgid "Click"
+msgstr "クリック"
+
+msgid "Key"
+msgstr "キー音"
+
+msgctxt "speech"
+msgid "Pop"
+msgstr "ポップ"
+
+msgid "Pop"
+msgstr "ポップ"
+
 # ---------- audio/pcm.rs ----------
 
 msgid "this timeline is longer than a day"
@@ -1001,6 +1040,12 @@ msgstr "曲をボーカル、ドラム、ベース、その他に分けます"
 msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Meta製Stem Fission、ファイル2/2"
 
+msgid "SigLIP 2, by Google"
+msgstr "Google製SigLIP 2"
+
+msgid "Finds footage by describing what is in it"
+msgstr "映っている内容を言葉にして素材を探します"
+
 msgid "Another rustcut window is already downloading it"
 msgstr "別のrustcutウィンドウがダウンロード中です"
 
@@ -1214,6 +1259,17 @@ msgstr "ハイライト"
 msgid "Highlights"
 msgstr "ハイライト"
 
+msgid "Rough cut"
+msgstr "ラフカット"
+
+# ---------- media/find/mod.rs ----------
+
+msgid "The part of rustcut that finds footage does not work here"
+msgstr "素材を探す機能がこの環境では動きません"
+
+msgid "{} could not be read"
+msgstr "{}を読み込めませんでした"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1224,11 +1280,6 @@ msgstr "グラフィックボードで動画を読み込めなかったため、
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "グラフィックボードで{name}動画を読み込めなかったため、プロセッサーで読み込みます。詳しくは「設定」>「パソコンの診断」"
-
-# ---------- media/highlights.rs ----------
-
-msgid "{} could not be read"
-msgstr "{}を読み込めませんでした"
 
 # ---------- media/lacks.rs ----------
 
@@ -1358,13 +1409,6 @@ msgstr "ズームイン"
 
 msgid "Zoom out"
 msgstr "ズームアウト"
-
-msgctxt "speech"
-msgid "Pop"
-msgstr "ポップ"
-
-msgid "Pop"
-msgstr "ポップ"
 
 msgid "Slam"
 msgstr "スラム"
@@ -2561,6 +2605,70 @@ msgstr "ミラー 三角 模様 対称 トリッピー サイケ 曼荼羅 ビ�
 msgid "Edges"
 msgstr "端"
 
+msgid "Displacement"
+msgstr "ディスプレイス"
+
+msgid "displace map bend by another picture clip track texture distort refraction heat water smoke glass liquid fabric"
+msgstr "ディスプレイスメント マップ 別の映像で歪ませる クリップ トラック テクスチャ 歪み 屈折 熱 水 煙 ガラス 液体 布"
+
+msgid "Pattern"
+msgstr "模様"
+
+msgid "Smoke"
+msgstr "煙"
+
+msgid "Heat"
+msgstr "熱"
+
+msgid "Rings"
+msgstr "波紋"
+
+msgid "Shards"
+msgstr "破片"
+
+msgid "Fabric"
+msgstr "布"
+
+msgid "Blocks"
+msgstr "ブロック"
+
+msgid "Goes by"
+msgstr "基準"
+
+msgid "Red and green"
+msgstr "赤と緑"
+
+msgid "Slopes"
+msgstr "傾き"
+
+msgid "Across"
+msgstr "横方向"
+
+msgctxt "key"
+msgid "Down"
+msgstr "下"
+
+msgid "Down"
+msgstr "下"
+
+msgid "Moves"
+msgstr "動き"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Colour split"
+msgstr "色ずれ"
+
+msgid "Mirrored"
+msgstr "ミラー"
+
+msgid "Repeated"
+msgstr "繰り返し"
+
+msgid "Empty"
+msgstr "空"
+
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
@@ -2638,22 +2746,12 @@ msgstr "モーションタイル"
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
 msgstr "ミラー タイル 繰り返し スクロール ロール スライド ウィップ オフセット 折り返し グリッド エディット amv"
 
-msgid "Direction"
-msgstr "方向"
-
 msgctxt "key"
 msgid "Up"
 msgstr "上"
 
 msgid "Up"
 msgstr "上"
-
-msgctxt "key"
-msgid "Down"
-msgstr "下"
-
-msgid "Down"
-msgstr "下"
 
 msgctxt "Direction"
 msgid "Left"
@@ -2688,9 +2786,6 @@ msgstr "右"
 
 msgid "Right"
 msgstr "右"
-
-msgid "Mirrored"
-msgstr "ミラー"
 
 msgid "Panels"
 msgstr "パネル"
@@ -2772,12 +2867,6 @@ msgstr "グリッチ データモッシュ 壊れた信号 ブロックノイズ
 msgid "How often"
 msgstr "頻度"
 
-msgid "Blocks"
-msgstr "ブロック"
-
-msgid "Colour split"
-msgstr "色ずれ"
-
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
 msgstr "グリッチ 壊れ エラー 帯 裂け rgb分離 サイバーパンク ハッカー 飛び エディット amv phonk"
 
@@ -2798,6 +2887,36 @@ msgstr "明るい部分"
 
 msgid "What is dark"
 msgstr "暗い部分"
+
+msgid "Datamosh"
+msgstr "Datamosh"
+
+msgid "data mosh bloom smear pixel drag missing key frames p-frame i-frame compression broken video melt glitch art"
+msgstr "データモッシュ datamosh ブルーム にじみ ピクセル 引きずり キーフレーム欠落 pフレーム iフレーム 圧縮 壊れた映像 溶ける グリッチアート"
+
+msgid "Smear"
+msgstr "引きずり"
+
+msgid "Held picture"
+msgstr "残した画像"
+
+msgid "Movement"
+msgstr "移動"
+
+msgid "Holds"
+msgstr "持続"
+
+msgid "Heals"
+msgstr "回復まで"
+
+msgid "Again every"
+msgstr "繰り返し間隔"
+
+msgid "Begins at"
+msgstr "開始点"
+
+msgid "New picture"
+msgstr "新しい画像"
 
 # ---------- model/effects/key.rs ----------
 
@@ -2976,9 +3095,6 @@ msgstr "マウス強調"
 msgid "cursor click pointer ring circle spot tutorial screen recording"
 msgstr "カーソル クリック ポインター リング 円 スポット チュートリアル 画面録画"
 
-msgid "Click"
-msgstr "クリック"
-
 msgid "Ring"
 msgstr "リング"
 
@@ -3010,9 +3126,6 @@ msgstr "火の粉"
 
 msgid "embers fire flying glow ash campfire"
 msgstr "残り火 炎 飛ぶ 光る 灰 焚き火"
-
-msgid "Smoke"
-msgstr "煙"
 
 msgid "fog mist haze steam cloud"
 msgstr "霧 もや 靄 湯気 雲"
@@ -3173,9 +3286,6 @@ msgstr "使う文字"
 
 msgid "0 and 1"
 msgstr "0と1"
-
-msgid "Movement"
-msgstr "移動"
 
 # ---------- model/effects/shadow.rs ----------
 
@@ -3705,9 +3815,6 @@ msgstr "ルマワイプ"
 msgid "ink brush blinds dots spiral picture matte pattern gradient"
 msgstr "インク 筆 ブラインド ドット 渦巻き 画像 マット 模様 グラデーション"
 
-msgid "Pattern"
-msgstr "模様"
-
 msgid "Brush"
 msgstr "筆"
 
@@ -3830,6 +3937,9 @@ msgstr "鏡の枚数"
 
 msgid "digital error broken data tv"
 msgstr "デジタル エラー 壊れたデータ テレビ"
+
+msgid "data mosh smear pixel drag missing key frame compression broken video melt"
+msgstr "データモッシュ にじみ ピクセル 引きずり キーフレーム欠落 圧縮 壊れた映像 溶ける"
 
 msgid "tape video recorder tracking noise retro 80s 90s roll"
 msgstr "テープ ビデオデッキ トラッキング ノイズ レトロ 80年代 90年代 流れる"
@@ -4770,6 +4880,41 @@ msgstr "コントローラー"
 msgid "Adjustment layer"
 msgstr "調整レイヤー"
 
+# ---------- model/ready.rs ----------
+
+msgid "Heat haze"
+msgstr "かげろう"
+
+msgid "hot air desert fire asphalt shimmer mirage flimmer"
+msgstr "熱気 砂漠 火 アスファルト ゆらめき 蜃気楼 ちらちら"
+
+msgid "Under water"
+msgstr "水中"
+
+msgid "sea pool underwater waves caustics dive"
+msgstr "海 プール 水中 波 コースティクス ダイブ"
+
+msgid "Through smoke"
+msgstr "煙ごし"
+
+msgid "fog steam ghost dream melt swirl"
+msgstr "霧 湯気 幽霊 夢 溶ける 渦"
+
+msgid "Broken glass"
+msgstr "割れガラス"
+
+msgid "shattered shards cracked mirror window splinter"
+msgstr "粉々 破片 ひび 鏡 窓 かけら"
+
+msgid "Liquid beat"
+msgstr "液体ビート"
+
+msgid "music bass pulse wobble jelly amv edit phonk drop"
+msgstr "音楽 低音 パルス 揺れ ゼリー amv エディット phonk drop"
+
+msgid "cloth curtain flag silk folds textile wind"
+msgstr "布 カーテン 旗 シルク ひだ 生地 風"
+
 # ---------- model/rearrange.rs ----------
 
 msgid "Someone else is speaking right there, and it would cut into their words. Nothing was moved"
@@ -4797,6 +4942,14 @@ msgstr "新しいファイルに音声がありません"
 
 msgid "a compound clip can't be a take"
 msgstr "複合クリップはテイクにできません"
+
+# ---------- model/rough.rs ----------
+
+msgid "Nothing in this footage can be used: it is black or too short"
+msgstr "この素材には使える部分がありません。真っ黒か短すぎます"
+
+msgid "Every shot in this footage is shorter than a beat of the song"
+msgstr "この素材のショットはどれも曲の1ビートより短いです"
 
 # ---------- model/shape.rs ----------
 
@@ -4866,9 +5019,6 @@ msgstr "開く"
 
 msgid "Head size"
 msgstr "矢じりの大きさ"
-
-msgid "Begins at"
-msgstr "開始点"
 
 msgid "Drawing"
 msgstr "手描き"
@@ -5697,9 +5847,6 @@ msgstr "メガホン"
 
 msgid "Heard from"
 msgstr "聞こえる場所"
-
-msgid "Under water"
-msgstr "水中"
 
 msgid "Next room"
 msgstr "隣の部屋"
@@ -7239,8 +7386,20 @@ msgstr "再生ヘッドで分割"
 msgid "Split at scene changes"
 msgstr "シーンの切り替わりで分割"
 
+msgid "Find footage by describing it"
+msgstr "言葉で素材を探す"
+
+msgid "Find footage like this"
+msgstr "似た素材を探す"
+
 msgid "Find highlights"
 msgstr "ハイライトを探す"
+
+msgid "Make a rough cut"
+msgstr "ラフカットを作る"
+
+msgid "Add a fitting sound"
+msgstr "合う効果音を追加"
 
 msgid "Trim start to playhead"
 msgstr "先頭を再生ヘッドまでトリム"
@@ -7686,8 +7845,20 @@ msgstr "イン アウト 切る"
 msgid "cut slice scissors add edit"
 msgstr "カット スライス はさみ 編集点を追加"
 
+msgid "describe seen content visual media intelligence intellisearch ai smart scene"
+msgstr "説明 見た内容 映像 素材 インテリジェント検索 ai スマート シーン"
+
+msgid "similar shots same looks alike more picture visual search ai"
+msgstr "似た ショット 同じ そっくり 類似 もっと 画像 ビジュアル検索 ai"
+
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "シーン検出 ショット 検出 カット 完成動画 自動"
+
+msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+msgstr "ラフカット モンタージュ 自動 編集 ai 曲 音楽 ビート 下書き 粗編集 素材 クリップ ショート reels テンプレート"
+
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching"
+msgstr "効果音 sfx ウーシュ シュッ whoosh swoosh ヒット インパクト ドン ライザー クリック ポン 提案 マッチ"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
 msgstr "ハイライト 名場面 配信 アーカイブ vod twitch shorts ショート 切り抜き reels tiktok 縦型 大声 面白い 自動 ai"
@@ -8380,6 +8551,221 @@ msgstr "今後はこの設定で作成されます"
 msgid "New ones begin as usual again"
 msgstr "今後は標準の設定で作成されます"
 
+# ---------- ui/devices/bind.rs ----------
+
+msgid "Playhead"
+msgstr ""
+
+msgid "Playing speed"
+msgstr ""
+
+msgid "Zoom of the timeline"
+msgstr ""
+
+msgid "Value chosen in the details"
+msgstr ""
+
+msgid "Master volume"
+msgstr ""
+
+msgid "Volume of mixer track {n}"
+msgstr ""
+
+msgid "An endless knob goes frame by frame, a stick runs through the video, a fader is the whole video"
+msgstr ""
+
+msgid "For a stick or the ring of a jog wheel: the further, the faster, in both directions"
+msgstr ""
+
+msgid "Click a value in the details, and the knob turns that one"
+msgstr ""
+
+msgid "That turns. A command wants a button, a key or a pedal"
+msgstr ""
+
+msgid "That is a button. This wants a knob, a fader or a stick"
+msgstr ""
+
+msgid "{text}, channel {c}"
+msgstr ""
+
+msgid "Button {n}"
+msgstr ""
+
+msgid "Knob {n}"
+msgstr ""
+
+msgid "Note {n}"
+msgstr ""
+
+msgid "Program {n}"
+msgstr ""
+
+msgid "Pitch wheel"
+msgstr ""
+
+msgid "Fader {c}"
+msgstr ""
+
+msgid "Jog wheel"
+msgstr ""
+
+msgid "Shuttle ring"
+msgstr ""
+
+msgid "Square"
+msgstr "正方形"
+
+msgid "Left stick pressed"
+msgstr ""
+
+msgid "Right stick pressed"
+msgstr ""
+
+msgid "View button"
+msgstr ""
+
+msgid "Share"
+msgstr ""
+
+msgid "Menu button"
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "D-pad up"
+msgstr ""
+
+msgid "D-pad down"
+msgstr ""
+
+msgid "D-pad left"
+msgstr ""
+
+msgid "D-pad right"
+msgstr ""
+
+msgid "Left stick sideways"
+msgstr ""
+
+msgid "Left stick up and down"
+msgstr ""
+
+msgid "Right stick sideways"
+msgstr ""
+
+msgid "Right stick up and down"
+msgstr ""
+
+msgid "Stick {n}"
+msgstr ""
+
+# ---------- ui/devices/mod.rs ----------
+
+msgid "{control} did this before: {before}"
+msgstr ""
+
+msgid "Move it to the white mark, there it takes hold"
+msgstr ""
+
+# ---------- ui/devices/page.rs ----------
+
+msgid "Use gamepads, MIDI controllers and jog wheels"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Knobs, faders and sticks"
+msgstr ""
+
+msgid "Buttons"
+msgstr ""
+
+msgid "Search a command"
+msgstr ""
+
+msgid "Reset all"
+msgstr "すべてリセット"
+
+msgid "Stream Deck and other devices"
+msgstr ""
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
+msgstr ""
+
+msgid "Switched off, so rustcut does not look for any"
+msgstr ""
+
+msgid "Another program is using it. Close that one, then come back to this window"
+msgstr ""
+
+msgid "Linux does not let programs read it. Run this command once in a terminal, then unplug it and plug it in again"
+msgstr ""
+
+msgid "Copy the command"
+msgstr ""
+
+msgid "Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"
+msgstr ""
+
+msgid "What it does"
+msgstr ""
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Learn"
+msgstr ""
+
+msgid "Plug a device in first"
+msgstr ""
+
+msgid "Press a button, a key or a pedal"
+msgstr ""
+
+msgid "Turn a knob a little to the right, move a fader or push a stick"
+msgstr ""
+
+msgid "Knob with ends, or a fader"
+msgstr ""
+
+msgid "Endless knob"
+msgstr ""
+
+msgid "Endless knob that counts from 64"
+msgstr ""
+
+msgid "Springs back"
+msgstr ""
+
+msgid "The other way round"
+msgstr ""
+
+# ---------- ui/devices/turn.rs ----------
+
+msgid "The mixer has no such track yet"
+msgstr ""
+
+msgid "Click a value in the details first"
+msgstr ""
+
+msgid "{:.1} dB"
+msgstr "{:.1} dB"
+
+msgid "On"
+msgstr "オン"
+
+msgid "Off"
+msgstr "オフ"
+
 # ---------- ui/drag_out.rs ----------
 
 msgid "Drag it out"
@@ -8618,9 +9004,6 @@ msgstr "この名前のフォルダーはありません。「変更」を押し
 
 msgid "Save timeline"
 msgstr "タイムラインを保存"
-
-msgid "Cancel"
-msgstr "キャンセル"
 
 msgid "Everything on the timeline goes along."
 msgstr "タイムラインの内容はすべて引き継がれます。"
@@ -9812,6 +10195,172 @@ msgstr "{name}が短くなり、1個のクリップが末尾を超えていま�
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name}が短くなり、{n}個のクリップが末尾を超えています"
 
+# ---------- ui/find_footage.rs ----------
+
+msgid "Car at night"
+msgstr "夜の車"
+
+msgid "Somebody laughing"
+msgstr "誰かが笑っている"
+
+msgid "The sea from above"
+msgstr "上から見た海"
+
+msgid "A dog in the snow"
+msgstr "雪の中の犬"
+
+msgid "Select a video or picture first, or move the playhead over one"
+msgstr "先に動画か画像を選ぶか、再生ヘッドを合わせてください"
+
+msgid "Import videos or pictures first"
+msgstr "先に動画か画像を読み込んでください"
+
+msgid "Then describe the moment you look for"
+msgstr "次に、探したい場面を言葉で入力します"
+
+msgid "Back to the files"
+msgstr "ファイルに戻る"
+
+msgid "Like this picture"
+msgstr "この画像に似たもの"
+
+msgid "Describe something instead"
+msgstr "言葉で探す"
+
+msgid "Describe what you look for"
+msgstr "探したいものを入力"
+
+msgid "Find moments by what is seen in them"
+msgstr "映っているもので場面を探す"
+
+msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
+msgstr "「夜の車」のようにふだんの言葉で入力すると、いちばん近い場面が表示されます。"
+
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
+msgstr "そのために、動画と画像を一度バックグラウンドで調べます。ノートパソコンで1時間の動画に5〜10分です。再生や書き出しの間は止まります。"
+
+msgid "Nothing of your footage leaves this computer."
+msgstr "素材の情報はこのパソコンの外に出ません。"
+
+msgid "Look through the files"
+msgstr "ファイルを調べる"
+
+msgid "Go on looking through the files"
+msgstr "ファイルの解析を再開"
+
+msgid "Pause looking through the files"
+msgstr "ファイルの解析を一時停止"
+
+msgid "Paused at file {n} of {all}"
+msgstr "{all}件中{n}件目で一時停止"
+
+msgid "File {n} of {all}, waits until the computer is free"
+msgstr "{all}件中{n}件目、パソコンの空きを待っています"
+
+msgid "Looking through file {n} of {all}, {} left"
+msgstr "{all}件中{n}件目を解析中、残り{}"
+
+msgid "Looking through file {n} of {all}"
+msgstr "{all}件中{n}件目を解析中"
+
+msgid "What is done can be found already. You can go on working meanwhile"
+msgstr "解析済みの分はもう検索できます。その間も作業できます"
+
+msgid "Could not be read: {names}"
+msgstr "読み込めませんでした：{names}"
+
+msgid "For example"
+msgstr "例"
+
+msgid "Nothing has been looked through yet"
+msgstr "まだ何も解析していません"
+
+msgid "The first moments show up here soon"
+msgstr "最初の場面はまもなく表示されます"
+
+msgid "The closest there is"
+msgstr "いちばん近いもの"
+
+msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
+msgstr "良い順に並びます。ぴったりのものがなくても、いちばん近いものを表示します"
+
+msgid "Add at the playhead"
+msgstr "再生ヘッドに追加"
+
+msgid "Open in Source"
+msgstr "ソースで開く"
+
+msgid "Add to timeline"
+msgstr "タイムラインに追加"
+
+msgid "More like this"
+msgstr "似たものをもっと"
+
+msgid "Next use on the timeline"
+msgstr "タイムラインの次の使用箇所"
+
+msgid "Show the file in the library"
+msgstr "ライブラリでファイルを表示"
+
+# ---------- ui/fitting.rs ----------
+
+msgid "Select a clip with a transition, an edit or an animation first"
+msgstr "先にトランジション、エディット、アニメーションのあるクリップを選んでください"
+
+msgid "The clip has changed in the meantime, try again"
+msgstr "その間にクリップが変わりました。もう一度お試しください"
+
+msgid "The sound is there and ends at that moment"
+msgstr "効果音を追加しました。その瞬間で終わります"
+
+msgid "The sound is there, its loudest moment is where it happens"
+msgstr "効果音を追加しました。いちばん大きい所がその瞬間に重なります"
+
+msgid "Add a sound"
+msgstr "効果音を追加"
+
+msgid "Sounds that suit it, out of those you have"
+msgstr "手持ちの音から合うもの"
+
+msgid "The cut"
+msgstr "カット点"
+
+msgid "For: {}"
+msgstr "対象：{}"
+
+msgid "The song gets loud here: a riser before it and a hit on it belong together."
+msgstr "ここで曲が盛り上がります。手前にライザー、当たる所にヒットを置くとよく合います。"
+
+msgid "None of your own sounds suits it. These are made by rustcut and free to use."
+msgstr "手持ちの音に合うものはありません。これらはrustcutが作った音で、自由に使えます。"
+
+msgid "Listening to your sounds"
+msgstr "手持ちの音を確認中"
+
+msgid "Search freesound.org for \"{word}\""
+msgstr "freesound.orgで「{word}」を検索"
+
+msgid "Opens the search in the library, with this word in it"
+msgstr "この言葉を入れた状態でライブラリの検索を開きます"
+
+msgid "Add {name}"
+msgstr "{name}を追加"
+
+msgid "Play it with the picture"
+msgstr "映像と一緒に再生"
+
+msgid "In this project"
+msgstr "このプロジェクト内"
+
+msgid "Yours, in the library"
+msgstr "ライブラリの自分の音"
+
+msgid "Made by rustcut"
+msgstr "rustcut製"
+
+msgid "Puts it on a sound track, so that it is at its loudest when it happens"
+msgstr "いちばん大きい所がその瞬間に来るように、音声トラックに置きます"
+
 # ---------- ui/fonts.rs ----------
 
 msgid "Default"
@@ -10289,9 +10838,6 @@ msgstr "{e}。それまでは元の値を使います"
 msgid "What it can use"
 msgstr "使えるもの"
 
-msgid "On"
-msgstr "オン"
-
 msgid "Listens to"
 msgstr "参照する音"
 
@@ -10592,11 +11138,43 @@ msgstr "ピンク"
 msgid "Skin"
 msgstr "肌"
 
-msgid "Off"
-msgstr "オフ"
-
 msgid "Everything that is not chosen turns grey, but only here in the player"
 msgstr "選んでいない部分をすべてグレーにします。プレーヤー内だけの表示です"
+
+# ---------- ui/inspector/guide.rs ----------
+
+msgid "Ready-made"
+msgstr "プリセット"
+
+msgid "Own"
+msgstr "自身"
+
+msgid "A pattern"
+msgstr "模様"
+
+msgid "It is gone"
+msgstr "もうありません"
+
+msgid "Bent by"
+msgstr "歪みの元"
+
+msgid "Another track"
+msgstr "別のトラック"
+
+msgid "A file of the project"
+msgstr "プロジェクト内のファイル"
+
+msgid "Bright and dark of this picture push the clip aside. Grey leaves it where it is"
+msgstr "この映像の明暗がクリップを押しずらします。グレーの所は動きません"
+
+msgid "Show it too"
+msgstr "これも表示"
+
+msgid "Nothing moves in this clip by itself, so there is nothing to drag along. Of several clips, make a compound clip first."
+msgstr "このクリップ自体には動くものがないため、引きずるものがありません。複数のクリップなら、先に複合クリップにしてください。"
+
+msgid "Finding out how everything moves. What is ready already shows."
+msgstr "全体の動きを解析中です。できた分から表示されます。"
 
 # ---------- ui/inspector/mask.rs ----------
 
@@ -10866,9 +11444,6 @@ msgstr "横長、YouTubeやテレビ向け"
 
 msgid "Tall, for phones"
 msgstr "縦長、スマホ向け"
-
-msgid "Square"
-msgstr "正方形"
 
 msgid "A little taller than wide, for posts"
 msgstr "少し縦長、投稿向け"
@@ -11241,9 +11816,6 @@ msgstr "光源の位置"
 
 msgid "Where it comes from"
 msgstr "光の来る方向"
-
-msgid "Across"
-msgstr "横方向"
 
 # ---------- ui/inspector/speed.rs ----------
 
@@ -11632,9 +12204,6 @@ msgstr "このクリップのファイルはここから始まるため、最初
 
 msgid "The pattern"
 msgstr "模様"
-
-msgid "Goes by"
-msgstr "基準"
 
 msgid "A picture or video from the project: the new clip shows first where it is dark. A video plays once"
 msgstr "プロジェクトの画像か動画: 暗い部分から新しいクリップが現れます。動画は1回だけ再生されます"
@@ -12350,9 +12919,6 @@ msgstr "フォルダー{}に戻る"
 msgid "Back to all files"
 msgstr "すべてのファイルに戻る"
 
-msgid "Empty"
-msgstr "空"
-
 msgid "1 file"
 msgstr "1ファイル"
 
@@ -12450,9 +13016,6 @@ msgstr "クレジットをコピーしました"
 
 msgid "Listen"
 msgstr "試聴"
-
-msgid "Add at the playhead"
-msgstr "再生ヘッドに追加"
 
 msgid "by {}, {}"
 msgstr "作者: {}、{}"
@@ -12557,8 +13120,8 @@ msgstr "このタイムラインは開いています。削除するには別の
 msgid "{name} was removed. Undo brings it back"
 msgstr "{name}を削除しました。「元に戻す」で戻せます"
 
-msgid "A transition has lost its picture. Undo brings it back"
-msgstr "トランジションの画像がなくなりました。「元に戻す」で戻せます"
+msgid "A transition or an effect has lost its picture. Undo brings it back"
+msgstr "トランジションかエフェクトの画像が失われました。「元に戻す」で戻せます"
 
 msgid "Import"
 msgstr "読み込み"
@@ -12598,15 +13161,6 @@ msgstr "表示中"
 
 msgid "New folder with this"
 msgstr "これを入れて新規フォルダー"
-
-msgid "Add to timeline"
-msgstr "タイムラインに追加"
-
-msgid "Open in Source"
-msgstr "ソースで開く"
-
-msgid "Next use on the timeline"
-msgstr "タイムラインの次の使用箇所"
 
 msgid "Replace everywhere"
 msgstr "すべて置き換え"
@@ -13442,9 +13996,6 @@ msgstr "左{}、右{}。ダブルクリックで中央に戻します"
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "{:.1} dB"
-msgstr "{:.1} dB"
-
 msgid "Click to type, drag to change"
 msgstr "クリックで入力、ドラッグで調整"
 
@@ -13487,9 +14038,6 @@ msgstr "{cut:.1} dB低減"
 
 msgid "clip"
 msgstr "クリップ"
-
-msgid "Ready-made"
-msgstr "プリセット"
 
 msgid "Open its window"
 msgstr "ウィンドウを開く"
@@ -14302,6 +14850,9 @@ msgstr "最初の動画でサイズとフレームレートが決まります"
 msgid "Choose files on this computer"
 msgstr "このパソコンのファイルを選ぶ"
 
+msgid "rustcut picks the good parts and puts them on the beat of a song"
+msgstr "rustcutが良い部分を選び、曲のビートに合わせて並べます"
+
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
@@ -14601,9 +15152,6 @@ msgstr "全体"
 msgid "For a tutorial"
 msgstr "チュートリアル向け"
 
-msgid "Shortcuts"
-msgstr "ショートカット"
-
 msgid "Everything you type ends up in the video and in the project file, passwords too."
 msgstr "入力した内容はすべて動画とプロジェクトファイルに残ります。パスワードもです。"
 
@@ -14732,6 +15280,170 @@ msgstr "選択範囲では複数のトラックに音があります。先に声
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "ここにはギャップがありません。クリップ間のギャップを右クリックするか、静かにしたい部分を範囲指定してください"
 
+# ---------- ui/rough.rs ----------
+
+msgid "None of these files can be read"
+msgstr "どのファイルも読み込めません"
+
+msgid "This song can't be read, so the cut goes without it"
+msgstr "この曲は読み込めないため、曲なしで作ります"
+
+msgid "Stop looking through the footage"
+msgstr "素材の解析を中止"
+
+msgid "Rough cut {percent}%"
+msgstr "ラフカット {percent}%"
+
+msgid "The rough cut is ready"
+msgstr "ラフカットができました"
+
+msgid "Looking through the footage"
+msgstr "素材を解析中"
+
+msgid "Bring in the videos and photos first. Then rustcut picks the good parts and puts them on the beat of a song."
+msgstr "先に動画と写真を読み込んでください。rustcutが良い部分を選び、曲のビートに合わせて並べます。"
+
+msgid "Footage"
+msgstr "素材"
+
+msgid "Everything in the library"
+msgstr "ライブラリ全体"
+
+msgid "The chosen files: {}"
+msgstr "選んだファイル：{}"
+
+msgid "Videos: {} ({})"
+msgstr "動画：{}（{}）"
+
+msgid "Photos: {photos}"
+msgstr "写真：{photos}"
+
+msgid "Missing, left out: {gone}"
+msgstr "見つからず除外：{gone}"
+
+msgid "Song"
+msgstr "曲"
+
+msgid "No song"
+msgstr "曲なし"
+
+msgid "Import a song"
+msgstr "曲を読み込む"
+
+msgid "Calm"
+msgstr "ゆったり"
+
+msgid "Lively"
+msgstr "軽快"
+
+msgid "Long shots and soft transitions, for travel, family and nature"
+msgstr "長めのショットと柔らかいトランジション。旅行、家族、自然に"
+
+msgid "A cut every second or two and a zoom now and then, for nearly everything"
+msgstr "1〜2秒ごとのカットと時々ズーム。ほぼ何にでも"
+
+msgid "Quick cuts, shakes and fast transitions, for games, sports and edits"
+msgstr "速いカット、シェイク、速いトランジション。ゲーム、スポーツ、エディットに"
+
+msgid "Whole song"
+msgstr "曲全体"
+
+msgid "All good parts"
+msgstr "良い部分すべて"
+
+msgid "Other"
+msgstr "その他"
+
+msgid "Shape of the video"
+msgstr "動画の形"
+
+msgid "Sound of the footage"
+msgstr "素材の音"
+
+msgid "Quiet"
+msgstr "小さく"
+
+msgid "Just audible under the song"
+msgstr "曲の下でかすかに聞こえる程度"
+
+msgid "Unchanged"
+msgstr "そのまま"
+
+msgid "For footage in which somebody speaks"
+msgstr "人が話している素材向け"
+
+msgid "Sentences stay whole, and the song gets quieter while somebody speaks"
+msgstr "文は途切れず、話している間は曲が小さくなります"
+
+msgid "Recognise the speech of the files first and sentences stay whole"
+msgstr "先にファイルの音声認識をすると、文が途切れません"
+
+msgid "It measures movement, sharpness, shaking and how loud the song is. It doesn't understand what a picture shows, so look at the result. It comes on a timeline of its own, nothing else changes."
+msgstr "動き、鮮明さ、手ブレ、曲の音量を測っているだけで、映っている内容は理解していません。結果を確認してください。専用のタイムラインに作られ、他は何も変わりません。"
+
+msgid "Too dark"
+msgstr "暗すぎる"
+
+msgid "Blurred"
+msgstr "ぼやけている"
+
+msgid "Shaking"
+msgstr "手ブレ"
+
+msgid "Nothing moves"
+msgstr "動きがない"
+
+msgid "Twice the same"
+msgstr "重複"
+
+msgid "Too short"
+msgstr "短すぎる"
+
+msgid "1 shot, {secs}"
+msgstr "1ショット、{secs}"
+
+msgid "{n} shots, {secs}"
+msgstr "{n}ショット、{secs}"
+
+msgid "Without a song, so the cuts go by time."
+msgstr "曲がないため、時間で区切ってカットします。"
+
+msgid "Every cut is on a beat. The liveliest shot is at {}, where the song gets loud."
+msgstr "すべてのカットがビートに合っています。いちばん躍動感のあるショットは{}、曲が盛り上がる所です。"
+
+msgid "Every cut is on a beat."
+msgstr "すべてのカットがビートに合っています。"
+
+msgid "This song has no steady beat, so the cuts go by time."
+msgstr "この曲は一定のビートがないため、時間で区切ってカットします。"
+
+msgid "The good parts only last for {}. More footage makes it longer."
+msgstr "良い部分は{}しかありません。素材を増やすと長くなります。"
+
+msgid "Left out"
+msgstr "使わなかった素材"
+
+msgid "Use it all the same"
+msgstr "それでも使う"
+
+msgid "Everything on the timeline can be changed as usual."
+msgstr "タイムライン上のものはすべて普段どおり変更できます。"
+
+msgid "Another one"
+msgstr "別の案"
+
+msgid "The same wishes, other shots. This one stays"
+msgstr "条件はそのままで、違うショットを使います。今の案は残ります"
+
+msgid "Other wishes"
+msgstr "条件を変える"
+
+msgid "Keep only this one"
+msgstr "この案だけ残す"
+
+msgid "Removes the other rough cuts of this list"
+msgstr "この一覧の他のラフカットを削除します"
+
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -14835,6 +15547,9 @@ msgstr "ループアニメーション"
 
 msgid "Said in your files"
 msgstr "ファイル内の発言"
+
+msgid "Seen in your files, the closest there is"
+msgstr "ファイル内で見つかったいちばん近いもの"
 
 msgid "Not here? On the internet"
 msgstr "ここにない場合はインターネットで"
@@ -14950,6 +15665,9 @@ msgstr "Discordにrustcutを表示"
 msgid "rpc rich presence status activity"
 msgstr "rpc リッチプレゼンス ステータス アクティビティ"
 
+msgid "stream deck control surface joystick joypad xbox playstation midi knob fader pedal foot switch shuttle hardware learn"
+msgstr ""
+
 msgid "keyboard keys hotkeys keymap"
 msgstr "キーボード キー ホットキー キー割り当て"
 
@@ -15018,6 +15736,9 @@ msgstr "コマンド、エフェクト、クリップ、設定、発言を検索
 
 msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "上下で選択、Enterで実行、Tabで次のグループ"
+
+msgid "Find moments by describing what is seen in them"
+msgstr "映っているものを言葉にして場面を探す"
 
 msgid "{n} more"
 msgstr "ほか{n}件"
@@ -15144,6 +15865,9 @@ msgstr "保存領域"
 msgid "Updates and internet"
 msgstr "更新とインターネット"
 
+msgid "Gamepads and MIDI"
+msgstr ""
+
 msgid "Check this computer"
 msgstr "パソコンの診断"
 
@@ -15233,6 +15957,15 @@ msgstr "新しいクリップ・エフェクト・トランジションの初期
 
 msgid "None yet"
 msgstr "まだありません"
+
+msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
+msgstr "プロジェクトの動画と画像を一度バックグラウンドで調べ、内容を言葉にして探せるようにします。このパソコンの外には何も出ません"
+
+msgid "Look through footage"
+msgstr "素材を解析"
+
+msgid "Set up"
+msgstr "準備する"
 
 msgid "Speech and spelling"
 msgstr "音声認識とスペル"
@@ -15338,6 +16071,9 @@ msgstr "AI用フォルダー"
 
 msgid "Connect a program"
 msgstr "プログラムを接続"
+
+msgid "While the window of rustcut is in front, and never behind a question. Nothing runs while none is connected"
+msgstr ""
 
 msgid "Greys without any tint, so the colours of your video look right beside them"
 msgstr "色味のないグレー。横にある動画の色が正しく見えます"
@@ -15458,9 +16194,6 @@ msgstr "キー割り当ての基準"
 
 msgid "My own"
 msgstr "自分の設定"
-
-msgid "Reset all"
-msgstr "すべてリセット"
 
 msgid "or"
 msgstr "または"
@@ -16510,9 +17243,6 @@ msgid "Cut {n} and beep {beeps}"
 msgstr "{n}か所カット、{beeps}語にピー音"
 
 # ---------- ui/transport.rs ----------
-
-msgid "Shape of the video"
-msgstr "動画の形"
 
 msgid "Less sharp during playback, to keep up"
 msgstr "追いつくように再生中は画質が下がります"
