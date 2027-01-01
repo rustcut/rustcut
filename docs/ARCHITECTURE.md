@@ -16,6 +16,7 @@ src/
     looks    ready-made looks: effects with values, a table like the one of the effects
     slot     the address of any value that can have keyframes
     animation  ready-made in, out and loop animations: a Pose for every frame     stagger  the same on several clips in turn
+    edits    edits with one click: a table of functions that put effects, animations, beats and speed on a clip, and take exactly that off again
     each     what letter animations move as one: letters, words, lines     scramble  signs in the place of letters     count  numbers that count
     credits  a list of who did what, set as credits
     timing   what keys do when their clip gets shorter     gesture  keys out of a movement made by hand

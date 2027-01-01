@@ -145,6 +145,9 @@ pub struct Clip {
     /// what happens to the picture before it is placed, in this order
     #[serde(default)]
     pub effects: Vec<VisualEffect>,
+    /// the edit it has on, which came with some of its effects and animations. See edits.rs
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edit: Option<Worn>,
     /// which part of the picture is seen, before any effect
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub masks: Vec<Mask>,
@@ -234,6 +237,7 @@ impl Clip {
             repairs: vec![],
             takes: vec![],
             effects: vec![],
+            edit: None,
             masks: vec![],
             matte: None,
             blend: Blend::Normal,
@@ -321,6 +325,8 @@ impl Clip {
     pub(super) fn stretch(&mut self, len: i64) {
         let r = len.max(1) as f64 / self.len as f64;
         let old = std::mem::replace(&mut self.len, len.max(1));
+        let done = self.done;
+        self.edit.iter_mut().for_each(|w| w.stretch(r, done));
         let scaled = |a: &mut Anim| {
             a.keys.iter_mut().for_each(|k| k.t = (k.t as f64 * r).round() as i64);
             a.keys.dedup_by_key(|k| k.t);

@@ -29,6 +29,9 @@ pub struct VisualEffect {
     pub stick: Option<Stick>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lut: Option<Lut>,
+    /// it came with an edit and goes with it, see edits.rs
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub edit: bool,
 }
 
 /// one entry of the tables
@@ -336,7 +339,7 @@ impl EffectNow {
     /// The layer it lies on is turned by so many degrees, `to` says where its points go.
     pub fn turned(&mut self, by: f32, to: &dyn Fn([f32; 2]) -> [f32; 2]) {
         // the angle of these is how strong they are
-        let strength = ["spin_blur", "twirl"].contains(&self.kind.key);
+        let strength = ["spin_blur", "twirl", "move"].contains(&self.kind.key);
         for (v, now) in self.kind.values.iter().zip(&mut self.values) {
             match v.kind {
                 ValueKind::Point => [now[0], now[1]] = to([now[0], now[1]]),
@@ -371,6 +374,7 @@ impl VisualEffect {
             masks: vec![],
             stick: None,
             lut: None,
+            edit: false,
         }
     }
     pub fn kind(&self) -> Option<&'static EffectKind> {

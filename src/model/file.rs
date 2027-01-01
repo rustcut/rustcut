@@ -128,7 +128,9 @@ impl Project {
         let shared = |m: &Media| m.credit.as_ref().is_some_and(|c| !c.pack.is_empty() && c.licence != Licence::Zero);
         let mixed = |c: &Clip| matches!(&c.kind, Kind::Text(s) if s.is_mixed()) || c.moved.iter().any(Moved::had_parts);
         let mixed = self.kept_tracks().flat_map(|t| &t.clips).any(mixed);
+        let edits = |c: &Clip| c.edit.is_some() || When::ALL.iter().any(|w| c.moves(*w).iter().any(Motion::is_newest));
         let needs = match () {
+            _ if self.kept_tracks().flat_map(|t| &t.clips).any(edits) => EDITS,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| c.takes.iter().any(Recorded::is_new)) => TAKES,
             _ if self.kept_tracks().flat_map(|t| &t.clips).any(|c| When::ALL.iter().any(|w| c.moves(*w).iter().any(Motion::is_new))) => {
                 WRITES
@@ -301,6 +303,7 @@ impl Project {
                 }
                 bad |= !ok(c.src_in, 0.0, 1e7) || !ok(c.speed, 0.1, 100.0);
                 c.ramp.iter_mut().for_each(|r| r.tidy());
+                c.edit.iter_mut().for_each(|w| w.tidy());
                 c.shutter = c.shutter.map(|s| s.clamp(0.0, 360.0));
                 bad |=
                     c.params.get(&Param::Time).is_some_and(|a| a.keys.iter().map(|k| k.v).chain([a.v]).any(|v| !ok(v as f64, -1e7, 1e7)));

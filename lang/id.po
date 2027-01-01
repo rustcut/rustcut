@@ -1194,6 +1194,78 @@ msgstr "Penghitung"
 msgid "Credits"
 msgstr "Kredit"
 
+msgid "Rush in"
+msgstr ""
+
+msgid "Whirl"
+msgstr ""
+
+msgid "Elastic"
+msgstr "Elastic"
+
+msgid "Swing in 3D"
+msgstr ""
+
+msgid "Tumble"
+msgstr ""
+
+msgid "Fly in 3D"
+msgstr ""
+
+msgid "Hang"
+msgstr ""
+
+msgid "Cut-out"
+msgstr ""
+
+msgid "Blinds"
+msgstr "Blinds"
+
+msgid "Dissolve"
+msgstr "Dissolve"
+
+msgid "Letters blur"
+msgstr ""
+
+msgid "Letters flip"
+msgstr ""
+
+msgid "Letters slam"
+msgstr ""
+
+msgid "Letters hang"
+msgstr ""
+
+msgid "Letters glitch"
+msgstr ""
+
+msgid "With cursor"
+msgstr ""
+
+msgid "Headbang"
+msgstr ""
+
+msgid "Zoom in steps"
+msgstr ""
+
+msgid "Rocking"
+msgstr ""
+
+msgid "Circle"
+msgstr "Lingkaran"
+
+msgid "Stop motion"
+msgstr ""
+
+msgid "Turning card"
+msgstr ""
+
+msgid "Word by word"
+msgstr "Kata demi kata"
+
+msgid "Letter wave"
+msgstr ""
+
 # ---------- model/automation.rs ----------
 
 msgid "Volume"
@@ -1475,9 +1547,6 @@ msgstr "Back"
 msgid "Back"
 msgstr "Kembali"
 
-msgid "Elastic"
-msgstr "Elastic"
-
 msgid "Linear"
 msgstr "Linear"
 
@@ -1519,6 +1588,182 @@ msgstr "Bertahap"
 
 msgid "Spring"
 msgstr "Pegas"
+
+# ---------- model/edits.rs ----------
+
+msgid "Beat zoom"
+msgstr ""
+
+msgid "Punches in on the beat, with a little shake"
+msgstr ""
+
+msgid "punch pulse bounce kick amv phonk montage"
+msgstr ""
+
+msgid "Velocity"
+msgstr ""
+
+msgid "Fast, slow on the beat, and fast again"
+msgstr ""
+
+msgid "speed ramp slow motion smooth twixtor amv montage edit"
+msgstr ""
+
+msgid "Heavy hit"
+msgstr ""
+
+msgid "Almost stands still, then slams in with a flash"
+msgstr ""
+
+msgid "impact slam freeze flash shake drop anime amv"
+msgstr ""
+
+msgid "Phonk"
+msgstr ""
+
+msgid "Dark and grainy, glows and shakes with the kick"
+msgstr ""
+
+msgid "drift car bass kick contrast night gym edit"
+msgstr ""
+
+msgid "Flashes"
+msgstr "Kilatan"
+
+msgid "A flash of light on the beat. Fast ones are hard on some eyes"
+msgstr ""
+
+msgid "strobe white light blink club rave party"
+msgstr ""
+
+msgid "Bass shake"
+msgstr ""
+
+msgid "Shakes as strong as the bass is loud"
+msgstr ""
+
+msgid "sub 808 speaker low rumble dubstep drum"
+msgstr ""
+
+msgid "Glitch drop"
+msgstr ""
+
+msgid "The picture breaks on the beat and comes back"
+msgstr ""
+
+msgid "digital broken datamosh error cyber rgb"
+msgstr ""
+
+msgid "Neon pulse"
+msgstr ""
+
+msgid "Glowing outlines light up on the beat"
+msgstr ""
+
+msgid "outline edges glow cyber trace light lines"
+msgstr ""
+
+msgid "Comic hit"
+msgstr ""
+
+msgid "Turns into a printed comic for a moment"
+msgstr ""
+
+msgid "manga anime impact frame halftone cartoon pop art"
+msgstr ""
+
+msgid "Highlight"
+msgstr ""
+
+msgid "Slows down, closes in and sends out a ring"
+msgstr ""
+
+msgid "kill gaming headshot clutch moment sport goal slow motion"
+msgstr ""
+
+msgid "Build-up"
+msgstr ""
+
+msgid "Closes in more and more until the beat lets go"
+msgstr ""
+
+msgid "riser tension drop suspense trap"
+msgstr ""
+
+msgid "Smooth zoom"
+msgstr ""
+
+msgid "Flies from one clip into the next. Put it on several at once"
+msgstr ""
+
+msgid "transition seamless travel cut flow in out"
+msgstr ""
+
+msgid "Smooth slide"
+msgstr ""
+
+msgid "Whips from one clip to the next. Put it on several at once"
+msgstr ""
+
+msgid "whip pan transition swipe seamless travel cut"
+msgstr ""
+
+msgid "Smooth spin"
+msgstr ""
+
+msgid "Spins from one clip into the next. Put it on several at once"
+msgstr ""
+
+msgid "rotate roll transition seamless travel cut"
+msgstr ""
+
+msgid "Dreamy slow"
+msgstr ""
+
+msgid "Half as fast, soft and warm"
+msgstr ""
+
+msgid "slow motion romantic wedding memory soft bloom aesthetic"
+msgstr ""
+
+msgid "Old camera"
+msgstr ""
+
+msgid "Worn film that flickers and won't sit still"
+msgstr ""
+
+msgid "super 8 vintage retro film 70s memory vhs camcorder"
+msgstr ""
+
+msgid "Photo move"
+msgstr ""
+
+msgid "Slow moves that bring a slideshow of photos to life"
+msgstr ""
+
+msgid "ken burns slideshow pan zoom pictures album memories"
+msgstr ""
+
+msgid "Floating card"
+msgstr ""
+
+msgid "A card that turns in front of its own blur"
+msgstr ""
+
+msgid "3d tilt frame rounded photo showcase product"
+msgstr ""
+
+msgid "Title slam"
+msgstr ""
+
+msgid "For a title: slams in, shakes, and glows with the beat"
+msgstr ""
+
+msgid "intro text logo impact trailer opener"
+msgstr ""
+
+msgid "edit edits combo preset beat"
+msgstr ""
 
 # ---------- model/effect.rs ----------
 
@@ -1891,6 +2136,21 @@ msgstr "Lebih gelap"
 msgid "Distort"
 msgstr "Distorsi"
 
+msgid "Zoom and shake"
+msgstr ""
+
+msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
+msgstr ""
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Speed"
+msgstr "Kecepatan"
+
+msgid "Motion blur"
+msgstr "Motion blur"
+
 msgid "Mirror"
 msgstr "Cermin"
 
@@ -1926,9 +2186,6 @@ msgstr "Warp"
 
 msgid "turbulence wobble liquid heat haze dream"
 msgstr "turbulensi goyang cairan gelombang panas mimpi"
-
-msgid "Speed"
-msgstr "Kecepatan"
 
 msgid "Ripple"
 msgstr "Riak"
@@ -2574,9 +2831,6 @@ msgstr "Gambar lama"
 msgid "Goes"
 msgstr "Bergerak"
 
-msgid "Dissolve"
-msgstr "Dissolve"
-
 msgid "Basic"
 msgstr "Dasar"
 
@@ -2643,9 +2897,6 @@ msgstr "Strobo"
 msgid "flash cut beat music club party fast"
 msgstr "flash cut beat musik klub pesta cepat"
 
-msgid "Flashes"
-msgstr "Kilatan"
-
 msgid "Fog"
 msgstr "Kabut"
 
@@ -2660,9 +2911,6 @@ msgstr "Pergerakan"
 
 msgid "move shove scroll"
 msgstr "geser dorong scroll"
-
-msgid "Motion blur"
-msgstr "Motion blur"
 
 msgid "cover over move in"
 msgstr "tutup di atas masuk timpa"
@@ -2681,9 +2929,6 @@ msgstr "swipe cepat kamera swish motion blur sapuan"
 
 msgid "rotate turn roll whirl"
 msgstr "putar rotasi guling pusaran"
-
-msgid "Zoom"
-msgstr "Zoom"
 
 msgid "scale grow closer"
 msgstr "skala membesar mendekat"
@@ -2823,9 +3068,6 @@ msgstr "Lipatan"
 msgid "linear edge reveal swipe diagonal"
 msgstr "lurus tepi buka swipe diagonal"
 
-msgid "Circle"
-msgstr "Lingkaran"
-
 msgid "iris round shape mask"
 msgstr "iris bulat bentuk mask lingkaran"
 
@@ -2882,9 +3124,6 @@ msgstr "Pola"
 
 msgid "Brush"
 msgstr "Kuas"
-
-msgid "Blinds"
-msgstr "Blinds"
 
 msgid "Spiral"
 msgstr "Spiral"
@@ -5343,6 +5582,15 @@ msgstr "lampu"
 
 msgid "Changed the material to {}"
 msgstr "Ganti material jadi {}"
+
+msgid "Took the edit off {}"
+msgstr ""
+
+msgid "Put {} on {{}}"
+msgstr ""
+
+msgid "Changed the edit of {}"
+msgstr ""
 
 msgid "Changed the speed of {}"
 msgstr "Ubah kecepatan {}"
@@ -10392,6 +10640,12 @@ msgstr "Yang ini bisa lebih dari keyframe, misalnya mask, blur, atau perspektif"
 msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "Animasinya sekarang jadi keyframe, ubah di panel Keyframe"
 
+msgid "Select a text for it first"
+msgstr ""
+
+msgid "Select a clip for it first"
+msgstr "Pilih dulu klip untuk ini"
+
 msgid "1 pixel per frame"
 msgstr "1 piksel per frame"
 
@@ -10787,6 +11041,77 @@ msgstr "Pilih dua video atau gambar untuk bertukar tempat"
 msgid "They overlap and can't swap tracks. Give both the same start and length first."
 msgstr "Keduanya bertumpuk dan tidak bisa tukar track. Samakan dulu awal dan durasinya."
 
+# ---------- ui/library/edits.rs ----------
+
+msgid "Edits"
+msgstr ""
+
+msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
+msgstr ""
+
+msgid "How a clip or a title comes in, goes out, and moves in between"
+msgstr ""
+
+msgid "Nothing to animate yet"
+msgstr ""
+
+msgid "Select a clip or a title, or put the playhead on one"
+msgstr ""
+
+msgid "Search edits"
+msgstr ""
+
+msgid "No edit with that name"
+msgstr ""
+
+msgid "Try another word, such as zoom, slow or flash"
+msgstr ""
+
+msgid "Take the edit off"
+msgstr ""
+
+msgid "Add a video or a photo first"
+msgstr ""
+
+msgid "Listening for the beat first"
+msgstr ""
+
+msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
+msgstr ""
+
+msgid "There's no edit on it"
+msgstr ""
+
+msgid "Add a video or a photo first, an effect needs something below it"
+msgstr "Tambahkan dulu video atau foto, efek butuh sesuatu di bawahnya"
+
+msgid "It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop."
+msgstr "Ini klip tersendiri dan berlaku ke semua yang di bawahnya. Seret ujungnya ke tempat mulai dan berhentinya."
+
+msgid "On every"
+msgstr ""
+
+msgid "Every eighth beat"
+msgstr ""
+
+msgid "Add music, and edits go with its beat"
+msgstr ""
+
+msgid "Then edits go with the beat of your music"
+msgstr ""
+
+msgid "Remove this edit"
+msgstr ""
+
+msgid "Takes off everything the edit added, and nothing else"
+msgstr ""
+
+msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
+msgstr ""
+
+msgid "Your text"
+msgstr "Teks kamu"
+
 # ---------- ui/library/effects.rs ----------
 
 msgid "Search effects"
@@ -10806,12 +11131,6 @@ msgstr "Coba kata lain, atau pilih Semua"
 
 msgid "Add to the selected clip, or the one at the playhead"
 msgstr "Tambahkan ke klip yang dipilih, atau yang ada di playhead"
-
-msgid "Add a video or a photo first, an effect needs something below it"
-msgstr "Tambahkan dulu video atau foto, efek butuh sesuatu di bawahnya"
-
-msgid "It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop."
-msgstr "Ini klip tersendiri dan berlaku ke semua yang di bawahnya. Seret ujungnya ke tempat mulai dan berhentinya."
 
 msgid "At the playhead, as a clip of its own that works on everything below. Or drag the card there"
 msgstr "Di playhead, sebagai klip tersendiri yang berlaku ke semua yang di bawah. Atau seret kartunya ke sana"
@@ -11453,9 +11772,6 @@ msgstr "Taruh dua atau lebih gambar atau video di timeline lalu pilih, nanti ter
 msgid "Plain"
 msgstr "Polos"
 
-msgid "Your text"
-msgstr "Teks kamu"
-
 msgid "Title"
 msgstr "Judul"
 
@@ -11595,9 +11911,6 @@ msgstr "Chapter"
 
 msgid "section part episode heading"
 msgstr "bagian part episode judul bab"
-
-msgid "Word by word"
-msgstr "Kata demi kata"
 
 msgid "quote saying lines"
 msgstr "kutipan quote ucapan baris"
@@ -13420,6 +13733,9 @@ msgstr "Perintah"
 msgid "Clips on the timeline"
 msgstr "Klip di timeline"
 
+msgid "Looping animations"
+msgstr ""
+
 msgid "Said in your files"
 msgstr "Diucapkan di file-mu"
 
@@ -13543,6 +13859,21 @@ msgstr "picture in picture pip facecam"
 msgid "yours library"
 msgstr "punyamu library"
 
+msgid "edit combo amv montage velocity beat"
+msgstr ""
+
+msgid "Comes in"
+msgstr ""
+
+msgid "All the time"
+msgstr ""
+
+msgid "animation motion text title letters"
+msgstr ""
+
+msgid "animation motion"
+msgstr ""
+
 msgid "look filter"
 msgstr "filter look tampilan"
 
@@ -13617,9 +13948,6 @@ msgstr "Salin sesuatu dulu"
 
 msgid "This is the outermost timeline"
 msgstr "Ini timeline paling luar"
-
-msgid "Select a clip for it first"
-msgstr "Pilih dulu klip untuk ini"
 
 msgid "This is for a clip with sound. Select one, or move the playhead over it."
 msgstr "Ini untuk klip yang ada suaranya. Pilih satu, atau geser playhead ke atasnya."
@@ -14582,6 +14910,9 @@ msgstr "{}, {secs:.2} dtk"
 
 msgid "Show {name} here, effects stay"
 msgstr "Tampilkan {name} di sini, efek tetap"
+
+msgid "Drop an edit on a clip with a picture"
+msgstr ""
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "Taruh efek di klip yang ada gambarnya"

@@ -90,6 +90,30 @@ pub enum MotionKind {
     Scramble,
     Counter,
     Credits,
+    Rush,
+    Whirl,
+    Elastic,
+    Door,
+    Tumble,
+    FlyIn,
+    Hang,
+    Steps,
+    Blinds,
+    Dissolve,
+    LettersBlur,
+    LettersFlip,
+    LettersSlam,
+    LettersHang,
+    LettersGlitch,
+    Cursor,
+    Kick,
+    StepsIn,
+    Rock,
+    Orbit,
+    Paper,
+    Card,
+    Highlight,
+    LettersPulse,
 }
 
 pub struct MotionInfo {
@@ -110,7 +134,7 @@ const OUT: fn(Curve) -> Ease = |c| Ease::Curve(c, Dir::Out);
 const SOFT: Ease = Ease::Curve(Curve::Sine, Dir::InOut);
 
 impl MotionKind {
-    pub const IN: [MotionKind; 32] = {
+    pub const IN: [MotionKind; 48] = {
         use MotionKind::*;
         [
             Fade,
@@ -120,44 +144,107 @@ impl MotionKind {
             Whip,
             ZoomIn,
             ZoomOut,
+            Rush,
             Pop,
+            Elastic,
             Slam,
             Spin,
+            Whirl,
             Roll,
             Drop,
+            Tumble,
             Swing,
+            Hang,
             Stretch,
             Flip,
+            FlyIn,
             Unfold,
+            Door,
             Wipe,
             Curtain,
+            Blinds,
             Iris,
+            Dissolve,
             SwitchOn,
             Blur,
             Pixels,
             Glitch,
             Shake,
             Flicker,
+            Steps,
             Typewriter,
+            Cursor,
             LettersRise,
+            LettersBlur,
             LettersPop,
+            LettersFlip,
+            LettersSlam,
             LettersGather,
             LettersBounce,
+            LettersHang,
+            LettersGlitch,
             Scramble,
             Counter,
         ]
     };
-    pub const LOOP: [MotionKind; 25] = {
+    pub const LOOP: [MotionKind; 33] = {
         use MotionKind::*;
         [
-            SlowIn, SlowOut, Pan, Beat, Pulse, Float, Wiggle, Handheld, Walk, Quake, Drift, Sway, Turn, Tilt, Carousel, Hop, Jelly,
-            Heartbeat, Breathe, Neon, Static, Wave, Jitter, Ticker, Credits,
+            SlowIn,
+            SlowOut,
+            Pan,
+            Beat,
+            Kick,
+            StepsIn,
+            Pulse,
+            Float,
+            Wiggle,
+            Paper,
+            Handheld,
+            Walk,
+            Quake,
+            Drift,
+            Orbit,
+            Sway,
+            Rock,
+            Turn,
+            Tilt,
+            Card,
+            Carousel,
+            Hop,
+            Jelly,
+            Heartbeat,
+            Breathe,
+            Neon,
+            Static,
+            Wave,
+            LettersPulse,
+            Highlight,
+            Jitter,
+            Ticker,
+            Credits,
         ]
     };
 
     /// Goes over the clip once, from its start to its end.
     pub fn whole(self) -> bool {
-        matches!(self, MotionKind::SlowIn | MotionKind::SlowOut | MotionKind::Pan | MotionKind::Credits)
+        use MotionKind::*;
+        matches!(self, SlowIn | SlowOut | Pan | Credits | Highlight)
+    }
+
+    /// Every so manieth round looks the same: some go left and then right.
+    pub fn rounds(self) -> i64 {
+        match self {
+            MotionKind::Kick => 2,
+            MotionKind::StepsIn => 4,
+            _ => 1,
+        }
+    }
+
+    /// So quick that it is blurred the way a camera does it, also when nobody has switched motion blur on.
+    fn swift(self) -> bool {
+        use MotionKind::*;
+        matches!(self, Rush | Whirl | Elastic | Door | Tumble | FlyIn | Hang | StepsIn | LettersSlam | LettersFlip)
     }
 
     pub fn info(self) -> MotionInfo {
@@ -229,12 +316,41 @@ impl MotionKind {
             MotionKind::Scramble => ("Scramble", 1.6, Ease::Linear, NONE, false),
             MotionKind::Counter => ("Counter", 2.0, OUT(Cubic), NONE, false),
             MotionKind::Credits => ("Credits", 10.0, Ease::Linear, ABOVE, false),
+            MotionKind::Rush => ("Rush in", 0.5, OUT(Expo), NONE, true),
+            MotionKind::Whirl => ("Whirl", 0.7, OUT(Expo), FLAT, true),
+            MotionKind::Elastic => ("Elastic", 1.0, Ease::Linear, NONE, true),
+            MotionKind::Door => ("Swing in 3D", 1.3, Ease::Linear, FLAT, true),
+            MotionKind::Tumble => ("Tumble", 0.9, OUT(Quart), ABOVE, true),
+            MotionKind::FlyIn => ("Fly in 3D", 0.9, OUT(Quint), FLAT, true),
+            MotionKind::Hang => ("Hang", 1.6, Ease::Linear, FLAT, true),
+            MotionKind::Steps => ("Cut-out", 0.5, Ease::Linear, FLAT, true),
+            MotionKind::Blinds => ("Blinds", 0.7, SOFT, AXIS, false),
+            MotionKind::Dissolve => ("Dissolve", 0.9, Ease::Linear, NONE, false),
+            MotionKind::LettersBlur => ("Letters blur", 1.0, OUT(Cubic), ASIDE, true),
+            MotionKind::LettersFlip => ("Letters flip", 1.0, OUT(Back), NONE, false),
+            MotionKind::LettersSlam => ("Letters slam", 0.9, Ease::Curve(Cubic, Dir::In), NONE, true),
+            MotionKind::LettersHang => ("Letters hang", 1.6, Ease::Linear, NONE, true),
+            MotionKind::LettersGlitch => ("Letters glitch", 0.9, Ease::Linear, NONE, true),
+            MotionKind::Cursor => ("With cursor", 1.4, Ease::Linear, NONE, false),
+            MotionKind::Kick => ("Headbang", 0.5, Ease::Linear, NONE, true),
+            MotionKind::StepsIn => ("Zoom in steps", 0.5, Ease::Linear, NONE, true),
+            MotionKind::Rock => ("Rocking", 2.0, SOFT, NONE, true),
+            MotionKind::Orbit => ("Circle", 3.0, Ease::Linear, CLOCK, true),
+            MotionKind::Paper => ("Stop motion", 1.0, Ease::Linear, NONE, true),
+            MotionKind::Card => ("Turning card", 5.0, SOFT, AXIS, true),
+            MotionKind::Highlight => ("Word by word", 5.0, Ease::Linear, NONE, true),
+            MotionKind::LettersPulse => ("Letter wave", 1.6, Ease::Linear, NONE, true),
         };
         use MotionKind::*;
         let eased =
-            !matches!(self, Wiggle | Handheld | Beat | Walk | Quake | Hop | Jelly | Heartbeat | Neon | Static | Wave | Jitter | Credits);
+            !matches!(self, Wiggle | Handheld | Beat | Walk | Quake | Hop | Jelly | Heartbeat | Neon | Static | Wave | Jitter | Credits)
+                && !matches!(self, Kick | StepsIn | Orbit | Paper | Highlight | LettersPulse);
         let letters =
-            matches!(self, Typewriter | LettersRise | LettersPop | LettersGather | LettersBounce | Scramble | Counter | Wave | Jitter);
+            matches!(self, Typewriter | LettersRise | LettersPop | LettersGather | LettersBounce | Scramble | Counter | Wave | Jitter)
+                || matches!(
+                    self,
+                    LettersBlur | LettersFlip | LettersSlam | LettersHang | LettersGlitch | Cursor | Highlight | LettersPulse
+                );
         MotionInfo { name, secs, ease, sides, strong, eased, letters }
     }
 }
@@ -273,6 +389,9 @@ pub struct Motion {
     /// where a counter begins
     #[serde(default, skip_serializing_if = "is_zero")]
     pub from: f64,
+    /// it came with an edit and goes with it, see edits.rs
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub edit: bool,
 }
 
 fn is_zero(x: &f64) -> bool {
@@ -301,8 +420,9 @@ impl Motion {
             beat: (kind == MotionKind::Beat) as u8,
             listen: None,
             gap: 1.0,
-            each: Each::Letter,
+            each: if matches!(kind, MotionKind::Highlight | MotionKind::LettersSlam) { Each::Word } else { Each::Letter },
             from: 0.0,
+            edit: false,
         }
     }
 
@@ -310,6 +430,11 @@ impl Motion {
     pub(super) fn is_new(&self) -> bool {
         use MotionKind::*;
         matches!(self.kind, LettersBounce | Scramble | Counter | Credits) || self.each != Each::Letter
+    }
+
+    /// It came after `WRITES`, and an older rustcut can not read it.
+    pub(super) fn is_newest(&self) -> bool {
+        self.kind as u8 >= MotionKind::Rush as u8
     }
 
     /// rounds a loop has done at frame `t` of its clip
@@ -365,6 +490,8 @@ pub struct Pose {
     pub block: f32,
     pub slice: f32,
     pub seed: f32,
+    /// a pattern that opens: 1 upright blinds, 2 level ones, 3 grains. Then how far it is open, 0 to 1
+    pub pattern: [f32; 2],
 }
 
 impl Pose {
@@ -388,6 +515,7 @@ impl Pose {
         block: 0.0,
         slice: 0.0,
         seed: 0.0,
+        pattern: [0.0; 2],
     };
 }
 
@@ -556,6 +684,53 @@ impl Motion {
                 let on = random(seed, slot) < 0.2 + 0.9 * t;
                 p.alpha = if on { 0.6 + 0.4 * t } else { 0.12 * t };
             }
+            MotionKind::Rush => {
+                p.scale = [1.0 + 1.8 * s * left; 2];
+                p.alpha = ramp(x, 0.15);
+            }
+            MotionKind::Whirl => {
+                p.turn = turn * 150.0 * s * left;
+                // as large as it takes to fill a canvas of 16:9 when it lies like that
+                let (sin, cos) = p.turn.to_radians().sin_cos();
+                p.scale = [cos.abs() + 1.78 * sin.abs() + 0.6 * left.max(0.0); 2];
+                p.alpha = ramp(x, 0.12);
+            }
+            MotionKind::Elastic => {
+                let off = (-6.0 * t).exp() * (t * PI * 5.0).cos() * (1.0 - t);
+                p.scale = [(1.0 - off * if off < 0.0 { 1.5 * s } else { 1.0 }).max(0.0); 2];
+                p.alpha = ramp(x, 0.06);
+            }
+            MotionKind::Door => {
+                let a = 88.0 * (1.0 + (s - 1.0) * t) * (-2.2 * t).exp() * (t * PI * 4.5).cos() * (1.0 - t);
+                p.tilt = [-turn * a, 0.0];
+                p.pivot = Some([0.5 + dx * 0.5, 0.5]);
+                p.alpha = ramp(x, 0.08);
+            }
+            MotionKind::Tumble => {
+                p.travel = left;
+                p.tilt = [150.0 * s * left, 110.0 * s * left];
+                p.turn = 35.0 * s * left;
+                p.alpha = ramp(x, 0.12);
+            }
+            MotionKind::FlyIn => {
+                p.shift = [dx * 0.55 * left, 0.2 * left];
+                p.scale = [(1.0 - 0.75 * left).max(0.0); 2];
+                p.tilt = [turn * 75.0 * s * left, -20.0 * s * left];
+                p.alpha = ramp(x, 0.2);
+            }
+            MotionKind::Hang => {
+                const DOWN: f32 = 0.22;
+                (p.side, p.travel) = (Side::Up, 1.0 - OUT(Curve::Cubic).at(t / DOWN));
+                p.pivot = Some([0.5, -0.5]);
+                p.turn = turn * 20.0 * s * (t / DOWN).min(1.0) * (t * PI * 6.0).cos() * (1.0 - t).powi(2);
+            }
+            MotionKind::Steps => {
+                const AT: [[f32; 2]; 5] = [[-0.45, -14.0], [0.16, 8.0], [-0.1, -5.0], [0.06, 3.0], [-0.02, -1.5]];
+                let [size, by] = AT[((t * 5.0) as usize).min(4)];
+                (p.scale, p.turn) = ([(1.0 + size * s).max(0.0); 2], turn * by * s);
+            }
+            MotionKind::Blinds => p.pattern = [if self.side.flat() { 1.0 } else { 2.0 }, t],
+            MotionKind::Dissolve => (p.pattern, p.seed) = ([3.0, t], (seed % 4096) as f32),
             _ => {}
         }
         p
@@ -588,7 +763,38 @@ impl Motion {
                 let waves = [11.0, 17.0, 23.0, 31.0];
                 p.shift = [0.035 * s * noise(seed, 0, u, &waves), 0.045 * s * noise(seed, 1, u, &waves)];
                 p.turn = 2.2 * s * noise(seed, 2, u, &waves);
-                p.scale = [1.0 + 0.1 * s; 2];
+                p.scale = [1.0 + 0.14 * s; 2];
+            }
+            MotionKind::Kick => {
+                let k = s * (1.0 - u / 0.75).max(0.0).powi(2);
+                p.turn = 3.5 * k * if rounds.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                p.scale = [1.0 + 0.2 * k; 2];
+                p.shift = [0.0, 0.03 * k];
+            }
+            MotionKind::StepsIn => {
+                let n = rounds.rem_euclid(4) as f32;
+                let before = if n == 0.0 { 3.0 } else { n - 1.0 };
+                p.scale = [1.0 + 0.14 * s * (before + (n - before) * OUT(Curve::Expo).at(u / 0.35)); 2];
+            }
+            MotionKind::Rock => {
+                p.pivot = Some([0.5, 1.0]);
+                p.turn = 6.0 * s * both;
+            }
+            MotionKind::Orbit => {
+                let a = TAU * u * self.side.sign();
+                p.shift = [0.018 * s * a.cos(), 0.032 * s * a.sin()];
+                p.scale = [1.0 + 0.07 * s; 2];
+            }
+            MotionKind::Paper => {
+                let slot = (u * (secs * 7.0).round().max(2.0)) as i64 * 4;
+                p.shift = [0.006 * s * jump(seed, slot), 0.01 * s * jump(seed, slot + 1)];
+                p.turn = 1.3 * s * jump(seed, slot + 2);
+                p.scale = [1.0 + s * (0.07 + 0.012 * jump(seed, slot + 3)); 2];
+            }
+            MotionKind::Card => {
+                let small = 5.0 * s * (TAU * u).cos();
+                p.tilt = if self.side.flat() { [20.0 * s * both, small] } else { [small, 20.0 * s * both] };
+                p.scale = [1.0 - 0.22 * s; 2];
             }
             MotionKind::Pulse => p.scale = [1.0 + 0.1 * s * one; 2],
             MotionKind::Float => {
@@ -692,12 +898,23 @@ impl Motion {
         }
         let mut p = Pose { side: self.side, ..Pose::REST };
         let at = i as f32 / n.max(1) as f32;
-        if self.kind == MotionKind::Typewriter {
+        if matches!(self.kind, MotionKind::Typewriter | MotionKind::Cursor) {
             p.alpha = (self.ease.at(x) * (n as f32 + 0.5) > i as f32 + 0.5) as u8 as f32;
             return p;
         }
         if self.kind == MotionKind::Scramble {
             p.alpha = super::scramble::here(self.ease.at(x), at) as u8 as f32;
+            return p;
+        }
+        if self.kind == MotionKind::LettersGlitch {
+            let slot = (x * 14.0) as i64 * 4;
+            let (s, seed) = (self.strength, seed ^ (i as u64) << 32);
+            let on = x > 0.25 + 0.6 * random(seed, 999);
+            if !on {
+                p.shift = [0.35 * s * jump(seed, slot), 0.22 * s * jump(seed, slot + 1)];
+                p.scale = [1.0 + 0.5 * s * jump(seed, slot + 2), 1.0];
+                p.alpha = (random(seed, slot + 3) < 0.15 + x) as u8 as f32;
+            }
             return p;
         }
         const PART: f32 = 0.45;
@@ -733,16 +950,45 @@ impl Motion {
                 p.alpha = ramp(x, 0.15);
                 self.hit(&mut p, t, 0.2 * s);
             }
+            MotionKind::LettersBlur => {
+                p.shift = [dx * 0.7 * s * left, dy * 0.7 * s * left];
+                p.blur = [0.3 * s * left; 2];
+                p.alpha = ramp(x, 0.8);
+            }
+            MotionKind::LettersFlip => {
+                p.tilt = [0.0, -88.0 * left];
+                p.pivot = Some([0.5, 0.9]);
+                p.alpha = ramp(x, 0.1);
+            }
+            MotionKind::LettersSlam => {
+                p.scale = [1.0 + 1.6 * s * left; 2];
+                p.alpha = ramp(x, 0.5);
+            }
+            MotionKind::LettersHang => {
+                p.pivot = Some([0.5, -0.1]);
+                p.turn = 75.0 * s * (x * PI * 4.0).cos() * (1.0 - x).powi(2);
+                p.alpha = ramp(x, 0.12);
+            }
             _ => {}
         }
         p
     }
 
-    fn cycle_letter(&self, u: f64, i: usize, secs: f32, seed: u64) -> Pose {
+    fn cycle_letter(&self, u: f64, i: usize, n: usize, secs: f32, seed: u64) -> Pose {
         let mut p = Pose { side: self.side, ..Pose::REST };
-        let u = u.rem_euclid(1.0) as f32;
+        let u = if self.kind.whole() { u.clamp(0.0, 1.0) } else { u.rem_euclid(1.0) } as f32;
         let s = self.strength;
         match self.kind {
+            MotionKind::Highlight => {
+                // 0 while it is the turn of this one, then how far away that is
+                let d = u * n as f32 - i as f32;
+                let edge = (0.12 / secs * n as f32).clamp(0.05, 0.5);
+                // the first one is there from the start
+                let on = if i == 0 { 1.0 } else { ramp(d / edge + 0.5, 1.0) } * ramp((1.0 - d) / edge + 0.5, 1.0);
+                p.alpha = 1.0 - (0.65 * s).min(1.0) * (1.0 - on);
+                p.scale = [1.0 + 0.1 * s * on; 2];
+            }
+            MotionKind::LettersPulse => p.scale = [1.0 + 0.45 * s * (TAU * (u - i as f32 * 0.07)).sin().max(0.0).powi(3); 2],
             MotionKind::Wave => p.shift = [0.0, -0.14 * s * (TAU * (u - i as f32 * 0.09)).sin()],
             MotionKind::Jitter => {
                 let slots = (secs * 8.0).round().max(2.0);
@@ -854,6 +1100,22 @@ impl Clip {
         (if m.seed == 0 { self.id } else { m.seed }) << 2 | (w != When::Loop) as u64
     }
 
+    /// Motion blur of this clip at frame `t` in degrees. `usual` is what the project says.
+    pub fn open_shutter(&self, t: f64, tail: i64, usual: f32) -> f32 {
+        let on = |w: When, m: &Motion| m.kind.swift() && (w == When::Loop || self.progress(m, w == When::Out, t, tail) < 1.0);
+        let swift = || When::ALL.iter().any(|w| self.moves(*w).iter().any(|m| on(*w, m)));
+        self.shutter.unwrap_or_else(|| if usual < 180.0 && swift() { 180.0 } else { usual })
+    }
+
+    /// What is typed right now: how many signs of `n` are there, and whether the cursor is lit.
+    pub fn typed(&self, t: f64, tail: i64, n: usize, fps: Fps) -> Option<(usize, bool)> {
+        let (m, x, _) = self.coming(MotionKind::Cursor, t, tail)?;
+        let there = (m.ease.at(x) * (n as f32 + 0.5) + 0.5).floor() as usize;
+        // by how far it is and not by the clock, it goes the way it came
+        let blinks = (fps.secs((x as f64 * m.len as f64) as i64) * 2.0).fract() < 0.6;
+        Some((there.min(n), there < n && there > 0 || blinks))
+    }
+
     /// what one ready-made animation does at frame `t`
     pub fn pose(&self, w: When, i: usize, t: f64, tail: i64, fps: Fps) -> Pose {
         let m = &self.moves(w)[i];
@@ -886,7 +1148,7 @@ impl Clip {
             let m: &Motion = &self.moves(w)[i];
             let (seed, unit) = (self.seed(m, w), &me[m.each as usize]);
             let pose = match w {
-                When::Loop => m.cycle_letter(m.round(t), unit.nth, fps.secs(m.len) as f32, seed),
+                When::Loop => m.cycle_letter(m.round(t), unit.nth, unit.of, fps.secs(m.len) as f32, seed),
                 _ => m.enter_letter(self.progress(m, w == When::Out, t, tail), unit.nth, unit.of, seed),
             };
             (pose, *unit)

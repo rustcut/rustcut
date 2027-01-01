@@ -10,17 +10,26 @@ case $1 in fmt | metadata) exec ~/rustcut/tools/cargo/bin/cargo "$@" ;; esac # d
 all=($(python3 -c 'import os; print(*sorted(os.sched_getaffinity(0)))'))
 n=$((${#all[@]} / 3))
 busy() { [ "$(cat /sys/fs/cgroup/pids.current 2> /dev/null || echo 0)" -gt 3000 ]; } # of the whole machine, about 1100 when nobody builds
+# place KIND: waits for one of six, and keeps it with the file 9 until the program ends or opens another
+place() {
+    while :; do
+        for i in 1 2 3 4 5 6; do
+            exec 9> ~/rustcut/$1-$i.lock
+            ! busy && flock -n 9 && return
+        done
+        exec 9>&-
+        sleep 1
+    done
+}
+real() { taskset -c "$(IFS=,; echo "${all[*]:$(((i - 1) % 3 * n)):n}")" ~/rustcut/tools/cargo/bin/cargo "$@" 9>&-; }
 # whoever came first is the only one who looks for a free place, the others wait behind this
 [ "$RUSTCUT_FIRST" ] || { exec 8> ~/rustcut/line.lock && flock 8; }
-while :; do
-    for i in 1 2 3 4 5 6; do
-        exec 9> ~/rustcut/build-$i.lock
-        if ! busy && flock -n 9; then
-            exec 8>&-
-            taskset -c "$(IFS=,; echo "${all[*]:$(((i - 1) % 3 * n)):n}")" ~/rustcut/tools/cargo/bin/cargo "$@" 9>&-
-            exit
-        fi
-    done
-    exec 9>&-
-    sleep 1
-done
+place build
+exec 8>&-
+# Tests that ran for minutes kept the places of those who only wanted to build. They have six of their own
+if [ "$1" = test ] && [[ " $* " != *" --no-run "* ]]; then
+    for a in "$@"; do [ "$a" = -- ] && break; build+=("$a"); done
+    real "${build[@]}" --no-run || exit
+    place run
+fi
+real "$@"

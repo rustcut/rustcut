@@ -12,7 +12,8 @@ struct Layer {
     iris: vec4f,    // round opening: centre in uv, radius in px. Then the width of the soft edge in px
     fx: vec4f,      // size of mosaic squares in px, how far strips jump in px, which strips, blend mode
     blur: vec4f,    // blur radius x y, red and blue shift x y, in canvas px
-    fill: vec4f,    // shown instead of the picture when it is not transparent
+    fill: vec4f,    // shown instead of the picture when it is not transparent. Otherwise a pattern that opens: 1 upright blinds,
+                    // 2 level ones, 3 grains, how far it is open, and which grains
 }
 @group(0) @binding(0) var<uniform> l: Layer;
 @group(1) @binding(0) var t0: texture_2d<f32>;
@@ -159,6 +160,30 @@ fn look(at: vec2f, px: vec2f) -> vec4f {
     return sum / f32(n * n);
 }
 
+fn grains(p: vec2f) -> f32 {
+    let i = vec2i(floor(p)) + 512;
+    let f = smoothstep(vec2f(0.0), vec2f(1.0), fract(p));
+    let at = vec4u(vec4i(i.x, i.x + 1, i.y, i.y + 1)) * vec4u(1u, 1u, 1031u, 1031u);
+    let seed = u32(l.fill.z) * 7u;
+    let top = mix(random(at.x + at.z + seed), random(at.y + at.z + seed), f.x);
+    return mix(top, mix(random(at.x + at.w + seed), random(at.y + at.w + seed), f.x), f.y);
+}
+// 0 where a pattern has not opened yet. `px` is the size of the picture in pixels
+fn opened(uv: vec2f, px: vec2f) -> f32 {
+    if l.fill.a > 0.0 || l.fill.x < 0.5 {
+        return 1.0;
+    }
+    let at = (uv - l.crop.xy) / (l.crop.zw - l.crop.xy);
+    if l.fill.x > 2.5 {
+        let p = at * px / max(px.y, 1.0);
+        let n = grains(p * 5.0) * 0.5 + grains(p * 13.0 + 40.0) * 0.3 + grains(p * 37.0 + 90.0) * 0.2;
+        return smoothstep(0.0, 0.06, l.fill.y * 1.06 - clamp(n * 2.2 - 0.6, 0.0, 1.0));
+    }
+    let along = select(at.x, at.y, l.fill.x > 1.5);
+    let wide = select(px.x, px.y, l.fill.x > 1.5) / 12.0;
+    return clamp((l.fill.y * 1.02 - fract(along * 12.0)) * wide, 0.0, 1.0);
+}
+
 // how much of a finished canvas (4) is taken
 var<private> much: f32;
 
@@ -176,7 +201,7 @@ fn layer_colour(v: V) -> vec4f {
     let open = min(v.uv - l.mask.xy, l.mask.zw - v.uv) * px;
     let ring = l.iris.z - length((v.uv - l.iris.xy) * px);
     let soft = smoothstep(0.0, 1.0, min(min(open.x, open.y), ring) / l.iris.w + 0.5);
-    let a = edge * soft * clamp(min(w.x, w.y) + 0.5, 0.0, 1.0) * l.more.x;
+    let a = edge * soft * opened(v.uv, px) * clamp(min(w.x, w.y) + 0.5, 0.0, 1.0) * l.more.x;
     if l.fill.a > 0.0 && l.depth.w > -0.5 {
         return l.fill * a;
     }

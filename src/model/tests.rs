@@ -637,7 +637,7 @@ fn ready_made_animations() {
         let still = (c.poses(0.0, 0, fps)[0], c.letter(0.0, 0, fps, &fifth(3))[0].0) == (Pose::REST, Pose::REST);
         assert_eq!(still, kind == MotionKind::Counter, "{kind:?} does something, only a counter does it to the words");
     }
-    for kind in MotionKind::LOOP.into_iter().filter(|k| !k.whole()) {
+    for kind in MotionKind::LOOP.into_iter().filter(|k| !k.whole() && k.rounds() == 1) {
         let c = moving_text(kind, 40);
         for t in 0..160 {
             // a ticker counts its rounds, what that does is tested in render/row_tests.rs
@@ -647,7 +647,13 @@ fn ready_made_animations() {
         }
         if !matches!(
             kind,
-            MotionKind::Neon | MotionKind::Static | MotionKind::Jitter | MotionKind::Beat | MotionKind::Turn | MotionKind::Carousel
+            MotionKind::Neon
+                | MotionKind::Static
+                | MotionKind::Jitter
+                | MotionKind::Paper
+                | MotionKind::Beat
+                | MotionKind::Turn
+                | MotionKind::Carousel
         ) {
             let (a, b) = (c.poses(39.999, 0, fps)[0], c.poses(40.0, 0, fps)[0]);
             let far = |x: [f32; 2], y: [f32; 2]| (x[0] - y[0]).abs().max((x[1] - y[1]).abs());

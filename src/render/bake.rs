@@ -29,8 +29,9 @@ pub fn bake(p: &Project, c: &Clip, when: When, i: usize, natural: (f32, f32)) ->
     let (from, to) = match when {
         When::Loop if m.kind.whole() => (0, end),
         When::Loop => {
-            let done = (m.done - m.wait).rem_euclid(m.len);
-            (-done, m.len - done)
+            let round = m.len * m.kind.rounds();
+            let done = (m.done - m.wait).rem_euclid(round);
+            (-done, round - done)
         }
         When::In => (m.wait.min(end - len), (m.wait + len).min(end)),
         When::Out => ((end - len - m.wait).max(0), (end - m.wait).max(len)),

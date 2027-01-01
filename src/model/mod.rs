@@ -28,6 +28,9 @@ mod drives;
 mod each;
 mod ease;
 mod edit;
+mod edits;
+#[cfg(test)]
+mod edits_tests;
 mod effect;
 mod effect_file;
 mod effects;
@@ -142,6 +145,7 @@ pub use drive::*;
 pub use drives::*;
 pub use each::*;
 pub use ease::*;
+pub use edits::*;
 pub use effect::*;
 pub use effect_file::*;
 pub use emoji::*;

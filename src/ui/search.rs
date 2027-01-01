@@ -5,13 +5,13 @@ use crate::model::*;
 use crate::ui::inspector::{Sel, sound};
 use crate::ui::layouts::{self, LAYOUTS, Layout};
 use crate::ui::library::{
-    effects, emoji, folders, freesound, looks, luts, materials, media, shapes, space, text, titles, transitions, visuals, yours,
+    edits, effects, emoji, folders, freesound, looks, luts, materials, media, shapes, space, text, titles, transitions, visuals, yours,
 };
 use crate::ui::settings::{self, Section};
 use crate::ui::widgets::{self, icons};
 use crate::ui::workspace::Panel;
 use crate::ui::{
-    Action, Editor, Msg, keys, plugins,
+    Action, Editor, Msg, inspector_animation, keys, plugins,
     saved::{self, TextLook},
     speech_files, theme,
 };
@@ -33,6 +33,9 @@ enum What {
     Marker(i64, Option<Id>),
     File(Id),
     Effect(&'static EffectKind),
+    Edit(&'static Edit),
+    /// a ready-made animation
+    Motion(MotionKind, When),
     Look(String, Vec<VisualEffect>),
     Lut(String, PathBuf),
     /// out of the library
@@ -68,6 +71,9 @@ enum Group {
     Effects,
     Looks,
     Transitions,
+    Edits,
+    Animations,
+    Loops,
     Texts,
     Shapes,
     Materials,
@@ -94,6 +100,9 @@ impl Group {
             Group::Markers => "Markers",
             Group::Effects => "Effects",
             Group::Looks => "Looks",
+            Group::Edits => "Edits",
+            Group::Animations => "Animations",
+            Group::Loops => "Looping animations",
             Group::Transitions => "Transitions",
             Group::Shapes => "Shapes",
             Group::Materials => "Materials",
@@ -115,6 +124,9 @@ impl What {
             What::Marker(..) => Group::Markers,
             What::File(_) | What::Yours(_) => Group::Files,
             What::Effect(_) => Group::Effects,
+            What::Edit(_) => Group::Edits,
+            What::Motion(_, When::Loop) => Group::Loops,
+            What::Motion(..) => Group::Animations,
             What::Look(..) | What::Lut(..) => Group::Looks,
             What::Turn(_) => Group::Transitions,
             What::Text(_) | What::Title(_) | What::OwnText(..) => Group::Texts,
@@ -261,6 +273,12 @@ fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<
         ));
     }
     out.extend(EffectKind::every().map(|k| Entry::new(What::Effect(k), k.name, &[k.group, k.search, "effect"], k.group)));
+    out.extend(Edit::ALL.iter().map(|e| Entry::new(What::Edit(e), e.name, &[e.search, "edit combo amv montage velocity beat"], e.hint)));
+    let ins = MotionKind::IN.iter().map(|k| (*k, When::In, t!("Comes in")));
+    for (kind, when, hint) in ins.chain(MotionKind::LOOP.iter().map(|k| (*k, When::Loop, t!("All the time")))) {
+        let words = if kind.info().letters { t!("animation motion text title letters") } else { t!("animation motion") };
+        out.push(Entry::new(What::Motion(kind, when), kind.info().name, &[words], hint));
+    }
     for l in Look::ALL {
         out.push(Entry::new(What::Look(l.key.into(), l.effects()), l.name, &[l.group, l.search, "look filter"], l.group));
     }
@@ -849,6 +867,11 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
             let what = effects::example(k).unwrap_or_else(|| vec![ed.settings.defaults().effect(k)]);
             show(effects::still(ed, ui, k.key, &what, left));
         }
+        What::Edit(e) => {
+            effects::film(ed);
+            show(edits::picture(ed, ui, e, false, left));
+        }
+        What::Motion(kind, when) => inspector_animation::sketch(ui, rect, *kind, *when, ed.p.fps),
         What::Look(key, all) => {
             effects::film(ed);
             show(effects::still(ed, ui, &format!("look {key}"), all, left));
@@ -920,6 +943,8 @@ fn run(ed: &mut Editor, e: &Entry) {
         What::File(id) => media::add(ed, *id),
         What::Yours(k) => yours::put(ed, k, None),
         What::Effect(k) => effects::put(ed, k),
+        What::Edit(e) => edits::put(ed, e),
+        What::Motion(kind, when) => inspector_animation::put(ed, *kind, *when),
         What::Look(_, all) => {
             let ids = looks::clips(ed);
             looks::wear(ed, ids, all)
@@ -1054,7 +1079,7 @@ mod tests {
             ("gaussian", "Effects: Gaussian blur"),
             ("blur", "Effects: Gaussian blur"),
             ("noir", "Looks: Noir"),
-            ("whip", "Transitions: Whip pan"),
+            ("whip pan", "Transitions: Whip pan"),
             ("arrow", "Shapes: Arrow"),
             ("effect on timeline", "Commands: Add adjustment layer"),
             ("adjustment", "Commands: Add adjustment layer"),

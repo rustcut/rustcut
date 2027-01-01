@@ -72,7 +72,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = TAKES;
+pub const VERSION: u32 = EDITS;
+/// A clip has an edit on, or an animation that an older rustcut does not know and can not read.
+pub const EDITS: u32 = 23;
 /// Several clips were put together as takes of one place. An older rustcut would mix up those of one file and forget their parts.
 pub const TAKES: u32 = 22;
 /// A text in it has a form behind its letters, parts that look different, or other room between its letters and lines, or it is bent
@@ -348,6 +350,7 @@ impl Project {
                 c.retime(|w| (w.t, w.len) = (f(w.t), f(w.len)));
                 c.cut_before.iter_mut().chain(&mut c.cut_after).for_each(|x| *x = (f(x.0), f(x.0 + x.1) - f(x.0)));
                 c.late = f(c.late);
+                c.edit.iter_mut().for_each(|w| w.scale(&f));
                 c.moved.iter_mut().for_each(|m| m.scale(&f));
                 // so short that no frame is left of them
                 c.cut_before.retain(|x| x.1 > 0);

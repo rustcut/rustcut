@@ -762,6 +762,14 @@ impl Editor {
         self.listen = Some((from, to));
     }
 
+    /// Play from one frame to another and go back to where it was.
+    pub fn play_part(&mut self, from: i64, to: i64) {
+        self.play(0.0);
+        self.at = from;
+        self.play(1.0);
+        self.listen = Some((from, to.min(self.p.duration())));
+    }
+
     /// Something was put on these clips from afar: when the playhead is on none of them it goes there, or nobody would see it.
     pub fn go_see(&mut self, ids: &BTreeSet<Id>) {
         let head = self.head();

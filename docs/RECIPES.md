@@ -9,6 +9,9 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | change the project | `ed.edit()`, a drag: `ed.redo_drag(\|p\| ...)` |
 | the selection, with groups | `ed.selected()`, only what was clicked: `ed.sel` |
 | the clip at a frame, the one before it, a free place | `Track::at`, `before`, `free` |
+| an edit for some clips, and its way off | `p.put_edit(&ids, edit, strength, every)`, `p.take_edit_off(&ids)`, other settings: `p.change_edit`. In the window `library::edits::put`, which looks for the beat first |
+| a small picture of a project with videos, without reading any | `renderer.film_picture(&frames, &p, frame, size)` |
+| play a part once and come back | `ed.play_part(from, to)` |
 | put a clip somewhere | `Project::insert`, `overwrite`, `place` (first free track), `place_above` (text) |
 | closest cut, marker or edge | `Project::snap` |
 | frames, seconds, samples | `Fps::secs`, `sample`, `frame_of_sample`, `nearest` |
@@ -267,6 +270,16 @@ fn wipe(uv: vec2f) -> vec4f {
 ## A new look
 
 One entry in `model/looks.rs`: effects that exist, with the values that differ from their defaults. Mix is not among them, it is the strength of the look. `tools/remote.sh "SHEET='dark.mp4 bright.mp4' ONLY=noir cargo test sheet_of_looks -- --ignored"` draws it. Look at faces, skies, a dark shot and a bright one, and leave it out when it is hard to tell from another.
+
+## A new edit
+
+One entry in `Edit::ALL` (model/edits.rs): a function that puts ordinary effects, values that follow the beat, keys, animations and a speed on a clip. `m.effect`, `m.beat`, `m.bass`, `m.at_hits`, `m.ends`, `m.pace` and `m.motion` mark what they add, so taking it off needs no code. Amounts are those at 100 %, times `m.s`.
+
+- Move the picture with the effect `move` ("Zoom and shake") and not with values of the clip: it goes on mirrored at its edges, so there is never a black one, and it works on adjustment layers. `no_edit_shows_a_black_edge` tries every frame.
+- `m.pace` says how fast at which second of the clip. What is slow is made up for by what is quick, so the clip shows the same part of its file in the same time, and its neighbours stay where they are.
+- `SHEET="one.mp4 other.mp4" cargo test sheet_of_edits -- --ignored` draws twelve moments of each into `shots/edit-*.png`, `ONLY=phonk` one, `TALL=1` upright, `STRONG=2`. Use real footage, on colour bars everything looks alike.
+
+`sheet_of_animations` does the same for the ready-made animations, `NEW=1` for the last ones.
 
 ## A new material
 

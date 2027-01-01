@@ -139,7 +139,7 @@ fn animations() {
         }
         let a = shot(&mut r, &p, 6, small);
         if round {
-            assert!(kind.whole() || shot(&mut r, &p, 26, small) == a, "{kind:?} has the same picture every round");
+            assert!(kind.whole() || kind.rounds() > 1 || shot(&mut r, &p, 26, small) == a, "{kind:?} has the same picture every round");
         } else {
             for f in [20, 69] {
                 assert!(shot(&mut r, &p, f, small) == rest, "{kind:?} leaves the clip alone at frame {f}");
@@ -148,7 +148,10 @@ fn animations() {
             // there is no number in the text
             let away = far(&first, &rest, 640, 1) > 1.0;
             assert!(away == (kind != MotionKind::Counter), "{kind:?} starts away from the finished picture");
-            assert!(shot(&mut r, &p, 89, small) == first, "{kind:?} ends where it began");
+            // with motion blur the shutter is cut short at the very start
+            let last = shot(&mut r, &p, 89, small);
+            let blurred = p.clip(video).unwrap().open_shutter(0.0, 0, 0.0) > 0.0;
+            assert!(last == first || blurred && far(&last, &first, 640, 3) < 3.0, "{kind:?} ends where it began");
         }
         assert!(shot(&mut Renderer::new(gpu.clone()), &p, 6, small) == a, "{kind:?} is the same in the export");
         let apart = far(&shot(&mut r, &p, 6, big), &a, 640, 3);
@@ -350,7 +353,7 @@ fn animations_as_keys() {
             }
         }
     }
-    assert_eq!(baked, 11 * 2 + 14);
+    assert_eq!(baked, 15 * 2 + 18);
     let p = Project::default();
     let mut c = Clip::new(5, Kind::Text(TextStyle::default()), 0, 90);
     (c.anim_in, c.anim_out) = (vec![Motion::new(MotionKind::Slide, p.fps)], vec![Motion::new(MotionKind::Slide, p.fps)]);
@@ -2085,4 +2088,172 @@ fn a_long_picture_fits_on_the_graphics_card() {
     let px = r.grab(false).read(&gpu).unwrap();
     assert!(px[(540 * 1920 + 960) * 4] > 250);
     clear(&d);
+}
+
+/// A white film that fills the canvas: whatever an edit does to it, no corner may be black while the middle is not.
+#[test]
+fn no_edit_shows_a_black_edge() {
+    let mut r = Renderer::new(Gpu::headless().unwrap());
+    let white = std::sync::Arc::new(crate::media::Frame { w: 64, h: 36, rgba: true, data: vec![235; 64 * 36 * 4] });
+    for (w, h, scale, small) in [(1920, 1080, 1.0, (160, 90)), (1080, 1920, 3.2, (90, 160))] {
+        let mut p = Project { w, h, fps: Fps { num: 30, den: 1 }, ..Default::default() };
+        p.media.push(Media { id: 1, path: "white".into(), dur: 9.0, w: 64, h: 36, fps: 12.0, video: true, ..Default::default() });
+        let mut c = Clip::new(2, Kind::Media(1), 0, 60);
+        c.anim(Param::Scale).v = scale;
+        p.tracks[0].clips.push(c);
+        p.next_id = 3;
+        let plain = p.clone();
+        for (e, strength) in Edit::ALL.iter().flat_map(|e| [(e, 1.0), (e, 2.0)]).filter(|e| e.0.key != "card") {
+            p = plain.clone();
+            p.put_edit(&[2].into(), e, strength, e.every);
+            // these corners are dark on purpose
+            p.clip_mut(2).unwrap().effects.retain(|e| e.kind != "vignette");
+            for f in (0..60).step_by(2).chain([1, 59]) {
+                let px = r.film_picture(std::slice::from_ref(&white), &p, f, small).data;
+                let at = |x: u32, y: u32| px[((y * small.0 + x) * 4) as usize..][..3].iter().map(|v| *v as u32).sum::<u32>();
+                let (x, y) = (small.0 - 1, small.1 - 1);
+                let least = [(0, 0), (x, 0), (0, y), (x, y), (x / 2, 0), (0, y / 2), (x, y / 2), (x / 2, y)].map(|(x, y)| at(x, y));
+                let (least, middle) = (least.into_iter().min().unwrap(), at(x / 2, y / 2));
+                assert!(least * 8 + 24 >= middle, "{} at {strength}, {w}x{h}, frame {f}: {least} beside {middle}", e.key);
+            }
+        }
+    }
+}
+
+/// Loops for a whole video make it as much larger as they move it.
+#[test]
+fn no_loop_shows_what_is_behind_a_full_picture() {
+    use MotionKind::*;
+    let fps = Fps { num: 30, den: 1 };
+    let mut bad = vec![];
+    for (w, h) in [(1920.0, 1080.0), (1080.0, 1920.0)] {
+        for kind in [SlowIn, SlowOut, Pan, Beat, Kick, StepsIn, Pulse, Handheld, Walk, Quake, Drift, Orbit, Paper] {
+            for strength in [0.5, 1.0, 2.0] {
+                let mut most = 0f32;
+                for id in 1..25 {
+                    let mut c = Clip::new(id * 977, Kind::Adjust, 0, 300);
+                    c.add_motion(When::Loop, Motion { strength, ..Motion::new(kind, fps) });
+                    for t in 0..300 {
+                        let u = place(&c, t as f64, &c.poses(t as f64, 0, fps), (w, h), (w, h));
+                        for [x, y] in [[0.0, 0.0], [w, 0.0], [w, h], [0.0, h]] {
+                            let at = u.find(x, y).unwrap();
+                            most = at.iter().map(|v| (-v).max(v - 1.0)).fold(most, f32::max);
+                        }
+                    }
+                }
+                if most > 1e-4 {
+                    bad.push(format!("{kind:?} {strength} on {w}x{h}: {most:.4}"));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+
+/// Twelve moments of every edit, to look at: `SHEET="one.mp4 other.mp4" cargo test sheet_of_edits -- --ignored`, then
+/// shots/edit-*.png. `ONLY=phonk` draws one of them, `TALL=1` in a vertical project, `STRONG=2` with another strength.
+#[test]
+#[ignore]
+fn sheet_of_edits() {
+    let gpu = Gpu::headless().unwrap();
+    let mut r = Renderer::new(gpu.clone());
+    let number = |v: &str, or: f32| std::env::var(v).ok().and_then(|v| v.parse().ok()).unwrap_or(or);
+    let only = std::env::var("ONLY").unwrap_or_default();
+    let (big, small) = if number("TALL", 0.0) > 0.0 { ((1080, 1920), (270, 480)) } else { ((1920, 1080), (480, 270)) };
+    let mut p = Project { w: big.0, h: big.1, fps: Fps { num: 30, den: 1 }, ..Default::default() };
+    let files = std::env::var("SHEET").expect("SHEET=two videos");
+    let ids: Vec<Id> = files
+        .split_whitespace()
+        .enumerate()
+        .map(|(i, f)| put(&mut p, 0, std::path::Path::new(f), i as i64 * 90, 90, number("FROM", 30.0) as i64))
+        .collect();
+    let style = TextStyle { text: "NIGHT RIDE".into(), size: 190.0, ..Default::default() };
+    let text = p.id();
+    p.place_above(Clip::new(text, Kind::Text(style), 0, 90));
+    for id in &ids {
+        // as people do with a wide video in a tall one
+        p.clip_mut(*id).unwrap().anim(Param::Scale).v = if big.0 < big.1 { 3.2 } else { 1.0 };
+    }
+    std::fs::create_dir_all("shots").unwrap();
+    for e in Edit::ALL.iter().filter(|e| only.is_empty() || only.split(' ').any(|o| o == e.key)) {
+        let mut p = p.clone();
+        let title = e.key == "slam";
+        let on = if title { [text].into() } else { ids.iter().copied().collect() };
+        if !title {
+            p.tracks.retain(|t| t.clips.iter().all(|c| c.id != text));
+        }
+        p.put_edit(&on, e, number("STRONG", 1.0), e.every);
+        let at: Vec<i64> = match e.goes {
+            Goes::Beat if title => vec![0, 2, 4, 6, 7, 8, 9, 11, 14, 20, 30, 84],
+            Goes::Beat => vec![29, 30, 31, 32, 33, 35, 37, 39, 41, 44, 60, 62],
+            Goes::Moment => vec![28, 34, 40, 44, 45, 46, 48, 51, 55, 60, 66, 74],
+            Goes::Ends => vec![78, 80, 82, 84, 86, 88, 89, 90, 91, 92, 95, 100],
+            Goes::Whole => vec![0, 2, 5, 9, 14, 20, 30, 45, 60, 75, 89, 92],
+        };
+        let mut raw = vec![];
+        for f in at {
+            assert!(r.draw(&p, f, small, true));
+            raw.extend(r.grab(false).read(&gpu).unwrap());
+        }
+        sheet(raw, small, "4x3", &format!("edit-{}", e.key));
+    }
+}
+
+/// The same of every animation, on a video and on a text: `SHEET=one.mp4 cargo test sheet_of_animations -- --ignored`, `ONLY="Rush
+/// Kick"` some of them, by `MotionKind`, NEW=1 those that came last.
+#[test]
+#[ignore]
+fn sheet_of_animations() {
+    let gpu = Gpu::headless().unwrap();
+    let mut r = Renderer::new(gpu.clone());
+    let only = std::env::var("ONLY").unwrap_or_default();
+    let new = std::env::var("NEW").is_ok();
+    let fps = Fps { num: 30, den: 1 };
+    let film = std::path::PathBuf::from(std::env::var("SHEET").expect("SHEET=a video"));
+    std::fs::create_dir_all("shots").unwrap();
+    for kind in MotionKind::IN.into_iter().chain(MotionKind::LOOP) {
+        let name = format!("{kind:?}");
+        if !(only.split(' ').any(|o| o == name) || only.is_empty() && (!new || kind as u8 >= MotionKind::Rush as u8)) {
+            continue;
+        }
+        let round = MotionKind::LOOP.contains(&kind);
+        let mut raw = vec![];
+        for text in [false, true] {
+            if kind.info().letters && !text {
+                continue;
+            }
+            let mut p = Project { w: 1920, h: 1080, fps, ..Default::default() };
+            let id = put(&mut p, 0, &film, 0, 150, 30);
+            let words = p.id();
+            if text {
+                p.clip_mut(id).unwrap().add_effect(EffectKind::find("colour").unwrap());
+                let slot = p.clip(id).unwrap().effects[0].slot("exposure", 0).unwrap();
+                p.clip_mut(id).unwrap().anim_mut(slot).unwrap().v = -2.0;
+                let style = TextStyle { text: "Some words that move".into(), size: 130.0, ..Default::default() };
+                p.place_above(Clip::new(words, Kind::Text(style), 0, 150));
+            }
+            let m = Motion::new(kind, fps);
+            let len = m.len * kind.rounds();
+            p.clip_mut(if text { words } else { id }).unwrap().add_motion(if round { When::Loop } else { When::In }, m);
+            for i in 0..8 {
+                let x = i as f64 / if round { 8.0 } else { 7.5 };
+                let f = if kind.whole() { i * 18 } else { ((if round { x } else { x.powf(1.5) }) * len as f64) as i64 };
+                assert!(r.draw(&p, f, (480, 270), true));
+                raw.extend(r.grab(false).read(&gpu).unwrap());
+            }
+        }
+        let rows = raw.len() / (480 * 270 * 4) / 4;
+        sheet(raw, (480, 270), &format!("4x{rows}"), &format!("anim-{name}"));
+    }
+}
+
+/// pictures of this size next to each other
+fn sheet(raw: Vec<u8>, size: (u32, u32), tiles: &str, name: &str) {
+    let tmp = std::env::temp_dir().join(format!("rustcut-{name}-{}", std::process::id()));
+    std::fs::write(&tmp, raw).unwrap();
+    let px = format!("{}x{}", size.0, size.1);
+    let from = ["-f", "rawvideo", "-pix_fmt", "rgba", "-s", &px, "-i", tmp.to_str().unwrap()];
+    let how = format!("tile={tiles}:padding=4");
+    make(&[&from[..], &["-vf", &how, "-frames:v", "1", "-pix_fmt", "rgb24"]].concat(), std::path::Path::new(&format!("shots/{name}.png")));
+    std::fs::remove_file(tmp).unwrap();
 }

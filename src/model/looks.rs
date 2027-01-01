@@ -535,10 +535,12 @@ impl Clip {
         c.put_effects(effects);
         c
     }
-    /// Its effects for people: "Glow", or "Glow +2" with two more. A look is one of them, however many it is made of.
+    /// Its effects for people: "Glow", or "Glow +2" with two more. A look is one of them, however many it is made of, and so is an edit.
     pub fn effects_called(&self) -> Option<Cow<'_, str>> {
         let (mut all, mut looks) = (Vec::<Cow<str>>::new(), false);
-        for e in &self.effects {
+        let edit = self.edit.as_ref().and_then(|w| w.edit());
+        all.extend(edit.map(|e| t!(e.name).into()));
+        for e in self.effects.iter().filter(|e| edit.is_none() || !e.edit) {
             if e.look.is_empty() {
                 all.extend(e.kind().map(|k| t!(k.name).into()));
             } else if !std::mem::replace(&mut looks, true) {

@@ -1195,6 +1195,78 @@ msgstr "Счётчик"
 msgid "Credits"
 msgstr "Титры"
 
+msgid "Rush in"
+msgstr "Налёт"
+
+msgid "Whirl"
+msgstr "Вихрь"
+
+msgid "Elastic"
+msgstr "Резинка"
+
+msgid "Swing in 3D"
+msgstr "Дверь в 3D"
+
+msgid "Tumble"
+msgstr "Кувырок"
+
+msgid "Fly in 3D"
+msgstr "Прилёт в 3D"
+
+msgid "Hang"
+msgstr "На верёвке"
+
+msgid "Cut-out"
+msgstr "Вырезка"
+
+msgid "Blinds"
+msgstr "Жалюзи"
+
+msgid "Dissolve"
+msgstr "Растворение"
+
+msgid "Letters blur"
+msgstr "Буквы из размытия"
+
+msgid "Letters flip"
+msgstr "Буквы встают"
+
+msgid "Letters slam"
+msgstr "Удар букв"
+
+msgid "Letters hang"
+msgstr "Буквы качаются"
+
+msgid "Letters glitch"
+msgstr "Глитч букв"
+
+msgid "With cursor"
+msgstr "С курсором"
+
+msgid "Headbang"
+msgstr "Хедбэнг"
+
+msgid "Zoom in steps"
+msgstr "Зум шагами"
+
+msgid "Rocking"
+msgstr "Качка"
+
+msgid "Circle"
+msgstr "Круг"
+
+msgid "Stop motion"
+msgstr "Стоп-моушен"
+
+msgid "Turning card"
+msgstr "Карточка в 3D"
+
+msgid "Word by word"
+msgstr "Слово за словом"
+
+msgid "Letter wave"
+msgstr "Волна букв"
+
 # ---------- model/automation.rs ----------
 
 msgid "Volume"
@@ -1476,9 +1548,6 @@ msgstr "Отлёт"
 msgid "Back"
 msgstr "Назад"
 
-msgid "Elastic"
-msgstr "Резинка"
-
 msgid "Linear"
 msgstr "Линейно"
 
@@ -1520,6 +1589,182 @@ msgstr "Ступени"
 
 msgid "Spring"
 msgstr "Пружина"
+
+# ---------- model/edits.rs ----------
+
+msgid "Beat zoom"
+msgstr "Зум в бит"
+
+msgid "Punches in on the beat, with a little shake"
+msgstr "Приближает на каждый бит и слегка трясёт"
+
+msgid "punch pulse bounce kick amv phonk montage"
+msgstr "удар пульс качает бит амв фонк монтаж нарезка"
+
+msgid "Velocity"
+msgstr "Velocity"
+
+msgid "Fast, slow on the beat, and fast again"
+msgstr "Быстро, на бит медленно и снова быстро"
+
+msgid "speed ramp slow motion smooth twixtor amv montage edit"
+msgstr "скорость рамп замедление слоумо плавно велосити амв монтаж эдит"
+
+msgid "Heavy hit"
+msgstr "Тяжёлый удар"
+
+msgid "Almost stands still, then slams in with a flash"
+msgstr "Почти замирает, а потом бьёт со вспышкой"
+
+msgid "impact slam freeze flash shake drop anime amv"
+msgstr "удар импакт заморозка вспышка тряска дроп аниме амв"
+
+msgid "Phonk"
+msgstr "Фонк"
+
+msgid "Dark and grainy, glows and shakes with the kick"
+msgstr "Темно и зернисто, светится и трясётся под бочку"
+
+msgid "drift car bass kick contrast night gym edit"
+msgstr "дрифт машина бас бочка контраст ночь качалка эдит"
+
+msgid "Flashes"
+msgstr "Вспышки"
+
+msgid "A flash of light on the beat. Fast ones are hard on some eyes"
+msgstr "Вспышка света на бит. Частые вспышки переносят не все"
+
+msgid "strobe white light blink club rave party"
+msgstr "стробоскоп белый свет мигание клуб рейв вечеринка"
+
+msgid "Bass shake"
+msgstr "Тряска от баса"
+
+msgid "Shakes as strong as the bass is loud"
+msgstr "Чем громче бас, тем сильнее тряска"
+
+msgid "sub 808 speaker low rumble dubstep drum"
+msgstr "саб 808 колонка низ гул дабстеп барабан"
+
+msgid "Glitch drop"
+msgstr "Глитч"
+
+msgid "The picture breaks on the beat and comes back"
+msgstr "Картинка ломается на бит и собирается обратно"
+
+msgid "digital broken datamosh error cyber rgb"
+msgstr "цифровой сломано помехи датамош ошибка кибер rgb"
+
+msgid "Neon pulse"
+msgstr "Неон"
+
+msgid "Glowing outlines light up on the beat"
+msgstr "На бит загораются светящиеся контуры"
+
+msgid "outline edges glow cyber trace light lines"
+msgstr "контур края свечение кибер линии"
+
+msgid "Comic hit"
+msgstr "Комикс"
+
+msgid "Turns into a printed comic for a moment"
+msgstr "На миг превращается в печатный комикс"
+
+msgid "manga anime impact frame halftone cartoon pop art"
+msgstr "манга аниме импакт кадр точки мультик поп-арт"
+
+msgid "Highlight"
+msgstr "Крутой момент"
+
+msgid "Slows down, closes in and sends out a ring"
+msgstr "Замедляется, приближает и пускает волну"
+
+msgid "kill gaming headshot clutch moment sport goal slow motion"
+msgstr "килл фраг игра хедшот клатч спорт гол слоумо"
+
+msgid "Build-up"
+msgstr "Нарастание"
+
+msgid "Closes in more and more until the beat lets go"
+msgstr "Приближает всё сильнее, пока бит не отпустит"
+
+msgid "riser tension drop suspense trap"
+msgstr "напряжение дроп саспенс трэп райзер"
+
+msgid "Smooth zoom"
+msgstr "Плавный зум"
+
+msgid "Flies from one clip into the next. Put it on several at once"
+msgstr "Пролетает из клипа в клип, выберите сразу несколько"
+
+msgid "transition seamless travel cut flow in out"
+msgstr "переход бесшовный пролёт склейка"
+
+msgid "Smooth slide"
+msgstr "Плавный сдвиг"
+
+msgid "Whips from one clip to the next. Put it on several at once"
+msgstr "Перелетает из клипа в клип рывком, выберите сразу несколько"
+
+msgid "whip pan transition swipe seamless travel cut"
+msgstr "вип пан смаз рывок переход бесшовный склейка"
+
+msgid "Smooth spin"
+msgstr "Плавный поворот"
+
+msgid "Spins from one clip into the next. Put it on several at once"
+msgstr "Прокручивает один клип в другой, выберите сразу несколько"
+
+msgid "rotate roll transition seamless travel cut"
+msgstr "вращение поворот переход бесшовный склейка"
+
+msgid "Dreamy slow"
+msgstr "Как во сне"
+
+msgid "Half as fast, soft and warm"
+msgstr "Вдвое медленнее, мягко и тепло"
+
+msgid "slow motion romantic wedding memory soft bloom aesthetic"
+msgstr "слоумо замедление романтика свадьба воспоминание мягко эстетика"
+
+msgid "Old camera"
+msgstr "Старая камера"
+
+msgid "Worn film that flickers and won't sit still"
+msgstr "Потёртая плёнка, которая мерцает и подрагивает"
+
+msgid "super 8 vintage retro film 70s memory vhs camcorder"
+msgstr "супер 8 винтаж ретро плёнка кассета видеокамера"
+
+msgid "Photo move"
+msgstr "Живое фото"
+
+msgid "Slow moves that bring a slideshow of photos to life"
+msgstr "Медленное движение, с которым слайд-шоу оживает"
+
+msgid "ken burns slideshow pan zoom pictures album memories"
+msgstr "кен бёрнс слайд-шоу фото альбом воспоминания"
+
+msgid "Floating card"
+msgstr "Парящая карточка"
+
+msgid "A card that turns in front of its own blur"
+msgstr "Карточка поворачивается на фоне собственного размытия"
+
+msgid "3d tilt frame rounded photo showcase product"
+msgstr "3d наклон рамка скругление фото товар"
+
+msgid "Title slam"
+msgstr "Удар титра"
+
+msgid "For a title: slams in, shakes, and glows with the beat"
+msgstr "Для титра: влетает с ударом, трясётся и светится в бит"
+
+msgid "intro text logo impact trailer opener"
+msgstr "интро текст логотип трейлер заставка"
+
+msgid "edit edits combo preset beat"
+msgstr "эдит эдиты комбо пресет бит"
 
 # ---------- model/effect.rs ----------
 
@@ -1892,6 +2137,21 @@ msgstr "Темнее"
 msgid "Distort"
 msgstr "Искажение"
 
+msgid "Zoom and shake"
+msgstr "Зум и тряска"
+
+msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
+msgstr "камера тряска удар землетрясение с рук зум сдвиг зеркальные края"
+
+msgid "Zoom"
+msgstr "Зум"
+
+msgid "Speed"
+msgstr "Скорость"
+
+msgid "Motion blur"
+msgstr "Размытие движения"
+
 msgid "Mirror"
 msgstr "Зеркало"
 
@@ -1927,9 +2187,6 @@ msgstr "Деформация"
 
 msgid "turbulence wobble liquid heat haze dream"
 msgstr "турбулентность колыхание жидкость марево жара сон"
-
-msgid "Speed"
-msgstr "Скорость"
 
 msgid "Ripple"
 msgstr "Рябь"
@@ -2575,9 +2832,6 @@ msgstr "Старый кадр"
 msgid "Goes"
 msgstr "Движется"
 
-msgid "Dissolve"
-msgstr "Растворение"
-
 msgid "Basic"
 msgstr "Основные"
 
@@ -2644,9 +2898,6 @@ msgstr "Стробоскоп"
 msgid "flash cut beat music club party fast"
 msgstr "вспышки бит музыка клуб вечеринка быстро"
 
-msgid "Flashes"
-msgstr "Вспышки"
-
 msgid "Fog"
 msgstr "Туман"
 
@@ -2661,9 +2912,6 @@ msgstr "Движение"
 
 msgid "move shove scroll"
 msgstr "сдвиг толкать прокрутка"
-
-msgid "Motion blur"
-msgstr "Размытие движения"
 
 msgid "cover over move in"
 msgstr "накрыть поверх въезд"
@@ -2682,9 +2930,6 @@ msgstr "смахнуть быстро камера движение размыт
 
 msgid "rotate turn roll whirl"
 msgstr "вращение поворот качение вихрь"
-
-msgid "Zoom"
-msgstr "Зум"
 
 msgid "scale grow closer"
 msgstr "масштаб рост ближе"
@@ -2824,9 +3069,6 @@ msgstr "Складки"
 msgid "linear edge reveal swipe diagonal"
 msgstr "линейный край открыть смахнуть диагональ"
 
-msgid "Circle"
-msgstr "Круг"
-
 msgid "iris round shape mask"
 msgstr "диафрагма круглый форма маска"
 
@@ -2883,9 +3125,6 @@ msgstr "Узор"
 
 msgid "Brush"
 msgstr "Кисть"
-
-msgid "Blinds"
-msgstr "Жалюзи"
 
 msgid "Spiral"
 msgstr "Спираль"
@@ -5346,6 +5585,15 @@ msgstr "свет{=м}"
 
 msgid "Changed the material to {}"
 msgstr "Новый материал: {}"
+
+msgid "Took the edit off {}"
+msgstr "Снят эдит: {}"
+
+msgid "Put {} on {{}}"
+msgstr "Эдит «{}»: {{}}"
+
+msgid "Changed the edit of {}"
+msgstr "Изменён эдит: {}"
 
 msgid "Changed the speed of {}"
 msgstr "Изменена скорость: {}"
@@ -10395,6 +10643,12 @@ msgstr "Эта анимация умеет больше, чем ключевые
 msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "Анимация теперь в ключевых кадрах, меняйте её в панели «Ключевые кадры»"
 
+msgid "Select a text for it first"
+msgstr "Сначала выберите текст"
+
+msgid "Select a clip for it first"
+msgstr "Сначала выберите для этого клип"
+
 msgid "1 pixel per frame"
 msgstr "1 пиксель за кадр"
 
@@ -10790,6 +11044,77 @@ msgstr "Выберите два видео или две картинки, чт�
 msgid "They overlap and can't swap tracks. Give both the same start and length first."
 msgstr "Они лежат друг над другом и не могут поменяться дорожками. Сначала сделайте у них одинаковые начало и длину."
 
+# ---------- ui/library/edits.rs ----------
+
+msgid "Edits"
+msgstr "Эдиты"
+
+msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
+msgstr "Зум, тряска, вспышки и скорость в один клик, под бит вашей музыки"
+
+msgid "How a clip or a title comes in, goes out, and moves in between"
+msgstr "Как клип или титр появляется, уходит и двигается между этим"
+
+msgid "Nothing to animate yet"
+msgstr "Пока нечего анимировать"
+
+msgid "Select a clip or a title, or put the playhead on one"
+msgstr "Выберите клип или титр либо поставьте на него плейхед"
+
+msgid "Search edits"
+msgstr "Поиск эдитов"
+
+msgid "No edit with that name"
+msgstr "Такого эдита нет"
+
+msgid "Try another word, such as zoom, slow or flash"
+msgstr "Попробуйте другое слово: зум, медленно, вспышка"
+
+msgid "Take the edit off"
+msgstr "Снять эдит"
+
+msgid "Add a video or a photo first"
+msgstr "Сначала добавьте видео или фото"
+
+msgid "Listening for the beat first"
+msgstr "Сначала ищем бит"
+
+msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
+msgstr "Эдит на клипе под плейхедом. Чтобы он был на всех, сначала нажмите {key}"
+
+msgid "There's no edit on it"
+msgstr "На клипе нет эдита"
+
+msgid "Add a video or a photo first, an effect needs something below it"
+msgstr "Сначала добавьте видео или фото, эффекту нужно что-то под ним"
+
+msgid "It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop."
+msgstr "Это отдельный клип, он действует на всё, что ниже. Потяните за края, чтобы задать начало и конец."
+
+msgid "On every"
+msgstr "На каждый"
+
+msgid "Every eighth beat"
+msgstr "На каждый восьмой бит"
+
+msgid "Add music, and edits go with its beat"
+msgstr "Добавьте музыку, и эдиты пойдут под её бит"
+
+msgid "Then edits go with the beat of your music"
+msgstr "Тогда эдиты пойдут под бит музыки"
+
+msgid "Remove this edit"
+msgstr "Убрать этот эдит"
+
+msgid "Takes off everything the edit added, and nothing else"
+msgstr "Убирает всё, что добавил эдит, и ничего больше"
+
+msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
+msgstr "Из чего он состоит, видно ниже и на вкладках «Анимация» и «Скорость», всё это можно менять вручную"
+
+msgid "Your text"
+msgstr "Ваш текст"
+
 # ---------- ui/library/effects.rs ----------
 
 msgid "Search effects"
@@ -10809,12 +11134,6 @@ msgstr "Попробуйте другое слово или выберите «�
 
 msgid "Add to the selected clip, or the one at the playhead"
 msgstr "Добавить на клип, который выбран или стоит под плейхедом"
-
-msgid "Add a video or a photo first, an effect needs something below it"
-msgstr "Сначала добавьте видео или фото, эффекту нужно что-то под ним"
-
-msgid "It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop."
-msgstr "Это отдельный клип, он действует на всё, что ниже. Потяните за края, чтобы задать начало и конец."
 
 msgid "At the playhead, as a clip of its own that works on everything below. Or drag the card there"
 msgstr "Под плейхедом, отдельным клипом, который действует на всё, что ниже. Можно и перетащить карточку туда"
@@ -11456,9 +11775,6 @@ msgstr "Поставьте на таймлайн две или больше ка
 msgid "Plain"
 msgstr "Простой"
 
-msgid "Your text"
-msgstr "Ваш текст"
-
 msgid "Title"
 msgstr "Титр"
 
@@ -11598,9 +11914,6 @@ msgstr "Глава"
 
 msgid "section part episode heading"
 msgstr "раздел часть серия заголовок"
-
-msgid "Word by word"
-msgstr "Слово за словом"
 
 msgid "quote saying lines"
 msgstr "цитата фраза строки"
@@ -13423,6 +13736,9 @@ msgstr "Команды"
 msgid "Clips on the timeline"
 msgstr "Клипы на таймлайне"
 
+msgid "Looping animations"
+msgstr "Анимации по кругу"
+
 msgid "Said in your files"
 msgstr "Сказано в ваших файлах"
 
@@ -13546,6 +13862,21 @@ msgstr "картинка в картинке пип вебка"
 msgid "yours library"
 msgstr "свои библиотека"
 
+msgid "edit combo amv montage velocity beat"
+msgstr "эдит эдиты комбо амв монтаж велосити бит"
+
+msgid "Comes in"
+msgstr "Появление"
+
+msgid "All the time"
+msgstr "Всё время"
+
+msgid "animation motion text title letters"
+msgstr "анимация движение текст титр буквы"
+
+msgid "animation motion"
+msgstr "анимация движение"
+
 msgid "look filter"
 msgstr "фильтр стиль лук"
 
@@ -13620,9 +13951,6 @@ msgstr "Сначала что-нибудь скопируйте"
 
 msgid "This is the outermost timeline"
 msgstr "Это самый внешний таймлайн"
-
-msgid "Select a clip for it first"
-msgstr "Сначала выберите для этого клип"
 
 msgid "This is for a clip with sound. Select one, or move the playhead over it."
 msgstr "Это для клипа со звуком. Выберите его или наведите на него плейхед."
@@ -14585,6 +14913,9 @@ msgstr "{}, {secs:.2} с"
 
 msgid "Show {name} here, effects stay"
 msgstr "Показать здесь {name}, эффекты останутся"
+
+msgid "Drop an edit on a clip with a picture"
+msgstr "Перетащите эдит на клип с изображением"
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "Бросайте эффект на клип с картинкой"
