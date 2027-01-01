@@ -594,3 +594,11 @@ impl Mask {
         }
     }
 }
+
+/// Another shape with the same short side.
+pub fn reshape(w: u32, h: u32, a: u32, b: u32) -> (u32, u32) {
+    // 7680 is as big as import goes, and even numbers are what encoders take
+    let short = w.min(h).min(7680 * a.min(b) / a.max(b));
+    let even = |x: u32| (x / 2 * 2).max(16);
+    (even(short * a / a.min(b)), even(short * b / a.min(b)))
+}

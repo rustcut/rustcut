@@ -158,6 +158,7 @@ pub struct Editor {
     pub split: crate::ui::split::State,
     pub transcript: crate::ui::transcript::State,
     pub spell: crate::spell::Spell,
+    pub mcp: crate::ui::mcp::State,
     pub spectrum: crate::ui::spectrum::State,
     pub luts: crate::ui::library::luts::State,
     pub plugins: crate::ui::plugins::State,
@@ -344,6 +345,7 @@ impl Editor {
             split: Default::default(),
             transcript: Default::default(),
             spell: Default::default(),
+            mcp: Default::default(),
             spectrum: Default::default(),
             luts: Default::default(),
             plugins: Default::default(),
@@ -507,21 +509,9 @@ impl Editor {
             // the first clip shows from start to end, however long it is
             self.zoom_fit |= self.base.end() == 0;
             let base = self.base.clone();
-            let p = self.edit();
-            p.tracks.iter_mut().flat_map(|t| &mut t.clips).for_each(|c| {
-                c.tidy_text();
-                c.tidy_drives();
-            });
-            p.keep_a_main();
-            p.pack_main();
-            p.follow_main(&base);
-            p.keep_cuts(&base);
-            let head = self.head();
-            self.renderer.orphans(&base, Arc::make_mut(&mut self.p), head);
-            if self.settings.drop_empty_tracks {
-                self.edit().drop_emptied(&base);
-            }
-            self.edit().settle_lines();
+            let (head, drop_empty) = (self.head(), self.settings.drop_empty_tracks);
+            let renderer = &mut self.renderer;
+            Arc::make_mut(&mut self.p).settle(&base, drop_empty, |base, p| renderer.orphans(base, p, head));
             // one that was not right before must not stop all work
             if let Err(why) = self.edit().as_saved()
                 && (*self.base).clone().as_saved().is_ok()
@@ -623,7 +613,7 @@ impl Editor {
             search: _, luts: _, plugins: _, effect_files: _, fonts_told: _, scopes: _, freesound: _, packs: _, show_panel: _, float_panel: _, scale: _, snap: _, ripple: _, blade: _, ended: _, open_tab: _,
             show_keys: _, crop_shape: _, dropped: _, over_tracks: _, source_focus: _, panel_used: _, strokes: _, fullscreen: _, sharp: _, overlay: _,
             show_export: _, show_settings: _, tutorial: _, templates: _, clicked: _, toasts: _, magnet_told: _, lacks: _, asking: _, strips_open: _, update: _, declined: _, looked: _,
-            spell: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
+            spell: _, mcp: _, busy: _, updating: _, restart_after: _, restart: _, later: _, tx: _, rx: _, people_from: _,
             // the project
             trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, exchange, music, record, lines, bake, jumps, prompter, captions, speech, split, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
@@ -1444,10 +1434,9 @@ impl Editor {
 
 /// the files in these folders and the folders in them, by name, everything else as it is
 pub(super) fn unfold(paths: Vec<PathBuf>) -> Vec<PathBuf> {
-    const KNOWN: &str = " mp4 m4v mov mkv webm avi gif ts mts m2ts flv wmv asf 3gp 3g2 mpg mpeg vob mxf ogv dv \
-        mp3 m4a aac flac ogg oga opus wma aif aiff wav mka ac3 caf wv \
-        jpg jpeg png apng webp bmp tif tiff tga avif heic heif hif lottie tgs cube ";
-    let known = |p: &Path| p.extension().is_some_and(|e| KNOWN.contains(&format!(" {} ", e.to_string_lossy().to_lowercase())));
+    let known = |p: &Path| {
+        p.extension().is_some_and(|e| crate::media::MEDIA_ENDINGS.contains(&format!(" {} ", e.to_string_lossy().to_lowercase())))
+    };
     fn walk(dir: &Path, deep: usize, out: &mut Vec<PathBuf>, known: &dyn Fn(&Path) -> bool) {
         let mut all: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).collect();
         all.sort();

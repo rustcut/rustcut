@@ -461,7 +461,7 @@ Nothing here is dropped. It comes late because hardly anybody who uses rustcut t
 
 **For people who build on rustcut**
 - [ ] Plugins for effects, transitions, generators, text styles, importers, exporters, panels and tools
-- [ ] Assistants like Claude edit the open project while you watch (MCP), off until you switch it on. The plan is in [docs/MCP.md](docs/MCP.md)
+- [x] Assistants like Claude edit the open project while you watch (MCP), off until you switch it on. [How](docs/MCP.md)
 - [ ] Scripting for automation and batch work
 - [ ] Plugins run isolated, ask before touching files or the network, and cannot take the editor down
 - [ ] Stable plugin interface with version checks, documentation, examples and a starter template

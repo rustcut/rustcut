@@ -35,6 +35,8 @@ egui_tiles = "0.19"
 # the text of the window with colours in it: our emoji
 epaint = { version = "0.38", default-features = false, features = ["color_fonts"] }
 epaint_default_fonts = "0.38"
+# comes with eframe anyway: the secret of mcp/door.rs
+getrandom = "0.4"
 # comes with eframe anyway: writes the PNG of a pasted picture
 image = { version = "0.25", default-features = false, features = ["png"] }
 # opens them, wgpu brings it along

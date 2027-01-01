@@ -137,6 +137,8 @@ src/
              them, send makes the files and copies the media. The window is ui/exchange.rs
   collect.rs  a project with copies of all its files in one folder. The window is ui/files/collect.rs
   lang.rs    the language of the window: `t!`, `tf!`, plural forms, the language of the system. Every folder may use it. The files are in lang/
+  mcp/       an assistant like Claude sees and edits a project: mod the protocol, door the way to an open window, tools what there is,
+             edit speech shape look files jobs what each does, alone a project without a window. The window is ui/mcp.rs. See MCP.md
   cli.rs     rustcut render ...
   plugins/   CLAP, VST3 and VST2 plugins for sound, each file in a process of its own. mod is the side of rustcut, side the process, clap, vst3 and vst2 what is in it
              (all calls into other people's code, kinds is one face for them, header a look into a file before it is opened), window the windows they open, shared the memory between the two, test_plugin some that crash, hang and are late.
