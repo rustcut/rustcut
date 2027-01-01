@@ -2749,8 +2749,8 @@ msgstr "Расплывание"
 msgid "Noise"
 msgstr "Шум"
 
-msgid "Tracking"
-msgstr "Трекинг"
+msgid "Tape slip"
+msgstr "Трекинг плёнки"
 
 msgid "Old screen"
 msgstr "Старый экран"
@@ -11424,6 +11424,9 @@ msgid "Space around"
 msgstr "Отступ"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "Трекинг"
 
 msgid "Follow a thing"
 msgstr "Отследить объект"

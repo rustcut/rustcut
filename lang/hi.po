@@ -2748,8 +2748,8 @@ msgstr "रंग फैलना"
 msgid "Noise"
 msgstr "नॉइज़"
 
-msgid "Tracking"
-msgstr "ट्रैकिंग"
+msgid "Tape slip"
+msgstr "टेप ट्रैकिंग"
 
 msgid "Old screen"
 msgstr "पुरानी स्क्रीन"
@@ -11421,6 +11421,9 @@ msgid "Space around"
 msgstr "आस-पास जगह"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "ट्रैकिंग"
 
 msgid "Follow a thing"
 msgstr "कोई चीज़ ट्रैक करें"
