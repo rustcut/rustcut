@@ -32,6 +32,9 @@ pub struct VisualEffect {
     /// it came with an edit and goes with it, see edits.rs
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub edit: bool,
+    /// the picture "Displacement" goes by, None for one of its own patterns. See guide.rs
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guide: Option<Guide>,
 }
 
 /// one entry of the tables
@@ -289,6 +292,7 @@ pub struct EffectNow {
     pub people: Option<Arc<People>>,
     /// one for each value that is a curve, whose place in `values` means nothing
     pub curves: Vec<Bends>,
+    pub guide: Option<Guide>,
 }
 
 impl EffectNow {
@@ -296,7 +300,7 @@ impl EffectNow {
     pub fn plain(kind: &'static EffectKind) -> EffectNow {
         let values = kind.values.iter().map(|v| v.default).collect();
         let curves = kind.curves().map(|v| std::array::from_fn(|i| v.first(i as u8))).collect();
-        EffectNow { id: 0, kind, values, mix: 1.0, masks: vec![], turn: [1.0; 4], lut: None, people: None, curves }
+        EffectNow { id: 0, kind, values, mix: 1.0, masks: vec![], turn: [1.0; 4], lut: None, people: None, curves, guide: None }
     }
     /// It leaves the picture as it is, so it is not drawn at all: there and back again through a shader is not the same to the bit.
     fn idle(&self) -> bool {
@@ -304,6 +308,7 @@ impl EffectNow {
             LUT => self.lut.is_none(),
             "shake" | "lens_zoom" | "ghost_zoom" | "flash" | "impact" | "speed_lines" | "glitch" | "pixel_sort" | "neon" | "streaks"
             | "twinkle" | "film_burn" | "colour_wave" | "colour_trails" => self.get("amount") == 0.0,
+            DISPLACE => ["across", "down", "light"].iter().all(|k| self.get(k) == 0.0),
             "selective" => ["hue", "saturation", "light", SHOW].iter().all(|k| self.get(k) == 0.0),
             _ => {
                 let same = |(v, now): (&Value, &[f32; 4])| v.kind == ValueKind::Curve || v.default == *now;
@@ -386,6 +391,7 @@ impl VisualEffect {
             stick: None,
             lut: None,
             edit: false,
+            guide: None,
         }
     }
     pub fn kind(&self) -> Option<&'static EffectKind> {
@@ -417,6 +423,7 @@ impl VisualEffect {
             mix,
             curves: kind.curves().map(curve).collect(),
             lut: self.lut.as_ref().and_then(|l| l.table.clone()),
+            guide: self.guide.filter(|_| kind.key == DISPLACE),
             ..EffectNow::plain(kind)
         }
     }

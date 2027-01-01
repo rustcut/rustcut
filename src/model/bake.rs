@@ -60,7 +60,7 @@ impl Project {
     pub fn within(&self, m: &Media) -> Option<Within> {
         let lines = self.lines_of(m)?;
         let clips = || lines.iter().flat_map(|l| &l.0.tracks).flat_map(|t| &t.clips);
-        let guides = clips().filter_map(|c| c.trans.as_ref()?.picture);
+        let guides = clips().flat_map(|c| c.guides());
         let used: BTreeSet<Id> = clips().filter_map(|c| c.media()).chain(guides).collect();
         // what somebody calls a file or thinks of it is not seen
         let bare = |m: &Media| Media {

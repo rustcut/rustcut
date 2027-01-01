@@ -325,7 +325,8 @@ impl Project {
         while let Some(tracks) = todo.pop() {
             let clips = || tracks.iter().flat_map(|t| &t.clips);
             // these lie on no track
-            let guides = clips().filter_map(|c| c.trans.as_ref().filter(|t| t.kind().picture)?.picture);
+            let idle = |c: &Clip| c.trans.as_ref().filter(|t| !t.kind().picture).and_then(|t| t.picture);
+            let guides = clips().flat_map(|c| c.guides().skip(idle(c).is_some() as usize));
             for m in clips().filter_map(|c| c.media()).chain(guides) {
                 if seen.insert(m) {
                     todo.extend(self.media(m).and_then(|m| m.line.as_ref()).map(|l| &l.0.tracks));
@@ -565,11 +566,12 @@ impl Project {
         let mut ids: BTreeSet<Id> = ids.iter().filter(|id| free(self, id)).copied().collect();
         loop {
             let (mut more, families) = (BTreeSet::new(), self.families(&ids));
-            // what cuts one of them is not seen itself, without it the picture would be another one
+            // what cuts or bends one of them, without it the picture would be another one
             for (n, i) in ids.iter().filter_map(|id| self.find(*id)) {
                 let c = &self.tracks[n].clips[i];
-                let Some(by) = c.matte.and_then(|m| self.tracks.iter().find(|t| t.id != 0 && t.id == m.track)) else { continue };
-                more.extend(by.clips.iter().filter(|o| o.start < c.end() && o.end() > c.start).map(|o| o.id));
+                let by: Vec<Id> = c.goes_by().filter(|id| *id != 0).collect();
+                let by = self.tracks.iter().enumerate().filter(|(t, by_it)| *t != n && by.contains(&by_it.id)).map(|t| t.1);
+                more.extend(by.flat_map(|t| &t.clips).filter(|o| o.start < c.end() && o.end() > c.start).map(|o| o.id));
             }
             // What follows one of them would lose it. The main track is not torn apart for that.
             let main = self.of_kind(TrackKind::Video).first().copied().filter(|_| self.magnetic);
@@ -775,7 +777,7 @@ impl Project {
         };
         for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|c| of(c)) {
             c.follow = c.follow.filter(|f| families.contains(&f.to));
-            c.matte = c.matte.filter(|m| m.track == 0 || tracks.contains(&m.track));
+            c.go_by(|id| Some(id).filter(|id| tracks.contains(id)));
             c.drives.retain(|d| !matches!(d.by, Source::Value(of, _) if !families.contains(&of)));
             c.hears_mut().for_each(tidy);
             if let Kind::Visual(v) = &mut c.kind {
@@ -799,6 +801,11 @@ impl Project {
         c.takes.retain_mut(|t| self.bring_media(from, t.media, known).is_some_and(|m| (t.media = m) == ()));
         if let Some(t) = &mut c.trans {
             t.picture = t.picture.and_then(|m| self.bring_media(from, m, known));
+        }
+        for e in &mut c.effects {
+            if let Some(Guide::File(m)) = &mut e.guide {
+                *m = self.bring_media(from, *m, known).unwrap_or(0);
+            }
         }
         if let Some(h) = c.opening.as_mut().filter(|h| h.stand != 0) {
             h.stand = self.bring_media(from, h.stand, known).unwrap_or(0);
@@ -867,7 +874,7 @@ impl Project {
                 let now = |id: &Id| known.get(id).copied();
                 for t in &mut p.tracks {
                     t.duck.by = t.duck.by.iter().filter_map(|b| now(b).or(Some(*b).filter(|b| buses.contains(b)))).collect();
-                    t.clips.iter_mut().filter_map(|c| c.matte.as_mut()).for_each(|m| m.track = now(&m.track).unwrap_or(m.track));
+                    t.clips.iter_mut().for_each(|c| c.go_by(|id| Some(now(&id).unwrap_or(id))));
                 }
                 p.listeners(|h| {
                     if let Hear::Track(id) = h {
@@ -1041,7 +1048,7 @@ impl Project {
         // what names a track by its number has to name the one it is now
         let ids: HashMap<Id, Id> = same.into_iter().map(|(old, at)| (old, self.track_id(at))).collect();
         for c in self.tracks.iter_mut().flat_map(|t| &mut t.clips).filter(|c| out.contains(&c.id)) {
-            c.matte.iter_mut().for_each(|m| m.track = ids.get(&m.track).copied().unwrap_or(m.track));
+            c.go_by(|id| Some(ids.get(&id).copied().unwrap_or(id)));
         }
         self.join_bin(lost, ids.clone());
         for at in landed {

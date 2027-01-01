@@ -16,6 +16,7 @@ use wgpu::util::DeviceExt;
 
 mod deep;
 mod globe;
+mod guide;
 mod solid;
 mod warm;
 use deep::{Deep, Stage, Stand};
@@ -426,6 +427,7 @@ pub struct Renderer {
     pub clear: bool,
     visuals: Visuals,
     pub(super) steady: Steady,
+    guides: guide::Guides,
 }
 
 type Building = (Option<Stage>, Option<Lathe>, Option<wgpu::RenderPipeline>, Option<MaskPainter>, chain::Made);
@@ -542,6 +544,7 @@ impl Renderer {
             clear: false,
             visuals: Visuals::default(),
             steady: Steady::default(),
+            guides: Default::default(),
             gpu,
         };
         r.text.most = r.limit();
@@ -688,6 +691,7 @@ impl Renderer {
         self.echoes = 0;
         self.sound.picture_begins();
         self.chain.begin_picture(Some(size));
+        self.forget_guides();
         let ready = self.scene(p, frame, size, wait);
         self.chain.begin_picture(None);
         self.sound.picture_ends();
@@ -832,6 +836,7 @@ impl Renderer {
 
     fn scene(&mut self, p: &Project, frame: i64, size: (u32, u32), wait: bool) -> bool {
         let canvas_px = (size.0 as f32, size.1 as f32);
+        let only = self.guides.only.take();
         let mut ready = true;
         let mut layers: Vec<Layer> = vec![];
         let mut stacks: Vec<Stack> = vec![];
@@ -849,8 +854,9 @@ impl Renderer {
         let mut mattes = Mattes::new(p, frame);
         mattes.0.iter_mut().for_each(|m| m.1 = self.key(m.1));
         let used = |i: usize| mattes.0.iter().any(|m| m.2 == i);
+        let hidden = |i: usize, t: &Track| only.map_or(t.hide, |o| o != i);
         let video: Vec<(usize, &Track)> =
-            p.tracks.iter().enumerate().filter(|(i, t)| t.kind == TrackKind::Video && (!t.hide || used(*i))).collect();
+            p.tracks.iter().enumerate().filter(|(i, t)| t.kind == TrackKind::Video && (!hidden(*i, t) || used(*i))).collect();
         // which layers came from which track
         let mut spans = vec![];
 
@@ -1102,11 +1108,13 @@ impl Renderer {
                     time: p.fps.secs(run) as f32,
                     frame: run as i32,
                 };
-                let (behind, effects): (Vec<_>, Vec<_>) = effects.into_iter().partition(|e| e.kind.key == BACKDROP);
+                let (behind, mut effects): (Vec<_>, Vec<_>) = effects.into_iter().partition(|e| e.kind.key == BACKDROP);
                 if c.kind == Kind::Adjust {
                     if effects.is_empty() && c.blend == Blend::Normal {
                         continue; // the picture over itself
                     }
+                    let sheet = Uniform::sheet(canvas_px);
+                    ready &= self.guide(p, c, (*n, key), &mut effects, &sheet, (canvas_px, size), (frame, wait));
                     for mut u in now_at.iter().filter(|s| now_at.len() == 1 || s.seen()).map(|s| s.u) {
                         // It has no picture that could go anywhere, so with any transition it fades. Both would be at work half way.
                         if let Some((x, _)) = showing.turn {
@@ -1232,6 +1240,9 @@ impl Renderer {
                 if stack.sheet.kept < 0.8 * has {
                     self.softened.insert(key);
                 }
+                let px = (stack.sheet.size.0 as f32, stack.sheet.size.1 as f32);
+                let placed = stack.sheet.place(&whole(t));
+                ready &= self.guide(p, c, (*n, key), &mut stack.effects, &placed, (px, size), (frame, wait));
                 stack.time = older;
                 if let Some(body) = body {
                     // Both have the same places. Who has no such effect is his own shape
@@ -1339,12 +1350,12 @@ impl Renderer {
         let mut matted = vec![];
         let showing = video.iter().filter_map(|(n, t)| Some((*n, *t, t.showing(frame)?)));
         let showing = showing.flat_map(|(n, t, s)| s.leaving.into_iter().chain([s.clip]).map(move |i| (n, t, i)));
-        let cutting: HashSet<Id> = showing.filter(|(n, _, i)| p.cuts(*n, *i)).map(|(_, t, i)| self.key(t.clips[i].id)).collect();
+        let cutting: HashSet<Id> = showing.filter(|(n, _, i)| only != Some(*n) && p.cuts(*n, *i)).map(|(_, t, i)| self.key(t.clips[i].id)).collect();
         if !mattes.0.is_empty() || !cutting.is_empty() {
             let of = |i: usize| spans.iter().position(|s| s.0 == i).map(|s| spans[s].1..spans.get(s + 1).map_or(layers.len(), |s| s.1));
             let of = |i: usize| of(i).map_or(&[][..], |r| &layers[r]);
             let mut all = vec![];
-            for (n, _) in video.iter().filter(|t| !t.1.hide) {
+            for (n, _) in video.iter().filter(|t| !hidden(t.0, t.1)) {
                 let mut own = of(*n).to_vec();
                 own.retain_mut(|l| {
                     let From::Turn(k) = l.from else { return !cutting.contains(&l.clip) };
@@ -1634,6 +1645,7 @@ impl Renderer {
     /// A small picture of a whole project, for cards that show what something does. Only things without files are in it.
     pub fn project_picture(&mut self, p: &Project, frame: i64, (w, h): (u32, u32)) -> Frame {
         const CARD: u64 = NESTED - 1;
+        self.forget_guides();
         let card = self.card.take().unwrap_or_else(|| canvas(&self.gpu.device, w, h, wgpu::TextureFormat::Rgba8Unorm));
         let mine = std::mem::replace(&mut self.target, card);
         let now = std::mem::replace(&mut self.now, frame);

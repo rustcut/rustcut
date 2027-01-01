@@ -392,7 +392,7 @@ impl Pool {
         self.past = None;
     }
     pub fn keep_only(&mut self, clips: &HashSet<u64>) {
-        self.streams.retain(|id, _| clips.contains(&(id & !(AGAIN | GUIDE))));
+        self.streams.retain(|id, _| clips.contains(&(id & ((1 << SLOT) - 1))));
         self.past.iter_mut().for_each(|p| p.keep_only(clips));
     }
 }

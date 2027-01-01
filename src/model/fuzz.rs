@@ -458,6 +458,11 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
                         );
                     }
                     8 if d.yes() => c.orient = !c.orient,
+                    9 if d.yes() => {
+                        let id = c.add_effect(EffectKind::find(DISPLACE).unwrap());
+                        let guide = if d.yes() { Guide::Track { track: d.below(9) as Id, seen: d.yes() } } else { Guide::File(m) };
+                        c.effects.iter_mut().filter(|e| e.id == id).for_each(|e| e.guide = Some(guide));
+                    }
                     9 => c.matte = d.yes().then(|| Matte { track: d.below(9) as Id, luma: d.yes(), invert: d.yes() }),
                     8 => c.timing = if d.yes() { c.ends() } else { Timing::Stretch },
                     3 => (c.fade_in, c.fade_out) = (d.below(99) as i64, d.below(99) as i64),

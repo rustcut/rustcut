@@ -49,6 +49,7 @@ pub mod fuzz;
 mod gaps;
 mod gesture;
 mod globe;
+mod guide;
 #[cfg(test)]
 mod highlight_tests;
 mod highlights;
@@ -166,6 +167,7 @@ pub use font_file::*;
 pub use formula::*;
 pub use gesture::*;
 pub use globe::*;
+pub use guide::*;
 pub use highlights::*;
 pub use jumps::*;
 pub use keyframe::*;

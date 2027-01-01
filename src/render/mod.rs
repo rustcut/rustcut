@@ -17,6 +17,8 @@ mod grab;
 #[cfg(test)]
 mod grade_tests;
 #[cfg(test)]
+mod guide_tests;
+#[cfg(test)]
 mod key_tests;
 mod layout;
 mod letters;

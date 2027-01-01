@@ -94,6 +94,7 @@ impl Trans {
             stick: None,
             lut: None,
             edit: false,
+            guide: None,
         };
         Trans { len: len.max(1), sits: Sits::Middle, ease: None, picture: None, look }
     }
