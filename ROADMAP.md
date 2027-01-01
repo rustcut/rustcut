@@ -371,8 +371,8 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Free community packs, with the licence of each item shown. *So far: built, with five packs of our own in [packs/](packs/README.md). They are shown once the repository rustcut/packs is there.*
 
 **Capture and sharing**
-- [ ] Record the screen, a window, a game, the webcam and each sound source separately. *So far: all of it on Windows and on Linux with X11, seen working on a virtual X11 screen only. Nobody has tried a real webcam, the sound of the computer or Windows. No Wayland and no Mac.*
-- [ ] Show key presses, highlight the cursor and zoom on clicks *So far: all three, as things one can change afterwards, seen working on a virtual X11 screen. Nobody has tried Windows, and there is none for the Mac and Wayland.*
+- [ ] Record the screen, a window, a game, the webcam and each sound source separately. *So far: all of it on Windows and on Linux, seen working on a virtual X11 screen and in a GNOME with Wayland. On the Mac the screen and windows, which nobody has seen yet. Nobody has tried a real webcam, the sound of the computer or Windows.*
+- [ ] Show key presses, highlight the cursor and zoom on clicks *So far: all three, as things one can change afterwards, seen working on a virtual X11 screen. Nobody has tried Windows. On Wayland and the Mac only what the system tells of the mouse.*
 - [x] Safe zones for TikTok, Reels and Shorts
 - [ ] Optional upload to YouTube, TikTok and other sites, using your own account. *So far: after an export their upload pages open in the browser, with title, chapters and credits to copy. What a real upload needs is in [docs/UPLOAD.md](docs/UPLOAD.md).*
 - [ ] Thumbnail maker
