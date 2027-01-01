@@ -213,6 +213,8 @@ fn highlights_in_footage() {
     let t = std::time::Instant::now();
     hits(&heat.pick(20, 30.0), &[]);
     println!("chosen in {:?}", t.elapsed());
+    let memory = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+    println!("{}", memory.lines().find(|l| l.starts_with("VmHWM")).unwrap_or(""));
 }
 
 /// HOURS=8 OUT=~/some.wav cargo test a_long_recording -- --ignored: a voice over a game, with a shout every ten minutes or so.

@@ -227,13 +227,13 @@ impl Action {
             JoinCuts,
             AroundCut,
             BeforeAfter,
+            FindHighlights,
             ShowLost,
             MatchColour,
             Lift,
             Extract,
             Split,
             SplitScenes,
-            FindHighlights,
             TrimStart,
             TrimEnd,
             Freeze,
@@ -577,7 +577,7 @@ impl Action {
             Action::Split => "cut slice scissors add edit",
             Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
             Action::FindHighlights => {
-                "best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+                "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
             }
             Action::Blade => "razor knife scissors tool",
             Action::Select => "selection pointer tool",

@@ -392,7 +392,7 @@ pub fn step(p: &mut Project, d: &mut Dice) -> String {
             let from = d.below(70) as f64 / 7.0;
             let part = |from: f64, long: f64| Highlight { from, to: from + long, peak: from + long / 2.0, why: vec![] };
             let all = [part(from, 1.0 + few.abs() as f64 / 20.0), part(from + 7.0, 2.0)];
-            let of = if d.yes() { Of::File(m) } else { Of::Clip(id) };
+            let of = if d.yes() { Looked::File(m) } else { Looked::Clip(id) };
             let halved = |p: &Project, c: &mut Clip| c.anim(Param::Scale).v = p.h as f32 / 2160.0;
             match d.below(3) {
                 0 => _ = p.mark_highlights(of, &all.map(|h| (h, String::new())), [1, 2, 3]),

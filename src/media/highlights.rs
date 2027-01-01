@@ -47,7 +47,10 @@ pub fn liveliness(m: &Media, (from, to): (f64, f64), go: &(dyn Fn(f32) -> bool +
     if ears.is_empty() && moves.is_none() && !done.is_empty() {
         return Err(lost());
     }
-    Ok(Lively { from: part.0, to: part.1, ears, moves: moves.unwrap_or_default() })
+    let moves = moves.unwrap_or_default();
+    // a file with a broken clock can say that it lasts for months
+    let long = ears.iter().map(|e| e.loud.len()).fold(moves.len(), usize::max);
+    Ok(Lively { from: part.0, to: part.1.min(part.0 + long as f64 * MOMENT), ears, moves })
 }
 
 /// ffmpeg that begins to read at second `from` of a file, whose times stay as they are. Gives the time that belongs to `from`.

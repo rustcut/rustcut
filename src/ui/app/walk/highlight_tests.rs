@@ -83,9 +83,27 @@ fn highlights_from_the_command_to_the_clips() {
         w.look("closed");
         assert!(!w.app.ed.highlights.plays() && !w.shows("2 chosen"));
 
-        // markers on a clip at another speed
+        // its end is pulled: the mouse says where that is, above the line with the times
         w.app.ed.act(Action::FindHighlights);
         w.until("2 chosen");
+        let (times, y) = w.now.iter().filter(|n| n.0.contains(" to ")).map(|n| (n.0.clone(), n.1.center())).next_back().unwrap();
+        let mut ends = vec![];
+        for x in (0..size.x as i32).step_by(4) {
+            w.go(pos2(x as f32, y.y - 41.0));
+            if w.cursor == egui::CursorIcon::ResizeHorizontal {
+                ends.push(w.mouse);
+            }
+        }
+        let end = *ends.last().expect("nothing can be pulled");
+        let button = |pos, pressed| Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE };
+        w.go(end);
+        w.frame(vec![button(end, true)]);
+        for i in 1..=10 {
+            w.go(end + vec2(i as f32 * 6.0, 0.0));
+        }
+        w.frame(vec![button(end + vec2(60.0, 0.0), false)]);
+        w.look("pulled");
+        assert!(!w.shows(&times), "{times} is as it was");
         w.key(Key::Escape);
         let ed = &mut w.app.ed;
         let (kind, c) = ed.edit().clip_from(5, 0).unwrap();

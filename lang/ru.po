@@ -6799,8 +6799,8 @@ msgstr "резать ножницы нож добавить склейку"
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "смена сцены планы кадры склейки монтаж готовое видео автоматически найти разделить"
 
-msgid "best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
-msgstr "лучшие моменты стрим запись твич шортс короткие клипы рилс тикток вертикальные громко смешно авто нарезка"
+msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+msgstr "хайлайты лучшие моменты стрим запись твич шортс короткие клипы рилс тикток вертикальные громко смешно авто нарезка"
 
 msgid "razor knife scissors tool"
 msgstr "бритва нож ножницы инструмент"

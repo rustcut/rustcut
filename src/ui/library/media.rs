@@ -105,7 +105,7 @@ pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
         }
         Some(Do::Find(m)) => ed.ask(Ask::Relink(m)),
         Some(Do::Source(m)) => ed.source_open(m, None),
-        Some(Do::Highlights(m)) => ed.find_highlights_in(Of::File(m)),
+        Some(Do::Highlights(m)) => ed.find_highlights_in(Looked::File(m)),
         Some(Do::Details(m)) => view.details = Some(m),
         Some(Do::Remove(m)) if m == ed.p.open => ed.say("This timeline is open. Switch to another one to remove it"),
         Some(Do::Remove(m)) if ed.p.uses(m) > 0 => view.remove = Some((ed.opened(), m)),

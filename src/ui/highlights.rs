@@ -34,7 +34,7 @@ struct Watch {
 
 /// Looking goes on until this is dropped.
 struct Job {
-    of: Of,
+    of: Looked,
     media: Id,
     watch: Arc<Watch>,
     since: Instant,
@@ -62,7 +62,7 @@ impl Default for Wish {
 
 /// what was found in one recording
 struct Found {
-    of: Of,
+    of: Looked,
     media: Id,
     path: PathBuf,
     part: (f64, f64),
@@ -149,8 +149,8 @@ impl Found {
 }
 
 /// how many seconds of its file a clip shows in one
-fn speed(p: &Project, of: Of) -> f64 {
-    let Of::Clip(id) = of else { return 1.0 };
+fn speed(p: &Project, of: Looked) -> f64 {
+    let Looked::Clip(id) = of else { return 1.0 };
     let pace = p.clip(id).map_or(1.0, |c| (c.part(p.fps).1 - c.part(p.fps).0) / p.fps.secs(c.len));
     if pace > 0.0 { pace } else { 1.0 }
 }
@@ -165,24 +165,24 @@ impl Editor {
         let longest =
             |ids: Vec<Id>| ids.into_iter().filter(clip).max_by_key(|id| self.p.clip(*id).map(|c| (c.len, std::cmp::Reverse(*id))));
         let of = longest(self.sel.iter().copied().collect())
-            .map(Of::Clip)
-            .or(lit.map(Of::File))
-            .or_else(|| longest(self.under_head(self.head())).map(Of::Clip))
-            .or_else(|| files.next().filter(|_| files.next().is_none()).map(|m| Of::File(m.id)));
+            .map(Looked::Clip)
+            .or(lit.map(Looked::File))
+            .or_else(|| longest(self.under_head(self.head())).map(Looked::Clip))
+            .or_else(|| files.next().filter(|_| files.next().is_none()).map(|m| Looked::File(m.id)));
         match of {
             Some(of) => self.find_highlights_in(of),
             None => self.say("Select a long recording first, on the timeline or in the library"),
         }
     }
 
-    pub fn find_highlights_in(&mut self, of: Of) {
+    pub fn find_highlights_in(&mut self, of: Looked) {
         let Some(m) = self.p.media_looked(of).cloned() else { return };
         if self.is_gone(&m) {
             return self.complain(tf!("{} is missing", m.name));
         }
         let part = match of {
-            Of::File(_) => (0.0, m.dur),
-            Of::Clip(id) => self.p.clip(id).map_or((0.0, 0.0), |c| (c.part(self.p.fps).0.max(0.0), c.part(self.p.fps).1.min(m.dur))),
+            Looked::File(_) => (0.0, m.dur),
+            Looked::Clip(id) => self.p.clip(id).map_or((0.0, 0.0), |c| (c.part(self.p.fps).0.max(0.0), c.part(self.p.fps).1.min(m.dur))),
         };
         self.play(0.0);
         let scale = speed(&self.p, of);
@@ -283,8 +283,8 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context, screen: &egui_wgpu::RenderStat
     let m = of.and_then(|id| ed.p.media(id)).cloned();
     if let Some(f) = st.found.as_mut().zip(m.as_ref()).map(|f| f.0) {
         // the clip was deleted, the recording is still there
-        if matches!(f.of, Of::Clip(id) if ed.p.clip(id).is_none()) {
-            f.of = Of::File(f.media);
+        if matches!(f.of, Looked::Clip(id) if ed.p.clip(id).is_none()) {
+            f.of = Looked::File(f.media);
         }
         follow(ed, f);
         let m = m.as_ref().unwrap();
@@ -367,7 +367,14 @@ fn results(
     f: &mut Found,
     wish: &mut Wish,
     m: &Media,
-) -> Option<(Do, Of, Vec<Highlight>, Wish)> {
+) -> Option<(Do, Looked, Vec<Highlight>, Wish)> {
+    if f.list.is_empty() {
+        ui.add(egui::Label::new(RichText::new(crate::ui::widgets::seen(&m.shown())).color(theme::DIM)).truncate());
+        ui.label(t!("Nothing stands out. It's about equally loud and lively all the way through."));
+        ui.weak(t!("What goes on all the time, like music or a loud game, doesn't count."));
+        recognise(ed, ui, m);
+        return None;
+    }
     let was = *wish;
     let line = row::line(ui, theme::ROW);
     let numbers = MANY.map(|n| n.to_string());
@@ -392,21 +399,14 @@ fn results(
         }
         f.pick(wish, speed(&ed.p, f.of));
     }
-    if f.list.is_empty() {
-        ui.add_space(6.0);
-        ui.label(t!("Nothing stands out. It's about equally loud and lively all the way through."));
-        ui.weak(t!("What goes on all the time, like music or a loud game, doesn't count."));
-        recognise(ed, ui, m);
-        return None;
-    }
     overview(ui, f);
     let wide = ui.available_width();
     let high = (crate::ui::widgets::room(ui.ctx()) - 190.0).clamp(150.0, 380.0);
     let all = row::line(ui, high);
     let list = all.with_max_x(all.left() + (wide * 0.46).floor());
     let side = all.with_min_x(list.right() + 12.0);
-    ui.scope_builder(egui::UiBuilder::new().max_rect(list).id_salt("list"), |ui| rows(ed, ui, f, m));
-    ui.scope_builder(egui::UiBuilder::new().max_rect(side).id_salt("one"), |ui| one(ed, ui, screen, viewer, f, wish, m));
+    rows(ed, &mut ui.new_child(egui::UiBuilder::new().max_rect(list).id_salt("list")), f, m);
+    one(ed, &mut ui.new_child(egui::UiBuilder::new().max_rect(side).id_salt("one")), screen, viewer, f, wish, m);
     recognise(ed, ui, m);
 
     let chosen = f.chosen();
@@ -420,7 +420,8 @@ fn results(
             ui.add_space(8.0);
             let (rect, _) =
                 ui.allocate_exact_size(vec2(crate::ui::widgets::toggle_room(ui, t!("Upright 9:16"), 96.0), theme::ROW), Sense::hover());
-            if toggle(ui, rect, icons::PHONE, "Upright 9:16", wish.tall).on_hover_text(t!("For Shorts, Reels and TikTok")).clicked() {
+            if toggle(ui, rect, icons::DEVICE_MOBILE, "Upright 9:16", wish.tall).on_hover_text(t!("For Shorts, Reels and TikTok")).clicked()
+            {
                 wish.tall = !wish.tall;
             }
             if wish.tall {
@@ -439,7 +440,7 @@ fn results(
                 _ => t!("Behind everything on the timeline, in the order of the recording"),
             };
             let mark = match f.of {
-                Of::File(m) if ed.p.users(m).is_empty() => {
+                Looked::File(m) if ed.p.users(m).is_empty() => {
                     t!("The recording is on no timeline yet, so they become kept parts in the Source panel")
                 }
                 _ => t!("On the recording on the timeline, nothing is cut"),
@@ -550,7 +551,7 @@ fn rows(ed: &mut Editor, ui: &mut Ui, f: &mut Found, m: &Media) {
             let mut shown = on;
             tick.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, tf!("Choose {}", i + 1)));
             let spot = Rect::from_center_size(box_at.center(), vec2(18.0, 18.0));
-            ui.scope_builder(egui::UiBuilder::new().max_rect(spot), |ui| ui.add(egui::Checkbox::without_text(&mut shown)));
+            ui.new_child(egui::UiBuilder::new().max_rect(spot).id_salt(("box", k))).add(egui::Checkbox::without_text(&mut shown));
             if tick.clicked() || shown != on {
                 if on {
                     f.off.insert(k)
@@ -561,6 +562,10 @@ fn rows(ed: &mut Editor, ui: &mut Ui, f: &mut Found, m: &Media) {
             let pic = Rect::from_min_size(rect.min + vec2(32.0, 3.0), vec2(85.0, HIGH - 6.0));
             let paint = ui.painter().with_clip_rect(pic.intersect(ui.clip_rect()));
             still(ed, &paint, pic, m, f, &h);
+            let place = Rect::from_min_size(pic.min, vec2(if i < 9 { 16.0 } else { 22.0 }, 16.0));
+            paint.rect_filled(place, theme::ROUND, theme::SHADE);
+            paint.text(place.center(), Align2::CENTER_CENTER, i + 1, theme::SMALL, theme::TEXT);
+            theme::dark(pic);
             let play = ui.interact(pic, ui.scope_id().with(("pic", k)), Sense::click());
             play.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tf!("Play {}", i + 1)));
             if play.hovered() {
@@ -629,10 +634,13 @@ fn frame(l: &Look, secs: f64) -> i64 {
 
 /// Have the small project of the chosen suggestion, and its sound made in the background.
 fn prepare(ed: &Editor, f: &mut Found, m: &Media) {
-    if f.look.as_ref().is_some_and(|l| l.of == f.now) {
+    let Some(h) = f.list.iter().find(|h| key(h) == f.now) else { return };
+    // its ends need some room around them, but not while somebody pulls one
+    let still = ed.ctx.input(|i| !i.pointer.any_down());
+    let tight = |l: &Look| h.from < l.span.0 + 1.0 && l.span.0 > 0.0 || h.to > l.span.1 - 1.0 && l.span.1 < m.dur;
+    if f.look.as_ref().is_some_and(|l| l.of == f.now && (l.playing || l.wanted || !still || !tight(l))) {
         return;
     }
-    let Some(h) = f.list.iter().find(|h| key(h) == f.now) else { return };
     let more = ((h.to - h.from) / 2.0).clamp(5.0, 30.0);
     let span = ((h.from - more).max(0.0), (h.to + more).min(m.dur));
     let fps = m.own_rate(ed.p.fps);
@@ -653,8 +661,8 @@ fn prepare(ed: &Editor, f: &mut Found, m: &Media) {
     }
     let (bank, path, of, media) = (ed.bank.clone(), m.path.clone(), f.now, m.id);
     let sound = match f.of {
-        Of::Clip(id) => ed.p.clip(id).map_or(0, |c| c.sound),
-        Of::File(_) => 0,
+        Looked::Clip(id) => ed.p.clip(id).map_or(0, |c| c.sound),
+        Looked::File(_) => 0,
     };
     ed.spawn_here(move || {
         static N: AtomicUsize = AtomicUsize::new(0);
@@ -848,7 +856,7 @@ fn upright(p: &Project, c: &mut Clip, whole: bool) {
     }
 }
 
-fn put(ed: &mut Editor, (what, of, mut all, wish): (Do, Of, Vec<Highlight>, Wish)) {
+fn put(ed: &mut Editor, (what, of, mut all, wish): (Do, Looked, Vec<Highlight>, Wish)) {
     ed.play(0.0);
     if what != Do::Apart {
         all.sort_by(|a, b| a.from.total_cmp(&b.from));
@@ -858,7 +866,7 @@ fn put(ed: &mut Editor, (what, of, mut all, wish): (Do, Of, Vec<Highlight>, Wish
         let (n, here) = ed.edit().mark_highlights(of, &notes, theme::MARKERS[0]);
         return match (n, of) {
             (0, _) => ed.say("The clips have changed in the meantime, try again"),
-            (_, Of::File(m)) if !here => {
+            (_, Looked::File(m)) if !here => {
                 ed.source_open(m, None);
                 ed.say(tf!("Kept as parts of the file: {n}. They are in the Source panel"));
             }

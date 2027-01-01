@@ -161,7 +161,7 @@ fn spoken(m: &Media, (from, to): (f64, f64)) -> Vec<Spoken> {
 impl Heat {
     /// Takes a second for a recording of hours, not for the ui thread.
     pub fn new(l: &Lively, m: &Media) -> Heat {
-        let n = ((l.to - l.from) / MOMENT).ceil().max(0.0) as usize;
+        let n = ((l.to - l.from) / MOMENT - 1e-6).ceil().max(0.0) as usize;
         let most = |parts: Vec<Vec<f32>>, none: f32| -> Vec<f32> {
             (0..n).map(|i| parts.iter().filter_map(|p| p.get(i)).fold(none, |a, b| a.max(*b))).collect()
         };
@@ -260,13 +260,15 @@ impl Heat {
         let spare = secs - (ends - begins);
         // what led to it is worth more than what follows
         let start = if spare > secs * 0.25 { begins - spare * 0.65 } else { (peak - secs * 0.6).max(begins - secs * 0.2) };
-        let start = start.clamp(lo, hi - secs);
+        let start = start.clamp(lo, (hi - secs).max(lo));
         let loose = (secs / 8.0).min(3.0);
-        let fits = (start - loose).max(lo)..=(start + loose).min(peak - 1.0).max(start);
+        // earlier, and what follows the moment would be cut off
+        let first = ((ends + 1.0).min(hi).max(peak) - secs).clamp(start - loose, start);
+        let fits = first.max(lo)..=(start + loose).min(peak - 1.0).max(start);
         let from = if start <= self.from { start } else { self.quiet(fits, start, true) };
         let end = (from + secs).min(hi);
         let least = (end - 2.0 * loose).max((ends + 1.0).min(end - loose / 2.0)).max(peak + 1.0).min(end);
-        let to = if end >= self.to { end } else { self.quiet(least..=end, end - loose / 2.0, false) };
+        let to = if end >= self.to - 1.0 { end } else { self.quiet(least..=end, end - loose / 2.0, false) };
         Some(Highlight { from, to, peak, why: self.why(begins - 0.5, ends + 0.5) })
     }
 
@@ -333,16 +335,16 @@ impl Heat {
 
 /// What was looked through: a file, or what a clip shows of it with everything that is grouped with that.
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Of {
+pub enum Looked {
     File(Id),
     Clip(Id),
 }
 
 impl Project {
-    pub fn media_looked(&self, of: Of) -> Option<&Media> {
+    pub fn media_looked(&self, of: Looked) -> Option<&Media> {
         match of {
-            Of::File(m) => self.media(m),
-            Of::Clip(c) => self.media_of(self.clip(c)?),
+            Looked::File(m) => self.media(m),
+            Looked::Clip(c) => self.media_of(self.clip(c)?),
         }
     }
 
@@ -374,11 +376,11 @@ impl Project {
 
     /// Markers as long as the suggestions, on the clip or on every clip of the open timeline that shows the file. A file that
     /// lies nowhere gets kept parts instead. Gives how many, and whether they are on the timeline.
-    pub fn mark_highlights(&mut self, of: Of, all: &[(Highlight, String)], color: [u8; 3]) -> (usize, bool) {
+    pub fn mark_highlights(&mut self, of: Looked, all: &[(Highlight, String)], color: [u8; 3]) -> (usize, bool) {
         let open = self.tracks.iter().filter(|t| !t.lock).flat_map(|t| &t.clips);
         let clips: Vec<Clip> = match of {
-            Of::Clip(id) => self.pieces(id).filter(|c| c.media() == self.clip(id).and_then(|c| c.media())).cloned().collect(),
-            Of::File(m) => open.filter(|c| c.media() == Some(m) && !c.freeze).cloned().collect(),
+            Looked::Clip(id) => self.pieces(id).filter(|c| c.media() == self.clip(id).and_then(|c| c.media())).cloned().collect(),
+            Looked::File(m) => open.filter(|c| c.media() == Some(m) && !c.freeze).cloned().collect(),
         };
         let mut count = 0;
         for c in &clips {
@@ -395,7 +397,7 @@ impl Project {
             c.marks.extend(marks);
             c.marks.sort_by_key(|m| m.t);
         }
-        if let (0, Of::File(id)) = (count, of)
+        if let (0, Looked::File(id)) = (count, of)
             && let Some(m) = self.media.iter_mut().find(|m| m.id == id)
         {
             for (h, _) in all {
@@ -408,10 +410,10 @@ impl Project {
     }
 
     /// The clips that show a suggestion, from frame 0 on, with the kind of their track.
-    fn clips_of(&mut self, of: Of, h: &Highlight) -> Vec<(TrackKind, Clip)> {
+    fn clips_of(&mut self, of: Looked, h: &Highlight) -> Vec<(TrackKind, Clip)> {
         let id = match of {
-            Of::File(m) => return self.clip_of_part(m, h.from, h.to, Take::Both, 0).into_iter().collect(),
-            Of::Clip(id) => id,
+            Looked::File(m) => return self.clip_of_part(m, h.from, h.to, Take::Both, 0).into_iter().collect(),
+            Looked::Clip(id) => id,
         };
         let Some((id, at, (a, b))) = self.showing(id, h).and_then(|c| Some((c.id, c.start, self.frames_of(c, h)?))) else { return vec![] };
         let (from, to, ids) = (at + a, at + b, self.with_groups(&[id].into()));
@@ -432,7 +434,7 @@ impl Project {
     }
 
     /// The suggestions one after the other behind everything on the open timeline. Gives their clips.
-    pub fn highlights_in_a_row(&mut self, of: Of, all: &[Highlight], frame: &dyn Fn(&Project, &mut Clip)) -> BTreeSet<Id> {
+    pub fn highlights_in_a_row(&mut self, of: Looked, all: &[Highlight], frame: &dyn Fn(&Project, &mut Clip)) -> BTreeSet<Id> {
         let mut new = BTreeSet::new();
         for h in all {
             let clips = self.clips_of(of, h);
@@ -462,7 +464,7 @@ impl Project {
     /// The same on new timelines of this size, all on one or each on its own. Gives the timelines.
     pub fn highlights_apart(
         &mut self,
-        of: Of,
+        of: Looked,
         all: &[Highlight],
         each: bool,
         size: (u32, u32),
