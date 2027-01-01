@@ -958,7 +958,7 @@ fn a_file_is_read_as_somebody_says() {
     // 60 x 40: red on the left, blue on the right
     let f = d.join("wrong.mkv");
     let two = "color=black:s=60x40:r=25:d=1,format=gbrp,geq=r='if(lt(X,30),255,0)':g=0:b='if(lt(X,30),0,255)'";
-    make(&["-f", "lavfi", "-i", two, "-c:v", "ffv1", "-pix_fmt", "yuv444p"], &f);
+    make(&["-f", "lavfi", "-i", two, "-c:v", "libx264", "-qp", "0", "-pix_fmt", "yuv444p"], &f);
     let look = |treat: Treat| {
         let m = probe_as(&f, treat).unwrap();
         let s = Spec { w: m.w, h: m.h, alpha: true, ..spec(&m, Fps { num: 25, den: 1 }) };
@@ -981,9 +981,10 @@ fn comb_lines_go() {
     let d = dir("comb");
     // a white bar that runs, every second line a fiftieth of a second later
     let film = "color=black:s=320x64:r=25:d=1,format=yuv420p,geq=lum='if(between(X-6*(2*N+mod(Y,2)),0,20),235,16)':cb=128:cr=128";
-    let film = |name: &str, field: &str| {
+    let film = |name: &str, flags: &str, field: &str| {
         let f = d.join(name);
-        make(&["-f", "lavfi", "-i", film, "-c:v", "ffv1", "-field_order", field], &f);
+        let film = format!("{film},setparams=field_mode={field}");
+        make(&["-f", "lavfi", "-i", &film, "-c:v", "libx264", "-qp", "0", "-flags", flags], &f);
         f
     };
     let comb = |f: &Path, halves| {
@@ -995,7 +996,7 @@ fn comb_lines_go() {
         let apart = (16..48).map(|y| line(y).iter().zip(line(y + 1)).map(|(a, b)| a.abs_diff(*b) as u32).sum::<u32>()).sum::<u32>();
         (m.treat.combed, apart / 32)
     };
-    let (old, new) = (film("old.mkv", "tt"), film("new.mkv", "progressive"));
+    let (old, new) = (film("old.mkv", "+ildct+ilme", "tff"), film("new.mkv", "+cgop", "prog"));
     let (on, off) = (comb(&old, None), comb(&old, Some(false)));
     assert!(on.0 && !off.0 && off.1 > 1500 && on.1 * 5 < off.1, "{on:?} {off:?}");
     assert_eq!(comb(&new, None).1, off.1);
