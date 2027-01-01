@@ -213,6 +213,22 @@ fn the_screen_of_windows() {
 }
 
 #[test]
+fn a_window_counts_for_the_screen_it_begins_on() {
+    use super::screens::screen_of;
+    // the one of a laptop in the middle, one above, one to the left, and in the list as macOS gives them
+    let all = [[0.0, 0.0, 1440.0, 900.0], [0.0, -1080.0, 1920.0, 1080.0], [-1920.0, 0.0, 1920.0, 1080.0]];
+    let on = |x: f64, y: f64| screen_of([x, y, 800.0, 600.0], &all);
+    assert_eq!((on(100.0, 100.0), on(100.0, -900.0), on(-1800.0, 100.0)), (Some(0), Some(1), Some(2)));
+    // the corners and edges they share belong to the one that begins there
+    assert_eq!((on(0.0, 0.0), on(-1.0, 0.0), on(0.0, -1.0), on(-1920.0, 0.0)), (Some(0), Some(2), Some(1), Some(2)));
+    assert_eq!((on(1440.0, 10.0), on(10.0, 900.0), on(1920.0, -1080.0)), (Some(0), Some(0), Some(1)), "the outermost edges");
+    // on two at once its corner decides, and beside all of them what shows most
+    assert_eq!((on(-10.0, 100.0), on(1400.0, -20.0)), (Some(2), Some(1)));
+    assert_eq!((on(-100.0, -100.0), on(1500.0, -50.0), on(5000.0, 5000.0)), (Some(0), Some(1), None));
+    assert_eq!(screen_of([0.0; 4], &[]), None);
+}
+
+#[test]
 fn a_part_of_a_screen() {
     let s = Screen { at: [1920, 0], size: [2560, 1440], ..Default::default() };
     assert_eq!((s.clone().seen(), s.clone().part([0.0, 0.0, 1.0, 1.0]).crop), ([2560, 1440], [0; 4]));
@@ -487,7 +503,7 @@ fn the_screen_of_wayland() {
     assert!(asks(), "this is no Wayland");
     println!("{:?} {:?}", screens().unwrap(), can());
     let d = std::env::var_os("RUSTCUT_SHOW").map_or_else(|| dir("wayland"), PathBuf::from);
-    let (first, small) = choose(true).unwrap();
+    let (first, small) = choose(true, &AtomicBool::new(false)).unwrap();
     println!("chosen {first:?}, mean of the picture {}", small.iter().map(|v| *v as u64).sum::<u64>() / small.len() as u64);
     let session = Session::default();
     let other = session.clone();

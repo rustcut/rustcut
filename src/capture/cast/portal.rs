@@ -1,7 +1,7 @@
 //! Wayland shows its screen to nobody. The desktop portal asks the user which screen or window a program may see, and hands out a door
 //! to PipeWire where the pictures arrive. A word that it gives back opens the same one again without a question.
 //! https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html
-use super::bus::{Arg, Bus, Is, Message, SILENT, Value};
+use super::bus::{Arg, Bus, DBUS, HOME, Is, Message, SILENT, Value};
 use super::{Cast, pipewire};
 use crate::capture::Screen;
 use std::os::fd::OwnedFd;
@@ -41,9 +41,9 @@ fn nobody(e: String) -> String {
     .into()
 }
 
-fn property(bus: &mut Bus, name: &str) -> Result<u32, String> {
+fn property(bus: &mut Bus, name: &str, go: &dyn Fn() -> bool) -> Result<u32, String> {
     // stays English
-    let m = bus.call(PORTAL, PLACE, "org.freedesktop.DBus.Properties", "Get", &[Arg::Text(CAST), Arg::Text(name)])?;
+    let m = bus.call([PORTAL, PLACE, "org.freedesktop.DBus.Properties", "Get"], &[Arg::Text(CAST), Arg::Text(name)], go)?;
     Ok(m.body.first().and_then(Value::number).unwrap_or(0) as u32)
 }
 
@@ -51,7 +51,7 @@ fn property(bus: &mut Bus, name: &str) -> Result<u32, String> {
 pub fn there() -> Result<bool, String> {
     pipewire::there()?;
     let mut bus = Bus::open().map_err(nobody)?;
-    Ok(property(&mut bus, MODES).map_err(nobody)? & APART != 0)
+    Ok(property(&mut bus, MODES, &|| true).map_err(nobody)? & APART != 0)
 }
 
 /// What the desktop agreed to.
@@ -74,18 +74,35 @@ fn failed(said: String) -> String {
     tf!("The screen could not be recorded: {said}")
 }
 
+/// Has the portal ended since somebody asked? Then nobody answers any more, even if another one has taken its place.
+fn gone(bus: &mut Bus) -> Result<bool, String> {
+    // stays English
+    while let Some(m) = bus.signal(HOME, "NameOwnerChanged", Duration::ZERO).map_err(failed)? {
+        // its name, who had it, and who has it now: nobody before means that it has only just started
+        if m.body.first().and_then(Value::text) == Some(PORTAL) && m.body.get(1).and_then(Value::text).is_some_and(|w| !w.is_empty()) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 /// One question of the portal: the answer comes as a signal, when the user has made up his mind.
 fn ask(bus: &mut Bus, member: &str, args: Vec<Arg>, more: Vec<(&str, Is)>, go: &dyn Fn() -> bool) -> Result<Value, String> {
     // stays English
     let handle = format!("rustcut_{}", member.to_lowercase());
     let options = more.into_iter().chain([("handle_token", Is::Text(&handle))]).collect();
     let args: Vec<Arg> = args.into_iter().chain([Arg::Options(options)]).collect();
-    let begun = bus.call(PORTAL, PLACE, CAST, member, &args).map_err(failed)?;
+    let begun = bus.call([PORTAL, PLACE, CAST, member], &args, go).map_err(failed)?;
     let place = begun.body.first().and_then(Value::text).unwrap_or_default().to_string();
     // stays English
     let answer = |bus: &mut Bus| bus.signal(&place, "Response", Duration::from_millis(100)).map_err(failed);
     while go() {
-        let Some(Message { body, .. }) = answer(bus)? else { continue };
+        let Some(Message { body, .. }) = answer(bus)? else {
+            if gone(bus)? {
+                return Err(nobody(SILENT.into()));
+            }
+            continue;
+        };
         return match (body.first().and_then(Value::number), body.into_iter().nth(1)) {
             (Some(0), Some(v)) => Ok(v),
             (Some(1), _) => Err(t!("Nothing was chosen.").into()),
@@ -98,12 +115,17 @@ fn ask(bus: &mut Bus, member: &str, args: Vec<Arg>, more: Vec<(&str, Is)>, go: &
 
 /// Let the user choose, or open what he chose the last time when `word` still counts. Waits for him.
 pub fn knock(bus: &mut Bus, word: &str, cursor: bool, watch: bool, go: &dyn Fn() -> bool) -> Result<Door, String> {
-    let modes = property(bus, MODES).map_err(nobody)?;
+    let modes = property(bus, MODES, go).map_err(nobody)?;
     // stays English
-    let kinds = property(bus, "AvailableSourceTypes").map_err(nobody)?;
-    let from = "type='signal',sender='org.freedesktop.portal.Desktop'";
-    // stays English
-    bus.call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "AddMatch", &[Arg::Text(from)]).map_err(failed)?;
+    let kinds = property(bus, "AvailableSourceTypes", go).map_err(nobody)?;
+    let wanted = [
+        "type='signal',sender='org.freedesktop.portal.Desktop'",
+        "type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='org.freedesktop.portal.Desktop'",
+    ];
+    for what in wanted {
+        // stays English
+        bus.call([DBUS, HOME, DBUS, "AddMatch"], &[Arg::Text(what)], go).map_err(failed)?;
+    }
 
     let made = ask(bus, SESSION, vec![], vec![("session_handle_token", Is::Text("rustcut"))], go)?;
     let session = made.get("session_handle").and_then(Value::text).unwrap_or_default().to_string();
@@ -121,7 +143,7 @@ pub fn knock(bus: &mut Bus, word: &str, cursor: bool, watch: bool, go: &dyn Fn()
     let first = got.get("streams").and_then(|s| s.list().first()).map(Value::list).unwrap_or_default();
     let [node, about, ..] = first else { return Err(refused()) };
     // stays English
-    let door = bus.call(PORTAL, PLACE, CAST, "OpenPipeWireRemote", &[Arg::Path(&session), Arg::Options(vec![])]).map_err(failed)?;
+    let door = bus.call([PORTAL, PLACE, CAST, "OpenPipeWireRemote"], &[Arg::Path(&session), Arg::Options(vec![])], go).map_err(failed)?;
     Ok(Door {
         pipewire: door.files.into_iter().next().ok_or_else(refused)?,
         node: node.number().unwrap_or(0) as u32,

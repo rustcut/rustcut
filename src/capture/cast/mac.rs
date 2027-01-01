@@ -2,6 +2,7 @@
 //! classes are called by their names: a program that is linked with it does not start on an older Mac.
 use super::Cast;
 use crate::capture::Screen;
+use crate::capture::screens::screen_of;
 use block2::RcBlock;
 use objc2::encode::{Encode, Encoding, RefEncode};
 use objc2::rc::{Allocated, Retained, autoreleasepool};
@@ -221,6 +222,7 @@ pub fn windows() -> Answer<Vec<Screen>> {
     let all = there()?;
     let own = std::process::id() as i32;
     let screens = screens()?;
+    let places: Vec<[f64; 4]> = screens.iter().map(|s| place(s).unwrap_or_default()).collect();
     // SAFETY: SCShareableContent has a list of SCWindow, and these are their properties. A title and a program may be missing
     let one = |w: &AnyObject| unsafe {
         let (id, layer, r): (u32, isize, NSRect) = (msg_send![w, windowID], msg_send![w, windowLayer], msg_send![w, frame]);
@@ -231,9 +233,8 @@ pub fn windows() -> Answer<Vec<Screen>> {
         if layer != 0 || process == own {
             return None;
         }
-        // of the screen it begins on
-        let on = screens.iter().rev().find(|s| r.origin.x >= s.at[0] as f64 && r.origin.y >= s.at[1] as f64).or(screens.first());
-        let k = on.map_or(1.0, |s| pixels(s.handle as u32).1);
+        let on = screen_of([r.origin.x, r.origin.y, r.size.width, r.size.height], &places);
+        let k = on.or((!screens.is_empty()).then_some(0)).map_or(1.0, |i| pixels(screens[i].handle as u32).1);
         let title = title.map(|t| t.to_string()).filter(|t| !t.is_empty());
         Some(Screen {
             name: title.map_or(name.to_string(), |t| format!("{name}: {t}")),
