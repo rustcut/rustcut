@@ -76,7 +76,7 @@ fn words_in(text: &[c_char]) -> String {
 
 impl Library {
     pub fn open(path: &Path) -> Result<Library, String> {
-        #[cfg(test)]
+        #[cfg(feature = "testing")]
         if path.starts_with(super::test_plugin::FILE) {
             return Library::with(path, &super::test_plugin::ENTRY, None);
         }

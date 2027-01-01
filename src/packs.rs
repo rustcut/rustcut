@@ -290,6 +290,6 @@ fn words(e: &str) -> String {
     }
 }
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 #[path = "packs/tests.rs"]
 pub mod tests;

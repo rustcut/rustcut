@@ -6,7 +6,7 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt::{self, Write};
 use std::sync::OnceLock;
-#[cfg(not(test))]
+#[cfg(not(feature = "testing"))]
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub struct Lang {
@@ -166,19 +166,19 @@ macro_rules! tf {
     };
 }
 
-#[cfg(not(test))]
+#[cfg(not(feature = "testing"))]
 static NOW: AtomicUsize = AtomicUsize::new(0);
 // Tests run side by side, each has its own. RUSTCUT_TEST_RU=1 lets them begin in Russian: whatever fails then compares an English
 // word, or is a fault that only others see.
-#[cfg(test)]
+#[cfg(feature = "testing")]
 thread_local!(static NOW: std::cell::Cell<usize> = std::cell::Cell::new(std::env::var_os("RUSTCUT_TEST_RU").is_some() as usize));
 
 /// What went through `t!` and `tf!` in English. In the program there is one language for all, but in a test only its own thread
 /// speaks Russian: others that it starts, or that work for the test beside it, speak English, and what they say is seen in its
 /// window. That is no missing translation.
-#[cfg(test)]
+#[cfg(feature = "testing")]
 static SAID: crate::lock::Mutex<std::collections::BTreeSet<String>> = crate::lock::Mutex::new(std::collections::BTreeSet::new());
-#[cfg(test)]
+#[cfg(feature = "testing")]
 fn said(text: &str) {
     // of another test only whole sentences count, its words are the same as ours
     let thread = std::thread::current();
@@ -187,12 +187,12 @@ fn said(text: &str) {
         SAID.lock().unwrap().insert(text.into());
     }
 }
-#[cfg(test)]
+#[cfg(feature = "testing")]
 fn a_sentence(text: &str) -> bool {
     text.matches(' ').count() > 2
 }
 /// this text without what another thread has said in it
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub fn without_others(text: &str) -> String {
     let all = SAID.lock().unwrap();
     let mut left = if all.contains(text) { String::new() } else { text.to_string() };
@@ -201,9 +201,9 @@ pub fn without_others(text: &str) -> String {
 }
 
 pub fn now() -> &'static Lang {
-    #[cfg(not(test))]
+    #[cfg(not(feature = "testing"))]
     return &ALL[NOW.load(Ordering::Relaxed)];
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     &ALL[NOW.get()]
 }
 
@@ -211,9 +211,9 @@ pub fn now() -> &'static Lang {
 pub fn speak(code: &str) {
     let system = if code.is_empty() { best(system()) } else { None };
     let n = system.or_else(|| find(code)).unwrap_or(0);
-    #[cfg(not(test))]
+    #[cfg(not(feature = "testing"))]
     NOW.store(n, Ordering::Relaxed);
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     NOW.set(n);
 }
 
@@ -361,7 +361,7 @@ fn is_foreign(name: &str) -> bool {
 pub fn text(english: &str) -> &str {
     let lang = now();
     if lang.file.is_none() {
-        #[cfg(test)]
+        #[cfg(feature = "testing")]
         said(english);
         return english;
     }
@@ -372,7 +372,7 @@ pub fn text(english: &str) -> &str {
 pub fn text_in<'a>(context: &str, english: &'a str) -> &'a str {
     let lang = now();
     if lang.file.is_none() {
-        #[cfg(test)]
+        #[cfg(feature = "testing")]
         said(english);
         return english;
     }
@@ -547,7 +547,7 @@ pub fn fill(pattern: &'static str, args: fmt::Arguments) -> String {
     let lang = now();
     if lang.file.is_none() {
         let text = args.to_string();
-        #[cfg(test)]
+        #[cfg(feature = "testing")]
         said(&text);
         return text;
     }

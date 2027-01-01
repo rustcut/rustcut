@@ -43,7 +43,7 @@ pub struct Stream {
     early: Arc<AtomicBool>,
     /// Looks for the last frame of the source, for a place somewhere behind its end.
     pub(super) tail: bool,
-    pub(crate) opened: Instant,
+    pub opened: Instant,
     pub(super) asked: bool,
     pub used: Instant,
     /// the picture of the player that wanted it last, see `Pool::thin_out`

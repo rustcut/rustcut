@@ -60,7 +60,7 @@ pub fn run(args: &[String]) -> i32 {
         }
         "check" => Gpu::headless().map(|gpu| {
             let shared = checkup::Shared::default();
-            checkup::run(&gpu, &shared, &Default::default(), &|| ());
+            checkup::run(&gpu, &crate::ui::config_dir(), &shared, &Default::default(), &|| ());
             let r = shared.lock().unwrap();
             println!("{}\n{}", r.text(), r.summary().unwrap_or_default());
         }),

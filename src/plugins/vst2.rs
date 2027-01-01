@@ -201,7 +201,7 @@ pub struct Library {
 
 impl Library {
     pub fn open(path: &Path) -> Result<Library, String> {
-        #[cfg(test)]
+        #[cfg(feature = "testing")]
         if path.starts_with(super::test_plugin::FILE) {
             use super::test_vst2::*;
             let is = |what: &str| path.to_string_lossy().contains(what);

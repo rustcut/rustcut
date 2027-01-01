@@ -164,5 +164,5 @@ fn watch(m: &Media, (from, to): (f64, f64), go: &dyn Fn(f64) -> bool) -> Option<
     (count > 2 && (all || moves.len() as f64 * MOMENT / (count as f64) < RARE)).then_some(moves)
 }
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;

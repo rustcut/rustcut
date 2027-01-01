@@ -1,7 +1,7 @@
 //! The voices that this computer has, and one of them reading a text into a sound file. system.rs asks each system in its own way.
 mod language;
 mod system;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;
 
 pub use language::language_of;
@@ -81,7 +81,7 @@ pub fn read(voice: &Voice, text: &str, speed: f32, pitch: f32, dir: &Path) -> Re
 }
 
 fn say(voice: &Voice, text: &str, speed: f32, pitch: f32, to: &Path) -> Result<(), String> {
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     if voice.id == tests::ID {
         return tests::say(text, speed, to);
     }
@@ -89,7 +89,7 @@ fn say(voice: &Voice, text: &str, speed: f32, pitch: f32, to: &Path) -> Result<(
 }
 
 /// one channel with 16 bits
-#[cfg(any(test, not(any(windows, target_os = "macos"))))]
+#[cfg(any(feature = "testing", not(any(windows, target_os = "macos"))))]
 fn write_wav(sound: &[i16], rate: u32, to: &Path) -> Result<(), String> {
     let bytes = sound.len() as u32 * 2;
     let mut f = [b"RIFF", &(36 + bytes).to_le_bytes()[..], b"WAVEfmt ", &16u32.to_le_bytes()].concat();

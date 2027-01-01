@@ -44,7 +44,7 @@ mod folder;
 mod follow;
 pub mod font_file;
 mod formula;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod fuzz;
 mod gaps;
 mod gesture;
@@ -52,7 +52,7 @@ mod globe;
 #[cfg(test)]
 mod highlight_tests;
 mod highlights;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod hostile;
 mod inner;
 mod jumps;
@@ -108,10 +108,10 @@ mod take;
 #[cfg(test)]
 mod take_tests;
 mod talk;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod talk_tests;
 mod template;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;
 mod text_back;
 mod text_look;
@@ -147,7 +147,7 @@ pub use clip::*;
 pub use count::{counts, time_in};
 pub use credit::*;
 pub use curve::*;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub use dress::tests::jpeg as dress_jpeg;
 pub use dress::*;
 pub use drive::*;

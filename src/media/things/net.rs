@@ -195,7 +195,7 @@ impl Net {
             p.copy_from_slice(&spot(spread, [(i % DEEP) as f32 + 0.5, (i / DEEP) as f32 + 0.5].map(|v| v / DEEP as f32)));
         }
         let net = Net { crew, folds, plain, clicks, waves: waves(DEEP, 256) };
-        if cfg!(test) && net.folds.len() != FOLDS {
+        if cfg!(feature = "testing") && net.folds.len() != FOLDS {
             println!("{} folds", net.folds.len());
         }
         (net.folds.len() == FOLDS && net.plain.contains_key("spatial_perceiver.latents_2d")).then_some(net)

@@ -1,11 +1,12 @@
 #!/bin/bash
 # Runs beside the tests on Windows. When no test has ended for a while it says what every thread does and who has the processor:
-# tools/standstill.sh out.txt, where the words of the tests go. Read what it says with: tools/standstill.sh read log.txt tests.exe
-# (the program before llvm-strip, on the build machine).
+# tools/standstill.sh out.txt, where the words of the tests go. Read what it says with: tools/standstill.sh read log.txt PROGRAM,
+# the rustcut_engine-*.exe or rustcut-*.exe before llvm-strip, on the build machine.
 if [ "$1" = read ]; then
     names=$(mktemp)
-    grep -oE 'tests\+0x[0-9a-f]+' "$2" | sort -u | while read -r at; do
-        echo "$at $(llvm-symbolizer --relative-address --obj="$3" "${at#tests+}" | paste -sd' ' | cut -c1-240)"
+    case $3 in *rustcut_engine*) m=tests_engine ;; *) m=tests_window ;; esac
+    grep -oE "$m\+0x[0-9a-f]+" "$2" | sort -u | while read -r at; do
+        echo "$at $(llvm-symbolizer --relative-address --obj="$3" "${at#*+}" | paste -sd' ' | cut -c1-240)"
     done > "$names"
     awk 'NR == FNR { n = $1; $1 = ""; name[n] = $0; next } { for (n in name) if ((i = index($0, n)) && substr($0, i + length(n), 1) !~ /[0-9a-f]/) { $0 = $0 "  " name[n]; break } print }' "$names" "$2"
     rm "$names"
@@ -28,7 +29,7 @@ while sleep 10; do
         [ $i = 2 ] || sleep 5
     done
     powershell -NoProfile -Command 'Get-CimInstance Win32_Process | Where-Object { $_.Name -like "ff*.exe" } | ForEach-Object { "$($_.ProcessId) $($_.CreationDate) $($_.CommandLine)" }' | cut -c1-400
-    id=$(powershell -NoProfile -Command '(Get-Process tests).Id' | tr -d '\r' | head -1)
+    id=$(powershell -NoProfile -Command '(Get-Process tests_*).Id' | tr -d '\r' | head -1)
     # -pv only looks, the program goes on afterwards
     [ ! -x "$cdb" ] || timeout 60 "$cdb" -pv -p "$id" -c '!runaway 7; ~*kn 40; qd' 2>&1 | tr -d '\r' | grep -vE '^(ModLoad|\*\*\*|$)'
     echo "END OF STANDSTILL $told"

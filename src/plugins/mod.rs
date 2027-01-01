@@ -10,13 +10,13 @@ mod kinds;
 mod parts;
 mod shared;
 mod side;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 mod test_plugin;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 mod test_vst2;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 mod test_vst3;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;
 mod vst2;
 mod vst2_api;
@@ -138,7 +138,7 @@ pub fn is_known(id: &str) -> bool {
 /// What went wrong since somebody asked last, each a sentence for the window, and the id for `try_again` when that may help.
 pub fn news() -> Vec<(String, Option<String>)> {
     // tests run side by side, and the window of one would take away what another looks for
-    if cfg!(test) {
+    if cfg!(feature = "testing") {
         return vec![];
     }
     let mut all = ALL.lock().unwrap();
@@ -193,7 +193,7 @@ struct Process {
     input: Mutex<Result<ChildStdin, String>>,
     plugs: Mutex<BTreeMap<u32, Weak<Plug>>>,
     dead: AtomicBool,
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pid: AtomicU32,
     _ticks: Ticks,
 }
@@ -237,7 +237,7 @@ impl Process {
             input: Mutex::new(Err(first)),
             plugs: Default::default(),
             dead: AtomicBool::new(false),
-            #[cfg(test)]
+            #[cfg(feature = "testing")]
             pid: AtomicU32::new(0),
             _ticks: Ticks::new(),
         });
@@ -255,7 +255,7 @@ impl Process {
                     return;
                 }
             };
-            #[cfg(test)]
+            #[cfg(feature = "testing")]
             me.upgrade().iter().for_each(|p| p.pid.store(child.id(), SeqCst));
             let (input, output) = (child.stdin.take(), child.stdout.take());
             if let (Some(p), Some(mut input)) = (me.upgrade(), input) {
@@ -421,12 +421,13 @@ fn small() -> Option<PathBuf> {
 fn command(file: &Path, look: bool) -> std::io::Result<Command> {
     let small = small().filter(|_| kinds::is_vst2(file) && is_bits32(file));
     let mut c = Command::new(small.clone().map_or_else(std::env::current_exe, Ok)?);
-    if !cfg!(test) || small.is_some() {
+    if !cfg!(feature = "testing") || small.is_some() {
         c.arg("plugin").args(look.then_some("look")).arg(file);
     }
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     if small.is_none() {
-        c.args(["--exact", "plugins::tests::the_other_side", "--ignored", "--nocapture"])
+        // the tests of the window have one of this name too
+        c.args(["the_other_side_of_a_plugin", "--ignored", "--nocapture"])
             .env("RUSTCUT_TEST_PLUGIN", file)
             .env("RUSTCUT_TEST_LOOK", look.to_string());
     }
@@ -980,9 +981,9 @@ pub fn later() -> Vec<(Seat, (String, Option<u64>), u32)> {
 }
 /// this file is a part of the test program
 fn in_tests(_file: &Path) -> bool {
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     return _file.starts_with(test_plugin::FILE) && !_file.ends_with("gone");
-    #[cfg(not(test))]
+    #[cfg(not(feature = "testing"))]
     false
 }
 /// a plugin that will be heard soon, as it is set then
@@ -1180,7 +1181,7 @@ impl Window {
         self.plug.list()?.iter().map(|p| p.of).find(|v| v.key.parse() == Ok(id))
     }
 }
-#[cfg(test)]
+#[cfg(feature = "testing")]
 impl Window {
     /// A hand turns something in it, and then somebody clicks its cross at once. There is no screen in a test.
     pub fn is_turned_and_closed(&mut self) {

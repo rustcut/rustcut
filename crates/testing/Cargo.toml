@@ -1,0 +1,17 @@
+# Nothing is in here. `cargo test` takes it along, and what it asks for under dev-dependencies then counts for rustcut too: that
+# is how the feature `testing` is on for tests and never in the program. rustcut could ask that of itself, but then its own tests
+# wait for the library, and a change below the window takes a fifth longer.
+[package]
+name = "testing"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+path = "lib.rs"
+test = false
+doctest = false
+
+[dev-dependencies]
+rustcut = { path = "../..", features = ["testing"] }

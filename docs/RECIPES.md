@@ -356,6 +356,9 @@ A field in ui/settings/mod.rs with a default, a `row` in window.rs with words pe
 
 ## Tests
 
+- There are two test programs, one for `src/ui` and one for everything below. `cargo test NAME` looks in both, `cargo test --lib NAME` builds only the lower one and `cargo test --bin rustcut NAME` only what the window needs. Not with `-p rustcut`: `crates/testing` switches on the feature `testing`, and `cargo test` has to see it.
+- Below the window, what a test needs in the code is `#[cfg(feature = "testing")]` when the tests of the window need it too: a helper others call, a stand-in, a switch that keeps a test away from the real computer. `cfg(test)` is only on while the library tests itself. In `src/ui` it is `cfg(test)` as everywhere.
+- What the window uses of a folder below has to be `pub`. Then nobody warns when it is not used any more, so look yourself.
 - `media::tests::dir("name")` gives a folder, `make(args, out)` runs ffmpeg, `counter(fps, n)` is a video whose grey tells its frame number: `16 + 2 * n`.
 - `export::tests::put` places a file on a track, `go` exports a project.
 - A strange file from a user, or a new thing one can do to a clip: a `Recipe` or a `changed(..)` in `src/ui/agree_tests.rs`. Player, small copy, small pictures, wave, scopes, export and saved picture then have to agree about it.

@@ -73,7 +73,7 @@ impl Crew {
         let quick = is_x86_feature_detected!("avx2") && is_x86_feature_detected!("fma");
         #[cfg(not(target_arch = "x86_64"))]
         let quick = cfg!(target_arch = "aarch64");
-        #[cfg(test)]
+        #[cfg(feature = "testing")]
         let quick = quick && std::env::var_os("SLOW").is_none();
         Crew { job, one: Mutex::new(()), n, quick }
     }
@@ -512,7 +512,7 @@ impl Net {
         Some(Net { crew: Crew::new(threads.max(1)), folds: folds(file)?, seen: Default::default() })
     }
     /// as on a processor from before 2013
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     pub fn slowly(&mut self) {
         self.crew.quick = false;
     }

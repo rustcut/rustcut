@@ -34,7 +34,7 @@ mod stretch;
 mod sweep;
 mod sync;
 mod tape;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;
 #[cfg(test)]
 mod trip_tests;

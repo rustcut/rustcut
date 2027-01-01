@@ -1,6 +1,6 @@
 # How rustcut is put together
 
-One crate. Folders follow the objects a video editor is made of, one file per object.
+Two crates in one package, so that a change in the window does not build everything below it again: the library `rustcut_engine` (`src/lib.rs`) is all that works without a window, the program (`src/main.rs`) is `ui/`, `cli.rs` and `presence.rs` on top of it. The library can not use anything of the window, and `crate::model::...` means the same in both. Folders follow the objects a video editor is made of, one file per object.
 
 ```
 src/

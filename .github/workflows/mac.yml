@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/**", "tests/**", "assets/**", "Cargo.*", "tools/ffmpeg.sh", "tools/speech.sh", "tools/speech/**", "tools/package-mac.sh", "tools/try-mac.sh", ".github/workflows/mac.yml"]
+    paths: ["src/**", "crates/**", "tests/**", "assets/**", "Cargo.*", "tools/ffmpeg.sh", "tools/speech.sh", "tools/speech/**", "tools/package-mac.sh", "tools/try-mac.sh", ".github/workflows/mac.yml"]
 concurrency: # not "tests", a release waits for that one
   group: mac-${{ github.ref }}
   cancel-in-progress: true
@@ -111,8 +111,8 @@ jobs:
             sleep 900
             echo "STILL RUNNING, this is where:"
             ps -axo pid,ppid,etime,command | grep -E 'rustcut|ffmpeg|ffprobe' | grep -v grep | cut -c1-300
-            for p in $(pgrep -f 'out/rustcut-|deps/rustcut-'); do sample $p 2 2>/dev/null | head -500; done
-            pkill -9 -f 'out/rustcut-|deps/rustcut-'
+            for p in $(pgrep -f '(out|deps)/rustcut(_engine)?-'); do sample $p 2 2>/dev/null | head -500; done
+            pkill -9 -f '(out|deps)/rustcut(_engine)?-'
           ) & w=$!
           code=0; wait $t || code=$?
           kill $w 2>/dev/null || true

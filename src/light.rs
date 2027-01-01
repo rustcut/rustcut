@@ -39,12 +39,12 @@ impl Short {
 
 /// The one place that holds it. Each test has its own, they run side by side.
 fn held<T>(f: impl FnOnce(&AtomicU8) -> T) -> T {
-    #[cfg(not(test))]
+    #[cfg(not(feature = "testing"))]
     {
         static NOW: AtomicU8 = AtomicU8::new(0);
         f(&NOW)
     }
-    #[cfg(test)]
+    #[cfg(feature = "testing")]
     {
         thread_local!(static NOW: AtomicU8 = const { AtomicU8::new(0) });
         NOW.with(f)

@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 
 pub const CANCELLED: &str = "cancelled";
 /// Silence this long means a hung driver; a slow processor may need a while for half a minute of speech.
-const HANGS: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 90 });
+const HANGS: Duration = Duration::from_secs(if cfg!(feature = "testing") { 2 } else { 90 });
 
 pub fn program() -> Option<PathBuf> {
     if cfg!(debug_assertions)
@@ -89,7 +89,7 @@ pub fn kill(id: u32) {
 
 static NO_CARD: AtomicBool = AtomicBool::new(false);
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub(super) fn trust_the_card() {
     NO_CARD.store(false, Ordering::Relaxed);
 }

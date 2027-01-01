@@ -304,5 +304,5 @@ fn bars(png: &[u8]) -> Option<Vec<u8>> {
     Some((0..BARS).map(|i| (i * w / BARS..(i + 1) * w / BARS).map(high).max().unwrap_or(0) * 255 / h).map(|v| v as u8).collect())
 }
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;

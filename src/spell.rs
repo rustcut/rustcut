@@ -1,9 +1,9 @@
 //! Which words are written wrongly, asked of what the system brings: ISpellChecker on Windows, NSSpellChecker on a Mac, and on Linux
 //! hunspell with its dictionaries when they are installed. Nothing goes to the internet and nothing is in our download. A word is
 //! right when one of the languages knows it, so a project can have several of them.
-#[cfg(test)]
+#[cfg(feature = "testing")]
 use fake as system;
-#[cfg(not(test))]
+#[cfg(not(feature = "testing"))]
 use real as system;
 
 use crate::speech::Known;
@@ -13,7 +13,7 @@ use std::ops::Range;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 /// A Mac asks from the thread of the window only, and answers at once. Elsewhere dictionaries take a while to load.
-const HERE: bool = cfg!(any(test, target_os = "macos"));
+const HERE: bool = cfg!(any(feature = "testing", target_os = "macos"));
 /// suggestions for one word
 const FEW: usize = 6;
 
@@ -278,7 +278,7 @@ fn plain(word: &str) -> String {
 }
 
 /// In tests a word is wrong when it has "zz" in it, and right without.
-#[cfg(test)]
+#[cfg(feature = "testing")]
 mod fake {
     pub struct Checker;
     pub fn there() -> Vec<String> {
@@ -297,7 +297,7 @@ mod fake {
     }
 }
 
-#[cfg_attr(test, allow(dead_code))]
+#[cfg_attr(feature = "testing", allow(dead_code))]
 #[cfg(windows)]
 mod real {
     use std::ffi::c_void;
@@ -427,7 +427,7 @@ mod real {
     }
 }
 
-#[cfg_attr(test, allow(dead_code))]
+#[cfg_attr(feature = "testing", allow(dead_code))]
 #[cfg(target_os = "macos")]
 mod real {
     use objc2::rc::Retained;
@@ -477,7 +477,7 @@ mod real {
     }
 }
 
-#[cfg_attr(test, allow(dead_code))]
+#[cfg_attr(feature = "testing", allow(dead_code))]
 #[cfg(not(any(windows, target_os = "macos")))]
 mod real {
     use libloading::{Library, Symbol};

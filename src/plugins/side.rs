@@ -563,7 +563,7 @@ pub fn run(file: &Path) -> Result<(), String> {
                 let Some((mains, _)) = mains.get(&n) else { continue };
                 edits.ours.entry(n).or_default().extend(all.iter().map(|t| (t.0, Instant::now())));
                 // no test has a screen
-                if windows.any() || cfg!(test) {
+                if windows.any() || cfg!(feature = "testing") {
                     mains[0].follow(&all);
                 }
             }

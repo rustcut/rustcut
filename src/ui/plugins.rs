@@ -791,6 +791,12 @@ fn a_32_bit_file_beside_the_other_one_is_not_shown() {
 }
 
 #[test]
+#[ignore = "a process of its own, for the tests of plugins"]
+fn the_other_side_of_a_plugin() {
+    plugins::tests::other_side();
+}
+
+#[test]
 fn what_is_turned_just_before_a_window_is_closed_is_kept() {
     use crate::audio::Whose;
     let mut ed = Editor::new(Default::default(), crate::render::Renderer::new(crate::render::Gpu::headless().unwrap()));

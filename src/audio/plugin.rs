@@ -319,7 +319,7 @@ impl PluginDsp {
         self.gone(Some(No::Slow));
     }
     fn count(&mut self, p: &Plugin, came: bool) {
-        #[cfg(test)]
+        #[cfg(feature = "testing")]
         COUNTED.with_borrow_mut(|all| all.push((came, self.rests)));
         if self.seen.0 == 0 {
             self.excused = self.grace > 0;
@@ -354,7 +354,7 @@ impl PluginDsp {
     }
 }
 
-#[cfg(test)]
+#[cfg(feature = "testing")]
 thread_local! {
     /// for each chunk whether it came in time, and whether it was quiet then
     pub static COUNTED: std::cell::RefCell<Vec<(bool, bool)>> = const { std::cell::RefCell::new(vec![]) };

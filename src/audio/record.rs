@@ -45,7 +45,7 @@ pub fn mics() -> Vec<Mic> {
 /// a microphone for machines without one, to try the window: RUSTCUT_TEST_MIC=1 in a debug build
 const TEST: &str = "test";
 fn test_mic() -> bool {
-    cfg!(test) || cfg!(debug_assertions) && std::env::var_os("RUSTCUT_TEST_MIC").is_some()
+    cfg!(feature = "testing") || cfg!(debug_assertions) && std::env::var_os("RUSTCUT_TEST_MIC").is_some()
 }
 
 /// keeps a microphone open, dropping it closes it

@@ -2,7 +2,7 @@
 //! forwards to the next one that has some, and from the first one backwards too. What was found is a line around it, which stays in the
 //! cache under the file and the clicks: clips can be cut, moved and used again, and nothing is looked at twice.
 mod net;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 mod tests;
 
 use crate::fetch::THINGS;
@@ -10,7 +10,7 @@ use crate::lock::{Condvar, Mutex};
 use crate::media::*;
 use crate::model::*;
 use net::{Found, MASK, SIDE};
-#[cfg(not(test))]
+#[cfg(not(feature = "testing"))]
 use net::{Net, Sight};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::File;
@@ -19,7 +19,7 @@ use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, MutexGuard};
 use std::time::Duration;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 use tests::{Bright as Net, Sight};
 
 /// begins every file, change it when anything about them changes
@@ -277,7 +277,7 @@ impl Shop {
 }
 
 fn here() -> bool {
-    cfg!(test) || THINGS.path().is_some()
+    cfg!(feature = "testing") || THINGS.path().is_some()
 }
 /// Is what it takes to find things on this computer?
 pub fn things_ready() -> bool {
@@ -433,11 +433,11 @@ fn work() {
         NEWS.notify_all();
     }
 }
-#[cfg(not(test))]
+#[cfg(not(feature = "testing"))]
 fn model() -> Option<Vec<u8>> {
     THINGS.path().filter(|_| THINGS.right()).and_then(|p| std::fs::read(p).ok())
 }
-#[cfg(test)]
+#[cfg(feature = "testing")]
 use tests::model;
 
 fn colours(f: &Frame) -> Vec<u8> {

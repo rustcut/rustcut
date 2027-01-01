@@ -17,7 +17,7 @@ mod scenes;
 mod spec;
 mod steady;
 mod stream;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub mod tests;
 mod things;
 mod thumbs;
@@ -31,7 +31,7 @@ mod tracker;
 pub use cache::*;
 pub use frame::*;
 pub use hardware::*;
-#[cfg(test)]
+#[cfg(feature = "testing")]
 pub use highlights::tests as made_up;
 pub use highlights::{liveliness, sound_part};
 pub use inside::*;
