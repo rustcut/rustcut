@@ -17,7 +17,7 @@ tools/remote.sh 'set -eo pipefail; export RUSTFLAGS="--remap-path-prefix=$HOME="
     cp $small/rustcut-plugin32.exe $small/examples/test32.dll target/win32/small*.dll $d/ && cd $d && python3 -I -m zipfile -c tests.zip *.exe *.dll
     ! strings -n 8 tests_*.exe | grep -m 3 "$HOME" && ls -la' 2>&1 | grep -vE '^ +(Compiling|Fresh)'
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
-scp -q "${RUSTCUT_HOST:-vpnbox}:rustcut/trees/$name/target/wintest/tests/tests.zip" "$dir/$file"
+timeout 180 scp -q "${RUSTCUT_HOST:-vpnbox}:rustcut/trees/$name/target/wintest/tests/tests.zip" "$dir/$file"
 gh release view tests -R "$repo" > /dev/null 2>&1 || gh release create tests -R "$repo" --prerelease --title "Files for the checks" \
     --notes "Test programs for the checks at GitHub, not for people. The editor is in the other releases."
 for old in $(gh release view tests -R "$repo" --json assets -q '.assets[].name' | head -n -3); do gh release delete-asset tests "$old" -R "$repo" -y; done
