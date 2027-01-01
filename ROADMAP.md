@@ -16,10 +16,10 @@ Version 1.0 has every list from 0.1 to 0.9, plus the production checklist. What 
 | 0.6 | Colour grading | 4 | 7 | 12 |
 | 0.7 | Large projects and several cameras | 6 | 12 | 23 |
 | 0.8 | Background removal, tracking and other smart tools | 4 | 3 | 14 |
-| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 12 | 16 | 35 |
+| 0.9 | Settings, languages, keybinds, themes, plugins, templates | 13 | 15 | 35 |
 | 1.0 | **Ready for production:** safe, tested, fast, packaged | 6 | 12 | 27 |
 
-**Until production:** 164 of 270 done, 76 started.
+**Until production:** 165 of 270 done, 75 started.
 
 Each release works on its own. From 0.1 on you can cut and export real videos, and every release after that adds one area.
 
@@ -336,9 +336,9 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [x] Your Discord profile can say what you are doing in rustcut, never a name or a picture. Off until you switch it on
 
 **Controls**
-- [ ] Every action can be bound to keys, mouse buttons and gestures. *So far: keys.*
+- [ ] Every action can be bound to keys, mouse buttons and gestures. *So far: keys and buttons of the mouse, not gestures.*
 - [x] Presets for Premiere, Resolve, Final Cut, After Effects, Vegas and CapCut
-- [ ] Key sequences, different keys per panel, conflict warnings and a printable key map. *So far: conflict warnings.*
+- [x] Key sequences, different keys per panel, conflict warnings and a printable key map
 - [x] Command palette to search and run any action. It also finds effects, emoji, clips, markers, files and settings
 
 **Interface**

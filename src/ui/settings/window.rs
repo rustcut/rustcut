@@ -100,6 +100,8 @@ pub struct View {
     search: String,
     recording: Option<Choosing>,
     conflict: Option<Conflict>,
+    /// the menu of its plus is open
+    adding: Option<Action>,
     cache: Arc<AtomicU64>,
     busy: Arc<AtomicBool>,
     folder: RefCell<Pick>,
@@ -808,7 +810,17 @@ fn shortcut(s: &mut Settings, v: &mut View, ui: &mut Ui, (a, panel): (Action, Op
             ui.label(a.name());
         } else {
             ui.add_space(18.0);
-            ui.label(RichText::new(panel.map_or(t!("or"), |p| t!(p.name()))).color(theme::DIM));
+            let text = match panel.map(|p| t!(p.name())) {
+                None => t!("or").into(),
+                // its general keys do not work there
+                Some(p) if presets::mine(s, a, None).is_empty() => tf!("Only in {p}"),
+                Some(p) => tf!("In {p} instead"),
+            };
+            let room = (ui.available_width() - 320.0).max(60.0);
+            ui.scope(|ui| {
+                ui.set_max_width(room);
+                ui.add(egui::Label::new(RichText::new(text).color(theme::DIM)).truncate());
+            });
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.add_space(12.0);
@@ -845,11 +857,11 @@ fn shortcut(s: &mut Settings, v: &mut View, ui: &mut Ui, (a, panel): (Action, Op
                 }
             });
             ui.scope(|ui| {
-                if !first {
+                if !first || !near && v.adding != Some(a) {
                     ui.set_invisible();
                 }
                 let b = icon_button(ui, icons::PLUS, None, "Another key for this action");
-                egui::Popup::menu(&b).show(|ui| {
+                let menu = egui::Popup::menu(&b).show(|ui| {
                     let mut add = |panel| {
                         v.recording = Some(Choosing { action: a, panel, old: String::new(), first: None });
                         v.conflict = None;
@@ -865,6 +877,11 @@ fn shortcut(s: &mut Settings, v: &mut View, ui: &mut Ui, (a, panel): (Action, Op
                         }
                     }
                 });
+                if menu.is_some() {
+                    v.adding = Some(a);
+                } else if v.adding == Some(a) {
+                    v.adding = None;
+                }
             });
             let text = match v.recording.as_ref().filter(|c| (c.action, c.panel, &*c.old) == (a, panel, key)) {
                 Some(Choosing { first: Some((k, _)), .. }) => RichText::new(keys::pretty(k) + ", ...").color(theme::KEY),
@@ -922,22 +939,26 @@ fn conflict(s: &mut Settings, v: &mut View, ui: &mut Ui) {
         if let Some(p) = u.panel.filter(|_| u.panel != c.at.panel) {
             text += &format!(" ({})", t!(p.name()));
         }
-        ui.add(egui::Label::new(RichText::new(text).color(theme::KEY)).wrap());
+        ui.horizontal(|ui| {
+            ui.add_space(18.0);
+            ui.add(egui::Label::new(RichText::new(text).color(theme::KEY)).wrap());
+        });
     }
     let (mut done, mut taken) = (false, false);
-    ui.with_layout(Layout::right_to_left(Align::Center).with_main_wrap(false), |ui| {
-        ui.set_max_height(theme::BAR);
-        ui.add_space(12.0);
-        done |= ui.button(t!("Leave it")).clicked();
-        if c.users.iter().all(|u| u.key != c.key)
-            && ui.button(t!("Keep both")).on_hover_text(t!("The shorter one then waits a moment for a second key")).clicked()
-        {
-            (done, taken) = (true, true);
-        }
-        if ui.button(t!("Use it here")).on_hover_text(t!("The other action is left without a key")).clicked() {
-            presets::take(s, &c.users);
-            (done, taken) = (true, true);
-        }
+    ui.horizontal(|ui| {
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.add_space(12.0);
+            done |= ui.button(t!("Leave it")).clicked();
+            if c.users.iter().all(|u| u.key != c.key)
+                && ui.button(t!("Keep both")).on_hover_text(t!("The shorter one then waits a moment for a second key")).clicked()
+            {
+                (done, taken) = (true, true);
+            }
+            if ui.button(t!("Use it here")).on_hover_text(t!("The other action is left without a key")).clicked() {
+                presets::take(s, &c.users);
+                (done, taken) = (true, true);
+            }
+        });
     });
     if taken && c.reset {
         presets::reset(s, c.at.action);

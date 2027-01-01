@@ -4550,15 +4550,6 @@ msgstr "Искажение"
 msgid "Old recording"
 msgstr "Старая запись"
 
-msgid "Middle click"
-msgstr "Средняя кнопка"
-
-msgid "Mouse back"
-msgstr "Мышь: назад"
-
-msgid "Mouse forward"
-msgstr "Мышь: вперёд"
-
 msgctxt "key"
 msgid "Space"
 msgstr "Пробел"
@@ -13755,6 +13746,12 @@ msgstr "Сбросить все"
 msgid "or"
 msgstr "или"
 
+msgid "Only in {p}"
+msgstr "Только: {p}"
+
+msgid "In {p} instead"
+msgstr "{p}: своя"
+
 msgid "Back to no key"
 msgstr "Вернуть как было: без клавиши"
 
@@ -14089,6 +14086,15 @@ msgid "Names and terms, the list is in the settings"
 msgstr "Имена и термины, список лежит в настройках"
 
 # ---------- ui/strokes.rs ----------
+
+msgid "Middle click"
+msgstr "Средняя кнопка"
+
+msgid "Mouse back"
+msgstr "Мышь: назад"
+
+msgid "Mouse forward"
+msgstr "Мышь: вперёд"
 
 msgid "{key} does nothing"
 msgstr "{key}: такого сочетания нет"
