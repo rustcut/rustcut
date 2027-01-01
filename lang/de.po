@@ -1380,6 +1380,78 @@ msgstr "Zähler"
 msgid "Credits"
 msgstr "Abspann"
 
+msgid "Rush in"
+msgstr ""
+
+msgid "Whirl"
+msgstr ""
+
+msgid "Elastic"
+msgstr "Elastisch"
+
+msgid "Swing in 3D"
+msgstr ""
+
+msgid "Tumble"
+msgstr ""
+
+msgid "Fly in 3D"
+msgstr ""
+
+msgid "Hang"
+msgstr ""
+
+msgid "Cut-out"
+msgstr ""
+
+msgid "Blinds"
+msgstr "Jalousie"
+
+msgid "Dissolve"
+msgstr "Auflösen"
+
+msgid "Letters blur"
+msgstr ""
+
+msgid "Letters flip"
+msgstr ""
+
+msgid "Letters slam"
+msgstr ""
+
+msgid "Letters hang"
+msgstr ""
+
+msgid "Letters glitch"
+msgstr ""
+
+msgid "With cursor"
+msgstr ""
+
+msgid "Headbang"
+msgstr ""
+
+msgid "Zoom in steps"
+msgstr ""
+
+msgid "Rocking"
+msgstr ""
+
+msgid "Circle"
+msgstr "Kreis"
+
+msgid "Stop motion"
+msgstr ""
+
+msgid "Turning card"
+msgstr ""
+
+msgid "Word by word"
+msgstr "Wort für Wort"
+
+msgid "Letter wave"
+msgstr ""
+
 # ---------- model/automation.rs ----------
 
 msgid "Volume"
@@ -1661,9 +1733,6 @@ msgstr "Ausholen"
 msgid "Back"
 msgstr "Zurück"
 
-msgid "Elastic"
-msgstr "Elastisch"
-
 msgid "Linear"
 msgstr "Linear"
 
@@ -1705,6 +1774,179 @@ msgstr "Stufen"
 
 msgid "Spring"
 msgstr "Feder"
+
+# ---------- model/edits.rs ----------
+
+msgid "Beat zoom"
+msgstr ""
+
+msgid "Punches in on the beat, with a little shake"
+msgstr ""
+
+msgid "punch pulse bounce kick amv phonk montage"
+msgstr ""
+
+msgid "Velocity"
+msgstr ""
+
+msgid "Fast, slow on the beat, and fast again"
+msgstr ""
+
+msgid "speed ramp slow motion smooth twixtor amv montage edit"
+msgstr ""
+
+msgid "Heavy hit"
+msgstr ""
+
+msgid "Almost stands still, then slams in with a flash"
+msgstr ""
+
+msgid "impact slam freeze flash shake drop anime amv"
+msgstr ""
+
+msgid "Phonk"
+msgstr ""
+
+msgid "Dark and grainy, glows and shakes with the kick"
+msgstr ""
+
+msgid "drift car bass kick contrast night gym edit"
+msgstr ""
+
+msgid "Flashes"
+msgstr "Blitze"
+
+msgid "A flash of light on the beat. Fast ones are hard on some eyes"
+msgstr ""
+
+msgid "strobe white light blink club rave party"
+msgstr ""
+
+msgid "Bass shake"
+msgstr ""
+
+msgid "Shakes as strong as the bass is loud"
+msgstr ""
+
+msgid "sub 808 speaker low rumble dubstep drum"
+msgstr ""
+
+msgid "Glitch drop"
+msgstr ""
+
+msgid "The picture breaks on the beat and comes back"
+msgstr ""
+
+msgid "digital broken datamosh error cyber rgb"
+msgstr ""
+
+msgid "Neon pulse"
+msgstr ""
+
+msgid "Glowing outlines light up on the beat"
+msgstr ""
+
+msgid "outline edges glow cyber trace light lines"
+msgstr ""
+
+msgid "Comic hit"
+msgstr ""
+
+msgid "Turns into a printed comic for a moment"
+msgstr ""
+
+msgid "manga anime impact frame halftone cartoon pop art"
+msgstr ""
+
+msgid "Slows down, closes in and sends out a ring"
+msgstr ""
+
+msgid "kill gaming headshot clutch moment sport goal slow motion"
+msgstr ""
+
+msgid "Build-up"
+msgstr ""
+
+msgid "Closes in more and more until the beat lets go"
+msgstr ""
+
+msgid "riser tension drop suspense trap"
+msgstr ""
+
+msgid "Smooth zoom"
+msgstr ""
+
+msgid "Flies from one clip into the next. Put it on several at once"
+msgstr ""
+
+msgid "transition seamless travel cut flow in out"
+msgstr ""
+
+msgid "Smooth slide"
+msgstr ""
+
+msgid "Whips from one clip to the next. Put it on several at once"
+msgstr ""
+
+msgid "whip pan transition swipe seamless travel cut"
+msgstr ""
+
+msgid "Smooth spin"
+msgstr ""
+
+msgid "Spins from one clip into the next. Put it on several at once"
+msgstr ""
+
+msgid "rotate roll transition seamless travel cut"
+msgstr ""
+
+msgid "Dreamy slow"
+msgstr ""
+
+msgid "Half as fast, soft and warm"
+msgstr ""
+
+msgid "slow motion romantic wedding memory soft bloom aesthetic"
+msgstr ""
+
+msgid "Old camera"
+msgstr ""
+
+msgid "Worn film that flickers and won't sit still"
+msgstr ""
+
+msgid "super 8 vintage retro film 70s memory vhs camcorder"
+msgstr ""
+
+msgid "Photo move"
+msgstr ""
+
+msgid "Slow moves that bring a slideshow of photos to life"
+msgstr ""
+
+msgid "ken burns slideshow pan zoom pictures album memories"
+msgstr ""
+
+msgid "Floating card"
+msgstr ""
+
+msgid "A card that turns in front of its own blur"
+msgstr ""
+
+msgid "3d tilt frame rounded photo showcase product"
+msgstr ""
+
+msgid "Title slam"
+msgstr ""
+
+msgid "For a title: slams in, shakes, and glows with the beat"
+msgstr ""
+
+msgid "intro text logo impact trailer opener"
+msgstr ""
+
+msgid "edit edits combo preset beat"
+msgstr ""
 
 # ---------- model/effect.rs ----------
 
@@ -2074,6 +2316,18 @@ msgstr "Dunkler"
 msgid "Distort"
 msgstr "Verzerren"
 
+msgid "Zoom and shake"
+msgstr ""
+
+msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
+msgstr ""
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Speed"
+msgstr "Tempo"
+
 msgid "Mirror"
 msgstr "Spiegeln"
 
@@ -2109,9 +2363,6 @@ msgstr "Verkrümmen"
 
 msgid "turbulence wobble liquid heat haze dream"
 msgstr "turbulenz wabern flüssig hitzeflimmern traum warp"
-
-msgid "Speed"
-msgstr "Tempo"
 
 msgid "Ripple"
 msgstr "Wellenringe"
@@ -2191,9 +2442,6 @@ msgstr ""
 
 msgid "Hits"
 msgstr "Schläge"
-
-msgid "Zoom"
-msgstr "Zoom"
 
 msgid "Lens zoom"
 msgstr ""
@@ -3052,9 +3300,6 @@ msgstr "Altes Bild"
 msgid "Goes"
 msgstr "Läuft"
 
-msgid "Dissolve"
-msgstr "Auflösen"
-
 msgid "Basic"
 msgstr "Standard"
 
@@ -3117,9 +3362,6 @@ msgstr "Stroboskop"
 
 msgid "flash cut beat music club party fast"
 msgstr "blitz schnitt beat musik club party schnell"
-
-msgid "Flashes"
-msgstr "Blitze"
 
 msgid "Fog"
 msgstr "Nebel"
@@ -3283,9 +3525,6 @@ msgstr "Falten"
 msgid "linear edge reveal swipe diagonal"
 msgstr "linear kante aufdecken wischen diagonal"
 
-msgid "Circle"
-msgstr "Kreis"
-
 msgid "iris round shape mask"
 msgstr "irisblende rund form maske"
 
@@ -3342,9 +3581,6 @@ msgstr "Muster"
 
 msgid "Brush"
 msgstr "Pinsel"
-
-msgid "Blinds"
-msgstr "Jalousie"
 
 msgid "Spiral"
 msgstr "Spirale"
@@ -5771,6 +6007,15 @@ msgstr "Licht"
 msgid "Changed the material to {}"
 msgstr "Material geändert zu {}"
 
+msgid "Took the edit off {}"
+msgstr ""
+
+msgid "Put {} on {{}}"
+msgstr ""
+
+msgid "Changed the edit of {}"
+msgstr ""
+
 msgid "Changed the speed of {}"
 msgstr "Tempo geändert: {}"
 
@@ -7257,7 +7502,7 @@ msgstr "ripple ende nächster schnitt"
 msgid "hold still stop"
 msgstr "halten still anhalten standbild freeze"
 
-msgid "morph cut smooth flow jump cut interview seamless transition"
+msgid "morph cut smooth flow jump cut interview seamless"
 msgstr ""
 
 msgid "time remapping ramp velocity slow motion"
@@ -7275,7 +7520,7 @@ msgstr "trennen lösen audio extrahieren"
 msgid "audio channels unlink"
 msgstr "audio kanäle trennen"
 
-msgid "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing"
+msgid "stems separate voice vocals music instrumental karaoke acapella remove singing"
 msgstr ""
 
 msgid "audition take selector alternative versions stack best try"
@@ -11087,6 +11332,12 @@ msgstr "Diese kann mehr als Keyframes, etwa Maske, Unschärfe oder Perspektive"
 msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "Die Animation besteht jetzt aus Keyframes, ändere sie im Keyframes-Panel"
 
+msgid "Select a text for it first"
+msgstr ""
+
+msgid "Select a clip for it first"
+msgstr "Wähl erst einen Clip dafür"
+
 msgid "1 pixel per frame"
 msgstr "1 Pixel pro Frame"
 
@@ -11108,8 +11359,14 @@ msgstr "Clip dort enden lassen"
 msgid "At its own pace"
 msgstr "Im eigenen Tempo"
 
+msgid "2nd"
+msgstr ""
+
 msgid "Every second beat"
 msgstr "Jeder zweite Beat"
+
+msgid "4th"
+msgstr ""
 
 msgid "Every fourth beat"
 msgstr "Jeder vierte Beat"
@@ -11496,6 +11753,80 @@ msgstr "Wähl zwei Videos oder Bilder, um ihre Plätze zu tauschen"
 msgid "They overlap and can't swap tracks. Give both the same start and length first."
 msgstr "Sie überlappen sich und können die Spuren nicht tauschen. Gib beiden erst denselben Anfang und dieselbe Länge."
 
+# ---------- ui/library/edits.rs ----------
+
+msgid "Edits"
+msgstr ""
+
+msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
+msgstr ""
+
+msgid "How a clip or a title comes in, goes out, and moves in between"
+msgstr ""
+
+msgid "Nothing to animate yet"
+msgstr ""
+
+msgid "Select a clip or a title, or put the playhead on one"
+msgstr ""
+
+msgid "Search edits"
+msgstr ""
+
+msgid "No edit with that name"
+msgstr ""
+
+msgid "Try another word, such as zoom, slow or flash"
+msgstr ""
+
+msgid "Take the edit off"
+msgstr ""
+
+msgid "Add a video or a photo first"
+msgstr ""
+
+msgid "Listening for the beat first"
+msgstr ""
+
+msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
+msgstr ""
+
+msgid "There's no edit on it"
+msgstr ""
+
+msgid "Add a video or a photo first, an effect needs something below it"
+msgstr "Füg erst ein Video oder Foto hinzu, ein Effekt braucht etwas darunter"
+
+msgid "It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop."
+msgstr "Er ist ein eigener Clip und wirkt auf alles darunter. Zieh seine Enden dahin, wo er beginnen und aufhören soll."
+
+msgid "On every"
+msgstr ""
+
+msgid "8th"
+msgstr ""
+
+msgid "Every eighth beat"
+msgstr ""
+
+msgid "Add music, and edits go with its beat"
+msgstr ""
+
+msgid "Then edits go with the beat of your music"
+msgstr ""
+
+msgid "Remove this edit"
+msgstr ""
+
+msgid "Takes off everything the edit added, and nothing else"
+msgstr ""
+
+msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
+msgstr ""
+
+msgid "Your text"
+msgstr "Dein Text"
+
 # ---------- ui/library/effects.rs ----------
 
 msgid "Search effects"
@@ -11515,12 +11846,6 @@ msgstr "Versuch ein anderes Wort oder wähl Alle"
 
 msgid "Add to the selected clip, or the one at the playhead"
 msgstr "Zum gewählten Clip oder dem am Abspielkopf hinzufügen"
-
-msgid "Add a video or a photo first, an effect needs something below it"
-msgstr "Füg erst ein Video oder Foto hinzu, ein Effekt braucht etwas darunter"
-
-msgid "It is a clip of its own and works on everything below it. Drag its ends to where it should start and stop."
-msgstr "Er ist ein eigener Clip und wirkt auf alles darunter. Zieh seine Enden dahin, wo er beginnen und aufhören soll."
 
 msgid "At the playhead, as a clip of its own that works on everything below. Or drag the card there"
 msgstr "Am Abspielkopf, als eigener Clip, der auf alles darunter wirkt. Oder zieh die Karte dorthin"
@@ -12159,9 +12484,6 @@ msgstr "Leg zwei oder mehr Bilder oder Videos auf die Timeline und wähl sie, da
 msgid "Plain"
 msgstr "Schlicht"
 
-msgid "Your text"
-msgstr "Dein Text"
-
 msgid "Title"
 msgstr "Titel"
 
@@ -12301,9 +12623,6 @@ msgstr "Kapitel"
 
 msgid "section part episode heading"
 msgstr "abschnitt teil folge überschrift"
-
-msgid "Word by word"
-msgstr "Wort für Wort"
 
 msgid "quote saying lines"
 msgstr "zitat spruch zeilen"
@@ -14129,6 +14448,9 @@ msgstr "Befehle"
 msgid "Clips on the timeline"
 msgstr "Clips auf der Timeline"
 
+msgid "Looping animations"
+msgstr ""
+
 msgid "Said in your files"
 msgstr "In deinen Dateien gesagt"
 
@@ -14255,6 +14577,21 @@ msgstr "bild in bild pip facecam"
 msgid "yours library"
 msgstr "eigene bibliothek"
 
+msgid "edit combo amv montage velocity beat"
+msgstr ""
+
+msgid "Comes in"
+msgstr ""
+
+msgid "All the time"
+msgstr ""
+
+msgid "animation motion text title letters"
+msgstr ""
+
+msgid "animation motion"
+msgstr ""
+
 msgid "look filter"
 msgstr "look filter"
 
@@ -14329,9 +14666,6 @@ msgstr "Kopier erst etwas"
 
 msgid "This is the outermost timeline"
 msgstr "Das ist die äußerste Timeline"
-
-msgid "Select a clip for it first"
-msgstr "Wähl erst einen Clip dafür"
 
 msgid "This is for a clip with sound. Select one, or move the playhead over it."
 msgstr "Das ist für einen Clip mit Ton. Wähl einen oder beweg den Abspielkopf darüber."
@@ -15394,6 +15728,9 @@ msgstr "{}, {secs:.2} s"
 
 msgid "Show {name} here, effects stay"
 msgstr "{name} hier zeigen, Effekte bleiben"
+
+msgid "Drop an edit on a clip with a picture"
+msgstr ""
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "Zieh einen Effekt auf einen Clip mit Bild"

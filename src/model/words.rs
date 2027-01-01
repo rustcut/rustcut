@@ -333,6 +333,14 @@ fn what(a: &Clip, b: &Clip, fps: Fps, same_track: bool) -> Vec<Did> {
             _ => vec![Did::Set("look")],
         };
     }
+    if a.edit != b.edit {
+        let name = |c: &Clip| c.edit.as_ref().and_then(|w| w.edit()).map_or("", |e| e.name);
+        return match (&a.edit, &b.edit) {
+            (_, None) => say("Took the edit off {}"),
+            (x, Some(y)) if x.as_ref().is_none_or(|x| x.key != y.key) => vec![Did::Said(tf!("Put {} on {{}}", t!(name(b))))],
+            _ => say("Changed the edit of {}"),
+        };
+    }
     // these change its length and everything that counts from its start
     if (a.speed, &a.ramp, a.freeze, a.tape, a.between) != (b.speed, &b.ramp, b.freeze, b.tape, b.between)
         || (time(a) != time(b) && a.len == b.len)

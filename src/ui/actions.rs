@@ -596,7 +596,7 @@ impl Action {
             Action::TrimStart => "ripple top head previous edit",
             Action::TrimEnd => "ripple tail next edit",
             Action::Freeze => "hold still stop",
-            Action::HideJump => "morph cut smooth flow jump cut interview seamless transition",
+            Action::HideJump => "morph cut smooth flow jump cut interview seamless",
             Action::SpeedCurve => "time remapping ramp velocity slow motion",
             Action::TimeKeys => "time remapping keyframe",
             Action::Capture => "motion sketch gesture path keyframes",

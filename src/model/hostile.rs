@@ -71,6 +71,7 @@ pub fn full() -> Project {
     let main = p.of_kind(TrackKind::Video)[0];
     let (lead, last) = (a.id, b.id);
     p.tracks[main].clips = vec![a, b, n];
+    p.put_edit(&[lead].into(), Edit::find("velocity").unwrap(), 1.0, 4);
     let around = vec![Around::OUTLINE, Around::SHADOW, Around::GLOW];
     let dress = Dress { fill: Fill::Gradient { to: [1, 2, 3, 255], angle: 30.0 }, around };
     let own = Own { font: Some("Some font".into()), size: Some(1.5), bold: Some(false), italic: Some(true), color: Some([9, 8, 7, 100]) };

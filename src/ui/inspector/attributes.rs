@@ -153,7 +153,10 @@ impl Part {
                 }
                 c.timing = from.timing.fit(c.len);
             }
-            Part::Effects => c.effects = from.effects.clone(),
+            Part::Effects => {
+                c.effects = from.effects.clone();
+                c.wear_like(from);
+            }
             Part::Text => {
                 if let (Kind::Text(new), Kind::Text(old)) = (&from.kind, &mut c.kind) {
                     old.look_like(new);

@@ -109,6 +109,21 @@ struct Adjust {
     size: (u32, u32),
 }
 
+/// The line behind the last letter that was typed. `em` is the size of the font as a part of the picture's width.
+fn cursor(c: &Clip, t: f64, tail: i64, fps: Fps, u: Uniform, em: f32, units: &[[Unit; 3]]) -> Option<Uniform> {
+    let Kind::Text(s) = &c.kind else { return None };
+    let each = c.anim_in.iter().chain(&c.anim_out).find(|m| m.kind == MotionKind::Cursor)?.each as usize;
+    let (there, lit) = c.typed(t, tail, units.last()?[each].of, fps)?;
+    let last = units.iter().rev().find(|n| n[each].nth < there && n[0].area[0] < n[0].area[2]);
+    let (x, line) = last.map_or_else(|| (units[0][2].area[0], &units[0][2]), |n| (n[each].area[2] + em * 0.06, &n[2]));
+    if !lit || line.lies != 0.0 || line.area[0] >= line.area[2] {
+        return None;
+    }
+    let a = s.color[3] as f32 / 255.0;
+    let rgb = [0, 1, 2].map(|i| s.color[i] as f32 / 255.0 * a);
+    Some(Uniform { fill: [rgb[0], rgb[1], rgb[2], a], crop: [x, line.area[1], x + em * 0.07, line.area[3]], ..u })
+}
+
 /// a clip that moves while the shutter is open: what to draw at each moment
 struct Moving {
     clip: Id,
@@ -402,6 +417,8 @@ pub struct Renderer {
     pub target: wgpu::Texture,
     /// takes the place of `target` for `effect_picture`
     card: Option<wgpu::Texture>,
+    /// what every video shows instead of its file, `CARD_RATE` pictures a second, while `film_picture` is at work
+    film: Vec<Arc<Frame>>,
     nv12: Option<[wgpu::Texture; 2]>,
     /// where pictures that move with the sound listen, the one of the player and the export
     pub sound: Bank,
@@ -519,6 +536,7 @@ impl Renderer {
             sampler,
             target,
             card: None,
+            film: vec![],
             nv12: None,
             sound: Bank::default(),
             clear: false,
@@ -937,6 +955,11 @@ impl Renderer {
                         ready &= right;
                         (self.pictures.get(&key).map(|p| p.frame.clone()), fit_of(p, c, canvas_px))
                     }
+                    Kind::Media(_) if !self.film.is_empty() => {
+                        let f = self.on_film(c, frame - c.start, p.fps);
+                        let size = f.as_ref().map_or((1.0, 1.0), |f| (f.w as f32, f.h as f32));
+                        (f, fit(size.0, size.1, canvas_px))
+                    }
                     Kind::Media(_) => {
                         let Some(m) = p.media_of(c).filter(|m| m.video) else { continue };
                         let l = pick(p, c, m, self.films, frame - c.start, limit);
@@ -1062,16 +1085,19 @@ impl Renderer {
                         let poses = c.letter(t, tail, p.fps, &l.6[i]);
                         out.push(u.letter(i, *part, &poses, (l.3.w as f32, l.3.h as f32), l.5));
                     }
+                    out.extend(cursor(c, t, tail, p.fps, u, l.5 / l.3.w as f32, &l.6));
                     out
                 };
 
+                // the footage of cards is rgba and has no holes all the same
+                let solid = !pic.rgba || !self.film.is_empty() && matches!(c.kind, Kind::Media(_));
                 let body = now.body_at(t);
                 let run = t as i64 + c.done;
                 let mut look = Look {
                     clip: key,
                     seen: None,
                     seed: if c.seed == 0 { c.id } else { c.seed },
-                    solid: !pic.rgba && c.masks_at(t).is_empty(),
+                    solid: solid && c.masks_at(t).is_empty(),
                     body: body.is_some(),
                     time: p.fps.secs(run) as f32,
                     frame: run as i32,
@@ -1093,15 +1119,8 @@ impl Renderer {
                     continue;
                 }
                 if let Some(e) = behind.into_iter().next().filter(|_| matches!(c.kind, Kind::Media(_))) {
-                    let look = Look {
-                        clip: key,
-                        seed: c.id,
-                        solid: !pic.rgba,
-                        body: false,
-                        seen: None,
-                        time: p.fps.secs(run) as f32,
-                        frame: run as i32,
-                    };
+                    let look =
+                        Look { clip: key, seed: c.id, solid, body: false, seen: None, time: p.fps.secs(run) as f32, frame: run as i32 };
                     let mut u = whole(t);
                     u.more[0] *= e.mix;
                     let shown = u.crop;
@@ -1111,7 +1130,7 @@ impl Renderer {
                         stacks.push(stack);
                     }
                 }
-                let (shutter, end) = (c.shutter.unwrap_or(p.shutter), (c.len + tail) as f64);
+                let (shutter, end) = (c.open_shutter(t, tail, p.shutter), (c.len + tail) as f64);
                 let laid = |s: &Placed, mid: [f32; 2]| if posted { Panel::laid(s.u, mid, canvas_px) } else { s.u };
                 let whole = |t: f64| laid(&same(first.nth, t), first.u.at(0.5, 0.5));
                 // Around in 360° and in space every copy has its own place, everywhere else they are one flat thing. In space the
@@ -1629,6 +1648,18 @@ impl Renderer {
         Frame { w, h, rgba: true, data }
     }
 
+    /// The same for a project with videos, which all show this piece of footage.
+    pub fn film_picture(&mut self, film: &[Arc<Frame>], p: &Project, frame: i64, size: (u32, u32)) -> Frame {
+        self.film = film.to_vec();
+        let f = self.project_picture(p, frame, size);
+        self.film.clear();
+        f
+    }
+    fn on_film(&self, c: &Clip, k: i64, fps: Fps) -> Option<Arc<Frame>> {
+        let n = (c.source_at(k as f64, fps).max(0.0) * CARD_RATE.f64()) as usize;
+        self.film.get(n.checked_rem(self.film.len())?).cloned()
+    }
+
     /// Draw next to what the player shows and read it back. `pic` has the size and comes back when that fails.
     fn on_card(&mut self, layers: &mut Vec<Layer>, stacks: &[Stack], turns: &mut [Turn], pic: &Arc<Frame>) -> Frame {
         let card = self.card.take().unwrap_or_else(|| canvas(&self.gpu.device, pic.w, pic.h, wgpu::TextureFormat::Rgba8Unorm));
@@ -1983,6 +2014,11 @@ impl Renderer {
                 // before the clip there is nothing, unless it is the second half of one that was split
                 let k = (frame - c.start - b).max(-c.done.max(0));
                 let id = OLDER | (k.rem_euclid(round.min(4096)) as u64) << SLOT | key;
+                if let Some(f) = self.on_film(c, k.max(0), p.fps) {
+                    self.upload(id, f);
+                    ids.push(id);
+                    continue;
+                }
                 if m.is_line() {
                     // what lies in there was shown a moment ago
                     let right = self.nested(p, c, (key, id), k, (size.0 as f32 * scale, size.1 as f32 * scale), wait);

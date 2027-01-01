@@ -2,6 +2,7 @@ use super::row::{self, GAP, line, take};
 use super::{Sel, grading, mask, picture, trace};
 use crate::media::{people_going, people_ready, people_stop};
 use crate::model::*;
+use crate::ui::library::edits;
 use crate::ui::widgets::{elide, empty, fold, icon_at, icons, toggle_room};
 use crate::ui::{Editor, defaults, effect_files, fetching, saved, theme};
 use eframe::egui::{self, Button, Popup, PopupCloseBehavior, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
@@ -28,6 +29,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
     // or the first move of a slider would wait for the shader
     ed.renderer.warm(first.effects.iter().filter_map(|e| e.kind()));
     ui.add_space(8.0);
+    edits::bar(ed, ui, &sel.ids);
     bar(ed, ui, &sel, &first);
     if first.effects.is_empty() {
         let area = line(ui, 120.0);

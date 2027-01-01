@@ -26,13 +26,17 @@ struct Choice {
 
 /// Clips a look goes to. Without a selection it is the footage at the playhead, not the title above it.
 pub fn clips(ed: &Editor) -> BTreeSet<Id> {
-    let head = ed.head();
-    let footage = |t: &Track| Some(&t.clips[t.at(head)?]).filter(|c| matches!(c.kind, Kind::Media(_))).map(|c| c.id);
-    let video = ed.p.tracks.iter().rev().filter(|t| t.kind == TrackKind::Video && !t.lock && !t.hide);
-    match video.filter_map(footage).next() {
+    match at_head(ed) {
         Some(id) if ed.sel.is_empty() => [id].into(),
         _ => targets(ed),
     }
+}
+
+/// the topmost footage at the playhead
+pub fn at_head(ed: &Editor) -> Option<Id> {
+    let head = ed.head();
+    let footage = |t: &Track| Some(&t.clips[t.at(head)?]).filter(|c| matches!(c.kind, Kind::Media(_))).map(|c| c.id);
+    ed.p.tracks.iter().rev().filter(|t| t.kind == TrackKind::Video && !t.lock && !t.hide).filter_map(footage).next()
 }
 
 /// None for clips that differ

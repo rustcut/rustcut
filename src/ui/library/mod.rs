@@ -3,6 +3,7 @@ use crate::ui::widgets::{self, choice, icons, ring};
 use crate::ui::{Drop, Editor, packs, theme, tutorial};
 use eframe::egui::{self, Sense, Ui, vec2};
 
+pub mod edits;
 pub mod effects;
 mod elements;
 pub mod emoji;
@@ -33,10 +34,11 @@ pub struct Far {
 }
 
 /// everything that can be added to the timeline, one line per tab
-const TABS: [(&str, &str, Show); 7] = [
+const TABS: [(&str, &str, Show); 8] = [
     ("Media", icons::FILM_STRIP, media::show),
     ("Text", icons::TEXT_T, text::show),
     ("Elements", icons::SHAPES, elements::show),
+    ("Edits", icons::LIGHTNING, edits::show),
     ("Effects", icons::SPARKLE, effects::show),
     ("Looks", icons::PALETTE, looks::show),
     ("Transitions", icons::FLIP_HORIZONTAL, transitions::show),
@@ -199,6 +201,7 @@ mod tests {
                 .chain(materials)
                 .chain(space)
                 .chain(titles::TITLES.iter().map(|t| t.name))
+                .chain(Edit::ALL.iter().map(|e| e.name))
                 .map(|n| (n, 104.0));
             let cards = all.chain(SHAPE_PRESETS.iter().map(|s| (s.name, 88.0)));
             let kinds = EffectKind::all().chain(TransKind::all().map(|k| &k.look)).chain(&SHAPES);

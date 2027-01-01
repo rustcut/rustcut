@@ -30,7 +30,17 @@ fn still(a: &mut Anim, t: f64) {
 fn bare(e: &VisualEffect, t: f64) -> VisualEffect {
     let mut values = e.values.clone();
     values.values_mut().flatten().for_each(|a| still(a, t));
-    VisualEffect { id: e.id, kind: e.kind.clone(), off: false, values, look: String::new(), masks: vec![], stick: None, lut: None }
+    VisualEffect {
+        id: e.id,
+        kind: e.kind.clone(),
+        off: false,
+        values,
+        look: String::new(),
+        masks: vec![],
+        stick: None,
+        lut: None,
+        edit: false,
+    }
 }
 
 impl Defaults {

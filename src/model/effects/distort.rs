@@ -5,6 +5,24 @@ const GROUP: &str = "Distort";
 
 pub static ALL: &[EffectKind] = &[
     EffectKind {
+        key: "move",
+        name: "Zoom and shake",
+        group: GROUP,
+        search: "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion",
+        values: &[
+            Value { min: -0.6, ..Value::share("zoom", "Zoom", 0.12).upto(3.0) },
+            Value::length("shake", "Shake", 0.3, 0.02),
+            Value::number("speed", "Speed", 0.5, 30.0, 10.0),
+            Value::share("blur", "Motion blur", 0.5),
+            Value::share("rush", "Zoom blur", 0.0),
+            Value::angle("turn", "Turn", 0.0),
+            Value::point("place", "Place"),
+        ],
+        passes: &[full("moved")],
+        room: Room::Soft(&[("zoom", 0.5), ("shake", 1.5), ("place", 1.0)]),
+        shader: include_str!("../../render/effects/move.wgsl"),
+    },
+    EffectKind {
         key: "mirror",
         name: "Mirror",
         group: GROUP,

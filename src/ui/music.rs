@@ -82,7 +82,14 @@ impl Editor {
         match a {
             Action::FindBeats => match self.songs() {
                 songs if songs.is_empty() => self.say(NO_MUSIC),
-                songs => self.find(songs, |_| {}),
+                songs => {
+                    let fresh = self.p.beat_frames(&BTreeSet::new(), 1).is_empty();
+                    self.find(songs, move |ed| {
+                        if fresh && ed.p.tracks.iter().flat_map(|t| &t.clips).any(|c| c.edit.is_some()) {
+                            ed.edit().fit_edits();
+                        }
+                    })
+                }
             },
             Action::TapBeat => self.tap(),
             Action::BeatsDouble | Action::BeatsHalf | Action::BeatsShift | Action::BeatsClear => {
@@ -218,6 +225,19 @@ impl Editor {
             Ok(true) => ed.say("The cuts are now on the beats of the new song"),
             Ok(false) => ed.say("The song has changed, the cuts are where they were"),
             Err(e) => ed.complain(tf!("Not replaced: {e}")),
+        });
+    }
+
+    /// is there music, and not only the sound of videos
+    pub fn has_song(&self) -> bool {
+        self.songs().iter().any(|c| self.p.media_of(c).is_some_and(|m| !m.video))
+    }
+    /// Find the beats of the song, then do this in the same step. Also when there are none.
+    pub fn with_beats(&mut self, then: impl FnOnce(&mut Editor) + Send + 'static) {
+        let songs = self.songs();
+        self.find(songs, move |ed| {
+            ed.edit().fit_edits();
+            then(ed)
         });
     }
 

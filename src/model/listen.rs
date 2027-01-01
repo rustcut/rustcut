@@ -71,12 +71,13 @@ impl MotionKind {
     /// the first it is only strong at a hit, without the second it goes on by its own clock.
     fn reacts(self) -> (Option<f32>, Option<f32>) {
         match self {
-            MotionKind::Beat => (Some(0.0), Some(0.0)),
+            MotionKind::Beat | MotionKind::Kick => (Some(0.0), Some(0.0)),
             MotionKind::Hop => (Some(0.0), Some(0.5)),
             MotionKind::Jelly => (Some(0.0), Some(0.25)),
             // it would take a while to its first beat
             MotionKind::Heartbeat => (Some(0.05), Some(0.12)),
             MotionKind::Static => (Some(0.1), None),
+            MotionKind::StepsIn => (Some(0.0), None),
             MotionKind::Turn | MotionKind::Carousel | MotionKind::Ticker => (Some(0.0), None),
             MotionKind::Pulse | MotionKind::Breathe => (None, Some(0.5)),
             _ => (None, None),

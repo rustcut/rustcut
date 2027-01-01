@@ -943,6 +943,21 @@ pub(super) fn from_library(ed: &mut Editor, v: &mut View, l: &Lanes, ui: &egui::
         }
         return;
     }
+    if let Some((edit, pos)) = area.dnd_hover_payload::<&'static Edit>().zip(pos) {
+        let id = clip_under(&ed.base, l, pos);
+        ed.redo_drag(|p| _ = p.put_edit(&id.into_iter().collect(), &edit, 1.0, p.usual_every(&edit)));
+        v.target = id;
+        v.dropping = true;
+        if area.dnd_release_payload::<&'static Edit>().is_some() {
+            (v.dropping, v.target) = (false, None);
+            if id.is_none() {
+                ed.say("Drop an edit on a clip with a picture");
+            }
+            ed.sel = id.into_iter().collect();
+            ed.go_see(&ed.sel.clone());
+        }
+        return;
+    }
     // Effects go on the clip under the mouse. Beside the clips they become a clip of their own, an adjustment layer.
     let effects = area.dnd_hover_payload::<Dragged>();
     let on = pos.and_then(|pos| clip_under(&ed.base, l, pos));

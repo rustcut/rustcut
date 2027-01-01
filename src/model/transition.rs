@@ -93,6 +93,7 @@ impl Trans {
             look: Default::default(),
             stick: None,
             lut: None,
+            edit: false,
         };
         Trans { len: len.max(1), sits: Sits::Middle, ease: None, picture: None, look }
     }

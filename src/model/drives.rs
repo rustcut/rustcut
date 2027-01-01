@@ -216,6 +216,14 @@ impl Project {
             .then(|| (last.map_or(f64::INFINITY, |l| t - l as f64), next.map_or(f64::INFINITY, |n| n as f64 - t)))
     }
 
+    /// every `every`th beat there was until frame `t`, for what does something else with each of them
+    pub(super) fn beats_until(&self, every: u32, t: f64) -> i64 {
+        let heard = |t: &Track| self.hears(t);
+        let all = self.tracks.iter().filter(|t| heard(t)).flat_map(|t| &t.clips).filter(|c| self.sounds(c) && !c.freeze);
+        let of = |c: &Clip| self.beat_times(c, every as usize).iter().filter(|b| (c.start + b.0.round() as i64) as f64 <= t + 1e-6).count();
+        all.map(of).sum::<usize>() as i64
+    }
+
     /// A value of a clip at frame `t` of the clip with everything that moves it, as it is stored.
     pub fn value(&self, c: &Clip, s: impl Into<Slot>, t: f64, ears: Ears) -> f32 {
         let s = s.into();
@@ -267,7 +275,12 @@ impl Project {
                 of(l, s, way)
             }
             Source::Sound { hear, tones, smooth } => ears(*hear, *tones, *smooth)?,
-            Source::Beat { hear, every, fall } => self.push(self.beat_around(*hear, *every, now).map(|b| b.0), *fall),
+            Source::Beat { hear, every, fall } => {
+                let since = self.beat_around(*hear, *every, now).map(|b| b.0);
+                // an edit goes on by itself until the beats are known, like ready-made animations
+                let round = *every as f64 * 60.0 / self.tempo.told() * self.fps.f64();
+                self.push(since.or_else(|| c.of_edit(&d.what).then(|| (t + c.done as f64).rem_euclid(round))), *fall)
+            }
             Source::Marks { name, fall } => self.push(self.since_mark(name, now), *fall),
             Source::Formula(text) => {
                 let wrong = Cell::new(None);

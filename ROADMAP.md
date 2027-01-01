@@ -169,6 +169,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 
 **Transitions**
 - [x] A small collection of really good transitions: slides, spins, zooms, blurs, glitches, light leaks, shapes and luma wipes. The large library comes with 0.9
+- [x] Ready-made edits: one click for zoom, shake, flash and speed on the beat
 - [x] Adjustable length, direction, easing and alignment for each one
 - [x] Apply one transition to every cut at once
 

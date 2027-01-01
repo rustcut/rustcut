@@ -21,6 +21,9 @@ pub struct Uniform {
     pub fill: [f32; 4],
 }
 
+/// so many blinds open in a picture, the same as in shader.wgsl
+const BLINDS: f32 = 12.0;
+
 impl Uniform {
     /// a finished picture that covers the canvas
     pub(super) fn sheet((w, h): (f32, f32)) -> Uniform {
@@ -75,8 +78,15 @@ impl Uniform {
         let px = [self.ax[0].hypot(self.ax[1]), self.ax[2].hypot(self.ax[3])];
         let [l, t, r, b] = self.mask;
         let straight = ((u - l).min(r - u) * px[0]).min((v - t).min(b - v) * px[1]);
+        let pattern = match self.fill[0] as u8 {
+            _ if self.fill[3] > 0.0 => 1.0,
+            1 => ((u * BLINDS).rem_euclid(1.0) < self.fill[1]) as u8 as f32,
+            2 => ((v * BLINDS).rem_euclid(1.0) < self.fill[1]) as u8 as f32,
+            3 => self.fill[1],
+            _ => 1.0,
+        };
         let ring = self.iris[2] - ((u - self.iris[0]) * px[0]).hypot((v - self.iris[1]) * px[1]);
-        Ease::InOut.at(straight.min(ring) / self.iris[3] + 0.5)
+        pattern * Ease::InOut.at(straight.min(ring) / self.iris[3] + 0.5)
     }
 
     /// corners of the visible part in canvas pixels
@@ -417,6 +427,10 @@ pub fn row_in(c: &Clip, t: f64, poses: &[Pose], natural: (f32, f32), canvas: (f3
             u.iris[3] = p.soft * seen * if p.mask[0] > -9.0 || p.mask[2] < 9.0 { cw * w } else { ch * h };
         }
         u.fx = [u.fx[0].max(p.block * canvas.1), u.fx[1] + p.slice * canvas.1, u.fx[2] + p.seed, 0.0];
+        if p.pattern[0] > 0.0 {
+            // without the last one nothing is filled, see shader.wgsl
+            u.fill = [p.pattern[0], p.pattern[1], p.seed, 0.0];
+        }
         let more = [p.blur[0], p.blur[1], p.split[0], p.split[1]];
         u.blur = std::array::from_fn(|i| u.blur[i] + more[i] * canvas.1);
     }
@@ -528,6 +542,8 @@ impl Uniform {
             };
             all = mul(one, all);
             u.more[0] *= p.alpha.clamp(0.0, 1.0);
+            let wide = me.ax[0].hypot(me.ax[1]) / frame.0;
+            (u.blur[0], u.blur[1]) = (u.blur[0] + p.blur[0] * font * wide, u.blur[1] + p.blur[1] * font * wide);
         }
         let px = [[frame.0, 0.0, 0.0], [0.0, frame.1, 0.0], [0.0, 0.0, 1.0]];
         let uv = [[1.0 / frame.0, 0.0, 0.0], [0.0, 1.0 / frame.1, 0.0], [0.0, 0.0, 1.0]];

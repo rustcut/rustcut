@@ -394,6 +394,45 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
     ui.data_mut(|d| d.insert_temp(key, view));
 }
 
+/// A ready-made animation from the search, for the selected clips or the one at the playhead.
+pub fn put(ed: &mut Editor, kind: MotionKind, when: When) {
+    let mut ids = super::inspector::effects::targets(ed);
+    let p = ed.p.clone();
+    let text = |id: &Id| p.clip(*id).is_some_and(|c| matches!(c.kind, Kind::Text(_)));
+    if kind.info().letters {
+        ids.retain(text);
+    }
+    if ids.is_empty() {
+        return ed.say(if kind.info().letters { t!("Select a text for it first") } else { t!("Select a clip for it first") });
+    }
+    let p = ed.edit();
+    for id in &ids {
+        let new = Motion::new(kind, p.fps);
+        if let Some(c) = p.clip_mut(*id) {
+            c.moves_mut(when).clear();
+            c.add_motion(when, new);
+        }
+    }
+    ed.sel = ids.clone();
+    ed.open_tab = Some("Animation");
+    open(&ed.ctx, when);
+    let first = ids.iter().filter_map(|id| ed.p.clip(*id)).min_by_key(|c| c.start).map(|c| (c.start, c.end(), c.moves(when)[0].len));
+    if let Some((start, end, len)) = first.filter(|_| ed.rate == 0.0) {
+        let rest = ed.p.fps.f64() as i64 / 2;
+        ed.play_part(start, end.min(start + len + rest));
+    }
+}
+
+/// a small example of one, for lists
+pub fn sketch(ui: &egui::Ui, rect: Rect, kind: MotionKind, when: When, fps: Fps) {
+    let m = Motion::new(kind, fps);
+    let t = m.len as f64 * 0.3;
+    let mut c = Clip::new(kind as Id + 2, Kind::Text(TextStyle::default()), 0, m.len);
+    c.moves_mut(when).push(m);
+    ui.painter().rect_filled(rect, theme::ROUND, theme::BACK);
+    example(&ui.painter().with_clip_rect(rect.intersect(ui.clip_rect())), rect, &c, t, fps, true);
+}
+
 /// How fast credits roll, and the way to a clip that is over when they are.
 fn speed_of(ed: &mut Editor, ui: &mut egui::Ui, c: &Clip, m: &Motion) {
     let p = ed.p.clone();
@@ -441,7 +480,11 @@ fn on_the_beat(ed: &mut Editor, ui: &mut egui::Ui, m: &mut Motion, ids: &BTreeSe
     let beat = |n: u8, name, hint| (name, hint, n == m.beat && !listens);
     let mut all = vec![beat(0, t!("Free"), t!("At its own pace"))];
     if !m.kind.info().letters {
-        all.extend([beat(1, t!("Every beat"), ""), beat(2, "2nd", t!("Every second beat")), beat(4, "4th", t!("Every fourth beat"))]);
+        all.extend([
+            beat(1, t!("Every beat"), ""),
+            beat(2, t!("2nd"), t!("Every second beat")),
+            beat(4, t!("4th"), t!("Every fourth beat")),
+        ]);
     }
     all.push((t!("Sound"), t!("By what is heard: a kick, a voice, the hats"), listens));
     let hit = widgets::choice(ui, rect, &all);
@@ -628,6 +671,10 @@ fn tile(
             MotionKind::Wipe
                 | MotionKind::Curtain
                 | MotionKind::Iris
+                | MotionKind::Blinds
+                | MotionKind::Dissolve
+                | MotionKind::Cursor
+                | MotionKind::LettersGlitch
                 | MotionKind::SwitchOn
                 | MotionKind::Pixels
                 | MotionKind::Scramble

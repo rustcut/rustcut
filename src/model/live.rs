@@ -30,7 +30,10 @@ impl Project {
             let Some((since, next)) = self.beat_around(Hear::Mix, m.beat as u32, c.start as f64 + t) else { continue };
             let round = if next.is_finite() { since + next } else { m.len as f64 };
             if since < round && round.is_finite() {
-                (m.len, m.done) = (round.round().max(1.0) as i64, (since - t).round() as i64 + m.wait);
+                let len = round.round().max(1.0) as i64;
+                // what goes left and then right has to know which beat it is
+                let nth = if m.kind.rounds() > 1 { self.beats_until(m.beat as u32, c.start as f64 + t) % m.kind.rounds() } else { 0 };
+                (m.len, m.done) = (len, (since - t).round() as i64 + m.wait + nth * len);
             } else {
                 const LONG: i64 = 1 << 20;
                 (m.len, m.done) = (LONG, LONG - 1 - t.round() as i64 + m.wait);
