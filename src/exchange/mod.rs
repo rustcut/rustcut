@@ -5,8 +5,8 @@ mod fcpxml;
 mod send;
 #[cfg(test)]
 mod tests;
-mod xml;
 mod xmeml;
+mod xml;
 
 pub use send::{Preview, Progress, Wish, preview, renderer, send};
 
@@ -462,7 +462,12 @@ impl<'a> Cutting<'a> {
             let clip = Clipped { p, track, i, c, name: &name, seen };
             let marked = c.marks.iter().any(|m| !m.found);
             let others = media.is_some_and(|m| m.cams);
-            for (on, what) in [(c.off, Lost::Off), (c.color.is_some() || marked, Lost::Colours), (others, Lost::Cameras), (c.takes.len() > 1, Lost::Takes)] {
+            for (on, what) in [
+                (c.off, Lost::Off),
+                (c.color.is_some() || marked, Lost::Colours),
+                (others, Lost::Cameras),
+                (c.takes.len() > 1, Lost::Takes),
+            ] {
                 if on {
                     self.lose(what, &name);
                 }
@@ -595,7 +600,7 @@ impl<'a> Cutting<'a> {
         let (p, c) = (x.p, x.c);
         let mut lost = vec![];
         let on = |e: &VisualEffect| !e.off;
-        if c.effects.iter().any(on) {
+        if c.effects.iter().any(on) && c.kind != Kind::Adjust {
             lost.push(Lost::Effects);
         }
         if !c.masks.is_empty() {
@@ -663,7 +668,8 @@ impl<'a> Cutting<'a> {
             turned += (angle - turned + 180.0).rem_euclid(360.0) - 180.0;
             let flip = |on: bool| if on { -1.0 } else { 1.0 };
             let size = [far(left, right) / own.0 * flip(c.flip_h), far(top, low) / own.1 * flip(c.flip_v)];
-            let fade = c.fade((k as f64 + 0.5).clamp(0.0, c.len as f64 - 0.5)) * if k < alone { (k as f32 + 0.5) / alone as f32 } else { 1.0 };
+            let fade =
+                c.fade((k as f64 + 0.5).clamp(0.0, c.len as f64 - 0.5)) * if k < alone { (k as f32 + 0.5) / alone as f32 } else { 1.0 };
             let [l, t, r, b] = u.crop;
             let v = [
                 [mid[0] - p.w as f32 / 2.0, mid[1] - p.h as f32 / 2.0, 0.0, 0.0],
@@ -725,11 +731,14 @@ impl<'a> Cutting<'a> {
                 let before: usize = all[..nth].iter().map(|n| *n as usize).sum();
                 let n = all.get(nth).map_or(2, |n| *n as usize);
                 let one = |k: usize| vec![before + 1 + k.min(n - 1)];
-                (nth, match c.side {
-                    Channel::Both => (before + 1..=before + n).collect(),
-                    Channel::Left => one(0),
-                    Channel::Right => one(1),
-                })
+                (
+                    nth,
+                    match c.side {
+                        Channel::Both => (before + 1..=before + n).collect(),
+                        Channel::Left => one(0),
+                        Channel::Right => one(1),
+                    },
+                )
             }
             _ => (0, vec![1, 2]),
         };
@@ -841,7 +850,14 @@ impl Clipped<'_> {
 impl Look {
     /// in the middle and as it is, from frame `k` on
     fn still(k: i64, blend: Blend) -> Look {
-        Look { place: vec![(k, [0.0; 2])], size: vec![(k, [1.0; 2])], turn: vec![(k, [0.0])], alpha: vec![(k, [1.0])], crop: vec![(k, [0.0; 4])], blend }
+        Look {
+            place: vec![(k, [0.0; 2])],
+            size: vec![(k, [1.0; 2])],
+            turn: vec![(k, [0.0])],
+            alpha: vec![(k, [1.0])],
+            crop: vec![(k, [0.0; 4])],
+            blend,
+        }
     }
     /// one cannot see the difference, both stand still
     fn near(&self, o: &Look) -> bool {
@@ -936,7 +952,7 @@ fn clock(frames: i64, base: i64, drops: bool) -> String {
         n += out * 9 * tens + if rest >= base * 60 { out * (1 + (rest - base * 60) / minute) } else { 0 };
     }
     let (s, mark) = (n / base, if drops { ';' } else { ':' });
-    format!("{:02}{mark}{:02}{mark}{:02}{mark}{:02}", s / 3600 % 24, s / 60 % 60, s % 60, n % base)
+    format!("{:02}:{:02}:{:02}{mark}{:02}", s / 3600 % 24, s / 60 % 60, s % 60, n % base)
 }
 
 /// pictures in a second of the clock: 30 for 29.97

@@ -92,6 +92,7 @@ struct Writer<'a> {
     styles: usize,
 }
 
+// stays English
 pub(super) fn write(cuts: &Cuts) -> String {
     let mut w = Writer { cuts, formats: vec![], styles: 0 };
     let mut lines = vec![];
@@ -159,6 +160,7 @@ struct Hung<'a> {
     marks: Vec<&'a Marker>,
 }
 
+// stays English
 impl<'a> Writer<'a> {
     fn format(&mut self, fps: Fps, size: (u32, u32)) -> String {
         let n = self.formats.iter().position(|f| *f == (fps, size)).unwrap_or_else(|| {
@@ -177,7 +179,12 @@ impl<'a> Writer<'a> {
         }
         if let Some(most) = f.channels.iter().max() {
             let sources = f.channels.len().to_string();
-            with.extend([("hasAudio", "1".into()), ("audioSources", sources), ("audioChannels", most.to_string()), ("audioRate", SR.to_string())]);
+            with.extend([
+                ("hasAudio", "1".into()),
+                ("audioSources", sources),
+                ("audioChannels", most.to_string()),
+                ("audioRate", SR.to_string()),
+            ]);
         }
         x.node("asset", &with, |x| x.empty("media-rep", &[("kind", "original-media".into()), ("src", address(&f.path, ""))]));
     }
@@ -217,7 +224,8 @@ impl<'a> Writer<'a> {
         let end = parts.last().map_or(0, |p| p.1);
         let clock = ("tcFormat", if l.drops() { "DF" } else { "NDF" }.to_string());
         let sound = [("audioLayout", "stereo".to_string()), ("audioRate", "48k".into())];
-        let with = [&[("format", format), ("duration", T::frames(end, l.fps).text()), ("tcStart", "0s".into()), clock][..], &sound].concat();
+        let with =
+            [&[("format", format), ("duration", T::frames(end, l.fps).text()), ("tcStart", "0s".into()), clock][..], &sound].concat();
         x.node("sequence", &with, |x| {
             x.node("spine", &[], |x| {
                 for ((from, to, piece), hung) in parts.iter().zip(&hung) {
@@ -257,7 +265,8 @@ impl<'a> Writer<'a> {
         let c = p.c;
         if let Some((from, long)) = p.turn {
             let ahead = T::frames(p.from - from, l.fps);
-            let with = [("name", "Cross Dissolve".into()), ("offset", offset.less(ahead).text()), ("duration", T::frames(long, l.fps).text())];
+            let with =
+                [("name", "Cross Dissolve".into()), ("offset", offset.less(ahead).text()), ("duration", T::frames(long, l.fps).text())];
             x.node("transition", &with, |x| {
                 if c.look.is_some() {
                     x.empty("filter-video", &[("ref", "dissolve".into()), ("name", "Cross Dissolve".into())]);
@@ -414,6 +423,7 @@ fn conform(x: &mut Xml, own: Fps) {
     x.empty("conform-rate", &with);
 }
 
+// stays English
 fn mark(x: &mut Xml, m: &Marker, at: T, fps: Fps) {
     let name = if m.name.is_empty() { "Marker".into() } else { m.name.clone() };
     let mut with = vec![("start", at.text()), ("duration", T::frames(m.len.max(1), fps).text()), ("value", name)];
@@ -456,7 +466,11 @@ fn moves(x: &mut Xml, l: &Cut, look: &Look, own: (u32, u32), text: bool, when: &
         x.node("adjust-crop", &[("mode", "trim".into())], |x| adjust(x, "trim-rect", &[], &sides));
     }
     // 1 is as large as it fits into the picture, and the size of letters is in the text
-    let fit = if text { look.size[0].1.map(|v| v.abs().max(1e-6)) } else { [crate::render::fit(w, h, (l.size.0 as f32, l.size.1 as f32)).0 / w; 2] };
+    let fit = if text {
+        look.size[0].1.map(|v| v.abs().max(1e-6))
+    } else {
+        [crate::render::fit(w, h, (l.size.0 as f32, l.size.1 as f32)).0 / w; 2]
+    };
     let high = l.size.1 as f32;
     let place = all(&look.place, when, |[a, b]| format!("{} {}", short(a / high * 100.0), short(-b / high * 100.0)));
     let size = all(&look.size, when, |[a, b]| format!("{} {}", short(a / fit[0]), short(b / fit[1])));

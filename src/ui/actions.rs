@@ -550,7 +550,9 @@ impl Action {
             Action::ShowTranscript => "text words speech edit cut by text transcribe filler um silence pauses clean swear",
             Action::Beep => "censor bleep swear profanity hide mute transcript",
             Action::Listen => "auto automatic captions subtitles transcribe transcript recognition recognise whisper voice text",
-            Action::SendTimeline => "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project",
+            Action::SendTimeline => {
+                "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
+            }
             Action::Collect => "archive copy gather package consolidate backup media another computer",
             Action::Bake | Action::Unbake => "render cache in place replace flatten prerender freeze lag slow heavy smooth",
             Action::ReadAloud => "tts read aloud voice over voiceover narrator say speak robot ai",

@@ -34,6 +34,7 @@ fn flat(text: &str) -> String {
     text.chars().map(|c| if c.is_control() { ' ' } else { c }).collect()
 }
 
+// stays English
 fn list(cuts: &Cuts, l: &Cut, r: &Row, reels: &[String], first: bool) -> String {
     let show = |n: i64| clock(n, base(l.fps), l.drops());
     let mut out = format!("TITLE: {}\nFCM: {}DROP FRAME\n", flat(&l.name), if l.drops() { "" } else { "NON-" });

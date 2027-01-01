@@ -1,12 +1,12 @@
 //! The window "Timeline for another editor": which program, what it does not get, and the files it is given.
-use crate::exchange::{Wish, Preview, Program, Progress, preview, renderer, send};
+use crate::exchange::{Preview, Program, Progress, Wish, preview, renderer, send};
 use crate::export::CANCELLED;
 use crate::model::*;
 use crate::ui::export::{show_in_folder, size_name};
 use crate::ui::files::{Pick, name_trouble, videos};
 use crate::ui::widgets::{big, main, seen, window};
 use crate::ui::{Action, Editor, Msg, theme};
-use eframe::egui::{self, RichText, ScrollArea, TextEdit, Ui, vec2};
+use eframe::egui::{self, Align, Layout, RichText, ScrollArea, TextEdit, Ui, vec2};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -27,7 +27,7 @@ pub struct Choice {
 
 impl Default for Choice {
     fn default() -> Choice {
-        Choice { to: Program::Premiere, collect: false, bake: true, titles: false }
+        Choice { to: Program::Premiere, collect: false, bake: false, titles: false }
     }
 }
 
@@ -157,6 +157,13 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     let p = ed.whole();
     let c = &mut ed.settings.exchange;
     let before = c.clone();
+    ui.add(
+        egui::Label::new(
+            RichText::new(t!("Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are.")).weak(),
+        )
+        .wrap(),
+    );
+    ui.add_space(8.0);
     egui::Grid::new("exchange").num_columns(2).spacing(vec2(12.0, 8.0)).show(ui, |ui| {
         ui.weak(t!("For"));
         ui.horizontal(|ui| {
@@ -169,12 +176,12 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
         ui.add(TextEdit::singleline(&mut st.name).desired_width(WIDE));
         ui.end_row();
         ui.weak(t!("Folder"));
-        ui.horizontal(|ui| {
-            ui.add(TextEdit::singleline(&mut st.folder).desired_width(WIDE - 80.0));
+        ui.allocate_ui_with_layout(vec2(WIDE, theme::ROW), Layout::right_to_left(Align::Center), |ui| {
             if ui.button(t!("Change")).clicked() {
                 let at = st.folder.clone();
                 st.pick.start(ui.ctx(), move |d| d.set_directory(at).pick_folder());
             }
+            ui.add(TextEdit::singleline(&mut st.folder).desired_width(f32::INFINITY));
         });
         ui.end_row();
     });
@@ -182,11 +189,22 @@ fn choose(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
     ui.checkbox(&mut c.collect, t!("Copy the media too, into one folder with the timeline"))
         .on_hover_text(t!("To take all of it to another computer. Without this the timeline points to your files where they are now"));
     let clips = t!("Make video files of clips that would look different");
-    ui.checkbox(&mut c.bake, clips).on_hover_text(t!("They look and sound as they do here, but can't be changed there any more"));
+    ui.horizontal(|ui| {
+        ui.checkbox(&mut c.bake, clips)
+            .on_hover_text(t!("They look and sound as they do here, but their effects can't be changed there any more"));
+        if let Some(l) = st.looked.as_ref().filter(|l| l.bakes > 0) {
+            let size = size_name(l.bytes);
+            ui.weak(if l.bakes == 1 { tf!("1 clip, about {size}") } else { tf!("{n} clips, about {size}", n = l.bakes) });
+        }
+    });
     let (bake, some) = (c.bake, st.looked.as_ref().is_some_and(|l| l.titles > 0));
     if some || c.titles {
         ui.add_enabled_ui(bake, |ui| {
-            ui.checkbox(&mut c.titles, t!("Titles too")).on_hover_text(t!("Without this they are text you can still edit, in a plainer look"));
+            ui.horizontal(|ui| {
+                ui.add_space(20.0);
+                ui.checkbox(&mut c.titles, t!("Titles too"))
+                    .on_hover_text(t!("Without this they are text you can still edit, in a plainer look"));
+            });
         });
     }
     let c = c.clone();
@@ -259,7 +277,7 @@ fn lost(l: &Preview, ui: &mut Ui) {
     if gone.is_empty() {
         ui.label(t!("Everything on the timeline goes along."));
     } else {
-        ui.label(RichText::new(t!("This does not go along:")).color(theme::KEY));
+        ui.label(RichText::new(t!("Not everything goes along:")).color(theme::KEY));
         ui.add_space(2.0);
         let room = (ui.ctx().content_rect().height() - 420.0).clamp(80.0, 260.0);
         ScrollArea::vertical().max_height(room).auto_shrink([false, true]).show(ui, |ui| {
@@ -272,10 +290,6 @@ fn lost(l: &Preview, ui: &mut Ui) {
     ui.add_space(4.0);
     for (what, _) in fine {
         ui.weak(t!(what.text()));
-    }
-    if l.bakes > 0 {
-        let size = size_name(l.bytes);
-        ui.weak(if l.bakes == 1 { tf!("1 clip becomes a file, about {size}") } else { tf!("{n} clips become files, about {size}", n = l.bakes) });
     }
 }
 

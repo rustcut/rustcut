@@ -4,6 +4,7 @@ use super::*;
 use crate::audio::Bank;
 use crate::collect;
 use crate::export::{self, CANCELLED, Format, Settings, captions, estimate, free_beside};
+use crate::media::free_space;
 use crate::render::Gpu;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
@@ -25,7 +26,7 @@ pub struct Wish {
 pub struct Preview {
     /// what does not go along, with the names of the clips or tracks
     pub lost: Vec<(Lost, Vec<String>)>,
-    /// clips that become files, and how large those are about
+    /// clips that become files, or could, and how large those are about
     pub bakes: usize,
     pub bytes: u64,
     /// titles that could become files
@@ -64,17 +65,19 @@ pub fn preview(p: &Project, order: &Wish, r: &mut Renderer) -> Preview {
     c.read(p, &order.name);
     let rows = |l: &Cut| l.video.iter().chain(&l.audio).map(|r| r.items.len()).sum::<usize>();
     let titles = |l: &Cut| l.video.iter().flat_map(|r| &r.items).filter(|i| matches!(i.what, What::Text(_)) && !i.off).count();
-    let bakes: Vec<_> = c.bakes.iter().filter(|_| order.bake).collect();
     Preview {
         clips: c.cuts.lines.last().map_or(0, rows),
         titles: c.cuts.lines.iter().map(titles).sum(),
-        bakes: bakes.iter().map(|b| b.spot).collect::<std::collections::BTreeSet<_>>().len(),
-        bytes: bakes.iter().map(|b| estimate(&b.settings(PathBuf::new()), b.range.1 - b.range.0)).sum(),
-        lost: c.lost.into_iter().collect(),
+        bakes: c.bakes.iter().map(|b| b.spot).collect::<std::collections::BTreeSet<_>>().len(),
+        bytes: c.bakes.iter().map(Bake::bytes).sum(),
+        lost: std::mem::take(&mut c.lost).into_iter().collect(),
     }
 }
 
 impl Bake {
+    fn bytes(&self) -> u64 {
+        estimate(&self.settings(PathBuf::new()), self.range.1 - self.range.0)
+    }
     fn settings(&self, path: PathBuf) -> Settings {
         let even = |x: u32| x.next_multiple_of(2).max(16);
         let p = &self.p;
@@ -85,11 +88,22 @@ impl Bake {
 }
 
 /// a name that every system takes
+// stays English
 fn clean(name: &str) -> String {
     let bad = |c: char| c.is_control() || r#"/\:*?"<>|"#.contains(c);
     let s: String = name.chars().map(|c| if bad(c) { '_' } else { c }).take(80).collect();
     let s = s.trim().trim_end_matches('.').to_string();
     if s.is_empty() { "Clip".into() } else { s }
+}
+
+/// A disk that gets full at the end costs all the time before.
+fn room(at: &Path, bytes: u64) -> Result<(), String> {
+    match free_space(at) {
+        Some(free) if free < bytes + (200 << 20) => {
+            Err(tf!("There is not enough room in this folder. It takes about {:.1} GB", bytes as f64 / 1e9))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Writes it all and gives the file to open in the other program.
@@ -110,6 +124,7 @@ fn work(p: &Project, order: &Wish, gpu: Gpu, bank: &Bank, on: &Progress, made: &
         let used = collect::only_used(&p);
         let plan = collect::plan(&used);
         on.bytes.store(plan.bytes as usize, Relaxed);
+        room(&order.folder, plan.bytes)?;
         let project = collect::collect(&used, &plan, &order.name, &order.folder, &on.copy)?;
         let dir = project.parent().unwrap_or(&order.folder).to_path_buf();
         *made = Some(dir.clone());
@@ -131,6 +146,7 @@ fn work(p: &Project, order: &Wish, gpu: Gpu, bank: &Bank, on: &Progress, made: &
     let dir = made.clone().unwrap_or(order.folder.clone());
 
     if !bakes.is_empty() {
+        room(&dir, bakes.iter().map(Bake::bytes).sum())?;
         let clips = dir.join(CLIPS);
         std::fs::create_dir(&clips).map_err(bad)?;
         let mut baked = HashMap::new();

@@ -1,4 +1,5 @@
 use super::*;
+use crate::audio::Bank;
 use crate::media::tests::{clear, counter, dir, make};
 use crate::model::fuzz::{Dice, Seeds, start, step};
 use crate::render::Gpu;
@@ -67,10 +68,17 @@ fn put(p: &mut Project, track: usize, media: Id, start: i64, len: i64, src_in: f
 
 #[test]
 fn a_clock_that_drops_leaves_out_numbers_and_no_frames() {
-    for (n, text) in [(0, "00;00;00;00"), (1799, "00;00;59;29"), (1800, "00;01;00;02"), (17981, "00;09;59;29"), (17982, "00;10;00;00"), (107_892, "01;00;00;00")] {
+    for (n, text) in [
+        (0, "00:00:00;00"),
+        (1799, "00:00:59;29"),
+        (1800, "00:01:00;02"),
+        (17981, "00:09:59;29"),
+        (17982, "00:10:00;00"),
+        (107_892, "01:00:00;00"),
+    ] {
         assert_eq!(clock(n, 30, true), text);
     }
-    assert_eq!((clock(3599, 60, true), clock(3600, 60, true)), ("00;00;59;59".into(), "00;01;00;04".into()));
+    assert_eq!((clock(3599, 60, true), clock(3600, 60, true)), ("00:00:59;59".into(), "00:01:00;04".into()));
     assert_eq!(clock(90_000 + 12, 25, false), "01:00:00:12");
 }
 
@@ -226,7 +234,15 @@ fn what_stays_here_is_said_before() {
     let id = p.id();
     p.place_above(Clip::new(id, Kind::Text(TextStyle { text: "Hello".into(), ..Default::default() }), 0, 60));
     let (cuts, lost) = read(&p, Program::Premiere);
-    assert_eq!(lost, [(Lost::Effects, vec!["Blurred".into()]), (Lost::Adjust, vec!["Adjustment layer".into()]), (Lost::Missing, vec!["a.mp4".to_string()])].into());
+    assert_eq!(
+        lost,
+        [
+            (Lost::Effects, vec!["Blurred".into()]),
+            (Lost::Adjust, vec!["Adjustment layer".into()]),
+            (Lost::Missing, vec!["a.mp4".to_string()])
+        ]
+        .into()
+    );
     assert!(matches!(&cuts.lines[0].video[2].items[0].what, What::Text(s) if s.text == "Hello"));
     // it keeps its place under its name, switched off
     let text = write(&p, Program::Premiere);
@@ -266,7 +282,66 @@ fn files_keep_the_time_their_clock_shows() {
     let text = write(&p, Program::FinalCut);
     // frames since midnight, and its own 30 on top
     assert_eq!((with(&text, "asset", "start"), with(&text, "asset-clip", "start")), (vec!["8999991/250s"], vec!["7200193/200s"]));
-    assert!(write(&p, Program::Edl).contains("10;00;01;00 10;00;02;00 00;00;00;00 00;00;01;00"));
+    assert!(write(&p, Program::Edl).contains("10:00:01;00 10:00:02;00 00:00:00;00 00:00:01;00"));
+    clear(&d);
+}
+
+#[test]
+fn what_can_not_go_along_becomes_a_file() {
+    let d = dir("exchange-bake");
+    let file = d.join("a & b.mp4");
+    let from = ["-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=4", "-f", "lavfi", "-i", "sine=d=4:r=48000"];
+    make(&[&from[..], &["-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac"]].concat(), &file);
+    let mut p = Project { w: 320, h: 180, fps: fps(25, 1), magnetic: false, linked: false, ..Default::default() };
+    let id = p.id();
+    p.media.push(Media { id, ..crate::media::probe(&file).unwrap() });
+    put(&mut p, 0, id, 0, 25, 0.0);
+    let b = put(&mut p, 0, id, 25, 25, 2.0);
+    let c = p.clip_mut(b).unwrap();
+    c.trans = Some(Trans::new("to_dissolve", 10));
+    c.add_effect(EffectKind::find("blur").unwrap());
+    c.anim(Param::Scale).v = 0.5;
+    c.anim(Param::Pan).v = -1.0;
+    let gpu = Gpu::headless().unwrap();
+    let wish = Wish { to: Program::Premiere, name: "Film".into(), folder: d.clone(), collect: true, bake: true, titles: false };
+    let seen = preview(&p, &wish, &mut renderer());
+    assert_eq!((seen.lost.clone(), seen.bakes, seen.clips), (vec![], 1, 2));
+    let off = Wish { bake: false, ..wish.clone() };
+    assert_eq!(
+        preview(&p, &off, &mut renderer()).lost,
+        [(Lost::Effects, vec!["a & b.mp4".to_string()]), (Lost::Pan, vec!["a & b.mp4".to_string()])]
+    );
+
+    let out = send(&p, &wish, gpu.clone(), &Bank::default(), &Progress::default()).unwrap();
+    let home = out.parent().unwrap();
+    assert!(out.ends_with("Film/Film.xml") && home.join("Media/a & b.mp4").is_file() && home.join("Film.rustcut").is_file());
+    let text = std::fs::read_to_string(&out).unwrap();
+    assert_eq!(all(&text, "pathurl").len(), 3, "{text}");
+    for url in all(&text, "pathurl") {
+        assert!(url.contains("/Film/Media/a%20%26%20b.mp4") || url.contains("/Film/Clips/a%20%26%20b.mp4%20"), "{url}");
+    }
+    // its picture, and the crossfade begins 5 frames before the clip
+    let film = crate::media::probe(&home.join("Clips/a & b.mp4 001.mov")).unwrap();
+    assert_eq!((film.w, film.h, film.alpha, (film.dur * 25.0).round()), (320, 180, true, 30.0));
+    assert_eq!(
+        (&all(&text, "start")[..3], &all(&text, "in")[..2], &all(&text, "out")[..2]),
+        (&["0", "20", "-1"][..], &["0", "0"][..], &["30", "30"][..])
+    );
+    // it is smaller in the file already, and only its left side is heard there
+    assert!(!text.contains("<name>Basic Motion</name>") && !text.contains("<name>Blur"));
+    let sound = crate::media::probe(&home.join("Clips/a & b.mp4 002.wav")).unwrap();
+    assert_eq!((sound.video, sound.audio, (sound.dur * 25.0).round()), (false, true, 30.0));
+
+    // nobody's files are touched, and a stop leaves nothing
+    let again =
+        send(&p, &Wish { collect: false, bake: false, ..wish.clone() }, gpu.clone(), &Bank::default(), &Progress::default()).unwrap();
+    assert_eq!(again, d.join("Film.xml"));
+    let on = Progress::default();
+    on.stop();
+    let list = || std::fs::read_dir(&d).unwrap().count();
+    let before = list();
+    assert_eq!(send(&p, &wish, gpu, &Bank::default(), &on).unwrap_err(), crate::export::CANCELLED);
+    assert_eq!(list(), before);
     clear(&d);
 }
 
@@ -294,7 +369,15 @@ fn random_projects_arrive_as_they_are() {
                     same && (!moving || near(0) && near(c.len))
                 });
                 let close: Vec<_> = line.video.iter().chain(&line.audio).flat_map(|r| &r.items).filter(|i| i.start == c.start).collect();
-                assert!(found, "{to:?}: {} at {} for {} is not there, speed {} from {}, but {close:?}", q.called(c), c.start, c.len, c.speed, c.src_in);
+                assert!(
+                    found,
+                    "{to:?}: {} at {} for {} is not there, speed {} from {}, but {close:?}",
+                    q.called(c),
+                    c.start,
+                    c.len,
+                    c.speed,
+                    c.src_in
+                );
             }
         }
     }
@@ -340,7 +423,7 @@ fn for_other_readers() {
                     "off": c.off || t.kind == TrackKind::Audio && (c.muted || c.freeze),
                     "seen": seen, "heard": m.is_some_and(|m| m.audio) && (t.kind == TrackKind::Audio || !c.muted && !c.freeze), "name": p.called(c), "file": m.is_some_and(|m| !m.is_line()), "trans": c.trans.is_some() })
             };
-            serde_json::json!({ "audio": t.kind == TrackKind::Audio, "captions": t.captions, "under": t.under, "clips": t.clips.iter().map(clip).collect::<Vec<_>>() })
+            serde_json::json!({ "audio": t.kind == TrackKind::Audio, "gone": if t.kind == TrackKind::Audio { !p.hears(t) } else { t.hide }, "captions": t.captions, "under": t.under, "clips": t.clips.iter().map(clip).collect::<Vec<_>>() })
         };
         let about = serde_json::json!({ "num": p.fps.num, "den": p.fps.den, "tracks": p.tracks.iter().map(clips).collect::<Vec<_>>() });
         std::fs::write(to.join(format!("{name}.json")), about.to_string()).unwrap();

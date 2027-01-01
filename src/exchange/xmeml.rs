@@ -102,15 +102,17 @@ fn short(v: f64) -> String {
     if s == "-0" { "0".into() } else { s.into() }
 }
 
-fn code(x: &mut Xml, fps: Fps, frame: i64, drops: bool) {
+fn code(x: &mut Xml, fps: Fps, frame: i64, drops: bool, premiere: bool) {
+    let text = clock(frame, base(fps), drops);
     x.node("timecode", &[], |x| {
         rate(x, fps);
-        x.leaf("string", clock(frame, base(fps), drops));
+        x.leaf("string", if premiere && drops { text.replace(':', ";") } else { text });
         x.leaf("frame", frame);
         x.leaf("displayformat", if drops { "DF" } else { "NDF" });
     });
 }
 
+// stays English
 impl<'a> Writer<'a> {
     fn id(&mut self) -> usize {
         self.last += 1;
@@ -127,11 +129,10 @@ impl<'a> Writer<'a> {
         let seen: Vec<Vec<usize>> = l.video.iter().map(|r| r.items.iter().map(|_| self.id()).collect()).collect();
         let (mut strips, mut above) = (vec![], 0);
         // the sounds of videos first, so each is below its picture
-        for (row, on) in l.video.iter().map(|r| (r, !r.quiet)).chain(l.audio.iter().map(|r| (r, !r.off))) {
-            let wide = row.items.iter().filter_map(|c| c.heard.as_ref()).map(|h| h.channels.len()).max();
-            if wide.is_none() && !row.items.is_empty() {
-                continue;
-            }
+        let wide = |r: &Row| r.items.iter().filter_map(|c| c.heard.as_ref()).map(|h| h.channels.len()).max();
+        let below = l.video.iter().filter(|r| wide(r).is_some()).map(|r| (r, !r.quiet));
+        for (row, on) in below.chain(l.audio.iter().map(|r| (r, !r.off))) {
+            let wide = wide(row);
             let wide = if self.premiere { wide.unwrap_or(2) } else { 1 };
             let ids = row.items.iter().map(|c| c.heard.iter().flat_map(|_| 0..wide).map(|_| self.id()).collect()).collect();
             strips.push(Strip { row, on, wide, above, ids });
@@ -141,7 +142,7 @@ impl<'a> Writer<'a> {
             x.leaf("name", &l.name);
             x.leaf("duration", l.len);
             rate(x, l.fps);
-            code(x, l.fps, 0, l.drops());
+            code(x, l.fps, 0, l.drops(), self.premiere);
             x.node("media", &[], |x| {
                 x.node("video", &[], |x| {
                     x.node("format", &[], |x| picture(x, l.fps, l.size));
@@ -223,7 +224,9 @@ impl<'a> Writer<'a> {
                 for (i, c) in s.row.items.iter().enumerate() {
                     let Some(h) = &c.heard else { continue };
                     // one channel comes out of both speakers, of three and more each has its own
-                    let Some(channel) = h.channels.get(n).or(h.channels.first().filter(|_| h.channels.len() == 1 && n < 2)) else { continue };
+                    let Some(channel) = h.channels.get(n).or(h.channels.first().filter(|_| h.channels.len() == 1 && n < 2)) else {
+                        continue;
+                    };
                     if h.turn != (0, 0) {
                         self.fade(x, l, c, h.turn, true);
                     }
@@ -334,7 +337,7 @@ impl<'a> Writer<'a> {
             x.leaf("pathurl", address(&f.path, "localhost"));
             rate(x, fps);
             x.leaf("duration", if f.still { self.stills[n] } else { count(f.len) });
-            code(x, fps, count(f.begins), f.drops);
+            code(x, fps, count(f.begins), f.drops, self.premiere);
             x.node("media", &[], |x| {
                 if f.video {
                     x.node("video", &[], |x| picture(x, fps, f.size));
@@ -471,13 +474,21 @@ impl<'a> Writer<'a> {
         x.node("transitionitem", &[], |x| {
             x.leaf("start", c.start - before);
             x.leaf("end", c.start + after);
-            x.leaf("alignment", if before == 0 { "start" } else if after == 0 { "end" } else { "center" });
+            x.leaf(
+                "alignment",
+                if before == 0 {
+                    "start"
+                } else if after == 0 {
+                    "end"
+                } else {
+                    "center"
+                },
+            );
             if self.premiere {
                 x.leaf("cutPointTicks", (l.fps.secs(c.start) * TICKS).round() as i64);
             }
             rate(x, l.fps);
-            let (name, id) =
-                if sound { ("Cross Fade (+3dB)", "KGAudioTransCrossFade3dB") } else { ("Cross Dissolve", "Cross Dissolve") };
+            let (name, id) = if sound { ("Cross Fade (+3dB)", "KGAudioTransCrossFade3dB") } else { ("Cross Dissolve", "Cross Dissolve") };
             x.node("effect", &[], |x| {
                 x.leaf("name", name);
                 x.leaf("effectid", id);
@@ -575,6 +586,7 @@ fn effect(x: &mut Xml, (name, id, kind): (&str, &str, &str), sound: bool, inside
 }
 
 /// the text generator of Final Cut Pro 7
+// stays English
 fn letters(x: &mut Xml, l: &Cut, s: &TextStyle, look: &Look) {
     let parameter = |x: &mut Xml, id: &str, name: &str, v: &str| {
         x.node("parameter", &[], |x| {
