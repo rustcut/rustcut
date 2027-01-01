@@ -34,8 +34,8 @@ impl Value {
             Value::Playhead => t!("Playhead").into(),
             Value::Speed => t!("Playing speed").into(),
             Value::Zoom => t!("Zoom of the timeline").into(),
-            Value::Chosen => t!("The chosen value").into(),
-            Value::Master => t!("Volume of everything").into(),
+            Value::Chosen => t!("Value chosen in the details").into(),
+            Value::Master => t!("Master volume").into(),
             Value::Track(n) => tf!("Volume of mixer track {n}"),
         }
     }
@@ -44,7 +44,7 @@ impl Value {
             Value::Playhead => t!("An endless knob goes frame by frame, a stick runs through the video, a fader is the whole video"),
             Value::Speed => t!("For a stick or the ring of a jog wheel: the further, the faster, in both directions"),
             Value::Zoom => "",
-            Value::Chosen => t!("Click the name of a value in the details, and the knob turns that one"),
+            Value::Chosen => t!("Click a value in the details, and the knob turns that one"),
             Value::Master => "",
             Value::Track(_) => "",
         }

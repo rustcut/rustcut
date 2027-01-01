@@ -5,7 +5,7 @@ use crate::devices::{Device, Kind, Move, Trouble};
 use crate::lang;
 use crate::ui::settings::{GROUPS, Section, go};
 use crate::ui::widgets::{elided, fold, icons, seen};
-use crate::ui::{Action, Editor};
+use crate::ui::{Action, Editor, mixer};
 use eframe::egui::{self, Align, DragValue, Key, Layout, RichText, Sense, TextEdit, Ui, vec2};
 use std::time::Duration;
 
@@ -179,6 +179,11 @@ fn line(ed: &mut Editor, ui: &mut Ui, does: Does, name: &str, about: &str) {
             (b, name, lit)
         })
         .collect();
+    // which one that is now
+    let track = match does {
+        Does::Turn(Value::Track(n)) => mixer::faders(&ed.p).get(n as usize - 1).and_then(|i| ed.p.strip(*i)).map(|t| t.name.clone()),
+        _ => None,
+    };
     let any = ed.devices.there.iter().any(|t| t.device.trouble.is_none());
     let learning = ed.devices.learning.as_ref().filter(|l| l.0.does == does).map(|l| l.0.hint);
     let (mut change, mut pressed) = (None, false);
@@ -188,6 +193,9 @@ fn line(ed: &mut Editor, ui: &mut Ui, does: Does, name: &str, about: &str) {
             let r = ui.add(egui::Label::new(name).truncate());
             if !about.is_empty() {
                 r.on_hover_text(about);
+            }
+            if let Some(track) = &track {
+                ui.add(egui::Label::new(RichText::new(seen(&lang::given(track))).color(theme::DIM)).truncate());
             }
         },
         |ui| {

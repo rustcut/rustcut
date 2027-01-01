@@ -162,7 +162,9 @@ pub fn tick(ed: &mut Editor) {
     push(ed);
     repeat(ed);
     let now = Instant::now();
-    ed.devices.turn.take_if(|t| t.until <= now);
+    if ed.devices.turn.take_if(|t| t.until <= now).is_some_and(|t| t.edits) {
+        ed.commit(); // also while somebody writes, when `settle` waits
+    }
     if let Some(t) = &ed.devices.turn {
         ed.ctx.request_repaint_after(t.until - now);
     }
@@ -228,11 +230,11 @@ fn did(ed: &mut Editor, key: Key, what: Move) {
         }
         (Does::Turn(v), Move::At(at)) => match b.how {
             How::Stick => pushed(ed, key, (at - 0.5) * 2.0, b, true),
-            _ if !may(ed, looks(does)) => _ = ed.devices.stood.insert(key, at),
+            _ if !may(ed, does) => _ = ed.devices.stood.insert(key, at),
             How::Endless | How::Endless64 => turn::by(ed, &key, &b, v, b.how.steps(at)),
             _ => turn::to(ed, &key, &b, v, at),
         },
-        (Does::Turn(v), Move::Turn(n)) if may(ed, looks(does)) => turn::by(ed, &key, &b, v, n),
+        (Does::Turn(v), Move::Turn(n)) if may(ed, does) => turn::by(ed, &key, &b, v, n),
         (Does::Turn(_), Move::Push(at)) => {
             let sure = !key.1.starts_with("pad");
             pushed(ed, key, at, b, sure)
@@ -246,7 +248,7 @@ fn press(ed: &mut Editor, key: Key, a: Action, now: Instant) {
     if twin.is_some_and(|(k, at)| k.1 == key.1 && k.0 != key.0 && now.saturating_duration_since(at) < TWIN) {
         return;
     }
-    if !may(ed, looks(Does::Act(a))) {
+    if !may(ed, Does::Act(a)) {
         return;
     }
     if keys::repeats(a) {
@@ -262,7 +264,7 @@ fn repeat(ed: &mut Editor) {
     let now = Instant::now();
     let due: Vec<(Key, Action)> = ed.devices.held.iter().filter(|h| h.1.1 <= now).map(|h| (h.0.clone(), h.1.0)).collect();
     for (key, a) in due {
-        if may(ed, looks(Does::Act(a))) {
+        if may(ed, Does::Act(a)) {
             ed.act(a);
             ed.devices.held.entry(key).and_modify(|h| h.1 = now + AGAIN);
         } else {
@@ -301,7 +303,7 @@ fn push(ed: &mut Editor) {
     }
     let mut speed = 0.0;
     for (key, part, b, v) in most.into_values() {
-        if part == 0.0 || !may(ed, looks(Does::Turn(v))) {
+        if part == 0.0 || !may(ed, Does::Turn(v)) {
             continue;
         }
         ed.ctx.request_repaint();
@@ -321,7 +323,7 @@ fn push(ed: &mut Editor) {
     }
 }
 
-/// True for what only looks and listens, and may be done while somebody writes: a pedal that plays is made for that.
+/// True for what only looks and listens.
 fn looks(does: Does) -> bool {
     use Action::*;
     match does {
@@ -349,15 +351,17 @@ fn looks(does: Does) -> bool {
     }
 }
 
-/// Whether a device may do something now. Nothing behind a question, in the settings, or while the mouse holds something, and what
-/// changes the project also not while somebody writes, or a window or a menu is open.
-fn may(ed: &Editor, looks: bool) -> bool {
+/// Whether a device may do this now. Nothing behind a question, in the settings, or while the mouse holds something. What changes the
+/// project also not while a window or a menu is open, and no button cuts while somebody writes. One that plays may: pedals are
+/// made for that.
+fn may(ed: &Editor, does: Does) -> bool {
     let ctx = &ed.ctx;
     let asks = ctx.memory(|m| m.top_modal_layer().is_some()) || keys::RECORDING.load(Ordering::Relaxed);
     if !ed.devices.front || asks || ed.show_settings || ed.files.start.open || ctx.input(|i| i.pointer.any_down()) {
         return false;
     }
-    looks || !ctx.text_edit_focused() && !egui::Popup::is_any_open(ctx) && !widgets::window_open(ctx)
+    let writes = matches!(does, Does::Act(_)) && ctx.text_edit_focused();
+    looks(does) || !writes && !egui::Popup::is_any_open(ctx) && !widgets::window_open(ctx)
 }
 
 /// Ends with a new assignment once it is clear what was moved.
@@ -397,21 +401,17 @@ fn does_name(does: Does) -> String {
     }
 }
 
-/// On a row of the details: a click on its name chooses it for the knob, and the chosen one has a line. Nothing without such a knob.
-pub fn mark(ed: &mut Editor, ui: &Ui, line: Rect, sel: &Sel, slots: &[Slot]) {
-    let Some(&first) = slots.first() else { return };
+/// On the place of a value in the details: a click chooses it for the knob, and the chosen one has a line. Nothing without such a knob.
+pub fn mark(ed: &mut Editor, ui: &Ui, rect: Rect, sel: &Sel, s: Slot) {
     if !ed.settings.devices || !ed.settings.controls.iter().any(|b| b.does == Some(Does::Turn(Value::Chosen))) {
         return;
     }
-    let name = line.with_max_x(line.left() + crate::ui::inspector::row::label(line.width()));
-    if ui.rect_contains_pointer(name) && ui.input(|i| i.pointer.primary_clicked()) {
-        ed.devices.choose(sel, first);
+    if ui.rect_contains_pointer(rect) && ui.input(|i| i.pointer.primary_clicked()) {
+        ed.devices.choose(sel, s);
     }
-    let mine = |c: &(Slot, Id)| {
-        sel.clips().next().is_some_and(|f| ed.p.clip(c.1).and_then(|o| f.like(o, c.0)).is_some_and(|s| slots.contains(&s)))
-    };
-    if ed.devices.chosen.as_ref().is_some_and(mine) {
-        ui.painter().vline(line.left() - 4.0, line.y_range().shrink(3.0), Stroke::new(2.0, theme::accent()));
+    let here = |c: &(Slot, Id)| sel.clips().next()?.like(ed.p.clip(c.1)?, c.0);
+    if ed.devices.chosen.as_ref().and_then(here) == Some(s) {
+        ui.painter().vline(rect.left() - 3.0, rect.y_range().shrink(2.0), Stroke::new(2.0, theme::accent()));
     }
 }
 

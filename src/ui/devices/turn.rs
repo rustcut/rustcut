@@ -45,7 +45,7 @@ fn target(ed: &Editor, v: Value) -> Result<Target, &'static str> {
             Target::Strip(*faders.get(n.max(1) as usize - 1).ok_or(t!("The mixer has no such track yet"))?)
         }
         Value::Chosen => {
-            let none = t!("Click the name of a value in the details first");
+            let none = t!("Click a value in the details first");
             let (slot, of) = ed.devices.chosen.ok_or(none)?;
             let sel = inspector::chosen(ed);
             let (first, from) = (sel.clips().next().ok_or(none)?, ed.p.clip(of).ok_or(none)?);
@@ -150,8 +150,11 @@ fn edits(v: Value) -> bool {
 
 /// Shows the value and keeps the turn open. One of something else ends first, so each is a step of its own.
 fn hold(ed: &mut Editor, key: &Key, v: Value, g: &Grip, hand: Option<f32>, change: impl FnOnce(&mut Editor)) {
-    if ed.devices.turn.as_ref().is_some_and(|t| t.edits && t.what != g.what) {
-        ed.commit();
+    if edits(v) && ed.devices.turn.as_ref().is_none_or(|t| !t.edits || t.what != g.what) {
+        ed.commit(); // what was typed meanwhile, or turned with another knob
+    }
+    if v == Value::Chosen && ed.ctx.text_edit_focused() {
+        ed.ctx.memory_mut(|m| m.stop_text_input()); // the number that was clicked on shows what is being typed
     }
     change(ed);
     let now = grip(ed, v);
@@ -179,6 +182,12 @@ pub fn to(ed: &mut Editor, key: &Key, b: &Bind, v: Value, x: f32) {
         Err(why) => return nothing(ed, v, why),
     };
     let held = ed.devices.grips.get(key).is_some_and(|h| h.0 == g.what && (h.1 - g.at).abs() < 0.003);
+    // worn ones say a neighbour now and then, without any hand on them
+    let turning = ed.devices.turn.as_ref().is_some_and(|t| t.what == g.what);
+    if held && !turning && last.is_some_and(|l| (l - x).abs() < 1.5 / 127.0) {
+        ed.devices.stood.extend(last.map(|l| (key.clone(), l)));
+        return;
+    }
     let past = last.is_some_and(|l| (l - g.at) * (x - g.at) <= 0.0);
     if held || past || (x - g.at).abs() <= CLOSE {
         hold(ed, key, v, &g, None, |ed| put(ed, v, x, g.home));

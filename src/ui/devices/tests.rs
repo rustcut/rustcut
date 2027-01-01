@@ -178,6 +178,40 @@ fn a_fader_that_was_moved_behind_our_back_does_not_jump() {
 }
 
 #[test]
+fn a_worn_fader_changes_nothing_by_itself() {
+    let mut w = Window::new();
+    let [loud, _] = sounds(&w);
+    w.bind(7, Value::Track(1), How::Knob);
+    w.knob(7, 104);
+    w.knob(7, 100);
+    w.pause();
+    let (was, steps) = (w.db(loud), w.steps());
+    for at in [101, 100, 99, 101, 100] {
+        w.knob(7, at);
+        w.pause();
+    }
+    assert_eq!((w.db(loud), w.steps()), (was, steps));
+    w.knob(7, 98);
+    assert!(w.db(loud) < was);
+}
+
+#[test]
+fn what_is_typed_and_what_is_turned_are_two_steps() {
+    let mut w = Window::new();
+    w.bind(1, Value::Master, How::Endless);
+    w.typing = true;
+    (0..3).for_each(|_| w.frame(vec![]));
+    w.ed.edit().tracks[0].name = "typed".into();
+    w.frame(vec![]);
+    assert_eq!(w.steps(), 0);
+    w.knob(1, 127);
+    w.knob(1, 127);
+    assert_eq!(w.steps(), 1);
+    w.pause();
+    assert_eq!(w.steps(), 2);
+}
+
+#[test]
 fn undo_in_the_middle_of_a_turn_takes_all_of_it_back() {
     let mut w = Window::new();
     let [loud, _] = sounds(&w);

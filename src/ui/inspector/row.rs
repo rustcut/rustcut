@@ -446,7 +446,6 @@ pub fn keys<S: Into<Slot> + Copy>(ed: &mut Editor, ui: &mut Ui, rect: Rect, line
         return;
     }
     drive::show(ed, ui, sel, &slots);
-    crate::ui::devices::mark(ed, ui, line, sel, &slots);
     let mine = |c: &Clip| -> Vec<Slot> { slots.iter().filter_map(|s| c.like(first, *s)).collect() };
     let anims = |c: &Clip| -> Vec<Anim> { mine(c).into_iter().filter_map(|s| c.anim_at(s)).cloned().collect() };
     let mut frames: Vec<i64> = vec![];
