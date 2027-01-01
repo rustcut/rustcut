@@ -802,7 +802,7 @@ impl Project {
     }
 
     /// Where something happens in a clip: on every so manieth beat, on one at least, or in its middle while no beats are known.
-    fn hits(&self, c: &Clip, every: u8) -> Vec<i64> {
+    pub(super) fn hits(&self, c: &Clip, every: u8) -> Vec<i64> {
         let (low, high) = (c.len * 12 / 100, c.len * 88 / 100);
         let inside = |n: usize| {
             let all = self.beat_frames(&BTreeSet::new(), n);
