@@ -2756,8 +2756,8 @@ msgstr "Bavures"
 msgid "Noise"
 msgstr "Bruit"
 
-msgid "Tracking"
-msgstr "Tracking"
+msgid "Tape slip"
+msgstr "Tracking bande"
 
 msgid "Old screen"
 msgstr "Vieil écran"
@@ -11403,6 +11403,9 @@ msgid "Space around"
 msgstr "Marge autour"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "Tracking"
 
 msgid "Follow a thing"
 msgstr "Suivre un objet"

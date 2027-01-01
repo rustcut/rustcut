@@ -2756,7 +2756,7 @@ msgstr "Ausbluten"
 msgid "Noise"
 msgstr "Rauschen"
 
-msgid "Tracking"
+msgid "Tape slip"
 msgstr "Spurlage"
 
 msgid "Old screen"
@@ -11403,6 +11403,9 @@ msgid "Space around"
 msgstr "Rand drumherum"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "Tracking"
 
 msgid "Follow a thing"
 msgstr "Objekt verfolgen"

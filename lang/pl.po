@@ -2756,8 +2756,8 @@ msgstr "Rozlewanie"
 msgid "Noise"
 msgstr "Szum"
 
-msgid "Tracking"
-msgstr "Tracking"
+msgid "Tape slip"
+msgstr "Tracking taśmy"
 
 msgid "Old screen"
 msgstr "Stary ekran"
@@ -11404,6 +11404,9 @@ msgstr "Margines wokół"
 
 # ---------- ui/inspector/trace.rs ----------
 
+msgid "Tracking"
+msgstr "Tracking"
+
 msgid "Follow a thing"
 msgstr "Śledź obiekt"
 
@@ -11468,7 +11471,7 @@ msgid "Keep in view"
 msgstr "Trzymaj w kadrze"
 
 msgid "Make it upright"
-msgstr "Wyprostuj"
+msgstr "Zmień na pionowy"
 
 msgid "The clip moves smoothly so that this stays in the picture. Its position sets where on the canvas"
 msgstr "Klip porusza się płynnie, żeby to zostało w obrazie. Jego pozycja ustala, gdzie na płótnie"
