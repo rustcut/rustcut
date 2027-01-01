@@ -94,6 +94,15 @@ impl Viewer {
         }
     }
 
+    /// Once per frame: what its decoders should get ready for.
+    pub fn decoders(&mut self, proxies: &crate::media::Proxies, always: bool) {
+        if let Some(r) = &mut self.renderer {
+            r.pool.close_unused(Duration::from_secs(3));
+            r.pool.step = if self.held { 0 } else { self.rate as i64 };
+            r.pool.use_proxies(proxies, always);
+        }
+    }
+
     /// Our own copy of `preview::Screen::draw`, for another renderer and project.
     pub fn draw(
         &mut self,
@@ -187,12 +196,8 @@ impl Editor {
             self.ctx.request_repaint();
         }
 
+        self.viewer.decoders(&self.proxies, self.settings.proxies == UseProxies::Always);
         let v = &mut self.viewer;
-        if let Some(r) = &mut v.renderer {
-            r.pool.close_unused(Duration::from_secs(3));
-            r.pool.step = if v.held { 0 } else { v.rate as i64 };
-            r.pool.use_proxies(&self.proxies, self.settings.proxies == UseProxies::Always);
-        }
         if let Some(p) = v.p.clone().filter(|_| v.rate != 0.0) {
             if v.held && !self.ctx.input(|i| i.pointer.any_down()) {
                 self.source_seek(self.viewer.at);
@@ -299,6 +304,7 @@ impl Editor {
     pub(in crate::ui) fn source_halt(&mut self) {
         self.freesound.halt();
         self.voice.halt();
+        self.highlights.halt();
         self.viewer.at = self.source_head();
         self.viewer.rate = 0.0;
     }

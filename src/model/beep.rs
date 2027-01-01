@@ -30,7 +30,7 @@ const ROOTS: [(&str, &str); 2] = [
 ];
 
 /// Is this a swear word? `latin`: also look for all of the English ones, "dick" is an ordinary word of German.
-fn swears(word: &str, latin: bool) -> bool {
+pub(super) fn swears(word: &str, latin: bool) -> bool {
     let is = |list: &str, w: &str| {
         list.split_whitespace().any(|x| match (x.strip_prefix('*'), x.strip_suffix('*')) {
             (Some(x), _) => w.contains(x.trim_end_matches('*')),

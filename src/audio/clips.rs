@@ -4,6 +4,7 @@ use crate::audio::*;
 use crate::model::*;
 use crate::plugins::Need;
 use std::collections::HashMap;
+use std::sync::Arc;
 
 /// clip edges with silence next to them, and those where words were cut out, fade this many samples: a cut through a wave clicks
 const EDGE: i64 = 128;
@@ -130,10 +131,23 @@ struct Source<'a> {
     side: Channel,
     /// channel of the file and speaker, for more than plain stereo
     wide: Vec<(usize, usize)>,
+    /// the song it is a part of, and how much later in it this begins
+    lead: Option<(Sound<'a>, f64)>,
+}
+
+/// The song that a file is a part of, for a clip whose sound is put together anew. See `PartOf`
+pub(super) fn song_of_part<'a>(p: &'a Project, m: &Media, c: &Clip) -> Option<(&'a Media, Heard, f64)> {
+    let part = m.song.filter(|_| c.pitch() == Pitch::Kept)?;
+    let song = p.media(part.media).filter(|m| m.audio)?;
+    Some((song, Heard { sound: part.sound, ..Heard::plain() }, part.from * SR as f64))
+}
+fn lead_of(p: &Project, bank: &Bank, m: &Media, c: &Clip) -> Option<(Arc<Pcm>, f64)> {
+    let (song, how, later) = song_of_part(p, m, c)?;
+    Some((bank.start(p, song, how, &[])?, later))
 }
 
 impl<'a> Source<'a> {
-    fn new(p: &Project, c: &Clip, pcm: &'a Pcm, hidden: &'a [(i64, i64)]) -> Source<'a> {
+    fn new(p: &Project, c: &Clip, pcm: &'a Pcm, hidden: &'a [(i64, i64)], lead: &'a Option<(Arc<Pcm>, f64)>) -> Source<'a> {
         let n = pcm.channels;
         let wide = if !c.route.is_empty() {
             let mono = p.speakers == Speakers::Mono;
@@ -152,7 +166,8 @@ impl<'a> Source<'a> {
         } else {
             vec![]
         };
-        Source { sound: Sound { all: pcm.all(), channels: n, hidden }, side: c.side, wide }
+        let lead = lead.as_ref().map(|(s, later)| (Sound { all: s.all(), channels: s.channels, hidden: &[] }, *later));
+        Source { sound: Sound { all: pcm.all(), channels: n, hidden }, side: c.side, wide, lead }
     }
     fn plain(&self) -> bool {
         self.sound.channels == 2 && self.wide.is_empty()
@@ -179,7 +194,7 @@ impl<'a> Source<'a> {
             let piece = |j: f64| &pieces[pieces.partition_point(|x| x.from as f64 <= j).max(1) - 1];
             let part = &mut out[(a - at) as usize * n..(b - at) as usize * n];
             // in the order it is heard, which is the other way round when it is played backwards
-            voice.fill(self.sound, if way < 0 { 1 - b } else { a }, part, |x| piece(x * way as f64).place(x * way as f64));
+            voice.fill(self.sound, self.lead, if way < 0 { 1 - b } else { a }, part, |x| piece(x * way as f64).place(x * way as f64));
             if way < 0 {
                 let all = part.len() / n;
                 (0..all / 2).for_each(|i| (0..n).for_each(|c| part.swap(i * n + c, (all - 1 - i) * n + c)));
@@ -315,7 +330,7 @@ pub fn beeps(p: &Project, track: &Track, bank: &Bank, (at, way): (i64, i64), out
         let Some(m) = p.media_of(c).filter(|m| m.hides() && p.sounds(c)) else { continue };
         let hidden = m.hidden(c.sound, c.side);
         let Some(pcm) = bank.start(p, m, Heard::mixed(p, m, c), &c.repairs) else { continue };
-        let (source, piece) = (Source::new(p, c, &pcm, &hidden), Piece::new(p, track, i));
+        let (source, piece) = (Source::new(p, c, &pcm, &hidden, &None), Piece::new(p, track, i));
         let mut loud = (usize::MAX, 0.0);
         piece.each(at, |j, g| {
             let Some((n, much)) = source.sound.beep(piece.place(j as f64)) else { return };
@@ -388,7 +403,8 @@ impl ClipChains {
                 continue;
             };
             let hidden = m.hidden(c.sound, c.side);
-            let source = Source::new(p, c, &pcm, &hidden);
+            let lead = lead_of(p, bank, m, c);
+            let source = Source::new(p, c, &pcm, &hidden, &lead);
             *pairs = (*pairs).max(source.pairs());
             let voice = self.voices.entry(pieces[0].c.id).or_default();
             voice.1 = true;
@@ -447,7 +463,8 @@ impl ClipChains {
             return true;
         };
         let hidden = m.hidden(head.sound, head.side);
-        let source = Source::new(p, head, &pcm, &hidden);
+        let lead = lead_of(p, bank, m, head);
+        let source = Source::new(p, head, &pcm, &hidden, &lead);
         // the settings are those of the clip that is heard
         let now = pieces.iter().rev().find(|x| x.from <= at).unwrap_or(&pieces[0]).c;
         let effects = &now.sound_effects;

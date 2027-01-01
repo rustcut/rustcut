@@ -149,6 +149,17 @@ msgstr "无法写入 {}：{}"
 msgid "This folder has too many files in it."
 msgstr "这个文件夹里的文件太多了。"
 
+# ---------- audio/split.rs ----------
+
+msgid "The song could not be split: {e}"
+msgstr ""
+
+msgid "the graphics card is not responding"
+msgstr "显卡没有响应"
+
+msgid "The song is not in the project any more"
+msgstr ""
+
 # ---------- capture/film.rs ----------
 
 msgid "Windows Graphics Capture"
@@ -855,6 +866,15 @@ msgstr "EdgeTAM，Meta 出品"
 msgid "Finds what you click on in a video, and follows it"
 msgstr "找到你在视频里点击的东西，并跟踪它"
 
+msgid "Stem Fission, by Meta, file 1 of 2"
+msgstr ""
+
+msgid "Splits a song into voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Stem Fission, by Meta, file 2 of 2"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "另一个 rustcut 窗口正在下载它"
 
@@ -1046,6 +1066,25 @@ msgstr ""
 msgid "Slot"
 msgstr "空位"
 
+msgid "Drums"
+msgstr "鼓"
+
+msgid "Bass"
+msgstr "低音"
+
+msgctxt "name"
+msgid "Rest"
+msgstr ""
+
+msgid "Rest"
+msgstr "剩余部分"
+
+msgid "Highlight"
+msgstr ""
+
+msgid "Highlights"
+msgstr "高光"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1056,6 +1095,11 @@ msgstr "你的显卡读不了一个视频，现在改由处理器处理。详情
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "你的显卡读不了一个 {name} 视频，现在改由处理器处理。详情见“设置 > 检查这台电脑”"
+
+# ---------- media/highlights.rs ----------
+
+msgid "{} could not be read"
+msgstr "无法读取 {}"
 
 # ---------- media/lacks.rs ----------
 
@@ -1153,11 +1197,6 @@ msgstr "WebP 动图需要更新版本的 ffmpeg"
 
 msgid "this is not a video, sound or picture, or it is damaged"
 msgstr "这不是视频、声音或图片，或者已经损坏"
-
-# ---------- media/scenes.rs ----------
-
-msgid "{} could not be read"
-msgstr "无法读取 {}"
 
 # ---------- media/things/mod.rs ----------
 
@@ -2055,9 +2094,6 @@ msgstr "镜头模糊"
 
 msgid "bokeh defocus depth camera aperture dof"
 msgstr "散景 虚化 景深 光圈 失焦 背景虚化"
-
-msgid "Highlights"
-msgstr "高光"
 
 msgid "Shape"
 msgstr "形状"
@@ -4315,9 +4351,6 @@ msgstr "已完成"
 msgid "Bar"
 msgstr "条形"
 
-msgid "Rest"
-msgstr "剩余部分"
-
 msgid "Timer"
 msgstr "计时器"
 
@@ -5342,9 +5375,6 @@ msgstr "低音与光泽"
 
 msgid "Gentle"
 msgstr "轻柔"
-
-msgid "Drums"
-msgstr "鼓"
 
 msgid "Loud"
 msgstr "响亮"
@@ -6529,9 +6559,6 @@ msgstr "rustcut 已关闭"
 msgid "Speech recognition has stopped: {e}"
 msgstr "语音识别已停止：{e}"
 
-msgid "the graphics card is not responding"
-msgstr "显卡没有响应"
-
 # ---------- speech/mod.rs ----------
 
 msgid "Afrikaans"
@@ -6998,6 +7025,9 @@ msgstr "在播放头处分割"
 msgid "Split at scene changes"
 msgstr "按场景切换分割"
 
+msgid "Find highlights"
+msgstr ""
+
 msgid "Trim start to playhead"
 msgstr "将开头修剪到播放头"
 
@@ -7024,6 +7054,9 @@ msgstr "拆分声音轨道"
 
 msgid "Separate left and right"
 msgstr "拆分左右声道"
+
+msgid "Split the song"
+msgstr ""
 
 msgid "Ungroup"
 msgstr "取消编组"
@@ -7439,6 +7472,9 @@ msgstr "剪 切 剪刀 添加剪辑点 分割"
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "场景检测 镜头 检测 成片 自动切分"
 
+msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+msgstr ""
+
 msgid "razor knife scissors tool"
 msgstr "剃刀 刀片 剪刀 工具"
 
@@ -7468,6 +7504,9 @@ msgstr "取消链接 分离 提取音频"
 
 msgid "audio channels unlink"
 msgstr "音频声道 取消链接"
+
+msgid "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing"
+msgstr ""
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "试镜 备选 选择器 替代版本 堆叠 最佳 尝试"
@@ -9419,6 +9458,155 @@ msgstr "来自文件，用到它的项目会一并带上"
 msgid "From a file. It may not be passed on, so projects only remember its name"
 msgstr "来自文件。它不允许转发，所以项目只记录名称"
 
+# ---------- ui/highlights.rs ----------
+
+msgid "Select a long recording first, on the timeline or in the library"
+msgstr ""
+
+msgid "{} is missing"
+msgstr ""
+
+msgid "Stop looking for highlights"
+msgstr ""
+
+msgid "Highlights {percent}%"
+msgstr ""
+
+msgid "Show the window again"
+msgstr ""
+
+msgid "Highlights are ready"
+msgstr ""
+
+msgid "Listening and looking"
+msgstr ""
+
+msgid "{} left"
+msgstr "剩余 {}"
+
+msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
+msgstr ""
+
+msgid "You can close this window and keep editing, the bar at the top shows how far it is."
+msgstr ""
+
+msgid "Nothing stands out. It's about equally loud and lively all the way through."
+msgstr ""
+
+msgid "What goes on all the time, like music or a loud game, doesn't count."
+msgstr ""
+
+msgid "{} s"
+msgstr ""
+
+msgid "1 chosen, {}"
+msgstr ""
+
+msgid "{} chosen, {}"
+msgstr ""
+
+msgid "Upright 9:16"
+msgstr ""
+
+msgid "For Shorts, Reels and TikTok"
+msgstr ""
+
+msgid "All of it, blurred behind"
+msgstr ""
+
+msgid "The middle fills it"
+msgstr ""
+
+msgid "Onto the timeline, in the order of the recording"
+msgstr ""
+
+msgid "On a new timeline, as the open one has another shape"
+msgstr ""
+
+msgid "Behind everything on the timeline, in the order of the recording"
+msgstr ""
+
+msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
+msgstr ""
+
+msgid "On the recording on the timeline, nothing is cut"
+msgstr ""
+
+msgid "One for each, to finish and export them as separate videos"
+msgstr ""
+
+msgid "A timeline each"
+msgstr ""
+
+msgid "One after another"
+msgstr ""
+
+msgid "Only markers"
+msgstr ""
+
+msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
+msgstr ""
+
+msgid "Recognise speech"
+msgstr "识别语音"
+
+msgid "All of the recording"
+msgstr ""
+
+msgid "loud"
+msgstr ""
+
+msgid "raised voice"
+msgstr ""
+
+msgid "like laughter"
+msgstr ""
+
+msgid "movement"
+msgstr ""
+
+msgid "Highlight {}"
+msgstr ""
+
+msgid "Choose {}"
+msgstr ""
+
+msgid "Play {}"
+msgstr ""
+
+msgid "The file is missing"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Play this part"
+msgstr ""
+
+msgid "{} to {}"
+msgstr "{} 到 {}"
+
+msgid "Back to the suggested start and end"
+msgstr ""
+
+msgid "The clips have changed in the meantime, try again"
+msgstr "片段在此期间有改动，请再试一次"
+
+msgid "Kept as parts of the file: {n}. They are in the Source panel"
+msgstr ""
+
+msgid "Markers put on the recording: {n}"
+msgstr ""
+
+msgid "Highlights put on the timeline: {}"
+msgstr ""
+
+msgid "They are on a timeline of their own, the other one stays as it was"
+msgstr ""
+
+msgid "New timelines in the library: {}. This is the first one"
+msgstr ""
+
 # ---------- ui/history.rs ----------
 
 msgid "Nothing has been changed yet"
@@ -9639,9 +9827,6 @@ msgstr "回落时间"
 
 msgid "How loud it is"
 msgstr "响度"
-
-msgid "Bass"
-msgstr "低音"
 
 msgid "Kick and bass, below 160 Hz"
 msgstr "底鼓和低音，160 Hz 以下"
@@ -12669,9 +12854,6 @@ msgstr "正在分析"
 msgid "How far a hit has to stand out"
 msgstr "鼓点要多突出才算"
 
-msgid "{} to {}"
-msgstr "{} 到 {}"
-
 msgid "{hz:.0} Hz"
 msgstr "{hz:.0} Hz"
 
@@ -14124,9 +14306,6 @@ msgstr "选区内有多条轨道有声音。请先选中带人声的片段"
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "这里没有空隙。右键点击两个片段之间的空隙，或标记应该安静的部分"
 
-msgid "The clips have changed in the meantime, try again"
-msgstr "片段在此期间有改动，请再试一次"
-
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -15106,9 +15285,6 @@ msgstr "放大并换色"
 msgid "You can close this window and keep editing. The captions appear when it is done."
 msgstr "可以关闭这个窗口继续剪辑。完成后字幕会出现。"
 
-msgid "{} left"
-msgstr "剩余 {}"
-
 msgid "{text}. It hears {n}"
 msgstr "{text}。听到的语言：{n}"
 
@@ -15131,9 +15307,6 @@ msgstr "所有文件都分析过了。搜索能找到里面说过的话"
 
 msgid "Files to listen to: {n}, with {} of sound. Then the search finds every sentence in them."
 msgstr "待分析文件：{n} 个，声音共 {}。完成后可以搜索到其中的每一句话。"
-
-msgid "Recognise speech"
-msgstr "识别语音"
 
 msgid "File {n} of {}: {name}"
 msgstr "第 {n} 个文件，共 {} 个：{name}"
@@ -15160,6 +15333,95 @@ msgstr "添加到“我的词汇”"
 
 msgid "Names and terms, the list is in the settings"
 msgstr "名称和术语，列表在设置里"
+
+# ---------- ui/split.rs ----------
+
+msgid "Four parts"
+msgstr ""
+
+msgid "Voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Voice and music"
+msgstr ""
+
+msgid "Two parts, to set how loud each is"
+msgstr ""
+
+msgid "Only the voice"
+msgstr ""
+
+msgid "For a remix or to understand the words"
+msgstr ""
+
+msgid "Only the music"
+msgstr ""
+
+msgid "To sing or speak over it"
+msgstr ""
+
+msgid "Select a clip with sound first"
+msgstr ""
+
+msgid "Splitting {part:.0}%"
+msgstr ""
+
+msgid "Splits a song into its parts. Click to see more"
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
+msgstr ""
+
+msgid "Writing the files"
+msgstr ""
+
+msgid "Listening to the first seconds"
+msgstr ""
+
+msgid "You can close this window and keep editing. The parts appear when it is done."
+msgstr ""
+
+msgid "What the clip uses, {}"
+msgstr ""
+
+msgid "The whole file, {}"
+msgstr ""
+
+msgid "Then the clips can be made longer afterwards"
+msgstr ""
+
+msgid "It takes about {time} on this computer. You can keep editing meanwhile."
+msgstr ""
+
+msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
+msgstr ""
+
+msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
+msgstr ""
+
+msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs"
+msgstr ""
+
+msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
+msgstr ""
+
+msgid "There is no sound in this part"
+msgstr ""
+
+msgid "The parts of the song are in your files ({many})"
+msgstr ""
+
+msgid "The parts of the song are in {name}, which is open now"
+msgstr ""
+
+msgid "The clip with the song has changed, so its parts are only in your files"
+msgstr ""
+
+msgid "The song is split, its parts are under the clip"
+msgstr ""
 
 # ---------- ui/strokes.rs ----------
 

@@ -55,10 +55,12 @@ enum Do {
     Next(Id),
     Swap(Id),
     Keep(Id),
+    Split(Id),
     /// timelines only
     Open(Id),
     Name(Id),
     Copy(Id),
+    Highlights(Id),
 }
 
 /// The imported files.
@@ -102,8 +104,10 @@ pub fn bin(ed: &mut Editor, ui: &mut Ui, sound: bool) {
             let those = ed.those(m);
             yours::keep_files(ed, &those)
         }
+        Some(Do::Split(m)) => crate::ui::split::open_file(ed, m),
         Some(Do::Find(m)) => ed.ask(Ask::Relink(m)),
         Some(Do::Source(m)) => ed.source_open(m, None),
+        Some(Do::Highlights(m)) => ed.find_highlights_in(Looked::File(m)),
         Some(Do::Details(m)) => view.details = Some(m),
         Some(Do::Remove(m)) if m == ed.p.open => ed.say("This timeline is open. Switch to another one to remove it"),
         Some(Do::Remove(m)) if ed.p.uses(m) > 0 => view.remove = Some((ed.opened(), m)),
@@ -411,19 +415,23 @@ fn item(ed: &Editor, ui: &mut Ui, m: &Media, missing: bool, list: bool, rect: Re
         for (name, what) in own.iter().copied().chain([
             (t!("Add to timeline"), Do::Add(m.id)),
             (t!("Open in Source"), Do::Source(m.id)),
+            (t!("Find highlights"), Do::Highlights(m.id)),
             (t!("Next use on the timeline"), Do::Next(m.id)),
             (t!("Replace everywhere"), Do::Swap(m.id)),
+            (t!("Split the song"), Do::Split(m.id)),
             (t!("Keep in the library"), Do::Keep(m.id)),
             (t!("Find file"), Do::Find(m.id)),
             (t!("Note and details"), Do::Details(m.id)),
             (t!("Remove from project"), Do::Remove(m.id)),
         ]) {
-            if m.is_line() && matches!(what, Do::Find(_) | Do::Keep(_)) {
+            if m.is_line() && matches!(what, Do::Find(_) | Do::Keep(_) | Do::Highlights(_)) {
                 continue;
             }
             let can = match what {
                 Do::Next(_) => next(&ed.p, m.id, 0).is_some(),
                 Do::Swap(_) => ed.p.uses(m.id) > 0,
+                Do::Split(_) => !missing && m.audio,
+                Do::Highlights(_) => !missing && !m.still && !m.is_lottie(),
                 Do::Keep(_) => !missing && yours::refuses(m).is_none(),
                 Do::Add(_) | Do::Source(_) if m.is_line() => ed.p.refuses(m.id).is_none(),
                 Do::Open(_) | Do::Remove(_) => m.id != ed.p.open,

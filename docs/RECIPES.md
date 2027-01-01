@@ -72,6 +72,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | which words of a text are wrong, a field with lines under them and a menu | `ui/spelling.rs`: `lines`, `laid` as its layouter, then `menu` |
 | the names and terms somebody has listed | `speech::Known::read(&ed.settings.words)`: `fix` writes them into what was heard, `has` says whether a word is one |
 | what is said on the timeline, with times | `speech::listen(project, bank, order, progress)` |
+| voice, drums, bass and the rest of a song | `audio::apart`, minutes the first time and then from the cache, not in the thread of the window. As files: `write_parts`, under the clip: `p.lay_apart` |
+| several files that only work together in one download | `fetch::together(&items)`, `fetching::show_all(ed, ui, &items)` |
 | let a voice of the computer read a text | `voices::read`, not in the thread of the window. On the timeline: `p.read_out`, the language of a text: `language_of` |
 | markers, also those of clips | `Project::marks`, `mark_mut`, `remove_mark`, `chapters` |
 | the cameras of a multicam clip, the one it shows, another one | `p.cameras(media)`, `p.camera_of(clip)`, `p.choose_camera(id, track, frame, cut)`, when one was running: `p.filmed(clip, track)` |
@@ -123,6 +125,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | start following something from code, like a detector of faces would | `ed.mark_thing(clip, corners, flat, Then::Nothing)`, without a window `media::follow_thing(media, &Chase { mark, .. }, &watch)` |
 | where it stands in the world | `stands_in_space(p, clip, frame, leads)`, with leads from `leads_with(p, clip, Some(clip.family()))` |
 | where a new shot begins in a file | `media::scene_changes(media, part, go)`, seconds of the file, exact also at a variable rate. Cut a clip there: `p.cut_at_scenes(id, &seconds)` |
+| the lively moments of a long file | `media::liveliness(media, part, &go)` measures it as a stream, `Heat::new` compares it with itself, `heat.pick(many, secs)` chooses. Clips, markers or timelines of them: `p.highlights_in_a_row`, `mark_highlights`, `highlights_apart` |
+| a few seconds of the sound of a long file at once, without decoding all of it | `media::sound_part` |
 | the line around a thing that was clicked on | `media::thing_at`, None until it was looked at. Everything the project needs: `render::things_in`, for `things_wanted` in the window and `things_finish` before an export. In a mask that is ready to be drawn it is in `MaskNow::rings` |
 | what the mouse and the keys did in a recording, and a zoom, a spot or labels from it | `p.hands(clip)`, `p.aid(id, Aid::Zoom, on, 1.8)`, is it there: `p.has_aid(clip, aid)` |
 | who is in the picture of a file | `media::people_at`, which part of it a clip shows: `track.part_shown`. The window asks for the whole project once per picture (`people_wanted`), an export finishes all of it before it draws (`people_finish`). In tests bright things are people, nothing has to be fetched |

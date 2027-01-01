@@ -58,6 +58,7 @@ pub enum Action {
     Extract,
     Split,
     SplitScenes,
+    FindHighlights,
     TrimStart,
     TrimEnd,
     Freeze,
@@ -67,6 +68,7 @@ pub enum Action {
     DetachAudio,
     SeparateSounds,
     SeparateSides,
+    SplitSong,
     Group,
     Ungroup,
     PutTakes,
@@ -228,6 +230,7 @@ impl Action {
             JoinCuts,
             AroundCut,
             BeforeAfter,
+            FindHighlights,
             ShowLost,
             MatchColour,
             Lift,
@@ -243,6 +246,7 @@ impl Action {
             DetachAudio,
             SeparateSounds,
             SeparateSides,
+            SplitSong,
             Group,
             Ungroup,
             PutTakes,
@@ -419,6 +423,7 @@ impl Action {
             Action::Extract => ("Remove the range and close the gap", "Quote"),
             Action::Split => ("Split at playhead", "Ctrl+B"),
             Action::SplitScenes => ("Split at scene changes", ""),
+            Action::FindHighlights => ("Find highlights", ""),
             Action::TrimStart => ("Trim start to playhead", "Q"),
             Action::TrimEnd => ("Trim end to playhead", "W"),
             Action::Freeze => ("Freeze frame", "Shift+F"),
@@ -428,6 +433,7 @@ impl Action {
             Action::DetachAudio => ("Detach sound", "Ctrl+Shift+S"),
             Action::SeparateSounds => ("Separate sound tracks", "Ctrl+Shift+T"),
             Action::SeparateSides => ("Separate left and right", "Ctrl+Shift+L"),
+            Action::SplitSong => ("Split the song", ""),
             Action::Group => ("Group", "Ctrl+G"),
             Action::Ungroup => ("Ungroup", "Ctrl+Shift+G"),
             Action::PutTakes => ("Put together as takes", ""),
@@ -579,6 +585,9 @@ impl Action {
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
             Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
+            Action::FindHighlights => {
+                "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+            }
             Action::Blade => "razor knife scissors tool",
             Action::Select => "selection pointer tool",
             Action::TrimStart => "ripple top head previous edit",
@@ -589,6 +598,7 @@ impl Action {
             Action::Capture => "motion sketch gesture path keyframes",
             Action::DetachAudio => "unlink separate extract audio",
             Action::SeparateSounds => "audio channels unlink",
+            Action::SplitSong => "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing",
             Action::Group => "link",
             Action::Ungroup => "unlink",
             Action::PutTakes | Action::NextTake | Action::PrevTake | Action::SpreadTakes => {
@@ -649,7 +659,7 @@ impl Editor {
         if a == Action::Paste {
             return self.paste_latest();
         }
-        if self.source_focus && self.source_act(a) || self.keys_act(a) || self.mask_act(a) {
+        if self.highlights_act(a) || self.source_focus && self.source_act(a) || self.keys_act(a) || self.mask_act(a) {
             return;
         }
         let head = self.head();
@@ -749,6 +759,7 @@ impl Editor {
                 }
             }
             Action::SplitScenes => self.split_scenes(),
+            Action::FindHighlights => self.find_highlights(),
             Action::TrimStart | Action::TrimEnd => {
                 for id in self.under_head(head) {
                     let ripple = self.ripple;
@@ -1020,6 +1031,7 @@ impl Editor {
             Action::Beep => (self.show_panel, self.transcript.beep) = (Some(Panel::Transcript), true),
             Action::Listen => crate::ui::speech::open(self, false),
             Action::ReadAloud => crate::ui::voice::open(self),
+            Action::SplitSong => crate::ui::split::open(self),
             Action::ShowPrompter => self.show_panel = Some(Panel::Prompter),
             Action::PrompterRun | Action::PrompterBack | Action::PrompterNext => self.prompter_act(a),
             Action::ShowHistory => self.show_panel = Some(Panel::History),

@@ -9,7 +9,7 @@ use std::process::Stdio;
 use std::sync::atomic::Ordering;
 
 /// what a file system does not take out of a name
-fn tame(name: &str) -> String {
+pub fn tame(name: &str) -> String {
     let bad = |c: char| c.is_control() || r#"/\:*?"<>|"#.contains(c);
     name.chars().take(60).map(|c| if bad(c) { '_' } else { c }).collect::<String>().trim_matches([' ', '.']).into()
 }

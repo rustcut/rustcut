@@ -281,7 +281,7 @@ pub fn tip(ed: &Editor, a: Action) -> String {
 
 pub fn long_menu(ui: &mut Ui, lines: impl FnOnce(&mut Ui)) {
     let room = ui.ctx().content_rect().height() - 60.0;
-    if room > 760.0 {
+    if room > 880.0 {
         return lines(ui);
     }
     // the bar has a place of its own, or it would lie on the keys

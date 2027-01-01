@@ -149,6 +149,17 @@ msgstr "Gagal menulis ke {}: {}"
 msgid "This folder has too many files in it."
 msgstr "File di folder ini sudah terlalu banyak."
 
+# ---------- audio/split.rs ----------
+
+msgid "The song could not be split: {e}"
+msgstr ""
+
+msgid "the graphics card is not responding"
+msgstr "kartu grafis tidak merespons"
+
+msgid "The song is not in the project any more"
+msgstr ""
+
 # ---------- capture/film.rs ----------
 
 msgid "Windows Graphics Capture"
@@ -855,6 +866,15 @@ msgstr "EdgeTAM, oleh Meta"
 msgid "Finds what you click on in a video, and follows it"
 msgstr "Menemukan benda yang kamu klik di video, lalu melacaknya"
 
+msgid "Stem Fission, by Meta, file 1 of 2"
+msgstr ""
+
+msgid "Splits a song into voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Stem Fission, by Meta, file 2 of 2"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "Jendela rustcut lain sedang mengunduhnya"
 
@@ -1046,6 +1066,25 @@ msgstr ""
 msgid "Slot"
 msgstr "Slot"
 
+msgid "Drums"
+msgstr "Drum"
+
+msgid "Bass"
+msgstr "Bass"
+
+msgctxt "name"
+msgid "Rest"
+msgstr ""
+
+msgid "Rest"
+msgstr "Sisa"
+
+msgid "Highlight"
+msgstr ""
+
+msgid "Highlights"
+msgstr "Highlight"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1056,6 +1095,11 @@ msgstr "Kartu grafismu tidak bisa membaca sebuah video, jadi sekarang prosesor y
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Kartu grafismu tidak bisa membaca video {name}, jadi sekarang prosesor yang membacanya. Info lengkap di Pengaturan > Periksa komputer ini"
+
+# ---------- media/highlights.rs ----------
+
+msgid "{} could not be read"
+msgstr "{} tidak bisa dibaca"
 
 # ---------- media/lacks.rs ----------
 
@@ -1153,11 +1197,6 @@ msgstr "gambar WebP animasi butuh ffmpeg yang lebih baru"
 
 msgid "this is not a video, sound or picture, or it is damaged"
 msgstr "ini bukan video, suara, atau gambar, atau file-nya rusak"
-
-# ---------- media/scenes.rs ----------
-
-msgid "{} could not be read"
-msgstr "{} tidak bisa dibaca"
 
 # ---------- media/things/mod.rs ----------
 
@@ -2055,9 +2094,6 @@ msgstr "Blur lensa"
 
 msgid "bokeh defocus depth camera aperture dof"
 msgstr "bokeh defocus kedalaman kamera aperture dof blur lensa"
-
-msgid "Highlights"
-msgstr "Highlight"
 
 msgid "Shape"
 msgstr "Bentuk"
@@ -4315,9 +4351,6 @@ msgstr "Selesai"
 msgid "Bar"
 msgstr "Bar"
 
-msgid "Rest"
-msgstr "Sisa"
-
 msgid "Timer"
 msgstr "Timer"
 
@@ -5342,9 +5375,6 @@ msgstr "Bass dan kilau"
 
 msgid "Gentle"
 msgstr "Halus"
-
-msgid "Drums"
-msgstr "Drum"
 
 msgid "Loud"
 msgstr "Keras"
@@ -6529,9 +6559,6 @@ msgstr "rustcut sudah ditutup"
 msgid "Speech recognition has stopped: {e}"
 msgstr "Pengenalan suara berhenti: {e}"
 
-msgid "the graphics card is not responding"
-msgstr "kartu grafis tidak merespons"
-
 # ---------- speech/mod.rs ----------
 
 msgid "Afrikaans"
@@ -6998,6 +7025,9 @@ msgstr "Split di playhead"
 msgid "Split at scene changes"
 msgstr "Split di pergantian adegan"
 
+msgid "Find highlights"
+msgstr ""
+
 msgid "Trim start to playhead"
 msgstr "Trim awal sampai playhead"
 
@@ -7024,6 +7054,9 @@ msgstr "Pisahkan track suara"
 
 msgid "Separate left and right"
 msgstr "Pisahkan kiri dan kanan"
+
+msgid "Split the song"
+msgstr ""
 
 msgid "Ungroup"
 msgstr "Bubarkan grup"
@@ -7439,6 +7472,9 @@ msgstr "potong iris gunting tambah edit split"
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "deteksi adegan shot deteksi potong video jadi otomatis"
 
+msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+msgstr ""
+
 msgid "razor knife scissors tool"
 msgstr "silet pisau gunting alat cutter"
 
@@ -7468,6 +7504,9 @@ msgstr "unlink lepas pisahkan ekstrak audio suara"
 
 msgid "audio channels unlink"
 msgstr "channel audio unlink lepas"
+
+msgid "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing"
+msgstr ""
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "audition pemilih take alternatif versi tumpuk terbaik coba"
@@ -9419,6 +9458,155 @@ msgstr "Dari file, proyek yang memakainya ikut membawanya"
 msgid "From a file. It may not be passed on, so projects only remember its name"
 msgstr "Dari file. Mungkin tidak boleh disebarkan, jadi proyek hanya mengingat namanya"
 
+# ---------- ui/highlights.rs ----------
+
+msgid "Select a long recording first, on the timeline or in the library"
+msgstr ""
+
+msgid "{} is missing"
+msgstr ""
+
+msgid "Stop looking for highlights"
+msgstr ""
+
+msgid "Highlights {percent}%"
+msgstr ""
+
+msgid "Show the window again"
+msgstr ""
+
+msgid "Highlights are ready"
+msgstr ""
+
+msgid "Listening and looking"
+msgstr ""
+
+msgid "{} left"
+msgstr "Sisa {}"
+
+msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
+msgstr ""
+
+msgid "You can close this window and keep editing, the bar at the top shows how far it is."
+msgstr ""
+
+msgid "Nothing stands out. It's about equally loud and lively all the way through."
+msgstr ""
+
+msgid "What goes on all the time, like music or a loud game, doesn't count."
+msgstr ""
+
+msgid "{} s"
+msgstr ""
+
+msgid "1 chosen, {}"
+msgstr ""
+
+msgid "{} chosen, {}"
+msgstr ""
+
+msgid "Upright 9:16"
+msgstr ""
+
+msgid "For Shorts, Reels and TikTok"
+msgstr ""
+
+msgid "All of it, blurred behind"
+msgstr ""
+
+msgid "The middle fills it"
+msgstr ""
+
+msgid "Onto the timeline, in the order of the recording"
+msgstr ""
+
+msgid "On a new timeline, as the open one has another shape"
+msgstr ""
+
+msgid "Behind everything on the timeline, in the order of the recording"
+msgstr ""
+
+msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
+msgstr ""
+
+msgid "On the recording on the timeline, nothing is cut"
+msgstr ""
+
+msgid "One for each, to finish and export them as separate videos"
+msgstr ""
+
+msgid "A timeline each"
+msgstr ""
+
+msgid "One after another"
+msgstr ""
+
+msgid "Only markers"
+msgstr ""
+
+msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
+msgstr ""
+
+msgid "Recognise speech"
+msgstr "Kenali ucapan"
+
+msgid "All of the recording"
+msgstr ""
+
+msgid "loud"
+msgstr ""
+
+msgid "raised voice"
+msgstr ""
+
+msgid "like laughter"
+msgstr ""
+
+msgid "movement"
+msgstr ""
+
+msgid "Highlight {}"
+msgstr ""
+
+msgid "Choose {}"
+msgstr ""
+
+msgid "Play {}"
+msgstr ""
+
+msgid "The file is missing"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Play this part"
+msgstr ""
+
+msgid "{} to {}"
+msgstr "{} sampai {}"
+
+msgid "Back to the suggested start and end"
+msgstr ""
+
+msgid "The clips have changed in the meantime, try again"
+msgstr "Klipnya sudah berubah sementara itu, coba lagi"
+
+msgid "Kept as parts of the file: {n}. They are in the Source panel"
+msgstr ""
+
+msgid "Markers put on the recording: {n}"
+msgstr ""
+
+msgid "Highlights put on the timeline: {}"
+msgstr ""
+
+msgid "They are on a timeline of their own, the other one stays as it was"
+msgstr ""
+
+msgid "New timelines in the library: {}. This is the first one"
+msgstr ""
+
 # ---------- ui/history.rs ----------
 
 msgid "Nothing has been changed yet"
@@ -9639,9 +9827,6 @@ msgstr "Turun dalam"
 
 msgid "How loud it is"
 msgstr "Sekeras apa"
-
-msgid "Bass"
-msgstr "Bass"
 
 msgid "Kick and bass, below 160 Hz"
 msgstr "Kick dan bass, di bawah 160 Hz"
@@ -12669,9 +12854,6 @@ msgstr "Mendengarkan"
 msgid "How far a hit has to stand out"
 msgstr "Seberapa menonjol sebuah hentakan harus terdengar"
 
-msgid "{} to {}"
-msgstr "{} sampai {}"
-
 msgid "{hz:.0} Hz"
 msgstr "{hz:.0} Hz"
 
@@ -14124,9 +14306,6 @@ msgstr "Beberapa track punya suara di rentang yang ditandai. Pilih dulu klip yan
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "Di sini tidak ada celah. Klik kanan celah di antara dua klip, atau tandai bagian yang harusnya hening"
 
-msgid "The clips have changed in the meantime, try again"
-msgstr "Klipnya sudah berubah sementara itu, coba lagi"
-
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -15106,9 +15285,6 @@ msgstr "Lebih besar dan warna lain"
 msgid "You can close this window and keep editing. The captions appear when it is done."
 msgstr "Jendela ini boleh ditutup, kamu bisa lanjut mengedit. Caption muncul kalau sudah selesai."
 
-msgid "{} left"
-msgstr "Sisa {}"
-
 msgid "{text}. It hears {n}"
 msgstr "{text}. Yang terdengar {n}"
 
@@ -15131,9 +15307,6 @@ msgstr "Semua file sudah didengarkan. Pencarian bisa menemukan yang diucapkan di
 
 msgid "Files to listen to: {n}, with {} of sound. Then the search finds every sentence in them."
 msgstr "File yang perlu didengarkan: {n}, dengan {} suara. Setelah itu pencarian bisa menemukan tiap kalimat di dalamnya."
-
-msgid "Recognise speech"
-msgstr "Kenali ucapan"
 
 msgid "File {n} of {}: {name}"
 msgstr "File {n} dari {}: {name}"
@@ -15160,6 +15333,95 @@ msgstr "Tambah ke kata-kataku"
 
 msgid "Names and terms, the list is in the settings"
 msgstr "Nama dan istilah, daftarnya ada di pengaturan"
+
+# ---------- ui/split.rs ----------
+
+msgid "Four parts"
+msgstr ""
+
+msgid "Voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Voice and music"
+msgstr ""
+
+msgid "Two parts, to set how loud each is"
+msgstr ""
+
+msgid "Only the voice"
+msgstr ""
+
+msgid "For a remix or to understand the words"
+msgstr ""
+
+msgid "Only the music"
+msgstr ""
+
+msgid "To sing or speak over it"
+msgstr ""
+
+msgid "Select a clip with sound first"
+msgstr ""
+
+msgid "Splitting {part:.0}%"
+msgstr ""
+
+msgid "Splits a song into its parts. Click to see more"
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
+msgstr ""
+
+msgid "Writing the files"
+msgstr ""
+
+msgid "Listening to the first seconds"
+msgstr ""
+
+msgid "You can close this window and keep editing. The parts appear when it is done."
+msgstr ""
+
+msgid "What the clip uses, {}"
+msgstr ""
+
+msgid "The whole file, {}"
+msgstr ""
+
+msgid "Then the clips can be made longer afterwards"
+msgstr ""
+
+msgid "It takes about {time} on this computer. You can keep editing meanwhile."
+msgstr ""
+
+msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
+msgstr ""
+
+msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
+msgstr ""
+
+msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs"
+msgstr ""
+
+msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
+msgstr ""
+
+msgid "There is no sound in this part"
+msgstr ""
+
+msgid "The parts of the song are in your files ({many})"
+msgstr ""
+
+msgid "The parts of the song are in {name}, which is open now"
+msgstr ""
+
+msgid "The clip with the song has changed, so its parts are only in your files"
+msgstr ""
+
+msgid "The song is split, its parts are under the clip"
+msgstr ""
 
 # ---------- ui/strokes.rs ----------
 

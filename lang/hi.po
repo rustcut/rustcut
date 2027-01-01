@@ -149,6 +149,17 @@ msgstr "{} में लिखा नहीं जा सका: {}"
 msgid "This folder has too many files in it."
 msgstr "इस फ़ोल्डर में बहुत ज़्यादा फ़ाइलें हैं।"
 
+# ---------- audio/split.rs ----------
+
+msgid "The song could not be split: {e}"
+msgstr ""
+
+msgid "the graphics card is not responding"
+msgstr "ग्राफ़िक्स कार्ड जवाब नहीं दे रहा"
+
+msgid "The song is not in the project any more"
+msgstr ""
+
 # ---------- capture/film.rs ----------
 
 msgid "Windows Graphics Capture"
@@ -855,6 +866,15 @@ msgstr "EdgeTAM, Meta का"
 msgid "Finds what you click on in a video, and follows it"
 msgstr "वीडियो में आप जिस चीज़ पर क्लिक करें उसे पहचानता और फ़ॉलो करता है"
 
+msgid "Stem Fission, by Meta, file 1 of 2"
+msgstr ""
+
+msgid "Splits a song into voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Stem Fission, by Meta, file 2 of 2"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "rustcut की एक और विंडो इसे पहले से डाउनलोड कर रही है"
 
@@ -1046,6 +1066,25 @@ msgstr ""
 msgid "Slot"
 msgstr "स्लॉट"
 
+msgid "Drums"
+msgstr "ड्रम"
+
+msgid "Bass"
+msgstr "बास"
+
+msgctxt "name"
+msgid "Rest"
+msgstr ""
+
+msgid "Rest"
+msgstr "बाकी"
+
+msgid "Highlight"
+msgstr ""
+
+msgid "Highlights"
+msgstr "हाइलाइट"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1056,6 +1095,11 @@ msgstr "आपका ग्राफ़िक्स कार्ड एक व�
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "आपका ग्राफ़िक्स कार्ड एक {name} वीडियो नहीं पढ़ सका, इसलिए अब यह काम प्रोसेसर करता है। ज़्यादा जानकारी: सेटिंग्स > इस कंप्यूटर की जाँच"
+
+# ---------- media/highlights.rs ----------
+
+msgid "{} could not be read"
+msgstr "{} पढ़ी नहीं जा सकी"
 
 # ---------- media/lacks.rs ----------
 
@@ -1153,11 +1197,6 @@ msgstr "एनिमेटेड WebP इमेज के लिए नया ff
 
 msgid "this is not a video, sound or picture, or it is damaged"
 msgstr "यह वीडियो, साउंड या इमेज नहीं है, या खराब है"
-
-# ---------- media/scenes.rs ----------
-
-msgid "{} could not be read"
-msgstr "{} पढ़ी नहीं जा सकी"
 
 # ---------- media/things/mod.rs ----------
 
@@ -2055,9 +2094,6 @@ msgstr "लेंस ब्लर"
 
 msgid "bokeh defocus depth camera aperture dof"
 msgstr "बोके डिफ़ोकस डेप्थ कैमरा अपर्चर dof बैकग्राउंड धुंधला"
-
-msgid "Highlights"
-msgstr "हाइलाइट"
 
 msgid "Shape"
 msgstr "शेप"
@@ -4315,9 +4351,6 @@ msgstr "पूरा"
 msgid "Bar"
 msgstr "बार"
 
-msgid "Rest"
-msgstr "बाकी"
-
 msgid "Timer"
 msgstr "टाइमर"
 
@@ -5342,9 +5375,6 @@ msgstr "बास और चमक"
 
 msgid "Gentle"
 msgstr "हल्का"
-
-msgid "Drums"
-msgstr "ड्रम"
 
 msgid "Loud"
 msgstr "लाउड"
@@ -6529,9 +6559,6 @@ msgstr "rustcut बंद कर दिया गया"
 msgid "Speech recognition has stopped: {e}"
 msgstr "स्पीच रिकग्निशन रुक गया: {e}"
 
-msgid "the graphics card is not responding"
-msgstr "ग्राफ़िक्स कार्ड जवाब नहीं दे रहा"
-
 # ---------- speech/mod.rs ----------
 
 msgid "Afrikaans"
@@ -6998,6 +7025,9 @@ msgstr "प्लेहेड पर स्प्लिट करें"
 msgid "Split at scene changes"
 msgstr "सीन बदलने पर स्प्लिट करें"
 
+msgid "Find highlights"
+msgstr ""
+
 msgid "Trim start to playhead"
 msgstr "शुरुआत प्लेहेड तक ट्रिम करें"
 
@@ -7024,6 +7054,9 @@ msgstr "साउंड ट्रैक अलग करें"
 
 msgid "Separate left and right"
 msgstr "बायाँ और दायाँ अलग करें"
+
+msgid "Split the song"
+msgstr ""
 
 msgid "Ungroup"
 msgstr "अनग्रुप करें"
@@ -7439,6 +7472,9 @@ msgstr "कट स्लाइस कैंची ऐड एडिट काट�
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "सीन एडिट डिटेक्शन शॉट पहचान कट तैयार वीडियो ऑटोमैटिक"
 
+msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+msgstr ""
+
 msgid "razor knife scissors tool"
 msgstr "रेज़र चाकू कैंची टूल"
 
@@ -7468,6 +7504,9 @@ msgstr "अनलिंक अलग एक्सट्रैक्ट ऑडि
 
 msgid "audio channels unlink"
 msgstr "ऑडियो चैनल अनलिंक"
+
+msgid "stems separate voice vocals music instrumental karaoke acapella drums bass remove singing"
+msgstr ""
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "ऑडिशन टेक सिलेक्टर विकल्प वर्ज़न स्टैक बेस्ट ट्राई"
@@ -9419,6 +9458,155 @@ msgstr "फ़ाइल से, इसे इस्तेमाल करने 
 msgid "From a file. It may not be passed on, so projects only remember its name"
 msgstr "फ़ाइल से। इसे आगे नहीं दिया जा सकता, इसलिए प्रोजेक्ट सिर्फ़ इसका नाम याद रखते हैं"
 
+# ---------- ui/highlights.rs ----------
+
+msgid "Select a long recording first, on the timeline or in the library"
+msgstr ""
+
+msgid "{} is missing"
+msgstr ""
+
+msgid "Stop looking for highlights"
+msgstr ""
+
+msgid "Highlights {percent}%"
+msgstr ""
+
+msgid "Show the window again"
+msgstr ""
+
+msgid "Highlights are ready"
+msgstr ""
+
+msgid "Listening and looking"
+msgstr ""
+
+msgid "{} left"
+msgstr "{} बाकी"
+
+msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
+msgstr ""
+
+msgid "You can close this window and keep editing, the bar at the top shows how far it is."
+msgstr ""
+
+msgid "Nothing stands out. It's about equally loud and lively all the way through."
+msgstr ""
+
+msgid "What goes on all the time, like music or a loud game, doesn't count."
+msgstr ""
+
+msgid "{} s"
+msgstr ""
+
+msgid "1 chosen, {}"
+msgstr ""
+
+msgid "{} chosen, {}"
+msgstr ""
+
+msgid "Upright 9:16"
+msgstr ""
+
+msgid "For Shorts, Reels and TikTok"
+msgstr ""
+
+msgid "All of it, blurred behind"
+msgstr ""
+
+msgid "The middle fills it"
+msgstr ""
+
+msgid "Onto the timeline, in the order of the recording"
+msgstr ""
+
+msgid "On a new timeline, as the open one has another shape"
+msgstr ""
+
+msgid "Behind everything on the timeline, in the order of the recording"
+msgstr ""
+
+msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
+msgstr ""
+
+msgid "On the recording on the timeline, nothing is cut"
+msgstr ""
+
+msgid "One for each, to finish and export them as separate videos"
+msgstr ""
+
+msgid "A timeline each"
+msgstr ""
+
+msgid "One after another"
+msgstr ""
+
+msgid "Only markers"
+msgstr ""
+
+msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
+msgstr ""
+
+msgid "Recognise speech"
+msgstr "बोली पहचानें"
+
+msgid "All of the recording"
+msgstr ""
+
+msgid "loud"
+msgstr ""
+
+msgid "raised voice"
+msgstr ""
+
+msgid "like laughter"
+msgstr ""
+
+msgid "movement"
+msgstr ""
+
+msgid "Highlight {}"
+msgstr ""
+
+msgid "Choose {}"
+msgstr ""
+
+msgid "Play {}"
+msgstr ""
+
+msgid "The file is missing"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Play this part"
+msgstr ""
+
+msgid "{} to {}"
+msgstr "{} से {}"
+
+msgid "Back to the suggested start and end"
+msgstr ""
+
+msgid "The clips have changed in the meantime, try again"
+msgstr "इस बीच क्लिप बदल गई हैं, फिर कोशिश करें"
+
+msgid "Kept as parts of the file: {n}. They are in the Source panel"
+msgstr ""
+
+msgid "Markers put on the recording: {n}"
+msgstr ""
+
+msgid "Highlights put on the timeline: {}"
+msgstr ""
+
+msgid "They are on a timeline of their own, the other one stays as it was"
+msgstr ""
+
+msgid "New timelines in the library: {}. This is the first one"
+msgstr ""
+
 # ---------- ui/history.rs ----------
 
 msgid "Nothing has been changed yet"
@@ -9639,9 +9827,6 @@ msgstr "इतने में गिरे"
 
 msgid "How loud it is"
 msgstr "आवाज़ कितनी तेज़ है"
-
-msgid "Bass"
-msgstr "बास"
 
 msgid "Kick and bass, below 160 Hz"
 msgstr "किक और बास, 160 Hz से नीचे"
@@ -12669,9 +12854,6 @@ msgstr "सुन रहे हैं"
 msgid "How far a hit has to stand out"
 msgstr "हिट को कितना अलग दिखना चाहिए"
 
-msgid "{} to {}"
-msgstr "{} से {}"
-
 msgid "{hz:.0} Hz"
 msgstr "{hz:.0} Hz"
 
@@ -14124,9 +14306,6 @@ msgstr "मार्क की गई रेंज में कई ट्रै
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "यहाँ कोई गैप नहीं है। दो क्लिप के बीच के गैप पर राइट क्लिक करें, या वह हिस्सा मार्क करें जो शांत होना चाहिए"
 
-msgid "The clips have changed in the meantime, try again"
-msgstr "इस बीच क्लिप बदल गई हैं, फिर कोशिश करें"
-
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -15106,9 +15285,6 @@ msgstr "बड़ा और दूसरे रंग में"
 msgid "You can close this window and keep editing. The captions appear when it is done."
 msgstr "आप यह विंडो बंद करके एडिटिंग जारी रख सकते हैं। पूरा होने पर कैप्शन आ जाएँगे।"
 
-msgid "{} left"
-msgstr "{} बाकी"
-
 msgid "{text}. It hears {n}"
 msgstr "{text}। इसे {n} सुनाई दे रही है"
 
@@ -15131,9 +15307,6 @@ msgstr "सारी फ़ाइलें सुनी जा चुकी ह�
 
 msgid "Files to listen to: {n}, with {} of sound. Then the search finds every sentence in them."
 msgstr "सुनने वाली फ़ाइलें: {n}, कुल {} आवाज़। फिर खोज उनका हर वाक्य ढूँढ लेती है।"
-
-msgid "Recognise speech"
-msgstr "बोली पहचानें"
 
 msgid "File {n} of {}: {name}"
 msgstr "{} में से फ़ाइल {n}: {name}"
@@ -15160,6 +15333,95 @@ msgstr "मेरे शब्दों में जोड़ें"
 
 msgid "Names and terms, the list is in the settings"
 msgstr "नाम और शब्द, लिस्ट सेटिंग्स में है"
+
+# ---------- ui/split.rs ----------
+
+msgid "Four parts"
+msgstr ""
+
+msgid "Voice, drums, bass and the rest"
+msgstr ""
+
+msgid "Voice and music"
+msgstr ""
+
+msgid "Two parts, to set how loud each is"
+msgstr ""
+
+msgid "Only the voice"
+msgstr ""
+
+msgid "For a remix or to understand the words"
+msgstr ""
+
+msgid "Only the music"
+msgstr ""
+
+msgid "To sing or speak over it"
+msgstr ""
+
+msgid "Select a clip with sound first"
+msgstr ""
+
+msgid "Splitting {part:.0}%"
+msgstr ""
+
+msgid "Splits a song into its parts. Click to see more"
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
+msgstr ""
+
+msgid "Writing the files"
+msgstr ""
+
+msgid "Listening to the first seconds"
+msgstr ""
+
+msgid "You can close this window and keep editing. The parts appear when it is done."
+msgstr ""
+
+msgid "What the clip uses, {}"
+msgstr ""
+
+msgid "The whole file, {}"
+msgstr ""
+
+msgid "Then the clips can be made longer afterwards"
+msgstr ""
+
+msgid "It takes about {time} on this computer. You can keep editing meanwhile."
+msgstr ""
+
+msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
+msgstr ""
+
+msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
+msgstr ""
+
+msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
+msgstr ""
+
+msgid "This copy of rustcut was built without the part that splits songs"
+msgstr ""
+
+msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
+msgstr ""
+
+msgid "There is no sound in this part"
+msgstr ""
+
+msgid "The parts of the song are in your files ({many})"
+msgstr ""
+
+msgid "The parts of the song are in {name}, which is open now"
+msgstr ""
+
+msgid "The clip with the song has changed, so its parts are only in your files"
+msgstr ""
+
+msgid "The song is split, its parts are under the clip"
+msgstr ""
 
 # ---------- ui/strokes.rs ----------
 

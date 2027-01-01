@@ -51,6 +51,7 @@ src/
     space    what a clip has in 3D, cameras and lights as tables of values, and the ready scenes and camera moves
     put      a marked part of a file onto the timeline, three-point editing
     bake     compound clips that play from a finished picture: what that depends on, and a project that shows it
+    highlights  which moments of a recording stand out, and the clips, markers and timelines made of them. Loudness and movement, it understands nothing
     folder   folders of the library, and stars, colour and note of a file
     file     save, load, relink     limits  how many of everything there can be, for the window and for files alike
     template  slots that others fill: a file of any shape and length in the place of another     song  another song, the cuts go to its beats
@@ -64,6 +65,7 @@ src/
     timecode  the time of day that a camera or recorder wrote into its file
     steady   how the camera of a file moves and how bright its frames are, found once and kept in the cache
     scenes   where a finished video changes from one shot to the next
+    highlights  how loud each track of a long recording is and how much its picture changes, read as a stream
     lottie/  Lottie animations, which ffmpeg does not know: read the JSON, value what moves in it, draw one frame of it
     people   finds people for "No background", from the playhead on, kept in the cache picture by picture     people/net  the network that does it, only sums
     things/  finds what somebody clicked on in every picture, for masks: the clicks are followed in the background, net has the sums
@@ -100,17 +102,20 @@ src/
   export/    format (with the profiles of ProRes and DNxHR), encoders, settings, run, captions (caption files, read and written),
              frames (a folder of pictures), stems (the sound in several files), globe
   speech/    writes down what is said: mixes the timeline for the engine, reads what it answers, goes on without the graphics card
-             when that fails. The engine is a program of its own, tools/speech/speech.cpp
+             when that fails. The engine is a program of its own, tools/speech/speech.cpp. It also takes songs apart
+             (split.cpp) for audio/split.rs
   voices/    the voices of the system, one of them reading a text into a file, and which language a text is in
   ui/        editor (shared state), mac (files from the Finder, Cmd+Q), actions (every command), one file per panel
     bake      finds or makes the files of baked clips
     captions  the list of captions, all of it works from the keyboard
     speech    the window "Captions from speech"
+    split     the window "Split the song"
     voice     the window "Text to speech", and what a voice says in the details
     transcript  what is said as text, in transcript/tidy what "Clean up" marks in it
     export/  the export window, queue: the exports that wait, each with the project as it was, share: the way to the upload pages
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
+    highlights  "Find highlights": the list of suggestions, their ends to pull, and a small player that only decodes the sound it needs
     alike    "Find sounds like this": the bar above the timeline and the lines on the wave
     listen   the rows of a loop that listens, with the equaliser
     tracing  things that are followed: jobs, corrections, blur and names. The player marks them in preview/trace, the list is in inspector/trace

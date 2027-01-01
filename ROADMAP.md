@@ -317,12 +317,12 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] Portrait retouching: skin, light and eye contact
 
 **Sound**
-- [ ] Separate voice, music, drums and bass
+- [x] Separate voice, music, drums and bass †. *It takes several minutes for a minute of sound without a graphics card, and nobody has tried one with it.*
 - [ ] Studio voice from a poor microphone
 
 **Editing**
 - [x] Split a finished video at its scene changes. Hard cuts, not dissolves and fades
-- [ ] Find highlights in long recordings and suggest short clips
+- [ ] Find highlights in long recordings and suggest short clips *So far: by loudness, movement and what was called out, 19 of 19 in made up recordings. No real stream was tried.*
 - [ ] Montage from chosen clips that fits the music by itself
 
 ## 0.9: customisation and plugins
