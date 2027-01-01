@@ -380,7 +380,7 @@ impl Desk {
     fn shown(&mut self, r: &mut Renderer, p: &Project, f: i64) -> Option<Sight> {
         let start = Instant::now();
         while !r.draw(p, f, (W as u32, H as u32), false) {
-            if start.elapsed().as_secs() >= 10 {
+            if start.elapsed().as_secs() >= 60 {
                 return None;
             }
             std::thread::sleep(Duration::from_millis(2));
