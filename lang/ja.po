@@ -2287,9 +2287,6 @@ msgstr "ズーム"
 msgid "Speed"
 msgstr "速度"
 
-msgid "Motion blur"
-msgstr "モーションブラー"
-
 msgid "Mirror"
 msgstr "ミラー"
 

@@ -2287,9 +2287,6 @@ msgstr "Zoom"
 msgid "Speed"
 msgstr "Kecepatan"
 
-msgid "Motion blur"
-msgstr "Motion blur"
-
 msgid "Mirror"
 msgstr "Cermin"
 

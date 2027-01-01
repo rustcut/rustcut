@@ -2287,9 +2287,6 @@ msgstr "ज़ूम"
 msgid "Speed"
 msgstr "स्पीड"
 
-msgid "Motion blur"
-msgstr "मोशन ब्लर"
-
 msgid "Mirror"
 msgstr "मिरर"
 

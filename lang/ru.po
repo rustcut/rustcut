@@ -2288,9 +2288,6 @@ msgstr "Зум"
 msgid "Speed"
 msgstr "Скорость"
 
-msgid "Motion blur"
-msgstr "Размытие движения"
-
 msgid "Mirror"
 msgstr "Зеркало"
 
