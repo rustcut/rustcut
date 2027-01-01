@@ -129,6 +129,7 @@ mod trace_tests;
 mod track;
 mod transition;
 mod twice;
+mod upright;
 mod visual;
 mod words;
 

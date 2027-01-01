@@ -1,6 +1,6 @@
 #!/bin/bash
 # cargo on the build machine, found before the real one, see env.sh. At most six builds at a time, the rest wait in line, as
-# long as there is room: the machine has other jobs, and beyond about 3000 threads programs fail to start or freeze.
+# long as there is room: the machine has other jobs, and beyond about 3000 threads programs fail to start or freeze, its other jobs too.
 # A program and not a function, or `timeout 100 cargo test` would walk past the line. Two builds share a third of the cores.
 # RUSTCUT_FIRST=1 goes past the line, for what people wait for.
 [ "$(df --output=avail -BG . | tail -1 | tr -dc 0-9)" -gt 30 ] || echo "error: less than 30 GB are left here, somebody has to delete target folders of old trees" >&2
@@ -9,7 +9,7 @@ pkill -KILL -u "$UID" -P 1 --older 3600 -f 'ffmpeg .*rustcut'
 case $1 in fmt | metadata) exec ~/rustcut/tools/cargo/bin/cargo "$@" ;; esac # done in a second
 all=($(python3 -c 'import os; print(*sorted(os.sched_getaffinity(0)))'))
 n=$((${#all[@]} / 3))
-busy() { [ "$(cat /sys/fs/cgroup/pids.current 2> /dev/null || echo 0)" -gt 3000 ]; } # of the whole machine, about 1100 when nobody builds
+busy() { [ "$(cat /sys/fs/cgroup/pids.current 2> /dev/null || echo 0)" -gt 2000 ]; } # of the whole machine, about 1100 when nobody builds. One run of tests can add a thousand
 # place KIND NUMBERS: waits for one of them, and keeps it with the file 9 until the program ends or opens another
 place() {
     while :; do

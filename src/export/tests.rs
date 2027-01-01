@@ -1123,3 +1123,47 @@ fn the_mark_is_in_a_corner_of_every_picture() {
     }
     clear(&d);
 }
+
+#[test]
+fn a_file_stays_below_its_limit() {
+    let d = dir("limit");
+    let f = d.join("noise.mp4");
+    // noise is the hardest there is, every guess about its size is wrong
+    make(&["-f", "lavfi", "-i", "nullsrc=s=320x180:r=30:d=3,geq=random(1)*255:128:128,format=yuv420p", "-crf", "10"], &f);
+    let mut p = Project { w: 320, h: 180, ..Default::default() };
+    put(&mut p, 0, &f, 0, 90, 0);
+    let out = d.join("o.mp4");
+    let size = |most, bitrate| {
+        go(&p, &out, |s| (s.most, s.bitrate) = (most, bitrate)).unwrap();
+        std::fs::metadata(&out).unwrap().len()
+    };
+    let free = size(None, None);
+    for most in [free / 3, free / 12] {
+        let is = size(Some(most), None);
+        assert!(is <= most && is > most / 2, "{is} of {most}, without a limit {free}");
+    }
+    let rate = rate_for(400_000, 3.0, 256);
+    assert_eq!(rate, 746);
+    let is = size(Some(400_000), Some(rate));
+    assert!((200_000..=400_000).contains(&is), "{is}");
+    assert_eq!(rate_for(100_000, 60.0, 128), 0);
+    clear(&d);
+}
+
+#[test]
+fn somebody_looks_at_a_running_export() {
+    let prog = Progress::default();
+    let (w, h) = (960, 540);
+    let mut f = vec![63; w * h];
+    (0..w * h / 4).for_each(|_| f.extend([102, 240]));
+    prog.show(&f, (w, h), true);
+    assert!(prog.seen.lock().unwrap().is_none(), "nobody looks");
+    prog.watched.store(true, std::sync::atomic::Ordering::Relaxed);
+    prog.show(&f, (w, h), true);
+    let s = prog.seen.lock().unwrap().take().unwrap();
+    assert_eq!((s.size, s.rgb.len()), ([480, 270], 480 * 270 * 3));
+    // red in the numbers of BT.709
+    assert!(s.rgb[0] > 252 && s.rgb[1] < 3 && s.rgb[2] < 3, "{:?}", &s.rgb[..3]);
+    prog.show(&[10, 20, 30, 255].repeat(64), (8, 8), false);
+    assert_eq!(prog.seen.lock().unwrap().take().unwrap().rgb[..3], [10, 20, 30]);
+}
