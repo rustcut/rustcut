@@ -1,7 +1,7 @@
 use crate::model::*;
 use crate::render::{Uniform, Way, bake, lap_of, place, roll_of, row_in};
 use crate::ui::widgets::{self, icons};
-use crate::ui::{Editor, saved, theme};
+use crate::ui::{Editor, fitting, saved, theme};
 use eframe::egui::{self, Align2, Color32, Mesh, Pos2, Rect, Sense, Shape, Stroke, pos2, vec2};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -249,6 +249,9 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
         }
         if m.kind == MotionKind::Credits {
             speed_of(ed, ui, first, &m);
+        }
+        if tab == When::In {
+            fitting::button(ed, ui, &ids, Happens::Title);
         }
         if ids.len() > 1 {
             let when = if both { vec![When::In, When::Out] } else { vec![tab] };

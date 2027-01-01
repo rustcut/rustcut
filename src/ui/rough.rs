@@ -108,7 +108,7 @@ fn is_song(m: &Media) -> bool {
 }
 
 /// How loud a song is where, and its beats when nobody has looked for them yet. Waits until it is decoded.
-fn listen(bank: &Bank, p: &Project, m: &Media) -> Option<Tune> {
+pub fn listen(bank: &Bank, p: &Project, m: &Media) -> Option<Tune> {
     let sound = bank.sound(p, m, &Clip::new(0, Kind::Media(m.id), 0, 1), true)?;
     let s = sound.samples();
     let found = || find_beats(&Onsets::new(s)).filter(|f| f.1 >= music::SURE).map(|f| f.0);
@@ -318,7 +318,7 @@ fn wishes(ed: &mut Editor, ui: &mut Ui) {
         return;
     }
     let all: Vec<Media> = ed.rough_files(&st.from).into_iter().cloned().collect();
-    let area = line(ui, "Footage");
+    let area = line(ui, t!("Footage"));
     let name = |ed: &Editor, f: &From| match f {
         From::All => t!("Everything in the library").to_string(),
         From::Folder(id) => folders::path(&ed.p, *id),
@@ -344,7 +344,7 @@ fn wishes(ed: &mut Editor, ui: &mut Ui) {
     words.extend((gone > 0).then(|| tf!("Missing, left out: {gone}")));
     ui.weak(words.join("    "));
 
-    let area = line(ui, "Song");
+    let area = line(ui, t!("Song"));
     ed.rough = st;
     let now = ed.rough_song();
     let mut st = std::mem::take(&mut ed.rough);
@@ -367,8 +367,8 @@ fn wishes(ed: &mut Editor, ui: &mut Ui) {
     }
 
     let w = &mut st.wish;
-    let area = line(ui, "Mood");
-    let moods = [(Mood::Calm, "Calm"), (Mood::Lively, "Lively"), (Mood::Hard, "Hard")];
+    let area = line(ui, t!("Mood"));
+    let moods = [(Mood::Calm, t!("Calm")), (Mood::Lively, t!("Lively")), (Mood::Hard, t!("Hard"))];
     if let Some(i) = choice(ui, area, &moods.map(|m| (m.1, "", w.mood == m.0))) {
         w.mood = moods[i].0;
     }
@@ -381,8 +381,8 @@ fn wishes(ed: &mut Editor, ui: &mut Ui) {
         },
     );
 
-    let area = line(ui, "Length");
-    let whole = if now.is_some() { "Whole song" } else { "All good parts" };
+    let area = line(ui, t!("Length"));
+    let whole = if now.is_some() { t!("Whole song") } else { t!("All good parts") };
     let names = [tf!("{} s", 15), tf!("{} s", 30), tf!("{} s", 60)];
     let on = |l: Long| st.long == l;
     let own = matches!(st.long, Long::Own(_));
@@ -392,7 +392,7 @@ fn wishes(ed: &mut Editor, ui: &mut Ui) {
         (&names[1], "", on(Long::Ready(1))),
         (&names[2], "", on(Long::Ready(2))),
         (whole, "", on(Long::Song)),
-        ("Other", "", own),
+        (t!("Other"), "", own),
     ];
     match choice(ui, room, &items) {
         Some(i) if i < 3 => st.long = Long::Ready(i),
@@ -405,17 +405,17 @@ fn wishes(ed: &mut Editor, ui: &mut Ui) {
         ui.put(field, DragValue::new(secs).range(5.0..=3600.0).speed(0.5).max_decimals(0).suffix(t!(" s")));
     }
 
-    let area = line(ui, "Shape");
-    let shapes = [("As it is", "", !w.tall), ("Upright 9:16", "For Shorts, Reels and TikTok", w.tall)];
+    let area = line(ui, t!("Shape"));
+    let shapes = [(t!("As it is"), "", !w.tall), (t!("Upright 9:16"), t!("For Shorts, Reels and TikTok"), w.tall)];
     if let Some(i) = ui.push_id("shape", |ui| choice(ui, area, &shapes)).inner {
         w.tall = i == 1;
     }
 
-    let area = line(ui, "Sound of the footage");
+    let area = line(ui, t!("Sound of the footage"));
     let sounds = [
-        (OwnSound::Mute, "Off", ""),
-        (OwnSound::Quiet, "Quiet", "Just audible under the song"),
-        (OwnSound::Keep, "As it is", "For footage in which somebody speaks"),
+        (OwnSound::Mute, t!("Off"), ""),
+        (OwnSound::Quiet, t!("Quiet"), t!("Just audible under the song")),
+        (OwnSound::Keep, t!("As it is"), t!("For footage in which somebody speaks")),
     ];
     if let Some(i) = choice(ui, area, &sounds.map(|s| (s.1, s.2, w.own == s.0))) {
         w.own = sounds[i].0;
@@ -512,7 +512,7 @@ fn tiles(ed: &Editor, ui: &mut Ui, all: &[Media], off: &mut BTreeSet<Id>) {
 
 fn called(u: Unfit) -> &'static str {
     match u {
-        Unfit::Dark => "Black",
+        Unfit::Dark => "Too dark",
         Unfit::Blurred => "Blurred",
         Unfit::Shaky => "Shaking",
         Unfit::Still => "Nothing moves",
@@ -537,7 +537,8 @@ fn result(ed: &mut Editor, ui: &mut Ui) {
             names.iter().enumerate().skip(skip).take(many).map(|(i, n)| (n.as_str(), "", st.made[i].line == open)).collect();
         go = choice(ui, area, &items).map(|i| st.made[i + skip].line);
     }
-    let shots = tf!("{} shots, {}", told.shots, clock(told.secs.round()));
+    let secs = clock(told.secs.round());
+    let shots = if told.shots == 1 { tf!("1 shot, {secs}") } else { tf!("{n} shots, {secs}", n = told.shots) };
     ui.label(RichText::new(shots).font(theme::strong(theme::TITLE)));
     let text = |ui: &mut Ui, t: String| _ = ui.add(egui::Label::new(t).wrap());
     let has_song = ed.p.tracks.iter().any(|t| t.kind == TrackKind::Audio && !t.clips.is_empty()) || st.made[now].line != open;

@@ -2,7 +2,7 @@
 use crate::audio::*;
 use crate::model::*;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 
 /// a level is measured over 20 ms
 const BLOCK: usize = 960;
@@ -212,6 +212,16 @@ pub fn room(p: &Project, bank: &Bank, h: &Hole) -> Result<(Vec<f32>, usize), Str
     Ok(together(pairs))
 }
 
+/// Write a sound into this very file, which is never there half written.
+pub fn write_to(sound: &[Frame], path: &Path) -> std::io::Result<()> {
+    static N: AtomicUsize = AtomicUsize::new(0);
+    std::fs::create_dir_all(path.parent().unwrap_or(Path::new("")))?;
+    let part = path.with_extension(format!("{}-{}.part", std::process::id(), N.fetch_add(1, Relaxed)));
+    let mut wav = record::Wav::new(std::fs::File::create(&part)?, SR as u32, 2)?;
+    wav.push_all(bytemuck::cast_slice(sound))?;
+    wav.finish()?;
+    std::fs::rename(&part, path)
+}
 /// Write it down as a sound file with a free name.
 #[cfg(feature = "testing")]
 pub fn write_sound(sound: &[Frame], dir: &Path, name: &str) -> Result<PathBuf, String> {

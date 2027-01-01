@@ -14,6 +14,7 @@ mod exchange;
 mod export;
 mod fetching;
 mod files;
+mod fitting;
 mod fonts;
 mod highlights;
 mod history;

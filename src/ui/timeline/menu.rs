@@ -153,6 +153,9 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
             item(ed, ui, Action::HideJump, true);
         }
     });
+    if kind == TrackKind::Video {
+        item(ed, ui, Action::FitSound, true);
+    }
     ui.menu_button(t!("Sound"), |ui| sounds(ed, ui, &c, kind));
     ui.separator();
     if c.words().is_some() {

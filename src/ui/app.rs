@@ -305,6 +305,7 @@ impl App {
         super::multicam::show(ed, &ctx);
         super::highlights::show(ed, &ctx, &self.screen.state);
         super::rough::show(ed, &ctx);
+        super::fitting::show(ed, &ctx);
         if ed.tutorial.tour.is_none() && !ed.tutorial.welcome {
             updating::ask(ed, &ctx);
         }
@@ -505,7 +506,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                         item(ed, ui, a, true);
                     }
                     ui.separator();
-                    for a in [FitMusic, ShowTones, ShowLoudness, ShowScopes] {
+                    for a in [FitSound, FitMusic, ShowTones, ShowLoudness, ShowScopes] {
                         item(ed, ui, a, true);
                     }
                 })

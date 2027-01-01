@@ -2,7 +2,7 @@ use super::row::{self, Num, Row, group};
 use super::{Sel, picture};
 use crate::model::*;
 use crate::ui::widgets::{choice, dropdown, icons};
-use crate::ui::{Editor, defaults, effect_files, inspector_animation, theme};
+use crate::ui::{Editor, defaults, effect_files, fitting, inspector_animation, theme};
 use eframe::egui::{self, Ui, UiBuilder};
 
 /// How the clip takes over from the one before it. Shown once it has a transition, they are added on the left.
@@ -117,6 +117,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         ui.add_space(6.0);
     }
 
+    if !sound {
+        fitting::button(ed, ui, &sel.ids, Happens::Turn);
+    }
     let around = |c: &Clip| place(c).map_or((0, 0), |(t, i)| t.around(i));
     let missing = |c: &Clip| place(c).map_or((0, 0), |(t, i)| p.missing(t, i));
     effect_files::trouble(ed, ui, &first.look.kind, (sel.clips().next().map_or(0, |c| c.id), TRANS));

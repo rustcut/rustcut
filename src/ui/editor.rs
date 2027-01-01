@@ -215,6 +215,7 @@ pub struct Editor {
     pub scenes: Option<crate::ui::scenes::Job>,
     pub highlights: crate::ui::highlights::State,
     pub rough: crate::ui::rough::State,
+    pub fitting: crate::ui::fitting::State,
     /// the details should show this tab next
     pub open_tab: Option<&'static str>,
     /// a colour is being taken from the picture of this clip, and where it goes
@@ -382,6 +383,7 @@ impl Editor {
             scenes: None,
             highlights: Default::default(),
             rough: Default::default(),
+            fitting: Default::default(),
             pipette: None,
             open_tab: None,
             show_keys: false,
@@ -629,7 +631,7 @@ impl Editor {
             // the project
             trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, exchange, music, record, lines, bake, jumps, prompter, captions, speech, split, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
-            multicam, quoted, around, highlights, rough,
+            multicam, quoted, around, highlights, rough, fitting,
         } = self;
         (*typing, *picked) = Default::default();
         (*writing, *at_rest) = (None, None);
@@ -655,6 +657,7 @@ impl Editor {
         multicam.forget();
         highlights.forget();
         rough.forget();
+        fitting.forget();
     }
 
     /// load another project, with a clean history
@@ -1095,6 +1098,10 @@ impl Editor {
         });
     }
 
+    /// for who has more than one answer, see `spawn`
+    pub(super) fn tx(&self) -> std::sync::mpsc::Sender<Msg> {
+        self.tx.clone()
+    }
     /// run something in the background and hand its result to `receive`
     pub fn spawn(&self, job: impl FnOnce() -> Msg + Send + 'static) {
         let (tx, ctx) = (self.tx.clone(), self.ctx.clone());
