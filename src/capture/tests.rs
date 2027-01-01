@@ -9,7 +9,18 @@ fn slow(lens: Lens) -> Shoot {
 }
 
 fn plan(dir: PathBuf, mic: Option<Tape>) -> Plan {
-    Plan { dir, screen: None, webcam: None, mic, computer: false, fps: 30, cursor: true, countdown: Duration::from_millis(500), key: None }
+    Plan {
+        dir,
+        screen: None,
+        webcam: None,
+        mic,
+        computer: false,
+        fps: 30,
+        cursor: true,
+        watch: None,
+        countdown: Duration::from_millis(500),
+        key: None,
+    }
 }
 
 #[test]
@@ -251,4 +262,184 @@ fn a_shorter_copy_does_not_replace_a_recording() {
     let (long, same, short) = (film("a.mkv", "3"), film("b.mkv", "3"), film("c.mkv", "2"));
     assert!(as_long(&same, &long) && !as_long(&short, &long) && !as_long(&d.join("none.mkv"), &long));
     clear(&d);
+}
+
+mod notes {
+    use super::super::hands::{self, Key, Look, Mods, Name, Notes, told};
+    use super::*;
+
+    fn sign(c: char, types: Option<char>) -> Key {
+        Key { name: Name::Sign(c), types }
+    }
+
+    #[test]
+    fn what_is_typed_is_never_noted() {
+        let none = Mods::default();
+        let (ctrl, shift, alt) = (Mods { ctrl: true, ..none }, Mods { shift: true, ..none }, Mods { alt: true, ..none });
+        let (graph, both) = (Mods { graph: true, ctrl: true, alt: true, ..none }, Mods { ctrl: true, alt: true, ..none });
+        let said = |k: Key, m: Mods, all: bool| told(k, m, all).map(|t| t.0);
+        let a = sign('A', Some('a'));
+        // a letter, one with Shift, one typed with the right Alt, with Ctrl and Alt instead, and by its number
+        let pad = Key { name: Name::Pad('7'), types: None };
+        for (k, m) in
+            [(a, none), (sign('A', Some('A')), shift), (sign('Q', Some('@')), graph), (sign('Q', Some('@')), both), (pad, alt), (a, graph)]
+        {
+            assert_eq!(said(k, m, false), None, "{k:?} {m:?}");
+        }
+        assert_eq!(said(sign(' ', Some(' ')), none, false), None);
+        assert_eq!(said(sign('s', None), ctrl, false).unwrap(), "Ctrl+S");
+        assert_eq!(said(sign('s', None), Mods { shift: true, ..both }, false).unwrap(), "Ctrl+Alt+Shift+S");
+        assert_eq!(said(sign(' ', None), ctrl, false).unwrap(), "Ctrl+Space");
+        assert_eq!(said(Key { name: Name::Special("Enter"), types: None }, none, false).unwrap(), "Enter");
+        assert_eq!(said(Key { name: Name::Special("Tab"), types: None }, shift, false).unwrap(), "Shift+Tab");
+        assert_eq!(said(a, Mods { system: true, ..none }, false).unwrap(), if cfg!(windows) { "Win+A" } else { "Super+A" });
+        // only when somebody wants it
+        assert_eq!(told(sign('Q', Some('@')), graph, true), Some(("@".into(), true)));
+        assert_eq!(told(a, none, true), Some(("a".into(), true)));
+    }
+
+    /// 1 is Ctrl, 2 the letter S, 3 Enter, 4 the letter P
+    fn key(code: u8) -> Option<Key> {
+        match code {
+            2 => Some(sign('S', Some('s'))),
+            3 => Some(Key { name: Name::Special("Enter"), types: None }),
+            4 => Some(sign('P', Some('p'))),
+            _ => None,
+        }
+    }
+
+    fn look(x: f32, button: bool, held: &[u8]) -> Look {
+        let mut down = [false; 256];
+        held.iter().for_each(|k| down[*k as usize] = true);
+        Look { spot: [x, 0.5], button, down, mods: Mods { ctrl: held.contains(&1), ..Default::default() } }
+    }
+
+    #[test]
+    fn looks_become_notes() {
+        let every = Watch { mouse: true, keys: true, all: false };
+        let go = |w: Watch, clicked: bool, key_of: Option<&str>| {
+            let mut n = Notes::new(w);
+            // Enter and the button are held since before it began
+            n.look(1.0, look(0.1, true, &[3]), &key);
+            n.look(1.1, look(0.1, false, &[]), &key);
+            n.look(3.0, look(0.1, false, &[1]), &key);
+            n.look(3.1, look(0.5, true, &[1, 2]), &key);
+            n.look(3.2, look(0.5, true, &[1, 2]), &key);
+            n.look(3.3, look(0.5, false, &[1]), &key);
+            n.look(4.0, look(0.5, false, &[4]), &key);
+            n.look(5.0, look(0.5, false, &[3]), &key);
+            n.look(5.1, look(0.5, false, &[]), &key);
+            n.look(9.0, look(0.9, true, &[1, 2]), &key);
+            n.done(9.2, clicked, key_of.and_then(Combo::read))
+        };
+        let h = go(every, true, Some("Ctrl+S"));
+        assert_eq!(h.clicks, [Tap { at: 3.1, len: 0.2, spot: [0.5, 0.5] }]);
+        let keys: Vec<_> = h.keys.iter().map(|k| (k.at, k.len, k.key.as_str())).collect();
+        assert_eq!(keys, [(3.1, 0.2, "Ctrl+S"), (5.0, 0.1, "Enter")]);
+        // it stands still until it moves
+        assert_eq!(h.mouse[..3], [[1.0, 0.1, 0.5], [3.0, 0.1, 0.5], [3.1, 0.5, 0.5]]);
+        let h = go(every, false, None);
+        assert_eq!((h.clicks.len(), h.keys.len()), (2, 3));
+        // nothing but what was asked for
+        let h = go(Watch { keys: false, ..every }, false, None);
+        assert!(h.keys.is_empty() && h.clicks.len() == 2);
+        let h = go(Watch { mouse: false, ..every }, false, None);
+        assert!(h.mouse.is_empty() && h.clicks.is_empty() && h.keys.len() == 3);
+    }
+
+    /// The mouse jumps from side to side on a real X server, and the picture and the notes have to say so at the same time:
+    /// xvfb-run -a -s "-screen 0 640x360x24" cargo test notes_are_in_step -- --ignored --nocapture
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore]
+    fn notes_are_in_step() {
+        let d = dir("instep");
+        let x = |args: &str| assert!(Command::new("xdotool").args(args.split(' ')).status().unwrap().success());
+        x("mousemove 100 180");
+        let screen = screens().unwrap().remove(0);
+        let (stop, state) = (AtomicBool::new(false), Mutex::<State>::default());
+        let taken = std::thread::scope(|s| {
+            s.spawn(|| {
+                while state.lock().unwrap().since.is_none() {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                std::thread::sleep(Duration::from_millis(700));
+                for n in 0..20 {
+                    x(["mousemove 500 180", "mousemove 100 180"][n % 2]);
+                    std::thread::sleep(Duration::from_millis(311));
+                }
+                // as quick as a finger is
+                x("mousedown 1 sleep 0.06 mouseup 1");
+                x("key --delay 60 ctrl+shift+s");
+                x("type --delay 60 secret");
+                std::thread::sleep(Duration::from_millis(1500));
+                stop.store(true, Relaxed);
+            });
+            let watch = Some(Watch { mouse: true, keys: true, all: false });
+            let plan = Plan { screen: Some(screen.clone()), watch, fps: 60, ..plan(d.clone(), None) };
+            let shoot = Shoot { fps: 60, ..slow(Lens::Screen(screen.clone())) };
+            record(plan, vec![(Role::Screen, shoot)], &Player::new(Bank::default()), &state, &stop, &|| ())
+        });
+        let t = taken.unwrap().unwrap();
+        let hands = t.parts[0].media.hands.clone().unwrap();
+        println!("{:?} {:?}", hands.clicks, hands.keys);
+        let mut c = Command::new("ffmpeg");
+        c.args(["-v", "error", "-i"]).arg(&t.parts[0].media.path).args(["-f", "rawvideo", "-pix_fmt", "gray", "-"]);
+        let all = c.output().unwrap().stdout;
+        // on which side something stands out
+        let side = |f: &[u8]| {
+            let at = |x: usize| {
+                (150..210).flat_map(|y| &f[y * 640 + x - 30..y * 640 + x + 30]).fold((255, 0), |r, v| (r.0.min(*v), r.1.max(*v)))
+            };
+            let (a, b) = (at(100), at(500));
+            b.1 - b.0 > a.1 - a.0
+        };
+        let sides: Vec<bool> = all.chunks_exact(640 * 360).map(side).collect();
+        let seen: Vec<f64> = (1..sides.len()).filter(|i| sides[*i] != sides[i - 1]).map(|i| i as f64 / 60.0).collect();
+        let noted: Vec<f64> = hands.mouse.windows(2).filter(|w| (w[0][1] - w[1][1]).abs() > 0.2).map(|w| w[1][0] as f64).collect();
+        println!("{} jumps seen, {} noted", seen.len(), noted.len());
+        let mut off: Vec<f64> = seen.iter().zip(&noted).map(|(s, n)| (s - n) * 1000.0).collect();
+        println!("the picture is later by ms: {off:.0?}");
+        off.sort_by(f64::total_cmp);
+        println!("in the middle {:.1} ms", off[off.len() / 2]);
+        assert!(seen.len() == 20 && noted.len() == 20 && off[10].abs() < 34.0);
+        assert_eq!(hands.clicks.len(), 1);
+        assert_eq!(hands.keys.iter().map(|k| k.key.as_str()).collect::<Vec<_>>(), ["Ctrl+Shift+S"]);
+        clear(&d);
+    }
+
+    /// Run it as the one above. It needs xmessage.
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore]
+    fn a_window_that_moves_and_a_part_of_the_screen() {
+        let x = |args: &str| {
+            let out = Command::new("xdotool").args(args.split(' ')).output().unwrap();
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+        let mut other = Command::new("xmessage").args(["-geometry", "200x100+50+40", "hello"]).spawn().unwrap();
+        std::thread::sleep(Duration::from_secs(2));
+        let window = windows().into_iter().find(|w| w.name.contains("xmessage")).unwrap();
+        let part = screens().unwrap().remove(0).part([0.25, 0.5, 0.75, 1.0]);
+        let go = |screen: Screen, steps: &[&str]| {
+            let w = hands::Watcher::start(Watch { mouse: true, ..Default::default() }, screen, wall());
+            std::thread::sleep(Duration::from_millis(600));
+            for s in steps {
+                x(s);
+                std::thread::sleep(Duration::from_millis(100));
+                x("mousedown 1 sleep 0.06 mouseup 1");
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            let h = w.done(f64::MAX, false, None).unwrap();
+            h.clicks.iter().map(|c| c.spot).collect::<Vec<_>>()
+        };
+        let moved = format!("windowmove --sync {} 250 140 mousemove 300 165", window.handle);
+        let seen = (go(window.clone(), &["mousemove 100 65", &moved]), go(part.clone(), &["mousemove 320 270", "mousemove 100 100"]));
+        let _ = other.kill().and_then(|_| other.wait());
+        println!("{window:?} {part:?} {seen:?}");
+        // its frame is a pixel wide and not recorded
+        assert_eq!(seen.0, [[0.245, 0.24]; 2]);
+        // the second one is outside
+        assert_eq!(seen.1, [[0.5, 0.5], [-0.1875, -0.4444]]);
+    }
 }

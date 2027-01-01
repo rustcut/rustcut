@@ -43,6 +43,7 @@ src/
     trace    things in a video that were followed, what goes along with them, and how calm     plane  flat things in perspective
     material  colours, patterns, clocks: pictures without a file, entries like those of effects, and the list of ready ones
     room     holes in speech, and laying noise into them
+    clicks   what the mouse and the keys did in a recording, and the zoom, the spot and the labels made from it
     reading  texts that a voice reads: what a file was made of, and where each voice goes
     shape    arrows, boxes, drawings: what is seen of a line at a moment, and the list of ready ones. The outline is a mask
     emoji    the list of all emoji, from assets/emoji.txt
@@ -94,7 +95,7 @@ src/
     quiet    how loud a clip is at a frame, for a cut between two words
     beats    alike  every sound like one that was pointed at    sync  recordings by their sound, any number of them    turns  who is speaking    remix  music to a length    repair  painted spectrogram
   capture/   recording the screen: the whole recording and its clock (mod), an ffmpeg for each picture (film), which screens and
-             windows there are and a key that is heard everywhere (screens), webcams. The panel is ui/record/screen.rs
+             windows there are and a key that is heard everywhere (screens), notes of mouse and keys (hands), webcams. The panel is ui/record/screen.rs
   export/    format (with the profiles of ProRes and DNxHR), encoders, settings, run, captions (caption files, read and written),
              frames (a folder of pictures), stems (the sound in several files), globe
   speech/    writes down what is said: mixes the timeline for the engine, reads what it answers, goes on without the graphics card

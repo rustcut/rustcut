@@ -160,6 +160,11 @@ msgstr "स्क्रीन रिकॉर्ड नहीं हो सक�
 msgid "The screen could not be recorded: {said}"
 msgstr "स्क्रीन रिकॉर्ड नहीं हो सकी: {said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -1034,6 +1039,9 @@ msgstr "वेबकैम"
 
 msgid "Computer"
 msgstr "कंप्यूटर"
+
+msgid "Keys"
+msgstr ""
 
 msgid "Slot"
 msgstr "स्लॉट"
@@ -2359,6 +2367,18 @@ msgstr "दोनों"
 msgid "Colour 2"
 msgstr "रंग 2"
 
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "रिंग"
+
 # ---------- model/effects/particles.rs ----------
 
 msgid "Particles"
@@ -3412,6 +3432,12 @@ msgstr "एक टेक्स्ट में ज़्यादा से ज�
 msgid "A text can have up to 2000 parts that look different"
 msgstr "एक टेक्स्ट में अलग दिखने वाले ज़्यादा से ज़्यादा 2000 हिस्से हो सकते हैं"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "स्क्रिप्ट में ज़्यादा से ज़्यादा 200000 अक्षर हो सकते हैं"
 
@@ -3808,9 +3834,6 @@ msgstr "पूरा"
 
 msgid "Bar"
 msgstr "बार"
-
-msgid "Ring"
-msgstr "रिंग"
 
 msgid "Rest"
 msgstr "बाकी"
@@ -9058,6 +9081,41 @@ msgstr "1 क्लिप"
 msgid "From {name} to {to}"
 msgstr "{name} से: {to}"
 
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
+
 # ---------- ui/inspector/drive.rs ----------
 
 msgid "Follow the music"
@@ -9553,6 +9611,10 @@ msgstr "बाद की सभी पर"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "इसके बाद की सभी की को अभी दिख रहा शेप मिलता है"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "सभी की"
@@ -13395,6 +13457,18 @@ msgstr "इसका सिर्फ़ {w} x {h}"
 msgid "All of it"
 msgstr "पूरी"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "शॉर्टकट"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "वेबकैम खोज रहे हैं"
 
@@ -13728,9 +13802,6 @@ msgstr "Discord में rustcut दिखाएँ"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence स्टेटस एक्टिविटी"
-
-msgid "Shortcuts"
-msgstr "शॉर्टकट"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "कीबोर्ड की हॉटकी कीमैप शॉर्टकट"

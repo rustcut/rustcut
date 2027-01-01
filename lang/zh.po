@@ -160,6 +160,11 @@ msgstr "无法录屏：没有收到画面"
 msgid "The screen could not be recorded: {said}"
 msgstr "无法录屏：{said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -1034,6 +1039,9 @@ msgstr "摄像头"
 
 msgid "Computer"
 msgstr "电脑"
+
+msgid "Keys"
+msgstr ""
 
 msgid "Slot"
 msgstr "空位"
@@ -2359,6 +2367,18 @@ msgstr "两者"
 msgid "Colour 2"
 msgstr "颜色 2"
 
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "环形"
+
 # ---------- model/effects/particles.rs ----------
 
 msgid "Particles"
@@ -3412,6 +3432,12 @@ msgstr "一段文字最多另加 12 层描边、阴影和发光"
 msgid "A text can have up to 2000 parts that look different"
 msgstr "一段文字最多 2000 处不同样式"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "脚本最多 200000 个字符"
 
@@ -3808,9 +3834,6 @@ msgstr "已完成"
 
 msgid "Bar"
 msgstr "条形"
-
-msgid "Ring"
-msgstr "环形"
 
 msgid "Rest"
 msgstr "剩余部分"
@@ -9058,6 +9081,41 @@ msgstr "1 个片段"
 msgid "From {name} to {to}"
 msgstr "从 {name} 到 {to}"
 
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
+
 # ---------- ui/inspector/drive.rs ----------
 
 msgid "Follow the music"
@@ -9553,6 +9611,10 @@ msgstr "到之后全部"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "这之后的所有关键帧都采用你现在看到的形状"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "所有关键帧"
@@ -13395,6 +13457,18 @@ msgstr "仅其中 {w} x {h}"
 msgid "All of it"
 msgstr "整个屏幕"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "正在查找摄像头"
 
@@ -13728,9 +13802,6 @@ msgstr "在 Discord 上显示 rustcut"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc 状态 活动 正在使用"
-
-msgid "Shortcuts"
-msgstr "快捷键"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "键盘 按键 热键 键位"

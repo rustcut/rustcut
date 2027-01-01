@@ -186,6 +186,9 @@ pub struct Clip {
     /// switched off: it keeps its place, and nobody sees or hears it
     #[serde(default)]
     pub off: bool,
+    /// a key that was pressed while a recording was made, see clicks.rs
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pressed: bool,
     /// a place in a template, others put their own there. See template.rs
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub opening: Option<Opening>,
@@ -250,6 +253,7 @@ impl Clip {
             name: String::new(),
             color: None,
             off: false,
+            pressed: false,
             opening: None,
         }
     }

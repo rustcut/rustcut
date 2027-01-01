@@ -63,8 +63,15 @@ impl Project {
         let guides = clips().filter_map(|c| c.trans.as_ref()?.picture);
         let used: BTreeSet<Id> = clips().filter_map(|c| c.media()).chain(guides).collect();
         // what somebody calls a file or thinks of it is not seen
-        let bare =
-            |m: &Media| Media { name: String::new(), filed: Filed::default(), parts: vec![], talks: vec![], credit: None, ..m.clone() };
+        let bare = |m: &Media| Media {
+            name: String::new(),
+            filed: Filed::default(),
+            parts: vec![],
+            talks: vec![],
+            credit: None,
+            hands: None,
+            ..m.clone()
+        };
         let files = self.media.iter().filter(|m| !m.is_line() && used.contains(&m.id)).map(bare).collect();
         Some(Within { lines, files, tempo: self.tempo.clone() })
     }

@@ -349,6 +349,7 @@ impl Project {
         p.media.retain(|m| m.is_line() || needed.contains(&m.id));
         // also what was cut out of the video
         p.media.iter_mut().flat_map(|m| &mut m.talks).for_each(|t| t.words = Default::default());
+        p.media.iter_mut().for_each(|m| m.hands = None);
         // what is hidden stays hidden
         p.media.iter_mut().for_each(|m| m.talks.retain(|t| !t.hidden.is_empty()));
         p.media.iter_mut().for_each(|m| m.filed = Default::default());

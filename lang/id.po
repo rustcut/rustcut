@@ -160,6 +160,11 @@ msgstr "Layar tidak bisa direkam: tidak ada gambar yang masuk"
 msgid "The screen could not be recorded: {said}"
 msgstr "Layar tidak bisa direkam: {said}"
 
+# ---------- capture/hands.rs ----------
+
+msgid "The mouse and keys couldn't be recorded. {e}"
+msgstr ""
+
 # ---------- capture/mod.rs ----------
 
 msgid "The picture from the webcam has stopped."
@@ -1034,6 +1039,9 @@ msgstr "Webcam"
 
 msgid "Computer"
 msgstr "Komputer"
+
+msgid "Keys"
+msgstr ""
 
 msgid "Slot"
 msgstr "Slot"
@@ -2359,6 +2367,18 @@ msgstr "Keduanya"
 msgid "Colour 2"
 msgstr "Warna 2"
 
+msgid "Mouse highlight"
+msgstr ""
+
+msgid "cursor click pointer ring circle spot tutorial screen recording"
+msgstr ""
+
+msgid "Click"
+msgstr ""
+
+msgid "Ring"
+msgstr "Cincin"
+
 # ---------- model/effects/particles.rs ----------
 
 msgid "Particles"
@@ -3412,6 +3432,12 @@ msgstr "Satu teks maksimal punya 12 outline, bayangan, dan glow tambahan"
 msgid "A text can have up to 2000 parts that look different"
 msgstr "Satu teks maksimal punya 2000 bagian dengan tampilan berbeda"
 
+msgid "A recording can have up to 500000 movements of the mouse"
+msgstr ""
+
+msgid "A recording can have up to 100000 clicks or keys"
+msgstr ""
+
 msgid "The script can have up to 200000 characters"
 msgstr "Naskah maksimal berisi 200000 karakter"
 
@@ -3808,9 +3834,6 @@ msgstr "Selesai"
 
 msgid "Bar"
 msgstr "Bar"
-
-msgid "Ring"
-msgstr "Cincin"
 
 msgid "Rest"
 msgstr "Sisa"
@@ -9058,6 +9081,41 @@ msgstr "1 klip"
 msgid "From {name} to {to}"
 msgstr "Dari {name} ke {to}"
 
+# ---------- ui/inspector/clicks.rs ----------
+
+msgid "Zooms in when you click, follows the mouse and zooms out again"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "A bright spot around the mouse and a ring on every click"
+msgstr ""
+
+msgid "The keys you press, as texts on a track of their own"
+msgstr ""
+
+msgid "This wasn't switched on while recording"
+msgstr ""
+
+msgid "Screen recording"
+msgstr ""
+
+msgid "Zoom in on clicks"
+msgstr ""
+
+msgid "Highlight the mouse"
+msgstr ""
+
+msgid "Show pressed keys"
+msgstr ""
+
+msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
+msgstr ""
+
+msgid "Delete mouse and keys"
+msgstr ""
+
 # ---------- ui/inspector/drive.rs ----------
 
 msgid "Follow the music"
@@ -9553,6 +9611,10 @@ msgstr "Ke semua setelahnya"
 
 msgid "All keys after this one get the shape you see now"
 msgstr "Semua key setelah ini mendapat bentuk yang kamu lihat sekarang"
+
+msgctxt "keyboard"
+msgid "All keys"
+msgstr ""
 
 msgid "All keys"
 msgstr "Semua key"
@@ -13395,6 +13457,18 @@ msgstr "Hanya {w} x {h} darinya"
 msgid "All of it"
 msgstr "Semuanya"
 
+msgid "For a tutorial"
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "Shortcut"
+
+msgid "Everything you type ends up in the video and in the project file, passwords too."
+msgstr ""
+
+msgid "Only shortcuts and keys like Enter. What you type is never recorded."
+msgstr ""
+
 msgid "Looking for webcams"
 msgstr "Mencari webcam"
 
@@ -13728,9 +13802,6 @@ msgstr "Tampilkan rustcut di Discord"
 
 msgid "rpc rich presence status activity"
 msgstr "rpc rich presence status aktivitas"
-
-msgid "Shortcuts"
-msgstr "Shortcut"
 
 msgid "keyboard keys hotkeys keymap"
 msgstr "keyboard tombol hotkey keymap pintasan"
