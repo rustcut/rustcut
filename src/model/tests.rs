@@ -1328,8 +1328,8 @@ fn effect_tables_hold_together() {
         assert_eq!(names.iter().collect::<std::collections::BTreeSet<_>>().len(), names.len(), "{}", k.key);
         let length = |key: &str| k.values.iter().any(|v| v.key == key && v.kind == ValueKind::Number);
         if let Room::Soft(of) | Room::Open(of) = k.room {
-            let angle = |key: &str| k.values.iter().any(|v| v.key == key && v.kind == ValueKind::Angle);
-            assert!(of.iter().all(|r| length(r.0) || angle(r.0)), "{}", k.key);
+            let other = |key: &str| k.values.iter().any(|v| v.key == key && matches!(v.kind, ValueKind::Angle | ValueKind::Point));
+            assert!(of.iter().all(|r| length(r.0) || other(r.0)), "{}", k.key);
         }
         for p in k.passes {
             assert!(!matches!(p.size, PassSize::By(key) if !length(key)), "{} {}", k.key, p.run);

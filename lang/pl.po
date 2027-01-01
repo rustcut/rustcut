@@ -606,6 +606,117 @@ msgstr "nie da się odczytać czasu"
 msgid "it is a drawing"
 msgstr "to rysunek"
 
+# ---------- export/copy/make.rs ----------
+
+msgid "Encoding the pictures at the cuts"
+msgstr "Kodowanie obrazu przy cięciach"
+
+msgid "Copying the pictures"
+msgstr "Kopiowanie obrazu"
+
+# ---------- export/copy/mod.rs ----------
+
+msgid "A 360° video is always drawn anew."
+msgstr "Film 360° jest zawsze tworzony od nowa."
+
+msgid "The rustcut logo is switched on, see More."
+msgstr "Logo rustcut jest włączone, zobacz Więcej."
+
+msgid "Another resolution is chosen above."
+msgstr "Wyżej wybrano inną rozdzielczość."
+
+msgid "Another frame rate is chosen above."
+msgstr "Wyżej wybrano inną liczbę klatek."
+
+msgid "There is text over the video at {time}."
+msgstr "W {time} na filmie jest tekst."
+
+msgid "Something lies over the video at {time}."
+msgstr "W {time} coś leży na filmie."
+
+msgid "There is a gap at {time}."
+msgstr "W {time} jest przerwa."
+
+msgid "The picture at {time} doesn't come from a video file."
+msgstr "Obraz w {time} nie pochodzi z pliku wideo."
+
+msgid "There is a transition beside the clip at {time}."
+msgstr "Obok klipu w {time} jest przejście."
+
+msgid "The clip at {time} has an effect."
+msgstr "Klip w {time} ma efekt."
+
+msgid "The clip at {time} doesn't play at its usual speed."
+msgstr "Klip w {time} nie gra ze zwykłą prędkością."
+
+msgid "The clip at {time} is animated."
+msgstr "Klip w {time} jest animowany."
+
+msgid "The clip at {time} fades or is see-through."
+msgstr "Klip w {time} zanika lub prześwituje."
+
+msgid "The clip at {time} has a mask, a blend mode or empty areas."
+msgstr "Klip w {time} ma maskę, tryb mieszania lub puste miejsca."
+
+msgid "The clip at {time} was moved, scaled, turned or cropped."
+msgstr "Klip w {time} jest przesunięty, przeskalowany, obrócony lub wykadrowany."
+
+msgid "The clip at {time} has comb lines, and rustcut removes them."
+msgstr "Klip w {time} ma prążki z przeplotu, a rustcut je usuwa."
+
+msgid "The file of the clip at {time} says something wrong about itself, and a copy would say it too."
+msgstr "Plik klipu w {time} podaje o sobie błędne dane i kopia podawałaby je tak samo."
+
+msgid "The clip at {time} is {} x {} and the video {} x {}."
+msgstr "Klip w {time} ma {} x {}, a film {} x {}."
+
+msgid "there is nothing to export"
+msgstr "nie ma czego eksportować"
+
+msgid "The clip at {time} has {} frames per second and the video {}."
+msgstr "Klip w {time}: klatki na sekundę: {}, w filmie: {}."
+
+msgid "This computer can't encode {name} of this kind, so clips can only begin at its key frames, and some begin elsewhere."
+msgstr "Ten komputer nie koduje {name} tego rodzaju, więc klipy mogą zaczynać się tylko na klatkach kluczowych, a niektóre zaczynają się gdzie indziej."
+
+msgid "{name} can only be cut at its key frames without loss, and some clips begin elsewhere."
+msgstr "{name} da się ciąć bez strat tylko na klatkach kluczowych, a niektóre klipy zaczynają się gdzie indziej."
+
+msgid "Nearly everything would be encoded anyway: the clips are short, or their files have few places where a video can begin."
+msgstr "Prawie wszystko i tak trzeba by zakodować: klipy są krótkie albo ich pliki mają mało miejsc, od których może zacząć się wideo."
+
+msgid "{codec} can't be copied into this kind of file."
+msgstr "Nie można skopiować {codec} do pliku tego rodzaju."
+
+msgid "The pixels of the clip at {time} are not square."
+msgstr "Piksele klipu w {time} nie są kwadratowe."
+
+msgid "The clip at {time} is {codec} and the first one {}."
+msgstr "Klip w {time} to {codec}, a pierwszy to {}."
+
+msgid "The clip at {time} was filmed with the camera turned another way than the first one."
+msgstr "Przy klipie w {time} kamera była obrócona inaczej niż przy pierwszym."
+
+msgid "The clip at {time} has other colours than the first one: {} and not {}."
+msgstr "Klip w {time} ma inne kolory niż pierwszy: {}, a nie {}."
+
+msgid "The clip at {time} was encoded in another way than the first one."
+msgstr "Klip w {time} zakodowano inaczej niż pierwszy."
+
+# ---------- export/copy/packets.rs ----------
+
+msgid "This kind of file can't be taken apart. MP4, MOV, MKV and TS can."
+msgstr "Pliku tego rodzaju nie da się rozłożyć. MP4, MOV, MKV i TS się da."
+
+msgid "Its pictures don't say when they are shown."
+msgstr "Jego klatki nie mówią, kiedy mają być wyświetlane."
+
+msgid "It could not be read to the end."
+msgstr "Nie udało się go odczytać do końca."
+
+msgid "{codec} can't be copied."
+msgstr "Nie można skopiować {codec}."
+
 # ---------- export/encoders.rs ----------
 
 msgid "NVIDIA graphics card"
@@ -724,6 +835,18 @@ msgstr "Te efekty przyszły z projektem i nie są dozwolone na tym komputerze, w
 msgid "These effects don't work here, so the export is missing them: {lost}"
 msgstr "Te efekty tu nie działają, więc w eksporcie ich brakuje: {lost}"
 
+msgid "Looking at the files"
+msgstr "Przeglądanie plików"
+
+msgid "The copy of the pictures was not exact."
+msgstr "Kopia obrazu nie była dokładna."
+
+msgid "Clips begin or end up to {off:.1} s away from where they were cut, so that they could be copied."
+msgstr "Aby dało się je skopiować, klipy zaczynają się lub kończą do {off:.1} s od miejsca cięcia."
+
+msgid "The pictures were encoded and not copied. {why}"
+msgstr "Obraz został zakodowany, nie skopiowany. {why}"
+
 msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "„Bez tła” musi najpierw coś pobrać, żeby znajdować ludzi. Przycisk jest we właściwościach klipu, w sekcji Efekty"
 
@@ -756,9 +879,6 @@ msgstr "jest za dużo plików o tej nazwie"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "film jest zapisany, ale nie udało się nadać plikowi nazwy: {why}. To {}"
-
-msgid "there is nothing to export"
-msgstr "nie ma czego eksportować"
 
 msgid "This part of the video has no captions, or not in every language."
 msgstr "Ta część filmu nie ma napisów albo nie we wszystkich językach."
@@ -807,6 +927,9 @@ msgstr "Kończenie pliku"
 
 msgid "no message"
 msgstr "brak komunikatu"
+
+msgid "Checking the file"
+msgstr "Sprawdzanie pliku"
 
 msgid "Pictures don't store a speed: open them at {fps} frames per second. They have no sound."
 msgstr "Obrazy nie zapisują prędkości: otwieraj je w {fps} kl./s. Nie mają dźwięku."
@@ -1381,28 +1504,28 @@ msgid "Credits"
 msgstr "Napisy końcowe"
 
 msgid "Rush in"
-msgstr ""
+msgstr "Wpad"
 
 msgid "Whirl"
-msgstr ""
+msgstr "Wir"
 
 msgid "Elastic"
 msgstr "Gumka"
 
 msgid "Swing in 3D"
-msgstr ""
+msgstr "Zawias 3D"
 
 msgid "Tumble"
-msgstr ""
+msgstr "Fikołek"
 
 msgid "Fly in 3D"
-msgstr ""
+msgstr "Nalot 3D"
 
 msgid "Hang"
-msgstr ""
+msgstr "Na sznurku"
 
 msgid "Cut-out"
-msgstr ""
+msgstr "Wycinanka"
 
 msgid "Blinds"
 msgstr "Żaluzje"
@@ -1411,46 +1534,46 @@ msgid "Dissolve"
 msgstr "Rozpuszczanie"
 
 msgid "Letters blur"
-msgstr ""
+msgstr "Litery z mgły"
 
 msgid "Letters flip"
-msgstr ""
+msgstr "Litery stają"
 
 msgid "Letters slam"
-msgstr ""
+msgstr "Walące litery"
 
 msgid "Letters hang"
-msgstr ""
+msgstr "Litery wiszą"
 
 msgid "Letters glitch"
-msgstr ""
+msgstr "Litery glitch"
 
 msgid "With cursor"
-msgstr ""
+msgstr "Z kursorem"
 
 msgid "Headbang"
-msgstr ""
+msgstr "Headbang"
 
 msgid "Zoom in steps"
-msgstr ""
+msgstr "Zoom skokami"
 
 msgid "Rocking"
-msgstr ""
+msgstr "Kołysanie"
 
 msgid "Circle"
 msgstr "Koło"
 
 msgid "Stop motion"
-msgstr ""
+msgstr "Stop motion"
 
 msgid "Turning card"
-msgstr ""
+msgstr "Obrotowa karta"
 
 msgid "Word by word"
 msgstr "Słowo po słowie"
 
 msgid "Letter wave"
-msgstr ""
+msgstr "Fala liter"
 
 # ---------- model/automation.rs ----------
 
@@ -1778,175 +1901,175 @@ msgstr "Sprężyna"
 # ---------- model/edits.rs ----------
 
 msgid "Beat zoom"
-msgstr ""
+msgstr "Zoom w bit"
 
 msgid "Punches in on the beat, with a little shake"
-msgstr ""
+msgstr "Przybliża w rytm bitu, z lekkim wstrząsem"
 
 msgid "punch pulse bounce kick amv phonk montage"
-msgstr ""
+msgstr "punch puls kopnięcie bounce kick amv phonk montaż"
 
 msgid "Velocity"
-msgstr ""
+msgstr "Velocity"
 
 msgid "Fast, slow on the beat, and fast again"
-msgstr ""
+msgstr "Szybko, na bicie wolno i znowu szybko"
 
 msgid "speed ramp slow motion smooth twixtor amv montage edit"
-msgstr ""
+msgstr "speed ramp zmiana prędkości slow motion płynnie twixtor amv montaż edit"
 
 msgid "Heavy hit"
-msgstr ""
+msgstr "Mocne uderzenie"
 
 msgid "Almost stands still, then slams in with a flash"
-msgstr ""
+msgstr "Prawie staje, a potem wali z błyskiem"
 
 msgid "impact slam freeze flash shake drop anime amv"
-msgstr ""
+msgstr "impact uderzenie freeze błysk wstrząs shake drop anime amv"
 
 msgid "Phonk"
-msgstr ""
+msgstr "Phonk"
 
 msgid "Dark and grainy, glows and shakes with the kick"
-msgstr ""
+msgstr "Ciemny i ziarnisty, świeci i trzęsie się z kickiem"
 
 msgid "drift car bass kick contrast night gym edit"
-msgstr ""
+msgstr "drift auto bas kick kontrast noc siłownia edit"
 
 msgid "Flashes"
 msgstr "Błyski"
 
 msgid "A flash of light on the beat. Fast ones are hard on some eyes"
-msgstr ""
+msgstr "Błysk światła na bicie. Szybkie męczą niektóre oczy"
 
 msgid "strobe white light blink club rave party"
-msgstr ""
+msgstr "strobo stroboskop białe światło miganie klub rave impreza"
 
 msgid "Bass shake"
-msgstr ""
+msgstr "Wstrząsy od basu"
 
 msgid "Shakes as strong as the bass is loud"
-msgstr ""
+msgstr "Trzęsie tak mocno, jak głośny jest bas"
 
 msgid "sub 808 speaker low rumble dubstep drum"
-msgstr ""
+msgstr "sub 808 głośnik niski dudnienie dubstep perkusja"
 
 msgid "Glitch drop"
-msgstr ""
+msgstr "Glitch drop"
 
 msgid "The picture breaks on the beat and comes back"
-msgstr ""
+msgstr "Obraz rozsypuje się na bicie i wraca"
 
 msgid "digital broken datamosh error cyber rgb"
-msgstr ""
+msgstr "cyfrowy zepsuty datamosh błąd error cyber rgb"
 
 msgid "Neon pulse"
-msgstr ""
+msgstr "Neonowy puls"
 
 msgid "Glowing outlines light up on the beat"
-msgstr ""
+msgstr "Świecące kontury zapalają się na bicie"
 
 msgid "outline edges glow cyber trace light lines"
-msgstr ""
+msgstr "kontur krawędzie poświata neon cyber obrys linie światła"
 
 msgid "Comic hit"
-msgstr ""
+msgstr "Komiksowy cios"
 
 msgid "Turns into a printed comic for a moment"
-msgstr ""
+msgstr "Na chwilę zmienia się w drukowany komiks"
 
 msgid "manga anime impact frame halftone cartoon pop art"
-msgstr ""
+msgstr "manga anime impact frame raster halftone kreskówka pop art"
 
 msgid "Slows down, closes in and sends out a ring"
-msgstr ""
+msgstr "Zwalnia, przybliża i wysyła pierścień"
 
 msgid "kill gaming headshot clutch moment sport goal slow motion"
-msgstr ""
+msgstr "kill gaming headshot clutch moment sport gol slow motion zwolnione tempo"
 
 msgid "Build-up"
-msgstr ""
+msgstr "Narastanie"
 
 msgid "Closes in more and more until the beat lets go"
-msgstr ""
+msgstr "Przybliża coraz bardziej, aż bit puści"
 
 msgid "riser tension drop suspense trap"
-msgstr ""
+msgstr "riser napięcie drop suspens trap"
 
 msgid "Smooth zoom"
-msgstr ""
+msgstr "Płynny zoom"
 
 msgid "Flies from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "Przelatuje z klipu w następny. Nałóż na kilka naraz"
 
 msgid "transition seamless travel cut flow in out"
-msgstr ""
+msgstr "przejście płynne seamless travel cięcie flow wejście wyjście"
 
 msgid "Smooth slide"
-msgstr ""
+msgstr "Płynny przesuw"
 
 msgid "Whips from one clip to the next. Put it on several at once"
-msgstr ""
+msgstr "Smaga z klipu do następnego. Nałóż na kilka naraz"
 
 msgid "whip pan transition swipe seamless travel cut"
-msgstr ""
+msgstr "whip pan przejście swipe przesunięcie płynne seamless travel cięcie"
 
 msgid "Smooth spin"
-msgstr ""
+msgstr "Płynny obrót"
 
 msgid "Spins from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "Wkręca się z klipu w następny. Nałóż na kilka naraz"
 
 msgid "rotate roll transition seamless travel cut"
-msgstr ""
+msgstr "obracanie rotacja roll przejście płynne seamless travel cięcie"
 
 msgid "Dreamy slow"
-msgstr ""
+msgstr "Senne zwolnienie"
 
 msgid "Half as fast, soft and warm"
-msgstr ""
+msgstr "Dwa razy wolniej, miękko i ciepło"
 
 msgid "slow motion romantic wedding memory soft bloom aesthetic"
-msgstr ""
+msgstr "slow motion zwolnione tempo romantyczne wesele ślub wspomnienie miękko bloom aesthetic"
 
 msgid "Old camera"
-msgstr ""
+msgstr "Stara kamera"
 
 msgid "Worn film that flickers and won't sit still"
-msgstr ""
+msgstr "Zużyta taśma, która migocze i nie stoi w miejscu"
 
 msgid "super 8 vintage retro film 70s memory vhs camcorder"
-msgstr ""
+msgstr "super 8 vintage retro film lata 70 wspomnienia vhs kamera"
 
 msgid "Photo move"
-msgstr ""
+msgstr "Ruch po zdjęciu"
 
 msgid "Slow moves that bring a slideshow of photos to life"
-msgstr ""
+msgstr "Powolne ruchy, które ożywiają pokaz zdjęć"
 
 msgid "ken burns slideshow pan zoom pictures album memories"
-msgstr ""
+msgstr "ken burns pokaz slajdów panorama zoom zdjęcia album wspomnienia"
 
 msgid "Floating card"
-msgstr ""
+msgstr "Latająca karta"
 
 msgid "A card that turns in front of its own blur"
-msgstr ""
+msgstr "Karta obracająca się na tle własnego rozmycia"
 
 msgid "3d tilt frame rounded photo showcase product"
-msgstr ""
+msgstr "3d przechył ramka zaokrąglone zdjęcie prezentacja produkt"
 
 msgid "Title slam"
-msgstr ""
+msgstr "Walnięcie tytułu"
 
 msgid "For a title: slams in, shakes, and glows with the beat"
-msgstr ""
+msgstr "Dla tytułu: wpada z hukiem, trzęsie się i świeci w rytm bitu"
 
 msgid "intro text logo impact trailer opener"
-msgstr ""
+msgstr "intro tekst logo impact zwiastun czołówka"
 
 msgid "edit edits combo preset beat"
-msgstr ""
+msgstr "edit edity combo preset gotowiec bit"
 
 # ---------- model/effect.rs ----------
 
@@ -2317,10 +2440,10 @@ msgid "Distort"
 msgstr "Zniekształcenia"
 
 msgid "Zoom and shake"
-msgstr ""
+msgstr "Zoom i wstrząsy"
 
 msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
-msgstr ""
+msgstr "kamera wstrząs shake punch trzęsienie z ręki impact zoom slide lustro krawędzie kafelki ruch"
 
 msgid "Zoom"
 msgstr "Zoom"
@@ -6008,13 +6131,13 @@ msgid "Changed the material to {}"
 msgstr "Zmieniono materiał na: {}"
 
 msgid "Took the edit off {}"
-msgstr ""
+msgstr "Usunięto edit: {}"
 
 msgid "Put {} on {{}}"
-msgstr ""
+msgstr "Edit „{}”: {{}}"
 
 msgid "Changed the edit of {}"
-msgstr ""
+msgstr "Zmieniono edit: {}"
 
 msgid "Changed the speed of {}"
 msgstr "Zmieniono prędkość: {}"
@@ -7521,7 +7644,7 @@ msgid "audio channels unlink"
 msgstr "kanały audio odłącz"
 
 msgid "stems separate voice vocals music instrumental karaoke acapella remove singing"
-msgstr ""
+msgstr "stemy rozdziel głos wokal muzyka instrumental karaoke acapella usuń śpiew"
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "casting wybór dubla alternatywne wersje stos najlepsza próba"
@@ -8546,6 +8669,9 @@ msgstr "Długie GIF-y są ogromne i potrzebują dużo pamięci. Lepiej zaznaczy�
 msgid "The folder will be called {}."
 msgstr "Folder będzie się nazywał {}."
 
+msgid "Copied pictures are as large as in their files."
+msgstr "Skopiowany obraz ma taki rozmiar jak w plikach."
+
 msgid "The actual size depends on what is in the video."
 msgstr "Faktyczny rozmiar zależy od tego, co jest w filmie."
 
@@ -8641,6 +8767,12 @@ msgstr "Najlepsza"
 
 msgid "Hard to tell from the original, large file"
 msgstr "Trudno odróżnić od oryginału, duży plik"
+
+msgid "Original"
+msgstr "Oryginalna"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "Kopiuje obraz klipów, które są tylko pocięte, bez strat i dużo szybciej"
 
 msgid "Format"
 msgstr "Format"
@@ -8878,6 +9010,44 @@ msgstr "Kopiuj komunikat"
 
 msgid "Copied"
 msgstr "Skopiowano"
+
+# ---------- ui/export/original.rs ----------
+
+msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
+msgstr "Twoje klipy są tylko pocięte. „Oryginalna” skopiuje je bez strat i dużo szybciej."
+
+msgid "No loss and much faster. Every picture is copied."
+msgstr "Bez strat i dużo szybciej. Każda klatka jest kopiowana."
+
+msgid "No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "Bez strat i dużo szybciej. Kodowane klatki, tuż przy cięciach: tylko {anew} z {all}."
+
+msgid "No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "Bez strat i szybciej. Kodowane klatki, tuż przy cięciach: {anew} z {all}."
+
+msgid "The video stays {codec}."
+msgstr "Film zostaje w {codec}."
+
+msgid "The video stays HDR."
+msgstr "Film zostaje w HDR."
+
+msgid "Clips may begin a little earlier"
+msgstr "Klipy mogą zaczynać się trochę wcześniej"
+
+msgid "Up to {:.1} s, where a key frame is."
+msgstr "Do {:.1} s, tam gdzie jest klatka kluczowa."
+
+msgid "So it is encoded in the best quality instead."
+msgstr "Dlatego zamiast tego zostanie zakodowany w najlepszej jakości."
+
+msgid "Copy it and let clips begin up to {off:.1} s earlier"
+msgstr "Skopiuj i pozwól klipom zacząć się do {off:.1} s wcześniej"
+
+msgid "What comes after them makes room, so nothing is lost. Music under them stays where it is"
+msgstr "To, co jest po nich, robi miejsce, więc nic nie ginie. Muzyka pod nimi zostaje na miejscu"
+
+msgid "Show the place"
+msgstr "Pokaż miejsce"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -11333,7 +11503,7 @@ msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "Animacja to teraz klatki kluczowe, zmieniaj je w panelu Klatki kluczowe"
 
 msgid "Select a text for it first"
-msgstr ""
+msgstr "Najpierw zaznacz do tego tekst"
 
 msgid "Select a clip for it first"
 msgstr "Najpierw zaznacz do tego klip"
@@ -11360,13 +11530,13 @@ msgid "At its own pace"
 msgstr "Własnym tempem"
 
 msgid "2nd"
-msgstr ""
+msgstr "2."
 
 msgid "Every second beat"
 msgstr "Co drugi bit"
 
 msgid "4th"
-msgstr ""
+msgstr "4."
 
 msgid "Every fourth beat"
 msgstr "Co czwarty bit"
@@ -11756,43 +11926,43 @@ msgstr "Nachodzą na siebie i nie mogą zamienić ścieżek. Daj im najpierw ten
 # ---------- ui/library/edits.rs ----------
 
 msgid "Edits"
-msgstr ""
+msgstr "Edity"
 
 msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
-msgstr ""
+msgstr "Zoom, wstrząsy, błyski i prędkość jednym kliknięciem, w rytm twojej muzyki"
 
 msgid "How a clip or a title comes in, goes out, and moves in between"
-msgstr ""
+msgstr "Jak klip lub tytuł wchodzi, wychodzi i rusza się pomiędzy"
 
 msgid "Nothing to animate yet"
-msgstr ""
+msgstr "Nie ma jeszcze czego animować"
 
 msgid "Select a clip or a title, or put the playhead on one"
-msgstr ""
+msgstr "Zaznacz klip lub tytuł albo ustaw na nim głowicę"
 
 msgid "Search edits"
-msgstr ""
+msgstr "Szukaj editów"
 
 msgid "No edit with that name"
-msgstr ""
+msgstr "Brak editu o tej nazwie"
 
 msgid "Try another word, such as zoom, slow or flash"
-msgstr ""
+msgstr "Spróbuj innego słowa, np. zoom, slow albo błysk"
 
 msgid "Take the edit off"
-msgstr ""
+msgstr "Zdejmij edit"
 
 msgid "Add a video or a photo first"
-msgstr ""
+msgstr "Najpierw dodaj film lub zdjęcie"
 
 msgid "Listening for the beat first"
-msgstr ""
+msgstr "Najpierw szukanie bitu"
 
 msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
-msgstr ""
+msgstr "Jest na klipie pod głowicą. Aby nałożyć go na wszystkie, naciśnij najpierw {key}"
 
 msgid "There's no edit on it"
-msgstr ""
+msgstr "Nie ma na nim editu"
 
 msgid "Add a video or a photo first, an effect needs something below it"
 msgstr "Dodaj najpierw film albo zdjęcie, efekt potrzebuje czegoś pod sobą"
@@ -11801,28 +11971,28 @@ msgid "It is a clip of its own and works on everything below it. Drag its ends t
 msgstr "To osobny klip i działa na wszystko pod nim. Przeciągnij jego końce tam, gdzie ma się zacząć i skończyć."
 
 msgid "On every"
-msgstr ""
+msgstr "Na każdy"
 
 msgid "8th"
-msgstr ""
+msgstr "8."
 
 msgid "Every eighth beat"
-msgstr ""
+msgstr "Co ósmy bit"
 
 msgid "Add music, and edits go with its beat"
-msgstr ""
+msgstr "Dodaj muzykę, a edity pójdą za jej bitem"
 
 msgid "Then edits go with the beat of your music"
-msgstr ""
+msgstr "Wtedy edity idą za bitem twojej muzyki"
 
 msgid "Remove this edit"
-msgstr ""
+msgstr "Usuń ten edit"
 
 msgid "Takes off everything the edit added, and nothing else"
-msgstr ""
+msgstr "Zdejmuje wszystko, co dodał edit, i nic więcej"
 
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
-msgstr ""
+msgstr "Składa się z tego, co widać niżej oraz w kartach Animacja i Prędkość. Wszystko możesz zmienić ręcznie"
 
 msgid "Your text"
 msgstr "Twój tekst"
@@ -13359,9 +13529,6 @@ msgstr "Są już ułożone we właściwym miejscu, każda ścieżka wideo to kam
 msgid "Listening to {n} of {all}"
 msgstr "Słuchanie: {n} z {all}"
 
-msgid "Looking at the files"
-msgstr "Przeglądanie plików"
-
 msgid "Sync"
 msgstr "Synchronizuj"
 
@@ -14449,7 +14616,7 @@ msgid "Clips on the timeline"
 msgstr "Klipy na osi czasu"
 
 msgid "Looping animations"
-msgstr ""
+msgstr "Animacje w pętli"
 
 msgid "Said in your files"
 msgstr "Powiedziane w twoich plikach"
@@ -14578,19 +14745,19 @@ msgid "yours library"
 msgstr "twoje biblioteka"
 
 msgid "edit combo amv montage velocity beat"
-msgstr ""
+msgstr "edit combo amv montaż velocity bit"
 
 msgid "Comes in"
-msgstr ""
+msgstr "Wejście"
 
 msgid "All the time"
-msgstr ""
+msgstr "Cały czas"
 
 msgid "animation motion text title letters"
-msgstr ""
+msgstr "animacja ruch tekst tytuł litery"
 
 msgid "animation motion"
-msgstr ""
+msgstr "animacja ruch"
 
 msgid "look filter"
 msgstr "filtr look"
@@ -15730,7 +15897,7 @@ msgid "Show {name} here, effects stay"
 msgstr "Pokaż tu {name}, efekty zostają"
 
 msgid "Drop an edit on a clip with a picture"
-msgstr ""
+msgstr "Upuść edit na klip z obrazem"
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "Upuść efekt na klip z obrazem"

@@ -152,13 +152,13 @@ msgstr "Ce dossier contient trop de fichiers."
 # ---------- audio/split.rs ----------
 
 msgid "The song could not be split: {e}"
-msgstr ""
+msgstr "Impossible de séparer le morceau : {e}"
 
 msgid "the graphics card is not responding"
 msgstr "la carte graphique ne répond pas"
 
 msgid "The song is not in the project any more"
-msgstr ""
+msgstr "Le morceau n'est plus dans le projet"
 
 # ---------- capture/film.rs ----------
 
@@ -174,7 +174,7 @@ msgstr "Impossible d'enregistrer l'écran : {said}"
 # ---------- capture/hands.rs ----------
 
 msgid "The mouse and keys couldn't be recorded. {e}"
-msgstr ""
+msgstr "Impossible d'enregistrer la souris et les touches. {e}"
 
 # ---------- capture/mod.rs ----------
 
@@ -435,34 +435,34 @@ msgstr "{} a raccourci pendant la copie"
 # ---------- exchange/mod.rs ----------
 
 msgid "Premiere Pro"
-msgstr ""
+msgstr "Premiere Pro"
 
 msgid "DaVinci Resolve"
-msgstr ""
+msgstr "DaVinci Resolve"
 
 msgid "Final Cut Pro"
-msgstr ""
+msgstr "Final Cut Pro"
 
 msgid "Another one (EDL)"
-msgstr ""
+msgstr "Un autre (EDL)"
 
 msgid "In Premiere Pro, choose File, Import and open the new sequence."
-msgstr ""
+msgstr "Dans Premiere Pro, choisissez Fichier, Importer et ouvrez la nouvelle séquence."
 
 msgid "In DaVinci Resolve, choose File, Import, Timeline."
-msgstr ""
+msgstr "Dans DaVinci Resolve, choisissez Fichier, Importer, Timeline."
 
 msgid "In Final Cut Pro, choose File, Import, XML."
-msgstr ""
+msgstr "Dans Final Cut Pro, choisissez Fichier, Importer, XML."
 
 msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
-msgstr ""
+msgstr "Cherchez « Importer EDL » dans l'autre programme. Chaque piste est une liste à part."
 
 msgid "Words under a beep. They can be heard again there"
-msgstr ""
+msgstr "Les mots sous un bip. Ils y sont de nouveau audibles"
 
 msgid "Files that aren't there"
-msgstr ""
+msgstr "Les fichiers introuvables"
 
 msgid "Effects"
 msgstr "Effets"
@@ -471,94 +471,94 @@ msgid "Masks"
 msgstr "Masques"
 
 msgid "Cutouts by another track"
-msgstr ""
+msgstr "Les découpes par une autre piste"
 
 msgid "Shapes, colours and other pictures made in rustcut"
-msgstr ""
+msgstr "Les formes, couleurs et autres images créées dans rustcut"
 
 msgid "Adjustment layers"
-msgstr ""
+msgstr "Les calques de réglage"
 
 msgid "360° views"
-msgstr ""
+msgstr "Les vues 360°"
 
 msgid "Animations that do more than move, turn, scale or fade"
-msgstr ""
+msgstr "Les animations qui font plus que déplacer, tourner, redimensionner ou fondre"
 
 msgid "Stretching in one direction"
-msgstr ""
+msgstr "L'étirement dans un seul sens"
 
 msgid "Mirroring"
-msgstr ""
+msgstr "Les effets miroir"
 
 msgid "Blend modes"
-msgstr ""
+msgstr "Les modes de fusion"
 
 msgid "Files that other programs read differently"
-msgstr ""
+msgstr "Les fichiers que d'autres programmes lisent autrement"
 
 msgid "Changing speed. The clip gets its average speed"
-msgstr ""
+msgstr "Les changements de vitesse. Le clip prend sa vitesse moyenne"
 
 msgid "Long freeze frames. They move very slowly there"
-msgstr ""
+msgstr "Les longs arrêts sur image. Ils y bougent très lentement"
 
 msgid "Titles"
-msgstr ""
+msgstr "Les titres"
 
 msgid "The look of titles. Words, font, size and colour stay"
-msgstr ""
+msgstr "Le style des titres. Texte, police, taille et couleur restent"
 
 msgid "Special transitions. They become crossfades"
-msgstr ""
+msgstr "Les transitions spéciales. Elles deviennent des fondus enchaînés"
 
 msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
-msgstr ""
+msgstr "Les fondus enchaînés sans assez d'images dans le fichier. Ils raccourcissent ou deviennent des coupes"
 
 msgid "Generated frames in slow motion"
-msgstr ""
+msgstr "Les images générées au ralenti"
 
 msgid "Motion blur"
 msgstr "Flou de mouvement"
 
 msgid "Position, size, rotation, crop and opacity"
-msgstr ""
+msgstr "Position, taille, rotation, recadrage et opacité"
 
 msgid "Compound clips"
-msgstr ""
+msgstr "Les clips composés"
 
 msgid "Clips that are switched off, and hidden tracks"
-msgstr ""
+msgstr "Les clips désactivés et les pistes masquées"
 
 msgid "Sound effects and repairs"
-msgstr ""
+msgstr "Les effets et réparations sonores"
 
 msgid "Panning and changed channels"
-msgstr ""
+msgstr "Panoramique et canaux modifiés"
 
 msgid "Volume and fades"
-msgstr ""
+msgstr "Volume et fondus"
 
 msgid "Volume above +12 dB. That's the most there"
-msgstr ""
+msgstr "Le volume au-delà de +12 dB. C'est le maximum là-bas"
 
 msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
-msgstr ""
+msgstr "Les effets, l'atténuation, le panoramique et les groupes de pistes entières, et le volume du master"
 
 msgid "Switching cameras. Every cut keeps the camera it shows"
-msgstr ""
+msgstr "Les changements de caméra. Chaque coupe garde la caméra qu'elle montre"
 
 msgid "Other takes"
-msgstr ""
+msgstr "Les autres prises"
 
 msgid "Colours of clips and markers"
-msgstr ""
+msgstr "Les couleurs des clips et des marqueurs"
 
 msgid "Music ends with the last frame, as in an export"
-msgstr ""
+msgstr "La musique s'arrête à la dernière image, comme à l'export"
 
 msgid "Captions are saved as SRT files next to it"
-msgstr ""
+msgstr "Les sous-titres sont enregistrés à côté en fichiers SRT"
 
 msgid "Master"
 msgstr "Général"
@@ -569,7 +569,7 @@ msgid "Clips"
 msgstr "Clips"
 
 msgid "There is not enough room in this folder. It takes about {:.1} GB"
-msgstr ""
+msgstr "Pas assez de place dans ce dossier. Il faut environ {:.1} Go"
 
 msgid "The timeline is empty, there is nothing to export yet."
 msgstr "La timeline est vide, il n'y a encore rien à exporter."
@@ -605,6 +605,117 @@ msgstr "le temps est illisible"
 
 msgid "it is a drawing"
 msgstr "c'est un dessin"
+
+# ---------- export/copy/make.rs ----------
+
+msgid "Encoding the pictures at the cuts"
+msgstr "Encodage des images aux coupes"
+
+msgid "Copying the pictures"
+msgstr "Copie des images"
+
+# ---------- export/copy/mod.rs ----------
+
+msgid "A 360° video is always drawn anew."
+msgstr "Une vidéo 360° est toujours recalculée."
+
+msgid "The rustcut logo is switched on, see More."
+msgstr "Le logo rustcut est activé, voir Plus."
+
+msgid "Another resolution is chosen above."
+msgstr "Une autre résolution est choisie plus haut."
+
+msgid "Another frame rate is chosen above."
+msgstr "Une autre cadence est choisie plus haut."
+
+msgid "There is text over the video at {time}."
+msgstr "Il y a du texte sur la vidéo à {time}."
+
+msgid "Something lies over the video at {time}."
+msgstr "Un élément recouvre la vidéo à {time}."
+
+msgid "There is a gap at {time}."
+msgstr "Il y a un vide à {time}."
+
+msgid "The picture at {time} doesn't come from a video file."
+msgstr "L'image à {time} ne vient pas d'un fichier vidéo."
+
+msgid "There is a transition beside the clip at {time}."
+msgstr "Il y a une transition à côté du clip à {time}."
+
+msgid "The clip at {time} has an effect."
+msgstr "Le clip à {time} a un effet."
+
+msgid "The clip at {time} doesn't play at its usual speed."
+msgstr "Le clip à {time} n'est pas à sa vitesse normale."
+
+msgid "The clip at {time} is animated."
+msgstr "Le clip à {time} est animé."
+
+msgid "The clip at {time} fades or is see-through."
+msgstr "Le clip à {time} a un fondu ou est translucide."
+
+msgid "The clip at {time} has a mask, a blend mode or empty areas."
+msgstr "Le clip à {time} a un masque, un mode de fusion ou des zones vides."
+
+msgid "The clip at {time} was moved, scaled, turned or cropped."
+msgstr "Le clip à {time} a été déplacé, redimensionné, tourné ou recadré."
+
+msgid "The clip at {time} has comb lines, and rustcut removes them."
+msgstr "Le clip à {time} a des effets de peigne, et rustcut les supprime."
+
+msgid "The file of the clip at {time} says something wrong about itself, and a copy would say it too."
+msgstr "Le fichier du clip à {time} donne une information fausse sur lui-même, et une copie la donnerait aussi."
+
+msgid "The clip at {time} is {} x {} and the video {} x {}."
+msgstr "Le clip à {time} fait {} x {} et la vidéo {} x {}."
+
+msgid "there is nothing to export"
+msgstr "il n'y a rien à exporter"
+
+msgid "The clip at {time} has {} frames per second and the video {}."
+msgstr "Le clip à {time} a {} images par seconde et la vidéo {}."
+
+msgid "This computer can't encode {name} of this kind, so clips can only begin at its key frames, and some begin elsewhere."
+msgstr "Cet ordinateur ne peut pas encoder ce genre de {name} : les clips ne peuvent donc commencer qu'à ses images clés, et certains commencent ailleurs."
+
+msgid "{name} can only be cut at its key frames without loss, and some clips begin elsewhere."
+msgstr "{name} ne peut être coupé sans perte qu'à ses images clés, et certains clips commencent ailleurs."
+
+msgid "Nearly everything would be encoded anyway: the clips are short, or their files have few places where a video can begin."
+msgstr "Presque tout serait encodé de toute façon : les clips sont courts, ou leurs fichiers ont peu d'endroits où une vidéo peut commencer."
+
+msgid "{codec} can't be copied into this kind of file."
+msgstr "{codec} ne peut pas être copié dans ce type de fichier."
+
+msgid "The pixels of the clip at {time} are not square."
+msgstr "Les pixels du clip à {time} ne sont pas carrés."
+
+msgid "The clip at {time} is {codec} and the first one {}."
+msgstr "Le clip à {time} est en {codec} et le premier en {}."
+
+msgid "The clip at {time} was filmed with the camera turned another way than the first one."
+msgstr "Le clip à {time} a été filmé avec la caméra tournée autrement que pour le premier."
+
+msgid "The clip at {time} has other colours than the first one: {} and not {}."
+msgstr "Le clip à {time} a d'autres couleurs que le premier : {} et non {}."
+
+msgid "The clip at {time} was encoded in another way than the first one."
+msgstr "Le clip à {time} a été encodé autrement que le premier."
+
+# ---------- export/copy/packets.rs ----------
+
+msgid "This kind of file can't be taken apart. MP4, MOV, MKV and TS can."
+msgstr "Ce type de fichier ne peut pas être démonté. MP4, MOV, MKV et TS le peuvent."
+
+msgid "Its pictures don't say when they are shown."
+msgstr "Ses images n'indiquent pas quand elles s'affichent."
+
+msgid "It could not be read to the end."
+msgstr "Impossible de le lire jusqu'au bout."
+
+msgid "{codec} can't be copied."
+msgstr "{codec} ne peut pas être copié."
 
 # ---------- export/encoders.rs ----------
 
@@ -724,6 +835,18 @@ msgstr "Ces effets venaient avec le projet et ne sont pas autorisés sur cet ord
 msgid "These effects don't work here, so the export is missing them: {lost}"
 msgstr "Ces effets ne marchent pas ici, ils manquent donc dans l'export : {lost}"
 
+msgid "Looking at the files"
+msgstr "Examen des fichiers"
+
+msgid "The copy of the pictures was not exact."
+msgstr "La copie des images n'était pas exacte."
+
+msgid "Clips begin or end up to {off:.1} s away from where they were cut, so that they could be copied."
+msgstr "Les clips commencent ou finissent jusqu'à {off:.1} s de l'endroit coupé, pour pouvoir être copiés."
+
+msgid "The pictures were encoded and not copied. {why}"
+msgstr "Les images ont été encodées et non copiées. {why}"
+
 msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "« Sans arrière-plan » a besoin d'un téléchargement avant de pouvoir détecter les personnes. Son bouton se trouve dans les détails du clip, sous Effets"
 
@@ -756,9 +879,6 @@ msgstr "il y a trop de fichiers portant ce nom"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "la vidéo est écrite, mais impossible de donner son nom au fichier : {why}. Il s'appelle {}"
-
-msgid "there is nothing to export"
-msgstr "il n'y a rien à exporter"
 
 msgid "This part of the video has no captions, or not in every language."
 msgstr "Cette partie de la vidéo n'a pas de sous-titres, ou pas dans toutes les langues."
@@ -807,6 +927,9 @@ msgstr "Finalisation du fichier"
 
 msgid "no message"
 msgstr "aucun message"
+
+msgid "Checking the file"
+msgstr "Vérification du fichier"
 
 msgid "Pictures don't store a speed: open them at {fps} frames per second. They have no sound."
 msgstr "Les images ne gardent pas la cadence : ouvrez-les à {fps} images par seconde. Elles n'ont pas de son."
@@ -867,13 +990,13 @@ msgid "Finds what you click on in a video, and follows it"
 msgstr "Trouve ce sur quoi vous cliquez dans une vidéo, et le suit"
 
 msgid "Stem Fission, by Meta, file 1 of 2"
-msgstr ""
+msgstr "Stem Fission, de Meta, fichier 1 sur 2"
 
 msgid "Splits a song into voice, drums, bass and the rest"
-msgstr ""
+msgstr "Sépare un morceau en voix, batterie, basse et le reste"
 
 msgid "Stem Fission, by Meta, file 2 of 2"
-msgstr ""
+msgstr "Stem Fission, de Meta, fichier 2 sur 2"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "Une autre fenêtre de rustcut le télécharge déjà"
@@ -1061,7 +1184,7 @@ msgid "Computer"
 msgstr "Ordinateur"
 
 msgid "Keys"
-msgstr ""
+msgstr "Touches"
 
 msgid "Slot"
 msgstr "Emplacement"
@@ -1074,13 +1197,13 @@ msgstr "Basses"
 
 msgctxt "name"
 msgid "Rest"
-msgstr ""
+msgstr "Reste"
 
 msgid "Rest"
 msgstr "Reste"
 
 msgid "Highlight"
-msgstr ""
+msgstr "Moment fort"
 
 msgid "Highlights"
 msgstr "Hautes lumières"
@@ -1381,28 +1504,28 @@ msgid "Credits"
 msgstr "Générique"
 
 msgid "Rush in"
-msgstr ""
+msgstr "Ruée"
 
 msgid "Whirl"
-msgstr ""
+msgstr "Tourbillon"
 
 msgid "Elastic"
 msgstr "Élastique"
 
 msgid "Swing in 3D"
-msgstr ""
+msgstr "Porte en 3D"
 
 msgid "Tumble"
-msgstr ""
+msgstr "Culbute"
 
 msgid "Fly in 3D"
-msgstr ""
+msgstr "Vol en 3D"
 
 msgid "Hang"
-msgstr ""
+msgstr "Suspendu"
 
 msgid "Cut-out"
-msgstr ""
+msgstr "Découpage"
 
 msgid "Blinds"
 msgstr "Stores"
@@ -1411,46 +1534,46 @@ msgid "Dissolve"
 msgstr "Dissolution"
 
 msgid "Letters blur"
-msgstr ""
+msgstr "Lettres floues"
 
 msgid "Letters flip"
-msgstr ""
+msgstr "Lettres pivot"
 
 msgid "Letters slam"
-msgstr ""
+msgstr "Lettres choc"
 
 msgid "Letters hang"
-msgstr ""
+msgstr "Lettres pendues"
 
 msgid "Letters glitch"
-msgstr ""
+msgstr "Lettres glitch"
 
 msgid "With cursor"
-msgstr ""
+msgstr "Avec curseur"
 
 msgid "Headbang"
-msgstr ""
+msgstr "Headbang"
 
 msgid "Zoom in steps"
-msgstr ""
+msgstr "Zoom par paliers"
 
 msgid "Rocking"
-msgstr ""
+msgstr "Tangage"
 
 msgid "Circle"
 msgstr "Cercle"
 
 msgid "Stop motion"
-msgstr ""
+msgstr "Stop motion"
 
 msgid "Turning card"
-msgstr ""
+msgstr "Carte tournante"
 
 msgid "Word by word"
 msgstr "Mot à mot"
 
 msgid "Letter wave"
-msgstr ""
+msgstr "Lettres en vague"
 
 # ---------- model/automation.rs ----------
 
@@ -1778,175 +1901,175 @@ msgstr "Ressort"
 # ---------- model/edits.rs ----------
 
 msgid "Beat zoom"
-msgstr ""
+msgstr "Zoom sur le beat"
 
 msgid "Punches in on the beat, with a little shake"
-msgstr ""
+msgstr "Un coup de zoom sur le beat, avec une petite secousse"
 
 msgid "punch pulse bounce kick amv phonk montage"
-msgstr ""
+msgstr "punch zoom coup pulsation rebond kick amv phonk montage"
 
 msgid "Velocity"
-msgstr ""
+msgstr "Velocity"
 
 msgid "Fast, slow on the beat, and fast again"
-msgstr ""
+msgstr "Rapide, lent sur le beat, puis rapide à nouveau"
 
 msgid "speed ramp slow motion smooth twixtor amv montage edit"
-msgstr ""
+msgstr "speed ramp rampe de vitesse ralenti slow fluide twixtor amv montage edit"
 
 msgid "Heavy hit"
-msgstr ""
+msgstr "Gros impact"
 
 msgid "Almost stands still, then slams in with a flash"
-msgstr ""
+msgstr "Presque à l'arrêt, puis ça claque avec un flash"
 
 msgid "impact slam freeze flash shake drop anime amv"
-msgstr ""
+msgstr "impact choc figer flash secousse drop anime amv"
 
 msgid "Phonk"
-msgstr ""
+msgstr "Phonk"
 
 msgid "Dark and grainy, glows and shakes with the kick"
-msgstr ""
+msgstr "Sombre et granuleux, ça brille et tremble avec le kick"
 
 msgid "drift car bass kick contrast night gym edit"
-msgstr ""
+msgstr "drift voiture basse kick contraste nuit salle de sport muscu edit"
 
 msgid "Flashes"
 msgstr "Éclairs"
 
 msgid "A flash of light on the beat. Fast ones are hard on some eyes"
-msgstr ""
+msgstr "Un éclair de lumière sur le beat. Les rapides peuvent gêner certains yeux"
 
 msgid "strobe white light blink club rave party"
-msgstr ""
+msgstr "stroboscope lumière blanche clignotement boîte de nuit rave soirée flash"
 
 msgid "Bass shake"
-msgstr ""
+msgstr "Secousse basse"
 
 msgid "Shakes as strong as the bass is loud"
-msgstr ""
+msgstr "Tremble aussi fort que la basse"
 
 msgid "sub 808 speaker low rumble dubstep drum"
-msgstr ""
+msgstr "sub 808 enceinte grave vibration dubstep batterie"
 
 msgid "Glitch drop"
-msgstr ""
+msgstr "Glitch drop"
 
 msgid "The picture breaks on the beat and comes back"
-msgstr ""
+msgstr "L'image se brise sur le beat puis revient"
 
 msgid "digital broken datamosh error cyber rgb"
-msgstr ""
+msgstr "numérique cassé datamosh erreur cyber rgb glitch"
 
 msgid "Neon pulse"
-msgstr ""
+msgstr "Pulsation néon"
 
 msgid "Glowing outlines light up on the beat"
-msgstr ""
+msgstr "Des contours lumineux s'allument sur le beat"
 
 msgid "outline edges glow cyber trace light lines"
-msgstr ""
+msgstr "contour bords lueur néon cyber tracé lignes de lumière"
 
 msgid "Comic hit"
-msgstr ""
+msgstr "Coup BD"
 
 msgid "Turns into a printed comic for a moment"
-msgstr ""
+msgstr "L'image devient un instant une BD imprimée"
 
 msgid "manga anime impact frame halftone cartoon pop art"
-msgstr ""
+msgstr "manga anime impact frame trame demi-teinte dessin bd pop art"
 
 msgid "Slows down, closes in and sends out a ring"
-msgstr ""
+msgstr "Ralentit, se rapproche et lance un anneau"
 
 msgid "kill gaming headshot clutch moment sport goal slow motion"
-msgstr ""
+msgstr "kill élimination gaming headshot clutch action moment sport but ralenti"
 
 msgid "Build-up"
-msgstr ""
+msgstr "Montée"
 
 msgid "Closes in more and more until the beat lets go"
-msgstr ""
+msgstr "Se rapproche de plus en plus jusqu'à ce que le beat lâche"
 
 msgid "riser tension drop suspense trap"
-msgstr ""
+msgstr "riser montée tension drop suspense trap"
 
 msgid "Smooth zoom"
-msgstr ""
+msgstr "Zoom fluide"
 
 msgid "Flies from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "Vole d'un clip au suivant. À mettre sur plusieurs à la fois"
 
 msgid "transition seamless travel cut flow in out"
-msgstr ""
+msgstr "transition seamless fluide voyage coupe flux entrée sortie"
 
 msgid "Smooth slide"
-msgstr ""
+msgstr "Glissé fluide"
 
 msgid "Whips from one clip to the next. Put it on several at once"
-msgstr ""
+msgstr "File d'un clip au suivant. À mettre sur plusieurs à la fois"
 
 msgid "whip pan transition swipe seamless travel cut"
-msgstr ""
+msgstr "whip pan filé transition balayage swipe seamless voyage coupe"
 
 msgid "Smooth spin"
-msgstr ""
+msgstr "Rotation fluide"
 
 msgid "Spins from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "Tourne d'un clip au suivant. À mettre sur plusieurs à la fois"
 
 msgid "rotate roll transition seamless travel cut"
-msgstr ""
+msgstr "tourner rotation roulis transition seamless voyage coupe"
 
 msgid "Dreamy slow"
-msgstr ""
+msgstr "Ralenti rêveur"
 
 msgid "Half as fast, soft and warm"
-msgstr ""
+msgstr "Deux fois plus lent, doux et chaud"
 
 msgid "slow motion romantic wedding memory soft bloom aesthetic"
-msgstr ""
+msgstr "ralenti slow romantique mariage souvenir doux bloom aesthetic"
 
 msgid "Old camera"
-msgstr ""
+msgstr "Vieille caméra"
 
 msgid "Worn film that flickers and won't sit still"
-msgstr ""
+msgstr "Une pellicule usée qui scintille et ne tient pas en place"
 
 msgid "super 8 vintage retro film 70s memory vhs camcorder"
-msgstr ""
+msgstr "super 8 vintage rétro film années 70 souvenir vhs caméscope"
 
 msgid "Photo move"
-msgstr ""
+msgstr "Photo animée"
 
 msgid "Slow moves that bring a slideshow of photos to life"
-msgstr ""
+msgstr "Des mouvements lents qui donnent vie à un diaporama de photos"
 
 msgid "ken burns slideshow pan zoom pictures album memories"
-msgstr ""
+msgstr "ken burns diaporama slideshow panoramique zoom photos album souvenirs"
 
 msgid "Floating card"
-msgstr ""
+msgstr "Carte flottante"
 
 msgid "A card that turns in front of its own blur"
-msgstr ""
+msgstr "Une carte qui tourne devant son propre flou"
 
 msgid "3d tilt frame rounded photo showcase product"
-msgstr ""
+msgstr "3d incliner cadre arrondi photo vitrine produit"
 
 msgid "Title slam"
-msgstr ""
+msgstr "Titre choc"
 
 msgid "For a title: slams in, shakes, and glows with the beat"
-msgstr ""
+msgstr "Pour un titre : il claque, tremble et brille avec le beat"
 
 msgid "intro text logo impact trailer opener"
-msgstr ""
+msgstr "intro texte logo impact bande-annonce générique"
 
 msgid "edit edits combo preset beat"
-msgstr ""
+msgstr "edit edits combo préréglage beat"
 
 # ---------- model/effect.rs ----------
 
@@ -2317,10 +2440,10 @@ msgid "Distort"
 msgstr "Déformation"
 
 msgid "Zoom and shake"
-msgstr ""
+msgstr "Zoom et secousse"
 
 msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
-msgstr ""
+msgstr "caméra secousse punch zoom tremblement de terre à la main impact glisser miroir bords mosaïque mouvement"
 
 msgid "Zoom"
 msgstr "Zoom"
@@ -2427,54 +2550,54 @@ msgid "Bottom left"
 msgstr "En bas à gauche"
 
 msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
-msgstr ""
+msgstr "miroir triangles motif symétrie psychédélique trippy mandala visuels vj boucle loop"
 
 msgid "Edges"
-msgstr ""
+msgstr "Bords"
 
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
-msgstr ""
+msgstr "Pour les edits"
 
 msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
-msgstr ""
+msgstr "caméra tremblement de terre à la main tremblote vibrer trembler basse grondement edit amv phonk montage impact"
 
 msgid "Hits"
 msgstr "Frappes"
 
 msgid "Lens zoom"
-msgstr ""
+msgstr "Zoom objectif"
 
 msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
-msgstr ""
+msgstr "punch zoom beat aberration chromatique fisheye œil de poisson bombé frange velocity edit amv phonk montage"
 
 msgid "Fringe"
-msgstr ""
+msgstr "Frange"
 
 msgid "Ghost zoom"
-msgstr ""
+msgstr "Zoom fantôme"
 
 msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
-msgstr ""
+msgstr "soul out âme écho copie échelle pulsation beat battement transparent double edit amv phonk montage tiktok"
 
 msgid "Grows by"
-msgstr ""
+msgstr "Grossit de"
 
 msgid "Flash"
 msgstr "Flash"
 
 msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
-msgstr ""
+msgstr "stroboscope clignotement lumière blanche beat éclair flicker appareil photo inverser edit amv phonk montage"
 
 msgid "Plain colour"
-msgstr ""
+msgstr "Couleur unie"
 
 msgid "Impact"
-msgstr ""
+msgstr "Impact"
 
 msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
-msgstr ""
+msgstr "impact frame anime coup noir et blanc inverser négatif manga figer combat beat edit amv phonk montage"
 
 msgid "Paper"
 msgstr "Papier"
@@ -2486,13 +2609,13 @@ msgid "Speed lines"
 msgstr "Lignes de vitesse"
 
 msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
-msgstr ""
+msgstr "anime manga action concentration zoom radial lignes bd courir vite edit amv montage"
 
 msgid "Amount"
 msgstr "Quantité"
 
 msgid "Free middle"
-msgstr ""
+msgstr "Centre libre"
 
 msgid "Thickness"
 msgstr "Épaisseur"
@@ -2501,13 +2624,13 @@ msgid "To the middle"
 msgstr "Vers le centre"
 
 msgid "To both sides"
-msgstr ""
+msgstr "Des deux côtés"
 
 msgid "Motion tile"
-msgstr ""
+msgstr "Mosaïque mobile"
 
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
-msgstr ""
+msgstr "miroir tuiles répéter défiler rouler glisser filé décalage boucler grille edit amv montage"
 
 msgid "Direction"
 msgstr "Direction"
@@ -2564,10 +2687,10 @@ msgid "Mirrored"
 msgstr "En miroir"
 
 msgid "Panels"
-msgstr ""
+msgstr "Panneaux"
 
 msgid "split screen comic triptych collage strips parts multi edit amv montage"
-msgstr ""
+msgstr "écran partagé split screen bd triptyque collage bandes parties multi edit amv montage"
 
 msgid "Number"
 msgstr "Nombre"
@@ -2579,22 +2702,22 @@ msgid "Slant"
 msgstr "Inclinaison"
 
 msgid "Slices"
-msgstr ""
+msgstr "Tranches"
 
 msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
-msgstr ""
+msgstr "bandes flottantes rayures coupe décaler miroir glisser décalage verre edit amv montage"
 
 msgid "Shadow"
 msgstr "Ombre"
 
 msgid "Zoom tunnel"
-msgstr ""
+msgstr "Tunnel de zoom"
 
 msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
-msgstr ""
+msgstr "zoom infini sans fin droste feedback boucle récursion hypnotique trippy edit"
 
 msgid "Next size"
-msgstr ""
+msgstr "Taille suivante"
 
 # ---------- model/effects/glitch.rs ----------
 
@@ -2650,19 +2773,19 @@ msgid "Colour split"
 msgstr "Couleurs décalées"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
-msgstr ""
+msgstr "glitch cassé erreur bandes déchirure rgb split cyberpunk hacker saut edit amv phonk montage"
 
 msgid "Strips"
 msgstr "Bandes"
 
 msgid "Pixel sort"
-msgstr ""
+msgstr "Pixel sort"
 
 msgid "sort melt drip stretch streaks datamosh art glitch edit"
-msgstr ""
+msgstr "trier pixels fondre couler étirer traînées datamosh art glitch edit"
 
 msgid "Sorts"
-msgstr ""
+msgstr "Trie"
 
 msgid "What is bright"
 msgstr "Ce qui est clair"
@@ -2812,43 +2935,43 @@ msgid "Neon"
 msgstr "Néon"
 
 msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
-msgstr ""
+msgstr "bords contour lueur lignes tron cyberpunk tubes silhouette lumière néon électrique edit amv phonk"
 
 msgid "Picture"
 msgstr "Image"
 
 msgid "Changing"
-msgstr ""
+msgstr "Changeantes"
 
 msgid "Of the picture"
-msgstr ""
+msgstr "De l'image"
 
 msgid "Light streaks"
-msgstr ""
+msgstr "Traits de lumière"
 
 msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
-msgstr ""
+msgstr "anamorphique lens flare reflet d'objectif lignes bleues horizontal cinéma cinématique science-fiction lampes film"
 
 msgid "Sparkle"
-msgstr ""
+msgstr "Scintillement"
 
 msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
-msgstr ""
+msgstr "étoiles paillettes brillance diamant bling étincelle magie brillant joli edit"
 
 msgid "Film burn"
 msgstr "Pellicule brûlée"
 
 msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
-msgstr ""
+msgstr "light leak fuite de lumière feu orange rouge overlay superposition 8mm 16mm super 8 bobine vintage edit"
 
 msgid "Mouse highlight"
-msgstr ""
+msgstr "Halo de souris"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
-msgstr ""
+msgstr "curseur clic pointeur anneau cercle projecteur tutoriel tuto enregistrement d'écran"
 
 msgid "Click"
-msgstr ""
+msgstr "Clic"
 
 msgid "Ring"
 msgstr "Anneau"
@@ -2962,88 +3085,88 @@ msgstr "déscintillement lumière qui clignote lampe timelapse exposition pompag
 # ---------- model/effects/screens.rs ----------
 
 msgid "Screens"
-msgstr ""
+msgstr "Écrans"
 
 msgid "Camcorder"
-msgstr ""
+msgstr "Caméscope"
 
 msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
-msgstr ""
+msgstr "rec enregistrement caméra écran overlay viseur sécurité vidéosurveillance téléphone vidéo maison années 90 vlog timecode"
 
 msgid "Security camera"
-msgstr ""
+msgstr "Vidéosurveillance"
 
 msgid "Viewfinder"
-msgstr ""
+msgstr "Viseur"
 
 msgid "Writing"
-msgstr ""
+msgstr "Inscriptions"
 
 msgid "Night vision"
-msgstr ""
+msgstr "Vision nocturne"
 
 msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
-msgstr ""
+msgstr "lunettes vertes jumelles nocturnes nvg sombre militaire armée chasseur horreur fantôme infrarouge gameplay"
 
 msgid "View"
 msgstr "Affichage"
 
 msgid "Whole picture"
-msgstr ""
+msgstr "Toute l'image"
 
 msgid "One tube"
-msgstr ""
+msgstr "Un tube"
 
 msgid "Two tubes"
-msgstr ""
+msgstr "Deux tubes"
 
 msgid "Thermal"
-msgstr ""
+msgstr "Thermique"
 
 msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
-msgstr ""
+msgstr "caméra chaleur infrarouge predator chaud froid température arc-en-ciel flir vision thermique"
 
 msgid "Iron"
-msgstr ""
+msgstr "Fer"
 
 msgid "Rainbow"
-msgstr ""
+msgstr "Arc-en-ciel"
 
 msgid "White is hot"
-msgstr ""
+msgstr "Blanc = chaud"
 
 msgid "Old computer"
-msgstr ""
+msgstr "Vieil ordinateur"
 
 msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
-msgstr ""
+msgstr "dither tramage pixel 8 bits 16 bits rétro jeu console palette portable dos années 80 90 arcade lofi"
 
 msgid "Green handheld"
-msgstr ""
+msgstr "Console verte"
 
 msgid "Sixteen"
-msgstr ""
+msgstr "Seize"
 
 msgid "Pink and cyan"
-msgstr ""
+msgstr "Rose et cyan"
 
 msgid "Black and white"
 msgstr "Noir et blanc"
 
 msgid "Amber"
-msgstr ""
+msgstr "Ambre"
 
 msgid "Dots"
 msgstr "Points"
 
 msgid "letters text art characters code matrix hacker terminal numbers digits"
-msgstr ""
+msgstr "lettres texte art ascii caractères code matrix hacker terminal nombres chiffres"
 
 msgid "Made of"
-msgstr ""
+msgstr "Fait de"
 
 msgid "0 and 1"
-msgstr ""
+msgstr "0 et 1"
 
 msgid "Movement"
 msgstr "Mouvement"
@@ -3198,16 +3321,16 @@ msgid "Shades"
 msgstr "Nuances"
 
 msgid "Manga"
-msgstr ""
+msgstr "Manga"
 
 msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
-msgstr ""
+msgstr "anime encre bd noir et blanc dessin trame points lignes croquis edit amv"
 
 msgid "Paper cut"
-msgstr ""
+msgstr "Papier découpé"
 
 msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
-msgstr ""
+msgstr "découpage cutout autocollant sticker collage ciseaux bord blanc photo imprimée stop motion scrapbook polaroid edit"
 
 msgid "Border"
 msgstr "Bordure"
@@ -3216,13 +3339,13 @@ msgid "Uneven"
 msgstr "Irrégularité"
 
 msgid "Wobble"
-msgstr ""
+msgstr "Ondulation"
 
 msgid "Colour wave"
-msgstr ""
+msgstr "Vague de couleur"
 
 msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
-msgstr ""
+msgstr "bichromie duotone courbe de transfert de dégradé deux couleurs teinte psychédélique vaporwave synthwave rose bleu edit phonk"
 
 # ---------- model/effects/time.rs ----------
 
@@ -3272,10 +3395,10 @@ msgid "Clouds"
 msgstr "Nuages"
 
 msgid "Colour trails"
-msgstr ""
+msgstr "Traînées colorées"
 
 msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
-msgstr ""
+msgstr "traînées de mouvement fantôme danse néon arc-en-ciel rémanence light painting écho edit amv"
 
 msgid "Two colours"
 msgstr "Bichromie"
@@ -3307,10 +3430,10 @@ msgid "crossfade fade blend soft"
 msgstr "fondu enchaîné mélange doux crossfade"
 
 msgid "Morph cut"
-msgstr ""
+msgstr "Morph cut"
 
 msgid "smooth cut flow jump interview talking hide seamless face"
-msgstr ""
+msgstr "coupe fluide douce saut interview parler masquer sans raccord visage"
 
 msgid "Through black"
 msgstr "Fondu au noir"
@@ -3961,10 +4084,10 @@ msgid "A text can have up to 2000 parts that look different"
 msgstr "Un texte peut avoir jusqu'à 2000 parties d'aspect différent"
 
 msgid "A recording can have up to 500000 movements of the mouse"
-msgstr ""
+msgstr "Un enregistrement peut contenir jusqu'à 500000 mouvements de souris"
 
 msgid "A recording can have up to 100000 clicks or keys"
-msgstr ""
+msgstr "Un enregistrement peut contenir jusqu'à 100000 clics ou touches"
 
 msgid "The script can have up to 200000 characters"
 msgstr "Le script peut compter jusqu'à 200000 caractères"
@@ -4874,7 +4997,7 @@ msgid "polygon six"
 msgstr "polygone six"
 
 msgid "Focus corners"
-msgstr "Coins de viseur"
+msgstr "Coins de mise au point"
 
 msgid "camera viewfinder frame target"
 msgstr "appareil photo viseur cadre cible"
@@ -5611,7 +5734,7 @@ msgid "text room floor shadow stage logo intro"
 msgstr "texte pièce sol ombre scène logo intro"
 
 msgid "Photos in space"
-msgstr "Photos en 3D"
+msgstr "Photos dans l'espace"
 
 msgid "The selected pictures stand one behind the other, and the camera flies past them"
 msgstr "Les images sélectionnées sont placées l'une derrière l'autre, et la caméra vole devant elles"
@@ -6008,13 +6131,13 @@ msgid "Changed the material to {}"
 msgstr "Matière changée : {}"
 
 msgid "Took the edit off {}"
-msgstr ""
+msgstr "Edit retiré : {}"
 
 msgid "Put {} on {{}}"
-msgstr ""
+msgstr "Edit « {} » sur {{}}"
 
 msgid "Changed the edit of {}"
-msgstr ""
+msgstr "Edit modifié : {}"
 
 msgid "Changed the speed of {}"
 msgstr "Vitesse modifiée : {}"
@@ -6299,10 +6422,10 @@ msgid "Clips follow the main track: off"
 msgstr "Les clips suivent la piste principale : non"
 
 msgid "Hid the jumps"
-msgstr ""
+msgstr "Sauts masqués"
 
 msgid "Let the cuts jump again"
-msgstr ""
+msgstr "Les coupes sautent de nouveau"
 
 msgid "The video ends with the last sound"
 msgstr "La vidéo se termine avec le dernier son"
@@ -6905,7 +7028,7 @@ msgid "Collect files"
 msgstr "Rassembler les fichiers"
 
 msgid "Timeline for another editor"
-msgstr ""
+msgstr "Timeline pour un autre logiciel"
 
 msgid "Import media"
 msgstr "Importer des médias"
@@ -7035,7 +7158,7 @@ msgid "Split at scene changes"
 msgstr "Diviser aux changements de plan"
 
 msgid "Find highlights"
-msgstr ""
+msgstr "Trouver les moments forts"
 
 msgid "Trim start to playhead"
 msgstr "Rogner le début à la tête de lecture"
@@ -7047,7 +7170,7 @@ msgid "Freeze frame"
 msgstr "Arrêt sur image"
 
 msgid "Hide the jump at the selected cuts"
-msgstr ""
+msgstr "Masquer le saut aux coupes sélectionnées"
 
 msgid "Speed curve on the clip"
 msgstr "Courbe de vitesse sur le clip"
@@ -7068,7 +7191,7 @@ msgid "Separate left and right"
 msgstr "Séparer gauche et droite"
 
 msgid "Split the song"
-msgstr ""
+msgstr "Séparer le morceau"
 
 msgid "Ungroup"
 msgstr "Dégrouper"
@@ -7407,7 +7530,7 @@ msgid "auto automatic captions subtitles transcribe transcript recognition recog
 msgstr "auto automatique sous-titres transcrire transcription reconnaissance whisper voix texte"
 
 msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
-msgstr ""
+msgstr "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf échange envoyer vers conformation exporter projet"
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "archiver copier rassembler emballer consolider sauvegarde médias autre ordinateur"
@@ -7485,7 +7608,7 @@ msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "détection de plans scènes détecter couper vidéo finie automatique"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
-msgstr ""
+msgstr "highlights moments forts meilleurs moments best of stream live vod twitch shorts clips courts reels tiktok vertical fort drôle auto automatique ia"
 
 msgid "razor knife scissors tool"
 msgstr "rasoir couteau ciseaux outil lame"
@@ -7503,7 +7626,7 @@ msgid "hold still stop"
 msgstr "figer immobile arrêter freeze"
 
 msgid "morph cut smooth flow jump cut interview seamless"
-msgstr ""
+msgstr "morph cut fluide doux saut jump cut interview transition sans raccord"
 
 msgid "time remapping ramp velocity slow motion"
 msgstr "remappage temporel rampe vitesse ralenti velocity"
@@ -7521,7 +7644,7 @@ msgid "audio channels unlink"
 msgstr "canaux audio délier"
 
 msgid "stems separate voice vocals music instrumental karaoke acapella remove singing"
-msgstr ""
+msgstr "stems séparer voix chant musique instrumental karaoké acapella enlever la voix"
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "audition sélecteur de prises versions alternatives pile meilleure essai"
@@ -7870,7 +7993,7 @@ msgid "could not open the window: {e}"
 msgstr "impossible d'ouvrir la fenêtre : {e}"
 
 msgid "Switch it off"
-msgstr ""
+msgstr "Désactiver"
 
 msgid "Turn the magnet off"
 msgstr "Désactiver le magnétisme"
@@ -8346,13 +8469,13 @@ msgid "My video"
 msgstr "Ma vidéo"
 
 msgid "Or"
-msgstr ""
+msgstr "Ou"
 
 msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
-msgstr ""
+msgstr "Pour continuer dans Premiere Pro, DaVinci Resolve, Final Cut Pro ou un autre programme. Il reçoit vos coupes, pas une vidéo finie"
 
 msgid "Making files of clips: {} of {}"
-msgstr ""
+msgstr "Création des fichiers des clips : {} sur {}"
 
 msgid "{} of {} copied"
 msgstr "{} sur {} copiés"
@@ -8361,16 +8484,16 @@ msgid "Looking at the files..."
 msgstr "Examen des fichiers..."
 
 msgid "You can go on working. What you change now is not in it."
-msgstr ""
+msgstr "Vous pouvez continuer à travailler. Ce que vous changez maintenant n'y sera pas."
 
 msgid "The timeline is ready."
-msgstr ""
+msgstr "La timeline est prête."
 
 msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
-msgstr ""
+msgstr "Un autre programme reprend vos coupes, pistes, sons et images clés. Vos fichiers restent tels quels."
 
 msgid "For"
-msgstr ""
+msgstr "Pour"
 
 msgctxt "in the video"
 msgid "Name"
@@ -8390,49 +8513,49 @@ msgid "Change"
 msgstr "Modifier"
 
 msgid "Copy the media too, into one folder with the timeline"
-msgstr ""
+msgstr "Copier aussi les médias, dans un dossier avec la timeline"
 
 msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
-msgstr ""
+msgstr "Pour tout emporter sur un autre ordinateur. Sans ça, la timeline pointe vers vos fichiers là où ils sont"
 
 msgid "Make video files of clips that would look different"
-msgstr ""
+msgstr "Créer des fichiers vidéo des clips qui rendraient autrement"
 
 msgid "They look and sound as they do here, but their effects can't be changed there any more"
-msgstr ""
+msgstr "Même image et même son qu'ici, mais leurs effets n'y seront plus modifiables"
 
 msgid "1 clip, about {size}"
-msgstr ""
+msgstr "1 clip, environ {size}"
 
 msgid "{n} clips, about {size}"
-msgstr ""
+msgstr "{n} {n|clip|clips}, environ {size}"
 
 msgid "Titles too"
-msgstr ""
+msgstr "Les titres aussi"
 
 msgid "Without this they are text you can still edit, in a plainer look"
-msgstr ""
+msgstr "Sans ça, ils restent du texte modifiable, avec un style plus simple"
 
 msgid "Looking at the timeline..."
-msgstr ""
+msgstr "Examen de la timeline..."
 
 msgid "Give it a name."
-msgstr ""
+msgstr "Donnez-lui un nom."
 
 msgid "There is no folder with this name. Click Change to choose one."
 msgstr "Aucun dossier de ce nom. Cliquez sur Modifier pour en choisir un."
 
 msgid "Save timeline"
-msgstr ""
+msgstr "Enregistrer la timeline"
 
 msgid "Cancel"
 msgstr "Annuler"
 
 msgid "Everything on the timeline goes along."
-msgstr ""
+msgstr "Tout ce qui est sur la timeline est repris."
 
 msgid "Not everything goes along:"
-msgstr ""
+msgstr "Tout n'est pas repris :"
 
 msgid "{first} and {more} more"
 msgstr "{first} et {more} de plus"
@@ -8546,6 +8669,9 @@ msgstr "Les longs GIF deviennent énormes et demandent beaucoup de mémoire. Mie
 msgid "The folder will be called {}."
 msgstr "Le dossier s'appellera {}."
 
+msgid "Copied pictures are as large as in their files."
+msgstr "Les images copiées gardent la taille qu'elles ont dans leurs fichiers."
+
 msgid "The actual size depends on what is in the video."
 msgstr "La taille réelle dépend du contenu de la vidéo."
 
@@ -8641,6 +8767,12 @@ msgstr "Maximale"
 
 msgid "Hard to tell from the original, large file"
 msgstr "Difficile à distinguer de l'original, gros fichier"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "Copie les images des clips seulement coupés, sans perte et bien plus vite"
 
 msgid "Format"
 msgstr "Format"
@@ -8878,6 +9010,44 @@ msgstr "Copier le message"
 
 msgid "Copied"
 msgstr "Copié"
+
+# ---------- ui/export/original.rs ----------
+
+msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
+msgstr "Vos clips sont seulement coupés. « Original » les copie, sans perte et bien plus vite."
+
+msgid "No loss and much faster. Every picture is copied."
+msgstr "Sans perte et bien plus rapide. Toutes les images sont copiées."
+
+msgid "No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "Sans perte et bien plus rapide. Seules {anew} images sur {all}, juste aux coupes, sont encodées."
+
+msgid "No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "Sans perte et plus rapide. {anew} images sur {all}, juste aux coupes, sont encodées."
+
+msgid "The video stays {codec}."
+msgstr "La vidéo reste en {codec}."
+
+msgid "The video stays HDR."
+msgstr "La vidéo reste en HDR."
+
+msgid "Clips may begin a little earlier"
+msgstr "Les clips peuvent commencer un peu plus tôt"
+
+msgid "Up to {:.1} s, where a key frame is."
+msgstr "Jusqu'à {:.1} s, là où se trouve une image clé."
+
+msgid "So it is encoded in the best quality instead."
+msgstr "Elle est donc encodée en qualité maximale."
+
+msgid "Copy it and let clips begin up to {off:.1} s earlier"
+msgstr "Copier, quitte à commencer les clips jusqu'à {off:.1} s plus tôt"
+
+msgid "What comes after them makes room, so nothing is lost. Music under them stays where it is"
+msgstr "La suite se décale pour faire de la place, rien n'est perdu. La musique en dessous reste en place"
+
+msgid "Show the place"
+msgstr "Montrer l'endroit"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9155,7 +9325,7 @@ msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "Des fichiers sont encore en cours de copie. Attendez la fin, ou arrêtez-la d'abord"
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
-msgstr ""
+msgstr "La timeline est encore en cours d'écriture. Attendez la fin ou arrêtez d'abord"
 
 msgid "An export is still running"
 msgstr "Un export est encore en cours"
@@ -9479,151 +9649,151 @@ msgstr "Depuis un fichier. Elle ne peut pas être transmise, les projets ne reti
 # ---------- ui/highlights.rs ----------
 
 msgid "Select a long recording first, on the timeline or in the library"
-msgstr ""
+msgstr "Sélectionnez d'abord un long enregistrement, sur la timeline ou dans la bibliothèque"
 
 msgid "{} is missing"
-msgstr ""
+msgstr "{} est introuvable"
 
 msgid "Stop looking for highlights"
-msgstr ""
+msgstr "Arrêter la recherche des moments forts"
 
 msgid "Highlights {percent}%"
-msgstr ""
+msgstr "Moments forts {percent} %"
 
 msgid "Show the window again"
-msgstr ""
+msgstr "Réafficher la fenêtre"
 
 msgid "Highlights are ready"
-msgstr ""
+msgstr "Les moments forts sont prêts"
 
 msgid "Listening and looking"
-msgstr ""
+msgstr "Écoute et observation"
 
 msgid "{} left"
 msgstr "Encore {}"
 
 msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
-msgstr ""
+msgstr "Cherche les moments plus forts ou plus animés que le reste de l'enregistrement. Ce qui s'y passe n'est pas compris, alors vérifiez-les un par un."
 
 msgid "You can close this window and keep editing, the bar at the top shows how far it is."
-msgstr ""
+msgstr "Vous pouvez fermer cette fenêtre et continuer le montage, la barre en haut montre l'avancement."
 
 msgid "Nothing stands out. It's about equally loud and lively all the way through."
-msgstr ""
+msgstr "Rien ne ressort. Le son et l'animation sont à peu près égaux du début à la fin."
 
 msgid "What goes on all the time, like music or a loud game, doesn't count."
-msgstr ""
+msgstr "Ce qui dure tout le temps, comme une musique ou un jeu bruyant, ne compte pas."
 
 msgid "{} s"
-msgstr ""
+msgstr "{} s"
 
 msgid "1 chosen, {}"
-msgstr ""
+msgstr "1 choisi, {}"
 
 msgid "{} chosen, {}"
-msgstr ""
+msgstr "{} choisis, {}"
 
 msgid "Upright 9:16"
-msgstr ""
+msgstr "Vertical 9:16"
 
 msgid "For Shorts, Reels and TikTok"
-msgstr ""
+msgstr "Pour Shorts, Reels et TikTok"
 
 msgid "All of it, blurred behind"
-msgstr ""
+msgstr "En entier, fond flouté"
 
 msgid "The middle fills it"
-msgstr ""
+msgstr "Le milieu remplit"
 
 msgid "Onto the timeline, in the order of the recording"
-msgstr ""
+msgstr "Sur la timeline, dans l'ordre de l'enregistrement"
 
 msgid "On a new timeline, as the open one has another shape"
-msgstr ""
+msgstr "Sur une nouvelle timeline, car celle ouverte a un autre format"
 
 msgid "Behind everything on the timeline, in the order of the recording"
-msgstr ""
+msgstr "Après tout ce qui est sur la timeline, dans l'ordre de l'enregistrement"
 
 msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
-msgstr ""
+msgstr "L'enregistrement n'est encore sur aucune timeline, ce seront donc des passages gardés dans le panneau Source"
 
 msgid "On the recording on the timeline, nothing is cut"
-msgstr ""
+msgstr "Sur l'enregistrement dans la timeline, rien n'est coupé"
 
 msgid "One for each, to finish and export them as separate videos"
-msgstr ""
+msgstr "Une pour chacun, à finir et exporter en vidéos séparées"
 
 msgid "A timeline each"
-msgstr ""
+msgstr "Une timeline chacun"
 
 msgid "One after another"
-msgstr ""
+msgstr "L'un après l'autre"
 
 msgid "Only markers"
-msgstr ""
+msgstr "Marqueurs seuls"
 
 msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
-msgstr ""
+msgstr "Avec la reconnaissance vocale, des cris comme « c'est pas vrai ! » comptent aussi, et aucun mot n'est coupé en deux."
 
 msgid "Recognise speech"
 msgstr "Reconnaître la parole"
 
 msgid "All of the recording"
-msgstr ""
+msgstr "Tout l'enregistrement"
 
 msgid "loud"
-msgstr ""
+msgstr "fort"
 
 msgid "raised voice"
-msgstr ""
+msgstr "voix qui monte"
 
 msgid "like laughter"
-msgstr ""
+msgstr "comme un rire"
 
 msgid "movement"
-msgstr ""
+msgstr "mouvement"
 
 msgid "Highlight {}"
-msgstr ""
+msgstr "Moment fort {}"
 
 msgid "Choose {}"
-msgstr ""
+msgstr "Choisir {}"
 
 msgid "Play {}"
-msgstr ""
+msgstr "Lire {}"
 
 msgid "The file is missing"
-msgstr ""
+msgstr "Le fichier est introuvable"
 
 msgid "Pause"
-msgstr ""
+msgstr "Pause"
 
 msgid "Play this part"
-msgstr ""
+msgstr "Lire ce passage"
 
 msgid "{} to {}"
 msgstr "{} à {}"
 
 msgid "Back to the suggested start and end"
-msgstr ""
+msgstr "Revenir au début et à la fin proposés"
 
 msgid "The clips have changed in the meantime, try again"
 msgstr "Les clips ont changé entre-temps, réessayez"
 
 msgid "Kept as parts of the file: {n}. They are in the Source panel"
-msgstr ""
+msgstr "Gardés comme passages du fichier : {n}. Ils sont dans le panneau Source"
 
 msgid "Markers put on the recording: {n}"
-msgstr ""
+msgstr "Marqueurs posés sur l'enregistrement : {n}"
 
 msgid "Highlights put on the timeline: {}"
-msgstr ""
+msgstr "Moments forts posés sur la timeline : {}"
 
 msgid "They are on a timeline of their own, the other one stays as it was"
-msgstr ""
+msgstr "Ils sont sur leur propre timeline, l'autre reste telle quelle"
 
 msgid "New timelines in the library: {}. This is the first one"
-msgstr ""
+msgstr "Nouvelles timelines dans la bibliothèque : {}. Voici la première"
 
 # ---------- ui/history.rs ----------
 
@@ -9767,37 +9937,37 @@ msgstr "De {name} : {to}"
 # ---------- ui/inspector/clicks.rs ----------
 
 msgid "Zooms in when you click, follows the mouse and zooms out again"
-msgstr ""
+msgstr "Zoome quand vous cliquez, suit la souris puis dézoome"
 
 msgid "Mouse"
-msgstr ""
+msgstr "Souris"
 
 msgid "A bright spot around the mouse and a ring on every click"
-msgstr ""
+msgstr "Un halo autour de la souris et un anneau à chaque clic"
 
 msgid "The keys you press, as texts on a track of their own"
-msgstr ""
+msgstr "Les touches que vous pressez, en textes sur leur propre piste"
 
 msgid "This wasn't switched on while recording"
-msgstr ""
+msgstr "Ceci n'était pas activé pendant l'enregistrement"
 
 msgid "Screen recording"
-msgstr ""
+msgstr "Enregistrement d'écran"
 
 msgid "Zoom in on clicks"
-msgstr ""
+msgstr "Zoomer sur les clics"
 
 msgid "Highlight the mouse"
-msgstr ""
+msgstr "Mettre la souris en valeur"
 
 msgid "Show pressed keys"
-msgstr ""
+msgstr "Afficher les touches pressées"
 
 msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
-msgstr ""
+msgstr "Supprime du projet ce qui a été enregistré de la souris et des touches. La timeline ne change pas"
 
 msgid "Delete mouse and keys"
-msgstr ""
+msgstr "Supprimer souris et touches"
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -10294,7 +10464,7 @@ msgstr "Toutes les clés après celle-ci prennent la forme visible maintenant"
 
 msgctxt "keyboard"
 msgid "All keys"
-msgstr ""
+msgstr "Toutes les touches"
 
 msgid "All keys"
 msgstr "Toutes les clés"
@@ -11221,7 +11391,7 @@ msgid "Easing"
 msgstr "Amorti"
 
 msgid "These two pictures differ too much to flow into each other, so this is a short dissolve."
-msgstr ""
+msgstr "Ces deux images sont trop différentes pour se fondre l'une dans l'autre, c'est donc un court fondu."
 
 msgid "This version does not know this transition and shows a dissolve. It stays in the project."
 msgstr "Cette version ne connaît pas cette transition et montre un fondu. Elle reste dans le projet."
@@ -11333,7 +11503,7 @@ msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "L'animation est maintenant en images clés, modifiez-les dans le panneau Images clés"
 
 msgid "Select a text for it first"
-msgstr ""
+msgstr "Sélectionnez d'abord un texte"
 
 msgid "Select a clip for it first"
 msgstr "Sélectionnez d'abord un clip pour cela"
@@ -11360,13 +11530,13 @@ msgid "At its own pace"
 msgstr "À son rythme"
 
 msgid "2nd"
-msgstr ""
+msgstr "2e"
 
 msgid "Every second beat"
 msgstr "Un beat sur deux"
 
 msgid "4th"
-msgstr ""
+msgstr "4e"
 
 msgid "Every fourth beat"
 msgstr "Un beat sur quatre"
@@ -11437,16 +11607,16 @@ msgstr "Masse"
 # ---------- ui/jumps.rs ----------
 
 msgid "One cut stays as it is, its two pictures differ too much"
-msgstr ""
+msgstr "Une coupe reste telle quelle, ses deux images sont trop différentes"
 
 msgid "{n} cuts stay as they are, their two pictures differ too much"
-msgstr ""
+msgstr "{n} coupes restent telles quelles, leurs deux images sont trop différentes"
 
 msgid "Nothing jumps here. Select two clips that touch"
-msgstr ""
+msgstr "Rien ne saute ici. Sélectionnez deux clips qui se touchent"
 
 msgid "Only a cut inside of one recording can be hidden like this"
-msgstr ""
+msgstr "Seule une coupe à l'intérieur d'un même enregistrement peut être masquée ainsi"
 
 # ---------- ui/keyframes/list.rs ----------
 
@@ -11756,43 +11926,43 @@ msgstr "Ils se chevauchent et ne peuvent pas changer de piste. Donnez-leur d'abo
 # ---------- ui/library/edits.rs ----------
 
 msgid "Edits"
-msgstr ""
+msgstr "Edits"
 
 msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
-msgstr ""
+msgstr "Zoom, secousse, flashs et vitesse en un clic, sur le beat de votre musique"
 
 msgid "How a clip or a title comes in, goes out, and moves in between"
-msgstr ""
+msgstr "Comment un clip ou un titre entre, sort et bouge entre les deux"
 
 msgid "Nothing to animate yet"
-msgstr ""
+msgstr "Rien à animer pour l'instant"
 
 msgid "Select a clip or a title, or put the playhead on one"
-msgstr ""
+msgstr "Sélectionnez un clip ou un titre, ou placez la tête de lecture dessus"
 
 msgid "Search edits"
-msgstr ""
+msgstr "Chercher un edit"
 
 msgid "No edit with that name"
-msgstr ""
+msgstr "Aucun edit de ce nom"
 
 msgid "Try another word, such as zoom, slow or flash"
-msgstr ""
+msgstr "Essayez un autre mot, comme zoom, lent ou flash"
 
 msgid "Take the edit off"
-msgstr ""
+msgstr "Retirer l'edit"
 
 msgid "Add a video or a photo first"
-msgstr ""
+msgstr "Ajoutez d'abord une vidéo ou une photo"
 
 msgid "Listening for the beat first"
-msgstr ""
+msgstr "Recherche du beat d'abord"
 
 msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
-msgstr ""
+msgstr "C'est sur le clip sous la tête de lecture. Pour tous les clips, appuyez d'abord sur {key}"
 
 msgid "There's no edit on it"
-msgstr ""
+msgstr "Il n'a aucun edit"
 
 msgid "Add a video or a photo first, an effect needs something below it"
 msgstr "Ajoutez d'abord une vidéo ou une photo, il faut quelque chose sous un effet"
@@ -11801,28 +11971,28 @@ msgid "It is a clip of its own and works on everything below it. Drag its ends t
 msgstr "C'est un clip à part, qui agit sur tout ce qui est dessous. Faites glisser ses bords là où il doit commencer et finir."
 
 msgid "On every"
-msgstr ""
+msgstr "Chaque"
 
 msgid "8th"
-msgstr ""
+msgstr "8e"
 
 msgid "Every eighth beat"
-msgstr ""
+msgstr "Un beat sur huit"
 
 msgid "Add music, and edits go with its beat"
-msgstr ""
+msgstr "Ajoutez de la musique et les edits suivront son beat"
 
 msgid "Then edits go with the beat of your music"
-msgstr ""
+msgstr "Les edits suivront alors le beat de votre musique"
 
 msgid "Remove this edit"
-msgstr ""
+msgstr "Enlever cet edit"
 
 msgid "Takes off everything the edit added, and nothing else"
-msgstr ""
+msgstr "Enlève tout ce que l'edit a ajouté, et rien d'autre"
 
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
-msgstr ""
+msgstr "Il est fait de ce que vous voyez ci-dessous et dans les onglets Animation et Vitesse. Tout se modifie à la main"
 
 msgid "Your text"
 msgstr "Votre texte"
@@ -13359,9 +13529,6 @@ msgstr "Ils sont déjà empilés au bon endroit, chaque piste vidéo est une cam
 msgid "Listening to {n} of {all}"
 msgstr "Écoute : {n} sur {all}"
 
-msgid "Looking at the files"
-msgstr "Examen des fichiers"
-
 msgid "Sync"
 msgstr "Synchroniser"
 
@@ -14217,16 +14384,16 @@ msgid "All of it"
 msgstr "En entier"
 
 msgid "For a tutorial"
-msgstr ""
+msgstr "Pour un tutoriel"
 
 msgid "Shortcuts"
 msgstr "Raccourcis"
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
-msgstr ""
+msgstr "Tout ce que vous tapez finit dans la vidéo et dans le fichier du projet, mots de passe compris."
 
 msgid "Only shortcuts and keys like Enter. What you type is never recorded."
-msgstr ""
+msgstr "Seulement les raccourcis et des touches comme Entrée. Ce que vous tapez n'est jamais enregistré."
 
 msgid "Looking for webcams"
 msgstr "Recherche des webcams"
@@ -14449,7 +14616,7 @@ msgid "Clips on the timeline"
 msgstr "Clips sur la timeline"
 
 msgid "Looping animations"
-msgstr ""
+msgstr "Animations en boucle"
 
 msgid "Said in your files"
 msgstr "Dit dans vos fichiers"
@@ -14527,10 +14694,10 @@ msgid "default values presets start settings of new clips"
 msgstr "valeurs par défaut préréglages réglages de départ des nouveaux clips"
 
 msgid "For weak computers"
-msgstr ""
+msgstr "Pour les PC modestes"
 
 msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
-msgstr ""
+msgstr "petite config performances lent faible vieux pc portable ordinateur mémoire ram lag rame saccades vitesse économie d'énergie"
 
 msgid "Preview quality"
 msgstr "Qualité d'aperçu"
@@ -14578,19 +14745,19 @@ msgid "yours library"
 msgstr "les vôtres bibliothèque"
 
 msgid "edit combo amv montage velocity beat"
-msgstr ""
+msgstr "edit combo amv montage velocity beat"
 
 msgid "Comes in"
-msgstr ""
+msgstr "Entrée"
 
 msgid "All the time"
-msgstr ""
+msgstr "Tout le temps"
 
 msgid "animation motion text title letters"
-msgstr ""
+msgstr "animation mouvement texte titre lettres"
 
 msgid "animation motion"
-msgstr ""
+msgstr "animation mouvement"
 
 msgid "look filter"
 msgstr "filtre look"
@@ -14698,22 +14865,22 @@ msgstr "aucune touche"
 # ---------- ui/settings/light.rs ----------
 
 msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
-msgstr ""
+msgstr "rustcut ménage cet ordinateur, faute de carte graphique qui aide. Les exports ne changent pas"
 
 msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
-msgstr ""
+msgstr "rustcut ménage cet ordinateur, qui a {gb:.0} Go de mémoire. Les exports ne changent pas"
 
 msgid "It is off now. You find it in the settings, under Playback: For weak computers"
-msgstr ""
+msgstr "C'est désactivé. Vous le trouverez dans les réglages, sous Lecture : Pour les PC modestes"
 
 msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
-msgstr ""
+msgstr "Garde moins en mémoire, lit de petites copies de vos vidéos et les affiche moins nettes. Vos propres choix restent"
 
 msgid "It is off, this computer does not need it"
-msgstr ""
+msgstr "C'est désactivé, cet ordinateur n'en a pas besoin"
 
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
-msgstr ""
+msgstr "Réglé par « Pour les PC modestes ». Choisissez autre chose et cela restera"
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -15407,91 +15574,91 @@ msgstr "Noms et termes, la liste est dans les réglages"
 # ---------- ui/split.rs ----------
 
 msgid "Four parts"
-msgstr ""
+msgstr "Quatre parties"
 
 msgid "Voice, drums, bass and the rest"
-msgstr ""
+msgstr "Voix, batterie, basse et le reste"
 
 msgid "Voice and music"
-msgstr ""
+msgstr "Voix et musique"
 
 msgid "Two parts, to set how loud each is"
-msgstr ""
+msgstr "Deux parties, pour doser le volume de chacune"
 
 msgid "Only the voice"
-msgstr ""
+msgstr "La voix seule"
 
 msgid "For a remix or to understand the words"
-msgstr ""
+msgstr "Pour un remix ou pour comprendre les paroles"
 
 msgid "Only the music"
-msgstr ""
+msgstr "La musique seule"
 
 msgid "To sing or speak over it"
-msgstr ""
+msgstr "Pour chanter ou parler par-dessus"
 
 msgid "Select a clip with sound first"
-msgstr ""
+msgstr "Sélectionnez d'abord un clip avec du son"
 
 msgid "Splitting {part:.0}%"
-msgstr ""
+msgstr "Séparation {part:.0} %"
 
 msgid "Splits a song into its parts. Click to see more"
-msgstr ""
+msgstr "Sépare un morceau en ses parties. Cliquez pour en savoir plus"
 
 msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
-msgstr ""
+msgstr "Cette copie de rustcut a été compilée sans la partie qui sépare les morceaux. Celles de la page de téléchargement l'ont."
 
 msgid "Writing the files"
-msgstr ""
+msgstr "Écriture des fichiers"
 
 msgid "Listening to the first seconds"
-msgstr ""
+msgstr "Écoute des premières secondes"
 
 msgid "You can close this window and keep editing. The parts appear when it is done."
-msgstr ""
+msgstr "Vous pouvez fermer cette fenêtre et continuer le montage. Les parties apparaîtront à la fin."
 
 msgid "What the clip uses, {}"
-msgstr ""
+msgstr "Ce que le clip utilise, {}"
 
 msgid "The whole file, {}"
-msgstr ""
+msgstr "Le fichier entier, {}"
 
 msgid "Then the clips can be made longer afterwards"
-msgstr ""
+msgstr "Les clips pourront alors être rallongés ensuite"
 
 msgid "It takes about {time} on this computer. You can keep editing meanwhile."
-msgstr ""
+msgstr "Environ {time} sur cet ordinateur. Vous pouvez continuer le montage pendant ce temps."
 
 msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
-msgstr ""
+msgstr "Environ {time} avec le processeur de cet ordinateur, et bien moins avec une bonne carte graphique. Vous pouvez continuer le montage pendant ce temps."
 
 msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
-msgstr ""
+msgstr "Des traces des autres instruments restent dans chaque partie. Rien ne quitte cet ordinateur."
 
 msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
-msgstr ""
+msgstr "Réalisé avec Stem Fission de Meta (licence MIT). rustcut n'est pas un produit de Meta."
 
 msgid "This copy of rustcut was built without the part that splits songs"
-msgstr ""
+msgstr "Cette copie de rustcut a été compilée sans la partie qui sépare les morceaux"
 
 msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
-msgstr ""
+msgstr "Les fichiers de Stem Fission étaient abîmés et ont été supprimés. Téléchargez-les à nouveau"
 
 msgid "There is no sound in this part"
-msgstr ""
+msgstr "Il n'y a pas de son dans ce passage"
 
 msgid "The parts of the song are in your files ({many})"
-msgstr ""
+msgstr "Les parties du morceau sont dans vos fichiers ({many})"
 
 msgid "The parts of the song are in {name}, which is open now"
-msgstr ""
+msgstr "Les parties du morceau sont dans {name}, ouverte maintenant"
 
 msgid "The clip with the song has changed, so its parts are only in your files"
-msgstr ""
+msgstr "Le clip avec le morceau a changé, ses parties ne sont donc que dans vos fichiers"
 
 msgid "The song is split, its parts are under the clip"
-msgstr ""
+msgstr "Morceau séparé, ses parties sont sous le clip"
 
 # ---------- ui/strokes.rs ----------
 
@@ -15730,7 +15897,7 @@ msgid "Show {name} here, effects stay"
 msgstr "Afficher {name} ici, les effets restent"
 
 msgid "Drop an edit on a clip with a picture"
-msgstr ""
+msgstr "Déposez l'edit sur un clip avec une image"
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "Déposez un effet sur un clip avec image"
@@ -15884,10 +16051,10 @@ msgstr "Toute la vidéo est verticale. Choisissez Remplir pour les autres clips,
 # ---------- ui/transcript.rs ----------
 
 msgid "Hide the jumps"
-msgstr ""
+msgstr "Masquer les sauts"
 
 msgid "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are"
-msgstr ""
+msgstr "Là où des mots sont coupés, l'image s'enchaîne sans sauter. Les coupes entre plans différents restent telles quelles"
 
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "Vous pouvez continuer le montage. Les mots apparaissent ici à la fin."
@@ -17046,7 +17213,7 @@ msgid "in "
 msgstr "en "
 
 msgid " /s"
-msgstr ""
+msgstr " /s"
 
 # ---------- model/emoji.rs ----------
 

@@ -297,7 +297,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 **Exchange and delivery**
 - [ ] Import of CapCut projects, as far as their format allows
 - [ ] Export queue, presets, and several formats from one export. *So far: presets, and a queue: what is exported while an export runs waits its turn, in the state the project had then. One press can make several formats. Closing rustcut forgets those that wait, it says so first.*
-- [ ] Export without re-encoding where a clip was only cut
+- [x] Export without re-encoding where a clip was only cut. *H.264 and HEVC at any cut, others at key frames. Not tried in many players yet.*
 - [x] ProRes, DNxHR, transparent video, image sequences and separate audio stems
 - [ ] Chapters, metadata, cover image and several audio tracks. *So far: chapters from markers.*
 - [ ] Drag clips and finished videos out into other programs. *So far: files of the library and finished exports, built for Windows and not tried by anybody yet. Linux and the Mac are missing.*

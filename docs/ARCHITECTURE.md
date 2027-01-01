@@ -101,7 +101,9 @@ src/
   capture/   recording the screen: the whole recording and its clock (mod), an ffmpeg for each picture (film), which screens and
              windows there are and a key that is heard everywhere (screens), notes of mouse and keys (hands), webcams. The panel is ui/record/screen.rs
   export/    format (with the profiles of ProRes and DNxHR), encoders, settings, run, captions (caption files, read and written),
-             frames (a folder of pictures), stems (the sound in several files), globe
+             frames (a folder of pictures), stems (the sound in several files), globe,
+             copy/ takes over the pictures of clips that were only cut: mod says whether and which, packets what is in a file, nal the
+             settings of several encoders in one film, film writes the MP4, make encodes the pieces at cuts and checks the result
   speech/    writes down what is said: mixes the timeline for the engine, reads what it answers, goes on without the graphics card
              when that fails. The engine is a program of its own, tools/speech/speech.cpp. It also takes songs apart
              (split.cpp) for audio/split.rs
@@ -180,6 +182,7 @@ Lower folders never use higher ones: `model` knows nothing else, `ui` may use ev
 - **Going around in a loop** happens inside `Player`, sample by sample. `Renderer::round` has a second decoder ready at the other end.
 - **A recording of the screen has one clock,** that of the system. Every file of it begins at the same second (`zero`): pictures get the time they arrive, a sound begins with the silence before it and says at the end how many samples a second its card really had (`Clock` in audio/record.rs). It runs on a thread of its own and never waits for the window, which may be put away.
 - **Graphics cards may fail, or lie.** `hardware::usable` lets nobody read on the card before 24 pictures in a row of this kind of video were read both ways, were the same and none was its neighbour: the processor reads until then, exports and proxies wait for the answer. `Stream` goes on with the processor and `hardware::give_up` remembers the codec, `export::run` starts over with the software encoder. Both say so once. An encoder of a card is only offered when `export::does` has read back what it wrote and found the same pictures.
+- **Copied pictures go around the renderer.** `export/copy` may only do that when `Renderer::draw` would show the file as it is: `changed` takes a `Clip` apart field by field, so a new field has to say there whether one sees it. Which picture a frame shows is asked in the same words as in `Spec`, and a test compares the cuts with those of an ordinary export.
 - **Commands** are an `Action`, so they can get a key, a menu entry and a button. Buttons call `ed.act(...)`.
 - **Nothing slow on the ui thread.** Use `ed.spawn(...)` and a `Msg`. `egui` draws every frame from the state, panels keep only view state such as a scroll position.
 - **Only the window speaks another language.** Projects, settings, the command line, keys of effects and what goes to ffmpeg are English everywhere, a test compares them byte by byte. So names are translated where they are drawn, not where they are defined.

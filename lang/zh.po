@@ -152,13 +152,13 @@ msgstr "这个文件夹里的文件太多了。"
 # ---------- audio/split.rs ----------
 
 msgid "The song could not be split: {e}"
-msgstr ""
+msgstr "无法分离这首歌：{e}"
 
 msgid "the graphics card is not responding"
 msgstr "显卡没有响应"
 
 msgid "The song is not in the project any more"
-msgstr ""
+msgstr "这首歌已经不在项目里了"
 
 # ---------- capture/film.rs ----------
 
@@ -174,7 +174,7 @@ msgstr "无法录屏：{said}"
 # ---------- capture/hands.rs ----------
 
 msgid "The mouse and keys couldn't be recorded. {e}"
-msgstr ""
+msgstr "无法录制鼠标和按键。{e}"
 
 # ---------- capture/mod.rs ----------
 
@@ -435,130 +435,130 @@ msgstr "{} 在复制过程中变短了"
 # ---------- exchange/mod.rs ----------
 
 msgid "Premiere Pro"
-msgstr ""
+msgstr "Premiere Pro"
 
 msgid "DaVinci Resolve"
-msgstr ""
+msgstr "DaVinci Resolve"
 
 msgid "Final Cut Pro"
-msgstr ""
+msgstr "Final Cut Pro"
 
 msgid "Another one (EDL)"
-msgstr ""
+msgstr "其他软件 (EDL)"
 
 msgid "In Premiere Pro, choose File, Import and open the new sequence."
-msgstr ""
+msgstr "在 Premiere Pro 中选择“文件”“导入”，然后打开新的序列。"
 
 msgid "In DaVinci Resolve, choose File, Import, Timeline."
-msgstr ""
+msgstr "在 DaVinci Resolve 中选择“文件”“导入”“时间线”。"
 
 msgid "In Final Cut Pro, choose File, Import, XML."
-msgstr ""
+msgstr "在 Final Cut Pro 中选择“文件”“导入”“XML”。"
 
 msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
-msgstr ""
+msgstr "在另一个软件里找“导入 EDL”。每条轨道是单独的一份列表。"
 
 msgid "Words under a beep. They can be heard again there"
-msgstr ""
+msgstr "哔声盖住的词。在那边又能听到了"
 
 msgid "Files that aren't there"
-msgstr ""
+msgstr "找不到的文件"
 
 msgid "Effects"
-msgstr "特效"
+msgstr "音效"
 
 msgid "Masks"
 msgstr "蒙版"
 
 msgid "Cutouts by another track"
-msgstr ""
+msgstr "用另一条轨道做的抠像"
 
 msgid "Shapes, colours and other pictures made in rustcut"
-msgstr ""
+msgstr "在 rustcut 里做的图形、颜色和其他画面"
 
 msgid "Adjustment layers"
-msgstr ""
+msgstr "调整图层"
 
 msgid "360° views"
-msgstr ""
+msgstr "360° 视角"
 
 msgid "Animations that do more than move, turn, scale or fade"
-msgstr ""
+msgstr "移动、旋转、缩放和淡化之外的动画"
 
 msgid "Stretching in one direction"
-msgstr ""
+msgstr "单方向拉伸"
 
 msgid "Mirroring"
-msgstr ""
+msgstr "镜像"
 
 msgid "Blend modes"
-msgstr ""
+msgstr "混合模式"
 
 msgid "Files that other programs read differently"
-msgstr ""
+msgstr "其他软件读取方式不同的文件"
 
 msgid "Changing speed. The clip gets its average speed"
-msgstr ""
+msgstr "变速。片段取平均速度"
 
 msgid "Long freeze frames. They move very slowly there"
-msgstr ""
+msgstr "较长的定格。在那边会以极慢速播放"
 
 msgid "Titles"
-msgstr ""
+msgstr "标题"
 
 msgid "The look of titles. Words, font, size and colour stay"
-msgstr ""
+msgstr "标题的样式。文字、字体、大小和颜色会保留"
 
 msgid "Special transitions. They become crossfades"
-msgstr ""
+msgstr "特殊转场。会变成交叉淡化"
 
 msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
-msgstr ""
+msgstr "文件里帧数不够的交叉淡化。会变短或变成直接切换"
 
 msgid "Generated frames in slow motion"
-msgstr ""
+msgstr "慢动作里生成的帧"
 
 msgid "Motion blur"
 msgstr "运动模糊"
 
 msgid "Position, size, rotation, crop and opacity"
-msgstr ""
+msgstr "位置、大小、旋转、裁剪和不透明度"
 
 msgid "Compound clips"
-msgstr ""
+msgstr "复合片段"
 
 msgid "Clips that are switched off, and hidden tracks"
-msgstr ""
+msgstr "停用的片段和隐藏的轨道"
 
 msgid "Sound effects and repairs"
-msgstr ""
+msgstr "声音效果和修复"
 
 msgid "Panning and changed channels"
-msgstr ""
+msgstr "声像和调换过的声道"
 
 msgid "Volume and fades"
-msgstr ""
+msgstr "音量和淡入淡出"
 
 msgid "Volume above +12 dB. That's the most there"
-msgstr ""
+msgstr "超过 +12 dB 的音量。那边最高就到这里"
 
 msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
-msgstr ""
+msgstr "整条轨道的效果、闪避、声像和编组，以及总输出音量"
 
 msgid "Switching cameras. Every cut keeps the camera it shows"
-msgstr ""
+msgstr "机位切换。每个剪辑点保留当前显示的机位"
 
 msgid "Other takes"
-msgstr ""
+msgstr "其他备选版本"
 
 msgid "Colours of clips and markers"
-msgstr ""
+msgstr "片段和标记的颜色"
 
 msgid "Music ends with the last frame, as in an export"
-msgstr ""
+msgstr "音乐在最后一帧结束，和导出时一样"
 
 msgid "Captions are saved as SRT files next to it"
-msgstr ""
+msgstr "字幕会另存为 SRT 文件放在旁边"
 
 msgid "Master"
 msgstr "总输出"
@@ -569,7 +569,7 @@ msgid "Clips"
 msgstr "片段"
 
 msgid "There is not enough room in this folder. It takes about {:.1} GB"
-msgstr ""
+msgstr "这个文件夹空间不够。大约需要 {:.1} GB"
 
 msgid "The timeline is empty, there is nothing to export yet."
 msgstr "时间线是空的，还没有可导出的内容。"
@@ -605,6 +605,117 @@ msgstr "时间读不出来"
 
 msgid "it is a drawing"
 msgstr "这是一幅图形"
+
+# ---------- export/copy/make.rs ----------
+
+msgid "Encoding the pictures at the cuts"
+msgstr "正在编码剪辑点处的画面"
+
+msgid "Copying the pictures"
+msgstr "正在复制画面"
+
+# ---------- export/copy/mod.rs ----------
+
+msgid "A 360° video is always drawn anew."
+msgstr "360° 视频总是要重新渲染。"
+
+msgid "The rustcut logo is switched on, see More."
+msgstr "rustcut 标志已开启，见“更多”。"
+
+msgid "Another resolution is chosen above."
+msgstr "上面选了其他分辨率。"
+
+msgid "Another frame rate is chosen above."
+msgstr "上面选了其他帧率。"
+
+msgid "There is text over the video at {time}."
+msgstr "{time} 处视频上有文字。"
+
+msgid "Something lies over the video at {time}."
+msgstr "{time} 处视频上叠着内容。"
+
+msgid "There is a gap at {time}."
+msgstr "{time} 处有空隙。"
+
+msgid "The picture at {time} doesn't come from a video file."
+msgstr "{time} 处的画面不是来自视频文件。"
+
+msgid "There is a transition beside the clip at {time}."
+msgstr "{time} 处的片段旁有转场。"
+
+msgid "The clip at {time} has an effect."
+msgstr "{time} 处的片段带有特效。"
+
+msgid "The clip at {time} doesn't play at its usual speed."
+msgstr "{time} 处的片段不是原速播放。"
+
+msgid "The clip at {time} is animated."
+msgstr "{time} 处的片段带有动画。"
+
+msgid "The clip at {time} fades or is see-through."
+msgstr "{time} 处的片段有淡化或半透明。"
+
+msgid "The clip at {time} has a mask, a blend mode or empty areas."
+msgstr "{time} 处的片段有蒙版、混合模式或空白区域。"
+
+msgid "The clip at {time} was moved, scaled, turned or cropped."
+msgstr "{time} 处的片段被移动、缩放、旋转或裁剪过。"
+
+msgid "The clip at {time} has comb lines, and rustcut removes them."
+msgstr "{time} 处的片段有隔行拉丝，rustcut 会去除它。"
+
+msgid "The file of the clip at {time} says something wrong about itself, and a copy would say it too."
+msgstr "{time} 处片段的文件里对自身的描述有误，复制会把错误一起带过去。"
+
+msgid "The clip at {time} is {} x {} and the video {} x {}."
+msgstr "{time} 处的片段是 {} x {}，而视频是 {} x {}。"
+
+msgid "there is nothing to export"
+msgstr "没有可导出的内容"
+
+msgid "The clip at {time} has {} frames per second and the video {}."
+msgstr "{time} 处的片段是每秒 {} 帧，而视频是 {}。"
+
+msgid "This computer can't encode {name} of this kind, so clips can only begin at its key frames, and some begin elsewhere."
+msgstr "这台电脑无法编码这种 {name}，片段只能从关键帧开始，而有些片段起点不在关键帧上。"
+
+msgid "{name} can only be cut at its key frames without loss, and some clips begin elsewhere."
+msgstr "{name} 只能在关键帧处无损剪切，而有些片段起点不在关键帧上。"
+
+msgid "Nearly everything would be encoded anyway: the clips are short, or their files have few places where a video can begin."
+msgstr "几乎全部都还是要编码：片段很短，或文件里能作为视频起点的位置很少。"
+
+msgid "{codec} can't be copied into this kind of file."
+msgstr "{codec} 无法复制到这种文件里。"
+
+msgid "The pixels of the clip at {time} are not square."
+msgstr "{time} 处片段的像素不是正方形。"
+
+msgid "The clip at {time} is {codec} and the first one {}."
+msgstr "{time} 处的片段是 {codec}，而第一个是 {}。"
+
+msgid "The clip at {time} was filmed with the camera turned another way than the first one."
+msgstr "{time} 处的片段拍摄时相机方向和第一个不同。"
+
+msgid "The clip at {time} has other colours than the first one: {} and not {}."
+msgstr "{time} 处片段的色彩和第一个不同：是 {}，不是 {}。"
+
+msgid "The clip at {time} was encoded in another way than the first one."
+msgstr "{time} 处片段的编码方式和第一个不同。"
+
+# ---------- export/copy/packets.rs ----------
+
+msgid "This kind of file can't be taken apart. MP4, MOV, MKV and TS can."
+msgstr "这种文件无法拆解。MP4、MOV、MKV 和 TS 可以。"
+
+msgid "Its pictures don't say when they are shown."
+msgstr "它的画面没有标明显示时间。"
+
+msgid "It could not be read to the end."
+msgstr "无法读到末尾。"
+
+msgid "{codec} can't be copied."
+msgstr "{codec} 无法复制。"
 
 # ---------- export/encoders.rs ----------
 
@@ -724,6 +835,18 @@ msgstr "这些特效是随项目带来的，在这台电脑上未获允许，所
 msgid "These effects don't work here, so the export is missing them: {lost}"
 msgstr "这些特效在这里无法运行，所以导出结果里没有它们：{lost}"
 
+msgid "Looking at the files"
+msgstr "正在查看文件"
+
+msgid "The copy of the pictures was not exact."
+msgstr "画面复制得不完全一致。"
+
+msgid "Clips begin or end up to {off:.1} s away from where they were cut, so that they could be copied."
+msgstr "为了能直接复制，片段的起止点与剪辑处最多相差 {off:.1} 秒。"
+
+msgid "The pictures were encoded and not copied. {why}"
+msgstr "画面是重新编码的，没有直接复制。{why}"
+
 msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "“去除背景”需要先下载组件才能识别人物。下载按钮在片段属性的“特效”里"
 
@@ -756,9 +879,6 @@ msgstr "同名文件太多"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "视频已写好，但无法给文件命名：{why}。文件是 {}"
-
-msgid "there is nothing to export"
-msgstr "没有可导出的内容"
 
 msgid "This part of the video has no captions, or not in every language."
 msgstr "视频的这一部分没有字幕，或者不是每种语言都有。"
@@ -807,6 +927,9 @@ msgstr "正在生成最终文件"
 
 msgid "no message"
 msgstr "无消息"
+
+msgid "Checking the file"
+msgstr "正在检查文件"
 
 msgid "Pictures don't store a speed: open them at {fps} frames per second. They have no sound."
 msgstr "图片不保存帧率：请以每秒 {fps} 帧打开。图片没有声音。"
@@ -867,13 +990,13 @@ msgid "Finds what you click on in a video, and follows it"
 msgstr "找到你在视频里点击的东西，并跟踪它"
 
 msgid "Stem Fission, by Meta, file 1 of 2"
-msgstr ""
+msgstr "Meta 的 Stem Fission，文件 1/2"
 
 msgid "Splits a song into voice, drums, bass and the rest"
-msgstr ""
+msgstr "把歌曲分成人声、鼓、贝斯和其余部分"
 
 msgid "Stem Fission, by Meta, file 2 of 2"
-msgstr ""
+msgstr "Meta 的 Stem Fission，文件 2/2"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "另一个 rustcut 窗口正在下载它"
@@ -1061,7 +1184,7 @@ msgid "Computer"
 msgstr "电脑"
 
 msgid "Keys"
-msgstr ""
+msgstr "按键"
 
 msgid "Slot"
 msgstr "空位"
@@ -1074,13 +1197,13 @@ msgstr "低音"
 
 msgctxt "name"
 msgid "Rest"
-msgstr ""
+msgstr "其他"
 
 msgid "Rest"
 msgstr "剩余部分"
 
 msgid "Highlight"
-msgstr ""
+msgstr "高光"
 
 msgid "Highlights"
 msgstr "高光"
@@ -1381,28 +1504,28 @@ msgid "Credits"
 msgstr "片尾字幕"
 
 msgid "Rush in"
-msgstr ""
+msgstr "猛冲入场"
 
 msgid "Whirl"
-msgstr ""
+msgstr "旋风"
 
 msgid "Elastic"
 msgstr "弹性"
 
 msgid "Swing in 3D"
-msgstr ""
+msgstr "3D 开门"
 
 msgid "Tumble"
-msgstr ""
+msgstr "翻滚"
 
 msgid "Fly in 3D"
-msgstr ""
+msgstr "3D 飞入"
 
 msgid "Hang"
-msgstr ""
+msgstr "悬挂摇摆"
 
 msgid "Cut-out"
-msgstr ""
+msgstr "贴纸剪影"
 
 msgid "Blinds"
 msgstr "百叶窗"
@@ -1411,46 +1534,46 @@ msgid "Dissolve"
 msgstr "溶解"
 
 msgid "Letters blur"
-msgstr ""
+msgstr "文字虚化"
 
 msgid "Letters flip"
-msgstr ""
+msgstr "文字翻转"
 
 msgid "Letters slam"
-msgstr ""
+msgstr "文字重砸"
 
 msgid "Letters hang"
-msgstr ""
+msgstr "文字摇摆"
 
 msgid "Letters glitch"
-msgstr ""
+msgstr "文字故障"
 
 msgid "With cursor"
-msgstr ""
+msgstr "带光标"
 
 msgid "Headbang"
-msgstr ""
+msgstr "甩头"
 
 msgid "Zoom in steps"
-msgstr ""
+msgstr "分步放大"
 
 msgid "Rocking"
-msgstr ""
+msgstr "摇晃"
 
 msgid "Circle"
 msgstr "圆形"
 
 msgid "Stop motion"
-msgstr ""
+msgstr "定格动画"
 
 msgid "Turning card"
-msgstr ""
+msgstr "3D 翻卡"
 
 msgid "Word by word"
 msgstr "逐词出现"
 
 msgid "Letter wave"
-msgstr ""
+msgstr "文字波浪"
 
 # ---------- model/automation.rs ----------
 
@@ -1778,175 +1901,175 @@ msgstr "弹簧"
 # ---------- model/edits.rs ----------
 
 msgid "Beat zoom"
-msgstr ""
+msgstr "节拍缩放"
 
 msgid "Punches in on the beat, with a little shake"
-msgstr ""
+msgstr "踩点猛推近，带一点抖动"
 
 msgid "punch pulse bounce kick amv phonk montage"
-msgstr ""
+msgstr "冲击 脉冲 弹跳 底鼓 卡点 踩点 amv phonk 混剪"
 
 msgid "Velocity"
-msgstr ""
+msgstr "Velocity"
 
 msgid "Fast, slow on the beat, and fast again"
-msgstr ""
+msgstr "先快，踩点放慢，再加快"
 
 msgid "speed ramp slow motion smooth twixtor amv montage edit"
-msgstr ""
+msgstr "曲线变速 慢动作 丝滑 补帧 twixtor amv 混剪 卡点"
 
 msgid "Heavy hit"
-msgstr ""
+msgstr "重击"
 
 msgid "Almost stands still, then slams in with a flash"
-msgstr ""
+msgstr "几乎静止，然后带着闪光砸下来"
 
 msgid "impact slam freeze flash shake drop anime amv"
-msgstr ""
+msgstr "冲击 重砸 定格 闪光 抖动 drop 动漫 amv"
 
 msgid "Phonk"
-msgstr ""
+msgstr "Phonk"
 
 msgid "Dark and grainy, glows and shakes with the kick"
-msgstr ""
+msgstr "暗调带颗粒，随底鼓发光抖动"
 
 msgid "drift car bass kick contrast night gym edit"
-msgstr ""
+msgstr "漂移 汽车 贝斯 底鼓 对比 夜晚 健身 卡点"
 
 msgid "Flashes"
 msgstr "闪烁次数"
 
 msgid "A flash of light on the beat. Fast ones are hard on some eyes"
-msgstr ""
+msgstr "踩点闪一下白光。闪得快时有些人眼睛会不适"
 
 msgid "strobe white light blink club rave party"
-msgstr ""
+msgstr "频闪 白光 闪烁 夜店 蹦迪 派对"
 
 msgid "Bass shake"
-msgstr ""
+msgstr "低音震动"
 
 msgid "Shakes as strong as the bass is loud"
-msgstr ""
+msgstr "低音越响，抖得越厉害"
 
 msgid "sub 808 speaker low rumble dubstep drum"
-msgstr ""
+msgstr "超低音 808 音箱 低频 轰鸣 dubstep 鼓"
 
 msgid "Glitch drop"
-msgstr ""
+msgstr "故障 Drop"
 
 msgid "The picture breaks on the beat and comes back"
-msgstr ""
+msgstr "画面踩点碎裂，随后复原"
 
 msgid "digital broken datamosh error cyber rgb"
-msgstr ""
+msgstr "数码 损坏 马赛克 错误 赛博 rgb"
 
 msgid "Neon pulse"
-msgstr ""
+msgstr "霓虹脉冲"
 
 msgid "Glowing outlines light up on the beat"
-msgstr ""
+msgstr "轮廓线踩点亮起"
 
 msgid "outline edges glow cyber trace light lines"
-msgstr ""
+msgstr "描边 轮廓 边缘 发光 赛博 光线"
 
 msgid "Comic hit"
-msgstr ""
+msgstr "漫画冲击"
 
 msgid "Turns into a printed comic for a moment"
-msgstr ""
+msgstr "一瞬间变成印刷漫画"
 
 msgid "manga anime impact frame halftone cartoon pop art"
-msgstr ""
+msgstr "漫画 动漫 冲击帧 网点 卡通 波普"
 
 msgid "Slows down, closes in and sends out a ring"
-msgstr ""
+msgstr "放慢、推近，并扩散出一道光环"
 
 msgid "kill gaming headshot clutch moment sport goal slow motion"
-msgstr ""
+msgstr "击杀 游戏 爆头 残局 高光时刻 体育 进球 慢动作"
 
 msgid "Build-up"
-msgstr ""
+msgstr "蓄力"
 
 msgid "Closes in more and more until the beat lets go"
-msgstr ""
+msgstr "不断推近，直到节拍落下"
 
 msgid "riser tension drop suspense trap"
-msgstr ""
+msgstr "铺垫 蓄力 张力 drop 悬念 trap"
 
 msgid "Smooth zoom"
-msgstr ""
+msgstr "丝滑缩放"
 
 msgid "Flies from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "从一个片段飞进下一个。可同时加到多个片段"
 
 msgid "transition seamless travel cut flow in out"
-msgstr ""
+msgstr "转场 无缝 穿梭 剪辑 流畅 进出"
 
 msgid "Smooth slide"
-msgstr ""
+msgstr "丝滑滑动"
 
 msgid "Whips from one clip to the next. Put it on several at once"
-msgstr ""
+msgstr "从一个片段甩到下一个。可同时加到多个片段"
 
 msgid "whip pan transition swipe seamless travel cut"
-msgstr ""
+msgstr "甩镜 转场 滑动 无缝 穿梭"
 
 msgid "Smooth spin"
-msgstr ""
+msgstr "丝滑旋转"
 
 msgid "Spins from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "从一个片段转进下一个。可同时加到多个片段"
 
 msgid "rotate roll transition seamless travel cut"
-msgstr ""
+msgstr "旋转 翻转 转场 无缝 穿梭"
 
 msgid "Dreamy slow"
-msgstr ""
+msgstr "梦幻慢放"
 
 msgid "Half as fast, soft and warm"
-msgstr ""
+msgstr "半速播放，柔和温暖"
 
 msgid "slow motion romantic wedding memory soft bloom aesthetic"
-msgstr ""
+msgstr "慢动作 浪漫 婚礼 回忆 柔光 氛围感"
 
 msgid "Old camera"
-msgstr ""
+msgstr "老式相机"
 
 msgid "Worn film that flickers and won't sit still"
-msgstr ""
+msgstr "闪烁不定、晃个不停的旧胶片"
 
 msgid "super 8 vintage retro film 70s memory vhs camcorder"
-msgstr ""
+msgstr "super 8 复古 胶片 70年代 回忆 vhs 摄像机"
 
 msgid "Photo move"
-msgstr ""
+msgstr "照片动效"
 
 msgid "Slow moves that bring a slideshow of photos to life"
-msgstr ""
+msgstr "缓慢运镜，让照片幻灯片活起来"
 
 msgid "ken burns slideshow pan zoom pictures album memories"
-msgstr ""
+msgstr "肯·伯恩斯 幻灯片 平移 缩放 照片 相册 回忆"
 
 msgid "Floating card"
-msgstr ""
+msgstr "悬浮卡片"
 
 msgid "A card that turns in front of its own blur"
-msgstr ""
+msgstr "在自身虚化背景前转动的卡片"
 
 msgid "3d tilt frame rounded photo showcase product"
-msgstr ""
+msgstr "3d 倾斜 边框 圆角 照片 展示 产品"
 
 msgid "Title slam"
-msgstr ""
+msgstr "标题重砸"
 
 msgid "For a title: slams in, shakes, and glows with the beat"
-msgstr ""
+msgstr "用于标题：砸下、抖动，随节拍发光"
 
 msgid "intro text logo impact trailer opener"
-msgstr ""
+msgstr "开场 文字 logo 冲击 预告片 片头"
 
 msgid "edit edits combo preset beat"
-msgstr ""
+msgstr "卡点 edit 组合 预设 节拍"
 
 # ---------- model/effect.rs ----------
 
@@ -2317,10 +2440,10 @@ msgid "Distort"
 msgstr "扭曲"
 
 msgid "Zoom and shake"
-msgstr ""
+msgstr "缩放抖动"
 
 msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
-msgstr ""
+msgstr "相机抖动 推近 地震 手持 冲击 缩放 滑动 镜像边缘 拼贴 运动"
 
 msgid "Zoom"
 msgstr "缩放"
@@ -2427,54 +2550,54 @@ msgid "Bottom left"
 msgstr "左下"
 
 msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
-msgstr ""
+msgstr "镜面 三角 图案 对称 迷幻 万花筒 曼陀罗 视觉 vj 循环"
 
 msgid "Edges"
-msgstr ""
+msgstr "边缘"
 
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
-msgstr ""
+msgstr "卡点特效"
 
 msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
-msgstr ""
+msgstr "相机 地震 晃动 手持 摇摆 震动 颤抖 低音 轰鸣 卡点 amv phonk 混剪 冲击"
 
 msgid "Hits"
 msgstr "打击声"
 
 msgid "Lens zoom"
-msgstr ""
+msgstr "镜头缩放"
 
 msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
-msgstr ""
+msgstr "推近 节拍缩放 色差 鱼眼 鼓包 紫边 velocity 卡点 amv phonk 混剪"
 
 msgid "Fringe"
-msgstr ""
+msgstr "色边"
 
 msgid "Ghost zoom"
-msgstr ""
+msgstr "残影缩放"
 
 msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
-msgstr ""
+msgstr "灵魂出窍 残影 复制 缩放 脉冲 节拍 心跳 透明 重影 卡点 amv phonk 抖音"
 
 msgid "Grows by"
-msgstr ""
+msgstr "放大量"
 
 msgid "Flash"
 msgstr "闪光"
 
 msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
-msgstr ""
+msgstr "频闪 闪烁 白光 节拍 闪电 相机 照片 反色 卡点 amv phonk 混剪"
 
 msgid "Plain colour"
-msgstr ""
+msgstr "纯色"
 
 msgid "Impact"
-msgstr ""
+msgstr "冲击帧"
 
 msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
-msgstr ""
+msgstr "帧 动漫 打击 冲击 黑白 反色 负片 漫画 定格 打斗 节拍 卡点 amv phonk"
 
 msgid "Paper"
 msgstr "纸张"
@@ -2486,13 +2609,13 @@ msgid "Speed lines"
 msgstr "速度线"
 
 msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
-msgstr ""
+msgstr "动漫 漫画 动作 集中线 速度线 放射 缩放线 奔跑 快 卡点 amv 混剪"
 
 msgid "Amount"
 msgstr "数量"
 
 msgid "Free middle"
-msgstr ""
+msgstr "中心留白"
 
 msgid "Thickness"
 msgstr "粗细"
@@ -2501,13 +2624,13 @@ msgid "To the middle"
 msgstr "向中间收拢"
 
 msgid "To both sides"
-msgstr ""
+msgstr "向两侧"
 
 msgid "Motion tile"
-msgstr ""
+msgstr "动态拼贴"
 
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
-msgstr ""
+msgstr "镜像 平铺 重复 滚动 滑动 甩动 偏移 环绕 网格 卡点 amv 混剪"
 
 msgid "Direction"
 msgstr "方向"
@@ -2564,10 +2687,10 @@ msgid "Mirrored"
 msgstr "镜像"
 
 msgid "Panels"
-msgstr ""
+msgstr "分格"
 
 msgid "split screen comic triptych collage strips parts multi edit amv montage"
-msgstr ""
+msgstr "分屏 漫画 三联画 拼贴 条块 多格 卡点 amv 混剪"
 
 msgid "Number"
 msgstr "数量"
@@ -2579,22 +2702,22 @@ msgid "Slant"
 msgstr "倾斜"
 
 msgid "Slices"
-msgstr ""
+msgstr "切条"
 
 msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
-msgstr ""
+msgstr "浮动 条带 条纹 切割 偏移 镜像 滑动 错位 玻璃 色带 卡点 amv 混剪"
 
 msgid "Shadow"
 msgstr "阴影"
 
 msgid "Zoom tunnel"
-msgstr ""
+msgstr "缩放隧道"
 
 msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
-msgstr ""
+msgstr "无限缩放 德罗斯特 画中画 反馈循环 递归 催眠 迷幻 卡点"
 
 msgid "Next size"
-msgstr ""
+msgstr "下一层大小"
 
 # ---------- model/effects/glitch.rs ----------
 
@@ -2650,19 +2773,19 @@ msgid "Colour split"
 msgstr "颜色分离"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
-msgstr ""
+msgstr "故障 损坏 错误 条带 撕裂 rgb 分离 赛博朋克 黑客 跳动 卡点 amv phonk"
 
 msgid "Strips"
 msgstr "条带"
 
 msgid "Pixel sort"
-msgstr ""
+msgstr "像素排序"
 
 msgid "sort melt drip stretch streaks datamosh art glitch edit"
-msgstr ""
+msgstr "排序 融化 滴落 拉伸 拖丝 datamosh 艺术 故障 卡点"
 
 msgid "Sorts"
-msgstr ""
+msgstr "排序对象"
 
 msgid "What is bright"
 msgstr "亮的部分"
@@ -2812,43 +2935,43 @@ msgid "Neon"
 msgstr "霓虹"
 
 msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
-msgstr ""
+msgstr "边缘 轮廓 发光 线条 电子世界争霸战 tron 赛博朋克 灯管 描边 光线 电光 卡点 amv phonk"
 
 msgid "Picture"
 msgstr "画面"
 
 msgid "Changing"
-msgstr ""
+msgstr "变换"
 
 msgid "Of the picture"
-msgstr ""
+msgstr "取自画面"
 
 msgid "Light streaks"
-msgstr ""
+msgstr "光线拉丝"
 
 msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
-msgstr ""
+msgstr "变形宽银幕 镜头光晕 炫光 蓝色光线 横向 电影感 科幻 灯光 胶片"
 
 msgid "Sparkle"
-msgstr ""
+msgstr "星光闪烁"
 
 msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
-msgstr ""
+msgstr "星星 闪粉 闪耀 钻石 亮晶晶 星芒 魔法 闪亮 好看 卡点"
 
 msgid "Film burn"
 msgstr "胶片灼烧"
 
 msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
-msgstr ""
+msgstr "漏光 火焰 橙色 红色 叠加 8mm 16mm super 8 胶卷 复古"
 
 msgid "Mouse highlight"
-msgstr ""
+msgstr "鼠标高亮"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
-msgstr ""
+msgstr "光标 点击 指针 圆环 圆圈 光点 教程 录屏"
 
 msgid "Click"
-msgstr ""
+msgstr "点击"
 
 msgid "Ring"
 msgstr "环形"
@@ -2962,88 +3085,88 @@ msgstr "消除频闪 闪烁 灯光 灯 延时摄影 曝光 呼吸效应"
 # ---------- model/effects/screens.rs ----------
 
 msgid "Screens"
-msgstr ""
+msgstr "屏幕"
 
 msgid "Camcorder"
-msgstr ""
+msgstr "摄像机画面"
 
 msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
-msgstr ""
+msgstr "录制 rec 相机 屏幕 叠加 取景框 安防 监控 手机 家庭录像 90年代 vlog 时间码"
 
 msgid "Security camera"
-msgstr ""
+msgstr "监控摄像头"
 
 msgid "Viewfinder"
-msgstr ""
+msgstr "取景框"
 
 msgid "Writing"
-msgstr ""
+msgstr "文字"
 
 msgid "Night vision"
-msgstr ""
+msgstr "夜视"
 
 msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
-msgstr ""
+msgstr "绿色 护目镜 夜视仪 暗 军事 军队 猎人 恐怖 鬼 红外 游戏"
 
 msgid "View"
 msgstr "视图"
 
 msgid "Whole picture"
-msgstr ""
+msgstr "整个画面"
 
 msgid "One tube"
-msgstr ""
+msgstr "单筒"
 
 msgid "Two tubes"
-msgstr ""
+msgstr "双筒"
 
 msgid "Thermal"
-msgstr ""
+msgstr "热成像"
 
 msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
-msgstr ""
+msgstr "热像仪 红外 铁血战士 温度 冷暖 彩虹 flir 视觉"
 
 msgid "Iron"
-msgstr ""
+msgstr "铁红"
 
 msgid "Rainbow"
-msgstr ""
+msgstr "彩虹"
 
 msgid "White is hot"
-msgstr ""
+msgstr "白热"
 
 msgid "Old computer"
-msgstr ""
+msgstr "老式电脑"
 
 msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
-msgstr ""
+msgstr "抖动 像素 8位 16位 复古 游戏机 调色板 掌机 dos 80年代 90年代 街机 lofi"
 
 msgid "Green handheld"
-msgstr ""
+msgstr "绿色掌机"
 
 msgid "Sixteen"
-msgstr ""
+msgstr "十六色"
 
 msgid "Pink and cyan"
-msgstr ""
+msgstr "粉与青"
 
 msgid "Black and white"
 msgstr "黑白"
 
 msgid "Amber"
-msgstr ""
+msgstr "琥珀色"
 
 msgid "Dots"
 msgstr "圆点"
 
 msgid "letters text art characters code matrix hacker terminal numbers digits"
-msgstr ""
+msgstr "字母 字符画 文字 代码 黑客帝国 矩阵 黑客 终端 数字"
 
 msgid "Made of"
-msgstr ""
+msgstr "组成字符"
 
 msgid "0 and 1"
-msgstr ""
+msgstr "0 和 1"
 
 msgid "Movement"
 msgstr "运动"
@@ -3198,16 +3321,16 @@ msgid "Shades"
 msgstr "色阶数"
 
 msgid "Manga"
-msgstr ""
+msgstr "日漫"
 
 msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
-msgstr ""
+msgstr "动漫 墨线 漫画 黑白 手绘 网点纸 圆点 线条 素描 卡点 amv"
 
 msgid "Paper cut"
-msgstr ""
+msgstr "剪纸"
 
 msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
-msgstr ""
+msgstr "抠图 贴纸 拼贴 剪刀 白边 照片 打印 定格动画 手账 拍立得 卡点"
 
 msgid "Border"
 msgstr "边框"
@@ -3216,13 +3339,13 @@ msgid "Uneven"
 msgstr "参差度"
 
 msgid "Wobble"
-msgstr ""
+msgstr "晃动"
 
 msgid "Colour wave"
-msgstr ""
+msgstr "彩色波浪"
 
 msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
-msgstr ""
+msgstr "双色调 渐变映射 两色 色调 迷幻 蒸汽波 合成波 粉 蓝 卡点 phonk"
 
 # ---------- model/effects/time.rs ----------
 
@@ -3272,10 +3395,10 @@ msgid "Clouds"
 msgstr "云"
 
 msgid "Colour trails"
-msgstr ""
+msgstr "彩色拖影"
 
 msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
-msgstr ""
+msgstr "运动 拖影 残影 舞蹈 霓虹 彩虹 余像 光绘 回声 卡点 amv"
 
 msgid "Two colours"
 msgstr "双色"
@@ -3307,10 +3430,10 @@ msgid "crossfade fade blend soft"
 msgstr "交叉淡化 叠化 混合 柔和 过渡"
 
 msgid "Morph cut"
-msgstr ""
+msgstr "无缝衔接"
 
 msgid "smooth cut flow jump interview talking hide seamless face"
-msgstr ""
+msgstr "丝滑 剪辑 流畅 跳切 采访 口播 隐藏 无缝 人脸"
 
 msgid "Through black"
 msgstr "闪黑"
@@ -3961,10 +4084,10 @@ msgid "A text can have up to 2000 parts that look different"
 msgstr "一段文字最多 2000 处不同样式"
 
 msgid "A recording can have up to 500000 movements of the mouse"
-msgstr ""
+msgstr "一次录制最多记录 500000 个鼠标移动"
 
 msgid "A recording can have up to 100000 clicks or keys"
-msgstr ""
+msgstr "一次录制最多记录 100000 次点击或按键"
 
 msgid "The script can have up to 200000 characters"
 msgstr "脚本最多 200000 个字符"
@@ -6008,13 +6131,13 @@ msgid "Changed the material to {}"
 msgstr "将材质改为 {}"
 
 msgid "Took the edit off {}"
-msgstr ""
+msgstr "移除了 {} 的卡点"
 
 msgid "Put {} on {{}}"
-msgstr ""
+msgstr "给 {{}} 套用“{}”"
 
 msgid "Changed the edit of {}"
-msgstr ""
+msgstr "更改了 {} 的卡点"
 
 msgid "Changed the speed of {}"
 msgstr "更改了 {} 的速度"
@@ -6299,10 +6422,10 @@ msgid "Clips follow the main track: off"
 msgstr "片段跟随主轨道：关"
 
 msgid "Hid the jumps"
-msgstr ""
+msgstr "隐藏了跳切"
 
 msgid "Let the cuts jump again"
-msgstr ""
+msgstr "恢复了跳切"
 
 msgid "The video ends with the last sound"
 msgstr "视频在最后一个声音处结束"
@@ -6905,7 +7028,7 @@ msgid "Collect files"
 msgstr "收集文件"
 
 msgid "Timeline for another editor"
-msgstr ""
+msgstr "给其他剪辑软件的时间线"
 
 msgid "Import media"
 msgstr "导入素材"
@@ -7035,7 +7158,7 @@ msgid "Split at scene changes"
 msgstr "按场景切换分割"
 
 msgid "Find highlights"
-msgstr ""
+msgstr "查找高光"
 
 msgid "Trim start to playhead"
 msgstr "将开头修剪到播放头"
@@ -7047,7 +7170,7 @@ msgid "Freeze frame"
 msgstr "定格"
 
 msgid "Hide the jump at the selected cuts"
-msgstr ""
+msgstr "隐藏所选剪辑点的跳切"
 
 msgid "Speed curve on the clip"
 msgstr "在片段上显示变速曲线"
@@ -7068,7 +7191,7 @@ msgid "Separate left and right"
 msgstr "拆分左右声道"
 
 msgid "Split the song"
-msgstr ""
+msgstr "分离歌曲"
 
 msgid "Ungroup"
 msgstr "取消编组"
@@ -7407,7 +7530,7 @@ msgid "auto automatic captions subtitles transcribe transcript recognition recog
 msgstr "自动 字幕 转写 识别 语音 whisper 文字 识别字幕"
 
 msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
-msgstr ""
+msgstr "premiere davinci resolve 达芬奇 final cut pro fcp edl xml fcpxml otio aaf 交换 发送到 往返 套底 导出工程"
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "归档 复制 收集 打包 整合 备份 素材 另一台电脑"
@@ -7485,7 +7608,7 @@ msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "场景检测 镜头 检测 成片 自动切分"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
-msgstr ""
+msgstr "高光 精彩时刻 直播 回放 vod twitch shorts 短视频 切片 reels 抖音 tiktok 竖屏 大声 搞笑 自动 ai"
 
 msgid "razor knife scissors tool"
 msgstr "剃刀 刀片 剪刀 工具"
@@ -7503,7 +7626,7 @@ msgid "hold still stop"
 msgstr "定住 静止 停住 定格 冻结帧"
 
 msgid "morph cut smooth flow jump cut interview seamless"
-msgstr ""
+msgstr "morph cut 丝滑 流畅 跳切 采访 无缝"
 
 msgid "time remapping ramp velocity slow motion"
 msgstr "时间重映射 变速 曲线变速 慢动作"
@@ -7521,7 +7644,7 @@ msgid "audio channels unlink"
 msgstr "音频声道 取消链接"
 
 msgid "stems separate voice vocals music instrumental karaoke acapella remove singing"
-msgstr ""
+msgstr "分轨 分离 人声 歌声 音乐 伴奏 卡拉ok 清唱 去人声"
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "试镜 备选 选择器 替代版本 堆叠 最佳 尝试"
@@ -7870,7 +7993,7 @@ msgid "could not open the window: {e}"
 msgstr "无法打开窗口：{e}"
 
 msgid "Switch it off"
-msgstr ""
+msgstr "关闭"
 
 msgid "Turn the magnet off"
 msgstr "关闭吸附"
@@ -8346,13 +8469,13 @@ msgid "My video"
 msgstr "我的视频"
 
 msgid "Or"
-msgstr ""
+msgstr "或"
 
 msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
-msgstr ""
+msgstr "想在 Premiere Pro、DaVinci Resolve、Final Cut Pro 或其他软件里继续时用。带过去的是你的剪辑，不是成片"
 
 msgid "Making files of clips: {} of {}"
-msgstr ""
+msgstr "正在生成片段文件：{} / {}"
 
 msgid "{} of {} copied"
 msgstr "已复制 {} / {}"
@@ -8361,16 +8484,16 @@ msgid "Looking at the files..."
 msgstr "正在查看文件..."
 
 msgid "You can go on working. What you change now is not in it."
-msgstr ""
+msgstr "你可以继续工作。现在做的改动不会包含在内。"
 
 msgid "The timeline is ready."
-msgstr ""
+msgstr "时间线已准备好。"
 
 msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
-msgstr ""
+msgstr "另一个软件接着用你的剪辑点、轨道、声音和关键帧继续。你的文件保持原样。"
 
 msgid "For"
-msgstr ""
+msgstr "目标"
 
 msgctxt "in the video"
 msgid "Name"
@@ -8390,49 +8513,49 @@ msgid "Change"
 msgstr "更改"
 
 msgid "Copy the media too, into one folder with the timeline"
-msgstr ""
+msgstr "同时复制素材，和时间线放进同一个文件夹"
 
 msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
-msgstr ""
+msgstr "用于把全部内容带到另一台电脑。不选的话，时间线指向文件现在的位置"
 
 msgid "Make video files of clips that would look different"
-msgstr ""
+msgstr "为效果会走样的片段生成视频文件"
 
 msgid "They look and sound as they do here, but their effects can't be changed there any more"
-msgstr ""
+msgstr "画面和声音与这里一致，但在那边无法再修改它们的效果"
 
 msgid "1 clip, about {size}"
-msgstr ""
+msgstr "1 个片段，约 {size}"
 
 msgid "{n} clips, about {size}"
-msgstr ""
+msgstr "{n} 个片段，约 {size}"
 
 msgid "Titles too"
-msgstr ""
+msgstr "标题也生成"
 
 msgid "Without this they are text you can still edit, in a plainer look"
-msgstr ""
+msgstr "不选的话，它们仍是可编辑的文字，样式更朴素"
 
 msgid "Looking at the timeline..."
-msgstr ""
+msgstr "正在检查时间线..."
 
 msgid "Give it a name."
-msgstr ""
+msgstr "请起个名字。"
 
 msgid "There is no folder with this name. Click Change to choose one."
 msgstr "没有这个名称的文件夹。点击“更改”选一个。"
 
 msgid "Save timeline"
-msgstr ""
+msgstr "保存时间线"
 
 msgid "Cancel"
 msgstr "取消"
 
 msgid "Everything on the timeline goes along."
-msgstr ""
+msgstr "时间线上的内容全部带过去。"
 
 msgid "Not everything goes along:"
-msgstr ""
+msgstr "有些内容带不过去："
 
 msgid "{first} and {more} more"
 msgstr "{first} 和另外 {more} 个"
@@ -8546,6 +8669,9 @@ msgstr "很长的 GIF 会变得巨大，还很占内存。最好只标记一小�
 msgid "The folder will be called {}."
 msgstr "文件夹将命名为 {}。"
 
+msgid "Copied pictures are as large as in their files."
+msgstr "直接复制的画面保持文件里的原始尺寸。"
+
 msgid "The actual size depends on what is in the video."
 msgstr "实际大小取决于视频内容。"
 
@@ -8641,6 +8767,12 @@ msgstr "最佳"
 
 msgid "Hard to tell from the original, large file"
 msgstr "与原片难分辨，文件大"
+
+msgid "Original"
+msgstr "原画"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "只做过剪切的片段直接复制画面，无损且快得多"
 
 msgid "Format"
 msgstr "格式"
@@ -8878,6 +9010,44 @@ msgstr "复制信息"
 
 msgid "Copied"
 msgstr "已复制"
+
+# ---------- ui/export/original.rs ----------
+
+msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
+msgstr "你的片段只做了剪切。“原画”会直接复制，无损且快得多。"
+
+msgid "No loss and much faster. Every picture is copied."
+msgstr "无损且快得多。所有画面都直接复制。"
+
+msgid "No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "无损且快得多。{all} 帧中只有剪辑点处的 {anew} 帧需要编码。"
+
+msgid "No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "无损且更快。{all} 帧中剪辑点处的 {anew} 帧需要编码。"
+
+msgid "The video stays {codec}."
+msgstr "视频仍是 {codec}。"
+
+msgid "The video stays HDR."
+msgstr "视频仍是 HDR。"
+
+msgid "Clips may begin a little earlier"
+msgstr "片段可能会稍微提前开始"
+
+msgid "Up to {:.1} s, where a key frame is."
+msgstr "最多 {:.1} 秒，从关键帧处开始。"
+
+msgid "So it is encoded in the best quality instead."
+msgstr "所以改为以最佳质量编码。"
+
+msgid "Copy it and let clips begin up to {off:.1} s earlier"
+msgstr "直接复制，片段最多提前 {off:.1} 秒开始"
+
+msgid "What comes after them makes room, so nothing is lost. Music under them stays where it is"
+msgstr "后面的内容会顺移让位，什么都不会丢。下方的音乐保持原位"
+
+msgid "Show the place"
+msgstr "查看位置"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9155,7 +9325,7 @@ msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "文件还在复制。请等它完成，或先停止"
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
-msgstr ""
+msgstr "时间线还在写入。请等它完成，或先停止"
 
 msgid "An export is still running"
 msgstr "还有一个导出正在进行"
@@ -9479,151 +9649,151 @@ msgstr "来自文件。它不允许转发，所以项目只记录名称"
 # ---------- ui/highlights.rs ----------
 
 msgid "Select a long recording first, on the timeline or in the library"
-msgstr ""
+msgstr "请先在时间线或素材库里选一段长录像"
 
 msgid "{} is missing"
-msgstr ""
+msgstr "{} 缺失"
 
 msgid "Stop looking for highlights"
-msgstr ""
+msgstr "停止查找高光"
 
 msgid "Highlights {percent}%"
-msgstr ""
+msgstr "高光 {percent}%"
 
 msgid "Show the window again"
-msgstr ""
+msgstr "重新显示窗口"
 
 msgid "Highlights are ready"
-msgstr ""
+msgstr "高光找好了"
 
 msgid "Listening and looking"
-msgstr ""
+msgstr "正在听声音、看画面"
 
 msgid "{} left"
 msgstr "剩余 {}"
 
 msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
-msgstr ""
+msgstr "查找比录像其余部分更响或更热闹的时刻。它并不理解里面发生了什么，请逐个看一下。"
 
 msgid "You can close this window and keep editing, the bar at the top shows how far it is."
-msgstr ""
+msgstr "可以关掉这个窗口继续剪辑，顶部的进度条会显示进展。"
 
 msgid "Nothing stands out. It's about equally loud and lively all the way through."
-msgstr ""
+msgstr "没有特别突出的地方。从头到尾的响度和热闹程度差不多。"
 
 msgid "What goes on all the time, like music or a loud game, doesn't count."
-msgstr ""
+msgstr "一直持续的声音（比如音乐或很吵的游戏）不算。"
 
 msgid "{} s"
-msgstr ""
+msgstr "{} 秒"
 
 msgid "1 chosen, {}"
-msgstr ""
+msgstr "已选 1 个，{}"
 
 msgid "{} chosen, {}"
-msgstr ""
+msgstr "已选 {} 个，{}"
 
 msgid "Upright 9:16"
-msgstr ""
+msgstr "竖屏 9:16"
 
 msgid "For Shorts, Reels and TikTok"
-msgstr ""
+msgstr "适合 Shorts、Reels 和 TikTok"
 
 msgid "All of it, blurred behind"
-msgstr ""
+msgstr "完整画面，背景虚化"
 
 msgid "The middle fills it"
-msgstr ""
+msgstr "中间部分铺满"
 
 msgid "Onto the timeline, in the order of the recording"
-msgstr ""
+msgstr "按录像顺序放到时间线上"
 
 msgid "On a new timeline, as the open one has another shape"
-msgstr ""
+msgstr "放到新时间线上，因为当前这条画幅不同"
 
 msgid "Behind everything on the timeline, in the order of the recording"
-msgstr ""
+msgstr "按录像顺序放到时间线所有内容之后"
 
 msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
-msgstr ""
+msgstr "录像还不在任何时间线上，所以会在“源素材”面板里保留为段落"
 
 msgid "On the recording on the timeline, nothing is cut"
-msgstr ""
+msgstr "在时间线上的录像上操作，不剪掉任何内容"
 
 msgid "One for each, to finish and export them as separate videos"
-msgstr ""
+msgstr "每段一条，可分别完善并导出为单独的视频"
 
 msgid "A timeline each"
-msgstr ""
+msgstr "各建时间线"
 
 msgid "One after another"
-msgstr ""
+msgstr "依次排列"
 
 msgid "Only markers"
-msgstr ""
+msgstr "只加标记"
 
 msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
-msgstr ""
+msgstr "识别语音后，“不会吧！”这类惊呼也会算上，而且不会把词切成两半。"
 
 msgid "Recognise speech"
 msgstr "识别语音"
 
 msgid "All of the recording"
-msgstr ""
+msgstr "整段录像"
 
 msgid "loud"
-msgstr ""
+msgstr "声音大"
 
 msgid "raised voice"
-msgstr ""
+msgstr "嗓门提高"
 
 msgid "like laughter"
-msgstr ""
+msgstr "像笑声"
 
 msgid "movement"
-msgstr ""
+msgstr "有动作"
 
 msgid "Highlight {}"
-msgstr ""
+msgstr "高光 {}"
 
 msgid "Choose {}"
-msgstr ""
+msgstr "选择 {}"
 
 msgid "Play {}"
-msgstr ""
+msgstr "播放 {}"
 
 msgid "The file is missing"
-msgstr ""
+msgstr "文件缺失"
 
 msgid "Pause"
-msgstr ""
+msgstr "暂停"
 
 msgid "Play this part"
-msgstr ""
+msgstr "播放这段"
 
 msgid "{} to {}"
 msgstr "{} 到 {}"
 
 msgid "Back to the suggested start and end"
-msgstr ""
+msgstr "恢复建议的起点和终点"
 
 msgid "The clips have changed in the meantime, try again"
 msgstr "片段在此期间有改动，请再试一次"
 
 msgid "Kept as parts of the file: {n}. They are in the Source panel"
-msgstr ""
+msgstr "已作为文件段落保留：{n}。在“源素材”面板里"
 
 msgid "Markers put on the recording: {n}"
-msgstr ""
+msgstr "已在录像上添加标记：{n}"
 
 msgid "Highlights put on the timeline: {}"
-msgstr ""
+msgstr "已把高光放到时间线上：{}"
 
 msgid "They are on a timeline of their own, the other one stays as it was"
-msgstr ""
+msgstr "它们在单独的时间线上，原来那条保持不变"
 
 msgid "New timelines in the library: {}. This is the first one"
-msgstr ""
+msgstr "素材库里新增时间线：{}。当前是第一条"
 
 # ---------- ui/history.rs ----------
 
@@ -9767,37 +9937,37 @@ msgstr "从 {name} 到 {to}"
 # ---------- ui/inspector/clicks.rs ----------
 
 msgid "Zooms in when you click, follows the mouse and zooms out again"
-msgstr ""
+msgstr "点击时放大，跟随鼠标，然后缩回"
 
 msgid "Mouse"
-msgstr ""
+msgstr "鼠标"
 
 msgid "A bright spot around the mouse and a ring on every click"
-msgstr ""
+msgstr "鼠标周围一圈亮光，每次点击出现圆环"
 
 msgid "The keys you press, as texts on a track of their own"
-msgstr ""
+msgstr "按下的按键以文字显示在单独的轨道上"
 
 msgid "This wasn't switched on while recording"
-msgstr ""
+msgstr "录制时没有开启这一项"
 
 msgid "Screen recording"
-msgstr ""
+msgstr "录屏"
 
 msgid "Zoom in on clicks"
-msgstr ""
+msgstr "点击时放大"
 
 msgid "Highlight the mouse"
-msgstr ""
+msgstr "高亮鼠标"
 
 msgid "Show pressed keys"
-msgstr ""
+msgstr "显示按键"
 
 msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
-msgstr ""
+msgstr "从项目中删除录下的鼠标和按键数据。时间线上的内容保留"
 
 msgid "Delete mouse and keys"
-msgstr ""
+msgstr "删除鼠标和按键"
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -10294,7 +10464,7 @@ msgstr "这之后的所有关键帧都采用你现在看到的形状"
 
 msgctxt "keyboard"
 msgid "All keys"
-msgstr ""
+msgstr "所有按键"
 
 msgid "All keys"
 msgstr "所有关键帧"
@@ -11221,7 +11391,7 @@ msgid "Easing"
 msgstr "缓动"
 
 msgid "These two pictures differ too much to flow into each other, so this is a short dissolve."
-msgstr ""
+msgstr "这两个画面差别太大，无法互相过渡，所以这里是一个短叠化。"
 
 msgid "This version does not know this transition and shows a dissolve. It stays in the project."
 msgstr "这个版本不认识这个转场，显示为溶解。它会保留在项目里。"
@@ -11333,7 +11503,7 @@ msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "动画已转为关键帧，可在关键帧面板里修改"
 
 msgid "Select a text for it first"
-msgstr ""
+msgstr "请先为它选一个文字"
 
 msgid "Select a clip for it first"
 msgstr "请先为它选择一个片段"
@@ -11360,13 +11530,13 @@ msgid "At its own pace"
 msgstr "按自身节奏"
 
 msgid "2nd"
-msgstr ""
+msgstr "2拍"
 
 msgid "Every second beat"
 msgstr "每两拍"
 
 msgid "4th"
-msgstr ""
+msgstr "4拍"
 
 msgid "Every fourth beat"
 msgstr "每四拍"
@@ -11437,16 +11607,16 @@ msgstr "质量"
 # ---------- ui/jumps.rs ----------
 
 msgid "One cut stays as it is, its two pictures differ too much"
-msgstr ""
+msgstr "有一处剪辑点保持原样，两边画面差别太大"
 
 msgid "{n} cuts stay as they are, their two pictures differ too much"
-msgstr ""
+msgstr "有 {n} 处剪辑点保持原样，两边画面差别太大"
 
 msgid "Nothing jumps here. Select two clips that touch"
-msgstr ""
+msgstr "这里没有跳切。请选两个相接的片段"
 
 msgid "Only a cut inside of one recording can be hidden like this"
-msgstr ""
+msgstr "只有同一段录像内部的剪辑点才能这样隐藏"
 
 # ---------- ui/keyframes/list.rs ----------
 
@@ -11756,43 +11926,43 @@ msgstr "它们时间上重叠，无法互换轨道。请先让两者起点和时
 # ---------- ui/library/edits.rs ----------
 
 msgid "Edits"
-msgstr ""
+msgstr "卡点"
 
 msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
-msgstr ""
+msgstr "一键缩放、抖动、闪光和变速，踩着音乐节拍"
 
 msgid "How a clip or a title comes in, goes out, and moves in between"
-msgstr ""
+msgstr "片段或标题怎样入场、出场，以及中间怎样动"
 
 msgid "Nothing to animate yet"
-msgstr ""
+msgstr "还没有可做动画的内容"
 
 msgid "Select a clip or a title, or put the playhead on one"
-msgstr ""
+msgstr "选择一个片段或标题，或把播放头移到上面"
 
 msgid "Search edits"
-msgstr ""
+msgstr "搜索卡点"
 
 msgid "No edit with that name"
-msgstr ""
+msgstr "没有这个名字的卡点"
 
 msgid "Try another word, such as zoom, slow or flash"
-msgstr ""
+msgstr "换个词试试，比如缩放、慢、闪光"
 
 msgid "Take the edit off"
-msgstr ""
+msgstr "移除卡点"
 
 msgid "Add a video or a photo first"
-msgstr ""
+msgstr "请先添加视频或照片"
 
 msgid "Listening for the beat first"
-msgstr ""
+msgstr "先识别节拍"
 
 msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
-msgstr ""
+msgstr "已加到播放头处的片段。要加到全部片段，请先按 {key}"
 
 msgid "There's no edit on it"
-msgstr ""
+msgstr "它上面没有卡点"
 
 msgid "Add a video or a photo first, an effect needs something below it"
 msgstr "请先添加视频或照片，特效需要作用在下面的内容上"
@@ -11801,28 +11971,28 @@ msgid "It is a clip of its own and works on everything below it. Drag its ends t
 msgstr "它本身是一个片段，对下方全部内容生效。拖动两端决定起止位置。"
 
 msgid "On every"
-msgstr ""
+msgstr "间隔"
 
 msgid "8th"
-msgstr ""
+msgstr "8拍"
 
 msgid "Every eighth beat"
-msgstr ""
+msgstr "每八拍"
 
 msgid "Add music, and edits go with its beat"
-msgstr ""
+msgstr "添加音乐后，卡点会跟着它的节拍走"
 
 msgid "Then edits go with the beat of your music"
-msgstr ""
+msgstr "之后卡点会跟着音乐节拍走"
 
 msgid "Remove this edit"
-msgstr ""
+msgstr "移除这个卡点"
 
 msgid "Takes off everything the edit added, and nothing else"
-msgstr ""
+msgstr "移除它添加的全部内容，别的不动"
 
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
-msgstr ""
+msgstr "它由下方以及“动画”和“速度”标签页里的设置组成。都可以手动修改"
 
 msgid "Your text"
 msgstr "你的文字"
@@ -13359,9 +13529,6 @@ msgstr "它们已经叠放在正确位置，每条视频轨道是一个机位"
 msgid "Listening to {n} of {all}"
 msgstr "正在分析第 {n} 个，共 {all} 个"
 
-msgid "Looking at the files"
-msgstr "正在查看文件"
-
 msgid "Sync"
 msgstr "同步"
 
@@ -14217,16 +14384,16 @@ msgid "All of it"
 msgstr "整个屏幕"
 
 msgid "For a tutorial"
-msgstr ""
+msgstr "录教程"
 
 msgid "Shortcuts"
 msgstr "快捷键"
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
-msgstr ""
+msgstr "你输入的所有内容都会进入视频和项目文件，密码也一样。"
 
 msgid "Only shortcuts and keys like Enter. What you type is never recorded."
-msgstr ""
+msgstr "只录快捷键和回车这类按键。输入的内容不会录下。"
 
 msgid "Looking for webcams"
 msgstr "正在查找摄像头"
@@ -14449,7 +14616,7 @@ msgid "Clips on the timeline"
 msgstr "时间线上的片段"
 
 msgid "Looping animations"
-msgstr ""
+msgstr "循环动画"
 
 msgid "Said in your files"
 msgstr "文件里说过的话"
@@ -14527,10 +14694,10 @@ msgid "default values presets start settings of new clips"
 msgstr "默认值 预设 新片段的初始设置"
 
 msgid "For weak computers"
-msgstr ""
+msgstr "低配电脑模式"
 
 msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
-msgstr ""
+msgstr "低配 性能 卡顿 慢 老 旧 笔记本 电脑 内存 流畅 速度 省电"
 
 msgid "Preview quality"
 msgstr "预览画质"
@@ -14578,19 +14745,19 @@ msgid "yours library"
 msgstr "我的 素材库"
 
 msgid "edit combo amv montage velocity beat"
-msgstr ""
+msgstr "卡点 组合 amv 混剪 velocity 节拍"
 
 msgid "Comes in"
-msgstr ""
+msgstr "入场"
 
 msgid "All the time"
-msgstr ""
+msgstr "持续"
 
 msgid "animation motion text title letters"
-msgstr ""
+msgstr "动画 运动 文字 标题 字母"
 
 msgid "animation motion"
-msgstr ""
+msgstr "动画 运动"
 
 msgid "look filter"
 msgstr "滤镜 风格"
@@ -14698,22 +14865,22 @@ msgstr "无按键"
 # ---------- ui/settings/light.rs ----------
 
 msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
-msgstr ""
+msgstr "这台电脑没有能分担运算的显卡，rustcut 会省着点运行。导出效果不变"
 
 msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
-msgstr ""
+msgstr "这台电脑内存为 {gb:.0} GB，rustcut 会省着点运行。导出效果不变"
 
 msgid "It is off now. You find it in the settings, under Playback: For weak computers"
-msgstr ""
+msgstr "现已关闭。可在设置的“播放”里找到：低配电脑模式"
 
 msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
-msgstr ""
+msgstr "减少内存占用，播放视频小副本并降低清晰度。你自己选的设置保持不变"
 
 msgid "It is off, this computer does not need it"
-msgstr ""
+msgstr "已关闭，这台电脑不需要"
 
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
-msgstr ""
+msgstr "由“低配电脑模式”设定。改选其他值后会保持你的选择"
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -15407,91 +15574,91 @@ msgstr "名称和术语，列表在设置里"
 # ---------- ui/split.rs ----------
 
 msgid "Four parts"
-msgstr ""
+msgstr "四个部分"
 
 msgid "Voice, drums, bass and the rest"
-msgstr ""
+msgstr "人声、鼓、贝斯和其余"
 
 msgid "Voice and music"
-msgstr ""
+msgstr "人声和音乐"
 
 msgid "Two parts, to set how loud each is"
-msgstr ""
+msgstr "两个部分，分别调节响度"
 
 msgid "Only the voice"
-msgstr ""
+msgstr "只要人声"
 
 msgid "For a remix or to understand the words"
-msgstr ""
+msgstr "用于混音或听清歌词"
 
 msgid "Only the music"
-msgstr ""
+msgstr "只要伴奏"
 
 msgid "To sing or speak over it"
-msgstr ""
+msgstr "用来跟唱或配音"
 
 msgid "Select a clip with sound first"
-msgstr ""
+msgstr "请先选一个带声音的片段"
 
 msgid "Splitting {part:.0}%"
-msgstr ""
+msgstr "正在分离 {part:.0}%"
 
 msgid "Splits a song into its parts. Click to see more"
-msgstr ""
+msgstr "把歌曲分成几个部分。点击了解更多"
 
 msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
-msgstr ""
+msgstr "这个版本的 rustcut 编译时未包含歌曲分离功能。下载页面的版本带有它。"
 
 msgid "Writing the files"
-msgstr ""
+msgstr "正在写入文件"
 
 msgid "Listening to the first seconds"
-msgstr ""
+msgstr "正在听开头几秒"
 
 msgid "You can close this window and keep editing. The parts appear when it is done."
-msgstr ""
+msgstr "可以关掉这个窗口继续剪辑。完成后各部分会出现。"
 
 msgid "What the clip uses, {}"
-msgstr ""
+msgstr "片段用到的部分，{}"
 
 msgid "The whole file, {}"
-msgstr ""
+msgstr "整个文件，{}"
 
 msgid "Then the clips can be made longer afterwards"
-msgstr ""
+msgstr "这样之后还能把片段拉长"
 
 msgid "It takes about {time} on this computer. You can keep editing meanwhile."
-msgstr ""
+msgstr "在这台电脑上大约需要 {time}。期间可以继续剪辑。"
 
 msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
-msgstr ""
+msgstr "用这台电脑的处理器大约需要 {time}，有好显卡会快得多。期间可以继续剪辑。"
 
 msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
-msgstr ""
+msgstr "每个部分里都会残留一点其他乐器的声音。数据不会离开这台电脑。"
 
 msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
-msgstr ""
+msgstr "使用 Meta 的 Stem Fission 制作（MIT 许可证）。rustcut 并非 Meta 的产品。"
 
 msgid "This copy of rustcut was built without the part that splits songs"
-msgstr ""
+msgstr "这个版本的 rustcut 编译时未包含歌曲分离功能"
 
 msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
-msgstr ""
+msgstr "Stem Fission 的文件已损坏并被删除。请重新下载"
 
 msgid "There is no sound in this part"
-msgstr ""
+msgstr "这一段没有声音"
 
 msgid "The parts of the song are in your files ({many})"
-msgstr ""
+msgstr "歌曲的各部分在你的文件里（{many}）"
 
 msgid "The parts of the song are in {name}, which is open now"
-msgstr ""
+msgstr "歌曲的各部分在 {name} 里，现已打开"
 
 msgid "The clip with the song has changed, so its parts are only in your files"
-msgstr ""
+msgstr "带这首歌的片段已经变了，所以各部分只在你的文件里"
 
 msgid "The song is split, its parts are under the clip"
-msgstr ""
+msgstr "歌曲已分离，各部分在片段下方"
 
 # ---------- ui/strokes.rs ----------
 
@@ -15730,7 +15897,7 @@ msgid "Show {name} here, effects stay"
 msgstr "这里改为显示 {name}，特效保留"
 
 msgid "Drop an edit on a clip with a picture"
-msgstr ""
+msgstr "请把卡点拖到有画面的片段上"
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "请把特效拖到带画面的片段上"
@@ -15884,10 +16051,10 @@ msgstr "整个视频现在是竖屏了。其他片段请选“填满”，或在
 # ---------- ui/transcript.rs ----------
 
 msgid "Hide the jumps"
-msgstr ""
+msgstr "隐藏跳切"
 
 msgid "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are"
-msgstr ""
+msgstr "删掉词语的地方，画面会顺畅衔接而不跳动。不同镜头之间的剪辑点保持原样"
 
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "可以继续剪辑。完成后文字会出现在这里。"
@@ -17046,7 +17213,7 @@ msgid "in "
 msgstr "用时 "
 
 msgid " /s"
-msgstr ""
+msgstr " /秒"
 
 # ---------- model/emoji.rs ----------
 

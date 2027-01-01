@@ -492,6 +492,10 @@ impl Project {
                     frame(p, &mut c);
                     p.place(kind, c);
                 }
+                // where only the sound goes on, the picture waits for its place
+                let main = p.of_kind(TrackKind::Video).first().map(|&t| &p.tracks[t].clips);
+                let gap = main.is_some_and(|c| c.first().is_some_and(|c| c.start > 0) || c.windows(2).any(|w| w[0].end() != w[1].start));
+                p.magnetic &= !gap;
             });
             out.push(id);
         }

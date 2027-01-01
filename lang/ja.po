@@ -152,13 +152,13 @@ msgstr "このフォルダーにはファイルが多すぎます。"
 # ---------- audio/split.rs ----------
 
 msgid "The song could not be split: {e}"
-msgstr ""
+msgstr "曲を分離できませんでした：{e}"
 
 msgid "the graphics card is not responding"
 msgstr "グラフィックボードが応答していません"
 
 msgid "The song is not in the project any more"
-msgstr ""
+msgstr "この曲はもうプロジェクトにありません"
 
 # ---------- capture/film.rs ----------
 
@@ -174,7 +174,7 @@ msgstr "画面を録画できませんでした: {said}"
 # ---------- capture/hands.rs ----------
 
 msgid "The mouse and keys couldn't be recorded. {e}"
-msgstr ""
+msgstr "マウスとキーを記録できませんでした。{e}"
 
 # ---------- capture/mod.rs ----------
 
@@ -435,34 +435,34 @@ msgstr "コピー中に{}が短くなりました"
 # ---------- exchange/mod.rs ----------
 
 msgid "Premiere Pro"
-msgstr ""
+msgstr "Premiere Pro"
 
 msgid "DaVinci Resolve"
-msgstr ""
+msgstr "DaVinci Resolve"
 
 msgid "Final Cut Pro"
-msgstr ""
+msgstr "Final Cut Pro"
 
 msgid "Another one (EDL)"
-msgstr ""
+msgstr "その他のソフト (EDL)"
 
 msgid "In Premiere Pro, choose File, Import and open the new sequence."
-msgstr ""
+msgstr "Premiere Proで「ファイル」の「読み込み」を選び、新しいシーケンスを開いてください。"
 
 msgid "In DaVinci Resolve, choose File, Import, Timeline."
-msgstr ""
+msgstr "DaVinci Resolveで「ファイル」「読み込み」「タイムライン」を選んでください。"
 
 msgid "In Final Cut Pro, choose File, Import, XML."
-msgstr ""
+msgstr "Final Cut Proで「ファイル」「読み込む」「XML」を選んでください。"
 
 msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
-msgstr ""
+msgstr "相手のソフトで「EDL読み込み」を探してください。トラックごとに別々のリストになっています。"
 
 msgid "Words under a beep. They can be heard again there"
-msgstr ""
+msgstr "ビープ音で隠した言葉。向こうではまた聞こえます"
 
 msgid "Files that aren't there"
-msgstr ""
+msgstr "見つからないファイル"
 
 msgid "Effects"
 msgstr "エフェクト"
@@ -471,94 +471,94 @@ msgid "Masks"
 msgstr "マスク"
 
 msgid "Cutouts by another track"
-msgstr ""
+msgstr "別のトラックを使った切り抜き"
 
 msgid "Shapes, colours and other pictures made in rustcut"
-msgstr ""
+msgstr "rustcutで作った図形、色、その他の映像"
 
 msgid "Adjustment layers"
-msgstr ""
+msgstr "調整レイヤー"
 
 msgid "360° views"
-msgstr ""
+msgstr "360°ビュー"
 
 msgid "Animations that do more than move, turn, scale or fade"
-msgstr ""
+msgstr "移動、回転、拡大縮小、フェード以外のアニメーション"
 
 msgid "Stretching in one direction"
-msgstr ""
+msgstr "一方向の引き伸ばし"
 
 msgid "Mirroring"
-msgstr ""
+msgstr "反転"
 
 msgid "Blend modes"
-msgstr ""
+msgstr "描画モード"
 
 msgid "Files that other programs read differently"
-msgstr ""
+msgstr "他のソフトでは読み方が異なるファイル"
 
 msgid "Changing speed. The clip gets its average speed"
-msgstr ""
+msgstr "速度の変化。クリップは平均の速度になります"
 
 msgid "Long freeze frames. They move very slowly there"
-msgstr ""
+msgstr "長いフリーズフレーム。向こうではごくゆっくり動きます"
 
 msgid "Titles"
-msgstr ""
+msgstr "タイトル"
 
 msgid "The look of titles. Words, font, size and colour stay"
-msgstr ""
+msgstr "タイトルの見た目。文字、フォント、サイズ、色は残ります"
 
 msgid "Special transitions. They become crossfades"
-msgstr ""
+msgstr "特殊なトランジション。クロスフェードになります"
 
 msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
-msgstr ""
+msgstr "ファイルのフレームが足りないクロスフェード。短くなるかカットになります"
 
 msgid "Generated frames in slow motion"
-msgstr ""
+msgstr "スローモーションの生成フレーム"
 
 msgid "Motion blur"
 msgstr "モーションブラー"
 
 msgid "Position, size, rotation, crop and opacity"
-msgstr ""
+msgstr "位置、サイズ、回転、クロップ、不透明度"
 
 msgid "Compound clips"
-msgstr ""
+msgstr "複合クリップ"
 
 msgid "Clips that are switched off, and hidden tracks"
-msgstr ""
+msgstr "無効にしたクリップと非表示のトラック"
 
 msgid "Sound effects and repairs"
-msgstr ""
+msgstr "サウンドエフェクトと音の修復"
 
 msgid "Panning and changed channels"
-msgstr ""
+msgstr "パンと入れ替えたチャンネル"
 
 msgid "Volume and fades"
-msgstr ""
+msgstr "音量とフェード"
 
 msgid "Volume above +12 dB. That's the most there"
-msgstr ""
+msgstr "+12 dBを超える音量。向こうではそこが上限です"
 
 msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
-msgstr ""
+msgstr "トラック全体のエフェクト、ダッキング、パン、グループと、マスターの音量"
 
 msgid "Switching cameras. Every cut keeps the camera it shows"
-msgstr ""
+msgstr "カメラの切り替え。各カットは映しているカメラのままになります"
 
 msgid "Other takes"
-msgstr ""
+msgstr "他のテイク"
 
 msgid "Colours of clips and markers"
-msgstr ""
+msgstr "クリップとマーカーの色"
 
 msgid "Music ends with the last frame, as in an export"
-msgstr ""
+msgstr "書き出しと同じく、音楽は最後のフレームで終わります"
 
 msgid "Captions are saved as SRT files next to it"
-msgstr ""
+msgstr "字幕はSRTファイルとして横に保存されます"
 
 msgid "Master"
 msgstr "マスター"
@@ -569,7 +569,7 @@ msgid "Clips"
 msgstr "クリップ"
 
 msgid "There is not enough room in this folder. It takes about {:.1} GB"
-msgstr ""
+msgstr "このフォルダーには空きが足りません。約{:.1} GB必要です"
 
 msgid "The timeline is empty, there is nothing to export yet."
 msgstr "タイムラインが空で、まだ書き出すものがありません。"
@@ -605,6 +605,117 @@ msgstr "時間を読み取れません"
 
 msgid "it is a drawing"
 msgstr "図形描画です"
+
+# ---------- export/copy/make.rs ----------
+
+msgid "Encoding the pictures at the cuts"
+msgstr "カット点の映像をエンコード中"
+
+msgid "Copying the pictures"
+msgstr "映像をコピー中"
+
+# ---------- export/copy/mod.rs ----------
+
+msgid "A 360° video is always drawn anew."
+msgstr "360°動画は必ず作り直します。"
+
+msgid "The rustcut logo is switched on, see More."
+msgstr "rustcutのロゴがオンです。「その他」を確認してください。"
+
+msgid "Another resolution is chosen above."
+msgstr "上で別の解像度が選ばれています。"
+
+msgid "Another frame rate is chosen above."
+msgstr "上で別のフレームレートが選ばれています。"
+
+msgid "There is text over the video at {time}."
+msgstr "{time}で動画の上に文字があります。"
+
+msgid "Something lies over the video at {time}."
+msgstr "{time}で動画の上に何かが重なっています。"
+
+msgid "There is a gap at {time}."
+msgstr "{time}にギャップがあります。"
+
+msgid "The picture at {time} doesn't come from a video file."
+msgstr "{time}の映像は動画ファイルのものではありません。"
+
+msgid "There is a transition beside the clip at {time}."
+msgstr "{time}のクリップの横にトランジションがあります。"
+
+msgid "The clip at {time} has an effect."
+msgstr "{time}のクリップにエフェクトがあります。"
+
+msgid "The clip at {time} doesn't play at its usual speed."
+msgstr "{time}のクリップは通常の速度ではありません。"
+
+msgid "The clip at {time} is animated."
+msgstr "{time}のクリップにアニメーションがあります。"
+
+msgid "The clip at {time} fades or is see-through."
+msgstr "{time}のクリップはフェードか半透明になっています。"
+
+msgid "The clip at {time} has a mask, a blend mode or empty areas."
+msgstr "{time}のクリップにマスク、描画モード、または空白部分があります。"
+
+msgid "The clip at {time} was moved, scaled, turned or cropped."
+msgstr "{time}のクリップは移動、拡大縮小、回転、またはクロップされています。"
+
+msgid "The clip at {time} has comb lines, and rustcut removes them."
+msgstr "{time}のクリップには横じま（インターレース）があり、rustcutが除去します。"
+
+msgid "The file of the clip at {time} says something wrong about itself, and a copy would say it too."
+msgstr "{time}のクリップのファイルは自身の情報が誤っていて、コピーするとそれも引き継がれます。"
+
+msgid "The clip at {time} is {} x {} and the video {} x {}."
+msgstr "{time}のクリップは{} x {}ですが、動画は{} x {}です。"
+
+msgid "there is nothing to export"
+msgstr "書き出すものがありません"
+
+msgid "The clip at {time} has {} frames per second and the video {}."
+msgstr "{time}のクリップは毎秒{}フレームですが、動画は{}です。"
+
+msgid "This computer can't encode {name} of this kind, so clips can only begin at its key frames, and some begin elsewhere."
+msgstr "このパソコンはこの種類の{name}をエンコードできないため、クリップはキーフレームからしか始められませんが、別の位置で始まるものがあります。"
+
+msgid "{name} can only be cut at its key frames without loss, and some clips begin elsewhere."
+msgstr "{name}を劣化なしで切れるのはキーフレームだけですが、別の位置で始まるクリップがあります。"
+
+msgid "Nearly everything would be encoded anyway: the clips are short, or their files have few places where a video can begin."
+msgstr "どのみちほぼすべてをエンコードすることになります。クリップが短いか、ファイル内に動画を開始できる位置が少ないためです。"
+
+msgid "{codec} can't be copied into this kind of file."
+msgstr "{codec}はこの種類のファイルにコピーできません。"
+
+msgid "The pixels of the clip at {time} are not square."
+msgstr "{time}のクリップはピクセルが正方形ではありません。"
+
+msgid "The clip at {time} is {codec} and the first one {}."
+msgstr "{time}のクリップは{codec}ですが、最初のクリップは{}です。"
+
+msgid "The clip at {time} was filmed with the camera turned another way than the first one."
+msgstr "{time}のクリップは、最初のクリップとはカメラの向きが違う状態で撮影されています。"
+
+msgid "The clip at {time} has other colours than the first one: {} and not {}."
+msgstr "{time}のクリップは最初のクリップと色の形式が違います：{}であり、{}ではありません。"
+
+msgid "The clip at {time} was encoded in another way than the first one."
+msgstr "{time}のクリップは最初のクリップと違う方法でエンコードされています。"
+
+# ---------- export/copy/packets.rs ----------
+
+msgid "This kind of file can't be taken apart. MP4, MOV, MKV and TS can."
+msgstr "この種類のファイルは分解できません。MP4、MOV、MKV、TSならできます。"
+
+msgid "Its pictures don't say when they are shown."
+msgstr "映像に表示時刻の情報がありません。"
+
+msgid "It could not be read to the end."
+msgstr "最後まで読み込めませんでした。"
+
+msgid "{codec} can't be copied."
+msgstr "{codec}はコピーできません。"
 
 # ---------- export/encoders.rs ----------
 
@@ -724,6 +835,18 @@ msgstr "次のエフェクトはプロジェクトに付属していたもので
 msgid "These effects don't work here, so the export is missing them: {lost}"
 msgstr "次のエフェクトはここでは動かないため、書き出しに含まれていません: {lost}"
 
+msgid "Looking at the files"
+msgstr "ファイルを確認中"
+
+msgid "The copy of the pictures was not exact."
+msgstr "映像のコピーが正確ではありませんでした。"
+
+msgid "Clips begin or end up to {off:.1} s away from where they were cut, so that they could be copied."
+msgstr "コピーできるように、クリップの開始か終了がカット位置から最大{off:.1}秒ずれています。"
+
+msgid "The pictures were encoded and not copied. {why}"
+msgstr "映像はコピーせず、エンコードしました。{why}"
+
 msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "「背景なし」で人物を検出するには、先にダウンロードが必要です。ボタンはクリップの詳細の「エフェクト」にあります"
 
@@ -756,9 +879,6 @@ msgstr "この名前のファイルが多すぎます"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "動画は書き出されましたが、ファイル名を付けられませんでした: {why}。ファイルは{}です"
-
-msgid "there is nothing to export"
-msgstr "書き出すものがありません"
 
 msgid "This part of the video has no captions, or not in every language."
 msgstr "動画のこの範囲には字幕がないか、一部の言語の字幕がありません。"
@@ -807,6 +927,9 @@ msgstr "ファイルを仕上げ中"
 
 msgid "no message"
 msgstr "メッセージなし"
+
+msgid "Checking the file"
+msgstr "ファイルを確認中"
 
 msgid "Pictures don't store a speed: open them at {fps} frames per second. They have no sound."
 msgstr "連番画像には速度が保存されません。毎秒{fps}フレームで開いてください。音声はありません。"
@@ -867,13 +990,13 @@ msgid "Finds what you click on in a video, and follows it"
 msgstr "動画内でクリックしたものを検出して追従します"
 
 msgid "Stem Fission, by Meta, file 1 of 2"
-msgstr ""
+msgstr "Meta製Stem Fission、ファイル1/2"
 
 msgid "Splits a song into voice, drums, bass and the rest"
-msgstr ""
+msgstr "曲をボーカル、ドラム、ベース、その他に分けます"
 
 msgid "Stem Fission, by Meta, file 2 of 2"
-msgstr ""
+msgstr "Meta製Stem Fission、ファイル2/2"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "別のrustcutウィンドウがダウンロード中です"
@@ -1061,7 +1184,7 @@ msgid "Computer"
 msgstr "パソコン"
 
 msgid "Keys"
-msgstr ""
+msgstr "キー"
 
 msgid "Slot"
 msgstr "枠"
@@ -1074,13 +1197,13 @@ msgstr "低音"
 
 msgctxt "name"
 msgid "Rest"
-msgstr ""
+msgstr "その他"
 
 msgid "Rest"
 msgstr "残り"
 
 msgid "Highlight"
-msgstr ""
+msgstr "ハイライト"
 
 msgid "Highlights"
 msgstr "ハイライト"
@@ -1381,28 +1504,28 @@ msgid "Credits"
 msgstr "エンドロール"
 
 msgid "Rush in"
-msgstr ""
+msgstr "突進"
 
 msgid "Whirl"
-msgstr ""
+msgstr "旋風"
 
 msgid "Elastic"
 msgstr "弾性"
 
 msgid "Swing in 3D"
-msgstr ""
+msgstr "3Dドア"
 
 msgid "Tumble"
-msgstr ""
+msgstr "でんぐり返し"
 
 msgid "Fly in 3D"
-msgstr ""
+msgstr "3D飛来"
 
 msgid "Hang"
-msgstr ""
+msgstr "ぶら下がり"
 
 msgid "Cut-out"
-msgstr ""
+msgstr "切り絵"
 
 msgid "Blinds"
 msgstr "ブラインド"
@@ -1411,46 +1534,46 @@ msgid "Dissolve"
 msgstr "ディゾルブ"
 
 msgid "Letters blur"
-msgstr ""
+msgstr "文字ぼかし"
 
 msgid "Letters flip"
-msgstr ""
+msgstr "文字フリップ"
 
 msgid "Letters slam"
-msgstr ""
+msgstr "文字スラム"
 
 msgid "Letters hang"
-msgstr ""
+msgstr "文字ゆれ"
 
 msgid "Letters glitch"
-msgstr ""
+msgstr "文字グリッチ"
 
 msgid "With cursor"
-msgstr ""
+msgstr "カーソル付き"
 
 msgid "Headbang"
-msgstr ""
+msgstr "ヘドバン"
 
 msgid "Zoom in steps"
-msgstr ""
+msgstr "段階ズーム"
 
 msgid "Rocking"
-msgstr ""
+msgstr "ゆらゆら"
 
 msgid "Circle"
 msgstr "円"
 
 msgid "Stop motion"
-msgstr ""
+msgstr "コマ撮り"
 
 msgid "Turning card"
-msgstr ""
+msgstr "回転カード"
 
 msgid "Word by word"
 msgstr "1語ずつ"
 
 msgid "Letter wave"
-msgstr ""
+msgstr "文字ウェーブ"
 
 # ---------- model/automation.rs ----------
 
@@ -1778,175 +1901,175 @@ msgstr "バネ"
 # ---------- model/edits.rs ----------
 
 msgid "Beat zoom"
-msgstr ""
+msgstr "ビートズーム"
 
 msgid "Punches in on the beat, with a little shake"
-msgstr ""
+msgstr "ビートに合わせてぐっと寄り、軽く揺れます"
 
 msgid "punch pulse bounce kick amv phonk montage"
-msgstr ""
+msgstr "パンチ パルス バウンス キック amv phonk モンタージュ"
 
 msgid "Velocity"
-msgstr ""
+msgstr "ベロシティ"
 
 msgid "Fast, slow on the beat, and fast again"
-msgstr ""
+msgstr "速く、ビートでスロー、また速く"
 
 msgid "speed ramp slow motion smooth twixtor amv montage edit"
-msgstr ""
+msgstr "速度ランプ スローモーション 滑らか twixtor amv モンタージュ エディット"
 
 msgid "Heavy hit"
-msgstr ""
+msgstr "重い一撃"
 
 msgid "Almost stands still, then slams in with a flash"
-msgstr ""
+msgstr "ほぼ静止してから、フラッシュと共に叩き込みます"
 
 msgid "impact slam freeze flash shake drop anime amv"
-msgstr ""
+msgstr "インパクト スラム フリーズ フラッシュ シェイク drop アニメ amv"
 
 msgid "Phonk"
-msgstr ""
+msgstr "フォンク"
 
 msgid "Dark and grainy, glows and shakes with the kick"
-msgstr ""
+msgstr "暗くざらつき、キックに合わせて光って揺れます"
 
 msgid "drift car bass kick contrast night gym edit"
-msgstr ""
+msgstr "ドリフト 車 ベース キック コントラスト 夜 ジム エディット"
 
 msgid "Flashes"
 msgstr "点滅回数"
 
 msgid "A flash of light on the beat. Fast ones are hard on some eyes"
-msgstr ""
+msgstr "ビートに光が走ります。速い点滅は目に負担がかかる人もいます"
 
 msgid "strobe white light blink club rave party"
-msgstr ""
+msgstr "ストロボ 白 光 点滅 クラブ レイブ パーティー"
 
 msgid "Bass shake"
-msgstr ""
+msgstr "重低音シェイク"
 
 msgid "Shakes as strong as the bass is loud"
-msgstr ""
+msgstr "低音が大きいほど強く揺れます"
 
 msgid "sub 808 speaker low rumble dubstep drum"
-msgstr ""
+msgstr "サブ 808 スピーカー 低音 重低音 dubstep ドラム"
 
 msgid "Glitch drop"
-msgstr ""
+msgstr "グリッチドロップ"
 
 msgid "The picture breaks on the beat and comes back"
-msgstr ""
+msgstr "ビートで映像が崩れ、また戻ります"
 
 msgid "digital broken datamosh error cyber rgb"
-msgstr ""
+msgstr "デジタル 壊れ データモッシュ エラー サイバー rgb"
 
 msgid "Neon pulse"
-msgstr ""
+msgstr "ネオンパルス"
 
 msgid "Glowing outlines light up on the beat"
-msgstr ""
+msgstr "光る輪郭線がビートで点灯します"
 
 msgid "outline edges glow cyber trace light lines"
-msgstr ""
+msgstr "輪郭 エッジ 発光 サイバー トレース 光線"
 
 msgid "Comic hit"
-msgstr ""
+msgstr "コミック一撃"
 
 msgid "Turns into a printed comic for a moment"
-msgstr ""
+msgstr "一瞬だけ印刷漫画になります"
 
 msgid "manga anime impact frame halftone cartoon pop art"
-msgstr ""
+msgstr "漫画 アニメ インパクトフレーム 網点 カートゥーン ポップアート"
 
 msgid "Slows down, closes in and sends out a ring"
-msgstr ""
+msgstr "スローになり、寄って、光の輪を放ちます"
 
 msgid "kill gaming headshot clutch moment sport goal slow motion"
-msgstr ""
+msgstr "キル ゲーム ヘッドショット クラッチ 神プレイ スポーツ ゴール スローモーション"
 
 msgid "Build-up"
-msgstr ""
+msgstr "溜め"
 
 msgid "Closes in more and more until the beat lets go"
-msgstr ""
+msgstr "ビートが解けるまでじわじわ寄ります"
 
 msgid "riser tension drop suspense trap"
-msgstr ""
+msgstr "ライザー 緊張 drop サスペンス trap"
 
 msgid "Smooth zoom"
-msgstr ""
+msgstr "なめらかズーム"
 
 msgid "Flies from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "次のクリップへ飛び込みます。複数にまとめて適用できます"
 
 msgid "transition seamless travel cut flow in out"
-msgstr ""
+msgstr "トランジション シームレス 移動 カット 流れ イン アウト"
 
 msgid "Smooth slide"
-msgstr ""
+msgstr "なめらかスライド"
 
 msgid "Whips from one clip to the next. Put it on several at once"
-msgstr ""
+msgstr "次のクリップへ素早く振ります。複数にまとめて適用できます"
 
 msgid "whip pan transition swipe seamless travel cut"
-msgstr ""
+msgstr "ウィップパン トランジション スワイプ シームレス 移動"
 
 msgid "Smooth spin"
-msgstr ""
+msgstr "なめらか回転"
 
 msgid "Spins from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "回りながら次のクリップへ移ります。複数にまとめて適用できます"
 
 msgid "rotate roll transition seamless travel cut"
-msgstr ""
+msgstr "回転 ロール トランジション シームレス 移動"
 
 msgid "Dreamy slow"
-msgstr ""
+msgstr "夢見スロー"
 
 msgid "Half as fast, soft and warm"
-msgstr ""
+msgstr "半分の速度で、柔らかく温かい雰囲気に"
 
 msgid "slow motion romantic wedding memory soft bloom aesthetic"
-msgstr ""
+msgstr "スローモーション ロマンチック 結婚式 思い出 ソフト ブルーム エモい"
 
 msgid "Old camera"
-msgstr ""
+msgstr "古いカメラ"
 
 msgid "Worn film that flickers and won't sit still"
-msgstr ""
+msgstr "ちらついて揺れ続ける古いフィルム"
 
 msgid "super 8 vintage retro film 70s memory vhs camcorder"
-msgstr ""
+msgstr "スーパー8 ヴィンテージ レトロ フィルム 70年代 思い出 vhs ビデオカメラ"
 
 msgid "Photo move"
-msgstr ""
+msgstr "写真ムーブ"
 
 msgid "Slow moves that bring a slideshow of photos to life"
-msgstr ""
+msgstr "ゆっくりした動きで写真のスライドショーに命を吹き込みます"
 
 msgid "ken burns slideshow pan zoom pictures album memories"
-msgstr ""
+msgstr "ken burns スライドショー パン ズーム 写真 アルバム 思い出"
 
 msgid "Floating card"
-msgstr ""
+msgstr "浮かぶカード"
 
 msgid "A card that turns in front of its own blur"
-msgstr ""
+msgstr "自分のぼかしを背景に回るカード"
 
 msgid "3d tilt frame rounded photo showcase product"
-msgstr ""
+msgstr "3d 傾き フレーム 角丸 写真 ショーケース 商品"
 
 msgid "Title slam"
-msgstr ""
+msgstr "題字スラム"
 
 msgid "For a title: slams in, shakes, and glows with the beat"
-msgstr ""
+msgstr "タイトル向け：叩き込み、揺れて、ビートで光ります"
 
 msgid "intro text logo impact trailer opener"
-msgstr ""
+msgstr "イントロ 文字 ロゴ インパクト 予告編 オープニング"
 
 msgid "edit edits combo preset beat"
-msgstr ""
+msgstr "エディット edit コンボ プリセット ビート"
 
 # ---------- model/effect.rs ----------
 
@@ -2317,10 +2440,10 @@ msgid "Distort"
 msgstr "ゆがみ"
 
 msgid "Zoom and shake"
-msgstr ""
+msgstr "ズーム&シェイク"
 
 msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
-msgstr ""
+msgstr "カメラシェイク 寄り 地震 手持ち インパクト ズーム スライド ミラー端 タイル 動き"
 
 msgid "Zoom"
 msgstr "ズーム"
@@ -2427,54 +2550,54 @@ msgid "Bottom left"
 msgstr "左下"
 
 msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
-msgstr ""
+msgstr "ミラー 三角 模様 対称 トリッピー サイケ 曼荼羅 ビジュアル vj ループ"
 
 msgid "Edges"
-msgstr ""
+msgstr "端"
 
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
-msgstr ""
+msgstr "エディット向け"
 
 msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
-msgstr ""
+msgstr "カメラ 地震 手ブレ 手持ち 小刻み 振動 震え 低音 重低音 エディット amv phonk モンタージュ インパクト"
 
 msgid "Hits"
 msgstr "打撃音"
 
 msgid "Lens zoom"
-msgstr ""
+msgstr "レンズズーム"
 
 msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
-msgstr ""
+msgstr "寄り ビートズーム 色収差 魚眼 膨らみ フリンジ velocity エディット amv phonk モンタージュ"
 
 msgid "Fringe"
-msgstr ""
+msgstr "色にじみ"
 
 msgid "Ghost zoom"
-msgstr ""
+msgstr "残像ズーム"
 
 msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
-msgstr ""
+msgstr "魂抜け 残像 コピー 拡大 パルス ビート 鼓動 透明 二重 エディット amv phonk tiktok"
 
 msgid "Grows by"
-msgstr ""
+msgstr "拡大量"
 
 msgid "Flash"
 msgstr "フラッシュ"
 
 msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
-msgstr ""
+msgstr "ストロボ 点滅 白 光 ビート 稲妻 ちらつき カメラ 写真 反転 エディット amv phonk モンタージュ"
 
 msgid "Plain colour"
-msgstr ""
+msgstr "単色"
 
 msgid "Impact"
-msgstr ""
+msgstr "インパクト"
 
 msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
-msgstr ""
+msgstr "コマ アニメ 打撃 パンチ 白黒 反転 ネガ 漫画 静止 バトル ビート エディット amv phonk"
 
 msgid "Paper"
 msgstr "紙"
@@ -2486,13 +2609,13 @@ msgid "Speed lines"
 msgstr "スピード線"
 
 msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
-msgstr ""
+msgstr "アニメ 漫画 アクション 集中線 放射 ズーム線 走る 速い エディット amv モンタージュ"
 
 msgid "Amount"
 msgstr "量"
 
 msgid "Free middle"
-msgstr ""
+msgstr "中央の空き"
 
 msgid "Thickness"
 msgstr "太さ"
@@ -2501,13 +2624,13 @@ msgid "To the middle"
 msgstr "中央へ"
 
 msgid "To both sides"
-msgstr ""
+msgstr "両側へ"
 
 msgid "Motion tile"
-msgstr ""
+msgstr "モーションタイル"
 
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
-msgstr ""
+msgstr "ミラー タイル 繰り返し スクロール ロール スライド ウィップ オフセット 折り返し グリッド エディット amv"
 
 msgid "Direction"
 msgstr "方向"
@@ -2564,10 +2687,10 @@ msgid "Mirrored"
 msgstr "ミラー"
 
 msgid "Panels"
-msgstr ""
+msgstr "パネル"
 
 msgid "split screen comic triptych collage strips parts multi edit amv montage"
-msgstr ""
+msgstr "画面分割 コミック 三連画 コラージュ 帯 パーツ マルチ エディット amv"
 
 msgid "Number"
 msgstr "本数"
@@ -2579,22 +2702,22 @@ msgid "Slant"
 msgstr "傾き"
 
 msgid "Slices"
-msgstr ""
+msgstr "スライス"
 
 msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
-msgstr ""
+msgstr "浮かぶ帯 ストライプ 切断 オフセット ミラー スライド ずれ ガラス エディット amv"
 
 msgid "Shadow"
 msgstr "影"
 
 msgid "Zoom tunnel"
-msgstr ""
+msgstr "ズームトンネル"
 
 msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
-msgstr ""
+msgstr "無限ズーム ドロステ フィードバックループ 再帰 催眠 トリッピー エディット"
 
 msgid "Next size"
-msgstr ""
+msgstr "次の大きさ"
 
 # ---------- model/effects/glitch.rs ----------
 
@@ -2650,19 +2773,19 @@ msgid "Colour split"
 msgstr "色ずれ"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
-msgstr ""
+msgstr "グリッチ 壊れ エラー 帯 裂け rgb分離 サイバーパンク ハッカー 飛び エディット amv phonk"
 
 msgid "Strips"
 msgstr "短冊"
 
 msgid "Pixel sort"
-msgstr ""
+msgstr "ピクセルソート"
 
 msgid "sort melt drip stretch streaks datamosh art glitch edit"
-msgstr ""
+msgstr "ソート 溶ける 垂れる 伸び 筋 データモッシュ アート グリッチ エディット"
 
 msgid "Sorts"
-msgstr ""
+msgstr "並べる対象"
 
 msgid "What is bright"
 msgstr "明るい部分"
@@ -2812,43 +2935,43 @@ msgid "Neon"
 msgstr "ネオン"
 
 msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
-msgstr ""
+msgstr "輪郭 発光 線 トロン サイバーパンク チューブ 等高線 エッジ ライト 電気 エディット amv phonk"
 
 msgid "Picture"
 msgstr "画像"
 
 msgid "Changing"
-msgstr ""
+msgstr "変化"
 
 msgid "Of the picture"
-msgstr ""
+msgstr "映像の色"
 
 msgid "Light streaks"
-msgstr ""
+msgstr "光の筋"
 
 msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
-msgstr ""
+msgstr "アナモルフィック レンズフレア きらめき 青い線 横 シネマティック SF ランプ フィルム"
 
 msgid "Sparkle"
-msgstr ""
+msgstr "キラキラ"
 
 msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
-msgstr ""
+msgstr "星 グリッター 輝き ダイヤ ピカピカ 光芒 魔法 かわいい 盛れる エディット"
 
 msgid "Film burn"
 msgstr "フィルムバーン"
 
 msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
-msgstr ""
+msgstr "光漏れ 炎 オレンジ 赤 オーバーレイ 8mm 16mm スーパー8 リール ヴィンテージ エディット"
 
 msgid "Mouse highlight"
-msgstr ""
+msgstr "マウス強調"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
-msgstr ""
+msgstr "カーソル クリック ポインター リング 円 スポット チュートリアル 画面録画"
 
 msgid "Click"
-msgstr ""
+msgstr "クリック"
 
 msgid "Ring"
 msgstr "リング"
@@ -2962,88 +3085,88 @@ msgstr "ちらつき 点滅 照明 蛍光灯 タイムラプス 露出のばた�
 # ---------- model/effects/screens.rs ----------
 
 msgid "Screens"
-msgstr ""
+msgstr "画面"
 
 msgid "Camcorder"
-msgstr ""
+msgstr "ビデオカメラ"
 
 msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
-msgstr ""
+msgstr "rec 録画 カメラ 画面 オーバーレイ ファインダー 防犯 監視 スマホ ホームビデオ 90年代 vlog タイムコード"
 
 msgid "Security camera"
-msgstr ""
+msgstr "防犯カメラ"
 
 msgid "Viewfinder"
-msgstr ""
+msgstr "ファインダー"
 
 msgid "Writing"
-msgstr ""
+msgstr "文字表示"
 
 msgid "Night vision"
-msgstr ""
+msgstr "暗視"
 
 msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
-msgstr ""
+msgstr "緑 ゴーグル nvg 暗い ミリタリー 軍 ハンター ホラー 幽霊 赤外線 ゲーム実況"
 
 msgid "View"
 msgstr "表示"
 
 msgid "Whole picture"
-msgstr ""
+msgstr "画面全体"
 
 msgid "One tube"
-msgstr ""
+msgstr "単眼"
 
 msgid "Two tubes"
-msgstr ""
+msgstr "双眼"
 
 msgid "Thermal"
-msgstr ""
+msgstr "サーマル"
 
 msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
-msgstr ""
+msgstr "サーモグラフィー 熱 赤外線 プレデター 温度 暖かい 冷たい 虹色 flir 視覚"
 
 msgid "Iron"
-msgstr ""
+msgstr "アイアン"
 
 msgid "Rainbow"
-msgstr ""
+msgstr "レインボー"
 
 msgid "White is hot"
-msgstr ""
+msgstr "白が高温"
 
 msgid "Old computer"
-msgstr ""
+msgstr "昔のパソコン"
 
 msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
-msgstr ""
+msgstr "ディザ ドット 8ビット 16ビット レトロ ゲーム機 パレット 携帯機 dos 80年代 90年代 アーケード lofi"
 
 msgid "Green handheld"
-msgstr ""
+msgstr "緑の携帯機"
 
 msgid "Sixteen"
-msgstr ""
+msgstr "16色"
 
 msgid "Pink and cyan"
-msgstr ""
+msgstr "ピンクと水色"
 
 msgid "Black and white"
 msgstr "白黒"
 
 msgid "Amber"
-msgstr ""
+msgstr "アンバー"
 
 msgid "Dots"
 msgstr "ドット"
 
 msgid "letters text art characters code matrix hacker terminal numbers digits"
-msgstr ""
+msgstr "文字 テキストアート アスキー コード マトリックス ハッカー 端末 数字"
 
 msgid "Made of"
-msgstr ""
+msgstr "使う文字"
 
 msgid "0 and 1"
-msgstr ""
+msgstr "0と1"
 
 msgid "Movement"
 msgstr "移動"
@@ -3198,16 +3321,16 @@ msgid "Shades"
 msgstr "階調数"
 
 msgid "Manga"
-msgstr ""
+msgstr "マンガ"
 
 msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
-msgstr ""
+msgstr "アニメ インク コミック 白黒 線画 スクリーントーン 網点 線 スケッチ エディット amv"
 
 msgid "Paper cut"
-msgstr ""
+msgstr "紙の切り抜き"
 
 msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
-msgstr ""
+msgstr "切り抜き ステッカー コラージュ はさみ 白フチ 写真 印刷 コマ撮り スクラップブック ポラロイド エディット"
 
 msgid "Border"
 msgstr "枠線"
@@ -3216,13 +3339,13 @@ msgid "Uneven"
 msgstr "ばらつき"
 
 msgid "Wobble"
-msgstr ""
+msgstr "ぐにゃぐにゃ"
 
 msgid "Colour wave"
-msgstr ""
+msgstr "カラーウェーブ"
 
 msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
-msgstr ""
+msgstr "ダブルトーン グラデーションマップ 2色 色合い サイケ ヴェイパーウェイブ シンセウェイブ ピンク 青 エディット phonk"
 
 # ---------- model/effects/time.rs ----------
 
@@ -3272,10 +3395,10 @@ msgid "Clouds"
 msgstr "雲"
 
 msgid "Colour trails"
-msgstr ""
+msgstr "カラー残像"
 
 msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
-msgstr ""
+msgstr "動き 軌跡 残像 ダンス ネオン 虹 アフターイメージ ライトペインティング エコー エディット amv"
 
 msgid "Two colours"
 msgstr "2色"
@@ -3307,10 +3430,10 @@ msgid "crossfade fade blend soft"
 msgstr "クロスフェード フェード ブレンド なめらか 重ねる"
 
 msgid "Morph cut"
-msgstr ""
+msgstr "モーフカット"
 
 msgid "smooth cut flow jump interview talking hide seamless face"
-msgstr ""
+msgstr "滑らか カット 流れ ジャンプカット インタビュー トーク 隠す シームレス 顔"
 
 msgid "Through black"
 msgstr "暗転"
@@ -3961,10 +4084,10 @@ msgid "A text can have up to 2000 parts that look different"
 msgstr "テキスト内の書式が異なる部分は2000か所までです"
 
 msgid "A recording can have up to 500000 movements of the mouse"
-msgstr ""
+msgstr "1回の記録で残せるマウスの動きは500000件までです"
 
 msgid "A recording can have up to 100000 clicks or keys"
-msgstr ""
+msgstr "1回の記録で残せるクリックとキーは100000件までです"
 
 msgid "The script can have up to 200000 characters"
 msgstr "台本は200000文字までです"
@@ -6008,13 +6131,13 @@ msgid "Changed the material to {}"
 msgstr "素材を{}に変更"
 
 msgid "Took the edit off {}"
-msgstr ""
+msgstr "{}のエディットを外しました"
 
 msgid "Put {} on {{}}"
-msgstr ""
+msgstr "{{}}に「{}」を適用"
 
 msgid "Changed the edit of {}"
-msgstr ""
+msgstr "{}のエディットを変更"
 
 msgid "Changed the speed of {}"
 msgstr "{}の速度を変更"
@@ -6299,10 +6422,10 @@ msgid "Clips follow the main track: off"
 msgstr "クリップをメイントラックに追従: オフ"
 
 msgid "Hid the jumps"
-msgstr ""
+msgstr "ジャンプを隠しました"
 
 msgid "Let the cuts jump again"
-msgstr ""
+msgstr "カットのジャンプを戻しました"
 
 msgid "The video ends with the last sound"
 msgstr "動画は最後の音声で終了"
@@ -6905,7 +7028,7 @@ msgid "Collect files"
 msgstr "ファイルを収集"
 
 msgid "Timeline for another editor"
-msgstr ""
+msgstr "他の編集ソフト用タイムライン"
 
 msgid "Import media"
 msgstr "素材を読み込み"
@@ -7035,7 +7158,7 @@ msgid "Split at scene changes"
 msgstr "シーンの切り替わりで分割"
 
 msgid "Find highlights"
-msgstr ""
+msgstr "ハイライトを探す"
 
 msgid "Trim start to playhead"
 msgstr "先頭を再生ヘッドまでトリム"
@@ -7047,7 +7170,7 @@ msgid "Freeze frame"
 msgstr "フリーズフレーム"
 
 msgid "Hide the jump at the selected cuts"
-msgstr ""
+msgstr "選択中のカット点のジャンプを隠す"
 
 msgid "Speed curve on the clip"
 msgstr "クリップに速度カーブ"
@@ -7068,7 +7191,7 @@ msgid "Separate left and right"
 msgstr "左右を分ける"
 
 msgid "Split the song"
-msgstr ""
+msgstr "曲を分離"
 
 msgid "Ungroup"
 msgstr "グループ解除"
@@ -7407,7 +7530,7 @@ msgid "auto automatic captions subtitles transcribe transcript recognition recog
 msgstr "自動 字幕 オートキャプション 文字起こし 音声認識 whisper 声 テロップ"
 
 msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
-msgstr ""
+msgstr "premiere davinci resolve ダビンチ final cut pro fcp edl xml fcpxml otio aaf 受け渡し 送る 往復 コンフォーム プロジェクト書き出し"
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "アーカイブ コピー まとめる パッケージ 収集 バックアップ 素材 別のパソコン"
@@ -7485,7 +7608,7 @@ msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "シーン検出 ショット 検出 カット 完成動画 自動"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
-msgstr ""
+msgstr "ハイライト 名場面 配信 アーカイブ vod twitch shorts ショート 切り抜き reels tiktok 縦型 大声 面白い 自動 ai"
 
 msgid "razor knife scissors tool"
 msgstr "カミソリ ナイフ はさみ ツール レーザー"
@@ -7503,7 +7626,7 @@ msgid "hold still stop"
 msgstr "静止 停止 フリーズ 一時停止画"
 
 msgid "morph cut smooth flow jump cut interview seamless"
-msgstr ""
+msgstr "morph cut モーフ 滑らか 流れ ジャンプカット インタビュー シームレス"
 
 msgid "time remapping ramp velocity slow motion"
 msgstr "タイムリマップ 速度ランプ ベロシティ スローモーション"
@@ -7521,7 +7644,7 @@ msgid "audio channels unlink"
 msgstr "音声チャンネル リンク解除"
 
 msgid "stems separate voice vocals music instrumental karaoke acapella remove singing"
-msgstr ""
+msgstr "ステム 分離 声 ボーカル 音楽 インスト カラオケ アカペラ ボーカル除去"
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "オーディション テイク 選択 別バージョン 重ねる ベスト"
@@ -7870,7 +7993,7 @@ msgid "could not open the window: {e}"
 msgstr "ウィンドウを開けませんでした: {e}"
 
 msgid "Switch it off"
-msgstr ""
+msgstr "オフにする"
 
 msgid "Turn the magnet off"
 msgstr "マグネットをオフにする"
@@ -8346,13 +8469,13 @@ msgid "My video"
 msgstr "マイビデオ"
 
 msgid "Or"
-msgstr ""
+msgstr "または"
 
 msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
-msgstr ""
+msgstr "Premiere Pro、DaVinci Resolve、Final Cut Proなどで作業を続けるためのものです。渡るのは完成動画ではなく、カット編集です"
 
 msgid "Making files of clips: {} of {}"
-msgstr ""
+msgstr "クリップのファイルを作成中：{} / {}"
 
 msgid "{} of {} copied"
 msgstr "{} / {}件コピー済み"
@@ -8361,16 +8484,16 @@ msgid "Looking at the files..."
 msgstr "ファイルを確認中..."
 
 msgid "You can go on working. What you change now is not in it."
-msgstr ""
+msgstr "作業は続けられます。今からの変更は含まれません。"
 
 msgid "The timeline is ready."
-msgstr ""
+msgstr "タイムラインの準備ができました。"
 
 msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
-msgstr ""
+msgstr "カット、トラック、音、キーフレームを別のソフトで引き続き編集できます。元のファイルはそのままです。"
 
 msgid "For"
-msgstr ""
+msgstr "渡す先"
 
 msgctxt "in the video"
 msgid "Name"
@@ -8390,49 +8513,49 @@ msgid "Change"
 msgstr "変更"
 
 msgid "Copy the media too, into one folder with the timeline"
-msgstr ""
+msgstr "素材もコピーして、タイムラインと同じフォルダーにまとめる"
 
 msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
-msgstr ""
+msgstr "すべてを別のパソコンに持っていくときに使います。オフの場合、タイムラインは今の場所のファイルを参照します"
 
 msgid "Make video files of clips that would look different"
-msgstr ""
+msgstr "見た目が変わるクリップは動画ファイルにする"
 
 msgid "They look and sound as they do here, but their effects can't be changed there any more"
-msgstr ""
+msgstr "見た目と音はここと同じになりますが、向こうではエフェクトを変更できません"
 
 msgid "1 clip, about {size}"
-msgstr ""
+msgstr "クリップ1個、約{size}"
 
 msgid "{n} clips, about {size}"
-msgstr ""
+msgstr "クリップ{n}個、約{size}"
 
 msgid "Titles too"
-msgstr ""
+msgstr "タイトルも対象"
 
 msgid "Without this they are text you can still edit, in a plainer look"
-msgstr ""
+msgstr "オフの場合は、見た目は簡素になりますが、編集できる文字のままです"
 
 msgid "Looking at the timeline..."
-msgstr ""
+msgstr "タイムラインを確認中..."
 
 msgid "Give it a name."
-msgstr ""
+msgstr "名前を付けてください。"
 
 msgid "There is no folder with this name. Click Change to choose one."
 msgstr "この名前のフォルダーはありません。「変更」を押して選んでください。"
 
 msgid "Save timeline"
-msgstr ""
+msgstr "タイムラインを保存"
 
 msgid "Cancel"
 msgstr "キャンセル"
 
 msgid "Everything on the timeline goes along."
-msgstr ""
+msgstr "タイムラインの内容はすべて引き継がれます。"
 
 msgid "Not everything goes along:"
-msgstr ""
+msgstr "引き継がれないものがあります："
 
 msgid "{first} and {more} more"
 msgstr "{first}ほか{more}件"
@@ -8546,6 +8669,9 @@ msgstr "長いGIFは巨大になり、メモリも多く使います。短い範
 msgid "The folder will be called {}."
 msgstr "フォルダー名は{}になります。"
 
+msgid "Copied pictures are as large as in their files."
+msgstr "コピーした映像は元のファイルと同じサイズになります。"
+
 msgid "The actual size depends on what is in the video."
 msgstr "実際のサイズは動画の内容によります。"
 
@@ -8641,6 +8767,12 @@ msgstr "最高"
 
 msgid "Hard to tell from the original, large file"
 msgstr "元とほぼ見分けがつかない、大きいファイル"
+
+msgid "Original"
+msgstr "元のまま"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "カットしただけのクリップは映像をコピーします。劣化がなく、ずっと速く終わります"
 
 msgid "Format"
 msgstr "形式"
@@ -8878,6 +9010,44 @@ msgstr "メッセージをコピー"
 
 msgid "Copied"
 msgstr "コピーしました"
+
+# ---------- ui/export/original.rs ----------
+
+msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
+msgstr "クリップはカットしただけです。「元のまま」ならコピーするので、劣化がなく、ずっと速く終わります。"
+
+msgid "No loss and much faster. Every picture is copied."
+msgstr "劣化がなく、ずっと速く終わります。すべての映像をコピーします。"
+
+msgid "No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "劣化がなく、ずっと速く終わります。エンコードするのはカット点の{anew}枚だけです（全{all}枚）。"
+
+msgid "No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "劣化がなく、より速く終わります。全{all}枚のうち、カット点の{anew}枚をエンコードします。"
+
+msgid "The video stays {codec}."
+msgstr "動画は{codec}のままです。"
+
+msgid "The video stays HDR."
+msgstr "動画はHDRのままです。"
+
+msgid "Clips may begin a little earlier"
+msgstr "クリップが少し早く始まることがあります"
+
+msgid "Up to {:.1} s, where a key frame is."
+msgstr "キーフレームの位置まで、最大{:.1}秒です。"
+
+msgid "So it is encoded in the best quality instead."
+msgstr "そのため、代わりに最高画質でエンコードします。"
+
+msgid "Copy it and let clips begin up to {off:.1} s earlier"
+msgstr "コピーして、クリップが最大{off:.1}秒早く始まることを許可"
+
+msgid "What comes after them makes room, so nothing is lost. Music under them stays where it is"
+msgstr "後ろの内容がずれて場所を空けるので、何も失われません。下の音楽はそのままの位置です"
+
+msgid "Show the place"
+msgstr "場所を表示"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9155,7 +9325,7 @@ msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "ファイルのコピー中です。終わるまで待つか、先に中止してください"
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
-msgstr ""
+msgstr "タイムラインを書き込み中です。完了を待つか、先に中止してください"
 
 msgid "An export is still running"
 msgstr "書き出し中です"
@@ -9479,151 +9649,151 @@ msgstr "ファイルから追加。再配布できない可能性があるため
 # ---------- ui/highlights.rs ----------
 
 msgid "Select a long recording first, on the timeline or in the library"
-msgstr ""
+msgstr "先にタイムラインかライブラリで長い録画を選んでください"
 
 msgid "{} is missing"
-msgstr ""
+msgstr "{}が見つかりません"
 
 msgid "Stop looking for highlights"
-msgstr ""
+msgstr "ハイライト検索を中止"
 
 msgid "Highlights {percent}%"
-msgstr ""
+msgstr "ハイライト {percent}%"
 
 msgid "Show the window again"
-msgstr ""
+msgstr "ウィンドウをもう一度表示"
 
 msgid "Highlights are ready"
-msgstr ""
+msgstr "ハイライトの準備ができました"
 
 msgid "Listening and looking"
-msgstr ""
+msgstr "音と映像を解析中"
 
 msgid "{} left"
 msgstr "残り{}"
 
 msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
-msgstr ""
+msgstr "録画の中で、他より音が大きい場面や盛り上がった場面を探します。中身を理解しているわけではないので、1つずつ確認してください。"
 
 msgid "You can close this window and keep editing, the bar at the top shows how far it is."
-msgstr ""
+msgstr "このウィンドウを閉じて編集を続けられます。進み具合は上のバーに表示されます。"
 
 msgid "Nothing stands out. It's about equally loud and lively all the way through."
-msgstr ""
+msgstr "目立つ場面はありません。最初から最後まで音量も盛り上がりもほぼ同じです。"
 
 msgid "What goes on all the time, like music or a loud game, doesn't count."
-msgstr ""
+msgstr "音楽や大きなゲーム音のように、ずっと鳴っているものは数えません。"
 
 msgid "{} s"
-msgstr ""
+msgstr "{}秒"
 
 msgid "1 chosen, {}"
-msgstr ""
+msgstr "1件選択、{}"
 
 msgid "{} chosen, {}"
-msgstr ""
+msgstr "{}件選択、{}"
 
 msgid "Upright 9:16"
-msgstr ""
+msgstr "縦型 9:16"
 
 msgid "For Shorts, Reels and TikTok"
-msgstr ""
+msgstr "Shorts、Reels、TikTok向け"
 
 msgid "All of it, blurred behind"
-msgstr ""
+msgstr "全体を表示、背景はぼかし"
 
 msgid "The middle fills it"
-msgstr ""
+msgstr "中央を全面に"
 
 msgid "Onto the timeline, in the order of the recording"
-msgstr ""
+msgstr "録画の順にタイムラインへ"
 
 msgid "On a new timeline, as the open one has another shape"
-msgstr ""
+msgstr "開いているものと画面の形が違うため、新しいタイムラインへ"
 
 msgid "Behind everything on the timeline, in the order of the recording"
-msgstr ""
+msgstr "録画の順に、タイムラインの全内容の後ろへ"
 
 msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
-msgstr ""
+msgstr "録画はまだどのタイムラインにもないため、「ソース」パネルの残す部分になります"
 
 msgid "On the recording on the timeline, nothing is cut"
-msgstr ""
+msgstr "タイムライン上の録画に対して行い、何も切りません"
 
 msgid "One for each, to finish and export them as separate videos"
-msgstr ""
+msgstr "場面ごとに1本ずつ。仕上げて別々の動画として書き出せます"
 
 msgid "A timeline each"
-msgstr ""
+msgstr "個別タイムライン"
 
 msgid "One after another"
-msgstr ""
+msgstr "順に並べる"
 
 msgid "Only markers"
-msgstr ""
+msgstr "マーカーのみ"
 
 msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
-msgstr ""
+msgstr "音声認識をしておくと、「うそでしょ！」のような叫びも数に入り、言葉が途中で切れません。"
 
 msgid "Recognise speech"
 msgstr "音声を認識"
 
 msgid "All of the recording"
-msgstr ""
+msgstr "録画全体"
 
 msgid "loud"
-msgstr ""
+msgstr "大音量"
 
 msgid "raised voice"
-msgstr ""
+msgstr "大きな声"
 
 msgid "like laughter"
-msgstr ""
+msgstr "笑い声らしい"
 
 msgid "movement"
-msgstr ""
+msgstr "動き"
 
 msgid "Highlight {}"
-msgstr ""
+msgstr "ハイライト{}"
 
 msgid "Choose {}"
-msgstr ""
+msgstr "{}を選択"
 
 msgid "Play {}"
-msgstr ""
+msgstr "{}を再生"
 
 msgid "The file is missing"
-msgstr ""
+msgstr "ファイルがありません"
 
 msgid "Pause"
-msgstr ""
+msgstr "一時停止"
 
 msgid "Play this part"
-msgstr ""
+msgstr "この部分を再生"
 
 msgid "{} to {}"
 msgstr "{}～{}"
 
 msgid "Back to the suggested start and end"
-msgstr ""
+msgstr "提案された開始と終了に戻す"
 
 msgid "The clips have changed in the meantime, try again"
 msgstr "その間にクリップが変わりました。もう一度お試しください"
 
 msgid "Kept as parts of the file: {n}. They are in the Source panel"
-msgstr ""
+msgstr "ファイルの残す部分にしました：{n}。「ソース」パネルにあります"
 
 msgid "Markers put on the recording: {n}"
-msgstr ""
+msgstr "録画に付けたマーカー：{n}"
 
 msgid "Highlights put on the timeline: {}"
-msgstr ""
+msgstr "タイムラインに置いたハイライト：{}"
 
 msgid "They are on a timeline of their own, the other one stays as it was"
-msgstr ""
+msgstr "専用のタイムラインに置きました。元のタイムラインはそのままです"
 
 msgid "New timelines in the library: {}. This is the first one"
-msgstr ""
+msgstr "ライブラリに追加したタイムライン：{}。これは1本目です"
 
 # ---------- ui/history.rs ----------
 
@@ -9767,37 +9937,37 @@ msgstr "{name}から{to}へ"
 # ---------- ui/inspector/clicks.rs ----------
 
 msgid "Zooms in when you click, follows the mouse and zooms out again"
-msgstr ""
+msgstr "クリックするとズームし、マウスを追って、また引きます"
 
 msgid "Mouse"
-msgstr ""
+msgstr "マウス"
 
 msgid "A bright spot around the mouse and a ring on every click"
-msgstr ""
+msgstr "マウスの周りを明るくし、クリックのたびに輪を出します"
 
 msgid "The keys you press, as texts on a track of their own"
-msgstr ""
+msgstr "押したキーを、専用トラックの文字として表示します"
 
 msgid "This wasn't switched on while recording"
-msgstr ""
+msgstr "録画時にオンになっていませんでした"
 
 msgid "Screen recording"
-msgstr ""
+msgstr "画面録画"
 
 msgid "Zoom in on clicks"
-msgstr ""
+msgstr "クリックでズーム"
 
 msgid "Highlight the mouse"
-msgstr ""
+msgstr "マウスを強調"
 
 msgid "Show pressed keys"
-msgstr ""
+msgstr "押したキーを表示"
 
 msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
-msgstr ""
+msgstr "記録したマウスとキーをプロジェクトから削除します。タイムライン上のものは残ります"
 
 msgid "Delete mouse and keys"
-msgstr ""
+msgstr "マウスとキーの記録を削除"
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -10294,7 +10464,7 @@ msgstr "これより後のすべてのキーを今の形にします"
 
 msgctxt "keyboard"
 msgid "All keys"
-msgstr ""
+msgstr "すべてのキー"
 
 msgid "All keys"
 msgstr "全キー"
@@ -11221,7 +11391,7 @@ msgid "Easing"
 msgstr "イージング"
 
 msgid "These two pictures differ too much to flow into each other, so this is a short dissolve."
-msgstr ""
+msgstr "2つの映像の違いが大きすぎてつなげられないため、短いディゾルブになります。"
 
 msgid "This version does not know this transition and shows a dissolve. It stays in the project."
 msgstr "このバージョンはこのトランジションを知らないため、ディゾルブを表示します。プロジェクトには残ります。"
@@ -11333,7 +11503,7 @@ msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "アニメーションをキーフレームにしました。キーフレームパネルで変更してください"
 
 msgid "Select a text for it first"
-msgstr ""
+msgstr "先にテキストを選んでください"
 
 msgid "Select a clip for it first"
 msgstr "先に対象のクリップを選択してください"
@@ -11360,13 +11530,13 @@ msgid "At its own pace"
 msgstr "独自のペース"
 
 msgid "2nd"
-msgstr ""
+msgstr "2拍"
 
 msgid "Every second beat"
 msgstr "2ビートごと"
 
 msgid "4th"
-msgstr ""
+msgstr "4拍"
 
 msgid "Every fourth beat"
 msgstr "4ビートごと"
@@ -11437,16 +11607,16 @@ msgstr "質量"
 # ---------- ui/jumps.rs ----------
 
 msgid "One cut stays as it is, its two pictures differ too much"
-msgstr ""
+msgstr "1か所のカットはそのままです。前後の映像が違いすぎます"
 
 msgid "{n} cuts stay as they are, their two pictures differ too much"
-msgstr ""
+msgstr "{n}か所のカットはそのままです。前後の映像が違いすぎます"
 
 msgid "Nothing jumps here. Select two clips that touch"
-msgstr ""
+msgstr "ここにはジャンプがありません。隣り合う2つのクリップを選んでください"
 
 msgid "Only a cut inside of one recording can be hidden like this"
-msgstr ""
+msgstr "この方法で隠せるのは、同じ録画内のカットだけです"
 
 # ---------- ui/keyframes/list.rs ----------
 
@@ -11756,43 +11926,43 @@ msgstr "重なっているためトラックを入れ替えられません。先
 # ---------- ui/library/edits.rs ----------
 
 msgid "Edits"
-msgstr ""
+msgstr "エディット"
 
 msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
-msgstr ""
+msgstr "ズーム、シェイク、フラッシュ、速度変化をワンクリックで、音楽のビートに合わせて"
 
 msgid "How a clip or a title comes in, goes out, and moves in between"
-msgstr ""
+msgstr "クリップやタイトルの入り方、出方、途中の動き"
 
 msgid "Nothing to animate yet"
-msgstr ""
+msgstr "動かすものがまだありません"
 
 msgid "Select a clip or a title, or put the playhead on one"
-msgstr ""
+msgstr "クリップかタイトルを選ぶか、再生ヘッドを合わせてください"
 
 msgid "Search edits"
-msgstr ""
+msgstr "エディットを検索"
 
 msgid "No edit with that name"
-msgstr ""
+msgstr "その名前のエディットはありません"
 
 msgid "Try another word, such as zoom, slow or flash"
-msgstr ""
+msgstr "ズーム、スロー、フラッシュなど別の言葉を試してください"
 
 msgid "Take the edit off"
-msgstr ""
+msgstr "エディットを外す"
 
 msgid "Add a video or a photo first"
-msgstr ""
+msgstr "先に動画か写真を追加してください"
 
 msgid "Listening for the beat first"
-msgstr ""
+msgstr "まずビートを解析中"
 
 msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
-msgstr ""
+msgstr "再生ヘッド位置のクリップに適用しました。全部に適用するには、先に{key}を押してください"
 
 msgid "There's no edit on it"
-msgstr ""
+msgstr "エディットは付いていません"
 
 msgid "Add a video or a photo first, an effect needs something below it"
 msgstr "先に動画か写真を追加してください。エフェクトには下に何かが必要です"
@@ -11801,28 +11971,28 @@ msgid "It is a clip of its own and works on everything below it. Drag its ends t
 msgstr "独立したクリップで、下のすべてに適用されます。端をドラッグして開始と終了を調整してください。"
 
 msgid "On every"
-msgstr ""
+msgstr "間隔"
 
 msgid "8th"
-msgstr ""
+msgstr "8拍"
 
 msgid "Every eighth beat"
-msgstr ""
+msgstr "8ビートごと"
 
 msgid "Add music, and edits go with its beat"
-msgstr ""
+msgstr "音楽を追加すると、エディットがビートに合います"
 
 msgid "Then edits go with the beat of your music"
-msgstr ""
+msgstr "以降、エディットは音楽のビートに合います"
 
 msgid "Remove this edit"
-msgstr ""
+msgstr "このエディットを削除"
 
 msgid "Takes off everything the edit added, and nothing else"
-msgstr ""
+msgstr "エディットが追加したものだけをすべて外します"
 
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
-msgstr ""
+msgstr "下に表示される内容と「アニメーション」「速度」タブの内容でできています。すべて手動で変更できます"
 
 msgid "Your text"
 msgstr "テキストを入力"
@@ -12583,7 +12753,7 @@ msgid "lower third typewriter person"
 msgstr "ローワーサード タイプライター 人物 テロップ"
 
 msgid "Big title"
-msgstr "大見出し"
+msgstr "大タイトル"
 
 msgid "intro opening film"
 msgstr "イントロ オープニング 映画"
@@ -12670,10 +12840,10 @@ msgid "A film by you"
 msgstr "あなたの作品"
 
 msgid "BIG TITLE"
-msgstr "タイトル"
+msgstr "大タイトル"
 
 msgid "Here we go"
-msgstr "スタート"
+msgstr "さあ始めよう"
 
 msgid "TOP SECRET"
 msgstr "極秘"
@@ -13358,9 +13528,6 @@ msgstr "すでに正しい位置に重ねてあり、映像トラックがそれ
 
 msgid "Listening to {n} of {all}"
 msgstr "{all}件中{n}件目を解析中"
-
-msgid "Looking at the files"
-msgstr "ファイルを確認中"
 
 msgid "Sync"
 msgstr "同期"
@@ -14217,16 +14384,16 @@ msgid "All of it"
 msgstr "全体"
 
 msgid "For a tutorial"
-msgstr ""
+msgstr "チュートリアル向け"
 
 msgid "Shortcuts"
 msgstr "ショートカット"
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
-msgstr ""
+msgstr "入力した内容はすべて動画とプロジェクトファイルに残ります。パスワードもです。"
 
 msgid "Only shortcuts and keys like Enter. What you type is never recorded."
-msgstr ""
+msgstr "ショートカットとEnterなどのキーだけです。入力した文字は記録しません。"
 
 msgid "Looking for webcams"
 msgstr "ウェブカメラを検索中"
@@ -14449,7 +14616,7 @@ msgid "Clips on the timeline"
 msgstr "タイムラインのクリップ"
 
 msgid "Looping animations"
-msgstr ""
+msgstr "ループアニメーション"
 
 msgid "Said in your files"
 msgstr "ファイル内の発言"
@@ -14527,10 +14694,10 @@ msgid "default values presets start settings of new clips"
 msgstr "既定値 プリセット 初期設定 新規クリップの設定"
 
 msgid "For weak computers"
-msgstr ""
+msgstr "低スペックPC向け"
 
 msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
-msgstr ""
+msgstr "低スペック 性能 重い 遅い 古い ノートパソコン パソコン pc メモリ ラグ 速度 省電力 軽量化"
 
 msgid "Preview quality"
 msgstr "プレビュー画質"
@@ -14578,19 +14745,19 @@ msgid "yours library"
 msgstr "自分の ライブラリ"
 
 msgid "edit combo amv montage velocity beat"
-msgstr ""
+msgstr "エディット コンボ amv モンタージュ velocity ビート"
 
 msgid "Comes in"
-msgstr ""
+msgstr "登場"
 
 msgid "All the time"
-msgstr ""
+msgstr "常時"
 
 msgid "animation motion text title letters"
-msgstr ""
+msgstr "アニメーション 動き 文字 タイトル"
 
 msgid "animation motion"
-msgstr ""
+msgstr "アニメーション 動き"
 
 msgid "look filter"
 msgstr "ルック フィルター"
@@ -14698,22 +14865,22 @@ msgstr "キーなし"
 # ---------- ui/settings/light.rs ----------
 
 msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
-msgstr ""
+msgstr "このパソコンには処理を助けるグラフィックボードがないため、rustcutは負荷を抑えます。書き出し結果は変わりません"
 
 msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
-msgstr ""
+msgstr "このパソコンのメモリは{gb:.0} GBのため、rustcutは負荷を抑えます。書き出し結果は変わりません"
 
 msgid "It is off now. You find it in the settings, under Playback: For weak computers"
-msgstr ""
+msgstr "オフになりました。設定の「再生」にある「低スペックPC向け」から戻せます"
 
 msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
-msgstr ""
+msgstr "メモリ使用を減らし、動画の縮小コピーを低画質で再生します。自分で選んだ設定はそのままです"
 
 msgid "It is off, this computer does not need it"
-msgstr ""
+msgstr "オフです。このパソコンには必要ありません"
 
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
-msgstr ""
+msgstr "「低スペックPC向け」による設定です。別の値を選べば、そのまま保たれます"
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -15407,91 +15574,91 @@ msgstr "名前と用語。一覧は設定にあります"
 # ---------- ui/split.rs ----------
 
 msgid "Four parts"
-msgstr ""
+msgstr "4パート"
 
 msgid "Voice, drums, bass and the rest"
-msgstr ""
+msgstr "ボーカル、ドラム、ベース、その他"
 
 msgid "Voice and music"
-msgstr ""
+msgstr "ボーカルと伴奏"
 
 msgid "Two parts, to set how loud each is"
-msgstr ""
+msgstr "2パート。それぞれの音量を決めるとき"
 
 msgid "Only the voice"
-msgstr ""
+msgstr "ボーカルのみ"
 
 msgid "For a remix or to understand the words"
-msgstr ""
+msgstr "リミックスや歌詞の聞き取りに"
 
 msgid "Only the music"
-msgstr ""
+msgstr "伴奏のみ"
 
 msgid "To sing or speak over it"
-msgstr ""
+msgstr "歌ったり話を重ねたりするときに"
 
 msgid "Select a clip with sound first"
-msgstr ""
+msgstr "先に音のあるクリップを選んでください"
 
 msgid "Splitting {part:.0}%"
-msgstr ""
+msgstr "分離中 {part:.0}%"
 
 msgid "Splits a song into its parts. Click to see more"
-msgstr ""
+msgstr "曲をパートに分けます。クリックで詳細"
 
 msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
-msgstr ""
+msgstr "このrustcutは曲の分離機能なしでビルドされています。ダウンロードページの版には含まれています。"
 
 msgid "Writing the files"
-msgstr ""
+msgstr "ファイルを書き込み中"
 
 msgid "Listening to the first seconds"
-msgstr ""
+msgstr "最初の数秒を解析中"
 
 msgid "You can close this window and keep editing. The parts appear when it is done."
-msgstr ""
+msgstr "このウィンドウを閉じて編集を続けられます。完了するとパートが表示されます。"
 
 msgid "What the clip uses, {}"
-msgstr ""
+msgstr "クリップの使用部分、{}"
 
 msgid "The whole file, {}"
-msgstr ""
+msgstr "ファイル全体、{}"
 
 msgid "Then the clips can be made longer afterwards"
-msgstr ""
+msgstr "後でクリップを長くできます"
 
 msgid "It takes about {time} on this computer. You can keep editing meanwhile."
-msgstr ""
+msgstr "このパソコンでは約{time}かかります。その間も編集できます。"
 
 msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
-msgstr ""
+msgstr "このパソコンのプロセッサーでは約{time}かかります。性能の高いグラフィックボードならずっと速くなります。その間も編集できます。"
 
 msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
-msgstr ""
+msgstr "どのパートにも他の楽器の音が少し残ります。データはこのパソコンの外に出ません。"
 
 msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
-msgstr ""
+msgstr "Meta製のStem Fission（MITライセンス）を使用しています。rustcutはMetaの製品ではありません。"
 
 msgid "This copy of rustcut was built without the part that splits songs"
-msgstr ""
+msgstr "このrustcutは曲の分離機能なしでビルドされています"
 
 msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
-msgstr ""
+msgstr "Stem Fissionのファイルが壊れていたため削除しました。もう一度ダウンロードしてください"
 
 msgid "There is no sound in this part"
-msgstr ""
+msgstr "この部分には音がありません"
 
 msgid "The parts of the song are in your files ({many})"
-msgstr ""
+msgstr "曲のパートはファイルにあります（{many}）"
 
 msgid "The parts of the song are in {name}, which is open now"
-msgstr ""
+msgstr "曲のパートは{name}にあり、今開いています"
 
 msgid "The clip with the song has changed, so its parts are only in your files"
-msgstr ""
+msgstr "曲のクリップが変更されたため、パートはファイルにのみあります"
 
 msgid "The song is split, its parts are under the clip"
-msgstr ""
+msgstr "曲を分離しました。パートはクリップの下にあります"
 
 # ---------- ui/strokes.rs ----------
 
@@ -15730,7 +15897,7 @@ msgid "Show {name} here, effects stay"
 msgstr "ここに{name}を表示、エフェクトは残る"
 
 msgid "Drop an edit on a clip with a picture"
-msgstr ""
+msgstr "エディットは映像のあるクリップにドロップしてください"
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "エフェクトは映像のあるクリップにドロップしてください"
@@ -15884,10 +16051,10 @@ msgstr "動画全体が縦型になりました。他のクリップは「フィ
 # ---------- ui/transcript.rs ----------
 
 msgid "Hide the jumps"
-msgstr ""
+msgstr "ジャンプを隠す"
 
 msgid "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are"
-msgstr ""
+msgstr "言葉を切った箇所で、映像が飛ばずに自然につながります。別のショット間のカットはそのままです"
 
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "編集を続けられます。完了するとここに文字が表示されます。"
@@ -17046,7 +17213,7 @@ msgid "in "
 msgstr "所要 "
 
 msgid " /s"
-msgstr ""
+msgstr " /秒"
 
 # ---------- model/emoji.rs ----------
 

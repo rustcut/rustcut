@@ -152,13 +152,13 @@ msgstr "File di folder ini sudah terlalu banyak."
 # ---------- audio/split.rs ----------
 
 msgid "The song could not be split: {e}"
-msgstr ""
+msgstr "Lagu tidak bisa dipisah: {e}"
 
 msgid "the graphics card is not responding"
 msgstr "kartu grafis tidak merespons"
 
 msgid "The song is not in the project any more"
-msgstr ""
+msgstr "Lagunya sudah tidak ada di proyek"
 
 # ---------- capture/film.rs ----------
 
@@ -174,7 +174,7 @@ msgstr "Layar tidak bisa direkam: {said}"
 # ---------- capture/hands.rs ----------
 
 msgid "The mouse and keys couldn't be recorded. {e}"
-msgstr ""
+msgstr "Mouse dan tombol tidak bisa direkam. {e}"
 
 # ---------- capture/mod.rs ----------
 
@@ -435,34 +435,34 @@ msgstr "{} menjadi lebih pendek saat sedang disalin"
 # ---------- exchange/mod.rs ----------
 
 msgid "Premiere Pro"
-msgstr ""
+msgstr "Premiere Pro"
 
 msgid "DaVinci Resolve"
-msgstr ""
+msgstr "DaVinci Resolve"
 
 msgid "Final Cut Pro"
-msgstr ""
+msgstr "Final Cut Pro"
 
 msgid "Another one (EDL)"
-msgstr ""
+msgstr "Lainnya (EDL)"
 
 msgid "In Premiere Pro, choose File, Import and open the new sequence."
-msgstr ""
+msgstr "Di Premiere Pro, pilih File, Import, lalu buka sequence baru."
 
 msgid "In DaVinci Resolve, choose File, Import, Timeline."
-msgstr ""
+msgstr "Di DaVinci Resolve, pilih File, Import, Timeline."
 
 msgid "In Final Cut Pro, choose File, Import, XML."
-msgstr ""
+msgstr "Di Final Cut Pro, pilih File, Import, XML."
 
 msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
-msgstr ""
+msgstr "Cari \"Import EDL\" di program satunya. Tiap track jadi daftar sendiri."
 
 msgid "Words under a beep. They can be heard again there"
-msgstr ""
+msgstr "Kata yang tertutup bip. Di sana bisa terdengar lagi"
 
 msgid "Files that aren't there"
-msgstr ""
+msgstr "File yang tidak ada"
 
 msgid "Effects"
 msgstr "Efek"
@@ -471,94 +471,94 @@ msgid "Masks"
 msgstr "Mask"
 
 msgid "Cutouts by another track"
-msgstr ""
+msgstr "Cutout memakai track lain"
 
 msgid "Shapes, colours and other pictures made in rustcut"
-msgstr ""
+msgstr "Bentuk, warna, dan gambar lain yang dibuat di rustcut"
 
 msgid "Adjustment layers"
-msgstr ""
+msgstr "Layer penyesuaian"
 
 msgid "360° views"
-msgstr ""
+msgstr "Tampilan 360°"
 
 msgid "Animations that do more than move, turn, scale or fade"
-msgstr ""
+msgstr "Animasi yang lebih dari sekadar geser, putar, skala, atau fade"
 
 msgid "Stretching in one direction"
-msgstr ""
+msgstr "Regangan ke satu arah"
 
 msgid "Mirroring"
-msgstr ""
+msgstr "Pencerminan"
 
 msgid "Blend modes"
-msgstr ""
+msgstr "Mode blend"
 
 msgid "Files that other programs read differently"
-msgstr ""
+msgstr "File yang dibaca berbeda oleh program lain"
 
 msgid "Changing speed. The clip gets its average speed"
-msgstr ""
+msgstr "Kecepatan yang berubah. Klip memakai kecepatan rata-ratanya"
 
 msgid "Long freeze frames. They move very slowly there"
-msgstr ""
+msgstr "Freeze frame panjang. Di sana bergerak sangat lambat"
 
 msgid "Titles"
-msgstr ""
+msgstr "Judul"
 
 msgid "The look of titles. Words, font, size and colour stay"
-msgstr ""
+msgstr "Gaya judul. Kata, font, ukuran, dan warna tetap"
 
 msgid "Special transitions. They become crossfades"
-msgstr ""
+msgstr "Transisi khusus. Jadi crossfade"
 
 msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
-msgstr ""
+msgstr "Crossfade yang frame di filenya kurang. Jadi lebih pendek atau jadi cut"
 
 msgid "Generated frames in slow motion"
-msgstr ""
+msgstr "Frame buatan di slow motion"
 
 msgid "Motion blur"
 msgstr "Motion blur"
 
 msgid "Position, size, rotation, crop and opacity"
-msgstr ""
+msgstr "Posisi, ukuran, rotasi, crop, dan opasitas"
 
 msgid "Compound clips"
-msgstr ""
+msgstr "Klip gabungan"
 
 msgid "Clips that are switched off, and hidden tracks"
-msgstr ""
+msgstr "Klip yang dimatikan dan track tersembunyi"
 
 msgid "Sound effects and repairs"
-msgstr ""
+msgstr "Efek suara dan perbaikan"
 
 msgid "Panning and changed channels"
-msgstr ""
+msgstr "Panning dan channel yang diubah"
 
 msgid "Volume and fades"
-msgstr ""
+msgstr "Volume dan fade"
 
 msgid "Volume above +12 dB. That's the most there"
-msgstr ""
+msgstr "Volume di atas +12 dB. Di sana mentok segitu"
 
 msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
-msgstr ""
+msgstr "Efek, ducking, panning, dan grup seluruh track, serta volume master"
 
 msgid "Switching cameras. Every cut keeps the camera it shows"
-msgstr ""
+msgstr "Ganti kamera. Tiap cut tetap memakai kamera yang ditampilkan"
 
 msgid "Other takes"
-msgstr ""
+msgstr "Take lain"
 
 msgid "Colours of clips and markers"
-msgstr ""
+msgstr "Warna klip dan marker"
 
 msgid "Music ends with the last frame, as in an export"
-msgstr ""
+msgstr "Musik berhenti di frame terakhir, seperti saat ekspor"
 
 msgid "Captions are saved as SRT files next to it"
-msgstr ""
+msgstr "Caption disimpan sebagai file SRT di sebelahnya"
 
 msgid "Master"
 msgstr "Master"
@@ -569,7 +569,7 @@ msgid "Clips"
 msgstr "Klip"
 
 msgid "There is not enough room in this folder. It takes about {:.1} GB"
-msgstr ""
+msgstr "Ruang di folder ini kurang. Butuh sekitar {:.1} GB"
 
 msgid "The timeline is empty, there is nothing to export yet."
 msgstr "Timeline kosong, belum ada yang bisa diekspor."
@@ -605,6 +605,117 @@ msgstr "waktunya tidak bisa dibaca"
 
 msgid "it is a drawing"
 msgstr "ini gambar, bukan teks"
+
+# ---------- export/copy/make.rs ----------
+
+msgid "Encoding the pictures at the cuts"
+msgstr "Meng-encode gambar di cut"
+
+msgid "Copying the pictures"
+msgstr "Menyalin gambar"
+
+# ---------- export/copy/mod.rs ----------
+
+msgid "A 360° video is always drawn anew."
+msgstr "Video 360° selalu dibuat ulang."
+
+msgid "The rustcut logo is switched on, see More."
+msgstr "Logo rustcut menyala, lihat Lebih banyak."
+
+msgid "Another resolution is chosen above."
+msgstr "Resolusi lain dipilih di atas."
+
+msgid "Another frame rate is chosen above."
+msgstr "Frame rate lain dipilih di atas."
+
+msgid "There is text over the video at {time}."
+msgstr "Ada teks di atas video pada {time}."
+
+msgid "Something lies over the video at {time}."
+msgstr "Ada sesuatu di atas video pada {time}."
+
+msgid "There is a gap at {time}."
+msgstr "Ada celah pada {time}."
+
+msgid "The picture at {time} doesn't come from a video file."
+msgstr "Gambar pada {time} bukan dari file video."
+
+msgid "There is a transition beside the clip at {time}."
+msgstr "Ada transisi di samping klip pada {time}."
+
+msgid "The clip at {time} has an effect."
+msgstr "Klip pada {time} memakai efek."
+
+msgid "The clip at {time} doesn't play at its usual speed."
+msgstr "Klip pada {time} tidak diputar dengan kecepatan normal."
+
+msgid "The clip at {time} is animated."
+msgstr "Klip pada {time} dianimasikan."
+
+msgid "The clip at {time} fades or is see-through."
+msgstr "Klip pada {time} memakai fade atau tembus pandang."
+
+msgid "The clip at {time} has a mask, a blend mode or empty areas."
+msgstr "Klip pada {time} punya mask, mode blend, atau area kosong."
+
+msgid "The clip at {time} was moved, scaled, turned or cropped."
+msgstr "Klip pada {time} sudah digeser, diskalakan, diputar, atau di-crop."
+
+msgid "The clip at {time} has comb lines, and rustcut removes them."
+msgstr "Klip pada {time} punya garis sisir, dan rustcut menghilangkannya."
+
+msgid "The file of the clip at {time} says something wrong about itself, and a copy would say it too."
+msgstr "File klip pada {time} memberi info yang salah tentang dirinya, dan salinannya juga akan begitu."
+
+msgid "The clip at {time} is {} x {} and the video {} x {}."
+msgstr "Klip pada {time} berukuran {} x {}, sedangkan video {} x {}."
+
+msgid "there is nothing to export"
+msgstr "tidak ada yang bisa diekspor"
+
+msgid "The clip at {time} has {} frames per second and the video {}."
+msgstr "Klip pada {time} punya {} frame per detik, sedangkan video {}."
+
+msgid "This computer can't encode {name} of this kind, so clips can only begin at its key frames, and some begin elsewhere."
+msgstr "Komputer ini tidak bisa meng-encode {name} jenis ini, jadi klip hanya bisa mulai di keyframe, dan sebagian mulai di tempat lain."
+
+msgid "{name} can only be cut at its key frames without loss, and some clips begin elsewhere."
+msgstr "{name} hanya bisa dipotong tanpa kehilangan kualitas di keyframe, dan sebagian klip mulai di tempat lain."
+
+msgid "Nearly everything would be encoded anyway: the clips are short, or their files have few places where a video can begin."
+msgstr "Hampir semuanya tetap akan di-encode: klipnya pendek, atau filenya hanya punya sedikit titik tempat video bisa mulai."
+
+msgid "{codec} can't be copied into this kind of file."
+msgstr "{codec} tidak bisa disalin ke jenis file ini."
+
+msgid "The pixels of the clip at {time} are not square."
+msgstr "Piksel klip pada {time} tidak persegi."
+
+msgid "The clip at {time} is {codec} and the first one {}."
+msgstr "Klip pada {time} memakai {codec}, sedangkan yang pertama {}."
+
+msgid "The clip at {time} was filmed with the camera turned another way than the first one."
+msgstr "Klip pada {time} direkam dengan posisi putar kamera yang beda dari yang pertama."
+
+msgid "The clip at {time} has other colours than the first one: {} and not {}."
+msgstr "Warna klip pada {time} beda dari yang pertama: {}, bukan {}."
+
+msgid "The clip at {time} was encoded in another way than the first one."
+msgstr "Klip pada {time} di-encode dengan cara lain dari yang pertama."
+
+# ---------- export/copy/packets.rs ----------
+
+msgid "This kind of file can't be taken apart. MP4, MOV, MKV and TS can."
+msgstr "Jenis file ini tidak bisa diurai. MP4, MOV, MKV, dan TS bisa."
+
+msgid "Its pictures don't say when they are shown."
+msgstr "Gambarnya tidak menyebutkan kapan harus ditampilkan."
+
+msgid "It could not be read to the end."
+msgstr "File tidak bisa dibaca sampai habis."
+
+msgid "{codec} can't be copied."
+msgstr "{codec} tidak bisa disalin."
 
 # ---------- export/encoders.rs ----------
 
@@ -724,6 +835,18 @@ msgstr "Efek ini ikut dari proyek dan tidak diizinkan di komputer ini, jadi tida
 msgid "These effects don't work here, so the export is missing them: {lost}"
 msgstr "Efek ini tidak jalan di sini, jadi tidak ada di hasil ekspor: {lost}"
 
+msgid "Looking at the files"
+msgstr "Memeriksa file"
+
+msgid "The copy of the pictures was not exact."
+msgstr "Salinan gambarnya tidak persis."
+
+msgid "Clips begin or end up to {off:.1} s away from where they were cut, so that they could be copied."
+msgstr "Awal atau akhir klip bergeser sampai {off:.1} dtk dari titik potongnya, supaya bisa disalin."
+
+msgid "The pictures were encoded and not copied. {why}"
+msgstr "Gambar di-encode, bukan disalin. {why}"
+
 msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "\"Tanpa latar\" perlu unduhan dulu sebelum bisa menemukan orang. Tombolnya ada di detail klip, di bagian Efek"
 
@@ -756,9 +879,6 @@ msgstr "file dengan nama ini sudah terlalu banyak"
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "videonya sudah ditulis, tapi file-nya tidak bisa diberi nama: {why}. Ada di {}"
-
-msgid "there is nothing to export"
-msgstr "tidak ada yang bisa diekspor"
 
 msgid "This part of the video has no captions, or not in every language."
 msgstr "Bagian video ini tidak punya caption, atau tidak dalam semua bahasa."
@@ -807,6 +927,9 @@ msgstr "Menyelesaikan file"
 
 msgid "no message"
 msgstr "tidak ada pesan"
+
+msgid "Checking the file"
+msgstr "Memeriksa file"
 
 msgid "Pictures don't store a speed: open them at {fps} frames per second. They have no sound."
 msgstr "Gambar tidak menyimpan kecepatan: buka pada {fps} frame per detik. Tidak ada suaranya."
@@ -867,13 +990,13 @@ msgid "Finds what you click on in a video, and follows it"
 msgstr "Menemukan benda yang kamu klik di video, lalu melacaknya"
 
 msgid "Stem Fission, by Meta, file 1 of 2"
-msgstr ""
+msgstr "Stem Fission, dari Meta, file 1 dari 2"
 
 msgid "Splits a song into voice, drums, bass and the rest"
-msgstr ""
+msgstr "Memisah lagu jadi vokal, drum, bass, dan sisanya"
 
 msgid "Stem Fission, by Meta, file 2 of 2"
-msgstr ""
+msgstr "Stem Fission, dari Meta, file 2 dari 2"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "Jendela rustcut lain sedang mengunduhnya"
@@ -1061,7 +1184,7 @@ msgid "Computer"
 msgstr "Komputer"
 
 msgid "Keys"
-msgstr ""
+msgstr "Tombol"
 
 msgid "Slot"
 msgstr "Slot"
@@ -1074,13 +1197,13 @@ msgstr "Bass"
 
 msgctxt "name"
 msgid "Rest"
-msgstr ""
+msgstr "Sisanya"
 
 msgid "Rest"
 msgstr "Sisa"
 
 msgid "Highlight"
-msgstr ""
+msgstr "Highlight"
 
 msgid "Highlights"
 msgstr "Highlight"
@@ -1381,28 +1504,28 @@ msgid "Credits"
 msgstr "Kredit"
 
 msgid "Rush in"
-msgstr ""
+msgstr "Terjang"
 
 msgid "Whirl"
-msgstr ""
+msgstr "Pusaran"
 
 msgid "Elastic"
 msgstr "Elastic"
 
 msgid "Swing in 3D"
-msgstr ""
+msgstr "Ayun 3D"
 
 msgid "Tumble"
-msgstr ""
+msgstr "Guling"
 
 msgid "Fly in 3D"
-msgstr ""
+msgstr "Terbang 3D"
 
 msgid "Hang"
-msgstr ""
+msgstr "Gantung"
 
 msgid "Cut-out"
-msgstr ""
+msgstr "Cut-out"
 
 msgid "Blinds"
 msgstr "Blinds"
@@ -1411,46 +1534,46 @@ msgid "Dissolve"
 msgstr "Dissolve"
 
 msgid "Letters blur"
-msgstr ""
+msgstr "Huruf blur"
 
 msgid "Letters flip"
-msgstr ""
+msgstr "Huruf balik"
 
 msgid "Letters slam"
-msgstr ""
+msgstr "Huruf hantam"
 
 msgid "Letters hang"
-msgstr ""
+msgstr "Huruf gantung"
 
 msgid "Letters glitch"
-msgstr ""
+msgstr "Huruf glitch"
 
 msgid "With cursor"
-msgstr ""
+msgstr "Dengan kursor"
 
 msgid "Headbang"
-msgstr ""
+msgstr "Headbang"
 
 msgid "Zoom in steps"
-msgstr ""
+msgstr "Zoom bertahap"
 
 msgid "Rocking"
-msgstr ""
+msgstr "Goyang"
 
 msgid "Circle"
 msgstr "Lingkaran"
 
 msgid "Stop motion"
-msgstr ""
+msgstr "Stop motion"
 
 msgid "Turning card"
-msgstr ""
+msgstr "Kartu putar"
 
 msgid "Word by word"
 msgstr "Kata demi kata"
 
 msgid "Letter wave"
-msgstr ""
+msgstr "Huruf ombak"
 
 # ---------- model/automation.rs ----------
 
@@ -1778,175 +1901,175 @@ msgstr "Pegas"
 # ---------- model/edits.rs ----------
 
 msgid "Beat zoom"
-msgstr ""
+msgstr "Zoom beat"
 
 msgid "Punches in on the beat, with a little shake"
-msgstr ""
+msgstr "Nge-punch di beat, dengan sedikit guncangan"
 
 msgid "punch pulse bounce kick amv phonk montage"
-msgstr ""
+msgstr "punch pulse denyut bounce mantul kick jedag jedug amv phonk montage"
 
 msgid "Velocity"
-msgstr ""
+msgstr "Velocity"
 
 msgid "Fast, slow on the beat, and fast again"
-msgstr ""
+msgstr "Cepat, melambat di beat, lalu cepat lagi"
 
 msgid "speed ramp slow motion smooth twixtor amv montage edit"
-msgstr ""
+msgstr "speed ramp velocity slow motion slowmo halus smooth twixtor amv montage edit jj"
 
 msgid "Heavy hit"
-msgstr ""
+msgstr "Hantaman keras"
 
 msgid "Almost stands still, then slams in with a flash"
-msgstr ""
+msgstr "Nyaris diam, lalu menghantam dengan flash"
 
 msgid "impact slam freeze flash shake drop anime amv"
-msgstr ""
+msgstr "impact hantam freeze flash kilat guncang shake drop anime amv"
 
 msgid "Phonk"
-msgstr ""
+msgstr "Phonk"
 
 msgid "Dark and grainy, glows and shakes with the kick"
-msgstr ""
+msgstr "Gelap dan berbintik, menyala dan berguncang ikut kick"
 
 msgid "drift car bass kick contrast night gym edit"
-msgstr ""
+msgstr "drift mobil bass kick kontras malam gym edit"
 
 msgid "Flashes"
 msgstr "Kilatan"
 
 msgid "A flash of light on the beat. Fast ones are hard on some eyes"
-msgstr ""
+msgstr "Kilatan cahaya di beat. Yang cepat bisa berat untuk sebagian mata"
 
 msgid "strobe white light blink club rave party"
-msgstr ""
+msgstr "strobo strobe cahaya putih kedip club rave pesta"
 
 msgid "Bass shake"
-msgstr ""
+msgstr "Guncang bass"
 
 msgid "Shakes as strong as the bass is loud"
-msgstr ""
+msgstr "Berguncang sekeras bass-nya"
 
 msgid "sub 808 speaker low rumble dubstep drum"
-msgstr ""
+msgstr "sub 808 speaker rendah gemuruh dubstep drum jedag jedug"
 
 msgid "Glitch drop"
-msgstr ""
+msgstr "Glitch drop"
 
 msgid "The picture breaks on the beat and comes back"
-msgstr ""
+msgstr "Gambar pecah di beat lalu kembali"
 
 msgid "digital broken datamosh error cyber rgb"
-msgstr ""
+msgstr "digital rusak datamosh error cyber rgb"
 
 msgid "Neon pulse"
-msgstr ""
+msgstr "Denyut neon"
 
 msgid "Glowing outlines light up on the beat"
-msgstr ""
+msgstr "Garis tepi menyala di beat"
 
 msgid "outline edges glow cyber trace light lines"
-msgstr ""
+msgstr "garis tepi outline glow nyala cyber jiplak cahaya"
 
 msgid "Comic hit"
-msgstr ""
+msgstr "Hantaman komik"
 
 msgid "Turns into a printed comic for a moment"
-msgstr ""
+msgstr "Sesaat jadi komik cetak"
 
 msgid "manga anime impact frame halftone cartoon pop art"
-msgstr ""
+msgstr "manga anime impact frame halftone kartun pop art"
 
 msgid "Slows down, closes in and sends out a ring"
-msgstr ""
+msgstr "Melambat, mendekat, lalu memancarkan cincin"
 
 msgid "kill gaming headshot clutch moment sport goal slow motion"
-msgstr ""
+msgstr "kill game headshot clutch momen olahraga gol slow motion slowmo"
 
 msgid "Build-up"
-msgstr ""
+msgstr "Build-up"
 
 msgid "Closes in more and more until the beat lets go"
-msgstr ""
+msgstr "Makin lama makin dekat sampai beat-nya lepas"
 
 msgid "riser tension drop suspense trap"
-msgstr ""
+msgstr "riser tegang drop suspense trap"
 
 msgid "Smooth zoom"
-msgstr ""
+msgstr "Zoom halus"
 
 msgid "Flies from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "Terbang dari satu klip ke berikutnya. Pasang di beberapa sekaligus"
 
 msgid "transition seamless travel cut flow in out"
-msgstr ""
+msgstr "transisi mulus seamless travel cut flow masuk keluar"
 
 msgid "Smooth slide"
-msgstr ""
+msgstr "Geser halus"
 
 msgid "Whips from one clip to the next. Put it on several at once"
-msgstr ""
+msgstr "Menyapu dari satu klip ke berikutnya. Pasang di beberapa sekaligus"
 
 msgid "whip pan transition swipe seamless travel cut"
-msgstr ""
+msgstr "whip pan transisi swipe usap mulus seamless travel cut"
 
 msgid "Smooth spin"
-msgstr ""
+msgstr "Putar halus"
 
 msgid "Spins from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "Berputar dari satu klip ke berikutnya. Pasang di beberapa sekaligus"
 
 msgid "rotate roll transition seamless travel cut"
-msgstr ""
+msgstr "rotasi putar roll transisi mulus seamless travel cut"
 
 msgid "Dreamy slow"
-msgstr ""
+msgstr "Lambat syahdu"
 
 msgid "Half as fast, soft and warm"
-msgstr ""
+msgstr "Setengah kecepatan, lembut dan hangat"
 
 msgid "slow motion romantic wedding memory soft bloom aesthetic"
-msgstr ""
+msgstr "slow motion slowmo romantis nikahan kenangan lembut bloom aesthetic estetik"
 
 msgid "Old camera"
-msgstr ""
+msgstr "Kamera jadul"
 
 msgid "Worn film that flickers and won't sit still"
-msgstr ""
+msgstr "Film usang yang berkedip dan tidak mau diam"
 
 msgid "super 8 vintage retro film 70s memory vhs camcorder"
-msgstr ""
+msgstr "super 8 vintage retro jadul film 70an kenangan vhs camcorder"
 
 msgid "Photo move"
-msgstr ""
+msgstr "Gerak foto"
 
 msgid "Slow moves that bring a slideshow of photos to life"
-msgstr ""
+msgstr "Gerakan pelan yang menghidupkan slideshow foto"
 
 msgid "ken burns slideshow pan zoom pictures album memories"
-msgstr ""
+msgstr "ken burns slideshow pan zoom foto gambar album kenangan"
 
 msgid "Floating card"
-msgstr ""
+msgstr "Kartu melayang"
 
 msgid "A card that turns in front of its own blur"
-msgstr ""
+msgstr "Kartu yang berputar di depan blur-nya sendiri"
 
 msgid "3d tilt frame rounded photo showcase product"
-msgstr ""
+msgstr "3d miring bingkai sudut bulat foto pamer produk"
 
 msgid "Title slam"
-msgstr ""
+msgstr "Hantam judul"
 
 msgid "For a title: slams in, shakes, and glows with the beat"
-msgstr ""
+msgstr "Untuk judul: menghantam masuk, berguncang, dan menyala ikut beat"
 
 msgid "intro text logo impact trailer opener"
-msgstr ""
+msgstr "intro teks logo impact trailer opening pembuka"
 
 msgid "edit edits combo preset beat"
-msgstr ""
+msgstr "edit edits combo preset beat"
 
 # ---------- model/effect.rs ----------
 
@@ -2317,10 +2440,10 @@ msgid "Distort"
 msgstr "Distorsi"
 
 msgid "Zoom and shake"
-msgstr ""
+msgstr "Zoom dan guncang"
 
 msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
-msgstr ""
+msgstr "kamera guncang shake punch gempa handheld impact zoom geser tepi cermin ubin gerak"
 
 msgid "Zoom"
 msgstr "Zoom"
@@ -2427,54 +2550,54 @@ msgid "Bottom left"
 msgstr "Kiri bawah"
 
 msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
-msgstr ""
+msgstr "cermin segitiga pola simetri trippy psikedelik mandala visual vj loop"
 
 msgid "Edges"
-msgstr ""
+msgstr "Tepi"
 
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
-msgstr ""
+msgstr "Untuk edits"
 
 msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
-msgstr ""
+msgstr "kamera gempa guncang handheld wiggle getar gemetar bass gemuruh edit amv phonk montage impact jedag jedug"
 
 msgid "Hits"
 msgstr "Hentakan"
 
 msgid "Lens zoom"
-msgstr ""
+msgstr "Zoom lensa"
 
 msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
-msgstr ""
+msgstr "punch beat zoom aberasi kromatik fisheye cembung pinggiran warna velocity edit amv phonk montage"
 
 msgid "Fringe"
-msgstr ""
+msgstr "Fringe"
 
 msgid "Ghost zoom"
-msgstr ""
+msgstr "Zoom hantu"
 
 msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
-msgstr ""
+msgstr "soul out roh keluar gema salinan skala denyut beat detak jantung transparan dobel edit amv phonk montage tiktok"
 
 msgid "Grows by"
-msgstr ""
+msgstr "Membesar"
 
 msgid "Flash"
 msgstr "Flash"
 
 msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
-msgstr ""
+msgstr "strobo kedip cahaya putih beat petir flicker kamera foto invert edit amv phonk montage"
 
 msgid "Plain colour"
-msgstr ""
+msgstr "Warna polos"
 
 msgid "Impact"
-msgstr ""
+msgstr "Impact"
 
 msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
-msgstr ""
+msgstr "frame anime hantam punch hitam putih invert negatif manga freeze berantem beat edit amv phonk montage"
 
 msgid "Paper"
 msgstr "Kertas"
@@ -2486,13 +2609,13 @@ msgid "Speed lines"
 msgstr "Garis kecepatan"
 
 msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
-msgstr ""
+msgstr "anime manga aksi fokus speed lines garis zoom radial komik lari cepat edit amv montage"
 
 msgid "Amount"
 msgstr "Jumlah"
 
 msgid "Free middle"
-msgstr ""
+msgstr "Tengah bersih"
 
 msgid "Thickness"
 msgstr "Ketebalan"
@@ -2501,13 +2624,13 @@ msgid "To the middle"
 msgstr "Ke tengah"
 
 msgid "To both sides"
-msgstr ""
+msgstr "Ke dua sisi"
 
 msgid "Motion tile"
-msgstr ""
+msgstr "Motion tile"
 
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
-msgstr ""
+msgstr "cermin ubin ulang scroll roll geser whip offset bungkus grid edit amv montage"
 
 msgid "Direction"
 msgstr "Arah"
@@ -2564,10 +2687,10 @@ msgid "Mirrored"
 msgstr "Dicerminkan"
 
 msgid "Panels"
-msgstr ""
+msgstr "Panel"
 
 msgid "split screen comic triptych collage strips parts multi edit amv montage"
-msgstr ""
+msgstr "split screen layar terbagi komik triptych kolase potongan bagian multi edit amv montage"
 
 msgid "Number"
 msgstr "Jumlah"
@@ -2579,22 +2702,22 @@ msgid "Slant"
 msgstr "Kemiringan"
 
 msgid "Slices"
-msgstr ""
+msgstr "Irisan"
 
 msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
-msgstr ""
+msgstr "strip melayang garis potong offset cermin geser pita kaca edit amv montage"
 
 msgid "Shadow"
 msgstr "Bayangan"
 
 msgid "Zoom tunnel"
-msgstr ""
+msgstr "Terowongan zoom"
 
 msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
-msgstr ""
+msgstr "tanpa ujung zoom tak terbatas droste feedback loop rekursi hipnotis trippy edit"
 
 msgid "Next size"
-msgstr ""
+msgstr "Ukuran berikut"
 
 # ---------- model/effects/glitch.rs ----------
 
@@ -2650,19 +2773,19 @@ msgid "Colour split"
 msgstr "Pisah warna"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
-msgstr ""
+msgstr "glitch rusak error strip sobek rgb split cyberpunk hacker lompat edit amv phonk montage"
 
 msgid "Strips"
 msgstr "Strip"
 
 msgid "Pixel sort"
-msgstr ""
+msgstr "Pixel sort"
 
 msgid "sort melt drip stretch streaks datamosh art glitch edit"
-msgstr ""
+msgstr "sort urut leleh tetes regang coretan datamosh art glitch edit"
 
 msgid "Sorts"
-msgstr ""
+msgstr "Yang diurut"
 
 msgid "What is bright"
 msgstr "Yang terang"
@@ -2812,43 +2935,43 @@ msgid "Neon"
 msgstr "Neon"
 
 msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
-msgstr ""
+msgstr "tepi garis outline glow nyala tron cyberpunk tabung kontur cahaya listrik edit amv phonk"
 
 msgid "Picture"
 msgstr "Gambar"
 
 msgid "Changing"
-msgstr ""
+msgstr "Berubah-ubah"
 
 msgid "Of the picture"
-msgstr ""
+msgstr "Dari gambar"
 
 msgid "Light streaks"
-msgstr ""
+msgstr "Garis cahaya"
 
 msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
-msgstr ""
+msgstr "anamorphic lens flare kilau garis biru horizontal sinematik sci-fi lampu film"
 
 msgid "Sparkle"
-msgstr ""
+msgstr "Kerlip"
 
 msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
-msgstr ""
+msgstr "bintang glitter kilau berlian bling kelap kelip ajaib mengkilap cantik edit"
 
 msgid "Film burn"
 msgstr "Film burn"
 
 msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
-msgstr ""
+msgstr "light leak api oranye merah overlay 8mm 16mm super 8 rol vintage edit"
 
 msgid "Mouse highlight"
-msgstr ""
+msgstr "Sorot mouse"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
-msgstr ""
+msgstr "kursor klik pointer cincin lingkaran sorot tutorial rekam layar"
 
 msgid "Click"
-msgstr ""
+msgstr "Klik"
 
 msgid "Ring"
 msgstr "Cincin"
@@ -2962,88 +3085,88 @@ msgstr "deflicker berkedip lampu timelapse eksposur naik turun"
 # ---------- model/effects/screens.rs ----------
 
 msgid "Screens"
-msgstr ""
+msgstr "Layar"
 
 msgid "Camcorder"
-msgstr ""
+msgstr "Camcorder"
 
 msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
-msgstr ""
+msgstr "rec rekam kamera layar overlay viewfinder keamanan cctv pengawas hp video rumahan 90an vlog timecode"
 
 msgid "Security camera"
-msgstr ""
+msgstr "Kamera CCTV"
 
 msgid "Viewfinder"
-msgstr ""
+msgstr "Viewfinder"
 
 msgid "Writing"
-msgstr ""
+msgstr "Tulisan"
 
 msgid "Night vision"
-msgstr ""
+msgstr "Night vision"
 
 msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
-msgstr ""
+msgstr "hijau teropong nvg gelap militer tentara pemburu horor hantu inframerah gameplay"
 
 msgid "View"
 msgstr "Tampilan"
 
 msgid "Whole picture"
-msgstr ""
+msgstr "Seluruh gambar"
 
 msgid "One tube"
-msgstr ""
+msgstr "Satu tabung"
 
 msgid "Two tubes"
-msgstr ""
+msgstr "Dua tabung"
 
 msgid "Thermal"
-msgstr ""
+msgstr "Termal"
 
 msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
-msgstr ""
+msgstr "kamera panas inframerah predator hangat dingin suhu pelangi flir penglihatan"
 
 msgid "Iron"
-msgstr ""
+msgstr "Besi"
 
 msgid "Rainbow"
-msgstr ""
+msgstr "Pelangi"
 
 msgid "White is hot"
-msgstr ""
+msgstr "Putih = panas"
 
 msgid "Old computer"
-msgstr ""
+msgstr "Komputer jadul"
 
 msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
-msgstr ""
+msgstr "dither pixel 8 bit 16 bit retro game konsol palet gimbot dos 80an 90an arcade lofi"
 
 msgid "Green handheld"
-msgstr ""
+msgstr "Gimbot hijau"
 
 msgid "Sixteen"
-msgstr ""
+msgstr "Enam belas"
 
 msgid "Pink and cyan"
-msgstr ""
+msgstr "Pink dan cyan"
 
 msgid "Black and white"
 msgstr "Hitam putih"
 
 msgid "Amber"
-msgstr ""
+msgstr "Amber"
 
 msgid "Dots"
 msgstr "Titik"
 
 msgid "letters text art characters code matrix hacker terminal numbers digits"
-msgstr ""
+msgstr "huruf seni teks ascii karakter kode matrix hacker terminal angka digit"
 
 msgid "Made of"
-msgstr ""
+msgstr "Terbuat dari"
 
 msgid "0 and 1"
-msgstr ""
+msgstr "0 dan 1"
 
 msgid "Movement"
 msgstr "Pergerakan"
@@ -3198,16 +3321,16 @@ msgid "Shades"
 msgstr "Tingkat warna"
 
 msgid "Manga"
-msgstr ""
+msgstr "Manga"
 
 msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
-msgstr ""
+msgstr "anime tinta komik hitam putih gambar screentone titik garis sketsa edit amv"
 
 msgid "Paper cut"
-msgstr ""
+msgstr "Guntingan kertas"
 
 msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
-msgstr ""
+msgstr "cut-out cutout stiker kolase gunting garis putih foto cetak stop motion scrapbook polaroid edit"
 
 msgid "Border"
 msgstr "Bingkai"
@@ -3216,13 +3339,13 @@ msgid "Uneven"
 msgstr "Ketidakrataan"
 
 msgid "Wobble"
-msgstr ""
+msgstr "Goyah"
 
 msgid "Colour wave"
-msgstr ""
+msgstr "Ombak warna"
 
 msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
-msgstr ""
+msgstr "duotone gradient map dua warna tint psikedelik vaporwave synthwave pink biru edit phonk"
 
 # ---------- model/effects/time.rs ----------
 
@@ -3272,10 +3395,10 @@ msgid "Clouds"
 msgstr "Awan"
 
 msgid "Colour trails"
-msgstr ""
+msgstr "Jejak warna"
 
 msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
-msgstr ""
+msgstr "jejak gerak trail hantu dance joget neon pelangi bayangan gerakan light painting gema edit amv"
 
 msgid "Two colours"
 msgstr "Dua warna"
@@ -3307,10 +3430,10 @@ msgid "crossfade fade blend soft"
 msgstr "crossfade fade blend halus lembut melebur campur"
 
 msgid "Morph cut"
-msgstr ""
+msgstr "Morph cut"
 
 msgid "smooth cut flow jump interview talking hide seamless face"
-msgstr ""
+msgstr "cut halus flow lompat jump cut wawancara bicara sembunyikan mulus wajah"
 
 msgid "Through black"
 msgstr "Lewat hitam"
@@ -3961,10 +4084,10 @@ msgid "A text can have up to 2000 parts that look different"
 msgstr "Satu teks maksimal punya 2000 bagian dengan tampilan berbeda"
 
 msgid "A recording can have up to 500000 movements of the mouse"
-msgstr ""
+msgstr "Satu rekaman bisa memuat sampai 500000 gerakan mouse"
 
 msgid "A recording can have up to 100000 clicks or keys"
-msgstr ""
+msgstr "Satu rekaman bisa memuat sampai 100000 klik atau tombol"
 
 msgid "The script can have up to 200000 characters"
 msgstr "Naskah maksimal berisi 200000 karakter"
@@ -4799,7 +4922,7 @@ msgid "both ends distance between"
 msgstr "kedua ujung jarak antara"
 
 msgid "Dashed arrow"
-msgstr "Panah putus"
+msgstr "Panah putus-putus"
 
 msgid "dotted line point way route"
 msgstr "garis titik tunjuk jalan rute"
@@ -6008,13 +6131,13 @@ msgid "Changed the material to {}"
 msgstr "Ganti material jadi {}"
 
 msgid "Took the edit off {}"
-msgstr ""
+msgstr "Edit dilepas: {}"
 
 msgid "Put {} on {{}}"
-msgstr ""
+msgstr "\"{}\" dipasang di {{}}"
 
 msgid "Changed the edit of {}"
-msgstr ""
+msgstr "Edit diubah: {}"
 
 msgid "Changed the speed of {}"
 msgstr "Ubah kecepatan {}"
@@ -6299,10 +6422,10 @@ msgid "Clips follow the main track: off"
 msgstr "Klip mengikuti track utama: mati"
 
 msgid "Hid the jumps"
-msgstr ""
+msgstr "Lompatan disembunyikan"
 
 msgid "Let the cuts jump again"
-msgstr ""
+msgstr "Cut dibiarkan melompat lagi"
 
 msgid "The video ends with the last sound"
 msgstr "Video berakhir di suara terakhir"
@@ -6905,7 +7028,7 @@ msgid "Collect files"
 msgstr "Kumpulkan file"
 
 msgid "Timeline for another editor"
-msgstr ""
+msgstr "Timeline untuk editor lain"
 
 msgid "Import media"
 msgstr "Impor media"
@@ -7035,7 +7158,7 @@ msgid "Split at scene changes"
 msgstr "Split di pergantian adegan"
 
 msgid "Find highlights"
-msgstr ""
+msgstr "Cari highlight"
 
 msgid "Trim start to playhead"
 msgstr "Trim awal sampai playhead"
@@ -7047,7 +7170,7 @@ msgid "Freeze frame"
 msgstr "Freeze frame"
 
 msgid "Hide the jump at the selected cuts"
-msgstr ""
+msgstr "Sembunyikan lompatan di cut terpilih"
 
 msgid "Speed curve on the clip"
 msgstr "Kurva kecepatan di klip"
@@ -7068,7 +7191,7 @@ msgid "Separate left and right"
 msgstr "Pisahkan kiri dan kanan"
 
 msgid "Split the song"
-msgstr ""
+msgstr "Pisah lagu"
 
 msgid "Ungroup"
 msgstr "Bubarkan grup"
@@ -7407,7 +7530,7 @@ msgid "auto automatic captions subtitles transcribe transcript recognition recog
 msgstr "otomatis auto caption subtitle transkripsi transkrip pengenalan suara whisper vokal teks"
 
 msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
-msgstr ""
+msgstr "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf tukar kirim ke round trip conform ekspor proyek"
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "arsip salin kumpulkan kemas konsolidasi backup cadangan media komputer lain"
@@ -7485,7 +7608,7 @@ msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "deteksi adegan shot deteksi potong video jadi otomatis"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
-msgstr ""
+msgstr "highlight momen terbaik stream vod twitch shorts klip pendek reels tiktok vertikal keras lucu auto otomatis ai"
 
 msgid "razor knife scissors tool"
 msgstr "silet pisau gunting alat cutter"
@@ -7503,7 +7626,7 @@ msgid "hold still stop"
 msgstr "tahan diam berhenti freeze beku"
 
 msgid "morph cut smooth flow jump cut interview seamless"
-msgstr ""
+msgstr "morph cut halus mulus flow jump cut wawancara transisi"
 
 msgid "time remapping ramp velocity slow motion"
 msgstr "time remapping ramp velocity slow motion gerak lambat"
@@ -7521,7 +7644,7 @@ msgid "audio channels unlink"
 msgstr "channel audio unlink lepas"
 
 msgid "stems separate voice vocals music instrumental karaoke acapella remove singing"
-msgstr ""
+msgstr "stem pisah suara vokal musik instrumental karaoke acapella hapus nyanyian"
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "audition pemilih take alternatif versi tumpuk terbaik coba"
@@ -7870,7 +7993,7 @@ msgid "could not open the window: {e}"
 msgstr "tidak bisa membuka jendela: {e}"
 
 msgid "Switch it off"
-msgstr ""
+msgstr "Matikan"
 
 msgid "Turn the magnet off"
 msgstr "Matikan magnet"
@@ -8346,13 +8469,13 @@ msgid "My video"
 msgstr "Videoku"
 
 msgid "Or"
-msgstr ""
+msgstr "Atau"
 
 msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
-msgstr ""
+msgstr "Untuk lanjut di Premiere Pro, DaVinci Resolve, Final Cut Pro, atau program lain. Yang dikirim cut kamu, bukan video jadi"
 
 msgid "Making files of clips: {} of {}"
-msgstr ""
+msgstr "Membuat file klip: {} dari {}"
 
 msgid "{} of {} copied"
 msgstr "{} dari {} disalin"
@@ -8361,16 +8484,16 @@ msgid "Looking at the files..."
 msgstr "Memeriksa file..."
 
 msgid "You can go on working. What you change now is not in it."
-msgstr ""
+msgstr "Kamu bisa lanjut kerja. Yang diubah sekarang tidak ikut."
 
 msgid "The timeline is ready."
-msgstr ""
+msgstr "Timeline sudah siap."
 
 msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
-msgstr ""
+msgstr "Program lain melanjutkan cut, track, suara, dan keyframe kamu. File kamu tetap seperti semula."
 
 msgid "For"
-msgstr ""
+msgstr "Untuk"
 
 msgctxt "in the video"
 msgid "Name"
@@ -8390,49 +8513,49 @@ msgid "Change"
 msgstr "Ubah"
 
 msgid "Copy the media too, into one folder with the timeline"
-msgstr ""
+msgstr "Salin juga medianya, ke satu folder bersama timeline"
 
 msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
-msgstr ""
+msgstr "Untuk memindahkan semuanya ke komputer lain. Tanpa ini, timeline menunjuk ke file di tempatnya sekarang"
 
 msgid "Make video files of clips that would look different"
-msgstr ""
+msgstr "Buat file video dari klip yang bakal terlihat beda"
 
 msgid "They look and sound as they do here, but their effects can't be changed there any more"
-msgstr ""
+msgstr "Tampilan dan suaranya sama seperti di sini, tapi efeknya tidak bisa diubah lagi di sana"
 
 msgid "1 clip, about {size}"
-msgstr ""
+msgstr "1 klip, sekitar {size}"
 
 msgid "{n} clips, about {size}"
-msgstr ""
+msgstr "{n} klip, sekitar {size}"
 
 msgid "Titles too"
-msgstr ""
+msgstr "Judul juga"
 
 msgid "Without this they are text you can still edit, in a plainer look"
-msgstr ""
+msgstr "Tanpa ini judul tetap teks yang bisa diedit, dengan gaya lebih polos"
 
 msgid "Looking at the timeline..."
-msgstr ""
+msgstr "Memeriksa timeline..."
 
 msgid "Give it a name."
-msgstr ""
+msgstr "Beri nama dulu."
 
 msgid "There is no folder with this name. Click Change to choose one."
 msgstr "Tidak ada folder bernama ini. Klik Ubah untuk memilih satu."
 
 msgid "Save timeline"
-msgstr ""
+msgstr "Simpan timeline"
 
 msgid "Cancel"
 msgstr "Batal"
 
 msgid "Everything on the timeline goes along."
-msgstr ""
+msgstr "Semua yang ada di timeline ikut."
 
 msgid "Not everything goes along:"
-msgstr ""
+msgstr "Tidak semuanya ikut:"
 
 msgid "{first} and {more} more"
 msgstr "{first} dan {more} lagi"
@@ -8546,6 +8669,9 @@ msgstr "GIF panjang jadi sangat besar dan butuh banyak memori. Sebaiknya tandai 
 msgid "The folder will be called {}."
 msgstr "Foldernya akan dinamai {}."
 
+msgid "Copied pictures are as large as in their files."
+msgstr "Gambar salinan berukuran sama seperti di filenya."
+
 msgid "The actual size depends on what is in the video."
 msgstr "Ukuran sebenarnya tergantung isi videonya."
 
@@ -8641,6 +8767,12 @@ msgstr "Terbaik"
 
 msgid "Hard to tell from the original, large file"
 msgstr "Sulit dibedakan dari aslinya, file besar"
+
+msgid "Original"
+msgstr "Asli"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "Menyalin gambar dari klip yang hanya dipotong, tanpa kehilangan kualitas dan jauh lebih cepat"
 
 msgid "Format"
 msgstr "Format"
@@ -8878,6 +9010,44 @@ msgstr "Salin pesan"
 
 msgid "Copied"
 msgstr "Disalin"
+
+# ---------- ui/export/original.rs ----------
+
+msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
+msgstr "Klipmu hanya dipotong. \"Asli\" menyalinnya, tanpa kehilangan kualitas dan jauh lebih cepat."
+
+msgid "No loss and much faster. Every picture is copied."
+msgstr "Kualitas utuh dan jauh lebih cepat. Semua gambar disalin."
+
+msgid "No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "Kualitas utuh dan jauh lebih cepat. Hanya {anew} dari {all} gambar, tepat di cut, yang di-encode."
+
+msgid "No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "Kualitas utuh dan lebih cepat. {anew} dari {all} gambar, tepat di cut, di-encode."
+
+msgid "The video stays {codec}."
+msgstr "Video tetap {codec}."
+
+msgid "The video stays HDR."
+msgstr "Video tetap HDR."
+
+msgid "Clips may begin a little earlier"
+msgstr "Klip boleh mulai sedikit lebih awal"
+
+msgid "Up to {:.1} s, where a key frame is."
+msgstr "Sampai {:.1} dtk, di tempat keyframe berada."
+
+msgid "So it is encoded in the best quality instead."
+msgstr "Jadi sebagai gantinya di-encode dengan kualitas terbaik."
+
+msgid "Copy it and let clips begin up to {off:.1} s earlier"
+msgstr "Salin dan biarkan klip mulai sampai {off:.1} dtk lebih awal"
+
+msgid "What comes after them makes room, so nothing is lost. Music under them stays where it is"
+msgstr "Yang ada sesudahnya bergeser memberi ruang, jadi tidak ada yang hilang. Musik di bawahnya tetap di tempat"
+
+msgid "Show the place"
+msgstr "Tunjukkan tempatnya"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9155,7 +9325,7 @@ msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "File masih disalin. Tunggu dulu, atau hentikan itu dulu"
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
-msgstr ""
+msgstr "Timeline masih ditulis. Tunggu, atau hentikan dulu"
 
 msgid "An export is still running"
 msgstr "Ekspor masih berjalan"
@@ -9479,151 +9649,151 @@ msgstr "Dari file. Mungkin tidak boleh disebarkan, jadi proyek hanya mengingat n
 # ---------- ui/highlights.rs ----------
 
 msgid "Select a long recording first, on the timeline or in the library"
-msgstr ""
+msgstr "Pilih dulu rekaman panjang, di timeline atau di library"
 
 msgid "{} is missing"
-msgstr ""
+msgstr "{} tidak ada"
 
 msgid "Stop looking for highlights"
-msgstr ""
+msgstr "Berhenti mencari highlight"
 
 msgid "Highlights {percent}%"
-msgstr ""
+msgstr "Highlight {percent}%"
 
 msgid "Show the window again"
-msgstr ""
+msgstr "Tampilkan jendela lagi"
 
 msgid "Highlights are ready"
-msgstr ""
+msgstr "Highlight sudah siap"
 
 msgid "Listening and looking"
-msgstr ""
+msgstr "Mendengar dan melihat"
 
 msgid "{} left"
 msgstr "Sisa {}"
 
 msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
-msgstr ""
+msgstr "Mencari momen yang lebih keras atau lebih ramai dari bagian lain rekaman. Isinya tidak dipahami, jadi cek satu per satu."
 
 msgid "You can close this window and keep editing, the bar at the top shows how far it is."
-msgstr ""
+msgstr "Jendela ini boleh ditutup sambil lanjut edit, bar di atas menunjukkan progresnya."
 
 msgid "Nothing stands out. It's about equally loud and lively all the way through."
-msgstr ""
+msgstr "Tidak ada yang menonjol. Keras dan ramainya hampir sama dari awal sampai akhir."
 
 msgid "What goes on all the time, like music or a loud game, doesn't count."
-msgstr ""
+msgstr "Yang terus ada, seperti musik atau game berisik, tidak dihitung."
 
 msgid "{} s"
-msgstr ""
+msgstr "{} dtk"
 
 msgid "1 chosen, {}"
-msgstr ""
+msgstr "1 dipilih, {}"
 
 msgid "{} chosen, {}"
-msgstr ""
+msgstr "{} dipilih, {}"
 
 msgid "Upright 9:16"
-msgstr ""
+msgstr "Vertikal 9:16"
 
 msgid "For Shorts, Reels and TikTok"
-msgstr ""
+msgstr "Untuk Shorts, Reels, dan TikTok"
 
 msgid "All of it, blurred behind"
-msgstr ""
+msgstr "Utuh, blur di belakang"
 
 msgid "The middle fills it"
-msgstr ""
+msgstr "Bagian tengah mengisi layar"
 
 msgid "Onto the timeline, in the order of the recording"
-msgstr ""
+msgstr "Ke timeline, sesuai urutan rekaman"
 
 msgid "On a new timeline, as the open one has another shape"
-msgstr ""
+msgstr "Di timeline baru, karena yang terbuka beda bentuk"
 
 msgid "Behind everything on the timeline, in the order of the recording"
-msgstr ""
+msgstr "Di belakang semua isi timeline, sesuai urutan rekaman"
 
 msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
-msgstr ""
+msgstr "Rekaman belum ada di timeline mana pun, jadi disimpan sebagai bagian di panel Sumber"
 
 msgid "On the recording on the timeline, nothing is cut"
-msgstr ""
+msgstr "Di rekaman pada timeline, tanpa ada yang dipotong"
 
 msgid "One for each, to finish and export them as separate videos"
-msgstr ""
+msgstr "Satu untuk tiap highlight, untuk dirampungkan dan diekspor jadi video terpisah"
 
 msgid "A timeline each"
-msgstr ""
+msgstr "Timeline masing-masing"
 
 msgid "One after another"
-msgstr ""
+msgstr "Berurutan"
 
 msgid "Only markers"
-msgstr ""
+msgstr "Marker saja"
 
 msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
-msgstr ""
+msgstr "Dengan pengenalan ucapan, seruan seperti \"no way!\" juga dihitung, dan tidak ada kata yang terpotong."
 
 msgid "Recognise speech"
 msgstr "Kenali ucapan"
 
 msgid "All of the recording"
-msgstr ""
+msgstr "Seluruh rekaman"
 
 msgid "loud"
-msgstr ""
+msgstr "keras"
 
 msgid "raised voice"
-msgstr ""
+msgstr "suara meninggi"
 
 msgid "like laughter"
-msgstr ""
+msgstr "seperti tawa"
 
 msgid "movement"
-msgstr ""
+msgstr "gerakan"
 
 msgid "Highlight {}"
-msgstr ""
+msgstr "Highlight {}"
 
 msgid "Choose {}"
-msgstr ""
+msgstr "Pilih {}"
 
 msgid "Play {}"
-msgstr ""
+msgstr "Putar {}"
 
 msgid "The file is missing"
-msgstr ""
+msgstr "File tidak ada"
 
 msgid "Pause"
-msgstr ""
+msgstr "Jeda"
 
 msgid "Play this part"
-msgstr ""
+msgstr "Putar bagian ini"
 
 msgid "{} to {}"
 msgstr "{} sampai {}"
 
 msgid "Back to the suggested start and end"
-msgstr ""
+msgstr "Kembali ke awal dan akhir yang disarankan"
 
 msgid "The clips have changed in the meantime, try again"
 msgstr "Klipnya sudah berubah sementara itu, coba lagi"
 
 msgid "Kept as parts of the file: {n}. They are in the Source panel"
-msgstr ""
+msgstr "Disimpan sebagai bagian file: {n}. Ada di panel Sumber"
 
 msgid "Markers put on the recording: {n}"
-msgstr ""
+msgstr "Marker dipasang di rekaman: {n}"
 
 msgid "Highlights put on the timeline: {}"
-msgstr ""
+msgstr "Highlight ditaruh di timeline: {}"
 
 msgid "They are on a timeline of their own, the other one stays as it was"
-msgstr ""
+msgstr "Ada di timeline sendiri, yang satunya tetap seperti semula"
 
 msgid "New timelines in the library: {}. This is the first one"
-msgstr ""
+msgstr "Timeline baru di library: {}. Ini yang pertama"
 
 # ---------- ui/history.rs ----------
 
@@ -9767,37 +9937,37 @@ msgstr "Dari {name} ke {to}"
 # ---------- ui/inspector/clicks.rs ----------
 
 msgid "Zooms in when you click, follows the mouse and zooms out again"
-msgstr ""
+msgstr "Zoom in saat kamu klik, mengikuti mouse, lalu zoom out lagi"
 
 msgid "Mouse"
-msgstr ""
+msgstr "Mouse"
 
 msgid "A bright spot around the mouse and a ring on every click"
-msgstr ""
+msgstr "Titik terang di sekitar mouse dan cincin di tiap klik"
 
 msgid "The keys you press, as texts on a track of their own"
-msgstr ""
+msgstr "Tombol yang ditekan, sebagai teks di track sendiri"
 
 msgid "This wasn't switched on while recording"
-msgstr ""
+msgstr "Ini tidak dinyalakan saat merekam"
 
 msgid "Screen recording"
-msgstr ""
+msgstr "Rekaman layar"
 
 msgid "Zoom in on clicks"
-msgstr ""
+msgstr "Zoom saat klik"
 
 msgid "Highlight the mouse"
-msgstr ""
+msgstr "Sorot mouse"
 
 msgid "Show pressed keys"
-msgstr ""
+msgstr "Tampilkan tombol ditekan"
 
 msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
-msgstr ""
+msgstr "Menghapus rekaman mouse dan tombol dari proyek. Yang ada di timeline tetap"
 
 msgid "Delete mouse and keys"
-msgstr ""
+msgstr "Hapus mouse dan tombol"
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -10294,7 +10464,7 @@ msgstr "Semua key setelah ini mendapat bentuk yang kamu lihat sekarang"
 
 msgctxt "keyboard"
 msgid "All keys"
-msgstr ""
+msgstr "Semua tombol"
 
 msgid "All keys"
 msgstr "Semua key"
@@ -11221,7 +11391,7 @@ msgid "Easing"
 msgstr "Easing"
 
 msgid "These two pictures differ too much to flow into each other, so this is a short dissolve."
-msgstr ""
+msgstr "Dua gambar ini terlalu beda untuk menyatu, jadi ini dissolve singkat."
 
 msgid "This version does not know this transition and shows a dissolve. It stays in the project."
 msgstr "Versi ini tidak mengenal transisi ini dan menampilkan dissolve. Transisinya tetap ada di proyek."
@@ -11333,7 +11503,7 @@ msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "Animasinya sekarang jadi keyframe, ubah di panel Keyframe"
 
 msgid "Select a text for it first"
-msgstr ""
+msgstr "Pilih dulu teks untuk ini"
 
 msgid "Select a clip for it first"
 msgstr "Pilih dulu klip untuk ini"
@@ -11360,13 +11530,13 @@ msgid "At its own pace"
 msgstr "Temponya sendiri"
 
 msgid "2nd"
-msgstr ""
+msgstr "ke-2"
 
 msgid "Every second beat"
 msgstr "Tiap beat kedua"
 
 msgid "4th"
-msgstr ""
+msgstr "ke-4"
 
 msgid "Every fourth beat"
 msgstr "Tiap beat keempat"
@@ -11437,16 +11607,16 @@ msgstr "Massa"
 # ---------- ui/jumps.rs ----------
 
 msgid "One cut stays as it is, its two pictures differ too much"
-msgstr ""
+msgstr "Satu cut dibiarkan, dua gambarnya terlalu beda"
 
 msgid "{n} cuts stay as they are, their two pictures differ too much"
-msgstr ""
+msgstr "{n} cut dibiarkan, dua gambarnya terlalu beda"
 
 msgid "Nothing jumps here. Select two clips that touch"
-msgstr ""
+msgstr "Tidak ada yang melompat di sini. Pilih dua klip yang bersentuhan"
 
 msgid "Only a cut inside of one recording can be hidden like this"
-msgstr ""
+msgstr "Hanya cut di dalam satu rekaman yang bisa disembunyikan begini"
 
 # ---------- ui/keyframes/list.rs ----------
 
@@ -11756,43 +11926,43 @@ msgstr "Keduanya bertumpuk dan tidak bisa tukar track. Samakan dulu awal dan dur
 # ---------- ui/library/edits.rs ----------
 
 msgid "Edits"
-msgstr ""
+msgstr "Edits"
 
 msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
-msgstr ""
+msgstr "Zoom, guncang, flash, dan kecepatan dalam satu klik, ikut beat musikmu"
 
 msgid "How a clip or a title comes in, goes out, and moves in between"
-msgstr ""
+msgstr "Cara klip atau judul masuk, keluar, dan bergerak di antaranya"
 
 msgid "Nothing to animate yet"
-msgstr ""
+msgstr "Belum ada yang bisa dianimasikan"
 
 msgid "Select a clip or a title, or put the playhead on one"
-msgstr ""
+msgstr "Pilih klip atau judul, atau taruh playhead di salah satunya"
 
 msgid "Search edits"
-msgstr ""
+msgstr "Cari edit"
 
 msgid "No edit with that name"
-msgstr ""
+msgstr "Tidak ada edit dengan nama itu"
 
 msgid "Try another word, such as zoom, slow or flash"
-msgstr ""
+msgstr "Coba kata lain, misalnya zoom, slow, atau flash"
 
 msgid "Take the edit off"
-msgstr ""
+msgstr "Lepas edit"
 
 msgid "Add a video or a photo first"
-msgstr ""
+msgstr "Tambahkan video atau foto dulu"
 
 msgid "Listening for the beat first"
-msgstr ""
+msgstr "Mendengarkan beat dulu"
 
 msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
-msgstr ""
+msgstr "Terpasang di klip pada playhead. Untuk memasang di semuanya, tekan {key} dulu"
 
 msgid "There's no edit on it"
-msgstr ""
+msgstr "Tidak ada edit di situ"
 
 msgid "Add a video or a photo first, an effect needs something below it"
 msgstr "Tambahkan dulu video atau foto, efek butuh sesuatu di bawahnya"
@@ -11801,28 +11971,28 @@ msgid "It is a clip of its own and works on everything below it. Drag its ends t
 msgstr "Ini klip tersendiri dan berlaku ke semua yang di bawahnya. Seret ujungnya ke tempat mulai dan berhentinya."
 
 msgid "On every"
-msgstr ""
+msgstr "Setiap"
 
 msgid "8th"
-msgstr ""
+msgstr "ke-8"
 
 msgid "Every eighth beat"
-msgstr ""
+msgstr "Setiap beat kedelapan"
 
 msgid "Add music, and edits go with its beat"
-msgstr ""
+msgstr "Tambahkan musik, dan edit mengikuti beat-nya"
 
 msgid "Then edits go with the beat of your music"
-msgstr ""
+msgstr "Setelah itu edit mengikuti beat musikmu"
 
 msgid "Remove this edit"
-msgstr ""
+msgstr "Hapus edit ini"
 
 msgid "Takes off everything the edit added, and nothing else"
-msgstr ""
+msgstr "Melepas semua yang ditambahkan edit, tidak lebih"
 
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
-msgstr ""
+msgstr "Isinya yang terlihat di bawah dan di tab Animasi dan Kecepatan. Semuanya bisa diubah manual"
 
 msgid "Your text"
 msgstr "Teks kamu"
@@ -13359,9 +13529,6 @@ msgstr "Sudah tersusun di posisi yang benar, tiap track video itu satu kamera"
 msgid "Listening to {n} of {all}"
 msgstr "Mendengarkan {n} dari {all}"
 
-msgid "Looking at the files"
-msgstr "Memeriksa file"
-
 msgid "Sync"
 msgstr "Sinkronkan"
 
@@ -14217,16 +14384,16 @@ msgid "All of it"
 msgstr "Semuanya"
 
 msgid "For a tutorial"
-msgstr ""
+msgstr "Untuk tutorial"
 
 msgid "Shortcuts"
 msgstr "Shortcut"
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
-msgstr ""
+msgstr "Semua yang kamu ketik masuk ke video dan file proyek, termasuk kata sandi."
 
 msgid "Only shortcuts and keys like Enter. What you type is never recorded."
-msgstr ""
+msgstr "Hanya shortcut dan tombol seperti Enter. Ketikanmu tidak pernah direkam."
 
 msgid "Looking for webcams"
 msgstr "Mencari webcam"
@@ -14449,7 +14616,7 @@ msgid "Clips on the timeline"
 msgstr "Klip di timeline"
 
 msgid "Looping animations"
-msgstr ""
+msgstr "Animasi berulang"
 
 msgid "Said in your files"
 msgstr "Diucapkan di file-mu"
@@ -14527,10 +14694,10 @@ msgid "default values presets start settings of new clips"
 msgstr "nilai bawaan default preset awal pengaturan klip baru"
 
 msgid "For weak computers"
-msgstr ""
+msgstr "Untuk komputer lemah"
 
 msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
-msgstr ""
+msgstr "low end spek rendah kentang performa lambat lemot lemah laptop lama komputer pc memori ram lag ngelag kecepatan hemat daya"
 
 msgid "Preview quality"
 msgstr "Kualitas preview"
@@ -14578,19 +14745,19 @@ msgid "yours library"
 msgstr "punyamu library"
 
 msgid "edit combo amv montage velocity beat"
-msgstr ""
+msgstr "edit combo amv montage velocity beat jj"
 
 msgid "Comes in"
-msgstr ""
+msgstr "Masuk"
 
 msgid "All the time"
-msgstr ""
+msgstr "Terus-menerus"
 
 msgid "animation motion text title letters"
-msgstr ""
+msgstr "animasi gerak teks judul huruf"
 
 msgid "animation motion"
-msgstr ""
+msgstr "animasi gerak"
 
 msgid "look filter"
 msgstr "filter look tampilan"
@@ -14698,22 +14865,22 @@ msgstr "tanpa tombol"
 # ---------- ui/settings/light.rs ----------
 
 msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
-msgstr ""
+msgstr "rustcut tidak memaksa komputer ini, tidak ada kartu grafis yang membantu. Hasil ekspor tetap sama"
 
 msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
-msgstr ""
+msgstr "rustcut tidak memaksa komputer ini, memorinya {gb:.0} GB. Hasil ekspor tetap sama"
 
 msgid "It is off now. You find it in the settings, under Playback: For weak computers"
-msgstr ""
+msgstr "Sekarang mati. Ada di pengaturan, bagian Pemutaran: Untuk komputer lemah"
 
 msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
-msgstr ""
+msgstr "Memori dipakai lebih sedikit, yang diputar salinan kecil videomu, dan tampilannya kurang tajam. Pilihanmu sendiri tetap"
 
 msgid "It is off, this computer does not need it"
-msgstr ""
+msgstr "Mati, komputer ini tidak membutuhkannya"
 
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
-msgstr ""
+msgstr "Diatur oleh \"Untuk komputer lemah\". Pilih yang lain dan pilihanmu bertahan"
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -15407,91 +15574,91 @@ msgstr "Nama dan istilah, daftarnya ada di pengaturan"
 # ---------- ui/split.rs ----------
 
 msgid "Four parts"
-msgstr ""
+msgstr "Empat bagian"
 
 msgid "Voice, drums, bass and the rest"
-msgstr ""
+msgstr "Vokal, drum, bass, dan sisanya"
 
 msgid "Voice and music"
-msgstr ""
+msgstr "Vokal dan musik"
 
 msgid "Two parts, to set how loud each is"
-msgstr ""
+msgstr "Dua bagian, untuk mengatur kerasnya masing-masing"
 
 msgid "Only the voice"
-msgstr ""
+msgstr "Vokal saja"
 
 msgid "For a remix or to understand the words"
-msgstr ""
+msgstr "Untuk remix atau memahami liriknya"
 
 msgid "Only the music"
-msgstr ""
+msgstr "Musik saja"
 
 msgid "To sing or speak over it"
-msgstr ""
+msgstr "Untuk ditimpa nyanyian atau omongan"
 
 msgid "Select a clip with sound first"
-msgstr ""
+msgstr "Pilih dulu klip bersuara"
 
 msgid "Splitting {part:.0}%"
-msgstr ""
+msgstr "Memisah {part:.0}%"
 
 msgid "Splits a song into its parts. Click to see more"
-msgstr ""
+msgstr "Memisah lagu jadi bagian-bagiannya. Klik untuk lihat lagi"
 
 msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
-msgstr ""
+msgstr "Salinan rustcut ini dibuat tanpa bagian pemisah lagu. Yang dari halaman download punya."
 
 msgid "Writing the files"
-msgstr ""
+msgstr "Menulis file"
 
 msgid "Listening to the first seconds"
-msgstr ""
+msgstr "Mendengarkan detik-detik awal"
 
 msgid "You can close this window and keep editing. The parts appear when it is done."
-msgstr ""
+msgstr "Jendela ini boleh ditutup sambil lanjut edit. Bagiannya muncul kalau sudah selesai."
 
 msgid "What the clip uses, {}"
-msgstr ""
+msgstr "Yang dipakai klip, {}"
 
 msgid "The whole file, {}"
-msgstr ""
+msgstr "Seluruh file, {}"
 
 msgid "Then the clips can be made longer afterwards"
-msgstr ""
+msgstr "Jadi klipnya masih bisa dipanjangkan nanti"
 
 msgid "It takes about {time} on this computer. You can keep editing meanwhile."
-msgstr ""
+msgstr "Di komputer ini butuh sekitar {time}. Sementara itu kamu bisa lanjut edit."
 
 msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
-msgstr ""
+msgstr "Dengan prosesor komputer ini butuh sekitar {time}, jauh lebih cepat dengan kartu grafis bagus. Sementara itu kamu bisa lanjut edit."
 
 msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
-msgstr ""
+msgstr "Sisa instrumen lain tetap ada di tiap bagian. Tidak ada yang keluar dari komputer ini."
 
 msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
-msgstr ""
+msgstr "Dibuat dengan Stem Fission dari Meta (lisensi MIT). rustcut bukan produk Meta."
 
 msgid "This copy of rustcut was built without the part that splits songs"
-msgstr ""
+msgstr "Salinan rustcut ini dibuat tanpa bagian pemisah lagu"
 
 msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
-msgstr ""
+msgstr "File Stem Fission rusak dan sudah dihapus. Download lagi"
 
 msgid "There is no sound in this part"
-msgstr ""
+msgstr "Tidak ada suara di bagian ini"
 
 msgid "The parts of the song are in your files ({many})"
-msgstr ""
+msgstr "Bagian-bagian lagu ada di file kamu ({many})"
 
 msgid "The parts of the song are in {name}, which is open now"
-msgstr ""
+msgstr "Bagian-bagian lagu ada di {name}, yang sedang terbuka"
 
 msgid "The clip with the song has changed, so its parts are only in your files"
-msgstr ""
+msgstr "Klip berisi lagu sudah berubah, jadi bagiannya hanya ada di file kamu"
 
 msgid "The song is split, its parts are under the clip"
-msgstr ""
+msgstr "Lagu sudah dipisah, bagiannya ada di bawah klip"
 
 # ---------- ui/strokes.rs ----------
 
@@ -15730,7 +15897,7 @@ msgid "Show {name} here, effects stay"
 msgstr "Tampilkan {name} di sini, efek tetap"
 
 msgid "Drop an edit on a clip with a picture"
-msgstr ""
+msgstr "Taruh edit di klip yang bergambar"
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "Taruh efek di klip yang ada gambarnya"
@@ -15884,10 +16051,10 @@ msgstr "Seluruh video sekarang vertikal. Pilih Penuhi untuk klip lain, atau laca
 # ---------- ui/transcript.rs ----------
 
 msgid "Hide the jumps"
-msgstr ""
+msgstr "Sembunyikan lompatan"
 
 msgid "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are"
-msgstr ""
+msgstr "Di tempat kata dipotong, gambar mengalir terus tanpa melompat. Cut antara shot berbeda dibiarkan"
 
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "Kamu bisa lanjut mengedit. Kata-katanya muncul di sini kalau sudah selesai."
@@ -17046,7 +17213,7 @@ msgid "in "
 msgstr "dalam "
 
 msgid " /s"
-msgstr ""
+msgstr " /dtk"
 
 # ---------- model/emoji.rs ----------
 

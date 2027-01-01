@@ -152,13 +152,13 @@ msgstr "इस फ़ोल्डर में बहुत ज़्याद�
 # ---------- audio/split.rs ----------
 
 msgid "The song could not be split: {e}"
-msgstr ""
+msgstr "गाना अलग नहीं हो सका: {e}"
 
 msgid "the graphics card is not responding"
 msgstr "ग्राफ़िक्स कार्ड जवाब नहीं दे रहा"
 
 msgid "The song is not in the project any more"
-msgstr ""
+msgstr "यह गाना अब प्रोजेक्ट में नहीं है"
 
 # ---------- capture/film.rs ----------
 
@@ -174,7 +174,7 @@ msgstr "स्क्रीन रिकॉर्ड नहीं हो सक�
 # ---------- capture/hands.rs ----------
 
 msgid "The mouse and keys couldn't be recorded. {e}"
-msgstr ""
+msgstr "माउस और कीज़ रिकॉर्ड नहीं हो सकीं। {e}"
 
 # ---------- capture/mod.rs ----------
 
@@ -435,34 +435,34 @@ msgstr "कॉपी होते समय {} छोटी हो गई"
 # ---------- exchange/mod.rs ----------
 
 msgid "Premiere Pro"
-msgstr ""
+msgstr "Premiere Pro"
 
 msgid "DaVinci Resolve"
-msgstr ""
+msgstr "DaVinci Resolve"
 
 msgid "Final Cut Pro"
-msgstr ""
+msgstr "Final Cut Pro"
 
 msgid "Another one (EDL)"
-msgstr ""
+msgstr "कोई और (EDL)"
 
 msgid "In Premiere Pro, choose File, Import and open the new sequence."
-msgstr ""
+msgstr "Premiere Pro में File, Import चुनें और नया सीक्वेंस खोलें।"
 
 msgid "In DaVinci Resolve, choose File, Import, Timeline."
-msgstr ""
+msgstr "DaVinci Resolve में File, Import, Timeline चुनें।"
 
 msgid "In Final Cut Pro, choose File, Import, XML."
-msgstr ""
+msgstr "Final Cut Pro में File, Import, XML चुनें।"
 
 msgid "Look for \"Import EDL\" in the other program. Every track is a list of its own."
-msgstr ""
+msgstr "दूसरे प्रोग्राम में “Import EDL” ढूँढें। हर ट्रैक की अपनी अलग लिस्ट है।"
 
 msgid "Words under a beep. They can be heard again there"
-msgstr ""
+msgstr "बीप के नीचे के शब्द। वहाँ वे फिर सुनाई देंगे"
 
 msgid "Files that aren't there"
-msgstr ""
+msgstr "जो फ़ाइलें मौजूद नहीं हैं"
 
 msgid "Effects"
 msgstr "इफ़ेक्ट"
@@ -471,94 +471,94 @@ msgid "Masks"
 msgstr "मास्क"
 
 msgid "Cutouts by another track"
-msgstr ""
+msgstr "दूसरे ट्रैक से किए गए कटआउट"
 
 msgid "Shapes, colours and other pictures made in rustcut"
-msgstr ""
+msgstr "rustcut में बने शेप, रंग और दूसरी तस्वीरें"
 
 msgid "Adjustment layers"
-msgstr ""
+msgstr "एडजस्टमेंट लेयर"
 
 msgid "360° views"
-msgstr ""
+msgstr "360° व्यू"
 
 msgid "Animations that do more than move, turn, scale or fade"
-msgstr ""
+msgstr "मूव, घुमाने, स्केल और फ़ेड से ज़्यादा करने वाले एनिमेशन"
 
 msgid "Stretching in one direction"
-msgstr ""
+msgstr "एक दिशा में खिंचाव"
 
 msgid "Mirroring"
-msgstr ""
+msgstr "मिररिंग"
 
 msgid "Blend modes"
-msgstr ""
+msgstr "ब्लेंड मोड"
 
 msgid "Files that other programs read differently"
-msgstr ""
+msgstr "जिन फ़ाइलों को दूसरे प्रोग्राम अलग तरह पढ़ते हैं"
 
 msgid "Changing speed. The clip gets its average speed"
-msgstr ""
+msgstr "बदलती स्पीड। क्लिप को औसत स्पीड मिलती है"
 
 msgid "Long freeze frames. They move very slowly there"
-msgstr ""
+msgstr "लंबे फ़्रीज़ फ़्रेम। वहाँ वे बहुत धीरे चलते हैं"
 
 msgid "Titles"
-msgstr ""
+msgstr "टाइटल"
 
 msgid "The look of titles. Words, font, size and colour stay"
-msgstr ""
+msgstr "टाइटल का लुक। शब्द, फ़ॉन्ट, साइज़ और रंग रहते हैं"
 
 msgid "Special transitions. They become crossfades"
-msgstr ""
+msgstr "ख़ास ट्रांज़िशन। वे क्रॉसफ़ेड बन जाते हैं"
 
 msgid "Crossfades without enough frames in the file. They get shorter or become cuts"
-msgstr ""
+msgstr "फ़ाइल में पूरे फ़्रेम न होने वाले क्रॉसफ़ेड। वे छोटे हो जाते हैं या कट बन जाते हैं"
 
 msgid "Generated frames in slow motion"
-msgstr ""
+msgstr "स्लो मोशन के जनरेट किए गए फ़्रेम"
 
 msgid "Motion blur"
 msgstr "मोशन ब्लर"
 
 msgid "Position, size, rotation, crop and opacity"
-msgstr ""
+msgstr "पोज़िशन, साइज़, रोटेशन, क्रॉप और ओपेसिटी"
 
 msgid "Compound clips"
-msgstr ""
+msgstr "कंपाउंड क्लिप"
 
 msgid "Clips that are switched off, and hidden tracks"
-msgstr ""
+msgstr "बंद की गई क्लिप और छिपे ट्रैक"
 
 msgid "Sound effects and repairs"
-msgstr ""
+msgstr "साउंड इफ़ेक्ट और आवाज़ की मरम्मत"
 
 msgid "Panning and changed channels"
-msgstr ""
+msgstr "पैनिंग और बदले हुए चैनल"
 
 msgid "Volume and fades"
-msgstr ""
+msgstr "वॉल्यूम और फ़ेड"
 
 msgid "Volume above +12 dB. That's the most there"
-msgstr ""
+msgstr "+12 dB से ऊपर का वॉल्यूम। वहाँ इतना ही अधिकतम है"
 
 msgid "Effects, ducking, panning and groups of whole tracks, and the volume of the master"
-msgstr ""
+msgstr "पूरे ट्रैक के इफ़ेक्ट, डकिंग, पैनिंग और ग्रुप, और मास्टर का वॉल्यूम"
 
 msgid "Switching cameras. Every cut keeps the camera it shows"
-msgstr ""
+msgstr "कैमरा बदलना। हर कट में वही कैमरा रहता है जो दिख रहा है"
 
 msgid "Other takes"
-msgstr ""
+msgstr "दूसरे टेक"
 
 msgid "Colours of clips and markers"
-msgstr ""
+msgstr "क्लिप और मार्कर के रंग"
 
 msgid "Music ends with the last frame, as in an export"
-msgstr ""
+msgstr "एक्सपोर्ट की तरह, म्यूज़िक आख़िरी फ़्रेम पर ख़त्म होता है"
 
 msgid "Captions are saved as SRT files next to it"
-msgstr ""
+msgstr "कैप्शन बगल में SRT फ़ाइलों के रूप में सेव होते हैं"
 
 msgid "Master"
 msgstr "मास्टर"
@@ -569,7 +569,7 @@ msgid "Clips"
 msgstr "क्लिप"
 
 msgid "There is not enough room in this folder. It takes about {:.1} GB"
-msgstr ""
+msgstr "इस फ़ोल्डर में पर्याप्त जगह नहीं है। लगभग {:.1} GB चाहिए"
 
 msgid "The timeline is empty, there is nothing to export yet."
 msgstr "टाइमलाइन खाली है, अभी एक्सपोर्ट करने को कुछ नहीं है।"
@@ -605,6 +605,117 @@ msgstr "समय पढ़ा नहीं जा सकता"
 
 msgid "it is a drawing"
 msgstr "यह एक ड्रॉइंग है"
+
+# ---------- export/copy/make.rs ----------
+
+msgid "Encoding the pictures at the cuts"
+msgstr "कट पर की तस्वीरें एन्कोड हो रही हैं"
+
+msgid "Copying the pictures"
+msgstr "तस्वीरें कॉपी हो रही हैं"
+
+# ---------- export/copy/mod.rs ----------
+
+msgid "A 360° video is always drawn anew."
+msgstr "360° वीडियो हमेशा नए सिरे से बनता है।"
+
+msgid "The rustcut logo is switched on, see More."
+msgstr "rustcut लोगो चालू है, “और” देखें।"
+
+msgid "Another resolution is chosen above."
+msgstr "ऊपर कोई दूसरा रेज़ोल्यूशन चुना है।"
+
+msgid "Another frame rate is chosen above."
+msgstr "ऊपर कोई दूसरा फ़्रेम रेट चुना है।"
+
+msgid "There is text over the video at {time}."
+msgstr "{time} पर वीडियो के ऊपर टेक्स्ट है।"
+
+msgid "Something lies over the video at {time}."
+msgstr "{time} पर वीडियो के ऊपर कुछ रखा है।"
+
+msgid "There is a gap at {time}."
+msgstr "{time} पर गैप है।"
+
+msgid "The picture at {time} doesn't come from a video file."
+msgstr "{time} पर तस्वीर किसी वीडियो फ़ाइल से नहीं आती।"
+
+msgid "There is a transition beside the clip at {time}."
+msgstr "{time} वाली क्लिप के साथ ट्रांज़िशन है।"
+
+msgid "The clip at {time} has an effect."
+msgstr "{time} वाली क्लिप पर इफ़ेक्ट है।"
+
+msgid "The clip at {time} doesn't play at its usual speed."
+msgstr "{time} वाली क्लिप अपनी सामान्य स्पीड पर नहीं चलती।"
+
+msgid "The clip at {time} is animated."
+msgstr "{time} वाली क्लिप एनिमेटेड है।"
+
+msgid "The clip at {time} fades or is see-through."
+msgstr "{time} वाली क्लिप फ़ेड होती है या पारदर्शी है।"
+
+msgid "The clip at {time} has a mask, a blend mode or empty areas."
+msgstr "{time} वाली क्लिप में मास्क, ब्लेंड मोड या खाली जगह है।"
+
+msgid "The clip at {time} was moved, scaled, turned or cropped."
+msgstr "{time} वाली क्लिप खिसकाई, स्केल, घुमाई या क्रॉप की गई है।"
+
+msgid "The clip at {time} has comb lines, and rustcut removes them."
+msgstr "{time} वाली क्लिप में कंघी जैसी धारियाँ हैं, जिन्हें rustcut हटाता है।"
+
+msgid "The file of the clip at {time} says something wrong about itself, and a copy would say it too."
+msgstr "{time} वाली क्लिप की फ़ाइल अपने बारे में कुछ गलत बताती है, और कॉपी भी वही बताएगी।"
+
+msgid "The clip at {time} is {} x {} and the video {} x {}."
+msgstr "{time} वाली क्लिप {} x {} है और वीडियो {} x {}।"
+
+msgid "there is nothing to export"
+msgstr "एक्सपोर्ट करने के लिए कुछ नहीं है"
+
+msgid "The clip at {time} has {} frames per second and the video {}."
+msgstr "{time} वाली क्लिप में {} फ़्रेम प्रति सेकंड हैं और वीडियो में {}।"
+
+msgid "This computer can't encode {name} of this kind, so clips can only begin at its key frames, and some begin elsewhere."
+msgstr "यह कंप्यूटर इस तरह का {name} एन्कोड नहीं कर सकता, इसलिए क्लिप सिर्फ़ कीफ़्रेम से शुरू हो सकती हैं, और कुछ कहीं और से शुरू होती हैं।"
+
+msgid "{name} can only be cut at its key frames without loss, and some clips begin elsewhere."
+msgstr "{name} को बिना नुकसान के सिर्फ़ कीफ़्रेम पर काटा जा सकता है, और कुछ क्लिप कहीं और से शुरू होती हैं।"
+
+msgid "Nearly everything would be encoded anyway: the clips are short, or their files have few places where a video can begin."
+msgstr "वैसे भी लगभग सब कुछ एन्कोड होता: क्लिप छोटी हैं, या उनकी फ़ाइलों में ऐसी जगहें कम हैं जहाँ से वीडियो शुरू हो सके।"
+
+msgid "{codec} can't be copied into this kind of file."
+msgstr "{codec} इस तरह की फ़ाइल में कॉपी नहीं हो सकता।"
+
+msgid "The pixels of the clip at {time} are not square."
+msgstr "{time} वाली क्लिप के पिक्सेल चौकोर नहीं हैं।"
+
+msgid "The clip at {time} is {codec} and the first one {}."
+msgstr "{time} वाली क्लिप {codec} है और पहली वाली {}।"
+
+msgid "The clip at {time} was filmed with the camera turned another way than the first one."
+msgstr "{time} वाली क्लिप शूट करते समय कैमरा पहली वाली से अलग दिशा में घुमा हुआ था।"
+
+msgid "The clip at {time} has other colours than the first one: {} and not {}."
+msgstr "{time} वाली क्लिप के रंग पहली वाली से अलग हैं: {} हैं, {} नहीं।"
+
+msgid "The clip at {time} was encoded in another way than the first one."
+msgstr "{time} वाली क्लिप पहली वाली से अलग तरीके से एन्कोड हुई थी।"
+
+# ---------- export/copy/packets.rs ----------
+
+msgid "This kind of file can't be taken apart. MP4, MOV, MKV and TS can."
+msgstr "इस तरह की फ़ाइल को खोलकर अलग नहीं किया जा सकता। MP4, MOV, MKV और TS को किया जा सकता है।"
+
+msgid "Its pictures don't say when they are shown."
+msgstr "इसकी तस्वीरें यह नहीं बतातीं कि उन्हें कब दिखाना है।"
+
+msgid "It could not be read to the end."
+msgstr "इसे अंत तक नहीं पढ़ा जा सका।"
+
+msgid "{codec} can't be copied."
+msgstr "{codec} कॉपी नहीं हो सकता।"
 
 # ---------- export/encoders.rs ----------
 
@@ -724,6 +835,18 @@ msgstr "ये इफ़ेक्ट प्रोजेक्ट के सा�
 msgid "These effects don't work here, so the export is missing them: {lost}"
 msgstr "ये इफ़ेक्ट यहाँ काम नहीं करते, इसलिए एक्सपोर्ट में ये नहीं हैं: {lost}"
 
+msgid "Looking at the files"
+msgstr "फ़ाइलें देख रहे हैं"
+
+msgid "The copy of the pictures was not exact."
+msgstr "तस्वीरों की कॉपी हूबहू नहीं थी।"
+
+msgid "Clips begin or end up to {off:.1} s away from where they were cut, so that they could be copied."
+msgstr "कॉपी हो सकें, इसलिए क्लिप कट की जगह से {off:.1} s तक दूर शुरू या ख़त्म होती हैं।"
+
+msgid "The pictures were encoded and not copied. {why}"
+msgstr "तस्वीरें कॉपी नहीं, एन्कोड की गईं। {why}"
+
 msgid "\"No background\" needs a download before it can find people. Its button is in the details of the clip, under Effects"
 msgstr "“बैकग्राउंड हटाएँ” को लोगों को पहचानने से पहले एक डाउनलोड चाहिए। उसका बटन क्लिप की डिटेल्स में, इफ़ेक्ट के नीचे है"
 
@@ -756,9 +879,6 @@ msgstr "इस नाम की बहुत ज़्यादा फ़ाइ�
 
 msgid "the video is written, but the file could not be given its name: {why}. It is {}"
 msgstr "वीडियो लिखा जा चुका है, पर फ़ाइल को उसका नाम नहीं दिया जा सका: {why}। वह {} है"
-
-msgid "there is nothing to export"
-msgstr "एक्सपोर्ट करने के लिए कुछ नहीं है"
 
 msgid "This part of the video has no captions, or not in every language."
 msgstr "वीडियो के इस हिस्से में कैप्शन नहीं हैं, या हर भाषा में नहीं हैं।"
@@ -807,6 +927,9 @@ msgstr "फ़ाइल पूरी हो रही है"
 
 msgid "no message"
 msgstr "कोई संदेश नहीं"
+
+msgid "Checking the file"
+msgstr "फ़ाइल जाँची जा रही है"
 
 msgid "Pictures don't store a speed: open them at {fps} frames per second. They have no sound."
 msgstr "इमेज में स्पीड सेव नहीं होती: इन्हें {fps} फ़्रेम प्रति सेकंड पर खोलें। इनमें आवाज़ नहीं है।"
@@ -867,13 +990,13 @@ msgid "Finds what you click on in a video, and follows it"
 msgstr "वीडियो में आप जिस चीज़ पर क्लिक करें उसे पहचानता और फ़ॉलो करता है"
 
 msgid "Stem Fission, by Meta, file 1 of 2"
-msgstr ""
+msgstr "Meta का Stem Fission, फ़ाइल 1/2"
 
 msgid "Splits a song into voice, drums, bass and the rest"
-msgstr ""
+msgstr "गाने को आवाज़, ड्रम, बेस और बाकी में बाँटता है"
 
 msgid "Stem Fission, by Meta, file 2 of 2"
-msgstr ""
+msgstr "Meta का Stem Fission, फ़ाइल 2/2"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "rustcut की एक और विंडो इसे पहले से डाउनलोड कर रही है"
@@ -1061,7 +1184,7 @@ msgid "Computer"
 msgstr "कंप्यूटर"
 
 msgid "Keys"
-msgstr ""
+msgstr "कीज़"
 
 msgid "Slot"
 msgstr "स्लॉट"
@@ -1074,13 +1197,13 @@ msgstr "बास"
 
 msgctxt "name"
 msgid "Rest"
-msgstr ""
+msgstr "बाकी"
 
 msgid "Rest"
 msgstr "बाकी"
 
 msgid "Highlight"
-msgstr ""
+msgstr "हाइलाइट"
 
 msgid "Highlights"
 msgstr "हाइलाइट"
@@ -1381,28 +1504,28 @@ msgid "Credits"
 msgstr "क्रेडिट"
 
 msgid "Rush in"
-msgstr ""
+msgstr "तेज़ धावा"
 
 msgid "Whirl"
-msgstr ""
+msgstr "भँवर"
 
 msgid "Elastic"
 msgstr "इलास्टिक"
 
 msgid "Swing in 3D"
-msgstr ""
+msgstr "3D दरवाज़ा"
 
 msgid "Tumble"
-msgstr ""
+msgstr "कलाबाज़ी"
 
 msgid "Fly in 3D"
-msgstr ""
+msgstr "3D उड़ान"
 
 msgid "Hang"
-msgstr ""
+msgstr "लटकन"
 
 msgid "Cut-out"
-msgstr ""
+msgstr "कटआउट"
 
 msgid "Blinds"
 msgstr "ब्लाइंड्स"
@@ -1411,46 +1534,46 @@ msgid "Dissolve"
 msgstr "डिज़ॉल्व"
 
 msgid "Letters blur"
-msgstr ""
+msgstr "धुंधले अक्षर"
 
 msgid "Letters flip"
-msgstr ""
+msgstr "पलटते अक्षर"
 
 msgid "Letters slam"
-msgstr ""
+msgstr "अक्षर स्लैम"
 
 msgid "Letters hang"
-msgstr ""
+msgstr "झूलते अक्षर"
 
 msgid "Letters glitch"
-msgstr ""
+msgstr "ग्लिच अक्षर"
 
 msgid "With cursor"
-msgstr ""
+msgstr "कर्सर के साथ"
 
 msgid "Headbang"
-msgstr ""
+msgstr "हेडबैंग"
 
 msgid "Zoom in steps"
-msgstr ""
+msgstr "स्टेप ज़ूम"
 
 msgid "Rocking"
-msgstr ""
+msgstr "डोलना"
 
 msgid "Circle"
 msgstr "गोला"
 
 msgid "Stop motion"
-msgstr ""
+msgstr "स्टॉप मोशन"
 
 msgid "Turning card"
-msgstr ""
+msgstr "घूमता कार्ड"
 
 msgid "Word by word"
 msgstr "एक-एक शब्द"
 
 msgid "Letter wave"
-msgstr ""
+msgstr "अक्षर लहर"
 
 # ---------- model/automation.rs ----------
 
@@ -1778,175 +1901,175 @@ msgstr "स्प्रिंग"
 # ---------- model/edits.rs ----------
 
 msgid "Beat zoom"
-msgstr ""
+msgstr "बीट ज़ूम"
 
 msgid "Punches in on the beat, with a little shake"
-msgstr ""
+msgstr "बीट पर झटके से पास आता है, हल्के शेक के साथ"
 
 msgid "punch pulse bounce kick amv phonk montage"
-msgstr ""
+msgstr "पंच पल्स बाउंस किक amv phonk मोंटाज"
 
 msgid "Velocity"
-msgstr ""
+msgstr "वेलोसिटी"
 
 msgid "Fast, slow on the beat, and fast again"
-msgstr ""
+msgstr "तेज़, बीट पर धीमा, फिर तेज़"
 
 msgid "speed ramp slow motion smooth twixtor amv montage edit"
-msgstr ""
+msgstr "स्पीड रैंप स्लो मोशन स्मूद twixtor amv मोंटाज एडिट"
 
 msgid "Heavy hit"
-msgstr ""
+msgstr "भारी वार"
 
 msgid "Almost stands still, then slams in with a flash"
-msgstr ""
+msgstr "लगभग रुक जाता है, फिर फ़्लैश के साथ धमाके से आता है"
 
 msgid "impact slam freeze flash shake drop anime amv"
-msgstr ""
+msgstr "इम्पैक्ट स्लैम फ़्रीज़ फ़्लैश शेक drop एनीमे amv"
 
 msgid "Phonk"
-msgstr ""
+msgstr "फ़ोंक"
 
 msgid "Dark and grainy, glows and shakes with the kick"
-msgstr ""
+msgstr "गहरा और दानेदार, किक के साथ चमकता और हिलता है"
 
 msgid "drift car bass kick contrast night gym edit"
-msgstr ""
+msgstr "ड्रिफ़्ट कार बेस किक कॉन्ट्रास्ट रात जिम एडिट"
 
 msgid "Flashes"
 msgstr "फ़्लैश"
 
 msgid "A flash of light on the beat. Fast ones are hard on some eyes"
-msgstr ""
+msgstr "बीट पर रोशनी की चमक। तेज़ फ़्लैश कुछ आँखों को परेशान करती है"
 
 msgid "strobe white light blink club rave party"
-msgstr ""
+msgstr "स्ट्रोब सफ़ेद लाइट ब्लिंक क्लब रेव पार्टी"
 
 msgid "Bass shake"
-msgstr ""
+msgstr "बेस शेक"
 
 msgid "Shakes as strong as the bass is loud"
-msgstr ""
+msgstr "बेस जितना ज़ोरदार, उतना तेज़ हिलता है"
 
 msgid "sub 808 speaker low rumble dubstep drum"
-msgstr ""
+msgstr "सब 808 स्पीकर लो गड़गड़ाहट dubstep ड्रम"
 
 msgid "Glitch drop"
-msgstr ""
+msgstr "ग्लिच ड्रॉप"
 
 msgid "The picture breaks on the beat and comes back"
-msgstr ""
+msgstr "बीट पर तस्वीर टूटती है और वापस आती है"
 
 msgid "digital broken datamosh error cyber rgb"
-msgstr ""
+msgstr "डिजिटल टूटा डेटामॉश एरर साइबर rgb"
 
 msgid "Neon pulse"
-msgstr ""
+msgstr "नियॉन पल्स"
 
 msgid "Glowing outlines light up on the beat"
-msgstr ""
+msgstr "चमकती आउटलाइन बीट पर जल उठती हैं"
 
 msgid "outline edges glow cyber trace light lines"
-msgstr ""
+msgstr "आउटलाइन किनारे ग्लो साइबर ट्रेस रोशनी लाइन"
 
 msgid "Comic hit"
-msgstr ""
+msgstr "कॉमिक वार"
 
 msgid "Turns into a printed comic for a moment"
-msgstr ""
+msgstr "पल भर के लिए छपी कॉमिक बन जाता है"
 
 msgid "manga anime impact frame halftone cartoon pop art"
-msgstr ""
+msgstr "मंगा एनीमे इम्पैक्ट फ़्रेम हाफ़टोन कार्टून पॉप आर्ट"
 
 msgid "Slows down, closes in and sends out a ring"
-msgstr ""
+msgstr "धीमा होकर पास आता है और एक रिंग छोड़ता है"
 
 msgid "kill gaming headshot clutch moment sport goal slow motion"
-msgstr ""
+msgstr "किल गेमिंग हेडशॉट क्लच मोमेंट स्पोर्ट गोल स्लो मोशन"
 
 msgid "Build-up"
-msgstr ""
+msgstr "बिल्ड-अप"
 
 msgid "Closes in more and more until the beat lets go"
-msgstr ""
+msgstr "बीट के छूटने तक धीरे-धीरे पास आता जाता है"
 
 msgid "riser tension drop suspense trap"
-msgstr ""
+msgstr "राइज़र टेंशन drop सस्पेंस trap"
 
 msgid "Smooth zoom"
-msgstr ""
+msgstr "स्मूद ज़ूम"
 
 msgid "Flies from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "एक क्लिप से अगली में उड़कर जाता है। कई पर एक साथ लगाएँ"
 
 msgid "transition seamless travel cut flow in out"
-msgstr ""
+msgstr "ट्रांज़िशन सीमलेस ट्रैवल कट फ़्लो इन आउट"
 
 msgid "Smooth slide"
-msgstr ""
+msgstr "स्मूद स्लाइड"
 
 msgid "Whips from one clip to the next. Put it on several at once"
-msgstr ""
+msgstr "एक क्लिप से अगली पर झटके से जाता है। कई पर एक साथ लगाएँ"
 
 msgid "whip pan transition swipe seamless travel cut"
-msgstr ""
+msgstr "व्हिप पैन ट्रांज़िशन स्वाइप सीमलेस ट्रैवल कट"
 
 msgid "Smooth spin"
-msgstr ""
+msgstr "स्मूद स्पिन"
 
 msgid "Spins from one clip into the next. Put it on several at once"
-msgstr ""
+msgstr "घूमकर एक क्लिप से अगली में जाता है। कई पर एक साथ लगाएँ"
 
 msgid "rotate roll transition seamless travel cut"
-msgstr ""
+msgstr "रोटेट रोल ट्रांज़िशन सीमलेस ट्रैवल कट"
 
 msgid "Dreamy slow"
-msgstr ""
+msgstr "सपनीला स्लो"
 
 msgid "Half as fast, soft and warm"
-msgstr ""
+msgstr "आधी स्पीड, मुलायम और गर्म रंग"
 
 msgid "slow motion romantic wedding memory soft bloom aesthetic"
-msgstr ""
+msgstr "स्लो मोशन रोमांटिक शादी यादें सॉफ़्ट ब्लूम एस्थेटिक"
 
 msgid "Old camera"
-msgstr ""
+msgstr "पुराना कैमरा"
 
 msgid "Worn film that flickers and won't sit still"
-msgstr ""
+msgstr "घिसी हुई फ़िल्म जो झिलमिलाती और हिलती रहती है"
 
 msgid "super 8 vintage retro film 70s memory vhs camcorder"
-msgstr ""
+msgstr "super 8 विंटेज रेट्रो फ़िल्म 70s यादें vhs कैमकोर्डर"
 
 msgid "Photo move"
-msgstr ""
+msgstr "फ़ोटो मूव"
 
 msgid "Slow moves that bring a slideshow of photos to life"
-msgstr ""
+msgstr "धीमी हलचल जो फ़ोटो के स्लाइड शो में जान डाल देती है"
 
 msgid "ken burns slideshow pan zoom pictures album memories"
-msgstr ""
+msgstr "ken burns स्लाइड शो पैन ज़ूम तस्वीरें एल्बम यादें"
 
 msgid "Floating card"
-msgstr ""
+msgstr "तैरता कार्ड"
 
 msgid "A card that turns in front of its own blur"
-msgstr ""
+msgstr "अपने ही धुंधले बैकग्राउंड के आगे घूमता कार्ड"
 
 msgid "3d tilt frame rounded photo showcase product"
-msgstr ""
+msgstr "3d झुकाव फ़्रेम गोल कोने फ़ोटो शोकेस प्रोडक्ट"
 
 msgid "Title slam"
-msgstr ""
+msgstr "टाइटल स्लैम"
 
 msgid "For a title: slams in, shakes, and glows with the beat"
-msgstr ""
+msgstr "टाइटल के लिए: धमाके से आता है, हिलता है और बीट पर चमकता है"
 
 msgid "intro text logo impact trailer opener"
-msgstr ""
+msgstr "इंट्रो टेक्स्ट लोगो इम्पैक्ट ट्रेलर ओपनर"
 
 msgid "edit edits combo preset beat"
-msgstr ""
+msgstr "एडिट edit कॉम्बो प्रीसेट बीट"
 
 # ---------- model/effect.rs ----------
 
@@ -2317,10 +2440,10 @@ msgid "Distort"
 msgstr "डिस्टॉर्ट"
 
 msgid "Zoom and shake"
-msgstr ""
+msgstr "ज़ूम और शेक"
 
 msgid "camera shake punch in earthquake handheld impact zoom slide mirror edges tile motion"
-msgstr ""
+msgstr "कैमरा शेक पंच इन भूकंप हैंडहेल्ड इम्पैक्ट ज़ूम स्लाइड मिरर किनारे टाइल मोशन"
 
 msgid "Zoom"
 msgstr "ज़ूम"
@@ -2427,54 +2550,54 @@ msgid "Bottom left"
 msgstr "नीचे बाएँ"
 
 msgid "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop"
-msgstr ""
+msgstr "मिरर त्रिकोण पैटर्न सिमेट्री ट्रिपी साइकेडेलिक मंडल विज़ुअल vj लूप"
 
 msgid "Edges"
-msgstr ""
+msgstr "किनारे"
 
 # ---------- model/effects/edits.rs ----------
 
 msgid "For edits"
-msgstr ""
+msgstr "एडिट के लिए"
 
 msgid "camera earthquake shaky handheld wiggle vibrate tremble bass rumble edit amv phonk montage impact"
-msgstr ""
+msgstr "कैमरा भूकंप हिलता हैंडहेल्ड विगल वाइब्रेट कंपन बेस गड़गड़ाहट एडिट amv phonk मोंटाज इम्पैक्ट"
 
 msgid "Hits"
 msgstr "हिट"
 
 msgid "Lens zoom"
-msgstr ""
+msgstr "लेंस ज़ूम"
 
 msgid "punch in beat zoom chromatic aberration fisheye bulge fringe velocity edit amv phonk montage"
-msgstr ""
+msgstr "पंच इन बीट ज़ूम क्रोमैटिक अबेरेशन फ़िशआई उभार फ़्रिंज velocity एडिट amv phonk मोंटाज"
 
 msgid "Fringe"
-msgstr ""
+msgstr "रंगीन किनारी"
 
 msgid "Ghost zoom"
-msgstr ""
+msgstr "घोस्ट ज़ूम"
 
 msgid "soul out echo copy scale pulse beat heartbeat transparent double edit amv phonk montage tiktok"
-msgstr ""
+msgstr "रूह निकलना इको कॉपी स्केल पल्स बीट धड़कन पारदर्शी डबल एडिट amv phonk मोंटाज tiktok"
 
 msgid "Grows by"
-msgstr ""
+msgstr "कितना बढ़े"
 
 msgid "Flash"
 msgstr "फ़्लैश"
 
 msgid "strobe blink white light beat lightning flicker camera photo invert edit amv phonk montage"
-msgstr ""
+msgstr "स्ट्रोब ब्लिंक सफ़ेद रोशनी बीट बिजली झिलमिल कैमरा फ़ोटो इनवर्ट एडिट amv phonk मोंटाज"
 
 msgid "Plain colour"
-msgstr ""
+msgstr "सादा रंग"
 
 msgid "Impact"
-msgstr ""
+msgstr "इम्पैक्ट"
 
 msgid "frame anime hit punch black and white invert negative manga freeze fight beat edit amv phonk montage"
-msgstr ""
+msgstr "फ़्रेम एनीमे हिट पंच ब्लैक एंड व्हाइट इनवर्ट नेगेटिव मंगा फ़्रीज़ फ़ाइट बीट एडिट amv phonk"
 
 msgid "Paper"
 msgstr "काग़ज़"
@@ -2486,13 +2609,13 @@ msgid "Speed lines"
 msgstr "स्पीड लाइनें"
 
 msgid "anime manga action focus radial zoom lines comic run fast edit amv montage"
-msgstr ""
+msgstr "एनीमे मंगा एक्शन फ़ोकस रेडियल ज़ूम लाइन कॉमिक दौड़ तेज़ एडिट amv मोंटाज"
 
 msgid "Amount"
 msgstr "मात्रा"
 
 msgid "Free middle"
-msgstr ""
+msgstr "बीच में खाली"
 
 msgid "Thickness"
 msgstr "मोटाई"
@@ -2501,13 +2624,13 @@ msgid "To the middle"
 msgstr "बीच की ओर"
 
 msgid "To both sides"
-msgstr ""
+msgstr "दोनों तरफ़"
 
 msgid "Motion tile"
-msgstr ""
+msgstr "मोशन टाइल"
 
 msgid "mirror tiles repeat scroll roll slide whip offset wrap grid edit amv montage"
-msgstr ""
+msgstr "मिरर टाइल दोहराव स्क्रॉल रोल स्लाइड व्हिप ऑफ़सेट रैप ग्रिड एडिट amv मोंटाज"
 
 msgid "Direction"
 msgstr "दिशा"
@@ -2564,10 +2687,10 @@ msgid "Mirrored"
 msgstr "मिरर"
 
 msgid "Panels"
-msgstr ""
+msgstr "पैनल"
 
 msgid "split screen comic triptych collage strips parts multi edit amv montage"
-msgstr ""
+msgstr "स्प्लिट स्क्रीन कॉमिक ट्रिप्टिक कोलाज पट्टी हिस्से मल्टी एडिट amv मोंटाज"
 
 msgid "Number"
 msgstr "संख्या"
@@ -2579,22 +2702,22 @@ msgid "Slant"
 msgstr "तिरछापन"
 
 msgid "Slices"
-msgstr ""
+msgstr "स्लाइस"
 
 msgid "floating strips stripes cut offset mirror slide shift glass bands edit amv montage"
-msgstr ""
+msgstr "तैरती पट्टी धारी कट ऑफ़सेट मिरर स्लाइड शिफ़्ट ग्लास बैंड एडिट amv मोंटाज"
 
 msgid "Shadow"
 msgstr "शैडो"
 
 msgid "Zoom tunnel"
-msgstr ""
+msgstr "ज़ूम टनल"
 
 msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
-msgstr ""
+msgstr "अंतहीन अनंत ज़ूम droste फ़ीडबैक लूप रिकर्शन हिप्नोटिक ट्रिपी एडिट"
 
 msgid "Next size"
-msgstr ""
+msgstr "अगला साइज़"
 
 # ---------- model/effects/glitch.rs ----------
 
@@ -2650,19 +2773,19 @@ msgid "Colour split"
 msgstr "कलर स्प्लिट"
 
 msgid "glitched broken error strips tear rgb split cyberpunk hacker jump edit amv phonk montage"
-msgstr ""
+msgstr "ग्लिच टूटा एरर पट्टी फटना rgb स्प्लिट साइबरपंक हैकर जंप एडिट amv phonk मोंटाज"
 
 msgid "Strips"
 msgstr "पट्टियाँ"
 
 msgid "Pixel sort"
-msgstr ""
+msgstr "पिक्सेल सॉर्ट"
 
 msgid "sort melt drip stretch streaks datamosh art glitch edit"
-msgstr ""
+msgstr "सॉर्ट पिघलना टपकना खिंचाव लकीरें डेटामॉश आर्ट ग्लिच एडिट"
 
 msgid "Sorts"
-msgstr ""
+msgstr "क्या सॉर्ट हो"
 
 msgid "What is bright"
 msgstr "जो ब्राइट है"
@@ -2812,43 +2935,43 @@ msgid "Neon"
 msgstr "नियॉन"
 
 msgid "edges outline glow lines tron cyberpunk tubes contour edge light electric edit amv phonk"
-msgstr ""
+msgstr "किनारे आउटलाइन ग्लो लाइन tron साइबरपंक ट्यूब कंटूर एज लाइट इलेक्ट्रिक एडिट amv phonk"
 
 msgid "Picture"
 msgstr "तस्वीर"
 
 msgid "Changing"
-msgstr ""
+msgstr "बदलते"
 
 msgid "Of the picture"
-msgstr ""
+msgstr "तस्वीर वाले"
 
 msgid "Light streaks"
-msgstr ""
+msgstr "लाइट स्ट्रीक"
 
 msgid "anamorphic lens flare glint blue lines horizontal cinematic sci-fi lamps film"
-msgstr ""
+msgstr "एनामॉर्फ़िक लेंस फ़्लेयर चमक नीली लाइन आड़ी सिनेमैटिक साइ-फ़ाई लैंप फ़िल्म"
 
 msgid "Sparkle"
-msgstr ""
+msgstr "स्पार्कल"
 
 msgid "stars glitter shine diamond bling twinkle glint magic shiny pretty edit"
-msgstr ""
+msgstr "तारे ग्लिटर चमक हीरा ब्लिंग टिमटिम जादू चमकीला सुंदर एडिट"
 
 msgid "Film burn"
 msgstr "फ़िल्म बर्न"
 
 msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
-msgstr ""
+msgstr "लाइट लीक आग नारंगी लाल ओवरले 8mm 16mm super 8 रील विंटेज एडिट"
 
 msgid "Mouse highlight"
-msgstr ""
+msgstr "माउस हाइलाइट"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
-msgstr ""
+msgstr "कर्सर क्लिक पॉइंटर रिंग गोला स्पॉट ट्यूटोरियल स्क्रीन रिकॉर्डिंग"
 
 msgid "Click"
-msgstr ""
+msgstr "क्लिक"
 
 msgid "Ring"
 msgstr "रिंग"
@@ -2962,88 +3085,88 @@ msgstr "डीफ़्लिकर टिमटिमाती लाइट ब
 # ---------- model/effects/screens.rs ----------
 
 msgid "Screens"
-msgstr ""
+msgstr "स्क्रीन"
 
 msgid "Camcorder"
-msgstr ""
+msgstr "कैमकोर्डर"
 
 msgid "rec recording camera screen overlay viewfinder security cctv surveillance phone home video 90s vlog timecode"
-msgstr ""
+msgstr "rec रिकॉर्डिंग कैमरा स्क्रीन ओवरले व्यूफ़ाइंडर सिक्योरिटी cctv निगरानी फ़ोन होम वीडियो 90s vlog टाइमकोड"
 
 msgid "Security camera"
-msgstr ""
+msgstr "CCTV कैमरा"
 
 msgid "Viewfinder"
-msgstr ""
+msgstr "व्यूफ़ाइंडर"
 
 msgid "Writing"
-msgstr ""
+msgstr "लिखावट"
 
 msgid "Night vision"
-msgstr ""
+msgstr "नाइट विज़न"
 
 msgid "green goggles nvg dark military army hunter horror ghost infrared gameplay"
-msgstr ""
+msgstr "हरा गॉगल nvg अंधेरा मिलिट्री आर्मी शिकारी हॉरर भूत इन्फ़्रारेड गेमप्ले"
 
 msgid "View"
 msgstr "व्यू"
 
 msgid "Whole picture"
-msgstr ""
+msgstr "पूरी तस्वीर"
 
 msgid "One tube"
-msgstr ""
+msgstr "एक ट्यूब"
 
 msgid "Two tubes"
-msgstr ""
+msgstr "दो ट्यूब"
 
 msgid "Thermal"
-msgstr ""
+msgstr "थर्मल"
 
 msgid "camera heat infrared predator warm cold temperature rainbow flir vision"
-msgstr ""
+msgstr "कैमरा हीट इन्फ़्रारेड predator गर्म ठंडा तापमान इंद्रधनुष flir विज़न"
 
 msgid "Iron"
-msgstr ""
+msgstr "आयरन"
 
 msgid "Rainbow"
-msgstr ""
+msgstr "इंद्रधनुष"
 
 msgid "White is hot"
-msgstr ""
+msgstr "सफ़ेद गर्म"
 
 msgid "Old computer"
-msgstr ""
+msgstr "पुराना कंप्यूटर"
 
 msgid "dither pixel 8 bit 16 bit retro game console palette handheld dos 80s 90s arcade lofi"
-msgstr ""
+msgstr "डिदर पिक्सेल 8 बिट 16 बिट रेट्रो गेम कंसोल पैलेट हैंडहेल्ड dos 80s 90s आर्केड lofi"
 
 msgid "Green handheld"
-msgstr ""
+msgstr "हरा हैंडहेल्ड"
 
 msgid "Sixteen"
-msgstr ""
+msgstr "सोलह"
 
 msgid "Pink and cyan"
-msgstr ""
+msgstr "गुलाबी और सियान"
 
 msgid "Black and white"
 msgstr "ब्लैक एंड व्हाइट"
 
 msgid "Amber"
-msgstr ""
+msgstr "एम्बर"
 
 msgid "Dots"
 msgstr "डॉट्स"
 
 msgid "letters text art characters code matrix hacker terminal numbers digits"
-msgstr ""
+msgstr "अक्षर टेक्स्ट आर्ट कैरेक्टर कोड मैट्रिक्स हैकर टर्मिनल नंबर अंक"
 
 msgid "Made of"
-msgstr ""
+msgstr "किससे बना"
 
 msgid "0 and 1"
-msgstr ""
+msgstr "0 और 1"
 
 msgid "Movement"
 msgstr "मूवमेंट"
@@ -3198,16 +3321,16 @@ msgid "Shades"
 msgstr "शेड"
 
 msgid "Manga"
-msgstr ""
+msgstr "मंगा"
 
 msgid "anime ink comic black and white drawing screentone dots lines sketch edit amv"
-msgstr ""
+msgstr "एनीमे इंक कॉमिक ब्लैक एंड व्हाइट ड्रॉइंग स्क्रीनटोन डॉट लाइन स्केच एडिट amv"
 
 msgid "Paper cut"
-msgstr ""
+msgstr "पेपर कट"
 
 msgid "cut-out cutout sticker collage scissors white border photo print stop motion scrapbook polaroid edit"
-msgstr ""
+msgstr "कटआउट स्टिकर कोलाज कैंची सफ़ेद बॉर्डर फ़ोटो प्रिंट स्टॉप मोशन स्क्रैपबुक पोलरॉइड एडिट"
 
 msgid "Border"
 msgstr "बॉर्डर"
@@ -3216,13 +3339,13 @@ msgid "Uneven"
 msgstr "असमानता"
 
 msgid "Wobble"
-msgstr ""
+msgstr "डगमग"
 
 msgid "Colour wave"
-msgstr ""
+msgstr "रंग लहर"
 
 msgid "duotone gradient map two colours tint psychedelic vaporwave synthwave pink blue edit phonk"
-msgstr ""
+msgstr "डुओटोन ग्रेडिएंट मैप दो रंग टिंट साइकेडेलिक vaporwave synthwave गुलाबी नीला एडिट phonk"
 
 # ---------- model/effects/time.rs ----------
 
@@ -3272,10 +3395,10 @@ msgid "Clouds"
 msgstr "बादल"
 
 msgid "Colour trails"
-msgstr ""
+msgstr "रंगीन ट्रेल"
 
 msgid "motion trails ghost dance neon rainbow after image movement light painting echo edit amv"
-msgstr ""
+msgstr "मोशन ट्रेल घोस्ट डांस नियॉन इंद्रधनुष परछाईं हलचल लाइट पेंटिंग इको एडिट amv"
 
 msgid "Two colours"
 msgstr "दो रंग"
@@ -3307,10 +3430,10 @@ msgid "crossfade fade blend soft"
 msgstr "क्रॉसफ़ेड फ़ेड ब्लेंड सॉफ़्ट स्मूद मिक्स"
 
 msgid "Morph cut"
-msgstr ""
+msgstr "मॉर्फ़ कट"
 
 msgid "smooth cut flow jump interview talking hide seamless face"
-msgstr ""
+msgstr "स्मूद कट फ़्लो जंप इंटरव्यू बातचीत छिपाना सीमलेस चेहरा"
 
 msgid "Through black"
 msgstr "काले से होकर"
@@ -3961,10 +4084,10 @@ msgid "A text can have up to 2000 parts that look different"
 msgstr "एक टेक्स्ट में अलग दिखने वाले ज़्यादा से ज़्यादा 2000 हिस्से हो सकते हैं"
 
 msgid "A recording can have up to 500000 movements of the mouse"
-msgstr ""
+msgstr "एक रिकॉर्डिंग में माउस की अधिकतम 500000 हरकतें हो सकती हैं"
 
 msgid "A recording can have up to 100000 clicks or keys"
-msgstr ""
+msgstr "एक रिकॉर्डिंग में अधिकतम 100000 क्लिक या कीज़ हो सकती हैं"
 
 msgid "The script can have up to 200000 characters"
 msgstr "स्क्रिप्ट में ज़्यादा से ज़्यादा 200000 अक्षर हो सकते हैं"
@@ -6008,13 +6131,13 @@ msgid "Changed the material to {}"
 msgstr "मटीरियल बदला: {}"
 
 msgid "Took the edit off {}"
-msgstr ""
+msgstr "{} से एडिट हटाया"
 
 msgid "Put {} on {{}}"
-msgstr ""
+msgstr "{{}} पर लगाया: “{}”"
 
 msgid "Changed the edit of {}"
-msgstr ""
+msgstr "{} का एडिट बदला"
 
 msgid "Changed the speed of {}"
 msgstr "{} की स्पीड बदली"
@@ -6299,10 +6422,10 @@ msgid "Clips follow the main track: off"
 msgstr "क्लिप मेन ट्रैक को फ़ॉलो करें: बंद"
 
 msgid "Hid the jumps"
-msgstr ""
+msgstr "जंप छिपाए"
 
 msgid "Let the cuts jump again"
-msgstr ""
+msgstr "कट के जंप वापस लाए"
 
 msgid "The video ends with the last sound"
 msgstr "वीडियो आखिरी आवाज़ पर खत्म होता है"
@@ -6905,7 +7028,7 @@ msgid "Collect files"
 msgstr "फ़ाइलें इकट्ठा करें"
 
 msgid "Timeline for another editor"
-msgstr ""
+msgstr "दूसरे एडिटर के लिए टाइमलाइन"
 
 msgid "Import media"
 msgstr "मीडिया इम्पोर्ट करें"
@@ -7035,7 +7158,7 @@ msgid "Split at scene changes"
 msgstr "सीन बदलने पर स्प्लिट करें"
 
 msgid "Find highlights"
-msgstr ""
+msgstr "हाइलाइट खोजें"
 
 msgid "Trim start to playhead"
 msgstr "शुरुआत प्लेहेड तक ट्रिम करें"
@@ -7047,7 +7170,7 @@ msgid "Freeze frame"
 msgstr "फ़्रीज़ फ़्रेम"
 
 msgid "Hide the jump at the selected cuts"
-msgstr ""
+msgstr "चुने हुए कट पर जंप छिपाएँ"
 
 msgid "Speed curve on the clip"
 msgstr "क्लिप पर स्पीड कर्व"
@@ -7068,7 +7191,7 @@ msgid "Separate left and right"
 msgstr "बायाँ और दायाँ अलग करें"
 
 msgid "Split the song"
-msgstr ""
+msgstr "गाना अलग करें"
 
 msgid "Ungroup"
 msgstr "अनग्रुप करें"
@@ -7407,7 +7530,7 @@ msgid "auto automatic captions subtitles transcribe transcript recognition recog
 msgstr "ऑटो ऑटोमैटिक कैप्शन सबटाइटल ट्रांसक्राइब ट्रांसक्रिप्ट रिकग्निशन whisper आवाज़ टेक्स्ट"
 
 msgid "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf interchange send to round trip conform export project"
-msgstr ""
+msgstr "premiere davinci resolve final cut pro fcp edl xml fcpxml otio aaf इंटरचेंज भेजें राउंड ट्रिप कन्फ़ॉर्म प्रोजेक्ट एक्सपोर्ट"
 
 msgid "archive copy gather package consolidate backup media another computer"
 msgstr "आर्काइव कॉपी इकट्ठा पैकेज बैकअप मीडिया दूसरा कंप्यूटर"
@@ -7485,7 +7608,7 @@ msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "सीन एडिट डिटेक्शन शॉट पहचान कट तैयार वीडियो ऑटोमैटिक"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
-msgstr ""
+msgstr "हाइलाइट बेस्ट मोमेंट स्ट्रीम vod twitch shorts छोटी क्लिप reels tiktok वर्टिकल तेज़ आवाज़ मज़ेदार ऑटो ऑटोमैटिक ai"
 
 msgid "razor knife scissors tool"
 msgstr "रेज़र चाकू कैंची टूल"
@@ -7503,7 +7626,7 @@ msgid "hold still stop"
 msgstr "होल्ड स्थिर रोकना फ़्रीज़"
 
 msgid "morph cut smooth flow jump cut interview seamless"
-msgstr ""
+msgstr "morph cut स्मूद फ़्लो जंप कट इंटरव्यू सीमलेस"
 
 msgid "time remapping ramp velocity slow motion"
 msgstr "टाइम रीमैपिंग रैंप वेलोसिटी स्लो मोशन"
@@ -7521,7 +7644,7 @@ msgid "audio channels unlink"
 msgstr "ऑडियो चैनल अनलिंक"
 
 msgid "stems separate voice vocals music instrumental karaoke acapella remove singing"
-msgstr ""
+msgstr "स्टेम अलग करना आवाज़ वोकल म्यूज़िक इंस्ट्रुमेंटल कराओके अकापेला गायक हटाना"
 
 msgid "audition take selector alternative versions stack best try"
 msgstr "ऑडिशन टेक सिलेक्टर विकल्प वर्ज़न स्टैक बेस्ट ट्राई"
@@ -7870,7 +7993,7 @@ msgid "could not open the window: {e}"
 msgstr "विंडो नहीं खुल सकी: {e}"
 
 msgid "Switch it off"
-msgstr ""
+msgstr "बंद करें"
 
 msgid "Turn the magnet off"
 msgstr "मैग्नेट बंद करें"
@@ -8346,13 +8469,13 @@ msgid "My video"
 msgstr "मेरा वीडियो"
 
 msgid "Or"
-msgstr ""
+msgstr "या"
 
 msgid "To go on in Premiere Pro, DaVinci Resolve, Final Cut Pro or another program. It gets your cuts, not a finished video"
-msgstr ""
+msgstr "Premiere Pro, DaVinci Resolve, Final Cut Pro या किसी और प्रोग्राम में आगे काम करने के लिए। उसे आपके कट मिलते हैं, तैयार वीडियो नहीं"
 
 msgid "Making files of clips: {} of {}"
-msgstr ""
+msgstr "क्लिप की फ़ाइलें बन रही हैं: {} / {}"
 
 msgid "{} of {} copied"
 msgstr "{2} में से {1} कॉपी हुईं"
@@ -8361,16 +8484,16 @@ msgid "Looking at the files..."
 msgstr "फ़ाइलें देख रहे हैं..."
 
 msgid "You can go on working. What you change now is not in it."
-msgstr ""
+msgstr "आप काम जारी रख सकते हैं। अब जो बदलेंगे वह इसमें नहीं होगा।"
 
 msgid "The timeline is ready."
-msgstr ""
+msgstr "टाइमलाइन तैयार है।"
 
 msgid "Another program goes on with your cuts, tracks, sounds and keyframes. Your files stay as they are."
-msgstr ""
+msgstr "दूसरा प्रोग्राम आपके कट, ट्रैक, आवाज़ों और कीफ़्रेम के साथ आगे काम करता है। आपकी फ़ाइलें जैसी हैं वैसी रहती हैं।"
 
 msgid "For"
-msgstr ""
+msgstr "किसके लिए"
 
 msgctxt "in the video"
 msgid "Name"
@@ -8390,49 +8513,49 @@ msgid "Change"
 msgstr "बदलें"
 
 msgid "Copy the media too, into one folder with the timeline"
-msgstr ""
+msgstr "मीडिया भी कॉपी करें, टाइमलाइन के साथ एक फ़ोल्डर में"
 
 msgid "To take all of it to another computer. Without this the timeline points to your files where they are now"
-msgstr ""
+msgstr "सब कुछ दूसरे कंप्यूटर पर ले जाने के लिए। इसके बिना टाइमलाइन आपकी फ़ाइलों की मौजूदा जगह से जुड़ी रहती है"
 
 msgid "Make video files of clips that would look different"
-msgstr ""
+msgstr "जो क्लिप अलग दिखेंगी, उनकी वीडियो फ़ाइलें बनाएँ"
 
 msgid "They look and sound as they do here, but their effects can't be changed there any more"
-msgstr ""
+msgstr "वे यहाँ जैसी दिखती और सुनाई देती हैं, पर वहाँ उनके इफ़ेक्ट बदले नहीं जा सकते"
 
 msgid "1 clip, about {size}"
-msgstr ""
+msgstr "1 क्लिप, लगभग {size}"
 
 msgid "{n} clips, about {size}"
-msgstr ""
+msgstr "{n} क्लिप, लगभग {size}"
 
 msgid "Titles too"
-msgstr ""
+msgstr "टाइटल भी"
 
 msgid "Without this they are text you can still edit, in a plainer look"
-msgstr ""
+msgstr "इसके बिना वे बदलने लायक टेक्स्ट रहते हैं, सादे लुक में"
 
 msgid "Looking at the timeline..."
-msgstr ""
+msgstr "टाइमलाइन जाँची जा रही है..."
 
 msgid "Give it a name."
-msgstr ""
+msgstr "इसे कोई नाम दें।"
 
 msgid "There is no folder with this name. Click Change to choose one."
 msgstr "इस नाम का कोई फ़ोल्डर नहीं है। चुनने के लिए “बदलें” पर क्लिक करें।"
 
 msgid "Save timeline"
-msgstr ""
+msgstr "टाइमलाइन सेव करें"
 
 msgid "Cancel"
 msgstr "रद्द करें"
 
 msgid "Everything on the timeline goes along."
-msgstr ""
+msgstr "टाइमलाइन का सब कुछ साथ जाता है।"
 
 msgid "Not everything goes along:"
-msgstr ""
+msgstr "सब कुछ साथ नहीं जाता:"
 
 msgid "{first} and {more} more"
 msgstr "{first} और {more} और"
@@ -8546,6 +8669,9 @@ msgstr "लंबे GIF बहुत बड़े हो जाते हैं
 msgid "The folder will be called {}."
 msgstr "फ़ोल्डर का नाम {} होगा।"
 
+msgid "Copied pictures are as large as in their files."
+msgstr "कॉपी की गई तस्वीरें उतनी ही बड़ी होती हैं जितनी उनकी फ़ाइलों में।"
+
 msgid "The actual size depends on what is in the video."
 msgstr "असली साइज़ इस पर निर्भर है कि वीडियो में क्या है।"
 
@@ -8641,6 +8767,12 @@ msgstr "सबसे अच्छी"
 
 msgid "Hard to tell from the original, large file"
 msgstr "ओरिजिनल से फ़र्क करना मुश्किल, बड़ी फ़ाइल"
+
+msgid "Original"
+msgstr "ओरिजिनल"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "जिन क्लिप में सिर्फ़ कट लगे हैं, उनकी तस्वीरें कॉपी करता है, बिना नुकसान और बहुत तेज़"
 
 msgid "Format"
 msgstr "फ़ॉर्मेट"
@@ -8878,6 +9010,44 @@ msgstr "संदेश कॉपी करें"
 
 msgid "Copied"
 msgstr "कॉपी हो गया"
+
+# ---------- ui/export/original.rs ----------
+
+msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
+msgstr "आपकी क्लिप में सिर्फ़ कट लगे हैं। “ओरिजिनल” उन्हें कॉपी करता है, बिना नुकसान और बहुत तेज़।"
+
+msgid "No loss and much faster. Every picture is copied."
+msgstr "कोई नुकसान नहीं और बहुत तेज़। हर तस्वीर कॉपी होती है।"
+
+msgid "No loss and much faster. Only {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "कोई नुकसान नहीं और बहुत तेज़। {all} में से सिर्फ़ कट पर की {anew} तस्वीरें एन्कोड होती हैं।"
+
+msgid "No loss and faster. {anew} of {all} pictures, right at the cuts, are encoded."
+msgstr "कोई नुकसान नहीं और तेज़। {all} में से कट पर की {anew} तस्वीरें एन्कोड होती हैं।"
+
+msgid "The video stays {codec}."
+msgstr "वीडियो {codec} ही रहता है।"
+
+msgid "The video stays HDR."
+msgstr "वीडियो HDR ही रहता है।"
+
+msgid "Clips may begin a little earlier"
+msgstr "क्लिप थोड़ा पहले शुरू हो सकती हैं"
+
+msgid "Up to {:.1} s, where a key frame is."
+msgstr "{:.1} s तक पहले, जहाँ कीफ़्रेम है।"
+
+msgid "So it is encoded in the best quality instead."
+msgstr "इसलिए इसे सबसे अच्छी क्वालिटी में एन्कोड किया जाएगा।"
+
+msgid "Copy it and let clips begin up to {off:.1} s earlier"
+msgstr "कॉपी करें और क्लिप को {off:.1} s तक पहले शुरू होने दें"
+
+msgid "What comes after them makes room, so nothing is lost. Music under them stays where it is"
+msgstr "इनके बाद की चीज़ें खिसककर जगह बनाती हैं, इसलिए कुछ नहीं खोता। इनके नीचे का म्यूज़िक वहीं रहता है"
+
+msgid "Show the place"
+msgstr "जगह दिखाएँ"
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9155,7 +9325,7 @@ msgid "Files are still being copied. Wait for them, or stop that first"
 msgstr "फ़ाइलें अभी कॉपी हो रही हैं। रुकें, या पहले इसे रोकें"
 
 msgid "The timeline is still being written. Wait for it, or stop that first"
-msgstr ""
+msgstr "टाइमलाइन अभी लिखी जा रही है। इंतज़ार करें, या पहले उसे रोकें"
 
 msgid "An export is still running"
 msgstr "एक एक्सपोर्ट अभी चल रहा है"
@@ -9479,151 +9649,151 @@ msgstr "फ़ाइल से। इसे आगे नहीं दिया 
 # ---------- ui/highlights.rs ----------
 
 msgid "Select a long recording first, on the timeline or in the library"
-msgstr ""
+msgstr "पहले टाइमलाइन या लाइब्रेरी में कोई लंबी रिकॉर्डिंग चुनें"
 
 msgid "{} is missing"
-msgstr ""
+msgstr "{} नहीं मिल रहा"
 
 msgid "Stop looking for highlights"
-msgstr ""
+msgstr "हाइलाइट खोजना रोकें"
 
 msgid "Highlights {percent}%"
-msgstr ""
+msgstr "हाइलाइट {percent}%"
 
 msgid "Show the window again"
-msgstr ""
+msgstr "विंडो फिर दिखाएँ"
 
 msgid "Highlights are ready"
-msgstr ""
+msgstr "हाइलाइट तैयार हैं"
 
 msgid "Listening and looking"
-msgstr ""
+msgstr "सुन और देख रहा है"
 
 msgid "{} left"
 msgstr "{} बाकी"
 
 msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
-msgstr ""
+msgstr "ऐसे पल खोजता है जो बाकी रिकॉर्डिंग से ज़्यादा तेज़ आवाज़ वाले या जोशीले हों। उनमें क्या हो रहा है यह नहीं समझता, इसलिए हर एक देख लें।"
 
 msgid "You can close this window and keep editing, the bar at the top shows how far it is."
-msgstr ""
+msgstr "आप यह विंडो बंद करके एडिट करते रह सकते हैं, ऊपर की पट्टी बताती है कि कितना हुआ।"
 
 msgid "Nothing stands out. It's about equally loud and lively all the way through."
-msgstr ""
+msgstr "कुछ अलग नहीं दिखता। शुरू से अंत तक आवाज़ और जोश लगभग एक जैसा है।"
 
 msgid "What goes on all the time, like music or a loud game, doesn't count."
-msgstr ""
+msgstr "जो लगातार चलता रहता है, जैसे म्यूज़िक या तेज़ गेम, वह नहीं गिना जाता।"
 
 msgid "{} s"
-msgstr ""
+msgstr "{} s"
 
 msgid "1 chosen, {}"
-msgstr ""
+msgstr "1 चुना, {}"
 
 msgid "{} chosen, {}"
-msgstr ""
+msgstr "{} चुने, {}"
 
 msgid "Upright 9:16"
-msgstr ""
+msgstr "वर्टिकल 9:16"
 
 msgid "For Shorts, Reels and TikTok"
-msgstr ""
+msgstr "Shorts, Reels और TikTok के लिए"
 
 msgid "All of it, blurred behind"
-msgstr ""
+msgstr "पूरा, पीछे धुंधला"
 
 msgid "The middle fills it"
-msgstr ""
+msgstr "बीच का हिस्सा भरे"
 
 msgid "Onto the timeline, in the order of the recording"
-msgstr ""
+msgstr "टाइमलाइन पर, रिकॉर्डिंग के क्रम में"
 
 msgid "On a new timeline, as the open one has another shape"
-msgstr ""
+msgstr "नई टाइमलाइन पर, क्योंकि खुली वाली का आकार अलग है"
 
 msgid "Behind everything on the timeline, in the order of the recording"
-msgstr ""
+msgstr "टाइमलाइन पर सब कुछ के बाद, रिकॉर्डिंग के क्रम में"
 
 msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
-msgstr ""
+msgstr "रिकॉर्डिंग अभी किसी टाइमलाइन पर नहीं है, इसलिए ये सोर्स पैनल में रखे गए हिस्से बनेंगे"
 
 msgid "On the recording on the timeline, nothing is cut"
-msgstr ""
+msgstr "टाइमलाइन की रिकॉर्डिंग पर ही, कुछ नहीं कटता"
 
 msgid "One for each, to finish and export them as separate videos"
-msgstr ""
+msgstr "हर एक की अपनी, ताकि उन्हें पूरा करके अलग वीडियो के रूप में एक्सपोर्ट करें"
 
 msgid "A timeline each"
-msgstr ""
+msgstr "अलग टाइमलाइन"
 
 msgid "One after another"
-msgstr ""
+msgstr "एक के बाद एक"
 
 msgid "Only markers"
-msgstr ""
+msgstr "सिर्फ़ मार्कर"
 
 msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
-msgstr ""
+msgstr "स्पीच पहचान होने पर “अरे नहीं!” जैसी पुकार भी गिनी जाती है, और कोई शब्द बीच से नहीं कटता।"
 
 msgid "Recognise speech"
 msgstr "बोली पहचानें"
 
 msgid "All of the recording"
-msgstr ""
+msgstr "पूरी रिकॉर्डिंग"
 
 msgid "loud"
-msgstr ""
+msgstr "तेज़ आवाज़"
 
 msgid "raised voice"
-msgstr ""
+msgstr "ऊँची आवाज़"
 
 msgid "like laughter"
-msgstr ""
+msgstr "हँसी जैसा"
 
 msgid "movement"
-msgstr ""
+msgstr "हलचल"
 
 msgid "Highlight {}"
-msgstr ""
+msgstr "हाइलाइट {}"
 
 msgid "Choose {}"
-msgstr ""
+msgstr "{} चुनें"
 
 msgid "Play {}"
-msgstr ""
+msgstr "{} चलाएँ"
 
 msgid "The file is missing"
-msgstr ""
+msgstr "फ़ाइल नहीं मिल रही"
 
 msgid "Pause"
-msgstr ""
+msgstr "पॉज़"
 
 msgid "Play this part"
-msgstr ""
+msgstr "यह हिस्सा चलाएँ"
 
 msgid "{} to {}"
 msgstr "{} से {}"
 
 msgid "Back to the suggested start and end"
-msgstr ""
+msgstr "सुझाए गए शुरू और अंत पर लौटें"
 
 msgid "The clips have changed in the meantime, try again"
 msgstr "इस बीच क्लिप बदल गई हैं, फिर कोशिश करें"
 
 msgid "Kept as parts of the file: {n}. They are in the Source panel"
-msgstr ""
+msgstr "फ़ाइल के हिस्सों के रूप में रखे: {n}। ये सोर्स पैनल में हैं"
 
 msgid "Markers put on the recording: {n}"
-msgstr ""
+msgstr "रिकॉर्डिंग पर लगाए मार्कर: {n}"
 
 msgid "Highlights put on the timeline: {}"
-msgstr ""
+msgstr "टाइमलाइन पर रखे हाइलाइट: {}"
 
 msgid "They are on a timeline of their own, the other one stays as it was"
-msgstr ""
+msgstr "वे अपनी अलग टाइमलाइन पर हैं, दूसरी पहले जैसी है"
 
 msgid "New timelines in the library: {}. This is the first one"
-msgstr ""
+msgstr "लाइब्रेरी में नई टाइमलाइन: {}। यह पहली है"
 
 # ---------- ui/history.rs ----------
 
@@ -9767,37 +9937,37 @@ msgstr "{name} से: {to}"
 # ---------- ui/inspector/clicks.rs ----------
 
 msgid "Zooms in when you click, follows the mouse and zooms out again"
-msgstr ""
+msgstr "क्लिक करने पर ज़ूम इन, माउस के साथ चलता है और फिर ज़ूम आउट"
 
 msgid "Mouse"
-msgstr ""
+msgstr "माउस"
 
 msgid "A bright spot around the mouse and a ring on every click"
-msgstr ""
+msgstr "माउस के आसपास रोशनी और हर क्लिक पर एक रिंग"
 
 msgid "The keys you press, as texts on a track of their own"
-msgstr ""
+msgstr "दबाई गई कीज़, अपने अलग ट्रैक पर टेक्स्ट के रूप में"
 
 msgid "This wasn't switched on while recording"
-msgstr ""
+msgstr "रिकॉर्डिंग के समय यह चालू नहीं था"
 
 msgid "Screen recording"
-msgstr ""
+msgstr "स्क्रीन रिकॉर्डिंग"
 
 msgid "Zoom in on clicks"
-msgstr ""
+msgstr "क्लिक पर ज़ूम इन"
 
 msgid "Highlight the mouse"
-msgstr ""
+msgstr "माउस हाइलाइट करें"
 
 msgid "Show pressed keys"
-msgstr ""
+msgstr "दबाई गई कीज़ दिखाएँ"
 
 msgid "Deletes what was recorded of the mouse and keys from the project. What's on the timeline stays"
-msgstr ""
+msgstr "माउस और कीज़ की रिकॉर्डिंग प्रोजेक्ट से मिटाता है। टाइमलाइन पर जो है वह रहता है"
 
 msgid "Delete mouse and keys"
-msgstr ""
+msgstr "माउस और कीज़ मिटाएँ"
 
 # ---------- ui/inspector/drive.rs ----------
 
@@ -10294,7 +10464,7 @@ msgstr "इसके बाद की सभी की को अभी दि�
 
 msgctxt "keyboard"
 msgid "All keys"
-msgstr ""
+msgstr "सभी कीज़"
 
 msgid "All keys"
 msgstr "सभी की"
@@ -11221,7 +11391,7 @@ msgid "Easing"
 msgstr "ईज़िंग"
 
 msgid "These two pictures differ too much to flow into each other, so this is a short dissolve."
-msgstr ""
+msgstr "ये दोनों तस्वीरें इतनी अलग हैं कि एक-दूसरे में नहीं बह सकतीं, इसलिए यह छोटा डिज़ॉल्व है।"
 
 msgid "This version does not know this transition and shows a dissolve. It stays in the project."
 msgstr "यह वर्ज़न इस ट्रांज़िशन को नहीं पहचानता और डिज़ॉल्व दिखाता है। यह प्रोजेक्ट में बना रहता है।"
@@ -11333,7 +11503,7 @@ msgid "The animation is now keyframes, change them in the Keyframes panel"
 msgstr "एनिमेशन अब कीफ़्रेम हैं, इन्हें कीफ़्रेम पैनल में बदलें"
 
 msgid "Select a text for it first"
-msgstr ""
+msgstr "पहले इसके लिए कोई टेक्स्ट चुनें"
 
 msgid "Select a clip for it first"
 msgstr "इसके लिए पहले कोई क्लिप चुनें"
@@ -11360,13 +11530,13 @@ msgid "At its own pace"
 msgstr "अपनी रफ़्तार से"
 
 msgid "2nd"
-msgstr ""
+msgstr "2री"
 
 msgid "Every second beat"
 msgstr "हर दूसरी बीट"
 
 msgid "4th"
-msgstr ""
+msgstr "4थी"
 
 msgid "Every fourth beat"
 msgstr "हर चौथी बीट"
@@ -11437,16 +11607,16 @@ msgstr "मास"
 # ---------- ui/jumps.rs ----------
 
 msgid "One cut stays as it is, its two pictures differ too much"
-msgstr ""
+msgstr "एक कट जैसा है वैसा रहेगा, उसकी दोनों तस्वीरें बहुत अलग हैं"
 
 msgid "{n} cuts stay as they are, their two pictures differ too much"
-msgstr ""
+msgstr "{n} कट जैसे हैं वैसे रहेंगे, उनकी तस्वीरें बहुत अलग हैं"
 
 msgid "Nothing jumps here. Select two clips that touch"
-msgstr ""
+msgstr "यहाँ कोई जंप नहीं है। दो सटी हुई क्लिप चुनें"
 
 msgid "Only a cut inside of one recording can be hidden like this"
-msgstr ""
+msgstr "सिर्फ़ एक ही रिकॉर्डिंग के अंदर का कट इस तरह छिप सकता है"
 
 # ---------- ui/keyframes/list.rs ----------
 
@@ -11756,43 +11926,43 @@ msgstr "वे ओवरलैप करती हैं और ट्रैक 
 # ---------- ui/library/edits.rs ----------
 
 msgid "Edits"
-msgstr ""
+msgstr "एडिट्स"
 
 msgid "Zoom, shake, flashes and speed in one click, on the beat of your music"
-msgstr ""
+msgstr "एक क्लिक में ज़ूम, शेक, फ़्लैश और स्पीड, आपके म्यूज़िक की बीट पर"
 
 msgid "How a clip or a title comes in, goes out, and moves in between"
-msgstr ""
+msgstr "क्लिप या टाइटल कैसे आए, कैसे जाए और बीच में कैसे हिले"
 
 msgid "Nothing to animate yet"
-msgstr ""
+msgstr "एनिमेट करने को अभी कुछ नहीं"
 
 msgid "Select a clip or a title, or put the playhead on one"
-msgstr ""
+msgstr "कोई क्लिप या टाइटल चुनें, या प्लेहेड उस पर रखें"
 
 msgid "Search edits"
-msgstr ""
+msgstr "एडिट खोजें"
 
 msgid "No edit with that name"
-msgstr ""
+msgstr "इस नाम का कोई एडिट नहीं"
 
 msgid "Try another word, such as zoom, slow or flash"
-msgstr ""
+msgstr "कोई और शब्द आज़माएँ, जैसे ज़ूम, स्लो या फ़्लैश"
 
 msgid "Take the edit off"
-msgstr ""
+msgstr "एडिट हटाएँ"
 
 msgid "Add a video or a photo first"
-msgstr ""
+msgstr "पहले कोई वीडियो या फ़ोटो जोड़ें"
 
 msgid "Listening for the beat first"
-msgstr ""
+msgstr "पहले बीट सुनी जा रही है"
 
 msgid "It's on the clip at the playhead. To put it on all of them, press {key} first"
-msgstr ""
+msgstr "यह प्लेहेड वाली क्लिप पर लगा है। सब पर लगाने के लिए पहले {key} दबाएँ"
 
 msgid "There's no edit on it"
-msgstr ""
+msgstr "इस पर कोई एडिट नहीं है"
 
 msgid "Add a video or a photo first, an effect needs something below it"
 msgstr "पहले कोई वीडियो या फ़ोटो जोड़ें, इफ़ेक्ट के नीचे कुछ होना चाहिए"
@@ -11801,28 +11971,28 @@ msgid "It is a clip of its own and works on everything below it. Drag its ends t
 msgstr "यह अपने आप में एक क्लिप है और नीचे की हर चीज़ पर काम करता है। इसके सिरे वहाँ खींचें जहाँ से शुरू और जहाँ रुकना चाहिए।"
 
 msgid "On every"
-msgstr ""
+msgstr "हर"
 
 msgid "8th"
-msgstr ""
+msgstr "8वीं"
 
 msgid "Every eighth beat"
-msgstr ""
+msgstr "हर आठवीं बीट"
 
 msgid "Add music, and edits go with its beat"
-msgstr ""
+msgstr "म्यूज़िक जोड़ें, और एडिट उसकी बीट पर चलेंगे"
 
 msgid "Then edits go with the beat of your music"
-msgstr ""
+msgstr "फिर एडिट आपके म्यूज़िक की बीट पर चलेंगे"
 
 msgid "Remove this edit"
-msgstr ""
+msgstr "यह एडिट निकालें"
 
 msgid "Takes off everything the edit added, and nothing else"
-msgstr ""
+msgstr "एडिट ने जो जोड़ा था वह सब हटाता है, और कुछ नहीं"
 
 msgid "It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"
-msgstr ""
+msgstr "यह नीचे दिखी चीज़ों और “एनिमेशन” व “स्पीड” टैब की चीज़ों से बना है। सब कुछ हाथ से बदल सकते हैं"
 
 msgid "Your text"
 msgstr "आपका टेक्स्ट"
@@ -13359,9 +13529,6 @@ msgstr "वे पहले से सही जगह एक के ऊपर �
 msgid "Listening to {n} of {all}"
 msgstr "{all} में से {n} सुन रहे हैं"
 
-msgid "Looking at the files"
-msgstr "फ़ाइलें देख रहे हैं"
-
 msgid "Sync"
 msgstr "सिंक करें"
 
@@ -14217,16 +14384,16 @@ msgid "All of it"
 msgstr "पूरी"
 
 msgid "For a tutorial"
-msgstr ""
+msgstr "ट्यूटोरियल के लिए"
 
 msgid "Shortcuts"
 msgstr "शॉर्टकट"
 
 msgid "Everything you type ends up in the video and in the project file, passwords too."
-msgstr ""
+msgstr "आप जो भी टाइप करेंगे वह वीडियो और प्रोजेक्ट फ़ाइल में आ जाएगा, पासवर्ड भी।"
 
 msgid "Only shortcuts and keys like Enter. What you type is never recorded."
-msgstr ""
+msgstr "सिर्फ़ शॉर्टकट और Enter जैसी कीज़। आप जो टाइप करते हैं वह कभी रिकॉर्ड नहीं होता।"
 
 msgid "Looking for webcams"
 msgstr "वेबकैम खोज रहे हैं"
@@ -14449,7 +14616,7 @@ msgid "Clips on the timeline"
 msgstr "टाइमलाइन की क्लिप"
 
 msgid "Looping animations"
-msgstr ""
+msgstr "लूप एनिमेशन"
 
 msgid "Said in your files"
 msgstr "आपकी फ़ाइलों में कहा गया"
@@ -14527,10 +14694,10 @@ msgid "default values presets start settings of new clips"
 msgstr "डिफ़ॉल्ट वैल्यू प्रीसेट नई क्लिप की शुरुआती सेटिंग्स"
 
 msgid "For weak computers"
-msgstr ""
+msgstr "कमज़ोर कंप्यूटर के लिए"
 
 msgid "low end performance slow weak old laptop computer pc memory ram lag speed power saving"
-msgstr ""
+msgstr "लो एंड परफ़ॉर्मेंस धीमा कमज़ोर पुराना लैपटॉप कंप्यूटर pc मेमोरी ram लैग स्पीड बिजली बचत"
 
 msgid "Preview quality"
 msgstr "प्रीव्यू क्वालिटी"
@@ -14578,19 +14745,19 @@ msgid "yours library"
 msgstr "आपकी लाइब्रेरी"
 
 msgid "edit combo amv montage velocity beat"
-msgstr ""
+msgstr "एडिट कॉम्बो amv मोंटाज velocity बीट"
 
 msgid "Comes in"
-msgstr ""
+msgstr "एंट्री"
 
 msgid "All the time"
-msgstr ""
+msgstr "हर समय"
 
 msgid "animation motion text title letters"
-msgstr ""
+msgstr "एनिमेशन मोशन टेक्स्ट टाइटल अक्षर"
 
 msgid "animation motion"
-msgstr ""
+msgstr "एनिमेशन मोशन"
 
 msgid "look filter"
 msgstr "लुक फ़िल्टर"
@@ -14698,22 +14865,22 @@ msgstr "कोई की नहीं"
 # ---------- ui/settings/light.rs ----------
 
 msgid "rustcut goes easy on this computer, it has no graphics card that helps. Exports stay the same"
-msgstr ""
+msgstr "rustcut इस कंप्यूटर पर हल्का चलता है, इसमें मदद करने वाला ग्राफ़िक्स कार्ड नहीं है। एक्सपोर्ट वैसे ही रहते हैं"
 
 msgid "rustcut goes easy on this computer, it has {gb:.0} GB of memory. Exports stay the same"
-msgstr ""
+msgstr "rustcut इस कंप्यूटर पर हल्का चलता है, इसमें {gb:.0} GB मेमोरी है। एक्सपोर्ट वैसे ही रहते हैं"
 
 msgid "It is off now. You find it in the settings, under Playback: For weak computers"
-msgstr ""
+msgstr "अब यह बंद है। यह सेटिंग्स में “प्लेबैक” के नीचे मिलेगा: कमज़ोर कंप्यूटर के लिए"
 
 msgid "Keeps less in memory, plays small copies of your videos and shows them less sharp. What you choose yourself stays"
-msgstr ""
+msgstr "मेमोरी में कम रखता है, आपके वीडियो की छोटी कॉपी कम शार्प चलाता है। जो आप खुद चुनें वह बना रहता है"
 
 msgid "It is off, this computer does not need it"
-msgstr ""
+msgstr "यह बंद है, इस कंप्यूटर को इसकी ज़रूरत नहीं"
 
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
-msgstr ""
+msgstr "“कमज़ोर कंप्यूटर के लिए” ने सेट किया है। कुछ और चुनें तो वही रहेगा"
 
 # ---------- ui/settings/mod.rs ----------
 
@@ -15407,91 +15574,91 @@ msgstr "नाम और शब्द, लिस्ट सेटिंग्स 
 # ---------- ui/split.rs ----------
 
 msgid "Four parts"
-msgstr ""
+msgstr "चार हिस्से"
 
 msgid "Voice, drums, bass and the rest"
-msgstr ""
+msgstr "आवाज़, ड्रम, बेस और बाकी"
 
 msgid "Voice and music"
-msgstr ""
+msgstr "आवाज़ और म्यूज़िक"
 
 msgid "Two parts, to set how loud each is"
-msgstr ""
+msgstr "दो हिस्से, हर एक की आवाज़ तय करने के लिए"
 
 msgid "Only the voice"
-msgstr ""
+msgstr "सिर्फ़ आवाज़"
 
 msgid "For a remix or to understand the words"
-msgstr ""
+msgstr "रीमिक्स या शब्द समझने के लिए"
 
 msgid "Only the music"
-msgstr ""
+msgstr "सिर्फ़ म्यूज़िक"
 
 msgid "To sing or speak over it"
-msgstr ""
+msgstr "इस पर गाने या बोलने के लिए"
 
 msgid "Select a clip with sound first"
-msgstr ""
+msgstr "पहले आवाज़ वाली कोई क्लिप चुनें"
 
 msgid "Splitting {part:.0}%"
-msgstr ""
+msgstr "अलग हो रहा है {part:.0}%"
 
 msgid "Splits a song into its parts. Click to see more"
-msgstr ""
+msgstr "गाने को उसके हिस्सों में बाँटता है। और देखने के लिए क्लिक करें"
 
 msgid "This copy of rustcut was built without the part that splits songs. The ones from the download page have it."
-msgstr ""
+msgstr "rustcut की यह कॉपी गाना अलग करने वाले हिस्से के बिना बनी है। डाउनलोड पेज वाली में यह है।"
 
 msgid "Writing the files"
-msgstr ""
+msgstr "फ़ाइलें लिखी जा रही हैं"
 
 msgid "Listening to the first seconds"
-msgstr ""
+msgstr "शुरू के कुछ सेकंड सुने जा रहे हैं"
 
 msgid "You can close this window and keep editing. The parts appear when it is done."
-msgstr ""
+msgstr "आप यह विंडो बंद करके एडिट करते रह सकते हैं। काम होने पर हिस्से दिखेंगे।"
 
 msgid "What the clip uses, {}"
-msgstr ""
+msgstr "क्लिप जितना इस्तेमाल करती है, {}"
 
 msgid "The whole file, {}"
-msgstr ""
+msgstr "पूरी फ़ाइल, {}"
 
 msgid "Then the clips can be made longer afterwards"
-msgstr ""
+msgstr "फिर क्लिप को बाद में लंबा किया जा सकता है"
 
 msgid "It takes about {time} on this computer. You can keep editing meanwhile."
-msgstr ""
+msgstr "इस कंप्यूटर पर लगभग {time} लगेंगे। इस बीच आप एडिट करते रह सकते हैं।"
 
 msgid "It takes about {time} with the processor of this computer, and far less with a good graphics card. You can keep editing meanwhile."
-msgstr ""
+msgstr "इस कंप्यूटर के प्रोसेसर से लगभग {time} लगेंगे, अच्छे ग्राफ़िक्स कार्ड से बहुत कम। इस बीच आप एडिट करते रह सकते हैं।"
 
 msgid "Traces of the other instruments stay in every part. Nothing leaves this computer."
-msgstr ""
+msgstr "हर हिस्से में दूसरे वाद्यों के कुछ निशान रह जाते हैं। कुछ भी इस कंप्यूटर से बाहर नहीं जाता।"
 
 msgid "Made with Stem Fission by Meta (MIT licence). rustcut is not a product of Meta."
-msgstr ""
+msgstr "Meta के Stem Fission से बना (MIT लाइसेंस)। rustcut Meta का प्रोडक्ट नहीं है।"
 
 msgid "This copy of rustcut was built without the part that splits songs"
-msgstr ""
+msgstr "rustcut की यह कॉपी गाना अलग करने वाले हिस्से के बिना बनी है"
 
 msgid "The files of Stem Fission were damaged and have been deleted. Download them again"
-msgstr ""
+msgstr "Stem Fission की फ़ाइलें ख़राब थीं और मिटा दी गई हैं। उन्हें फिर डाउनलोड करें"
 
 msgid "There is no sound in this part"
-msgstr ""
+msgstr "इस हिस्से में कोई आवाज़ नहीं है"
 
 msgid "The parts of the song are in your files ({many})"
-msgstr ""
+msgstr "गाने के हिस्से आपकी फ़ाइलों में हैं ({many})"
 
 msgid "The parts of the song are in {name}, which is open now"
-msgstr ""
+msgstr "गाने के हिस्से {name} में हैं, जो अभी खुला है"
 
 msgid "The clip with the song has changed, so its parts are only in your files"
-msgstr ""
+msgstr "गाने वाली क्लिप बदल गई है, इसलिए उसके हिस्से सिर्फ़ आपकी फ़ाइलों में हैं"
 
 msgid "The song is split, its parts are under the clip"
-msgstr ""
+msgstr "गाना अलग हो गया, उसके हिस्से क्लिप के नीचे हैं"
 
 # ---------- ui/strokes.rs ----------
 
@@ -15730,7 +15897,7 @@ msgid "Show {name} here, effects stay"
 msgstr "यहाँ {name} दिखाएँ, इफ़ेक्ट रहेंगे"
 
 msgid "Drop an edit on a clip with a picture"
-msgstr ""
+msgstr "एडिट को तस्वीर वाली क्लिप पर छोड़ें"
 
 msgid "Drop an effect on a clip with a picture"
 msgstr "इफ़ेक्ट को तस्वीर वाली क्लिप पर ड्रॉप करें"
@@ -15884,10 +16051,10 @@ msgstr "पूरा वीडियो अब वर्टिकल है। �
 # ---------- ui/transcript.rs ----------
 
 msgid "Hide the jumps"
-msgstr ""
+msgstr "जंप छिपाएँ"
 
 msgid "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are"
-msgstr ""
+msgstr "जहाँ शब्द काटे गए हैं, वहाँ तस्वीर उछलने के बजाय बहती रहती है। अलग शॉट के बीच के कट वैसे ही रहते हैं"
 
 msgid "You can keep editing. The words appear here when it's done."
 msgstr "आप एडिटिंग जारी रख सकते हैं। पूरा होने पर शब्द यहाँ आएँगे।"
@@ -17043,10 +17210,10 @@ msgid " st"
 msgstr " st"
 
 msgid "in "
-msgstr "अवधि "
+msgstr "में "
 
 msgid " /s"
-msgstr ""
+msgstr " /s"
 
 # ---------- model/emoji.rs ----------
 

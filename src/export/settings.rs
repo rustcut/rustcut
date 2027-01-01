@@ -35,6 +35,8 @@ pub struct Settings {
     pub stems: Option<By>,
     /// the mark of rustcut in a corner
     pub mark: bool,
+    /// Take over the pictures of the files instead of encoding them, when that is possible. They stay in their codec then.
+    pub copy: Copy,
 }
 
 impl Settings {
@@ -58,6 +60,7 @@ impl Settings {
             captions: vec![],
             stems: None,
             mark: false,
+            copy: Copy::No,
         }
     }
     /// Does it make a folder of files? That one is always new, nothing is put into one that is there.

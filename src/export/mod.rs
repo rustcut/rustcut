@@ -1,5 +1,6 @@
 mod awake;
 pub mod captions;
+pub mod copy;
 mod encoders;
 mod errors;
 mod estimate;
@@ -15,6 +16,7 @@ mod stems;
 pub mod tests;
 
 pub use awake::Awake;
+pub use copy::Copy;
 pub use encoders::*;
 pub use errors::*;
 pub use estimate::*;

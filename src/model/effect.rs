@@ -315,7 +315,12 @@ impl EffectNow {
         self.kind.values.iter().position(|v| v.key == key).map_or(0.0, |i| self.values[i][0])
     }
     fn lengths(&self, of: &[(&str, f32)]) -> f32 {
-        of.iter().map(|(key, k)| self.get(key).abs() * k).sum()
+        let far = |key: &str| {
+            let i = self.kind.values.iter().position(|v| v.key == key)?;
+            let [x, y, ..] = self.values[i];
+            Some(if self.kind.values[i].kind == ValueKind::Point { x.abs().max(y.abs()) } else { x.abs() })
+        };
+        of.iter().map(|(key, k)| far(key).unwrap_or(0.0) * k).sum()
     }
     /// How far from a pixel it looks at most, in canvas heights: what is further away can be missing. None when it may need the
     /// whole picture, as everything that bends it does.

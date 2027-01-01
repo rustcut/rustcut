@@ -156,7 +156,9 @@ fn animations() {
         }
         assert!(shot(&mut Renderer::new(gpu.clone()), &p, 6, small) == a, "{kind:?} is the same in the export");
         let apart = far(&shot(&mut r, &p, 6, big), &a, 640, 3);
-        assert!(apart < 6.0, "{kind:?} looks different at another size: {apart}");
+        // these stand there at more than twice their size, and with them what is rounded in a small outline
+        let most = if kind == MotionKind::LettersSlam { 12.0 } else { 6.0 };
+        assert!(apart < most, "{kind:?} looks different at another size: {apart}");
     }
     crate::media::tests::clear(&d);
 }

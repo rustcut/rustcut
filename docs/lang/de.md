@@ -51,7 +51,7 @@ One thing has one word everywhere. What the others say is from memory, not from 
 | captions, title, lower third | Untertitel, Titel, Bauchbinde | same |
 | proxy | Proxy | Proxy everywhere |
 | export, render | exportieren, Export | Export (rendern only as search word) |
-| Source, Details, Library | Quelle, Details, Bibliothek | Quelle, Eigenschaften, Mediathek |
+| Source, Details, Library | Quelle, Details, Bibliothek | Quelle, Eigenschaften, Bibliothek |
 | download | herunterladen, Download | |
 
 - People are addressed with du, lowercase. Never Sie.
