@@ -912,11 +912,12 @@ impl Editor {
             return;
         }
         if let Ok(exe) = std::env::current_exe()
-            && self.settings.opens != exe
+            && (self.settings.opens != exe || !self.settings.opens_videos)
         {
-            self.settings.opens = exe.clone();
+            let projects = self.settings.opens != exe;
+            (self.settings.opens, self.settings.opens_videos) = (exe.clone(), true);
             self.save_settings();
-            std::thread::spawn(move || crate::opens::with(&exe));
+            std::thread::spawn(move || crate::opens::with(&exe, projects));
         }
     }
     pub fn accept_update(&mut self, offer: Offer) {
