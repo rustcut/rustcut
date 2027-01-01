@@ -14,5 +14,6 @@ fi
 # What belongs to rustcut, for the uninstaller. In the folder and not in the program, so an update brings it along. It reads UTF-16
 (cd "$from" && find . -type f ! -name 'files.txt*' -printf '%P\n' | sort | sed 's,/,\\,g; s/$/\r/'; printf 'files.txt\r\n') | iconv -f UTF-8 -t UTF-16LE > "$from/files.txt.new"
 mv "$from/files.txt.new" "$from/files.txt"
-"$make" -V2 -WX -DVERSION="$version" -DFROM="$from" -DOUT="$out" -DICON="$PWD/assets/rustcut.ico" tools/setup.nsi
+# without a locale it crashes at a name with a sign beyond ASCII
+LC_ALL=C.UTF-8 "$make" -V2 -WX -DVERSION="$version" -DFROM="$from" -DOUT="$out" -DICON="$PWD/assets/rustcut.ico" tools/setup.nsi
 ls -la "$out"
