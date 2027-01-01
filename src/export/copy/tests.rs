@@ -92,7 +92,9 @@ fn same(out: &Path, want: &[(&Path, i64, i64)], pixels: &str) -> usize {
 
 /// the second at which each beep begins
 fn beeps(file: &Path) -> Vec<f64> {
-    let pcm = crate::export::tests::decode(file, &["-map", "0:a:0", "-f", "s16le", "-ac", "1", "-ar", "48000"]);
+    // by the times in the file, as a player does it: what lies before 0 is the run-up of the encoder
+    let args = ["-map", "0:a:0", "-af", "aresample=async=1:first_pts=0", "-f", "s16le", "-ac", "1", "-ar", "48000", "-"];
+    let pcm = ffmpeg().args(["-copyts", "-i"]).arg(file).args(args).stdout(Stdio::piped()).output().unwrap().stdout;
     let pcm: Vec<i16> = bytemuck::cast_slice(&pcm).to_vec();
     let (mut all, mut quiet) = (vec![], 9999);
     for (i, s) in pcm.iter().enumerate() {
@@ -181,25 +183,28 @@ fn the_sound_is_mixed_and_stays_in_step() {
     let quiet = p.tracks[0].clips[1].id;
     p.clip_mut(quiet).unwrap().anim(Param::Volume).v = 0.5;
     put(&mut p, 1, &song, 0, 150, 0);
-    let (out, usual) = (d.join("o.mp4"), d.join("usual.mp4"));
-    let s = set(&p, &out);
-    assert_eq!(export(&p, &s), Vec::<String>::new());
-    export(&p, &Settings { copy: Copy::No, path: usual.clone(), ..s });
-    let (a, b) = (samples(&out), samples(&usual));
-    assert!(a.len().abs_diff(5 * 48000) < 1100 && a.len() == b.len(), "{} and {}", a.len(), b.len());
-    let off = a.iter().zip(&b).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
-    assert!(off < 1e-3, "the same sound as in an ordinary export, {off}");
-    // a beep at every full second of the file: 1 s is picture 30, 3 s picture 90, 5 s picture 150
-    for (got, want) in beeps(&out).iter().zip([10.0, 55.0, 85.0, 110.0, 140.0].map(|f| f / 30.0)) {
-        assert!((got - want).abs() < 0.001, "{got} instead of {want}");
+    for ext in ["mp4", "mkv"] {
+        let (out, usual) = (d.join(format!("o.{ext}")), d.join(format!("usual.{ext}")));
+        let s = set(&p, &out);
+        assert_eq!(export(&p, &s), Vec::<String>::new());
+        export(&p, &Settings { copy: Copy::No, path: usual.clone(), ..s });
+        let (a, b) = (samples(&out), samples(&usual));
+        // an encoder fills its last packet up, and older ffmpegs leave that in an MKV
+        assert!(a.len().abs_diff(5 * 48000) < 2048 && a.len() == b.len(), "{} and {}", a.len(), b.len());
+        let off = a.iter().zip(&b).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
+        assert!(off < 1e-3, "the same sound as in an ordinary export, {off}");
+        // a beep at every full second of the file: 1 s is picture 30, 3 s picture 90, 5 s picture 150
+        for (got, want) in beeps(&out).iter().zip([10.0, 55.0, 85.0, 110.0, 140.0].map(|f| f / 30.0)) {
+            assert!((got - want).abs() < 0.001, "{got} instead of {want}");
+        }
+        let starts = |f: &Path| {
+            let mut c = crate::media::tool("ffprobe");
+            let c = c.args(["-v", "error", "-show_entries", "stream=start_time", "-of", "csv=p=0"]).arg(f).stdout(Stdio::piped());
+            String::from_utf8(c.output().unwrap().stdout).unwrap()
+        };
+        assert_eq!(starts(&out), starts(&usual));
+        assert_eq!(beeps(&out).len(), 5);
     }
-    let starts = |f: &Path| {
-        let mut c = crate::media::tool("ffprobe");
-        let c = c.args(["-v", "error", "-show_entries", "stream=start_time", "-of", "csv=p=0"]).arg(f).stdout(Stdio::piped());
-        String::from_utf8(c.output().unwrap().stdout).unwrap()
-    };
-    assert_eq!(starts(&out), starts(&usual));
-    assert_eq!(beeps(&out).len(), 5);
     clear(&d);
 }
 
@@ -418,6 +423,11 @@ fn a_wrong_copy_is_never_handed_out() {
     let (plan, prog) = (planned(&p, &s), Progress::default());
     export(&p, &s);
     assert_eq!(plan.check(&out, &prog), Ok(()));
+    // all of them too late for the sound
+    let mut c = ffmpeg();
+    c.args(["-itsoffset", "0.2", "-i"]).arg(&out).arg("-i").arg(&out).args(["-map", "0:v", "-map", "1:a", "-c", "copy"]).arg(&other);
+    assert!(c.status().unwrap().success());
+    assert!(plan.check(&other, &prog).unwrap_err().starts_with("the first picture"));
     // one picture less, and one at another time
     let shorter = project(&d, "30", &[(&src, 20, 100), (&src, 10, 59)]);
     export(&shorter, &set(&shorter, &other));

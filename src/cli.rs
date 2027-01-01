@@ -228,10 +228,14 @@ fn options_of_the_command_line() {
     assert_eq!((s.format, s.stems, s.folder()), (Format::Flac, Some(By::Group), true));
     assert_eq!(of("parts --codec wav --stems tracks").unwrap().format, Format::Wav);
     assert_eq!(of("one.png").unwrap().format, Format::Png);
+    assert_eq!(of("a.mkv --copy exact").unwrap().copy, export::Copy::Exact);
+    assert_eq!(of("a.mp4 --copy keys").unwrap().copy, export::Copy::Keys);
     for bad in [
         "a.mov --codec prores --profile sq",
         "a.mp4 --profile hq",
         "a.wav --stems tracks",
+        "a.mp4 --copy all",
+        "a.gif --copy exact",
         "a.wav --codec flac",
         "folder",
         "x --stems all",

@@ -230,6 +230,11 @@ impl Plan {
         if let Some(n) = (0..got).find(off) {
             return Err(format!("picture {n} is shown at {}", l.time(n) - l.time(0)));
         }
+        // By the clock of the file and not by ours: an encoder puts 21 ms of nothing in front of the sound, and ours moves with that.
+        let first = l.time(0) + l.zero;
+        if first.abs() > 0.002 {
+            return Err(format!("the first picture is shown at {first}"));
+        }
         // from a key frame over each seam, a few pictures on
         const ON: usize = 12;
         let mut seams = vec![0, want.len()];
