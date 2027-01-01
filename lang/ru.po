@@ -7413,8 +7413,17 @@ msgstr "Верно"
 msgid "Removes the underlines and goes to the next one"
 msgstr "Убирает подчёркивание и переходит к следующему"
 
+msgid "{} too fast to read"
+msgstr "Не успеть прочесть: {}"
+
+msgid "They have a yellow line. Let them stay longer or split them"
+msgstr "Они отмечены жёлтой полосой. Продлите их или разделите"
+
 msgid "No caption contains this"
 msgstr "Такого текста нет ни в одном субтитре"
+
+msgid "Hard to read in time: {speed:.0} letters a second, up to 21 is comfortable. Let it stay longer or split it"
+msgstr "Не успеть прочесть: {speed:.0} знаков в секунду, удобно до 21. Продлите его или разделите"
 
 msgid "Starts here. Drag it or type"
 msgstr "Начинается здесь. Можно перетащить или ввести"

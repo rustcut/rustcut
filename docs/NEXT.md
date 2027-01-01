@@ -28,6 +28,9 @@ What a person hits goes before anything below. These parts are new and were only
 | Search in everything that was said | Hours of real speech |
 | Key sequences, keys per panel, buttons of the mouse | A real mouse with side buttons |
 | The crash report with the crab | A real crash on Windows |
+| One clip with the colours of another | Two real cameras |
+| "Open with" for videos | Windows by hand, KDE and GNOME, does the usual player stay |
+| What an export found: black, silent, too loud | Finished films of people |
 | Several cameras, voice recording, beats | Real cameras, microphones and songs |
 
 ## Then, in this order

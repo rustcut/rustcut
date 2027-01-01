@@ -296,6 +296,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         notes(ui, &mut st);
         let all: Vec<&Clip> = rows.iter().map(clip).collect();
         let next = check(ed, ui, &all);
+        let next = fast(ed, ui, &all).or(next);
         let foot = ui.available_height() - theme::ROW - 8.0;
         let area = Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), foot.max(0.0)));
         let done = ui
@@ -626,6 +627,19 @@ fn check(ed: &mut Editor, ui: &mut Ui, all: &[&Clip]) -> Option<Do> {
     .inner
 }
 
+/// The way through the captions that are gone before one has read them.
+fn fast(ed: &Editor, ui: &mut Ui, all: &[&Clip]) -> Option<Do> {
+    let left: Vec<usize> = (0..all.len()).filter(|i| all[*i].too_fast(ed.p.fps).is_some()).collect();
+    let now = all.iter().position(|c| ed.sel.contains(&c.id));
+    let next = *left.iter().find(|l| now.is_none_or(|n| **l > n)).or(left.first())?;
+    ui.horizontal(|ui| {
+        ui.label(tf!("{} too fast to read", left.len())).on_hover_text(t!("They have a yellow line. Let them stay longer or split them"));
+        let to = ui.button(t!("Next")).on_hover_text(t!("Go to the next one")).clicked();
+        to.then(|| Do::Go(all[next].id, 0))
+    })
+    .inner
+}
+
 /// Only what is on screen is drawn, all lines are equally high but the one that is written in.
 fn list(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], focus: Option<Id>) -> Option<Do> {
     if shown.is_empty() {
@@ -694,6 +708,12 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
     }
     let times = Rect::from_min_size(ground.min + vec2(6.0, 1.0), vec2(TIMES - 6.0, 36.0));
     let ends = [c.start, c.end()].map(|t| fps.secs(t));
+    let fast = c.too_fast(fps);
+    if let Some(speed) = fast {
+        let hint = tf!("Hard to read in time: {speed:.0} letters a second, up to 21 is comfortable. Let it stay longer or split it");
+        ui.painter().rect_filled(Rect::from_min_size(ground.min, vec2(2.0, ground.height())), 0.0, theme::KEY);
+        ui.interact(times, ui.scope_id().with(("fast", c.id)), Sense::hover()).on_hover_text(hint);
+    }
     if on && ed.sel.len() == 1 && !lock {
         for (k, secs) in ends.into_iter().enumerate() {
             let mut v = secs;
@@ -710,7 +730,13 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
         }
     } else {
         for (k, secs) in ends.into_iter().enumerate() {
-            let color = if k == 0 { theme::TEXT } else { theme::DIM };
+            let color = if k == 0 {
+                theme::TEXT
+            } else if fast.is_some() {
+                theme::KEY
+            } else {
+                theme::DIM
+            };
             elide(ui.painter(), pos2(times.left(), times.top() + 9.0 + k as f32 * 18.0), times.width(), &stamp(secs), theme::BODY, color);
         }
     }

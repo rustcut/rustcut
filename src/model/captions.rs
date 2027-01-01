@@ -36,6 +36,13 @@ impl Clip {
     pub fn words(&self) -> Option<&str> {
         if let Kind::Text(s) = &self.kind { Some(&s.text) } else { None }
     }
+    /// Letters a second that somebody has to read, when that is more than most people manage. One of a word or two is seen at once.
+    pub fn too_fast(&self, fps: Fps) -> Option<f64> {
+        const MOST: f64 = 21.0;
+        let letters = self.words()?.chars().filter(|c| *c != '\n').count() as f64;
+        let speed = letters / fps.secs(self.len);
+        (letters > 12.0 && speed > MOST).then_some(speed)
+    }
     pub fn write(&mut self, text: String) {
         if let Kind::Text(s) = &mut self.kind {
             s.write(text);
