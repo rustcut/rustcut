@@ -27,7 +27,7 @@ impl Drop for Kill {
 pub struct Stream {
     pub spec: Spec,
     rx: Receiver<Arc<Frame>>,
-    kill: Kill,
+    _kill: Kill,
     pub(super) cur: Option<(i64, Arc<Frame>)>,
     /// an older picture, stays up until frame `from` is there
     pub(super) held: Option<(i64, Arc<Frame>)>,
@@ -197,7 +197,7 @@ impl Stream {
         Stream {
             spec,
             rx,
-            kill,
+            _kill: kill,
             cur: None,
             held: None,
             from,
@@ -218,7 +218,7 @@ impl Stream {
     /// its ffmpeg, while there is one
     #[cfg(all(test, unix))]
     pub(super) fn process(&self) -> Option<u32> {
-        self.kill.0.lock().unwrap().as_ref().map(Child::id)
+        self._kill.0.lock().unwrap().as_ref().map(Child::id)
     }
 
     /// Will this decoder get to frame `k` soon? Reading on is quicker than starting over for a short way.

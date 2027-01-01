@@ -44,7 +44,8 @@ def parts():
         try: s = dict(l.split(":", 1) for l in open(f"/proc/{p}/status").read().splitlines())
         except OSError: continue
         mb = int(s.get("RssAnon", "0 kB").split()[0]) // 1024
-        if s["Name"].strip() == "rustcut": own += mb
+        # one that is being started is called so too, and shares all memory for a moment
+        if s["Name"].strip() == "rustcut": own = max(own, mb)
         elif s["Name"].strip() == "ffmpeg": other += mb; count += 1
     return own, other, count
 def threads():
