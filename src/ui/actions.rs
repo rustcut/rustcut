@@ -564,7 +564,7 @@ impl Action {
             Action::SelectSameColor => "color label",
             Action::SelectSameEffect => "shared effects audio video",
             Action::ShowLost => "zebra clipping overexposed underexposed highlights shadows false colour color",
-            Action::BeforeAfter => "compare split screen original without effects grade",
+            Action::BeforeAfter => "compare original without effects grade wipe",
             Action::AroundCut => "loop repeat preview edit trim playback",
             Action::MatchColour => "color colour grade same look camera similar copy tone balance",
             Action::JoinCuts => "through edits join clips heal merge unsplit",

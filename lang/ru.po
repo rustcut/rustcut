@@ -6766,7 +6766,7 @@ msgstr "общие эффекты звук видео"
 msgid "zebra clipping overexposed underexposed highlights shadows false colour color"
 msgstr "зебра пересвет недосвет выгорело чёрное света тени"
 
-msgid "compare split screen original without effects grade"
+msgid "compare original without effects grade wipe"
 msgstr "сравнить до после разделить экран оригинал без эффектов"
 
 msgid "loop repeat preview edit trim playback"

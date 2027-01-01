@@ -2003,7 +2003,7 @@ impl Renderer {
         };
         let mut enc = self.gpu.device.create_command_encoder(&Default::default());
         enc.copy_texture_to_texture(self.target.as_image_copy(), t.as_image_copy(), t.size());
-        self.gpu.queue.submit([enc.finish()]);
+        self.gpu.submit(enc);
         fresh
     }
 
