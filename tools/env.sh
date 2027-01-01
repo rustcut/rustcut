@@ -14,6 +14,9 @@ export LP_NUM_THREADS=2
 # Every test starts a few ffmpeg as well, 32 tests at once from several checkouts are too many again, and so were 8.
 export RUST_TEST_THREADS=5
 
+# Tests and pictures use the ffmpeg that people get. The one of this system is years older, and took an option that ours refuses.
+export PATH=$HOME/rustcut/ffmpeg-small-linux/bin:$PATH
+
 # cargo waits in line, see tools/queue/cargo
 export PATH=$PWD/tools/queue:$PATH
 

@@ -44,7 +44,7 @@ Never: what the line already says, how it came to be, what was measured or tried
 ## Learned the hard way
 
 - Windows only locks files opened for reading or writing, not for appending. Open or mapped files can not be replaced or deleted there, but renamed. At the end of a test use `clear(&d)` from media::tests, `remove_dir_all(d).unwrap()` fails there while a renderer or an ffmpeg lives.
-- The Windows package has its own small ffmpeg. A filter, encoder or muxer that the code or a test uses has to be in `tools/ffmpeg.sh`, look there before you use one. `make` in the tests refuses others. Its x264 knows neither 4:4:4, which `testsrc` and `color` give when nobody says `format=yuv420p`, nor interlaced pictures. To try a test with it: `tools/remote.sh 'PATH=~/rustcut/ffmpeg-small-linux/bin:$PATH cargo test NAME'`.
+- The Windows package has its own small ffmpeg. A filter, encoder or muxer that the code or a test uses has to be in `tools/ffmpeg.sh`, look there before you use one. `make` in the tests refuses others. Its x264 knows neither 4:4:4, which `testsrc` and `color` give when nobody says `format=yuv420p`, nor interlaced pictures. Everything that goes through `tools/remote.sh` uses it already. For test footage that needs more there is `/usr/bin/ffmpeg`.
 - ffmpeg makes mono 3 dB quieter when it spreads it to stereo.
 - `pow`, `exp2` and rasterising differ between graphics cards, by up to two of 255. An effect that does nothing has to skip its math, and a test on pictures needs that much room.
 - New fields in saved structs need `#[serde(default)]` and limits in `Project::check`.
