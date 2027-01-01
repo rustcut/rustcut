@@ -1,6 +1,6 @@
 //! Changing the timeline: a list of steps that all happen or none, through the same functions the window calls.
 use super::choices::{motions, range};
-use super::report::{at as told, code, frame, none, project, short, slug, track};
+use super::report::{at as told, code, frame, none, short, slug, track};
 use super::tools::{Kit, read};
 use super::{Call, jobs};
 use crate::model::*;
@@ -31,7 +31,7 @@ transition: clips (each gets one at its beginning, from the clip before it), nam
 animation: clips, name, when (in, out, loop), length. \"none\" takes it off\n\
 sound_effect: clips, name, remove\n\
 keys: clips, value (x, y, scale, rotation, opacity, volume, or effect.value such as glow.amount), keys ([{at, value, ease}], at on the timeline, ease linear, smooth, hold, in, out, bounce_out ...)\n\
-on_beat: clips, every (beats), how (fit: change the lengths so that every cut is on a beat, cut: cut them at every beat)\n\
+on_beat: clips, how (near: the cuts that are there move to the closest beat, which is the default. fit: each clip gets as long as `every` beats. cut: new cuts at every beat), every (only each so manieth beat counts, 4 is a bar)\n\
 layer: at, length (an empty layer over everything, effects on \"$n\" then work on all below)\n\
 marker: at, name, length, remove\n\
 Names come from `choices`.";
@@ -56,7 +56,7 @@ pub fn schema() -> Json {
     of.insert("clips".into(), json!({ "description": "id, list of ids, track, \"all\" or \"$n\"" }));
     of.insert("color".into(), json!({ "type": "string", "description": "#rrggbb" }));
     of.insert("when".into(), json!({ "type": "string", "enum": ["in", "out", "loop"] }));
-    of.insert("how".into(), json!({ "type": "string", "enum": ["fit", "cut"] }));
+    of.insert("how".into(), json!({ "type": "string", "enum": ["near", "fit", "cut"] }));
     let step = json!({ "type": "object", "required": ["do"], "properties": of, "additionalProperties": false });
     json!({ "type": "array", "minItems": 1, "maxItems": 200, "items": step })
 }
@@ -435,7 +435,7 @@ fn animate(p: &mut Project, id: Id, when: When, name: &str, length: Option<f64>)
 }
 
 /// A text that is too wide for the picture gets smaller, and then breaks into lines.
-fn fit_text(s: &mut TextStyle, wide: f32, chosen: bool) {
+pub(super) fn fit_text(s: &mut TextStyle, wide: f32, chosen: bool) {
     let letters = s.text.lines().map(|l| l.chars().count()).max().unwrap_or(1).max(1) as f32;
     // capitals of a bold font are this wide
     let most = 0.88 * 1080.0 * wide / letters / if s.bold { 0.78 } else { 0.62 };
@@ -448,7 +448,7 @@ fn fit_text(s: &mut TextStyle, wide: f32, chosen: bool) {
 }
 
 /// how large a clip has to be so that nothing is left empty beside it
-fn filling(p: &Project, c: &Clip) -> f32 {
+pub(super) fn filling(p: &Project, c: &Clip) -> f32 {
     let [w, h] = p.picture_size(c);
     (p.w as f32 / p.h as f32 / w).max(1.0 / h)
 }
@@ -876,16 +876,17 @@ fn one(p: &mut Project, step: &Step, made: &[BTreeSet<Id>]) -> Result<Option<Str
             if p.beat_frames(&BTreeSet::new(), 1).is_empty() {
                 return Err("no beat is known. Is there music on the timeline? Use `analyse` with what=beats on its clip".into());
             }
-            let cut = match how.as_deref().unwrap_or("fit") {
-                "cut" => true,
-                "fit" => false,
-                other => return Err(format!("how is fit or cut, not {other:?}")),
+            let how = how.as_deref().unwrap_or("near");
+            let count = match how {
+                "near" => p.move_cuts_to_beats(&ids, n),
+                "cut" => p.cut_at_beats(&ids, n),
+                "fit" => p.place_on_beats(&ids, n),
+                other => return Err(format!("how is near, fit or cut, not {other:?}")),
             };
-            let count = if cut { p.cut_at_beats(&ids, n) } else { p.place_on_beats(&ids, n) };
             if count == 0 {
                 return Err("no beat falls on these clips, the music has to lie under them".into());
             }
-            note = Some(if cut { format!("cut at {count} beats") } else { format!("{count} clips end on a beat now") });
+            note = Some(if how == "cut" { format!("cut at {count} beats") } else { format!("{count} clips end on a beat now") });
         }
         Step::Layer { at, length } => {
             let c = Clip { id: p.id(), start: frame(p, at), len: len(length), ..Clip::layer(p.fps, &[]) };
@@ -947,71 +948,4 @@ fn slots(c: &Clip, name: &str, said: &Json) -> Result<Vec<(Slot, f32)>, String> 
     let v = kind.values().find(|v| v.key == key);
     let v = v.ok_or_else(|| format!("{effect} has no value {key:?}, but\n{}", kind.values().map(range).collect::<String>()))?;
     Ok(parts(v, said)?.into_iter().enumerate().map(|(i, x)| (Slot::Effect(e.id, v, i as u8), x)).collect())
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Line_ {
-    #[serde(rename = "do")]
-    what: String,
-    shape: Option<String>,
-    fill: Option<bool>,
-    name: Option<String>,
-    id: Option<Id>,
-}
-
-pub fn timeline(kit: &Kit, c: &Call) -> Result<String, String> {
-    let a: Line_ = read(&c.args)?;
-    kit.change(c, None, Box::new(move |p| line(p, &a).map(|_| String::new())))?;
-    project(&kit.desk.now()?, &json!({}))
-}
-
-fn line(p: &mut Project, a: &Line_) -> Result<(), String> {
-    let size = a.shape.as_deref().map(|s| {
-        let two = s.split_once([':', 'x']).and_then(|(a, b)| Some((a.trim().parse::<u32>().ok()?, b.trim().parse::<u32>().ok()?)));
-        two.filter(|(a, b)| (1..=7680).contains(a) && (1..=7680).contains(b)).ok_or(format!("{s:?} is no shape, write 9:16"))
-    });
-    let size = size.transpose()?;
-    match a.what.as_str() {
-        "open" => {
-            let id =
-                a.id.filter(|id| p.media(*id).is_some_and(|m| m.is_line())).ok_or("needs the id of a timeline, `project` lists them")?;
-            p.open_line(id);
-            return Ok(());
-        }
-        "shape" if size.is_none() => return Err("needs a shape such as 9:16".into()),
-        "shape" => {}
-        "new" | "copy" => {
-            p.name_the_open_one();
-            let id = if a.what == "new" { p.new_line() } else { p.copy_line(p.open).ok_or("This timeline can not be copied")? };
-            if let (Some(n), Some(m)) = (&a.name, p.media.iter_mut().find(|m| m.id == id)) {
-                m.name = n.chars().filter(|c| !c.is_control()).take(80).collect();
-            }
-            p.open_line(id);
-        }
-        other => return Err(format!("do is copy, new, open or shape, not {other:?}")),
-    }
-    if let Some((w, h)) = size {
-        shape(p, reshape(p.w, p.h, w, h), a.fill.unwrap_or(true));
-    }
-    Ok(())
-}
-
-/// Another size of the canvas. Clips that covered all of it do so again, or are seen whole.
-fn shape(p: &mut Project, size: (u32, u32), fill: bool) {
-    let covers = |p: &Project, c: &Clip| {
-        let plain = [Param::X, Param::Y].iter().all(|x| c.params.get(x).is_none_or(|a| a.keys.is_empty() && a.v.abs() < 0.01));
-        let still = c.params.get(&Param::Scale).is_none_or(|a| a.keys.is_empty());
-        plain && still && c.media().is_some() && !c.is_globe() && c.get(Param::Scale, 0.0) >= filling(p, c) * 0.98
-    };
-    let all: Vec<Id> = p.tracks.iter().flat_map(|t| &t.clips).filter(|c| covers(p, c)).map(|c| c.id).collect();
-    p.set_canvas(size);
-    for id in all {
-        let v = p.clip(id).filter(|_| fill).map_or(1.0, |c| filling(p, c));
-        p.clip_mut(id).into_iter().for_each(|c| *c.anim(Param::Scale) = Anim { v, ..Default::default() });
-    }
-    let wide = p.w as f32 / p.h as f32;
-    for s in p.tracks.iter_mut().flat_map(|t| &mut t.clips).filter_map(|c| if let Kind::Text(s) = &mut c.kind { Some(s) } else { None }) {
-        fit_text(s, wide, false);
-    }
 }

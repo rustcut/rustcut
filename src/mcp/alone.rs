@@ -98,12 +98,14 @@ impl Desk for Alone {
             p
         };
         at.undo = at.undo.iter().map(|p| Arc::new(with(p))).collect();
-        let p = with(&at.p);
+        let (p, state) = (with(&at.p), at.state);
         // it is written again with the next change when this fails
         if let Err(e) = self.write(&mut at, p.clone()) {
             eprintln!("rustcut: {e}");
-            (at.p, at.state) = (Arc::new(p), at.state + 1);
+            at.p = Arc::new(p);
         }
+        // no id and no time is another one now
+        at.state = state;
     }
     fn undo(&self, _: &Call) -> Result<Now, String> {
         let mut at = self.at.lock().unwrap();

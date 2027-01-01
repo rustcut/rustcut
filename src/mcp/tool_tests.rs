@@ -457,7 +457,32 @@ fn cutting_by_the_words() {
 
     let b = Bench::new("mcp-silent", Some(film()), vec![]);
     b.desk.learn(Box::new(|p| p.media[0].talks.clear()));
+    assert_eq!(b.desk.now().unwrap().state, 1, "what was read before is still right");
     assert!(b.call("words", json!({})).unwrap_err().contains("`analyse`"));
+    clear(&b.dir);
+}
+
+#[test]
+fn captions_break_anew_in_another_shape() {
+    let b = Bench::new(
+        "mcp-tall",
+        Some(spoken("Welcome back to my little workshop where we build things. | Today we will build a small wooden box together.")),
+        vec![],
+    );
+    b.call("captions", json!({ "style": "Yellow caption" })).unwrap();
+    b.call("timeline", json!({ "do": "copy", "shape": "9:16" })).unwrap();
+    let p = b.p();
+    let all: Vec<&Clip> = p.tracks.iter().filter(|t| t.captions).flat_map(|t| &t.clips).collect();
+    let sizes: BTreeSet<u32> =
+        all.iter().filter_map(|c| if let Kind::Text(s) = &c.kind { Some(s.size.round() as u32) } else { None }).collect();
+    assert_eq!(sizes, [59].into(), "0.7 of 84, and the same for all");
+    assert!(
+        all.iter().all(|c| c.words().unwrap().lines().all(|l| l.len() <= 28)),
+        "{:?}",
+        all.iter().map(|c| c.words()).collect::<Vec<_>>()
+    );
+    assert_eq!(all.iter().map(|c| c.said.len()).sum::<usize>(), 19, "no word is lost");
+    assert_eq!(p.tracks.iter().filter(|t| t.captions).count(), 1);
     clear(&b.dir);
 }
 

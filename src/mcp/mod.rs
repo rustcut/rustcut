@@ -9,6 +9,7 @@ mod files;
 mod jobs;
 mod look;
 mod report;
+mod shape;
 mod speech;
 #[cfg(test)]
 mod tests;

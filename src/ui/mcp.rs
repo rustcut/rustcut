@@ -206,6 +206,8 @@ impl Editor {
             p
         };
         self.in_every_step(|p| Some(with(p)));
+        // no id and no time is another one now, so the state stays
+        self.mcp.window.iter().for_each(|w| w.now.lock().unwrap().p = self.base.clone());
         self.mcp.mine.iter_mut().for_each(|p| *p = Arc::new(with(p)));
         self.publish();
     }

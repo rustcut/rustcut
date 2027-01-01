@@ -1,6 +1,6 @@
 //! What an assistant can do, and how it is told so. Every tool works on a `Desk`: the project of an open window or of a file.
 use super::jobs::Jobs;
-use super::{Answer, Call, choices, edit, files, jobs, look, report, speech, text};
+use super::{Answer, Call, choices, edit, files, jobs, look, report, shape, speech, text};
 use crate::audio::Bank;
 use crate::lock::Mutex;
 use crate::model::*;
@@ -52,6 +52,7 @@ pub trait Desk: Send + Sync {
     fn allow(&self, c: &Call) -> Result<(), String>;
     /// All of it or nothing, as one undo. Only when the project is still `seen`, if that is given. Gives the text and the project after.
     fn change(&self, c: &Call, seen: Option<u64>, change: Change) -> Result<(String, Now), String>;
+    /// The state stays the same.
     fn learn(&self, learn: Learn);
     /// take back what an assistant did last
     fn undo(&self, c: &Call) -> Result<Now, String>;
@@ -92,7 +93,7 @@ impl Kit {
             "captions" => says(speech::captions(self, &c)),
             "analyse" => says(jobs::analyse(self, &c)),
             "add_media" => says(files::add(self, &c)),
-            "timeline" => says(edit::timeline(self, &c)),
+            "timeline" => says(shape::timeline(self, &c)),
             "export" => says(files::export(self, &c)),
             "job" => says(jobs::job(self, &c)),
             "undo" => says(self.undo(&c)),

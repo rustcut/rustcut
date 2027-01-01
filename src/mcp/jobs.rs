@@ -277,7 +277,7 @@ fn find_highlights(
     let l = liveliness(m, of, &go)?;
     let all = Heat::new(&l, m).pick(count, length);
     if all.is_empty() {
-        return Ok("Nothing in it stands out".into());
+        return Ok("Nothing in it stands out by loudness or movement. Use `look` with from and to and choose by eye, or `words`".into());
     }
     let why = |h: &Highlight| {
         let one = |r: &Reason| match r {
