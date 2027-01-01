@@ -26,10 +26,14 @@ fn at(all: &[Ground], p: Pos2) -> Option<Color32> {
 
 /// Each text with its contrast. What is switched off is paler on purpose, WCAG leaves it out too.
 fn measured(shapes: &[egui::epaint::ClippedShape]) -> Vec<(f32, String)> {
+    fn picture(over: Rect, all: &mut Vec<Ground>, out: &mut Vec<(Pos2, f32, String)>) {
+        out.retain(|t| !over.contains(t.0));
+        all.push(Ground(over, None));
+    }
     fn one(s: &Shape, clip: Rect, all: &mut Vec<Ground>, out: &mut Vec<(Pos2, f32, String)>) {
         match s {
             Shape::Vec(v) => v.iter().for_each(|s| one(s, clip, all, out)),
-            Shape::Rect(r) if r.fill_texture_id() != TextureId::default() => all.push(Ground(r.rect.intersect(clip), None)),
+            Shape::Rect(r) if r.fill_texture_id() != TextureId::default() => picture(r.rect.intersect(clip), all, out),
             Shape::Rect(r) if r.fill.a() > 0 => {
                 let over = r.rect.intersect(clip);
                 // nobody reads what lies under a window
@@ -39,7 +43,7 @@ fn measured(shapes: &[egui::epaint::ClippedShape]) -> Vec<(f32, String)> {
             Shape::Circle(c) if c.fill.a() > 0 => {
                 all.push(Ground(Rect::from_center_size(c.center, egui::Vec2::splat(c.radius * 1.4)), Some(c.fill)))
             }
-            Shape::Mesh(m) => all.push(Ground(m.calc_bounds().intersect(clip), None)),
+            Shape::Mesh(m) => picture(m.calc_bounds().intersect(clip), all, out),
             Shape::Path(p) if p.fill.a() > 0 => all.push(Ground(Rect::from_points(&p.points).intersect(clip), None)),
             Shape::Text(t) if t.opacity_factor == 1.0 => {
                 for row in &t.galley.rows {

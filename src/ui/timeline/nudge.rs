@@ -4,6 +4,7 @@ use super::drag::{Grip, edge};
 use crate::model::*;
 use crate::ui::{Action, Editor, reach};
 use std::collections::BTreeSet;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// how long after the last stroke it is still the same move
@@ -22,6 +23,8 @@ pub struct Nudge {
     by: i64,
     of: BTreeSet<Id>,
     at: Instant,
+    /// what came out, to notice that something else was changed since
+    made: Arc<Project>,
 }
 
 /// Does what `a` says when it moves or trims clips. Any other command ends a move that was going on.
@@ -36,9 +39,7 @@ pub fn nudge(ed: &mut Editor, a: Action) -> bool {
         Action::EndBack => (How::Edge { start: false }, -1),
         Action::EndForward => (How::Edge { start: false }, 1),
         _ => {
-            if ed.nudge.take().is_some() | reach::let_go(&ed.ctx) {
-                ed.commit();
-            }
+            over(ed);
             return false;
         }
     };
@@ -52,10 +53,10 @@ pub fn nudge(ed: &mut Editor, a: Action) -> bool {
         return true;
     }
     let mut n = match ed.nudge.take() {
-        Some(n) if n.how == how && n.of == of => n,
+        Some(n) if n.how == how && n.of == of && Arc::ptr_eq(&n.made, &ed.p) => n,
         _ => {
             ed.commit();
-            Nudge { how, by: 0, of, at: Instant::now() }
+            Nudge { how, by: 0, of, at: Instant::now(), made: ed.p.clone() }
         }
     };
     let was = ed.p.clone();
@@ -65,8 +66,23 @@ pub fn nudge(ed: &mut Editor, a: Action) -> bool {
     if ed.p == was {
         n.by -= by;
     }
+    n.made = ed.p.clone();
     ed.nudge = Some(n);
     true
+}
+
+/// What was moved with keys is done and one step for undo.
+fn over(ed: &mut Editor) {
+    if ed.nudge.take().is_some() | reach::let_go(&ed.ctx) {
+        ed.commit();
+    }
+}
+
+/// Before anything else in a picture: a drag starts over from the project as it was, and would take the move with it.
+pub fn mouse_ends_nudge(ed: &mut Editor) {
+    if ed.ctx.input(|i| i.pointer.any_down()) {
+        over(ed);
+    }
 }
 
 fn apply(ed: &mut Editor, n: &Nudge) {

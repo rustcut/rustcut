@@ -141,9 +141,10 @@ impl Row {
         let value = take(&mut rest, value);
         let keys = take(&mut rest, keys);
         // clickable, but Tab goes from field to field
-        let area = ui.interact(label, ui.scope_id().with("name"), Sense::CLICK);
+        let blank = name.trim().is_empty();
+        let area = ui.interact(label, ui.scope_id().with("name"), if blank { Sense::HOVER } else { Sense::CLICK });
         let name = t!(name);
-        if !name.is_empty() {
+        if !blank {
             area.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, name));
         }
         reach::called(&ui, rect, name);

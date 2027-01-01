@@ -686,7 +686,8 @@ fn for_readers(ctx: &Context, called: Vec<(LayerId, Rect, String)>) {
     for w in things {
         let of = |c: &&(LayerId, Rect, String)| c.0 == w.layer_id && c.1.contains(w.rect.center());
         let beside = |l: &&(WidgetRect, String)| {
-            l.0.layer_id == w.layer_id && l.0.rect.y_range().contains(w.rect.center().y) && l.0.rect.center().x < w.rect.left()
+            let (at, of) = (w.rect.center().y, l.0.rect.y_range().expand(6.0));
+            l.0.layer_id == w.layer_id && of.contains(at) && l.0.rect.center().x < w.rect.left()
         };
         let beside = || words.iter().filter(beside).max_by(|a, b| a.0.rect.right().total_cmp(&b.0.rect.right())).map(|l| &l.1);
         if let Some(name) = called.iter().rev().find(of).map(|c| &c.2).or_else(beside) {

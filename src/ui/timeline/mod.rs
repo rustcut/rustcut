@@ -13,7 +13,7 @@ mod toolbar;
 pub use clips::{thumbs, wave};
 pub use drag::{Level, magnet};
 pub use menu::{colors, select};
-pub use nudge::{Nudge, nudge, nudged};
+pub use nudge::{Nudge, mouse_ends_nudge, nudge, nudged};
 pub use toolbar::change as change_toolbar;
 
 use crate::model::*;

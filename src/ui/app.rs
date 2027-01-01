@@ -259,6 +259,7 @@ impl App {
             let part = ed.export.progress().map(|p| Doing::Exporting((p * 100.0) as u8));
             Now { doing: part.unwrap_or(self.space.doing()), video: ed.p.fps.secs(ed.p.duration()) }
         }));
+        crate::ui::timeline::mouse_ends_nudge(ed);
         reach::keys(ed, &ctx);
         // the second stroke of a sequence is nobody else's
         if ed.strokes.is_none() {
