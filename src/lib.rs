@@ -3,6 +3,9 @@
 // the tests in here are for their own build, the one for the tests of the window only has what those call
 #![cfg_attr(all(feature = "testing", not(test)), allow(dead_code, unused_imports))]
 
+#[cfg(all(test, not(feature = "testing")))]
+compile_error!("without -p rustcut, or with --features testing: crates/testing switches on what the tests need");
+
 // first, the others use its macros
 #[macro_use]
 pub mod lang;
