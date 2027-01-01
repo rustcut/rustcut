@@ -1,5 +1,6 @@
 //! The export window: the settings, the picture of the frame, and what is running or finished.
 mod choice;
+mod goal;
 mod original;
 mod queue;
 mod replace;

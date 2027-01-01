@@ -1,6 +1,7 @@
 //! What the export window shows and remembers between runs: format, size, rate, sound and where the file goes.
 use crate::audio::{By, stems};
-use crate::export::{Copy, Format, Settings};
+use super::goal::Goal;
+use crate::export::{Copy, Format, Settings, estimate, rate_for};
 use crate::model::{Fps, Project};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -17,6 +18,10 @@ pub enum Size {
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Choice {
+    /// None: settings of somebody's own
+    pub goal: Option<Goal>,
+    /// something is not as the goal says
+    pub changed: bool,
     pub format: Format,
     /// the same again in these, see `others`
     pub also: Vec<Format>,
@@ -31,6 +36,16 @@ pub struct Choice {
     pub kbit: u32,
     /// use `kbit` and not `quality`
     pub by_rate: bool,
+    /// use `mb` and neither `kbit` nor `quality`
+    pub by_size: bool,
+    /// millions of bytes the file may have
+    pub mb: u32,
+    /// a wide project is turned upright, see `turned`
+    pub tall: bool,
+    /// all of its picture stays to be seen then, nothing is cut off at the sides
+    pub whole: bool,
+    /// pixels this computer encoded in a second the last time, 0 before the first one
+    pub speed: f64,
     pub sound_kbit: u32,
     pub stereo: bool,
     /// empty: the fastest that works
@@ -51,6 +66,8 @@ pub struct Choice {
 impl Default for Choice {
     fn default() -> Self {
         Choice {
+            goal: None,
+            changed: false,
             format: Format::H264,
             also: vec![],
             size: Size::Project,
@@ -60,6 +77,11 @@ impl Default for Choice {
             keys: false,
             kbit: 12_000,
             by_rate: false,
+            by_size: false,
+            mb: super::goal::LIMITS[0],
+            tall: false,
+            whole: false,
+            speed: 0.0,
             sound_kbit: 256,
             stereo: false,
             encoder: String::new(),
@@ -76,6 +98,8 @@ impl Default for Choice {
 pub const SMALL: u32 = 45;
 pub const GOOD: u32 = 70;
 pub const BEST: u32 = 90;
+/// kbit/s for the picture, with less than this there is none
+pub const LEAST: u32 = 60;
 
 pub fn quality_words(q: u32) -> &'static str {
     match q {
@@ -130,6 +154,7 @@ impl Choice {
                 also: vec![],
                 encoder: String::new(),
                 by_rate: false,
+                by_size: false,
                 mkv: false,
                 stems: None,
                 original: false,
@@ -168,10 +193,28 @@ impl Choice {
         self.original && self.format.video() && !self.format.editing()
     }
 
+    fn range(&self, p: &Project) -> Option<(i64, i64)> {
+        p.range.filter(|_| self.marked)
+    }
+    /// how long the video gets
+    pub fn secs(&self, p: &Project) -> f64 {
+        let (from, to) = p.part(self.range(p));
+        p.fps.secs(to - from).max(0.0)
+    }
+    /// bytes it may have
+    pub fn limit(&self) -> u64 {
+        self.mb.max(1) as u64 * 1_000_000
+    }
+    /// kbit/s for the sound of a file that has to stay below `most` bytes: never more than a sixth of it
+    pub fn sound_in(&self, most: u64, secs: f64) -> u32 {
+        let all = most as f64 * 8.0 / 1000.0 / secs.max(0.1);
+        self.sound_kbit.min((all / 6.0) as u32).max(48)
+    }
+
     pub fn settings(&self, p: &Project, head: i64, path: PathBuf) -> Settings {
         let (w, h) = self.size_of((p.w, p.h));
-        let range = if self.format == Format::Png { Some((head, head + 1)) } else { p.range.filter(|_| self.marked) };
-        Settings {
+        let range = if self.format == Format::Png { Some((head, head + 1)) } else { self.range(p) };
+        let mut set = Settings {
             w,
             h,
             fps: self.fps.unwrap_or(p.fps),
@@ -193,7 +236,17 @@ impl Choice {
             stems: self.parts(p),
             profile: self.profile.clone(),
             ..Settings::new(p, path, self.format)
+        };
+        if self.by_size && self.format.video() && !self.format.editing() && !self.copies() {
+            let (most, secs) = (self.limit(), self.secs(p));
+            (set.most, set.bitrate) = (Some(most), None);
+            // a short one does not have to be as large as it may be, and the guess can be half of what it is
+            if estimate(&set, (secs * set.fps.f64()) as i64) > most / 2 {
+                set.sound_bitrate = self.sound_in(most, secs);
+                set.bitrate = Some(rate_for(most, secs, set.sound_bitrate));
+            }
         }
+        set
     }
 }
 
