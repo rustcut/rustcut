@@ -148,10 +148,11 @@ fn animations() {
             // there is no number in the text
             let away = far(&first, &rest, 640, 1) > 1.0;
             assert!(away == (kind != MotionKind::Counter), "{kind:?} starts away from the finished picture");
-            // with motion blur the shutter is cut short at the very start
-            let last = shot(&mut r, &p, 89, small);
+            // with motion blur the shutter is cut short at the very start, so look at the picture after it
             let blurred = p.clip(video).unwrap().open_shutter(0.0, 0, 0.0) > 0.0;
-            assert!(last == first || blurred && far(&last, &first, 640, 1) < 3.0, "{kind:?} ends where it began");
+            let (from, to) = if blurred { (1, 88) } else { (0, 89) };
+            let (a, b) = (shot(&mut r, &p, from, small), shot(&mut r, &p, to, small));
+            assert!(a == b || blurred && far(&a, &b, 640, 1) < 1.0, "{kind:?} ends where it began");
         }
         assert!(shot(&mut Renderer::new(gpu.clone()), &p, 6, small) == a, "{kind:?} is the same in the export");
         let apart = far(&shot(&mut r, &p, 6, big), &a, 640, 3);

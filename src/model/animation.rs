@@ -961,7 +961,7 @@ impl Motion {
                 p.alpha = ramp(x, 0.1);
             }
             MotionKind::LettersSlam => {
-                p.scale = [1.0 + 1.6 * s * left; 2];
+                p.scale = [1.0 + 1.3 * s * left; 2];
                 p.alpha = ramp(x, 0.5);
             }
             MotionKind::LettersHang => {
