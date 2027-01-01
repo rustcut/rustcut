@@ -11,9 +11,9 @@ use crate::ui::settings::{self, Section};
 use crate::ui::widgets::{self, icons};
 use crate::ui::workspace::Panel;
 use crate::ui::{
-    Action, Editor, keys, plugins,
+    Action, Editor, Msg, keys, plugins,
     saved::{self, TextLook},
-    theme,
+    speech_files, theme,
 };
 use eframe::egui::{
     self, Align2, Color32, Key, Modifiers, Painter, Rect, Role, ScrollArea, Sense, TextEdit, TextureHandle, Ui, pos2, vec2,
@@ -62,6 +62,7 @@ enum Group {
     Clips,
     Markers,
     Files,
+    Said,
     Effects,
     Looks,
     Transitions,
@@ -98,6 +99,7 @@ impl Group {
             Group::Visualisers => "Visualisers",
             Group::Emoji => "Emoji",
             Group::Settings => "Settings",
+            Group::Said => "Said in your files",
             Group::Elsewhere => "Not here? On the internet",
         }
     }
@@ -375,6 +377,10 @@ fn nearly(e: &Entry, whole: &str) -> Option<u32> {
 enum Line {
     Head(&'static str),
     Hit(usize),
+    /// something that was said, by its place in the list of those
+    Quote(usize),
+    /// there are files nobody has listened to
+    Unheard,
     /// so many more in this group
     More(Group, usize),
 }
@@ -382,8 +388,19 @@ enum Line {
 /// as many of a group are shown until somebody wants to see the others
 const FEW: usize = 5;
 
-/// The lines for what was typed. `last` are the ones used last, `open` the groups that show everything.
-fn find(all: &[Entry], typed: &str, last: &[String], open: &BTreeSet<Group>) -> Vec<Line> {
+/// How well a sentence fits. Who types one word more likely means a thing that is called so, and a sentence comes before those
+/// that only have to do with it. Several words that were said in a row are rarely anything else.
+fn said_fits(whole: &str, first: &Quote) -> u32 {
+    match (whole.contains(' '), first.whole) {
+        (true, _) => 3,
+        (_, true) => 4,
+        _ => 6,
+    }
+}
+
+/// The lines for what was typed. `said` are the sentences with it, and whether there are files nobody has listened to. `last` are
+/// the ones used last, `open` the groups that show everything.
+fn find(all: &[Entry], typed: &str, said: (&[Quote], bool), last: &[String], open: &BTreeSet<Group>) -> Vec<Line> {
     let whole = lang::low(typed.trim());
     let mut out = vec![];
     // the later it was used the smaller, so the last one comes first
@@ -414,7 +431,7 @@ fn find(all: &[Entry], typed: &str, last: &[String], open: &BTreeSet<Group>) -> 
         hits
     };
     let mut hits = rate(fit);
-    if hits.is_empty() {
+    if hits.is_empty() && said.0.is_empty() {
         hits = rate(nearly);
         // the closest ones only, or a slip of the finger finds half of the emoji
         let best = hits.first().map_or(0, |h| h.0);
@@ -427,21 +444,39 @@ fn find(all: &[Entry], typed: &str, last: &[String], open: &BTreeSet<Group>) -> 
             groups.push((*n, g));
         }
     }
+    groups.extend(said.0.first().map(|q| (said_fits(&whole, q), Group::Said)));
     groups.sort();
     for (_, g) in &groups {
-        let mine: Vec<usize> = hits.iter().map(|h| h.2).filter(|i| all[*i].what.group() == *g).collect();
-        // one more line that says "1 more" would be no shorter
-        let few = if groups.len() == 1 || open.contains(g) || mine.len() == FEW + 1 { mine.len() } else { FEW };
+        let mine: Vec<Line> = match g {
+            Group::Said => (0..said.0.len()).map(Line::Quote).collect(),
+            _ => hits.iter().map(|h| h.2).filter(|i| all[*i].what.group() == *g).map(Line::Hit).collect(),
+        };
+        // one more line that says "1 more" would be no shorter. Nobody would scroll down to find that files can be listened to
+        let few = if groups.len() == 1 && !said.1 || open.contains(g) || mine.len() == FEW + 1 { mine.len() } else { FEW };
         out.push(Line::Head(g.name()));
-        out.extend(mine.iter().take(few).map(|i| Line::Hit(*i)));
+        out.extend(mine.iter().take(few));
         if mine.len() > few {
             out.push(Line::More(*g, mine.len() - few));
         }
+        if *g == Group::Said && said.1 {
+            out.push(Line::Unheard);
+        }
+    }
+    if said.1 && said.0.is_empty() {
+        out.extend([Line::Head(Group::Said.name()), Line::Unheard]);
     }
     if let Some(i) = sounds {
         out.extend([Line::Head(Group::Elsewhere.name()), Line::Hit(i)]);
     }
     out
+}
+
+/// All that was said in a project, looked up beside the window: with ten hours of it that takes a moment.
+struct Talks {
+    p: Arc<Project>,
+    all: AllSaid,
+    places: Places,
+    unheard: usize,
 }
 
 #[derive(Default)]
@@ -450,6 +485,9 @@ pub struct Search {
     /// made when it opens, and again when the project is another one
     all: Vec<Entry>,
     of: Option<Arc<Project>>,
+    /// those of the project before, until the new ones are there
+    talks: Option<Talks>,
+    quotes: Vec<Quote>,
     lines: Vec<Line>,
     open: BTreeSet<Group>,
     /// the line Enter is for
@@ -457,13 +495,33 @@ pub struct Search {
     seen: bool,
 }
 
-/// how high a line is
+/// how high a line is, and one with a sentence
 const HIGH: f32 = 30.0;
+const TALL: f32 = 46.0;
 const HEAD: f32 = 24.0;
 
 impl Search {
     fn again(&mut self, last: &[String]) {
-        self.lines = find(&self.all, &self.typed, last, &self.open);
+        let talks = self.talks.as_ref();
+        self.quotes = talks.map_or(vec![], |t| t.places.once(t.all.find(&self.typed)));
+        let said = (&self.quotes[..], talks.is_some_and(|t| t.unheard > 0));
+        self.lines = find(&self.all, &self.typed, said, last, &self.open);
+    }
+    /// The project is another one. What was said in it comes a moment later.
+    fn listen(&mut self, ed: &Editor) {
+        let p = ed.p.clone();
+        ed.spawn_here(move || {
+            let (all, places, unheard) = (AllSaid::new(&p), Places::new(&p), crate::speech::unheard_files(&p).len());
+            Msg::Do(Box::new(move |ed| {
+                let Some(s) = ed.search.as_mut().filter(|s| s.of.as_ref().is_some_and(|o| Arc::ptr_eq(o, &p))) else { return };
+                // who has not chosen a line yet stays on the first
+                let was = s.lines.get(s.at).copied().filter(|_| s.at > 1);
+                s.talks = Some(Talks { p, all, places, unheard });
+                s.again(&ed.settings.searched);
+                s.at = was.and_then(|w| s.lines.iter().position(|l| *l == w)).unwrap_or(0);
+                s.step(0);
+            }))
+        });
     }
     /// to the next line somebody can choose, `by` lines on
     fn step(&mut self, by: i64) {
@@ -484,12 +542,20 @@ impl Search {
 }
 
 fn high(l: &Line) -> f32 {
-    if matches!(l, Line::Head(_)) { HEAD } else { HIGH }
+    match l {
+        Line::Head(_) => HEAD,
+        Line::Quote(_) => TALL,
+        _ => HIGH,
+    }
 }
 
 /// the window, open while `ed.search` is there
 pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     let Some(mut s) = ed.search.take() else { return };
+    let back_again = !s.seen && ed.quoted.is_some();
+    if let Some(old) = ed.quoted.take_if(|_| back_again) {
+        s = Search { seen: false, ..old };
+    }
     // the key that opened it closes it
     let own = keys::bound(&ed.settings.keys, Action::Search).to_string();
     let again = |e: &egui::Event, m| keys::typed(e, m).is_some_and(|(m, k)| !own.is_empty() && keys::write(m, k) == own);
@@ -509,9 +575,10 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             let settings = settings::all(ed, ui);
             s.all = everything(ed, settings);
             s.of = Some(ed.p.clone());
+            s.listen(ed);
             s.again(&ed.settings.searched);
         }
-        let hint = t!("Search commands, effects, clips, emoji, settings");
+        let hint = t!("Search commands, effects, clips, settings, or what was said");
         let r = ui.add(
             TextEdit::singleline(&mut s.typed)
                 .id(egui::Id::unique("search field"))
@@ -523,7 +590,14 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         if !r.has_focus() {
             r.request_focus();
         }
-        if r.changed() || new {
+        if back_again {
+            // typing replaces what was searched before
+            let mut state = egui::text_edit::TextEditState::load(ui.ctx(), r.id).unwrap_or_default();
+            let all = egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(s.typed.chars().count()));
+            state.cursor.set_char_range(Some(all));
+            state.store(ui.ctx(), r.id);
+        }
+        if r.changed() || new && !back_again {
             s.open.clear();
             s.again(&ed.settings.searched);
             s.at = 0;
@@ -561,6 +635,14 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
             remember(ed, e);
             return run(ed, e);
         }
+        Some(Line::Quote(i)) => {
+            if let Some(t) = &s.talks {
+                go_to(ed, t, &s.quotes[i]);
+            }
+            ed.quoted = Some(s);
+            return;
+        }
+        Some(Line::Unheard) => return speech_files::open(ed),
         Some(Line::More(g, _)) => {
             s.open.insert(g);
             s.again(&ed.settings.searched);
@@ -601,6 +683,8 @@ fn list(ed: &mut Editor, ui: &mut Ui, s: &mut Search, moved: bool) -> Option<usi
                     continue;
                 }
                 Line::Hit(i) => s.all[i].shown.clone(),
+                Line::Quote(i) => s.talks.as_ref().map_or(String::new(), |t| t.p.quoted(&s.quotes[i]).concat()),
+                Line::Unheard => unheard(ed, s.talks.as_ref().map_or(0, |t| t.unheard)),
                 Line::More(_, n) => tf!("{n} more"),
             };
             let r = ui.interact(rect, ui.scope_id().with(n), Sense::click());
@@ -613,6 +697,15 @@ fn list(ed: &mut Editor, ui: &mut Ui, s: &mut Search, moved: bool) -> Option<usi
             }
             if n == s.at {
                 ui.painter().rect_filled(rect, theme::ROUND, theme::ON);
+            }
+            if let (Line::Quote(i), Some(t)) = (line, &s.talks) {
+                sentence(ed, ui.painter(), rect, t, &s.quotes[i]);
+                continue;
+            }
+            if line == Line::Unheard {
+                icons::paint(ui.painter(), rect.min + vec2(29.5, 15.0), icons::WAVEFORM, icons::SIZE, theme::DIM, false);
+                widgets::elide(ui.painter(), rect.left_center() + vec2(64.0, 0.0), wide - 74.0, &name, theme::BODY, theme::TEXT);
+                continue;
             }
             let Line::Hit(i) = line else {
                 ui.painter().text(rect.left_center() + vec2(64.0, 0.0), Align2::LEFT_CENTER, name, theme::BODY, theme::DIM);
@@ -630,6 +723,76 @@ fn list(ed: &mut Editor, ui: &mut Ui, s: &mut Search, moved: bool) -> Option<usi
         }
     });
     hit
+}
+
+fn unheard(ed: &Editor, n: usize) -> String {
+    match ed.speech.files.left() {
+        0 => tf!("Recognise speech in files nobody has listened to yet: {n}"),
+        left => tf!("Recognising speech, files left: {left}"),
+    }
+}
+
+/// Where Enter goes from here with something that was said: which of its places is the next one.
+fn next(ed: &Editor, places: &[Site]) -> Option<usize> {
+    let on = places.iter().position(|s| s.line != ed.p.open || s.at > ed.head());
+    on.or((!places.is_empty()).then_some(0))
+}
+
+fn go_to(ed: &mut Editor, t: &Talks, q: &Quote) {
+    let places = t.places.of(q);
+    let Some(i) = next(ed, &places) else {
+        return ed.source_show(q.media, q.start as f64 / 1000.0, t.p.sentence_part(q));
+    };
+    if places[i].line != ed.p.open {
+        ed.open_line(places[i].line);
+    }
+    if places.len() > 1 {
+        let n = i + 1;
+        ed.say(tf!("Use {n} of {}", places.len()));
+    }
+    go(ed, places[i].at, Some(places[i].clip));
+}
+
+/// the words that were typed among those around them, and below which file it is and where it is used
+fn sentence(ed: &Editor, paint: &Painter, rect: Rect, t: &Talks, q: &Quote) {
+    let Some(m) = t.p.media(q.media) else { return };
+    let secs = q.start as f64 / 1000.0;
+    let pic = Rect::from_min_size(rect.min + vec2(8.0, 11.0), vec2(43.0, 24.0));
+    match ed.strip_of(m).filter(|s| s.aspect > 0.0) {
+        Some(s) => still(paint, pic, s, secs),
+        None => icons::paint(paint, pic.center(), icons::WAVEFORM, icons::SIZE, theme::DIM, false),
+    }
+    let (left, wide) = (rect.left() + 64.0, rect.width() - 74.0);
+    let [before, hit, after] = t.p.quoted(q);
+    let mut job = egui::text::LayoutJob::default();
+    for (text, font, color) in
+        [(before, theme::BODY, theme::DIM), (hit, theme::strong(theme::BODY.size), theme::TEXT), (after, theme::BODY, theme::DIM)]
+    {
+        job.append(&text, 0.0, egui::TextFormat { font_id: font, color, valign: egui::Align::Center, ..Default::default() });
+    }
+    job.wrap = egui::text::TextWrapping::truncate_at_width(wide);
+    let g = paint.layout_job(job);
+    paint.galley(pos2(left, rect.top() + 15.0 - g.size().y / 2.0), g, theme::DIM);
+
+    let places = t.places.of(q);
+    let time = |s: &Site| {
+        let fps = t.p.media(s.line).and_then(|m| m.line.as_ref()).filter(|_| s.line != t.p.open).map_or(t.p.fps, |l| l.0.fps);
+        widgets::clock(fps.secs(s.at))
+    };
+    let place = match next(ed, &places).map(|i| (places.len(), &places[i])) {
+        None => t!("Not on the timeline").to_string(),
+        Some((_, s)) if s.line != t.p.open => tf!("In “{}” at {}", t.p.media(s.line).map_or("".into(), |m| m.shown()), time(s)),
+        Some((1, s)) => tf!("On the timeline at {}", time(s)),
+        Some((n, s)) => tf!("{n} times on the timeline, next at {}", time(s)),
+    };
+    let place = widgets::elided(paint, wide * 0.6, &place, theme::SMALL, theme::DIM);
+    let (start, y) = (rect.right() - 10.0 - place.size().x, rect.top() + 33.0);
+    paint.galley(pos2(start, y - place.size().y / 2.0), place, theme::DIM);
+    let time = widgets::elided(paint, 80.0, &format!(", {}", widgets::clock(secs)), theme::SMALL, theme::DIM);
+    let name = widgets::elided(paint, start - 12.0 - left - time.size().x, &m.shown(), theme::SMALL, theme::DIM);
+    let at = pos2(left, y - name.size().y / 2.0);
+    paint.galley(at + vec2(name.size().x, 0.0), time, theme::DIM);
+    paint.galley(at, name, theme::DIM);
 }
 
 /// What it looks like, the same pictures as on its card. They are made one after the other.
@@ -844,7 +1007,7 @@ mod tests {
                 None
             }
         };
-        find(all, typed, &[], &Default::default()).into_iter().filter_map(hit).collect()
+        find(all, typed, (&[], false), &[], &Default::default()).into_iter().filter_map(hit).collect()
     }
 
     #[test]
@@ -914,7 +1077,7 @@ mod tests {
         let mut ed = editor(film());
         let all = all_of(&mut ed);
         for a in Action::ALL.iter().filter(|a| **a != Action::Search) {
-            let hits = find(&all, a.info().0, &[], &Default::default());
+            let hits = find(&all, a.info().0, (&[], false), &[], &Default::default());
             let first = hits.iter().find_map(|l| if let Line::Hit(i) = l { Some(&all[*i].what) } else { None });
             assert!(matches!(first, Some(What::Run(b)) if b == a), "{a:?}");
         }
@@ -935,7 +1098,7 @@ mod tests {
         let all = all_of(&mut ed);
         let find = |typed: &str, last: &[&str], open: &[Group]| {
             let last: Vec<String> = last.iter().map(|s| s.to_string()).collect();
-            super::find(&all, typed, &last, &open.iter().copied().collect())
+            super::find(&all, typed, (&[], false), &last, &open.iter().copied().collect())
         };
         let name = |l: Line| if let Line::Hit(i) = l { all[i].name.as_str() } else { "" };
         let lines = find("", &["Emoji Fire", "Run Split", "Look Gone"], &[]);
@@ -972,7 +1135,7 @@ mod tests {
         let mut worst = std::time::Duration::ZERO;
         for typed in ["e", "ev", "evening take 4", "heart", "gausian", "qwertyuiop", ""] {
             let start = std::time::Instant::now();
-            find(&all, typed, &[], &Default::default());
+            find(&all, typed, (&[], false), &[], &Default::default());
             worst = worst.max(start.elapsed());
             println!("{typed}: {:?}", start.elapsed());
         }
@@ -1028,6 +1191,96 @@ mod tests {
         assert_eq!(ed.settings.searched[0], "Emoji Red heart");
         go(&mut ed, "proxies", &[]);
         assert!(ed.show_settings);
+    }
+
+    fn said(text: &str) -> Vec<Talk> {
+        let word = |(i, w): (usize, &str)| Said { text: w.into(), start: 1000 + 400 * i as i64, end: 1300 + 400 * i as i64, sure: 90 };
+        vec![Talk { words: Arc::new(text.split(' ').enumerate().map(word).collect()), ..Default::default() }]
+    }
+    /// open it, type that, and wait until it knows what was said
+    fn look_for(ed: &mut Editor, typed: &str) {
+        ed.act(Action::Search);
+        press(ed, vec![vec![], vec![Event::Text(typed.into())]]);
+        let start = std::time::Instant::now();
+        while ed.search.as_ref().unwrap().talks.as_ref().is_none_or(|t| !Arc::ptr_eq(&t.p, &ed.p)) {
+            assert!(start.elapsed().as_secs() < 60);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            ed.take_news();
+        }
+    }
+    fn enter(ed: &mut Editor) {
+        press(ed, vec![vec![key(Key::Enter, Modifiers::NONE)]]);
+        assert!(ed.search.is_none());
+    }
+
+    #[test]
+    fn a_sentence_is_found_wherever_it_is() {
+        let mut p = film();
+        p.media[0].talks = said("We split the fire wood. Then the mountain called us.");
+        p.media[1].talks = said("Nobody listens to drums at night");
+        p.tracks[0].clips.push(Clip::new(5, Kind::Media(1), 900, 300));
+        let mut ed = editor(p);
+        let before = ed.p.clone();
+
+        look_for(&mut ed, "the mountain");
+        let s = ed.search.as_ref().unwrap();
+        assert_eq!(s.lines[..2], [Line::Head("Said in your files"), Line::Quote(0)]);
+        assert_eq!(s.at, 1);
+        // word 6 is at 1000 + 6 * 400 ms
+        enter(&mut ed);
+        assert_eq!((ed.head(), ed.sel.clone(), ed.source), (102, [3].into(), None));
+        for (at, clip) in [(1002, 5), (102, 3)] {
+            ed.act(Action::Search);
+            press(&mut ed, vec![vec![]]);
+            assert_eq!(ed.search.as_ref().unwrap().typed, "the mountain");
+            enter(&mut ed);
+            assert_eq!((ed.head(), ed.sel.clone()), (at, [clip].into()), "its key and Enter go to the next place");
+        }
+        // typing is a new search
+        look_for(&mut ed, "listens to");
+        assert_eq!(ed.search.as_ref().unwrap().typed, "listens to");
+        enter(&mut ed);
+        ed.source_tick();
+        let (from, to) = ed.viewer.marks();
+        assert_eq!((ed.source, ed.head(), from, to.map(|t| (t * 100.0).round())), (Some(2), 102, Some(0.85), Some(345.0)));
+        assert_eq!((ed.source_head() as f64 / before.fps.f64() * 10.0).round(), 14.0);
+        assert!(*ed.p == *before, "looking changes nothing");
+    }
+
+    #[test]
+    fn commands_do_not_drown_in_sentences() {
+        let mut p = film();
+        p.media[0].talks = said(&"We split the fire and the vignette at dawn. ".repeat(50).trim());
+        let mut ed = editor(p);
+        let first = |ed: &mut Editor, typed: &str| {
+            look_for(ed, typed);
+            let s = ed.search.take().unwrap();
+            let heads: Vec<&str> = s.lines.iter().filter_map(|l| if let Line::Head(h) = l { Some(*h) } else { None }).collect();
+            let quotes = s.lines.iter().filter(|l| matches!(l, Line::Quote(_))).count();
+            (heads[0], quotes, s.quotes.len())
+        };
+        assert_eq!(first(&mut ed, "split"), ("Commands", FEW, 50));
+        assert_eq!(first(&mut ed, "fire"), ("Emoji", FEW, 50));
+        assert_eq!(first(&mut ed, "split the fire").0, "Said in your files");
+        assert_eq!(first(&mut ed, "vingette"), ("Effects", 0, 0), "a slip of the finger still finds the effect");
+    }
+
+    #[test]
+    fn files_nobody_listened_to_are_offered_and_never_begun() {
+        let d = crate::media::tests::dir("search_unheard");
+        let mut p = film();
+        for m in &mut p.media {
+            m.path = d.join(&m.name);
+            std::fs::write(&m.path, "").unwrap();
+        }
+        let mut ed = editor(p);
+        look_for(&mut ed, "qwxzy");
+        let s = ed.search.as_ref().unwrap();
+        assert_eq!(s.lines[..2], [Line::Head("Said in your files"), Line::Unheard]);
+        assert_eq!(s.talks.as_ref().unwrap().unheard, 2);
+        enter(&mut ed);
+        assert!(ed.speech.files.is_open() && ed.speech.files.part().is_none(), "the window asks first");
+        crate::media::tests::clear(&d);
     }
 
     #[test]

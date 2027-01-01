@@ -68,6 +68,9 @@ pub mod plane;
 mod plugin;
 mod project;
 mod put;
+mod quote;
+#[cfg(test)]
+mod quote_tests;
 mod reading;
 mod rearrange;
 #[cfg(test)]
@@ -163,6 +166,7 @@ pub use people::*;
 pub use plugin::*;
 pub use project::*;
 pub use put::*;
+pub use quote::*;
 pub use reading::*;
 pub use repair::*;
 pub use room::*;

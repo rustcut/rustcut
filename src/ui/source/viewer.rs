@@ -221,6 +221,15 @@ impl Editor {
         self.show_panel = Some(Panel::Source);
     }
 
+    /// Bring a file to the Source panel at a second of it, with this part marked.
+    pub fn source_show(&mut self, media: Id, at: f64, part: (f64, f64)) {
+        let Some(m) = self.p.media(media) else { return };
+        let (path, frame) = (m.path.clone(), ((at + 0.001) * m.own_rate(self.p.fps).f64()).floor() as i64);
+        let s = self.viewer.seen.entry(path).or_default();
+        (s.from, s.to) = (Some(part.0), Some(part.1));
+        self.source_open(media, Some(frame));
+    }
+
     /// from what the player shows to the same picture of its file
     pub(in crate::ui) fn match_frame(&mut self) {
         let Some((id, n)) = self.p.match_frame(self.head(), &self.sel) else {

@@ -268,7 +268,7 @@ fn count(s: &str) -> usize {
     s.chars().count()
 }
 /// words as one text, without spaces where the script has none
-fn joined(words: &[Said]) -> String {
+pub(super) fn joined(words: &[Said]) -> String {
     let mut out = String::new();
     for w in words {
         let both = out.chars().next_back().is_some_and(tight) || w.text.chars().next().is_some_and(tight);
