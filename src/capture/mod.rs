@@ -8,7 +8,7 @@ mod screens;
 mod tests;
 mod webcams;
 
-pub use cast::{asks, choose};
+pub use cast::{asks, choose, permit, refused};
 pub use film::*;
 pub use hands::Watch;
 pub use screens::*;

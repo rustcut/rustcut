@@ -8,6 +8,8 @@ use std::time::{Duration, Instant};
 
 #[cfg(target_os = "linux")]
 pub(super) mod bus;
+#[cfg(target_os = "macos")]
+pub(super) mod mac;
 #[cfg(target_os = "linux")]
 pub(super) mod pipewire;
 #[cfg(target_os = "linux")]
@@ -26,13 +28,30 @@ pub fn asks() -> bool {
 
 /// Get at the pictures of a screen or window, `watch` when somebody wants to know where the mouse is. Where ffmpeg takes them itself it
 /// stays as it is. Where the system asks it waits for the user, and only `name` counts: what the system gave the last time.
-#[cfg_attr(windows, allow(unused_variables))]
+#[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
 pub(super) fn open(s: Screen, fps: u32, cursor: bool, watch: bool, go: &dyn Fn() -> bool) -> Result<Screen, String> {
     #[cfg(target_os = "linux")]
     if asks() {
         return portal::open(&s.name, fps, cursor, watch, go);
     }
+    #[cfg(target_os = "macos")]
+    return mac::open(s, fps, cursor, go);
+    #[cfg(not(target_os = "macos"))]
     Ok(s)
+}
+
+/// Does the system forbid to record the screen until the user allows it in its settings?
+pub fn refused() -> bool {
+    #[cfg(target_os = "macos")]
+    return !mac::allowed();
+    #[cfg(not(target_os = "macos"))]
+    false
+}
+
+/// Ask for that, and show where it is done.
+pub fn permit() {
+    #[cfg(target_os = "macos")]
+    mac::permit();
 }
 
 /// Let the user choose in the window of the system. What he took, which opens again by its name, and a small picture of it.

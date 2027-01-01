@@ -4,10 +4,10 @@ use super::Cast;
 use crate::capture::Screen;
 use block2::RcBlock;
 use objc2::encode::{Encode, Encoding, RefEncode};
-use objc2::rc::{Allocated, Retained};
+use objc2::rc::{Allocated, Retained, autoreleasepool};
 use objc2::runtime::{AnyClass, AnyObject, Bool, NSObject};
 use objc2::{AnyThread, DefinedClass, define_class, msg_send};
-use objc2_foundation::{NSArray, NSError, NSPoint, NSRect, NSSize, NSString};
+use objc2_foundation::{NSArray, NSError, NSPoint, NSRect, NSString};
 use std::ffi::c_void;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Weak};
@@ -106,7 +106,8 @@ unsafe fn look(cast: &Cast, sample: *const c_void) {
         if p.is_null() || CVPixelBufferLockBaseAddress(p, READ) != 0 {
             return;
         }
-        let (at, stride, size) = (CVPixelBufferGetBaseAddress(p), CVPixelBufferGetBytesPerRow(p), [CVPixelBufferGetWidth(p), CVPixelBufferGetHeight(p)]);
+        let (at, stride, size) =
+            (CVPixelBufferGetBaseAddress(p), CVPixelBufferGetBytesPerRow(p), [CVPixelBufferGetWidth(p), CVPixelBufferGetHeight(p)]);
         if !at.is_null() && size[0] > 0 && size[1] > 0 && stride >= size[0] * 4 {
             let all = std::slice::from_raw_parts(at, stride * (size[1] - 1) + size[0] * 4);
             cast.picture(size, |out| {
@@ -119,7 +120,8 @@ unsafe fn look(cast: &Cast, sample: *const c_void) {
 
 fn class(name: &std::ffi::CStr) -> Result<&'static AnyClass, String> {
     // SAFETY: a part of the system, which stays open for ever
-    let _ = unsafe { libloading::Library::new("/System/Library/Frameworks/ScreenCaptureKit.framework/ScreenCaptureKit") }.map(std::mem::forget);
+    let _ =
+        unsafe { libloading::Library::new("/System/Library/Frameworks/ScreenCaptureKit.framework/ScreenCaptureKit") }.map(std::mem::forget);
     AnyClass::get(name).ok_or_else(|| t!("To record the screen of a Mac, rustcut needs macOS 12.3 or newer.").into())
 }
 
@@ -132,15 +134,9 @@ pub fn permit() {
     }
 }
 
-fn allowed() -> Result<(), String> {
+pub fn allowed() -> bool {
     // SAFETY: it takes nothing, and only looks
-    if unsafe { CGPreflightScreenCaptureAccess() } {
-        return Ok(());
-    }
-    Err(t!(
-        "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
-    )
-    .into())
+    unsafe { CGPreflightScreenCaptureAccess() }
 }
 
 /// What ScreenCaptureKit answers to a question it takes a while for.
@@ -163,8 +159,15 @@ struct There(Retained<AnyObject>);
 unsafe impl Send for There {}
 
 fn there() -> Answer<There> {
-    allowed()?;
+    if !allowed() {
+        return Err(t!(
+            "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
+        )
+        .into());
+    }
     let class = class(c"SCShareableContent")?;
+    // SAFETY: it takes nothing. A program without a window, like the tests, ends in ScreenCaptureKit without a call like this
+    unsafe { CGMainDisplayID() };
     wait(|tell| {
         let done = RcBlock::new(move |all: *mut AnyObject, e: *mut NSError| {
             // SAFETY: null, or an object that we keep
@@ -178,46 +181,160 @@ fn there() -> Answer<There> {
     })
 }
 
-/// left, top, width and height in points
-fn place(r: NSRect) -> [f64; 4] {
-    [r.origin.x, r.origin.y, r.size.width, r.size.height]
-}
-
-/// how many pixels a screen has
-fn pixels(display: u32) -> [u32; 2] {
+/// how many pixels a screen has, and how many of them make a point
+fn pixels(display: u32) -> ([u32; 2], f64) {
     // SAFETY: null when there is no such screen any more, else it is ours to let go
-    unsafe {
+    let (size, points) = unsafe {
+        let points = CGDisplayBounds(display).size;
         let mode = CGDisplayCopyDisplayMode(display);
         if mode.is_null() {
-            return CGDisplayBounds(display).size.into_pixels();
+            return ([points.width as u32, points.height as u32], 1.0);
         }
         let size = [CGDisplayModeGetPixelWidth(mode) as u32, CGDisplayModeGetPixelHeight(mode) as u32];
         CGDisplayModeRelease(mode);
-        size
-    }
-}
-
-trait Pixels {
-    fn into_pixels(self) -> [u32; 2];
-}
-impl Pixels for NSSize {
-    fn into_pixels(self) -> [u32; 2] {
-        [self.width as u32, self.height as u32]
-    }
+        (size, points)
+    };
+    (size, size[0] as f64 / points.width.max(1.0))
 }
 
 pub fn screens() -> Answer<Vec<Screen>> {
     let all = there()?;
-    // SAFETY: SCShareableContent has a list of SCDisplay, and those a number
-    let displays: Retained<NSArray<AnyObject>> = unsafe { msg_send![&*all.0, displays] };
-    Ok(displays
-        .iter()
-        .map(|d| {
-            // SAFETY: see above
-            let (id, main) = unsafe { (msg_send![&*d, displayID], CGMainDisplayID()) };
-            // SAFETY: a number that is not a screen any more gives an empty place
-            let [x, y, ..] = place(unsafe { CGDisplayBounds(id) });
-            Screen { name: id.to_string(), handle: id as u64, at: [x as i32, y as i32], size: pixels(id), main: id == main, ..Default::default() }
+    // SAFETY: SCShareableContent has a list of SCDisplay, each has a number
+    let (ids, main) = unsafe {
+        let displays: Retained<NSArray<AnyObject>> = msg_send![&*all.0, displays];
+        (displays.iter().map(|d| msg_send![&*d, displayID]).collect::<Vec<u32>>(), CGMainDisplayID())
+    };
+    let one = |id: u32| {
+        // SAFETY: a number that is no screen any more gives an empty place
+        let at = unsafe { CGDisplayBounds(id) }.origin;
+        let (name, size) = (id.to_string(), pixels(id).0);
+        Screen { name, handle: id as u64, at: [at.x as i32, at.y as i32], size, main: id == main, ..Default::default() }
+    };
+    Ok(ids.into_iter().map(one).collect())
+}
+
+pub fn windows() -> Answer<Vec<Screen>> {
+    let all = there()?;
+    let own = std::process::id() as i32;
+    let screens = screens()?;
+    // SAFETY: SCShareableContent has a list of SCWindow, and these are their properties. A title and a program may be missing
+    let one = |w: &AnyObject| unsafe {
+        let (id, layer, r): (u32, isize, NSRect) = (msg_send![w, windowID], msg_send![w, windowLayer], msg_send![w, frame]);
+        let title: Option<Retained<NSString>> = msg_send![w, title];
+        let program: Option<Retained<AnyObject>> = msg_send![w, owningApplication];
+        let program = program?;
+        let (process, name): (i32, Retained<NSString>) = (msg_send![&*program, processID], msg_send![&*program, applicationName]);
+        if layer != 0 || process == own {
+            return None;
+        }
+        // of the screen it begins on
+        let on = screens.iter().rev().find(|s| r.origin.x >= s.at[0] as f64 && r.origin.y >= s.at[1] as f64).or(screens.first());
+        let k = on.map_or(1.0, |s| pixels(s.handle as u32).1);
+        let title = title.map(|t| t.to_string()).filter(|t| !t.is_empty());
+        Some(Screen {
+            name: title.map_or(name.to_string(), |t| format!("{name}: {t}")),
+            handle: id as u64,
+            window: true,
+            at: [r.origin.x as i32, r.origin.y as i32],
+            size: [(r.size.width * k) as u32, (r.size.height * k) as u32],
+            ..Default::default()
         })
-        .collect())
+    };
+    // SAFETY: see above
+    let list: Retained<NSArray<AnyObject>> = unsafe { msg_send![&*all.0, windows] };
+    Ok(list.iter().filter_map(|w| one(&w)).collect())
+}
+
+/// A capture that goes on, and who hears its pictures.
+struct Running(Retained<AnyObject>, #[allow(dead_code)] Retained<Ears>);
+// SAFETY: ScreenCaptureKit may be called from every thread, and nobody else has these
+unsafe impl Send for Running {}
+
+/// The pictures of a screen or window, in its size. It is scaled to that when it gets another one.
+pub fn open(s: Screen, fps: u32, cursor: bool, go: &dyn Fn() -> bool) -> Answer<Screen> {
+    let all = there()?;
+    let (filters, configs, streams) = (class(c"SCContentFilter")?, class(c"SCStreamConfiguration")?, class(c"SCStream")?);
+    let cast = Arc::<Cast>::default();
+    let ears = Ears::alloc().set_ivars(Arc::downgrade(&cast));
+    // SAFETY: the methods take what their headers say. Everything is kept by `Running` or by the stream itself
+    let (running, started) = unsafe {
+        let ears: Retained<Ears> = msg_send![super(ears), init];
+        let list: Retained<NSArray<AnyObject>> = if s.window { msg_send![&*all.0, windows] } else { msg_send![&*all.0, displays] };
+        let number = |o: &AnyObject| -> u32 { if s.window { msg_send![o, windowID] } else { msg_send![o, displayID] } };
+        let found = list.iter().find(|o| number(o) as u64 == s.handle);
+        let found = found.ok_or(t!("What you chose is not there any more. Look for screens and windows again."))?;
+        let filter: Allocated<AnyObject> = msg_send![filters, alloc];
+        let filter: Retained<AnyObject> = if s.window {
+            msg_send![filter, initWithDesktopIndependentWindow: &*found]
+        } else {
+            msg_send![filter, initWithDisplay: &*found, excludingWindows: &*NSArray::<AnyObject>::new()]
+        };
+        let config: Retained<AnyObject> = msg_send![configs, new];
+        let _: () = msg_send![&*config, setWidth: s.size[0] as usize];
+        let _: () = msg_send![&*config, setHeight: s.size[1] as usize];
+        let _: () = msg_send![&*config, setPixelFormat: u32::from_be_bytes(*b"BGRA")];
+        let _: () = msg_send![&*config, setShowsCursor: cursor];
+        let _: () = msg_send![&*config, setQueueDepth: 5isize];
+        let _: () = msg_send![&*config, setColorSpaceName: kCGColorSpaceSRGB];
+        const VALID: u32 = 1;
+        let _: () = msg_send![&*config, setMinimumFrameInterval: Moment { value: 1, scale: fps as i32, flags: VALID, epoch: 0 }];
+        let stream: Allocated<AnyObject> = msg_send![streams, alloc];
+        let stream: Retained<AnyObject> = msg_send![stream, initWithFilter: &*filter, configuration: &*config, delegate: &*ears];
+        const SCREEN: isize = 0;
+        let added: Result<(), Retained<NSError>> =
+            msg_send![&*stream, addStreamOutput: &*ears, type: SCREEN, sampleHandlerQueue: None::<&AnyObject>, error: _];
+        added.map_err(|e| e.localizedDescription().to_string())?;
+        let started = wait(|tell| {
+            let done = RcBlock::new(move |e: *mut NSError| _ = tell.send(if e.is_null() { Ok(()) } else { Err(words(e)) }));
+            let _: () = msg_send![&*stream, startCaptureWithCompletionHandler: &*done];
+        });
+        (Running(stream, ears), started)
+    };
+    started.map_err(|e| tf!("The screen could not be recorded: {e}"))?;
+    let weak = Arc::downgrade(&cast);
+    std::thread::spawn(move || {
+        let Running(stream, _ears) = { running };
+        while weak.strong_count() > 0 {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let _ = wait(|tell| {
+            let done = RcBlock::new(move |_: *mut NSError| _ = tell.send(Ok(())));
+            // SAFETY: as in `open`. An error says that it has ended already
+            unsafe { msg_send![&*stream, stopCaptureWithCompletionHandler: &*done] }
+        });
+    });
+    let size = cast.first(Duration::from_secs(8), go)?;
+    Ok(Screen { size, cast: Some(cast), ..s })
+}
+
+/// Where a screen or window is now: left, above, width and height in points. None: it is gone.
+pub fn place(s: &Screen) -> Option<[f64; 4]> {
+    let of = |r: NSRect| Some([r.origin.x, r.origin.y, r.size.width, r.size.height]).filter(|r| r[2] > 0.0 && r[3] > 0.0);
+    if !s.window {
+        // SAFETY: it takes only a number
+        return of(unsafe { CGDisplayBounds(s.handle as u32) });
+    }
+    const THIS_ONE: u32 = 8;
+    // SAFETY: a list of dictionaries that is ours, and the place in them is a dictionary that stays while the list does
+    autoreleasepool(|_| unsafe {
+        let list = Retained::from_raw(CGWindowListCopyWindowInfo(THIS_ONE, s.handle as u32).cast::<NSArray<AnyObject>>())?;
+        let bounds: Option<Retained<AnyObject>> = msg_send![&*list.firstObject()?, objectForKey: &*kCGWindowBounds];
+        let mut r = NSRect::ZERO;
+        CGRectMakeWithDictionaryRepresentation(&*bounds?, &mut r).then(|| of(r))?
+    })
+}
+
+/// where the mouse is in points, and whether a button is down. macOS tells this to every program
+pub fn mouse() -> Option<([f64; 2], bool)> {
+    const EVERYBODY: i32 = 0;
+    // SAFETY: an event of our own that nobody sends, let go once. The rest takes only numbers
+    unsafe {
+        let e = CGEventCreate(std::ptr::null());
+        if e.is_null() {
+            return None;
+        }
+        let at = CGEventGetLocation(e);
+        CFRelease(e);
+        Some(([at.x, at.y], CGEventSourceButtonState(EVERYBODY, 0) || CGEventSourceButtonState(EVERYBODY, 1)))
+    }
 }

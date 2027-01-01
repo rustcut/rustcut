@@ -102,6 +102,7 @@ pub struct Can {
 }
 
 impl Can {
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
     const ALL: Can = Can { mouse: true, clicks: true, keys: true, stop: true };
 }
 
@@ -377,13 +378,19 @@ mod system {
 #[cfg(target_os = "macos")]
 mod system {
     use super::*;
+    use crate::capture::cast::mac;
+
+    /// The keys are only for programs that may watch all that is typed everywhere, and nobody should have to allow that
+    pub fn can() -> Can {
+        Can { mouse: true, clicks: true, keys: false, stop: false }
+    }
 
     pub fn screens() -> Result<Vec<Screen>, String> {
-        Err(t!("rustcut can't record the screen on a Mac yet. Record it with Cmd+Shift+5 and drop the video here.").into())
+        mac::screens()
     }
 
     pub fn windows() -> Vec<Screen> {
-        vec![]
+        mac::windows().unwrap_or_default()
     }
 
     pub struct Listener;

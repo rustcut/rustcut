@@ -2,8 +2,8 @@
 //! of the computer. Recording itself is in src/capture, this shows it and puts the files on the timeline.
 use super::*;
 use crate::capture::{
-    Combo, Lens, Plan, Role, SMALL, Screen, Session, Shoot, State as Now, Taken, Watch, Webcam, asks, can, choose, free_space, screens,
-    webcams, windows,
+    Combo, Lens, Plan, Role, SMALL, Screen, Session, Shoot, State as Now, Taken, Watch, Webcam, asks, can, choose, free_space, permit,
+    refused, screens, webcams, windows,
 };
 use crate::lang::text_in;
 use crate::ui::export::size_name;
@@ -352,9 +352,14 @@ fn choose_screen(ed: &mut Editor, ui: &mut Ui, now: Option<&Screen>) {
         }
         Some(Err(e)) => {
             said(ui, e);
-            if ui.button(t!("Look again")).clicked() {
-                ed.find_screens();
-            }
+            ui.horizontal(|ui| {
+                if refused() && ui.button(t!("Open the settings")).clicked() {
+                    permit();
+                }
+                if ui.button(t!("Look again")).clicked() {
+                    ed.find_screens();
+                }
+            });
             return;
         }
         Some(Ok(_)) if asks() => return ask_desktop(ed, ui),
@@ -715,10 +720,13 @@ fn options(ed: &mut Editor, ui: &mut Ui, dir: &std::path::Path) {
     ui.checkbox(&mut s.away, t!("Hide rustcut while it records")).on_hover_text(t!("It comes back when the recording ends"));
     let hint = t!("A small window that is always in front, with the time and a button to stop");
     ui.checkbox(&mut s.badge, t!("Show the time on the screen")).on_hover_text(hint);
-    if s.badge && cfg!(target_os = "linux") {
-        ui.add(
-            egui::Label::new(RichText::new(t!("On Linux it is visible in the video, drag it to where it does not matter.")).weak()).wrap(),
-        );
+    if s.badge && !cfg!(windows) {
+        let text = if cfg!(target_os = "macos") {
+            t!("On a Mac it is visible in the video, drag it to where it does not matter.")
+        } else {
+            t!("On Linux it is visible in the video, drag it to where it does not matter.")
+        };
+        ui.add(egui::Label::new(RichText::new(text).weak()).wrap());
     }
     ui.add(egui::Label::new(RichText::new(tf!("Files go to {}", dir.display())).weak()).wrap());
 }

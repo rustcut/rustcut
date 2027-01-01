@@ -454,15 +454,28 @@ mod system {
 #[cfg(target_os = "macos")]
 mod system {
     use super::*;
+    use crate::capture::cast::mac;
+    use std::time::Instant;
 
-    pub struct Eyes;
+    pub struct Eyes {
+        screen: Screen,
+        /// where that is, and when it was asked: a window can be moved, and asking 200 times a second is too much
+        place: Option<[f64; 4]>,
+        asked: Instant,
+    }
 
     impl Eyes {
-        pub fn open(_: Screen, _: bool) -> Result<Eyes, String> {
-            Err(String::new())
+        pub fn open(screen: Screen, _: bool) -> Result<Eyes, String> {
+            Ok(Eyes { place: mac::place(&screen), screen, asked: Instant::now() })
         }
         pub fn look(&mut self) -> Option<Look> {
-            None
+            if self.asked.elapsed() > Duration::from_millis(50) {
+                (self.place, self.asked) = (mac::place(&self.screen), Instant::now());
+            }
+            let ([left, top, w, h], (at, button), s) = (self.place?, mac::mouse()?, &self.screen);
+            let part = [(at[0] - left) / w, (at[1] - top) / h];
+            let spot = [0, 1].map(|i| (part[i] as f32 * s.size[i] as f32 - s.crop[i] as f32) / s.seen()[i].max(1) as f32);
+            Some(Look { spot, button, down: [false; 256], mods: Mods::default() })
         }
         pub fn key(&self, _: u8) -> Option<Key> {
             None

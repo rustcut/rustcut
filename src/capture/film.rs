@@ -77,7 +77,8 @@ impl Shoot {
                 if s.cast.is_some() {
                     let raw = ["-f", "rawvideo", "-pixel_format", "bgr0", "-video_size", &size, "-framerate", &fps];
                     // a few large pictures that wait are enough, the clock counts when they are taken
-                    return vec![("PipeWire", list(&[&raw[..], &["-thread_queue_size", "2", "-i", "pipe:0"]].concat()))];
+                    let name = if cfg!(target_os = "macos") { "ScreenCaptureKit" } else { "PipeWire" };
+                    return vec![(name, list(&[&raw[..], &["-thread_queue_size", "2", "-i", "pipe:0"]].concat()))];
                 }
                 let (x, y) = ((s.at[0] + left as i32).to_string(), (s.at[1] + top as i32).to_string());
                 if cfg!(windows) {
