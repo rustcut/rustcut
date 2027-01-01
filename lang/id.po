@@ -15511,7 +15511,7 @@ msgid "This one closes a security hole: {why}. Don't skip it."
 msgstr "Yang ini menutup lubang keamanan: {why}. Jangan dilewati."
 
 msgid "Open the page with the new version"
-msgstr ""
+msgstr "Buka halaman versi baru"
 
 msgid "Update and restart"
 msgstr "Update dan mulai ulang"
@@ -15523,7 +15523,7 @@ msgid "Not now"
 msgstr "Nanti saja"
 
 msgid "Get the .deb there and open it, as you did the first time."
-msgstr ""
+msgstr "Unduh file .deb di sana lalu buka, seperti waktu pertama kali."
 
 msgid "It downloads while you work. After a restart your project is open again."
 msgstr "Diunduh selagi kamu kerja. Setelah mulai ulang, proyekmu terbuka lagi."

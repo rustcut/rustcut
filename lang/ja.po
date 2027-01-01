@@ -15511,7 +15511,7 @@ msgid "This one closes a security hole: {why}. Don't skip it."
 msgstr "セキュリティの穴をふさぐ更新です: {why}。見送らないでください。"
 
 msgid "Open the page with the new version"
-msgstr ""
+msgstr "新しいバージョンのページを開く"
 
 msgid "Update and restart"
 msgstr "更新して再起動"
@@ -15523,7 +15523,7 @@ msgid "Not now"
 msgstr "今はしない"
 
 msgid "Get the .deb there and open it, as you did the first time."
-msgstr ""
+msgstr "そこで .deb をダウンロードして、最初のときと同じように開いてください。"
 
 msgid "It downloads while you work. After a restart your project is open again."
 msgstr "作業中にダウンロードします。再起動後、プロジェクトはまた開きます。"

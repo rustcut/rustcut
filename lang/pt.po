@@ -15511,7 +15511,7 @@ msgid "This one closes a security hole: {why}. Don't skip it."
 msgstr "Esta fecha uma falha de segurança: {why}. Não pule."
 
 msgid "Open the page with the new version"
-msgstr ""
+msgstr "Abrir a página com a nova versão"
 
 msgid "Update and restart"
 msgstr "Atualizar e reiniciar"
@@ -15523,7 +15523,7 @@ msgid "Not now"
 msgstr "Agora não"
 
 msgid "Get the .deb there and open it, as you did the first time."
-msgstr ""
+msgstr "Baixe o .deb lá e abra, como na primeira vez."
 
 msgid "It downloads while you work. After a restart your project is open again."
 msgstr "Ela baixa enquanto você trabalha. Depois de reiniciar, o projeto abre de novo."

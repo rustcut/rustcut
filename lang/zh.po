@@ -15511,7 +15511,7 @@ msgid "This one closes a security hole: {why}. Don't skip it."
 msgstr "这个版本修复了一个安全漏洞：{why}。请不要跳过。"
 
 msgid "Open the page with the new version"
-msgstr ""
+msgstr "打开新版本的页面"
 
 msgid "Update and restart"
 msgstr "更新并重启"
@@ -15523,7 +15523,7 @@ msgid "Not now"
 msgstr "暂不"
 
 msgid "Get the .deb there and open it, as you did the first time."
-msgstr ""
+msgstr "在那里下载 .deb 并打开，和第一次安装时一样。"
 
 msgid "It downloads while you work. After a restart your project is open again."
 msgstr "它会在你工作时下载。重启后项目会重新打开。"

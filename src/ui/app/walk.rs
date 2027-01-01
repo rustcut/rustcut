@@ -134,7 +134,9 @@ impl Walk {
                 if !clip.intersects(rect) || text.trim().is_empty() {
                     return;
                 }
-                let known: BTreeSet<&str> = include_str!("../../../lang/same.txt").split_whitespace().chain(OURS).collect();
+                let languages = lang::ALL.iter().flat_map(|l| l.name.split([' ', '(', ')']));
+                let known: BTreeSet<&str> =
+                    include_str!("../../../lang/same.txt").split_whitespace().chain(OURS).chain(languages).collect();
                 let device = self.devices.iter().any(|d| text.contains(d));
                 // what others have said is looked for last, that takes long
                 if crate::lang::now().code == "ru"
