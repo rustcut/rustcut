@@ -388,7 +388,7 @@ What makes rustcut easier to see or to use without a mouse stands under "Easier 
 - `media::tests::dir("name")` gives a folder, `make(args, out)` runs ffmpeg, `counter(fps, n)` is a video whose grey tells its frame number: `16 + 2 * n`.
 - `export::tests::put` places a file on a track, `go` exports a project.
 - A strange file from a user, or a new thing one can do to a clip: a `Recipe` or a `changed(..)` in `src/ui/agree_tests.rs`. Player, small copy, small pictures, wave, scopes, export and saved picture then have to agree about it.
-- The build machine has ffmpeg 6.1, rustcut ships 9.1, and they read some files differently. For anything about files run it with both, the shipped one with `PATH=~/rustcut/ffmpeg-small-linux/bin:$PATH`.
+- On the build machine everything runs with the ffmpeg 9.1 that rustcut ships. Its own, `/usr/bin/ffmpeg`, is 6.1 and reads some files differently, as that of a person with a Linux of their own may.
 - `render/tests.rs` draws a frame and compares pixels, `audio/tests.rs` has a `Studio` with computed tones and `level()`.
 - Prefer a number that must come out over "it does not crash". Make the test fail once on purpose.
 - On the build machine `cargo` waits in line with everybody else (tools/queue/cargo), also behind `timeout`. The time it waits counts for the `timeout`.
