@@ -4,6 +4,7 @@ use crate::capture::{SMALL, Screen};
 use crate::lock::{Condvar, Mutex};
 use std::io::Write;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::time::{Duration, Instant};
 
 #[cfg(target_os = "linux")]
@@ -55,8 +56,9 @@ pub fn permit() {
 }
 
 /// Let the user choose in the window of the system. What he took, which opens again by its name, and a small picture of it.
-pub fn choose(cursor: bool) -> Result<(Screen, Vec<u8>), String> {
-    let s = open(Screen::default(), 30, cursor, false, &|| true)?;
+/// It can wait for ever, `stop` ends it.
+pub fn choose(cursor: bool, stop: &AtomicBool) -> Result<(Screen, Vec<u8>), String> {
+    let s = open(Screen::default(), 30, cursor, false, &|| !stop.load(Relaxed))?;
     let small = s.cast.as_ref().map(|c| c.small(cursor)).unwrap_or_default();
     Ok((Screen { cast: None, ..s }, small))
 }

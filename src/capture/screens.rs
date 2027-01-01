@@ -37,6 +37,23 @@ impl Screen {
     }
 }
 
+/// Which screen a window counts for, all of them as left, top, width and height: the one its upper left corner is on, also when it reaches
+/// over to another, whose part of it is then sharper or softer than there. When the corner is on none, the one that shows most of it.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(super) fn screen_of(window: [f64; 4], screens: &[[f64; 4]]) -> Option<usize> {
+    let [x, y, w, h] = window;
+    // an edge two screens share belongs to the one that begins there, the outermost edges count as well
+    let on = |s: &[f64; 4]| x >= s[0] && y >= s[1] && x < s[0] + s[2] && y < s[1] + s[3];
+    let edge = |s: &[f64; 4]| x >= s[0] && y >= s[1] && x <= s[0] + s[2] && y <= s[1] + s[3];
+    let shared = |s: &[f64; 4]| {
+        let side = |i: usize, from: f64, long: f64| ((from + long).min(s[i] + s[i + 2]) - from.max(s[i])).max(0.0);
+        side(0, x, w) * side(1, y, h)
+    };
+    let most =
+        || (0..screens.len()).filter(|i| shared(&screens[*i]) > 0.0).max_by(|a, b| shared(&screens[*a]).total_cmp(&shared(&screens[*b])));
+    screens.iter().position(on).or_else(|| screens.iter().position(edge)).or_else(most)
+}
+
 /// All windows one could record, those of rustcut are not among them.
 pub fn windows() -> Vec<Screen> {
     let mut all = if !asks() && screens().is_ok() { system::windows() } else { vec![] };

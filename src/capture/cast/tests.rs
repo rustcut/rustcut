@@ -156,7 +156,7 @@ fn nobody_waits_for_ever_for_the_first_picture() {
 #[cfg(target_os = "linux")]
 mod wayland {
     use super::super::bus::*;
-    use super::super::pipewire::{convert, cursor, read, wanted};
+    use super::super::pipewire::{convert, cursor, read, upright, wanted};
     use super::super::portal::{Door, knock};
     use std::io::{Read, Write};
     use std::os::fd::AsRawFd;
@@ -194,6 +194,28 @@ mod wayland {
     }
 
     #[test]
+    fn a_turned_screen_is_seen_upright() {
+        // 1 2 3
+        // 4 5 6, and what goes to a screen that is turned or mirrored like that
+        let px = |v: &[u8]| v.iter().flat_map(|v| [*v; 4]).collect::<Vec<u8>>();
+        let sent: [(u32, [usize; 2], [u8; 6]); 8] = [
+            (0, [3, 2], [1, 2, 3, 4, 5, 6]),
+            (1, [2, 3], [3, 6, 2, 5, 1, 4]),
+            (2, [3, 2], [6, 5, 4, 3, 2, 1]),
+            (3, [2, 3], [4, 1, 5, 2, 6, 3]),
+            (4, [3, 2], [3, 2, 1, 6, 5, 4]),
+            (5, [2, 3], [1, 4, 2, 5, 3, 6]),
+            (6, [3, 2], [4, 5, 6, 1, 2, 3]),
+            (7, [2, 3], [6, 3, 5, 2, 4, 1]),
+        ];
+        for (how, size, lying) in sent {
+            let mut out = vec![0; 24];
+            upright(&px(&lying), size, how, &mut out);
+            assert_eq!(out, px(&[1, 2, 3, 4, 5, 6]), "{how}");
+        }
+    }
+
+    #[test]
     fn the_mouse_that_comes_beside_the_picture() {
         let words = |w: &[i32]| w.iter().flat_map(|v| v.to_ne_bytes()).collect::<Vec<u8>>();
         assert_eq!(cursor(&words(&[0; 7])), Some((None, None)));
@@ -212,7 +234,7 @@ mod wayland {
     fn words_on_the_bus() {
         let options = vec![("types", Is::Number(3)), ("handle_token", Is::Text("пять"))];
         let (kinds, body) = written(&[Arg::Path("/s"), Arg::Text("t"), Arg::Options(options)]);
-        let whole = packed(1, 7, &[(1, "/a"), (3, "Go"), (6, "x.y")], None, &kinds, &body);
+        let whole = packed(1, 7, &[(1, "/a"), (3, "Go"), (6, "x.y")], &[], &kinds, &body);
         let (m, n) = unpacked(&whole).unwrap().unwrap();
         assert_eq!((n, m.kind, m.serial, m.path.as_str(), m.member.as_str()), (whole.len(), 1, 7, "/a", "Go"));
         assert_eq!((m.body[0].text(), m.body[1].text()), (Some("/s"), Some("t")));
@@ -231,9 +253,16 @@ mod wayland {
         }
     }
 
-    /// Plays the desktop: answers the calls of `knock` at the other end of a wire. `user` is what the question ends with, and None
-    /// says nothing for ever. There is no portal at all without `portal`.
-    fn desktop(portal: bool, user: Option<u32>, word: &'static str) -> (UnixStream, std::thread::JoinHandle<Vec<Message>>) {
+    #[derive(Clone, Copy, PartialEq)]
+    enum End {
+        Says(u32),
+        Silent,
+        /// the portal ends while its question is open
+        Dies,
+    }
+
+    /// Plays the desktop: answers the calls of `knock` at the other end of a wire. `end` is how the question ends. There is no portal at all without `portal`.
+    fn desktop(portal: bool, end: End, word: &'static str) -> (UnixStream, std::thread::JoinHandle<Vec<Message>>) {
         let (ours, mut his) = UnixStream::pair().unwrap();
         let job = std::thread::spawn(move || {
             let (mut read, mut calls) = (vec![], vec![]);
@@ -287,17 +316,30 @@ mod wayland {
                     let missing = !portal && !["Hello", "AddMatch"].contains(&m.member.as_str());
                     let (k, fields) = if missing { (3, &none[..]) } else { (2, &[][..]) };
                     let (kinds, out) = if missing { ("", vec![]) } else { (kinds, out) };
-                    send(&his, &packed(k, serial, fields, Some(m.serial), kinds, &out), file.as_ref());
+                    let counts = [(5, m.serial), (9, 1)];
+                    let answer_now = packed(k, serial, fields, &counts[..1 + file.is_some() as usize], kinds, &out);
+                    // another signal arrives with the same read as the file, which is not for it
+                    let other =
+                        if file.is_some() { packed(4, serial + 1, &[(1, "/other"), (3, "Response")], &[], "", &[]) } else { vec![] };
+                    send(&his, &[other, answer_now].concat(), file.as_ref());
+                    if end == End::Dies && m.member == "Start" {
+                        let mut out = vec![];
+                        ["org.freedesktop.portal.Desktop", ":1.5", ""].iter().for_each(|t| text(&mut out, t));
+                        send(&his, &packed(4, serial + 1, &[(1, HOME), (3, "NameOwnerChanged")], &[], "sss", &out), None);
+                    }
                     let code = match m.member.as_str() {
                         "CreateSession" | "SelectSources" => Some(0),
-                        "Start" => user,
+                        "Start" => match end {
+                            End::Says(n) => Some(n),
+                            _ => None,
+                        },
                         _ => None,
                     };
                     if let Some(code) = code {
                         let mut out = vec![];
                         number(&mut out, code);
                         list(&mut out, |out| answer(out, &m.member, word));
-                        send(&his, &packed(4, serial + 1, &[(1, &place), (3, "Response")], None, "ua{sv}", &out), None);
+                        send(&his, &packed(4, serial + 1, &[(1, &place), (3, "Response")], &[], "ua{sv}", &out), None);
                     }
                     calls.push(m);
                 }
@@ -358,14 +400,8 @@ mod wayland {
         }
     }
 
-    fn asked(
-        portal: bool,
-        user: Option<u32>,
-        word: &'static str,
-        last: &str,
-        go: &dyn Fn() -> bool,
-    ) -> (Result<Door, String>, Vec<Message>) {
-        let (wire, job) = desktop(portal, user, word);
+    fn asked(portal: bool, end: End, word: &'static str, last: &str, go: &dyn Fn() -> bool) -> (Result<Door, String>, Vec<Message>) {
+        let (wire, job) = desktop(portal, end, word);
         let mut bus = Bus::greet(wire).unwrap();
         let door = knock(&mut bus, last, true, true, go);
         drop(bus);
@@ -376,7 +412,7 @@ mod wayland {
 
     #[test]
     fn the_desktop_is_asked_and_remembers() {
-        let (door, calls) = asked(true, Some(0), WORD, "", &|| true);
+        let (door, calls) = asked(true, End::Says(0), WORD, "", &|| true);
         let door = door.unwrap();
         assert_eq!((door.node, door.window, door.word.as_str()), (42, true, WORD));
         assert_eq!(door.pipewire.as_raw_fd().signum(), 1);
@@ -388,21 +424,24 @@ mod wayland {
         let n = |k: &str| of(&calls, "SelectSources", k).and_then(|v| v.number());
         assert_eq!((n("types"), n("cursor_mode"), n("persist_mode")), (Some(3), Some(4), Some(2)));
         assert_eq!(of(&calls, "SelectSources", "restore_token"), None);
-        let (_, calls) = asked(true, Some(0), "", WORD, &|| true);
+        let (_, calls) = asked(true, End::Says(0), "", WORD, &|| true);
         assert_eq!(of(&calls, "SelectSources", "restore_token").and_then(|v| v.text().map(String::from)).as_deref(), Some(WORD));
         // the name of a screen from a time without Wayland would make the portal refuse everything
-        let (door, calls) = asked(true, Some(0), "", "eDP-1", &|| true);
+        let (door, calls) = asked(true, End::Says(0), "", "eDP-1", &|| true);
         assert_eq!((door.unwrap().word.as_str(), of(&calls, "SelectSources", "restore_token")), ("", None));
     }
 
     #[test]
     fn whoever_says_no_hears_why_nothing_happened() {
-        assert_eq!(asked(true, Some(1), "", "", &|| true).0.unwrap_err(), "Nothing was chosen.");
-        assert_eq!(asked(true, Some(2), "", "", &|| true).0.unwrap_err(), "Your desktop did not allow the recording of the screen.");
-        assert!(asked(false, None, "", "", &|| true).0.unwrap_err().contains("Install xdg-desktop-portal"));
+        assert_eq!(asked(true, End::Says(1), "", "", &|| true).0.unwrap_err(), "Nothing was chosen.");
+        assert_eq!(asked(true, End::Says(2), "", "", &|| true).0.unwrap_err(), "Your desktop did not allow the recording of the screen.");
+        assert!(asked(false, End::Silent, "", "", &|| true).0.unwrap_err().contains("Install xdg-desktop-portal"));
+        let begin = std::time::Instant::now();
+        assert!(asked(true, End::Dies, "", "", &|| begin.elapsed().as_secs() < 20).0.unwrap_err().contains("did not answer"));
+        assert!(begin.elapsed().as_secs() < 10);
         // he lets the question stand and presses stop in rustcut
         let begin = std::time::Instant::now();
-        asked(true, None, "", "", &|| begin.elapsed().as_millis() < 500).0.unwrap_err();
+        asked(true, End::Silent, "", "", &|| begin.elapsed().as_millis() < 500).0.unwrap_err();
         assert!(begin.elapsed().as_secs() < 10);
     }
 }

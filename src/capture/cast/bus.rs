@@ -54,6 +54,8 @@ pub struct Message {
     pub error: String,
     pub body: Vec<Value>,
     pub files: Vec<OwnedFd>,
+    /// how many files belong to it
+    pub with: usize,
 }
 
 pub struct Bus {
@@ -69,6 +71,11 @@ pub struct Bus {
 
 /// a desktop that looks for its parts for the first time gives up on a missing one after 25 s
 const CALL: Duration = Duration::from_secs(40);
+// stays English
+pub const DBUS: &str = "org.freedesktop.DBus";
+/// where the bus itself is
+// stays English
+pub const HOME: &str = "/org/freedesktop/DBus";
 // stays English
 pub const SILENT: &str = "D-Bus: no answer";
 
@@ -106,8 +113,8 @@ pub fn list(out: &mut Vec<u8>, fill: impl FnOnce(&mut Vec<u8>)) {
 }
 
 /// A message as it goes over the wire: 1 is a call. `fields` are the parts of its head: 1 path, 2 interface, 3 member, 6 to whom.
-/// `kinds` says what is in `body`.
-pub fn packed(message: u8, serial: u32, fields: &[(u8, &str)], answers: Option<u32>, kinds: &str, body: &[u8]) -> Vec<u8> {
+/// `counts` are those that are numbers: 5 the call it answers, 9 how many files it brings. `kinds` says what is in `body`.
+pub fn packed(message: u8, serial: u32, fields: &[(u8, &str)], counts: &[(u8, u32)], kinds: &str, body: &[u8]) -> Vec<u8> {
     let order = if cfg!(target_endian = "little") { b'l' } else { b'B' };
     let mut out = vec![order, message, 0, 1];
     number(&mut out, body.len() as u32);
@@ -120,11 +127,11 @@ pub fn packed(message: u8, serial: u32, fields: &[(u8, &str)], answers: Option<u
             kind(out, if *id == 1 { "o" } else { "s" });
             text(out, value);
         }
-        if let Some(n) = answers {
+        for (id, n) in counts {
             pad(out, 8);
-            out.push(5);
+            out.push(*id);
             kind(out, "u");
-            number(out, n);
+            number(out, *n);
         }
         if !kinds.is_empty() {
             pad(out, 8);
@@ -279,6 +286,7 @@ pub fn unpacked(from: &[u8]) -> Result<Option<(Message, usize)>, String> {
             4 => m.error = text,
             5 => m.answers = value.number().unwrap_or(0) as u32,
             8 => kinds = text,
+            9 => m.with = value.number().unwrap_or(0) as usize,
             _ => {}
         }
     }
@@ -355,7 +363,7 @@ impl Bus {
             }
         }
         bus.say(b"BEGIN\r\n")?;
-        let hello = bus.call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "Hello", &[])?;
+        let hello = bus.call([DBUS, HOME, DBUS, "Hello"], &[], &|| true)?;
         bus.name = hello.body.first().and_then(Value::text).unwrap_or_default().into();
         Ok(bus)
     }
@@ -385,20 +393,23 @@ impl Bus {
         }
         Ok(unpacked(&self.read)?.map(|(mut m, n)| {
             self.read.drain(..n);
-            // we only ever wait for one answer that brings files
-            m.files = std::mem::take(&mut self.files);
+            // others may have come with the same read, each in its turn
+            m.files = self.files.drain(..m.with.min(self.files.len())).collect();
             m
         }))
     }
 
-    /// Ask for something and wait for the answer. An error begins with its name on the bus.
-    pub fn call(&mut self, to: &str, path: &str, interface: &str, member: &str, args: &[Arg]) -> Result<Message, String> {
+    /// Ask for something and wait for the answer. An error begins with its name on the bus, and is empty when `go` said no.
+    pub fn call(&mut self, [to, path, interface, member]: [&str; 4], args: &[Arg], go: &dyn Fn() -> bool) -> Result<Message, String> {
         self.serial += 1;
         let serial = self.serial;
         let (kinds, body) = written(args);
-        self.say(&packed(1, serial, &[(1, path), (2, interface), (3, member), (6, to)], None, &kinds, &body))?;
+        self.say(&packed(1, serial, &[(1, path), (2, interface), (3, member), (6, to)], &[], &kinds, &body))?;
         let begin = Instant::now();
         while begin.elapsed() < CALL {
+            if !go() {
+                return Err(String::new());
+            }
             match self.next(Duration::from_millis(200))? {
                 Some(m) if m.answers == serial && m.kind == 3 => {
                     return Err(format!("{} {}", m.error, m.body.first().and_then(Value::text).unwrap_or_default()));

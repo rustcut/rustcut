@@ -21,8 +21,8 @@ pub struct State {
     /// a window, only until rustcut is closed: the next one with this name is another one
     /// Where the desktop asks it is what was chosen there, a window or a screen
     window: Option<Screen>,
-    /// the desktop is asking
-    choosing: bool,
+    /// the desktop is asking, and this takes it back
+    choosing: Option<Arc<AtomicBool>>,
     from: Option<egui::Pos2>,
     looking: bool,
     /// what the screen and the webcam showed when they were chosen, those pictures are never written anywhere
@@ -85,6 +85,7 @@ impl Editor {
             let why = self.record.trouble.clone().unwrap_or(t!("The microphone is not ready yet.").into());
             return self.complain(tf!("{why} Switch it off to record without it."));
         }
+        self.stop_choosing();
         self.play(0.0);
         let can = can();
         let watch = Watch { mouse: c.zooms && can.clicks || c.spot && can.mouse, keys: c.keys && can.keys, all: c.all_keys };
@@ -211,16 +212,25 @@ impl Editor {
 
     /// Let the desktop ask, and show what was chosen.
     fn let_choose(&mut self) {
-        if std::mem::replace(&mut self.record.screen.choosing, true) {
+        if self.record.screen.choosing.is_some() {
             return;
         }
+        let stop = Arc::<AtomicBool>::default();
+        self.record.screen.choosing = Some(stop.clone());
+        self.record.screen.blind[0] = None;
         let cursor = self.settings.record.cursor;
         self.spawn(move || {
-            let r = choose(cursor);
-            crate::capture::encoder();
+            let r = choose(cursor, &stop);
+            if r.is_ok() {
+                crate::capture::encoder();
+            }
             Msg::Do(Box::new(move |ed| {
                 let s = &mut ed.record.screen;
-                s.choosing = false;
+                // taken back, and perhaps there is a new question already
+                if !s.choosing.as_ref().is_some_and(|c| Arc::ptr_eq(c, &stop)) {
+                    return;
+                }
+                s.choosing = None;
                 match r {
                     Ok((screen, picture)) => {
                         (s.look[0], s.blind[0]) = (Some((Lens::Screen(screen.clone()), Arc::new(picture))), None);
@@ -232,6 +242,13 @@ impl Editor {
                 }
             }))
         });
+    }
+
+    /// Nobody waits for the answer of the desktop any more, whether it ever comes or not.
+    fn stop_choosing(&mut self) {
+        if let Some(c) = self.record.screen.choosing.take() {
+            c.store(true, Relaxed);
+        }
     }
 
     /// what the chosen one shows, once
@@ -397,16 +414,21 @@ fn ask_desktop(ed: &mut Editor, ui: &mut Ui) {
     let s = &ed.record.screen;
     let (known, again) = (s.window.as_ref(), !ed.settings.record.screen.is_empty());
     let name = match known {
-        _ if s.choosing => t!("Your desktop is asking").to_string(),
+        _ if s.choosing.is_some() => t!("Your desktop is asking").to_string(),
         Some(Screen { window, size: [w, h], .. }) if *window => tf!("A window, {w} x {h}"),
         Some(Screen { size: [w, h], .. }) => tf!("A screen, {w} x {h}"),
         None if again => t!("The same as the last time").into(),
         None => t!("Nothing chosen yet").into(),
     };
-    let (chosen, forgets, free) = (known.is_some(), known.is_some() && !again, !s.choosing);
+    let (chosen, forgets, asking) = (known.is_some(), known.is_some() && !again, s.choosing.is_some());
     let mut hit = false;
     let mut both = |ui: &mut Ui| {
-        hit = ui.add_enabled(free, egui::Button::new(if chosen || again { t!("Choose another") } else { t!("Choose") })).clicked();
+        let word = match () {
+            _ if asking => t!("Cancel"),
+            _ if chosen || again => t!("Choose another"),
+            _ => t!("Choose"),
+        };
+        hit = ui.button(word).clicked();
         ui.label(name.as_str());
     };
     // in a narrow panel they are longer than a line
@@ -430,8 +452,10 @@ fn ask_desktop(ed: &mut Editor, ui: &mut Ui) {
         let text = t!("Your desktop does not remember this, so it asks again when the recording begins.");
         ui.add(egui::Label::new(RichText::new(text).weak()).wrap());
     }
-    if hit {
-        ed.let_choose();
+    match hit {
+        true if asking => ed.stop_choosing(),
+        true => ed.let_choose(),
+        false => {}
     }
 }
 

@@ -134,6 +134,7 @@ const PIXELS: [(u32, usize, [usize; 3]); 6] =
 const HEADER: u32 = 1;
 const CROP: u32 = 2;
 const CURSOR: u32 = 5;
+const TURN: u32 = 8;
 
 // numbers of SPA, the format of everything that programs agree on here
 const ID: u32 = 3;
@@ -223,6 +224,22 @@ pub(in crate::capture) fn convert(from: &[u8], stride: usize, format: u32, [w, h
     true
 }
 
+/// The picture of a turned screen as people see it. sway and Hyprland hand out what goes to the screen: mirrored from 4 on, and then
+/// turned to the left by a quarter for each of the rest. Of an odd number of quarters `out` is as wide as `picture` is high.
+pub(in crate::capture) fn upright(picture: &[u8], [w, h]: [usize; 2], how: u32, out: &mut [u8]) {
+    let wide = if how % 2 == 1 { h } else { w };
+    for (i, p) in out.chunks_exact_mut(4).enumerate() {
+        let (x, y) = (if how >= 4 { wide - 1 - i % wide } else { i % wide }, i / wide);
+        let (x, y) = match how % 4 {
+            0 => (x, y),
+            1 => (y, h - 1 - x),
+            2 => (w - 1 - x, h - 1 - y),
+            _ => (w - 1 - y, x),
+        };
+        p.copy_from_slice(&picture[(y * w + x) * 4..][..4]);
+    }
+}
+
 /// `spa_meta_cursor`: a number that is 0 when there is none, its place, the point that points, and a new look when it has one.
 pub(in crate::capture) fn cursor(m: &[u8]) -> Option<(Option<[i32; 2]>, Option<Arrow>)> {
     let int = |at: usize| Some(i32::from_ne_bytes(m.get(at..at + 4)?.try_into().ok()?));
@@ -283,6 +300,7 @@ unsafe extern "C" fn agreed(own: *mut Own, id: u32, format: *const u32) {
         object(0x40004, 5, &[(6, choice(4, INT, 1, &[1 << 1 | 1 << 2]))]),
         meta(HEADER, pod(INT, &[32])),
         meta(CROP, pod(INT, &[16])),
+        meta(TURN, pod(INT, &[4])),
         meta(CURSOR, choice(1, INT, 1, &[arrow(64), arrow(1), arrow(1024)])),
     ];
     // SAFETY: the stream lives as long as it calls us, and copies what it is given
@@ -339,7 +357,14 @@ unsafe fn look(own: &Own, b: &Buffer) {
     let (w, h) = (w.min(own.size[0].saturating_sub(x)), h.min(own.size[1].saturating_sub(y)));
     let begin = chunk.offset as usize + y * stride + x * wide;
     let Some(from) = all.get(begin..).filter(|f| w > 0 && h > 0 && f.len() >= stride * (h - 1) + w * wide) else { return };
-    cast.picture([w, h], |out| _ = convert(from, stride, own.format, [w, h], out));
+    let how = of(TURN).and_then(|t| bytemuck::try_pod_read_unaligned(t.get(..4)?).ok()).unwrap_or(0);
+    if !(1..8).contains(&how) {
+        return cast.picture([w, h], |out| _ = convert(from, stride, own.format, [w, h], out));
+    }
+    let mut lying = vec![0; w * h * 4];
+    if convert(from, stride, own.format, [w, h], &mut lying) {
+        cast.picture(if how % 2 == 1 { [h, w] } else { [w, h] }, |out| upright(&lying, [w, h], how, out));
+    }
 }
 
 pub struct Stream {
