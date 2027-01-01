@@ -318,8 +318,12 @@ pub fn still(ed: &mut Editor, ui: &Ui, name: &str, what: &[VisualEffect], left: 
         }
         *left -= 1;
         // the first picture has nothing before it that could echo
-        let looks_back = what.iter().filter_map(|e| e.kind()).any(|k| k.looks_back());
-        let image = picture(ed, what, if looks_back { 20 } else { 0 }, 0.0, 1.0)?;
+        let at = |e: &VisualEffect| match e.kind() {
+            Some(k) if k.looks_back() => 20,
+            Some(k) if k.key == MOSH => 13,
+            _ => 0,
+        };
+        let image = picture(ed, what, what.iter().map(at).max().unwrap_or(0), 0.0, 1.0)?;
         ed.reel.cards.insert(name.into(), (what.to_vec(), ui.ctx().load_texture("effect", image, Default::default())));
     }
     ed.reel.cards.get(name).map(|c| c.1.clone())

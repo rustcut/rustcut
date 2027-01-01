@@ -21,7 +21,7 @@ pub fn ready(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEf
     let area = row.wide();
     let mut pick = None;
     row.ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
-        dropdown("ready", area.width(), now).show_ui(ui, |ui| {
+        dropdown("ready", area.width() - 8.0, now).show_ui(ui, |ui| {
             for r in READY.iter().filter(|r| r.kind == e.kind) {
                 if ui.selectable_label(now == t!(r.name), t!(r.name)).clicked() {
                     pick = Some(r);
@@ -65,7 +65,7 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip, e: &VisualEff
     let area = row.wide();
     let mut pick = None;
     row.ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
-        let list = dropdown("bent by", area.width(), shown).show_ui(ui, |ui| {
+        let list = dropdown("bent by", area.width() - 8.0, shown).show_ui(ui, |ui| {
             if ui.selectable_label(e.guide.is_none(), t!("A pattern")).clicked() {
                 pick = Some(None);
             }

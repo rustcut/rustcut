@@ -703,7 +703,12 @@ impl Editor {
     }
     /// seconds of a new one
     pub fn usual_turn(&self, key: &str) -> f64 {
-        if key == MORPH { self.settings.transition.min(MORPH_SECS) } else { self.settings.transition }
+        match key {
+            MORPH => self.settings.transition.min(MORPH_SECS),
+            // it takes a while until something has been dragged anywhere
+            TO_MOSH => self.settings.transition.max(1.5),
+            _ => self.settings.transition,
+        }
     }
     pub fn head(&self) -> i64 {
         if self.rate == 0.0 || self.held { self.at } else { self.player.frame().max(0) }
