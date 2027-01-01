@@ -611,7 +611,7 @@ fn tiles(
             rest = line(ui, (w * 9.0 / 16.0).round());
         }
         let rect = take(&mut rest, w);
-        let r = ui.interact(rect, ui.scope_id().with(("style", name)), Sense::click());
+        let r = ui.interact(rect, ui.scope_id().with(("style", i, name)), Sense::click());
         r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, is == Some(i), name));
         ui.painter().rect_filled(rect, theme::ROUND, theme::STAGE);
         draw(ui, i, rect, &r);

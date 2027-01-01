@@ -289,7 +289,7 @@ A box is ticked when all of it is built and was tested or seen working. When onl
 **Precision**
 - [x] Source and program monitors with three-point editing
 - [ ] Sound and picture of one clip cut at different places, and still one clip
-- [ ] Find any clip, marker or text on the timeline by its name
+- [x] Find any clip, marker or text on the timeline by its name
 - [x] Select clips by what they share: the file, the colour, an effect
 - [ ] Project templates, version history and notes for reviewers. *So far: the last ten versions of every project are kept.*
 
@@ -351,7 +351,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 **Languages**
 - [x] Every text of the program in one place, with a test that finds forgotten ones
 - [x] Language of the system by default, changed in the settings without a restart
-- [ ] English and Russian first, then German, Spanish, Portuguese, French, Polish, Ukrainian, Turkish, Chinese, Japanese and Korean. *So far: English and Russian.*
+- [ ] English and Russian first, then German, Spanish, Portuguese, French, Polish, Ukrainian, Turkish, Chinese, Japanese and Korean. *So far: English and Russian, and first versions by a machine of Chinese, Hindi, Spanish, French, Portuguese, Indonesian, German and Japanese, which nobody who speaks them has read yet.*
 - [x] Plural forms, numbers, dates and units as each language has them
 - [ ] Room for longer words, fonts for every script, and a mirrored layout for right-to-left languages *So far: letters of every script are drawn with fonts of the system, names from right to left are in order. Not yet: text fields, where egui puts words from left to right and the caret a few letters beside its place.*
 - [x] Search finds commands and settings in the own language and in English
@@ -411,11 +411,11 @@ rustcut counts as production ready when every box above and below is ticked.
 - [ ] Double click on a project opens it, and videos offer "Open with rustcut". *So far: built for all three, nobody has tried it by hand on Windows, and on Linux only what it writes was looked at.*
 
 **It is ready to hand out**
-- [ ] Installer and portable zip, signed so Windows does not warn about them. *So far: portable zip, 49 MB with ffmpeg and speech inside, not signed.*
+- [ ] Installer and portable zip, signed so Windows does not warn about them. *So far: both for Windows, a .deb for Ubuntu, a disk image for the Mac. Not signed.*
 - [ ] Updates inside the app, with stable and beta channels and a way back. *So far: asks, checks a signature and installs, with release, staging, beta and alpha channels. There is no way back yet.*
 - [ ] Crash reports you can read first and choose to send, and no tracking
 - [ ] A page that shows everything rustcut ever sends or fetches, with a switch for each
-- [ ] Clean uninstall that asks what to keep
+- [x] Clean uninstall that asks what to keep, on Windows
 - [ ] Licence chosen, with the terms of FFmpeg and every model met. *So far: GPL version 3, and the licences of ffmpeg and all libraries come with every download. The models for speech are named in every download.*
 - [ ] Public beta finished, with no known bug that loses work or breaks an export
 
