@@ -6,28 +6,7 @@ use eframe::egui::{self, Button, Color32, Painter, Rect, TextureHandle, Ui, pos2
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 
-const WHITE: [u8; 4] = [255; 4];
-const BLACK: [u8; 4] = [0, 0, 0, 255];
-const YELLOW: [u8; 4] = [255, 222, 60, 255];
-
-/// name, look, and where it sits on the canvas. All in English, `written` has it for the video
-pub fn styles() -> Vec<Style<&'static str>> {
-    let s = |text: &str, size: f32, bold: bool| TextStyle { text: text.into(), size, bold, ..Default::default() };
-    vec![
-        ("Plain", s("Your text", 90.0, false), 0.0, 0.0),
-        ("Title", TextStyle { shadow: 8.0, ..s("TITLE", 190.0, true) }, 0.0, 0.0),
-        ("Subtitle", TextStyle { back: Some([0, 0, 0, 170]), ..s("What was said", 54.0, false) }, 0.0, 0.38),
-        ("Caption", TextStyle { outline: 7.0, outline_color: BLACK, ..s("Say it loud", 84.0, true) }, 0.0, 0.3),
-        ("Yellow caption", TextStyle { color: YELLOW, outline: 7.0, outline_color: BLACK, ..s("Say it loud", 84.0, true) }, 0.0, 0.3),
-        ("Lower third", TextStyle { align: -1, back: Some([18, 19, 20, 225]), ..s("Name\nWhat they do", 50.0, true) }, -0.3, 0.32),
-        ("Name tag", TextStyle { color: [18, 19, 20, 255], back: Some(WHITE), ..s("Name", 64.0, true) }, 0.0, 0.34),
-        ("Quote", TextStyle { italic: true, shadow: 6.0, ..s("\u{201c}Something\nworth quoting\u{201d}", 84.0, false) }, 0.0, 0.0),
-        ("Meme", TextStyle { outline: 12.0, outline_color: BLACK, ..s("TOP TEXT", 150.0, true) }, 0.0, -0.36),
-        ("Alert", TextStyle { back: Some([208, 48, 44, 255]), ..s("WATCH THIS", 96.0, true) }, 0.0, 0.0),
-        ("Comic", TextStyle { color: YELLOW, outline: 14.0, outline_color: [178, 34, 40, 255], ..s("BOOM!", 190.0, true) }, 0.0, 0.0),
-        ("Soft shadow", TextStyle { shadow: 26.0, ..s("Good morning", 110.0, true) }, 0.0, 0.0),
-    ]
-}
+pub use crate::model::{Style, text_styles as styles};
 
 /// the text without a style of its own, and what is pasted or written by a command
 pub fn is_plain(s: &TextStyle) -> bool {
@@ -190,9 +169,6 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         ui.add(egui::Label::new(egui::RichText::new(text).weak()).wrap());
     }
 }
-
-/// its name is in English, others look for it
-pub type Style<S = &'static str> = (S, TextStyle, f32, f32);
 
 /// a new text at the playhead
 pub fn put(ed: &mut Editor, (_, look, x, y): &Style) {

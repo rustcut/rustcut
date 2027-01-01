@@ -21,6 +21,7 @@ pub mod fetch;
 pub mod freesound;
 pub mod light;
 pub mod lock;
+pub mod mcp;
 pub mod media;
 pub mod memory;
 pub mod model;

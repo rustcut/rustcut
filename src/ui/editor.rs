@@ -507,21 +507,9 @@ impl Editor {
             // the first clip shows from start to end, however long it is
             self.zoom_fit |= self.base.end() == 0;
             let base = self.base.clone();
-            let p = self.edit();
-            p.tracks.iter_mut().flat_map(|t| &mut t.clips).for_each(|c| {
-                c.tidy_text();
-                c.tidy_drives();
-            });
-            p.keep_a_main();
-            p.pack_main();
-            p.follow_main(&base);
-            p.keep_cuts(&base);
-            let head = self.head();
-            self.renderer.orphans(&base, Arc::make_mut(&mut self.p), head);
-            if self.settings.drop_empty_tracks {
-                self.edit().drop_emptied(&base);
-            }
-            self.edit().settle_lines();
+            let (head, drop_empty) = (self.head(), self.settings.drop_empty_tracks);
+            let renderer = &mut self.renderer;
+            Arc::make_mut(&mut self.p).settle(&base, drop_empty, |base, p| renderer.orphans(base, p, head));
             // one that was not right before must not stop all work
             if let Err(why) = self.edit().as_saved()
                 && (*self.base).clone().as_saved().is_ok()
