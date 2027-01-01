@@ -37,7 +37,10 @@ const EDGETAM: &str = "https://huggingface.co/facebook/EdgeTAM/resolve/14d7ecc48
 // Meta puts code and weights under MIT, and says so to those who want to earn money with it: docs/DECISIONS.md
 const FISSION: &str = "https://huggingface.co/facebook/stem-fission/resolve/42d524af9997186360cc6a5dcc227c6100ac178a/";
 
-pub static ALL: [Item; 6] = [
+// Google puts code and weights under Apache-2.0. Ours to host, as tools/find.py has made them a quarter as large
+const OURS: &str = "https://github.com/rustcut/rustcut/releases/download/models/";
+
+pub static ALL: [Item; 7] = [
     Item {
         file: "ggml-parakeet-tdt-0.6b-v3-q4_k.bin",
         name: "Parakeet, by NVIDIA",
@@ -86,6 +89,14 @@ pub static ALL: [Item; 6] = [
         size: 161_745_483,
         sha256: "967e9642af28005e741453542be00846cccb0dbd58bff67c0164514f60ebcef3",
     },
+    Item {
+        file: "siglip2-b32-256-int8.safetensors",
+        name: "SigLIP 2, by Google",
+        about: "Finds footage by describing what is in it",
+        from: OURS,
+        size: 382_137_111,
+        sha256: "ef0df5f4a9073815bd6cf899078c9a55d8140763cf423b232ba30c6bc1f74048",
+    },
 ];
 /// the one that finds people
 pub static PEOPLE: &Item = &ALL[2];
@@ -93,6 +104,8 @@ pub static PEOPLE: &Item = &ALL[2];
 pub static THINGS: &Item = &ALL[3];
 /// the two that take a song apart
 pub static SONGS: [&Item; 2] = [&ALL[4], &ALL[5]];
+/// the one that finds footage by words
+pub static FOOTAGE: &Item = &ALL[6];
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum State {

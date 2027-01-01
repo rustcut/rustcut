@@ -1,4 +1,5 @@
 mod cache;
+mod find;
 #[cfg(test)]
 mod formats;
 mod frame;
