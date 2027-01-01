@@ -14,9 +14,25 @@ pub const SWITCH: &str = "Use gamepads, MIDI controllers and jog wheels";
 /// so long a control is lit after it was moved
 const LIT: Duration = Duration::from_millis(500);
 
-/// Linux lets only the administrator read jog wheels, until there is a file that says something else.
+/// Linux lets only the administrator read jog wheels, until this file says something else. The .deb brings it along.
+const RULE: &str = include_str!("../../../assets/linux/70-rustcut-wheels.rules");
+
+/// puts it there
 // stays English
-const UNLOCK: &str = r#"printf 'SUBSYSTEM=="input", ATTRS{idVendor}=="0b33|077d", TAG+="uaccess"\n' | sudo tee /etc/udev/rules.d/70-jog-wheel.rules && sudo udevadm control --reload && sudo udevadm trigger"#;
+fn unlock() -> String {
+    let rule: Vec<&str> = RULE.lines().filter(|l| !l.starts_with('#')).collect();
+    format!(
+        "echo '{}' | sudo tee /etc/udev/rules.d/70-rustcut-wheels.rules && sudo udevadm control --reload && sudo udevadm trigger -s input",
+        rule.join("\n")
+    )
+}
+
+#[test]
+fn the_rule_for_linux_is_about_jog_wheels_only() {
+    let rules: Vec<&str> = RULE.lines().filter(|l| !l.starts_with('#')).collect();
+    assert!(rules.iter().all(|r| r.contains("idVendor") && r.contains("idProduct") && r.ends_with(r#"TAG+="uaccess""#)));
+    assert!(unlock().matches('\'').count() == 2 && rules.iter().all(|r| unlock().contains(r)));
+}
 
 pub fn page(ed: &mut Editor, ui: &mut Ui) {
     let pass = ui.ctx().cumulative_pass_nr();
@@ -142,8 +158,8 @@ fn connected(ed: &mut Editor, ui: &mut Ui) {
                     )
                     .wrap(),
                 );
-                if ui.button(t!("Copy the command")).on_hover_text(UNLOCK).clicked() {
-                    ui.ctx().copy_text(UNLOCK.into());
+                if ui.button(t!("Copy the command")).on_hover_text(unlock()).clicked() {
+                    ui.ctx().copy_text(unlock());
                 }
             }
             None => set_on(ui, d, &own),

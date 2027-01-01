@@ -84,7 +84,7 @@ libc = "0.2"
 
 # comes with eframe and cpal anyway: SAPI, the voices of the system. Gamepads, MIDI devices and what is plugged in
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", default-features = false, features = ["Foundation_Collections", "Gaming_Input", "Win32_Devices_DeviceAndDriverInstallation", "Win32_Media_Audio", "Win32_Media_Speech", "Win32_System_Com", "Win32_System_WinRT"] }
+windows = { version = "0.62", default-features = false, features = ["Foundation_Collections", "Gaming_Input", "Win32_Devices_DeviceAndDriverInstallation", "Win32_Media_Audio", "Win32_Media_Speech", "Win32_System_Com"] }
 
 # all of these come with eframe anyway
 [target.'cfg(target_os = "macos")'.dependencies]

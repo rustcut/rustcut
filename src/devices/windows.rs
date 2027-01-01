@@ -15,7 +15,7 @@ use windows::Foundation::EventHandler;
 use windows::Gaming::Input::{GameControllerSwitchPosition, Gamepad, GamepadButtons, RawGameController};
 use windows::Win32::Devices::DeviceAndDriverInstallation::*;
 use windows::Win32::Media::Audio::*;
-use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
+use windows::Win32::System::Com::CoIncrementMTAUsage;
 use windows::core::{GUID, PCWSTR};
 
 /// quick enough for a hand, and slower when nobody has touched it for a while
@@ -48,8 +48,9 @@ impl Source {
 }
 
 fn listen(feed: &Feed, bell: &Receiver<Bell>, plug: Sender<Bell>) {
-    // SAFETY: once, at the beginning of a thread of our own
-    let _ = unsafe { RoInitialize(RO_INIT_MULTITHREADED) };
+    // Never given back: Windows.Gaming.Input has threads of its own and crashes when COM ends before them (libsdl-org/SDL#5552).
+    // SAFETY: it only counts
+    let _ = unsafe { CoIncrementMTAUsage() };
     let told = Told::new(plug.clone());
     let handler = || {
         let plug = plug.clone();
@@ -63,19 +64,25 @@ fn listen(feed: &Feed, bell: &Receiver<Bell>, plug: Sender<Bell>) {
 
     let (mut pads, mut music) = (Vec::<Pad>::new(), Music::default());
     let wheels = Arc::new(Mutex::new(BTreeSet::new()));
-    let (mut front, mut look, mut used) = (false, None, Instant::now());
+    let (mut front, mut wanted, mut look, mut used) = (false, false, None, Instant::now());
     while !feed.over() {
         if feed.front() != front {
             front = !front;
+            pads.iter_mut().for_each(|p| p.told = None);
+            look = Some(Instant::now());
+        }
+        if feed.music() != wanted {
+            wanted = !wanted;
             // one program at a time can have a MIDI device, so the next one gets it
             music.close();
-            pads.iter_mut().for_each(|p| p.told = None);
             look = Some(Instant::now());
         }
         if front && look.is_some_and(|l| l <= Instant::now()) {
             look = None;
             pads_there(feed, &mut pads);
-            music.look(feed);
+            if wanted {
+                music.look(feed);
+            }
             wheels_there(feed, &wheels);
         }
         let mut wait = look.filter(|_| front).map(|l| l.saturating_duration_since(Instant::now()));
@@ -140,11 +147,14 @@ impl Drop for Told {
     }
 }
 
+const SONY: u16 = 0x054c;
+
 struct Pad {
     id: u64,
     raw: RawGameController,
     /// one whose buttons Windows knows by name
     known: Option<Gamepad>,
+    sony: bool,
     told: Option<Look>,
     trigger: [bool; 2],
 }
@@ -162,9 +172,11 @@ fn pads_there(feed: &Feed, pads: &mut Vec<Pad>) {
         if pads.iter().any(|p| p.raw == raw) || raw.HardwareVendorId().is_ok_and(|v| v == wheel::VENDOR) {
             continue;
         }
-        let id = feed.id();
+        let (id, sony) = (feed.id(), raw.HardwareVendorId().is_ok_and(|v| v == SONY));
         feed.came(id, Kind::Pad, &raw.DisplayName().unwrap_or_default().to_string(), None);
-        pads.push(Pad { id, known: Gamepad::FromGameController(&raw).ok(), raw, told: None, trigger: [false; 2] });
+        // asking for a `Gamepad` switches those of Sony to another way of talking over Bluetooth, and older games lose them
+        let known = if sony { None } else { Gamepad::FromGameController(&raw).ok() };
+        pads.push(Pad { id, known, sony, raw, told: None, trigger: [false; 2] });
     }
 }
 
@@ -175,10 +187,7 @@ impl Pad {
             Some(g) => self.by_name(&g),
             None => self.by_number(),
         };
-        let Some(now) = now.filter(|n| self.told.as_ref() != Some(n)) else { return false };
-        now.tell(self.told.as_ref(), feed, self.id);
-        self.told = Some(now);
-        true
+        now.is_some_and(|n| n.tell(&mut self.told, feed, self.id))
     }
 
     fn by_name(&mut self, g: &Gamepad) -> Option<Look> {
@@ -216,32 +225,13 @@ impl Pad {
         Some(Look { buttons, sticks: sticks.map(|s| s as f32).into() })
     }
 
-    /// One that Windows only knows as a number of buttons and axes. Those of Sony are all alike, the others have to be learnt.
     fn by_number(&self) -> Option<Look> {
         let many = |n: windows::core::Result<i32>| n.unwrap_or(0).clamp(0, 128) as usize;
         let mut on = vec![false; many(self.raw.ButtonCount())];
         let mut crosses = vec![GameControllerSwitchPosition::Center; many(self.raw.SwitchCount())];
         let mut axes = vec![0.0; many(self.raw.AxisCount())];
         self.raw.GetCurrentReading(&mut on, &mut crosses, &mut axes).ok()?;
-        let sony = self.raw.HardwareVendorId().is_ok_and(|v| v == 0x054c) && on.len() >= 13 && axes.len() >= 6;
-        let (mut buttons, mut sticks) = (vec![false; pad::BUTTONS.len()], vec![0.0; pad::STICKS.len()]);
-        let way = |a: f64| (a * 2.0 - 1.0) as f32;
-        if sony {
-            for (i, to) in [2, 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11].into_iter().enumerate() {
-                buttons[to] = on[i];
-            }
-            sticks = vec![way(axes[0]), -way(axes[1]), way(axes[2]), -way(axes[5])];
-        } else {
-            buttons.extend(on);
-            sticks.extend(axes.into_iter().map(way));
-        }
-        // from up on clockwise, 0 is the middle
-        if let Some(&GameControllerSwitchPosition(at)) = crosses.first() {
-            for (i, near) in [[8, 1, 2], [4, 5, 6], [6, 7, 8], [2, 3, 4]].iter().enumerate() {
-                buttons[12 + i] = near.contains(&at);
-            }
-        }
-        Some(Look { buttons, sticks })
+        pad::by_number(self.sony, &on, crosses.first().map_or(0, |c| c.0), &axes)
     }
 }
 
@@ -274,6 +264,8 @@ unsafe extern "system" fn heard(_: HMIDIIN, what: u32, ear: usize, message: usiz
 
 impl Music {
     fn look(&mut self, feed: &Feed) {
+        // One that was out and in again has the same name, and the handle of before is deaf. And a number is a place in the list.
+        self.close();
         // SAFETY: it only counts
         let many = unsafe { midiInGetNumDevs() };
         let names: Vec<String> = (0..many)
@@ -285,17 +277,13 @@ impl Music {
                 String::from_utf16_lossy(&name).trim_end_matches('\0').to_string()
             })
             .collect();
-        // their numbers are their places in this list, so all of them are others when it changes
-        if !self.0.iter().map(|p| &p.name).eq(&names) {
-            self.close();
-            let mut old = std::mem::take(&mut self.0);
-            for name in names {
-                let known = old.iter().position(|p| p.name == name).map(|i| old.remove(i));
-                self.0.push(known.unwrap_or_else(|| Port { name, id: feed.id(), open: None }));
-            }
-            old.iter().for_each(|p| feed.gone(p.id));
+        let mut old = std::mem::take(&mut self.0);
+        for name in names {
+            let known = old.iter().position(|p| p.name == name).map(|i| old.remove(i));
+            self.0.push(known.unwrap_or_else(|| Port { name, id: feed.id(), open: None }));
         }
-        for (i, p) in self.0.iter_mut().enumerate().filter(|p| p.1.open.is_none()) {
+        old.iter().for_each(|p| feed.gone(p.id));
+        for (i, p) in self.0.iter_mut().enumerate() {
             let ear = Box::into_raw(Box::new(Ear { feed: feed.clone(), id: p.id }));
             let mut handle = HMIDIIN::default();
             // SAFETY: the function has the form that winmm calls it with, and `ear` lives until the device is closed
@@ -313,11 +301,11 @@ impl Music {
     }
     fn close(&mut self) {
         for (handle, ear) in self.0.iter_mut().filter_map(|p| p.open.take()) {
-            // SAFETY: opened by us. After this nobody calls with `ear` any more, which was made by `Box::into_raw`
-            unsafe {
-                midiInReset(handle);
-                midiInClose(handle);
-                drop(Box::from_raw(ear));
+            // SAFETY: opened by us, and closed only here
+            let closed = unsafe { (midiInReset(handle), midiInClose(handle)).1 } == 0;
+            if closed {
+                // SAFETY: made by `Box::into_raw`, and nobody calls with it any more. Otherwise it has to stay, they still may
+                drop(unsafe { Box::from_raw(ear) });
             }
         }
     }

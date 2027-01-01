@@ -31,13 +31,13 @@ Nothing is set from the start, every controller is different. Faders and knobs c
 - **One turn is one undo,** however long it was.
 - Endless knobs are recognised while you learn them, when you turn them to the right. If one behaves strangely, click its name: there you can say what it is, turn it around and change its speed.
 - Motors and lights on controllers are not driven.
-- On Windows only one program at a time can use a MIDI device. rustcut gives it back whenever you go to another window.
+- rustcut takes MIDI devices only when you have set something on one, or while that page is open, and gives them back whenever you go to another window. On Windows only one program at a time can use a MIDI device.
 
 ## Jog wheel
 
 ShuttleXpress and ShuttlePRO work at once on Windows and Linux: the wheel goes frame by frame, the ring plays from a tenth to eight times the speed in both directions, and the five buttons are previous cut, split, play, undo, next cut. If the program of the maker runs too, take rustcut out of it, or both will react.
 
-On a Mac use the program of the maker and let it press keys, as below. On Linux the system only lets the administrator read such devices. The page in the settings has the command that changes this.
+On a Mac use the program of the maker and let it press keys, as below. On Linux the system only lets the administrator read such devices. The `.deb` brings a rule that changes this for the ShuttleXpress, the ShuttlePRO and the PowerMate and nothing else, plug the wheel in again after installing. Without the `.deb` the page in the settings has a command that does the same.
 
 ## Stream Deck, and everything else with a program of its own
 

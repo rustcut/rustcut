@@ -8680,6 +8680,15 @@ msgstr "Геймпады, MIDI-контроллеры и джоги"
 msgid "Connected"
 msgstr "Подключено"
 
+msgid "Stream Deck and other devices"
+msgstr "Stream Deck и другие устройства"
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr "Подойдёт любое устройство, программа которого умеет нажимать клавиши. Назначьте команде сочетание, а в программе устройства укажите те же клавиши. F13–F24 нет на клавиатурах, поэтому они всегда свободны."
+
+msgid "Shortcuts"
+msgstr "Сочетания клавиш"
+
 msgid "Knobs, faders and sticks"
 msgstr "Ручки, фейдеры и стики"
 
@@ -8691,15 +8700,6 @@ msgstr "Найти команду"
 
 msgid "Reset all"
 msgstr "Сбросить все"
-
-msgid "Stream Deck and other devices"
-msgstr "Stream Deck и другие устройства"
-
-msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
-msgstr "Подойдёт любое устройство, программа которого умеет нажимать клавиши. Назначьте команде сочетание, а в программе устройства укажите те же клавиши. F13–F24 нет на клавиатурах, поэтому они всегда свободны."
-
-msgid "Shortcuts"
-msgstr "Сочетания клавиш"
 
 msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
 msgstr "Пока ничего. Подключите геймпад, MIDI-контроллер или джог, и он появится здесь под своим именем"
@@ -15919,8 +15919,8 @@ msgstr "В вашем профиле видно, что вы делаете, к�
 msgid "Export or import settings"
 msgstr "Экспорт и импорт настроек"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука и сочетания клавиш. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr "Язык, вид, монтаж, просмотр, суфлёр, синхронизация звука, сочетания клавиш и назначения на геймпадах, MIDI-устройствах и джогах. Данные для входа, сеть, история, папки и оборудование остаются на этом компьютере."
 
 msgid "Printable key map"
 msgstr "Сочетания клавиш для печати"

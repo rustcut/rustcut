@@ -8677,6 +8677,15 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
+msgid "Stream Deck and other devices"
+msgstr ""
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "शॉर्टकट"
+
 msgid "Knobs, faders and sticks"
 msgstr ""
 
@@ -8688,15 +8697,6 @@ msgstr ""
 
 msgid "Reset all"
 msgstr "सब रीसेट करें"
-
-msgid "Stream Deck and other devices"
-msgstr ""
-
-msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
-msgstr ""
-
-msgid "Shortcuts"
-msgstr "शॉर्टकट"
 
 msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
 msgstr ""
@@ -15916,8 +15916,8 @@ msgstr "वहाँ आपकी प्रोफ़ाइल बताती �
 msgid "Export or import settings"
 msgstr "सेटिंग्स एक्सपोर्ट या इम्पोर्ट करें"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "भाषा, रूप, एडिटिंग, प्लेबैक, प्रॉम्प्टर, ऑडियो सिंक और शॉर्टकट। लॉगिन जानकारी, नेटवर्क सेटिंग्स, हिस्ट्री, फ़ोल्डर और हार्डवेयर यहीं रहते हैं।"
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr ""
 
 msgid "Printable key map"
 msgstr "प्रिंट करने लायक की मैप"

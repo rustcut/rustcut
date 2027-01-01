@@ -12,6 +12,7 @@ pub use page::{SWITCH, page};
 use crate::devices::{Device, Devices, Move, News};
 use crate::model::{Id, Slot, ValueKind};
 use crate::ui::inspector::Sel;
+use crate::ui::settings::Section;
 use crate::ui::{Action, Editor, keys, theme, widgets};
 use bind::{Does, How, Learning, Value};
 use eframe::egui::{self, Align2, Context, Rect, RichText, Sense, Stroke, Ui, vec2};
@@ -126,6 +127,12 @@ impl State {
 /// A Mac starts its server for MIDI when it is asked for the first time. The window comes first.
 const LATER: f64 = 1.0;
 
+/// MIDI devices are only taken when something is set on one, or somebody is about to: other programs want them too.
+fn wants_midi(ed: &Editor) -> bool {
+    let open = ed.show_settings && ed.settings_view.shows(Section::Devices);
+    ed.settings.devices && (open || ed.settings.controls.iter().any(|b| b.does.is_some() && b.is_midi()))
+}
+
 /// Once per picture, before the keys: what has come from the devices, and what goes on because something is held.
 pub fn tick(ed: &mut Editor) {
     let early = ed.ctx.input(|i| i.time) < LATER;
@@ -146,8 +153,9 @@ pub fn tick(ed: &mut Editor) {
             stop(ed);
             ed.devices.let_go();
         }
-        ed.devices.source.iter_mut().for_each(|s| s.front(front));
     }
+    let music = wants_midi(ed);
+    ed.devices.source.iter_mut().for_each(|s| s.listen(front, music));
     if ed.ctx.input(|i| i.pointer.any_pressed()) {
         ed.devices.turn = None; // `Editor::tick` has made a step of it
     }

@@ -242,6 +242,23 @@ fn undo_in_the_middle_of_a_turn_takes_all_of_it_back() {
 }
 
 #[test]
+fn midi_devices_are_left_to_others_until_somebody_wants_them() {
+    let mut w = Window::new();
+    assert!(!wants_midi(&w.ed), "nobody has set anything");
+    crate::ui::settings::go(&mut w.ed, Section::Devices, "");
+    assert!(wants_midi(&w.ed));
+    w.ed.show_settings = false;
+    assert!(!wants_midi(&w.ed));
+    let pad = device(PAD, Kind::Pad, "Xbox");
+    set(&mut w.ed.settings.controls, &pad, Bind::new(&pad, "pad south", None, How::Button));
+    assert!(!wants_midi(&w.ed));
+    w.bind(7, Value::Master, How::Knob);
+    assert!(wants_midi(&w.ed));
+    w.ed.settings.devices = false;
+    assert!(!wants_midi(&w.ed));
+}
+
+#[test]
 fn a_gamepad_works_without_any_settings() {
     let mut w = Window::new();
     (0..3).for_each(|_| w.press(PAD, "pad right"));

@@ -8677,6 +8677,15 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
+msgid "Stream Deck and other devices"
+msgstr ""
+
+msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
+msgstr ""
+
+msgid "Shortcuts"
+msgstr "Atajos"
+
 msgid "Knobs, faders and sticks"
 msgstr ""
 
@@ -8688,15 +8697,6 @@ msgstr ""
 
 msgid "Reset all"
 msgstr "Restablecer todo"
-
-msgid "Stream Deck and other devices"
-msgstr ""
-
-msgid "Every device whose program can press keys works too. Give a command a shortcut, and have the device press the same keys. F13 to F24 are on no keyboard, so nothing else uses them."
-msgstr ""
-
-msgid "Shortcuts"
-msgstr "Atajos"
 
 msgid "Nothing yet. Plug in a gamepad, a MIDI controller or a jog wheel, and it stands here with its name"
 msgstr ""
@@ -15916,8 +15916,8 @@ msgstr "Tu perfil allí dice qué estás haciendo, cuánto dura el video y desde
 msgid "Export or import settings"
 msgstr "Exportar o importar ajustes"
 
-msgid "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here."
-msgstr "Idioma, apariencia, edición, reproducción, teleprompter, sincronía de audio y atajos. Credenciales, red, historial, carpetas y hardware se quedan aquí."
+msgid "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here."
+msgstr ""
 
 msgid "Printable key map"
 msgstr "Mapa de teclas imprimible"

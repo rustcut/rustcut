@@ -1,5 +1,5 @@
-//! Mac: MIDI from CoreMIDI, gamepads from the GameController framework. Both call us, so there is no thread. Gamepads are silent by
-//! themselves while another program is in front. Jog wheels come with a program of their maker that presses keys.
+//! Mac: gamepads from the GameController framework, which calls us in the thread of the window, and is silent by itself while another
+//! program is in front. MIDI from CoreMIDI, in a thread of its own that begins when somebody wants MIDI for the first time. Jog wheels come with a program of their maker that presses keys.
 use super::pad::{self, Look};
 use super::{Feed, Kind, midi};
 use crate::lock::Mutex;
@@ -11,8 +11,10 @@ use objc2_foundation::{NSArray, NSNotification, NSNotificationCenter, NSString, 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::ffi::c_void;
-use std::ptr::{NonNull, null_mut};
+use std::ptr::{NonNull, null, null_mut};
 use std::rc::Rc;
+use std::sync::mpsc::channel;
+use std::sync::{Arc, OnceLock};
 
 type Ref = u32;
 type Text = *const NSString; // a CFString is the same thing
@@ -23,7 +25,6 @@ unsafe extern "C" {}
 #[link(name = "CoreMIDI", kind = "framework")]
 unsafe extern "C" {
     fn MIDIClientCreate(name: Text, news: extern "C" fn(*const i32, *mut c_void), about: *mut c_void, out: *mut Ref) -> i32;
-    fn MIDIClientDispose(client: Ref) -> i32;
     fn MIDIInputPortCreate(
         client: Ref,
         name: Text,
@@ -31,6 +32,7 @@ unsafe extern "C" {
         about: *mut c_void,
         out: *mut Ref,
     ) -> i32;
+    fn MIDIPortDispose(port: Ref) -> i32;
     fn MIDIPortConnectSource(port: Ref, source: Ref, about: *mut c_void) -> i32;
     fn MIDIGetNumberOfSources() -> usize;
     fn MIDIGetSource(i: usize) -> Ref;
@@ -38,11 +40,25 @@ unsafe extern "C" {
     static kMIDIPropertyDisplayName: Text;
 }
 
-/// Never freed: nobody says when the last call with it is over, and it is made once for each time the switch goes on.
-struct Music {
-    feed: Feed,
-    port: Mutex<Ref>,
-    from: Mutex<BTreeMap<Ref, u64>>,
+/// CFRunLoopSourceContext of version 0
+#[repr(C)]
+struct Context {
+    version: isize,
+    about: *mut c_void,
+    /// five functions for `about`, and two for when it is put into a loop and taken out
+    none: [*const c_void; 7],
+    perform: extern "C" fn(*mut c_void),
+}
+
+#[link(name = "CoreFoundation", kind = "framework")]
+unsafe extern "C" {
+    fn CFRunLoopGetCurrent() -> *mut c_void;
+    fn CFRunLoopSourceCreate(memory: *const c_void, order: isize, context: *mut Context) -> *mut c_void;
+    fn CFRunLoopAddSource(run: *mut c_void, source: *mut c_void, mode: *const c_void);
+    fn CFRunLoopSourceSignal(source: *mut c_void);
+    fn CFRunLoopWakeUp(run: *mut c_void);
+    fn CFRunLoopRun();
+    static kCFRunLoopDefaultMode: *const c_void;
 }
 
 struct Pad {
@@ -55,14 +71,14 @@ type Pads = Rc<RefCell<Vec<Pad>>>;
 
 pub struct Source {
     feed: Feed,
-    client: Ref,
+    music: bool,
     pads: Pads,
     seen: Vec<Retained<ProtocolObject<dyn NSObjectProtocol>>>,
 }
 
 pub fn open(feed: Feed) -> Source {
     let pads = Pads::default();
-    let mut s = Source { client: music(feed.clone()), feed, pads, seen: vec![] };
+    let mut s = Source { music: false, feed, pads, seen: vec![] };
     for name in [ns_string!("GCControllerDidConnectNotification"), ns_string!("GCControllerDidDisconnectNotification")] {
         let (feed, pads) = (s.feed.clone(), s.pads.clone());
         let look = RcBlock::new(move |_: NonNull<NSNotification>| pads_there(&feed, &pads));
@@ -76,6 +92,11 @@ pub fn open(feed: Feed) -> Source {
 
 impl Source {
     pub fn bell(&mut self) {
+        if self.feed.music() != self.music {
+            self.music = !self.music;
+            *WANTED.lock().unwrap() = self.music.then(|| self.feed.clone());
+            ring();
+        }
         if self.feed.front() && !self.feed.over() {
             // where the sticks are now, and nothing is pressed
             for p in self.pads.borrow_mut().iter_mut() {
@@ -95,8 +116,6 @@ impl Drop for Source {
         for p in self.pads.borrow().iter() {
             p.hear(None);
         }
-        // SAFETY: ours, and not used after this
-        unsafe { MIDIClientDispose(self.client) };
     }
 }
 
@@ -188,42 +207,69 @@ impl Pad {
         };
         let sticks = [stick(part!(&*g, leftThumbstick)), stick(part!(&*g, rightThumbstick))].concat();
         let now = Look { buttons, sticks };
-        now.tell(self.told.as_ref(), feed, self.id);
-        self.told = Some(now);
+        now.tell(&mut self.told, feed, self.id);
     }
 }
 
-/// 0 when there is no MIDI
-fn music(feed: Feed) -> Ref {
-    let m: &'static Music = Box::leak(Box::new(Music { feed, port: Mutex::new(0), from: Mutex::default() }));
-    let about = (m as *const Music).cast_mut().cast();
-    let (mut client, mut port) = (0, 0);
-    // SAFETY: the names live for ever, `about` too, and the functions have the forms of the header
-    let ok = unsafe {
-        MIDIClientCreate(ns_string!("rustcut"), plugged, about, &mut client) == 0
-            && MIDIInputPortCreate(client, ns_string!("rustcut"), heard, about, &mut port) == 0
-    };
-    if ok {
-        *m.port.lock().unwrap() = port;
-        m.look();
+/// who hears MIDI devices, None: nobody
+static WANTED: Mutex<Option<Feed>> = Mutex::new(None);
+
+/// Has the thread for MIDI look at `WANTED`. It is never ended: CoreMIDI tells of new devices only in the thread that has made the
+/// first client of a program.
+fn ring() {
+    static THREAD: OnceLock<[usize; 2]> = OnceLock::new();
+    let [run, source] = *THREAD.get_or_init(|| {
+        let (tx, rx) = channel();
+        std::thread::spawn(move || {
+            let mut c = Context { version: 0, about: null_mut(), none: [null(); 7], perform: look };
+            // SAFETY: the context is copied. The loop is that of this thread, and both live as long as the program
+            unsafe {
+                let (run, source) = (CFRunLoopGetCurrent(), CFRunLoopSourceCreate(null(), 0, &mut c));
+                CFRunLoopAddSource(run, source, kCFRunLoopDefaultMode);
+                let _ = tx.send([run as usize, source as usize]);
+                CFRunLoopRun();
+            }
+        });
+        rx.recv().unwrap_or_default()
+    });
+    if run != 0 {
+        // SAFETY: both may be called from any thread, and see above
+        unsafe {
+            CFRunLoopSourceSignal(source as *mut c_void);
+            CFRunLoopWakeUp(run as *mut c_void);
+        }
     }
-    client
 }
 
-/// called in the thread that has made the client, that of the window
-extern "C" fn plugged(what: *const i32, about: *mut c_void) {
+/// what only the thread for MIDI knows
+#[derive(Default)]
+struct Music {
+    feed: Option<Feed>,
+    client: Ref,
+    port: Ref,
+    /// by source: its number, and whether the port hears it. They keep the number while nobody listens
+    from: BTreeMap<Ref, (u64, bool)>,
+}
+
+/// called in the thread for MIDI by its loop
+extern "C" fn look(_: *mut c_void) {
+    thread_local!(static MUSIC: RefCell<Music> = RefCell::default());
+    // making a client can come back here
+    MUSIC.with(|m| _ = m.try_borrow_mut().map(|mut m| m.look()));
+}
+
+/// the same, something was plugged in or out
+extern "C" fn plugged(what: *const i32, _: *mut c_void) {
     const SETUP: i32 = 1;
-    // SAFETY: it begins with its kind, and `about` is the one of `music`
-    let (what, m) = unsafe { (*what, &*about.cast::<Music>()) };
-    if what == SETUP && !m.feed.over() {
-        m.look();
+    // SAFETY: it begins with its kind
+    if unsafe { *what } == SETUP {
+        look(null_mut());
     }
 }
 
 /// Called by a thread of CoreMIDI with a list of packets: how many, then for each its time in 8 bytes, its length in 2, and its bytes.
-extern "C" fn heard(list: *const u8, about: *mut c_void, from: *mut c_void) {
-    // SAFETY: see `music`
-    let m = unsafe { &*about.cast::<Music>() };
+extern "C" fn heard(list: *const u8, _: *mut c_void, from: *mut c_void) {
+    let Some(feed) = WANTED.lock().unwrap().clone() else { return };
     // SAFETY: the list begins with this
     let many = unsafe { list.cast::<u32>().read_unaligned() };
     // SAFETY: as far as the lengths in the list say, which is how the header walks through it
@@ -234,7 +280,7 @@ extern "C" fn heard(list: *const u8, about: *mut c_void, from: *mut c_void) {
             let long = at.add(8).cast::<u16>().read_unaligned() as usize;
             std::slice::from_raw_parts(at.add(10), long)
         };
-        midi::packet(bytes, |b| midi::message(b).into_iter().for_each(|(c, v)| m.feed.did(from as u64, c, v)));
+        midi::packet(bytes, |b| midi::message(b).into_iter().for_each(|(c, v)| feed.did(from as u64, c, v)));
         let next = bytes.as_ptr_range().end;
         // on ARM each begins at a multiple of 4
         let gap = if cfg!(target_arch = "aarch64") { next.align_offset(4) } else { 0 };
@@ -244,32 +290,51 @@ extern "C" fn heard(list: *const u8, about: *mut c_void, from: *mut c_void) {
 }
 
 impl Music {
-    fn look(&self) {
+    fn look(&mut self) {
+        let Some(feed) = WANTED.lock().unwrap().clone() else {
+            if self.port != 0 {
+                // SAFETY: ours, and not used after this. It lets go of all devices
+                unsafe { MIDIPortDispose(self.port) };
+                self.port = 0;
+                self.from.values_mut().for_each(|f| f.1 = false);
+            }
+            return;
+        };
+        // it was switched off and on, and counts anew
+        if self.feed.as_ref().is_none_or(|f| !Arc::ptr_eq(&f.0, &feed.0)) {
+            self.from.clear();
+            self.feed = Some(feed.clone());
+        }
+        // SAFETY: the names live for ever, and the functions have the forms of the header
+        let ok = unsafe {
+            (self.client != 0 || MIDIClientCreate(ns_string!("rustcut"), plugged, null_mut(), &mut self.client) == 0)
+                && (self.port != 0 || MIDIInputPortCreate(self.client, ns_string!("rustcut"), heard, null_mut(), &mut self.port) == 0)
+        };
+        if !ok {
+            return;
+        }
         // SAFETY: they only count and give numbers
         let there: Vec<Ref> = unsafe { (0..MIDIGetNumberOfSources()).map(|i| MIDIGetSource(i)).filter(|s| *s != 0).collect() };
-        let mut from = self.from.lock().unwrap();
-        from.retain(|s, id| {
+        self.from.retain(|s, (id, _)| {
             there.contains(s) || {
-                self.feed.gone(*id);
+                feed.gone(*id);
                 false
             }
         });
         for s in there {
-            if from.contains_key(&s) {
+            let (id, on) = self.from.entry(s).or_insert_with(|| (feed.id(), false));
+            // SAFETY: both are numbers of CoreMIDI, and the last is only handed back to `heard`
+            if *on || unsafe { MIDIPortConnectSource(self.port, s, *id as *mut c_void) } != 0 {
                 continue;
             }
-            let id = self.feed.id();
+            *on = true;
             let mut name = null_mut();
             // SAFETY: it writes a text that is ours to free, or leaves it at nothing
             let name = unsafe {
                 MIDIObjectGetStringProperty(s, kMIDIPropertyDisplayName, &mut name);
                 Retained::from_raw(name)
             };
-            // SAFETY: both are numbers of CoreMIDI, and the last is only handed back to `heard`
-            if unsafe { MIDIPortConnectSource(*self.port.lock().unwrap(), s, id as *mut c_void) } == 0 {
-                from.insert(s, id);
-                self.feed.came(id, Kind::Midi, &name.map_or(String::new(), |n| n.to_string()), None);
-            }
+            feed.came(*id, Kind::Midi, &name.map_or(String::new(), |n| n.to_string()), None);
         }
     }
 }

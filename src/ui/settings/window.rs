@@ -117,6 +117,13 @@ pub struct View {
     check: super::check::Check,
 }
 
+impl View {
+    /// this page is what one sees, when the window is open
+    pub fn shows(&self, s: Section) -> bool {
+        self.section == s && self.search.trim().is_empty()
+    }
+}
+
 pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     let mut v = std::mem::take(&mut ed.settings_view);
     let mut open = ed.show_settings;
@@ -370,7 +377,7 @@ fn general(ed: &mut Editor, find: Find, ui: &mut Ui) {
         ui,
         find,
         "Export or import settings",
-        "Language, appearance, editing, playback, prompter, audio sync and shortcuts. Credentials, network settings, history, folders and hardware stay here.",
+        "Language, appearance, editing, playback, prompter, audio sync, shortcuts and what is set on gamepads, MIDI devices and jog wheels. Credentials, network settings, history, folders and hardware stay here.",
         |ui| {
             if ui.button(t!("Import")).clicked() {
                 portable::import(ed);

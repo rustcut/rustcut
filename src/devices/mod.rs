@@ -81,6 +81,8 @@ struct Inner {
     news: Mutex<Vec<News>>,
     wake: Box<dyn Fn() + Send + Sync>,
     front: AtomicBool,
+    /// somebody has a use for MIDI devices
+    music: AtomicBool,
     over: AtomicBool,
     next: AtomicU64,
 }
@@ -90,8 +92,22 @@ struct Inner {
 struct Feed(Arc<Inner>);
 
 impl Feed {
+    fn new(wake: impl Fn() + Send + Sync + 'static) -> Feed {
+        Feed(Arc::new(Inner {
+            news: Mutex::default(),
+            wake: Box::new(wake),
+            front: false.into(),
+            music: false.into(),
+            over: false.into(),
+            next: 1.into(),
+        }))
+    }
     fn front(&self) -> bool {
         self.0.front.load(SeqCst)
+    }
+    /// MIDI devices are open only as long as this is true: on some systems no other program gets them meanwhile.
+    fn music(&self) -> bool {
+        self.front() && self.0.music.load(SeqCst) && !self.over()
     }
     /// nobody listens any more
     fn over(&self) -> bool {
@@ -150,17 +166,17 @@ pub struct Devices {
 }
 
 impl Devices {
-    /// `wake` is called from other threads, when there is something to `take`. Nobody is heard before `front` says so.
+    /// `wake` is called from other threads, when there is something to `take`. Nobody is heard before `listen` says so.
     pub fn open(wake: impl Fn() + Send + Sync + 'static) -> Devices {
-        let inner =
-            Arc::new(Inner { news: Mutex::default(), wake: Box::new(wake), front: false.into(), over: false.into(), next: 1.into() });
+        let feed = Feed::new(wake);
         #[cfg(debug_assertions)]
-        pretend::open(Feed(inner.clone()));
-        Devices { system: system::open(Feed(inner.clone())), inner }
+        pretend::open(feed.clone());
+        Devices { inner: feed.0.clone(), system: system::open(feed) }
     }
-    /// The window has the keyboard, or another program has it.
-    pub fn front(&mut self, on: bool) {
-        if self.inner.front.swap(on, SeqCst) != on {
+    /// `front`: the window has the keyboard, and not another program. `music`: MIDI devices are wanted as well.
+    pub fn listen(&mut self, front: bool, music: bool) {
+        let was = (self.inner.front.swap(front, SeqCst), self.inner.music.swap(music, SeqCst));
+        if was != (front, music) {
             self.system.bell();
         }
     }

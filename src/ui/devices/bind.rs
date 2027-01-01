@@ -117,6 +117,9 @@ impl Bind {
     pub fn of(&self, device: &Device, control: &str) -> bool {
         self.control == control && self.on(device)
     }
+    pub fn is_midi(&self) -> bool {
+        kind(&self.control) == Kind::Midi
+    }
     /// Systems add something to a name, "nanoKONTROL2" here is "nanoKONTROL2 SLIDER/KNOB" there.
     pub fn on(&self, device: &Device) -> bool {
         match kind(&self.control) {

@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{ErrorKind, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd, RawFd};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const INPUT: &str = "/dev/input";
 
@@ -34,47 +34,51 @@ impl Source {
     }
 }
 
-/// sleeps until one of them has something, and says which
-fn wait(files: &[RawFd]) -> Vec<bool> {
+/// Sleeps until one of them has something, and says which. Only looks when `now`.
+fn wait(files: &[RawFd], now: bool) -> Vec<bool> {
     let mut all: Vec<_> = files.iter().map(|&fd| libc::pollfd { fd, events: libc::POLLIN, revents: 0 }).collect();
     // SAFETY: the list lives longer than the call and its length is right
-    unsafe { libc::poll(all.as_mut_ptr(), all.len() as _, -1) };
+    unsafe { libc::poll(all.as_mut_ptr(), all.len() as _, if now { 0 } else { -1 }) };
     all.iter().map(|p| p.revents != 0).collect()
 }
 
 fn listen(feed: &Feed, mut bell: File) {
     let mut watch = watch();
-    let mut files = Files::default();
+    let mut files = Files::new(INPUT, "/sys/class/input");
     for f in std::fs::read_dir(INPUT).into_iter().flatten().flatten() {
         files.look(feed, &f.file_name().to_string_lossy());
     }
-    let (mut music, mut front) = (None, false);
+    let (mut music, mut wanted, mut front) = (Music::default(), false, false);
     while !feed.over() {
         if feed.front() != front {
             front = !front;
             if front {
                 // what has piled up meanwhile was meant for somebody else
-                names(&mut watch).iter().for_each(|n| files.look(feed, n));
                 files.again(feed);
-                music = music.or_else(Music::open);
-                music.iter_mut().for_each(|m| m.again(feed));
+                names(&mut watch).iter().for_each(|n| files.look(feed, n));
             }
+        }
+        if feed.music() != wanted {
+            wanted = !wanted;
+            music.ear = if wanted { Ear::open() } else { None };
+            music.look(feed);
         }
         let mut all = vec![bell.as_raw_fd()];
         if front {
             all.extend(watch.iter().map(|w| w.as_raw_fd()));
-            all.extend(files.0.values().filter_map(|f| Some(f.file.as_ref()?.as_raw_fd())));
-            all.extend(music.iter().flat_map(|m| &m.files));
+            all.extend(files.open.values().filter_map(|f| Some(f.file.as_ref()?.as_raw_fd())));
+            all.extend(music.ear.iter().flat_map(|e| &e.files));
         }
-        let has = wait(&all);
+        let more = music.ear.as_ref().is_some_and(|e| e.more());
+        let has = wait(&all, more);
         let has = |fd: RawFd| all.iter().zip(&has).any(|(f, on)| *f == fd && *on);
         if has(bell.as_raw_fd()) {
             let _ = bell.read(&mut [0; 8]);
             continue; // whether it is in front may have changed, and the rest waits
         }
         files.read(feed, has);
-        if music.as_ref().is_some_and(|m| m.files.iter().any(|f| has(*f))) {
-            music.iter_mut().for_each(|m| m.read(feed));
+        if more || music.ear.as_ref().is_some_and(|e| e.files.iter().any(|f| has(*f))) {
+            music.read(feed);
         }
         names(&mut watch).iter().for_each(|n| files.look(feed, n));
     }
@@ -143,8 +147,7 @@ fn bit(all: &[u64], n: u16) -> bool {
 }
 
 impl Has {
-    fn of(event: &str) -> Has {
-        let dir = Path::new("/sys/class/input").join(event).join("device");
+    fn of(dir: &Path) -> Has {
         let read = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap_or_default().trim().to_string();
         let driver = std::fs::read_link(dir.join("device/driver")).unwrap_or_default();
         Has {
@@ -160,7 +163,8 @@ impl Has {
     pub fn kind(&self) -> Option<Kind> {
         let wheel = bit(&self.wheels, TURN) && bit(&self.keys, PLAIN) && !bit(&self.wheels, SIDEWAYS);
         match () {
-            _ if self.vendor == wheel::VENDOR || wheel => Some(Kind::Wheel),
+            // the maker has mice too
+            _ if self.vendor == wheel::VENDOR && bit(&self.wheels, TURN) || wheel => Some(Kind::Wheel),
             _ if bit(&self.keys, PAD) || bit(&self.keys, STICK) && bit(&self.axes, 0) => Some(Kind::Pad),
             _ => None,
         }
@@ -268,8 +272,7 @@ impl Reader {
         match self {
             Reader::Pad { now, told, axes, crossed } => match (kind, code) {
                 WHOLE => {
-                    now.tell(told.as_ref(), feed, id);
-                    *told = Some(now.clone());
+                    now.tell(told, feed, id);
                 }
                 // 2 is a key that is held
                 (KEY, _) if value < 2 => {
@@ -356,8 +359,23 @@ struct Open {
 }
 
 /// by their names, like event7
-#[derive(Default)]
-struct Files(BTreeMap<String, Open>);
+pub(super) struct Files {
+    dev: PathBuf,
+    sys: PathBuf,
+    open: BTreeMap<String, Open>,
+}
+
+/// Reads away what has piled up. False when the device is gone: another one can have its name already.
+fn emptied(f: &mut File) -> bool {
+    loop {
+        match f.read(&mut [0; 4096]) {
+            Ok(0) => return false,
+            Ok(_) => {}
+            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e) => return e.kind() == ErrorKind::WouldBlock,
+        }
+    }
+}
 
 fn range(f: &File, axis: u16) -> Option<Range> {
     let mut a = [0i32; 6];
@@ -369,43 +387,62 @@ fn range(f: &File, axis: u16) -> Option<Range> {
 }
 
 impl Files {
+    pub fn new(dev: impl Into<PathBuf>, sys: impl Into<PathBuf>) -> Files {
+        Files { dev: dev.into(), sys: sys.into(), open: BTreeMap::new() }
+    }
+
     /// This one came, went, or may be read now.
-    fn look(&mut self, feed: &Feed, name: &str) {
-        if !name.starts_with("event") || self.0.get(name).is_some_and(|o| o.file.is_some() && Path::new(INPUT).join(name).exists()) {
+    pub fn look(&mut self, feed: &Feed, name: &str) {
+        let path = self.dev.join(name);
+        if !name.starts_with("event") || self.open.get(name).is_some_and(|o| o.file.is_some() && path.exists()) {
             return;
         }
         let file = {
             use std::os::unix::fs::OpenOptionsExt;
-            File::options().read(true).custom_flags(libc::O_NONBLOCK).open(Path::new(INPUT).join(name))
+            File::options().read(true).custom_flags(libc::O_NONBLOCK).open(&path)
         };
         if file.as_ref().is_err_and(|e| e.kind() != ErrorKind::PermissionDenied) {
-            return self.0.remove(name).into_iter().for_each(|o| feed.gone(o.id));
+            return self.open.remove(name).into_iter().for_each(|o| feed.gone(o.id));
         }
-        let has = Has::of(name);
+        let has = Has::of(&self.sys.join(name).join("device"));
         let Some(kind) = has.kind() else { return };
         let file = file.ok();
-        let id = self.0.remove(name).map_or_else(|| feed.id(), |o| o.id);
+        let id = self.open.remove(name).map_or_else(|| feed.id(), |o| o.id);
         feed.came(id, kind, &has.name, file.is_none().then_some(Trouble::Locked));
         let mut reader = Reader::new(&has, |n| file.as_ref().and_then(|f| range(f, n)));
         if file.is_some() {
             reader.begin(feed, id);
         }
-        self.0.insert(name.into(), Open { id, file, reader });
+        self.open.insert(name.into(), Open { id, file, reader });
     }
 
-    fn again(&mut self, feed: &Feed) {
-        for o in self.0.values_mut() {
-            let Some(f) = &mut o.file else { continue };
-            while f.read(&mut [0; 4096]).is_ok_and(|n| n > 0) {}
-            o.reader.again(|n| range(f, n));
-            o.reader.begin(feed, o.id);
+    /// These are gone. One that was plugged in again at once has the same name, and nobody tells of it a second time.
+    fn lost(&mut self, feed: &Feed, names: Vec<String>) {
+        for n in names {
+            self.open.remove(&n).into_iter().for_each(|o| feed.gone(o.id));
+            self.look(feed, &n);
         }
     }
 
-    fn read(&mut self, feed: &Feed, has: impl Fn(RawFd) -> bool) {
+    pub fn again(&mut self, feed: &Feed) {
+        let mut lost = vec![];
+        for (name, o) in &mut self.open {
+            let Some(f) = &mut o.file else { continue };
+            if !emptied(f) {
+                lost.push(name.clone());
+                continue;
+            }
+            o.reader.again(|n| range(f, n));
+            o.reader.begin(feed, o.id);
+        }
+        self.lost(feed, lost);
+    }
+
+    pub fn read(&mut self, feed: &Feed, has: impl Fn(RawFd) -> bool) {
         const LONG: usize = size_of::<libc::input_event>();
-        self.0.retain(|_, o| {
-            let Some(f) = o.file.as_mut().filter(|f| has(f.as_raw_fd())) else { return true };
+        let mut lost = vec![];
+        for (name, o) in &mut self.open {
+            let Some(f) = o.file.as_mut().filter(|f| has(f.as_raw_fd())) else { continue };
             let mut buf = [0; 64 * LONG];
             match f.read(&mut buf) {
                 Ok(n) if n > 0 => {
@@ -418,32 +455,74 @@ impl Files {
                             o.reader.again(|n| range(f, n));
                         }
                     }
-                    true
                 }
-                Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::Interrupted) => true,
-                _ => {
-                    feed.gone(o.id);
-                    false
-                }
+                Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::Interrupted) => {}
+                _ => lost.push(name.clone()),
             }
-        });
+        }
+        self.lost(feed, lost);
     }
 }
 
-/// every MIDI device and program that sends something, all of them come in at one port of ours
+/// every MIDI device and program that sends something
+#[derive(Default)]
 struct Music {
+    /// by client and port. They keep their numbers while nobody listens to them
+    from: BTreeMap<(i32, i32), (u64, String)>,
+    ear: Option<Ear>,
+}
+
+/// Our side of it, where all of them come in. ALSA gives the devices back to other programs when it is dropped.
+struct Ear {
     seq: Seq,
     me: Addr,
-    from: BTreeMap<(i32, i32), u64>,
+    hears: BTreeSet<(i32, i32)>,
     files: Vec<RawFd>,
 }
 
 const WANTED: [EventType; 5] = [EventType::Noteon, EventType::Noteoff, EventType::Controller, EventType::Pgmchange, EventType::Pitchbend];
 /// a program or a port came or went
 const NEWS: [EventType; 4] = [EventType::ClientStart, EventType::ClientExit, EventType::PortStart, EventType::PortExit];
+/// as many at once, or one that never stops would keep us from everything else
+const MOST: usize = 4096;
 
 impl Music {
-    fn open() -> Option<Music> {
+    /// Who is there now.
+    fn look(&mut self, feed: &Feed) {
+        let Some(ear) = &mut self.ear else { return };
+        let there = ear.there();
+        self.from.retain(|at, known| {
+            there.get(at) == Some(&known.1) || {
+                feed.gone(known.0);
+                ear.hears.remove(at);
+                false
+            }
+        });
+        for (at, name) in there {
+            if !ear.hears.contains(&at) && ear.hear(Addr { client: at.0, port: at.1 }) {
+                ear.hears.insert(at);
+                let (id, name) = self.from.entry(at).or_insert_with(|| (feed.id(), name));
+                feed.came(*id, Kind::Midi, name, None);
+            }
+        }
+    }
+
+    fn read(&mut self, feed: &Feed) {
+        let Some(ear) = &self.ear else { return };
+        let (all, news) = ear.events();
+        if news {
+            self.look(feed);
+        }
+        for (from, m) in all {
+            if let (Some((id, _)), Some((control, what))) = (self.from.get(&from), midi::message(&m)) {
+                feed.did(*id, control, what);
+            }
+        }
+    }
+}
+
+impl Ear {
+    fn open() -> Option<Ear> {
         // ALSA would complain in the terminal
         if !Path::new("/dev/snd/seq").exists() {
             return None;
@@ -458,9 +537,9 @@ impl Music {
         let me = Addr { client: seq.client_id().ok()?, port };
         let list = (&seq, Some(alsa::Direction::Capture)).get().ok()?;
         let files = list.iter().map(|p| p.fd).collect();
-        let m = Music { seq, me, from: BTreeMap::new(), files };
-        m.hear(Addr::system_announce());
-        Some(m)
+        let e = Ear { seq, me, hears: BTreeSet::new(), files };
+        e.hear(Addr::system_announce());
+        Some(e)
     }
     fn hear(&self, from: Addr) -> bool {
         let Ok(s) = PortSubscribe::empty() else { return false };
@@ -469,8 +548,7 @@ impl Music {
         self.seq.subscribe_port(&s).is_ok()
     }
 
-    /// Who is there now.
-    fn look(&mut self, feed: &Feed) {
+    fn there(&self) -> BTreeMap<(i32, i32), String> {
         let mut there = BTreeMap::new();
         for c in ClientIter::new(&self.seq) {
             let (client, name) = (c.get_client(), c.get_name().unwrap_or_default().to_string());
@@ -485,43 +563,19 @@ impl Music {
                 there.insert((client, p.get_port()), name);
             }
         }
-        self.from.retain(|at, id| {
-            there.contains_key(at) || {
-                feed.gone(*id);
-                false
-            }
-        });
-        for ((client, port), name) in there {
-            if !self.from.contains_key(&(client, port)) && self.hear(Addr { client, port }) {
-                let id = feed.id();
-                self.from.insert((client, port), id);
-                feed.came(id, Kind::Midi, &name, None);
-            }
-        }
+        there
     }
 
-    fn again(&mut self, feed: &Feed) {
-        self.events();
-        self.look(feed);
-    }
-
-    fn read(&mut self, feed: &Feed) {
-        let (all, news) = self.events();
-        if news {
-            self.look(feed);
-        }
-        for (from, m) in all {
-            if let (Some(id), Some((control, what))) = (self.from.get(&from), midi::message(&m)) {
-                feed.did(*id, control, what);
-            }
-        }
+    /// Some were fetched and not looked at, `poll` knows nothing of those.
+    fn more(&self) -> bool {
+        self.seq.input().event_input_pending(false).is_ok_and(|n| n > 0)
     }
 
     /// what came, as the bytes it was, and whether somebody came or went
     fn events(&self) -> (Vec<((i32, i32), [u8; 3])>, bool) {
         let (mut out, mut news) = (vec![], false);
         let mut input = self.seq.input();
-        loop {
+        for _ in 0..MOST {
             let e = match input.event_input() {
                 Ok(e) => e,
                 // too much at once, something is missing
@@ -552,5 +606,6 @@ impl Music {
             };
             out.push(((from.client, from.port), bytes));
         }
+        (out, news)
     }
 }
