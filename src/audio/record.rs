@@ -109,6 +109,11 @@ pub fn listen(id: &str, tape: &Tape, player: &Player) -> Result<Open, String> {
     if id == COMPUTER {
         return overhear(tape, player);
     }
+    // cpal ends the thread there, and the recording with it
+    #[cfg(target_os = "macos")]
+    if id == COMPUTER && objc2::runtime::AnyClass::get(c"CATapDescription").is_none() {
+        return Err(t!("To record the computer's sound, rustcut needs macOS 14.6 or newer.").into());
+    }
     let host = cpal::default_host();
     let device = match id.parse::<cpal::DeviceId>() {
         // an output that is opened like an input gives back what it plays
@@ -117,7 +122,16 @@ pub fn listen(id: &str, tape: &Tape, player: &Player) -> Result<Open, String> {
         _ => host.default_input_device().ok_or(t!("No microphone was found. Plug one in and look again."))?,
     };
     let config = if id == COMPUTER { device.default_output_config() } else { device.default_input_config() };
-    let words = |e: &cpal::Error| if id == COMPUTER { tf!("The computer's sound can't be recorded: {e}") } else { microphone(e) };
+    let words = |e: &cpal::Error| {
+        match e.kind() {
+        cpal::ErrorKind::PermissionDenied if id == COMPUTER && cfg!(target_os = "macos") => t!(
+            "macOS does not let rustcut record the computer's sound. Open System Settings, Privacy & Security, Screen & System Audio Recording, and switch rustcut on."
+        )
+        .into(),
+        _ if id == COMPUTER => tf!("The computer's sound can't be recorded: {e}"),
+        _ => microphone(e),
+    }
+    };
     let config = config.map_err(|e| words(&e))?;
     let (channels, rate) = (config.channels() as usize, config.sample_rate());
     tape.lock().rate = rate;

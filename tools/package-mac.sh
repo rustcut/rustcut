@@ -60,6 +60,7 @@ cat > $app/Info.plist <<P
     <key>NSHumanReadableCopyright</key><string>Free software under the GNU General Public License, version 3</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>rustcut records your voice when you press Record. The recording stays on this Mac.</string>
+    <key>NSAudioCaptureUsageDescription</key><string>rustcut records the sound of this Mac when you switch on Computer and press Record. The recording stays on this Mac.</string>
     <key>UTExportedTypeDeclarations</key>
     <array><dict>
         <key>UTTypeIdentifier</key><string>io.github.rustcut.project</string>

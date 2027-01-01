@@ -5,7 +5,7 @@ use crate::media::probe;
 use crate::model::*;
 use crate::ui::editor::Msg;
 use crate::ui::files::videos;
-use crate::ui::widgets::{choice, clock, dropdown, fold, icon_button, icons, tip, toggle};
+use crate::ui::widgets::{choice, clock, dropdown, empty, fold, icon_button, icons, tip, toggle};
 use crate::ui::{Action, Editor, theme};
 use eframe::egui::{self, Align2, DragValue, Painter, Rect, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};

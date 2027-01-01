@@ -712,7 +712,8 @@ fn spoil(name: &str, mess: &dyn Fn(&mut Walk), from: usize) -> Vec<String> {
         mess(&mut w);
         w.wait();
         let mut did = 0;
-        while w.key_now() == step && did < 14 {
+        // while it plays the view goes back to the playhead, on a slow machine before it was looked at
+        while w.key_now() == step && did < 40 {
             let say = w.app.ed.tutorial.tour.as_ref().unwrap().say.as_ref().unwrap();
             if place(&w.app.ed, say).is_some() && say.aims_at(&w.app.ed) != Some(None) {
                 w.obey();

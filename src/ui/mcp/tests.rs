@@ -53,6 +53,15 @@ impl Program {
         self.say(tool, args);
         self.hear(ed, |_| ())
     }
+    /// Why it gets no answer. A question that is on its way when the connection ends only hears that it ended.
+    fn refused(&mut self, ed: &mut Editor) -> String {
+        loop {
+            let why = self.call(ed, "project", json!({})).unwrap_err();
+            if !why.contains("ended before") {
+                return why;
+            }
+        }
+    }
 }
 fn answer(ed: &Editor, said: Said) {
     let w = ed.mcp.window.clone().unwrap();
@@ -130,7 +139,7 @@ fn an_assistant_works_in_the_open_window() {
 
     // shown out, and switched off
     ed.mcp.door.as_ref().unwrap().end(&run);
-    assert!(ai.call(&mut ed, "project", json!({})).unwrap_err().contains("ended your access"));
+    assert!(ai.refused(&mut ed).contains("ended your access"));
     let mut other = Program::new();
     other.call(&mut ed, "project", json!({})).unwrap();
     ai = other;
@@ -141,7 +150,7 @@ fn an_assistant_works_in_the_open_window() {
         assert!(begin.elapsed() < Duration::from_secs(20));
         std::thread::sleep(Duration::from_millis(5));
     }
-    assert!(ai.call(&mut ed, "project", json!({})).is_err());
+    assert!(ai.refused(&mut ed).contains("is not open"));
 }
 
 #[test]

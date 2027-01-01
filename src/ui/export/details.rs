@@ -267,8 +267,14 @@ fn quality(ed: &mut Editor, st: &State, c: &mut Choice, p: &Project, known: Opti
         c.encoder.clear();
     }
     let full = |e: &str| format!("{} ({e})", t!(encoder_name(e)));
-    let auto = known.and_then(|k| k.first()).map_or(t!("Automatic").into(), |e| tf!("Automatic: {}", full(e)));
-    let text = if c.encoder.is_empty() { auto.clone() } else { full(&c.encoder) };
+    let best = known.and_then(|k| k.first());
+    let auto = best.map_or(t!("Automatic").into(), |e| tf!("Automatic: {}", full(e)));
+    // closed it has no room for the technical name
+    let text = match best {
+        _ if !c.encoder.is_empty() => t!(encoder_name(&c.encoder)).into(),
+        Some(e) => tf!("Automatic: {}", t!(encoder_name(e))),
+        None => auto.clone(),
+    };
     dropdown("encoder", WIDE, text).show_ui(ui, |ui| {
         ui.selectable_value(&mut c.encoder, String::new(), auto);
         for e in known.unwrap_or_default() {

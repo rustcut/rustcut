@@ -181,6 +181,7 @@ impl Door {
 impl Drop for Door {
     fn drop(&mut self) {
         self.inside.shut.store(true, Relaxed);
+        self.inside.guests.lock().unwrap().iter().for_each(|g| _ = g.stream.shutdown(Shutdown::Both));
         if self.is_known() {
             let _ = std::fs::remove_file(&self.file);
         }
@@ -188,7 +189,6 @@ impl Drop for Door {
         if TcpStream::connect_timeout(&(Ipv4Addr::LOCALHOST, self.port).into(), SOON).is_ok() {
             self.waits.take().map(|w| w.join());
         }
-        self.inside.guests.lock().unwrap().iter().for_each(|g| _ = g.stream.shutdown(Shutdown::Both));
     }
 }
 
@@ -201,7 +201,8 @@ fn welcome(i: &Inside, s: TcpStream, secret: &str, tools: &Value, take: &Take) -
     if i.shut.load(Relaxed) || i.ended.lock().unwrap().contains(&run) {
         let _ = s.shutdown(Shutdown::Both);
     }
-    serve(&s, out, tools, |c| take(Call { run: run.clone(), ..c }));
+    // what was asked before the door closed is not answered any more
+    serve(&s, out, tools, |c| if i.shut.load(Relaxed) { Err(CLOSED.into()) } else { take(Call { run: run.clone(), ..c }) });
     i.guests.lock().unwrap().retain(|g| g.stream.peer_addr().is_ok_and(|a| a != me));
     Ok(())
 }

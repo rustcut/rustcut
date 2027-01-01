@@ -96,6 +96,9 @@ msgstr "Untuk merekam suara komputer, rustcut butuh program parec. Program ini a
 msgid "The computer's sound has stopped"
 msgstr "Suara komputer berhenti"
 
+msgid "To record the computer's sound, rustcut needs macOS 14.6 or newer."
+msgstr ""
+
 msgid "No speakers or headphones were found."
 msgstr "Speaker atau headphone tidak ditemukan."
 
@@ -104,6 +107,9 @@ msgstr "Mikrofon ini tidak tercolok. Pilih yang lain."
 
 msgid "No microphone was found. Plug one in and look again."
 msgstr "Mikrofon tidak ditemukan. Colokkan satu lalu cari lagi."
+
+msgid "macOS does not let rustcut record the computer's sound. Open System Settings, Privacy & Security, Screen & System Audio Recording, and switch rustcut on."
+msgstr ""
 
 msgid "The computer's sound can't be recorded: {e}"
 msgstr "Suara komputer tidak bisa direkam: {e}"
@@ -199,16 +205,60 @@ msgstr "kartu grafis tidak merespons"
 msgid "The song is not in the project any more"
 msgstr "Lagunya sudah tidak ada di proyek"
 
-# ---------- capture/film.rs ----------
+# ---------- capture/cast.rs ----------
 
-msgid "Windows Graphics Capture"
-msgstr "Windows Graphics Capture"
+msgid "The screen could not be recorded: {said}"
+msgstr "Layar tidak bisa direkam: {said}"
 
 msgid "The screen could not be recorded: no picture arrived"
 msgstr "Layar tidak bisa direkam: tidak ada gambar yang masuk"
 
-msgid "The screen could not be recorded: {said}"
-msgstr "Layar tidak bisa direkam: {said}"
+# ---------- capture/cast/mac.rs ----------
+
+msgid "macOS has ended it: {}"
+msgstr ""
+
+msgid "To record the screen of a Mac, rustcut needs macOS 12.3 or newer."
+msgstr ""
+
+msgid "macOS did not answer."
+msgstr ""
+
+msgid "macOS does not let rustcut record the screen yet. Open System Settings, Privacy & Security, Screen Recording, switch rustcut on there and start it again. If it is on already, take it out of the list with the minus and add it again: macOS takes every new version for another program."
+msgstr ""
+
+msgid "What you chose is not there any more. Look for screens and windows again."
+msgstr ""
+
+# ---------- capture/cast/pipewire.rs ----------
+
+msgid "To record the screen on Wayland, rustcut needs PipeWire. Install the package pipewire, then log in again."
+msgstr ""
+
+msgid "PipeWire could not be opened: {what}"
+msgstr ""
+
+# ---------- capture/cast/portal.rs ----------
+
+msgid "Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more."
+msgstr ""
+
+msgid "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
+msgstr ""
+
+msgid "Your desktop did not allow the recording of the screen."
+msgstr ""
+
+msgid "Nothing was chosen."
+msgstr ""
+
+msgid "The window was closed or the sharing was stopped, so the recording ended there. Everything up to then is saved."
+msgstr ""
+
+# ---------- capture/film.rs ----------
+
+msgid "Windows Graphics Capture"
+msgstr "Windows Graphics Capture"
 
 # ---------- capture/hands.rs ----------
 
@@ -235,6 +285,9 @@ msgstr "Disk hampir penuh, jadi rekaman dihentikan."
 msgid "Does not work"
 msgstr "Tidak berfungsi"
 
+msgid "Your desktop asks what to record when a recording begins"
+msgstr ""
+
 msgid "The screen"
 msgstr "Layar"
 
@@ -258,14 +311,8 @@ msgstr "Suara komputer"
 msgid "No screen was found."
 msgstr "Layar tidak ditemukan."
 
-msgid "This desktop runs on Wayland, where rustcut can't record the screen yet. Log in with an X11 (Xorg) session to do that."
-msgstr "Desktop ini berjalan di Wayland, dan rustcut belum bisa merekam layar di sana. Untuk merekam, login dengan sesi X11 (Xorg)."
-
 msgid "The screens could not be found: {e}"
 msgstr "Layar tidak bisa dicari: {e}"
-
-msgid "rustcut can't record the screen on a Mac yet. Record it with Cmd+Shift+5 and drop the video here."
-msgstr "rustcut belum bisa merekam layar di Mac. Rekam dengan Cmd+Shift+5 lalu seret videonya ke sini."
 
 # ---------- capture/webcams.rs ----------
 
@@ -15003,6 +15050,9 @@ msgstr "Layar {n}, {w} x {h}"
 msgid "Looking for screens"
 msgstr "Mencari layar"
 
+msgid "Open the settings"
+msgstr ""
+
 msgid "Look for screens and windows again"
 msgstr "Cari layar dan jendela lagi"
 
@@ -15012,8 +15062,41 @@ msgstr "Hanya {w} x {h} darinya"
 msgid "All of it"
 msgstr "Semuanya"
 
+msgid "Your desktop is asking"
+msgstr ""
+
+msgid "A window, {w} x {h}"
+msgstr ""
+
+msgid "A screen, {w} x {h}"
+msgstr ""
+
+msgid "The same as the last time"
+msgstr ""
+
+msgid "Nothing chosen yet"
+msgstr ""
+
+msgid "Choose another"
+msgstr ""
+
+msgid "Only a part of it"
+msgstr ""
+
+msgid "Your desktop does not remember this, so it asks again when the recording begins."
+msgstr ""
+
 msgid "For a tutorial"
 msgstr "Untuk tutorial"
+
+msgid "A Mac shows keys only to programs that may watch everything you type. rustcut does not ask for that, so there are none in the video."
+msgstr ""
+
+msgid "On Wayland no program sees clicks and keys. The spot works, without rings on clicks."
+msgstr ""
+
+msgid "On Wayland no program sees clicks and keys, and this desktop does not tell where the mouse is."
+msgstr ""
 
 msgid "Shortcuts"
 msgstr "Shortcut"
@@ -15041,6 +15124,12 @@ msgstr ""
 
 msgid "Only sound"
 msgstr "Suara saja"
+
+msgid "Choose a screen or a window"
+msgstr ""
+
+msgid "Your desktop shows what there is"
+msgstr ""
 
 msgid "Drag over the picture to record only part of the screen, double click to take all of it"
 msgstr "Seret di gambar untuk merekam sebagian layar saja, klik dua kali untuk ambil semua"
@@ -15125,6 +15214,9 @@ msgstr "Jendela kecil yang selalu di depan, dengan waktu dan tombol stop"
 
 msgid "Show the time on the screen"
 msgstr "Tampilkan waktu di layar"
+
+msgid "On a Mac it is visible in the video, drag it to where it does not matter."
+msgstr ""
 
 msgid "On Linux it is visible in the video, drag it to where it does not matter."
 msgstr "Di Linux kelihatan di video, geser ke tempat yang tidak mengganggu."

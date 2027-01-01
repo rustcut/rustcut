@@ -416,6 +416,10 @@ The window is 1600 x 900, pictures land in `shots/` here. Drags need several sma
 
 The virtual screen of `shot.sh` can be recorded like any other, `RUSTCUT_TEST_MIC=1` and `RUSTCUT_TEST_CAM=1` with a microphone and a webcam called "Test signal", `RUSTCUT_TEST_CAM=none` and `broken` for what the panel says then. There is no sound server, so switch "Computer" off. How far pictures and sound are apart says `cargo test picture_and_sound -- --nocapture`, how far the notes of the mouse are from the picture `xvfb-run -a -s "-screen 0 640x360x24" cargo test capture::tests::notes -- --ignored --nocapture`. Hold a button for 60 ms with xdotool, its own click is quicker than any finger and is missed.
 
+Wayland: `tools/remote.sh 'tools/wayland.sh name' <<'X' ... X` is `shot.sh` inside of a real GNOME without a screen, with its own portal and PipeWire, out of packages that are unpacked into a folder and mounted for this one program. Its top tells what else the steps can do: `ask` waits for the question of the desktop, `share` says yes. What the portal and PipeWire say stands in `shots/wayland/`. The tests in `capture/cast/tests.rs` play the desktop themselves and need none of it. sway gives no pictures there, its portal wants a graphics card. Not tried: KDE, more than one screen, a turned one, a screen with HDR, and a desktop that shows things larger.
+
+Mac: `the_screen_of_a_mac` records screens and a window at GitHub when that machine may, and writes lines with SCREEN into the log. Somebody with a Mac looks at: the question of macOS at the first recording and after an update, a window that is moved and made larger while it is recorded, the spot on the mouse, and the sound of the computer.
+
 Nobody here has a Windows. `the_screen_of_windows` records two seconds on the machines at GitHub and writes lines with SCREEN into the log, and "Check this computer" tries every way for a second. Somebody with a Windows looks at: the picture in the panel while it records, the small red window (it must not be in the video), the key from inside a game, and whether a click in the video is heard when it is seen.
 
 ## Speech
