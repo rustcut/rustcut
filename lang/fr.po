@@ -1001,6 +1001,12 @@ msgstr "Sépare un morceau en voix, batterie, basse et le reste"
 msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Stem Fission, de Meta, fichier 2 sur 2"
 
+msgid "SigLIP 2, by Google"
+msgstr ""
+
+msgid "Finds footage by describing what is in it"
+msgstr ""
+
 msgid "Another rustcut window is already downloading it"
 msgstr "Une autre fenêtre de rustcut le télécharge déjà"
 
@@ -1214,6 +1220,14 @@ msgstr "Moment fort"
 msgid "Highlights"
 msgstr "Hautes lumières"
 
+# ---------- media/find/mod.rs ----------
+
+msgid "The part of rustcut that finds footage does not work here"
+msgstr ""
+
+msgid "{} could not be read"
+msgstr "impossible de lire {}"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1224,11 +1238,6 @@ msgstr "Votre carte graphique n'a pas pu lire une vidéo, c'est donc le processe
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Votre carte graphique n'a pas pu lire une vidéo {name}, c'est donc le processeur qui s'en charge. Réglages > Diagnostic de l'ordinateur en dit plus"
-
-# ---------- media/highlights.rs ----------
-
-msgid "{} could not be read"
-msgstr "impossible de lire {}"
 
 # ---------- media/lacks.rs ----------
 
@@ -7239,6 +7248,12 @@ msgstr "Diviser à la tête de lecture"
 msgid "Split at scene changes"
 msgstr "Diviser aux changements de plan"
 
+msgid "Find footage by describing it"
+msgstr ""
+
+msgid "Find footage like this"
+msgstr ""
+
 msgid "Find highlights"
 msgstr "Trouver les moments forts"
 
@@ -7685,6 +7700,12 @@ msgstr "entrée sortie couper"
 
 msgid "cut slice scissors add edit"
 msgstr "couper trancher ciseaux ajouter montage"
+
+msgid "describe seen content visual media intelligence intellisearch ai smart scene"
+msgstr ""
+
+msgid "similar shots same looks alike more picture visual search ai"
+msgstr ""
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "détection de plans scènes détecter couper vidéo finie automatique"
@@ -9811,6 +9832,113 @@ msgstr "{name} est désormais plus court, et un clip dépasse sa fin"
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "{name} est désormais plus court, et {n} {n|clip dépasse|clips dépassent} sa fin"
+
+# ---------- ui/find_footage.rs ----------
+
+msgid "Car at night"
+msgstr ""
+
+msgid "Somebody laughing"
+msgstr ""
+
+msgid "The sea from above"
+msgstr ""
+
+msgid "A dog in the snow"
+msgstr ""
+
+msgid "Select a video or picture first, or move the playhead over one"
+msgstr ""
+
+msgid "Import videos or pictures first"
+msgstr ""
+
+msgid "Then describe the moment you look for"
+msgstr ""
+
+msgid "Back to the files"
+msgstr ""
+
+msgid "Like this picture"
+msgstr ""
+
+msgid "Describe something instead"
+msgstr ""
+
+msgid "Describe what you look for"
+msgstr ""
+
+msgid "Find moments by what is seen in them"
+msgstr ""
+
+msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
+msgstr ""
+
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
+msgstr ""
+
+msgid "Nothing of your footage leaves this computer."
+msgstr ""
+
+msgid "Look through the files"
+msgstr ""
+
+msgid "Go on looking through the files"
+msgstr ""
+
+msgid "Pause looking through the files"
+msgstr ""
+
+msgid "Paused at file {n} of {all}"
+msgstr ""
+
+msgid "File {n} of {all}, waits until the computer is free"
+msgstr ""
+
+msgid "Looking through file {n} of {all}, {} left"
+msgstr ""
+
+msgid "Looking through file {n} of {all}"
+msgstr ""
+
+msgid "What is done can be found already. You can go on working meanwhile"
+msgstr ""
+
+msgid "Could not be read: {names}"
+msgstr ""
+
+msgid "For example"
+msgstr ""
+
+msgid "Nothing has been looked through yet"
+msgstr ""
+
+msgid "The first moments show up here soon"
+msgstr ""
+
+msgid "The closest there is"
+msgstr ""
+
+msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
+msgstr ""
+
+msgid "Add at the playhead"
+msgstr "Ajouter à la tête de lecture"
+
+msgid "Open in Source"
+msgstr "Ouvrir dans Source"
+
+msgid "Add to timeline"
+msgstr "Ajouter à la timeline"
+
+msgid "More like this"
+msgstr ""
+
+msgid "Next use on the timeline"
+msgstr "Usage suivant sur la timeline"
+
+msgid "Show the file in the library"
+msgstr ""
 
 # ---------- ui/fonts.rs ----------
 
@@ -12451,9 +12579,6 @@ msgstr "Son crédit a été copié"
 msgid "Listen"
 msgstr "Écouter"
 
-msgid "Add at the playhead"
-msgstr "Ajouter à la tête de lecture"
-
 msgid "by {}, {}"
 msgstr "de {}, {}"
 
@@ -12598,15 +12723,6 @@ msgstr "Ouverte"
 
 msgid "New folder with this"
 msgstr "Nouveau dossier avec ceci"
-
-msgid "Add to timeline"
-msgstr "Ajouter à la timeline"
-
-msgid "Open in Source"
-msgstr "Ouvrir dans Source"
-
-msgid "Next use on the timeline"
-msgstr "Usage suivant sur la timeline"
 
 msgid "Replace everywhere"
 msgstr "Remplacer partout"
@@ -14836,6 +14952,9 @@ msgstr "Animations en boucle"
 msgid "Said in your files"
 msgstr "Dit dans vos fichiers"
 
+msgid "Seen in your files, the closest there is"
+msgstr ""
+
 msgid "Not here? On the internet"
 msgstr "Pas ici ? Sur internet"
 
@@ -15018,6 +15137,9 @@ msgstr "Chercher commandes, effets, clips, réglages ou paroles"
 
 msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "Haut et Bas pour choisir, Entrée pour lancer, Tab pour le groupe suivant"
+
+msgid "Find moments by describing what is seen in them"
+msgstr ""
 
 msgid "{n} more"
 msgstr "{n} de plus"
@@ -15233,6 +15355,15 @@ msgstr "Ce avec quoi commencent les nouveaux clips, effets et transitions. Faite
 
 msgid "None yet"
 msgstr "Aucun pour l'instant"
+
+msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
+msgstr ""
+
+msgid "Look through footage"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
 
 msgid "Speech and spelling"
 msgstr "Parole et orthographe"

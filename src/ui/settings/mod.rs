@@ -161,6 +161,8 @@ pub struct Settings {
     pub speech: speech::Choice,
     /// names and terms, one on each line, see speech/known.rs
     pub words: String,
+    /// every file is looked through, so that it is found by what is seen in it
+    pub footage: bool,
     pub check_spelling: bool,
     pub voice: voice::Choice,
     pub split: split::Choice,
@@ -244,6 +246,7 @@ impl Default for Settings {
             tools: Default::default(),
             speech: Default::default(),
             words: String::new(),
+            footage: false,
             check_spelling: true,
             voice: Default::default(),
             split: Default::default(),

@@ -124,7 +124,7 @@ fn cached(dir: &Path) -> Vec<(SystemTime, u64, PathBuf)> {
         .filter(|e| {
             e.path()
                 .extension()
-                .is_some_and(|x| ["sound", "pcm", "proxy", "steady", "people", "heard", "mov", "part"].iter().any(|k| x == *k))
+                .is_some_and(|x| ["sound", "pcm", "proxy", "steady", "people", "heard", "find", "mov", "part"].iter().any(|k| x == *k))
         })
         .filter_map(|e| {
             let m = e.metadata().ok().filter(|m| m.is_file())?;
@@ -184,9 +184,14 @@ pub fn cache_grew() {
 
 pub(super) fn clean(dir: &Path, max: u64) {
     // Sounds with 16 bit, from before 0.3.0-beta.8. An older rustcut beside this one still makes and uses them
-    let old = |f: &(SystemTime, u64, PathBuf)| f.2.extension().is_some_and(|x| x == "pcm") && f.0.elapsed().unwrap_or_default() > OLD;
+    let old = |f: &(SystemTime, u64, PathBuf)| {
+        let most = f.2.extension().and_then(|x| [("pcm", OLD), ("find", SEEN)].into_iter().find(|o| x == o.0));
+        most.is_some_and(|o| f.0.elapsed().unwrap_or_default() > o.1)
+    };
     let mut files = cached(dir);
     files.retain(|f| !(old(f) && drop_unused(&f.2)));
+    // a few MB at most, and nothing here takes longer to make
+    files.retain(|f| f.2.extension().is_none_or(|x| x != "find"));
     files.sort();
     let mut total: u64 = files.iter().map(|f| f.1).sum();
     for (when, len, path) in files {
@@ -204,6 +209,8 @@ pub(super) fn clean(dir: &Path, max: u64) {
 
 /// so long after an older rustcut has used one
 const OLD: Duration = Duration::from_secs(2 * 86400);
+/// and what was seen in a file that is in no project any more
+const SEEN: Duration = Duration::from_secs(365 * 86400);
 
 /// Delete a file that no rustcut has open.
 fn drop_unused(path: &Path) -> bool {
@@ -264,6 +271,19 @@ fn custom_cache_stays_inside_its_own_folder() {
     assert_eq!(fs::read(dir.join("b.gain")).unwrap(), b"keep");
     assert_eq!(fs::read(unrelated).unwrap(), b"keep");
     drop(used);
+    crate::media::tests::clear(&d);
+}
+
+#[test]
+fn what_was_seen_stays_for_a_year() {
+    let d = crate::media::tests::dir("seen-cache");
+    for (name, days) in [("new.find", 300), ("old.find", 400), ("new.proxy", 1)] {
+        fs::write(d.join(name), [0; 10]).unwrap();
+        let file = fs::File::options().write(true).open(d.join(name)).unwrap();
+        file.set_modified(SystemTime::now() - Duration::from_secs(days * 86400)).unwrap();
+    }
+    clean(&d, 0);
+    assert_eq!(["new.find", "old.find", "new.proxy"].map(|n| d.join(n).exists()), [true, false, false]);
     crate::media::tests::clear(&d);
 }
 

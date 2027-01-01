@@ -3,7 +3,7 @@ use super::yours;
 use crate::media::probe_as;
 use crate::model::*;
 use crate::ui::editor::Msg;
-use crate::ui::widgets::{self, big, chip, choice, drop_frame, dropdown, elide, ghost, grid, icons, main, modal, ring, seen};
+use crate::ui::widgets::{self, big, chip, choice, drop_frame, dropdown, elide, ghost, grid, icons, main, modal, ring, seen, tip};
 use crate::ui::workspace::Panel;
 use crate::ui::{Action, Ask, Editor, Swap, theme};
 use eframe::egui::{self, Align2, Color32, Painter, Rect, RichText, Sense, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2};
@@ -65,6 +65,9 @@ enum Do {
 
 /// The imported files.
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
+    if ed.footage.open {
+        return crate::ui::find_footage::show(ed, ui);
+    }
     bin(ed, ui, false);
 }
 
@@ -208,6 +211,13 @@ fn tools(ed: &mut Editor, ui: &mut Ui, view: &mut View, sound: bool, none: bool)
             }
         });
         view.filter.button(ui);
+        if !sound
+            && widgets::icon_button(ui, icons::BINOCULARS, None, Action::FindFootage.name())
+                .on_hover_text(tip(ed, Action::FindFootage))
+                .clicked()
+        {
+            ed.find_footage(Some(view.words.clone()));
+        }
         ui.add(TextEdit::singleline(&mut view.words).hint_text(t!("Search files")).desired_width(f32::INFINITY));
     });
     made
@@ -486,12 +496,19 @@ fn wave(ed: &Editor, paint: &Painter, rect: Rect, m: &Media) {
 }
 
 pub fn add(ed: &mut Editor, media: Id) {
-    let (head, sel) = (ed.head(), ed.sel.clone());
+    let head = ed.head();
     let p = ed.edit();
     if let Some(why) = p.refuses(media) {
         return ed.say(why);
     }
-    let Some((kind, mut c)) = p.clip_from(media, head) else { return };
+    let Some((kind, c)) = p.clip_from(media, head) else { return };
+    add_clip(ed, kind, c);
+}
+
+/// put a clip where a click in the library puts one
+pub fn add_clip(ed: &mut Editor, kind: TrackKind, mut c: Clip) {
+    let (head, sel) = (ed.head(), ed.sel.clone());
+    let p = ed.edit();
     let (id, main) = (c.id, p.of_kind(TrackKind::Video).first().copied());
     match main.filter(|&t| kind == TrackKind::Video && p.magnetic && !p.tracks[t].lock) {
         // the clips of the main track make room, one more on top would hide them

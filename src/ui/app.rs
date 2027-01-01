@@ -182,6 +182,7 @@ impl eframe::App for App {
         crate::speech::stop();
         crate::media::people_leave();
         crate::media::things_leave();
+        crate::media::footage_leave();
         self.space.save();
         self.ed.proxies.keep(&[], 0); // stops the ffmpeg that is making one, before an update replaces it
         let ready = match std::mem::take(&mut *self.ed.update.lock().unwrap()) {
@@ -507,7 +508,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                         item(ed, ui, a, true);
                     }
                     ui.separator();
-                    for a in [FindHighlights, SplitScenes, FindAlike, CutMarkers, PlaceMarkers] {
+                    for a in [FindFootage, FindHighlights, SplitScenes, FindAlike, CutMarkers, PlaceMarkers] {
                         item(ed, ui, a, true);
                     }
                     ui.separator();

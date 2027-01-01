@@ -114,6 +114,9 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     if !c.freeze && ed.p.media_of(&c).is_some_and(|m| !m.still && !m.is_line() && !m.is_lottie()) {
         item(ed, ui, Action::FindHighlights, true);
     }
+    if ed.p.media_of(&c).is_some_and(crate::media::footage_fits) {
+        item(ed, ui, Action::FindLike, true);
+    }
     if ed.p.film_of(&c).is_some() {
         item(ed, ui, Action::CutOut, true);
         item(ed, ui, Action::MatchColour, true);

@@ -23,10 +23,10 @@ impl Walk {
             self.look("highlights");
         }
     }
-    fn shows(&self, what: &str) -> bool {
+    pub(super) fn shows(&self, what: &str) -> bool {
         self.now.iter().any(|n| n.0.contains(what))
     }
-    fn english(p: Project, size: egui::Vec2) -> Walk {
+    pub(super) fn english(p: Project, size: egui::Vec2) -> Walk {
         let mut w = Walk::new(p, size);
         w.app.ed.settings.language = "en".into();
         w.app.ed.speak();

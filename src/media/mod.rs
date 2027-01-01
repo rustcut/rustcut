@@ -1,4 +1,5 @@
 mod cache;
+mod find;
 #[cfg(test)]
 mod formats;
 mod frame;
@@ -29,6 +30,9 @@ mod trace_tests;
 mod tracker;
 
 pub use cache::*;
+#[cfg(feature = "testing")]
+pub use find::tests as coloured;
+pub use find::*;
 pub use frame::*;
 pub use hardware::*;
 #[cfg(feature = "testing")]
@@ -61,6 +65,7 @@ pub fn forget(path: &std::path::Path) {
     steady::forget_way(path);
     people::forget_film(path);
     things::forget_things(path);
+    find::forget_footage(path);
 }
 
 /// Look again at files that could not be looked at: they came back, or ffmpeg did.
@@ -68,4 +73,5 @@ pub fn forget_failures() {
     steady::forget_ways();
     people::forget_films();
     things::forget_lost_things();
+    find::forget_lost_footage();
 }

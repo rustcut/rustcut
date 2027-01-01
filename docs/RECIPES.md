@@ -22,6 +22,7 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | what is said, and where on the timeline | `p.transcript()`, the text of a word: `p.word(told.word)`. Cut words out: `without` finds the places, `p.cut_out` does it with all tracks that belong together. Say them elsewhere: `to_move`, `p.change_places` |
 | find what was said in any file | `AllSaid::new(&p).find(typed)` gives every `Quote`, where it is heard: `Places::new(&p).of(&quote)`, both off the ui thread. Its sentence: `p.sentence_part(&quote)`, in the Source panel: `ed.source_show` |
 | hide words under a beep, or take that back | `p.hide(&words, on)`, what is hidden of a sound: `media.hidden(sound, side)`. Whoever has to understand the sound calls `hide_nothing` on a copy |
+| footage by what is seen in it | `footage_find(&Sought::Words(..))` or `Sought::Like(media, secs)`, off the ui thread, in all files that were looked through. In the window an `Answer` asks it: `answer.ask(ed, where it is, &what, calm)`, the picture of a moment: `ed.footage.picture` |
 | how loud a clip is at one of its frames | `audio::level` |
 | what a clip is called | `p.called(clip)`, its own name or that of its file |
 | was this only cut, and what of it has to be encoded | `export::copy::why_not(p, set)`, quick, names the clip that is in the way. With a look into the files, off the ui thread: `copy::plan` |
@@ -450,6 +451,16 @@ A build for development looks ten times slower than a release. The window takes 
 ## Finding things
 
 Tests take bright things for the one that was clicked on and need no download. The real network is compared with that of its authors by `tools/things.py`, which says how. In the window it can come from a folder: `XDG_DATA_HOME=/tmp/rustcut-<yours>-data RUSTCUT_MODELS=file:///folder/`. A build for development is far too slow for it, `CARGO_PROFILE_DEV_OPT_LEVEL=2` makes it usable.
+
+## Finding footage by words
+
+Tests know red, green and blue and need no download. A small made-up network is compared with torch in every run (`the_sums_are_those_of_torch`), the real one by hand: `tools/find.py` says how its file is made and compared, `same_as_its_authors` prints the order of the pictures for every question. What it finds in a film, how quick, with pictures in shots/:
+
+```
+tools/remote.sh "RUSTCUT_FIND=~/siglip2-b32-256-int8.safetensors RUSTCUT_FOOTAGE=~/film.mp4 ASK='car at night;@12.5' cargo test --release --lib look_through_footage -- --ignored --nocapture"
+```
+
+`@12.5` asks for what is like that second. In the window it can come from a folder, as the one for things.
 
 ## Comparing Lottie files
 

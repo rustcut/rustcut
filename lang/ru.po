@@ -1002,6 +1002,12 @@ msgstr "Делит песню на голос, барабаны, бас и ос�
 msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Stem Fission, Meta, файл 2 из 2"
 
+msgid "SigLIP 2, by Google"
+msgstr "SigLIP 2, от Google"
+
+msgid "Finds footage by describing what is in it"
+msgstr "Находит моменты в видео по описанию"
+
 msgid "Another rustcut window is already downloading it"
 msgstr "Это уже загружает другое окно rustcut"
 
@@ -1215,6 +1221,14 @@ msgstr "Хайлайт"
 msgid "Highlights"
 msgstr "Света"
 
+# ---------- media/find/mod.rs ----------
+
+msgid "The part of rustcut that finds footage does not work here"
+msgstr "Поиск по описанию на этом компьютере не работает"
+
+msgid "{} could not be read"
+msgstr "Не удалось прочитать {}"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1225,11 +1239,6 @@ msgstr "Видеокарта не смогла прочитать видео, т
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Видеокарта не смогла прочитать видео {name}, теперь это делает процессор. Подробнее в Настройки > Проверка компьютера"
-
-# ---------- media/highlights.rs ----------
-
-msgid "{} could not be read"
-msgstr "Не удалось прочитать {}"
 
 # ---------- media/lacks.rs ----------
 
@@ -7242,6 +7251,12 @@ msgstr "Разрезать под плейхедом"
 msgid "Split at scene changes"
 msgstr "Разрезать по сценам"
 
+msgid "Find footage by describing it"
+msgstr "Найти в видео по описанию"
+
+msgid "Find footage like this"
+msgstr "Найти похожие моменты"
+
 msgid "Find highlights"
 msgstr "Найти хайлайты"
 
@@ -7688,6 +7703,12 @@ msgstr "начало конец вырезать"
 
 msgid "cut slice scissors add edit"
 msgstr "резать ножницы нож добавить склейку"
+
+msgid "describe seen content visual media intelligence intellisearch ai smart scene"
+msgstr "описать описание видно содержимое визуальный умный поиск ии нейросеть кадр сцена"
+
+msgid "similar shots same looks alike more picture visual search ai"
+msgstr "похожие такие же кадры планы картинка ещё визуальный поиск ии"
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "смена сцены планы кадры склейки монтаж готовое видео автоматически найти разделить"
@@ -9814,6 +9835,113 @@ msgstr "Файл {name} стал короче, и клип длится доль
 
 msgid "{name} is shorter now, and {n} clips run past its end"
 msgstr "Файл {name} стал короче, и {n} {n|клип длится|клипа длятся|клипов длятся} дольше него"
+
+# ---------- ui/find_footage.rs ----------
+
+msgid "Car at night"
+msgstr "Машина ночью"
+
+msgid "Somebody laughing"
+msgstr "Кто-то смеётся"
+
+msgid "The sea from above"
+msgstr "Море с высоты"
+
+msgid "A dog in the snow"
+msgstr "Собака на снегу"
+
+msgid "Select a video or picture first, or move the playhead over one"
+msgstr "Сначала выберите видео или картинку или поставьте на них плейхед"
+
+msgid "Import videos or pictures first"
+msgstr "Сначала импортируйте видео или картинки"
+
+msgid "Then describe the moment you look for"
+msgstr "Потом опишите, что хотите найти"
+
+msgid "Back to the files"
+msgstr "Назад к файлам"
+
+msgid "Like this picture"
+msgstr "Похожее на этот кадр"
+
+msgid "Describe something instead"
+msgstr "Искать по описанию"
+
+msgid "Describe what you look for"
+msgstr "Опишите, что ищете"
+
+msgid "Find moments by what is seen in them"
+msgstr "Поиск по тому, что видно в кадре"
+
+msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
+msgstr "Напишите «машина ночью» и увидите самые подходящие моменты из своих видео и картинок."
+
+msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
+msgstr "Для этого файлы один раз просматриваются в фоне: час видео занимает на ноутбуке от пяти до десяти минут. Во время воспроизведения и экспорта просмотр останавливается."
+
+msgid "Nothing of your footage leaves this computer."
+msgstr "Ваши файлы никуда не отправляются, всё происходит на этом компьютере."
+
+msgid "Look through the files"
+msgstr "Просмотреть файлы"
+
+msgid "Go on looking through the files"
+msgstr "Продолжить просмотр файлов"
+
+msgid "Pause looking through the files"
+msgstr "Приостановить просмотр файлов"
+
+msgid "Paused at file {n} of {all}"
+msgstr "Остановлено, файл {n} из {all}"
+
+msgid "File {n} of {all}, waits until the computer is free"
+msgstr "Файл {n} из {all}, ждёт, пока компьютер освободится"
+
+msgid "Looking through file {n} of {all}, {} left"
+msgstr "Просмотр файла {n} из {all}, осталось {}"
+
+msgid "Looking through file {n} of {all}"
+msgstr "Просмотр файла {n} из {all}"
+
+msgid "What is done can be found already. You can go on working meanwhile"
+msgstr "В просмотренном уже можно искать. Работать это не мешает"
+
+msgid "Could not be read: {names}"
+msgstr "Не удалось прочитать: {names}"
+
+msgid "For example"
+msgstr "Например"
+
+msgid "Nothing has been looked through yet"
+msgstr "Пока ничего не просмотрено"
+
+msgid "The first moments show up here soon"
+msgstr "Скоро здесь появятся первые моменты"
+
+msgid "The closest there is"
+msgstr "Самое подходящее"
+
+msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
+msgstr "Сначала лучшее. Если в файлах нет ничего подходящего, здесь всё равно будет самое близкое к описанию"
+
+msgid "Add at the playhead"
+msgstr "Добавить под плейхедом"
+
+msgid "Open in Source"
+msgstr "Открыть в исходнике"
+
+msgid "Add to timeline"
+msgstr "Добавить на таймлайн"
+
+msgid "More like this"
+msgstr "Ещё похожие"
+
+msgid "Next use on the timeline"
+msgstr "Следующее место на таймлайне"
+
+msgid "Show the file in the library"
+msgstr "Показать файл в библиотеке"
 
 # ---------- ui/fonts.rs ----------
 
@@ -12454,9 +12582,6 @@ msgstr "Автор скопирован"
 msgid "Listen"
 msgstr "Прослушать"
 
-msgid "Add at the playhead"
-msgstr "Добавить под плейхедом"
-
 msgid "by {}, {}"
 msgstr "Автор: {}, {}"
 
@@ -12601,15 +12726,6 @@ msgstr "Открыт сейчас"
 
 msgid "New folder with this"
 msgstr "Новая папка с этим файлом"
-
-msgid "Add to timeline"
-msgstr "Добавить на таймлайн"
-
-msgid "Open in Source"
-msgstr "Открыть в исходнике"
-
-msgid "Next use on the timeline"
-msgstr "Следующее место на таймлайне"
 
 msgid "Replace everywhere"
 msgstr "Заменить везде"
@@ -14839,6 +14955,9 @@ msgstr "Анимации по кругу"
 msgid "Said in your files"
 msgstr "Сказано в ваших файлах"
 
+msgid "Seen in your files, the closest there is"
+msgstr "Видно в кадре, самое подходящее"
+
 msgid "Not here? On the internet"
 msgstr "Здесь нет? В интернете"
 
@@ -15021,6 +15140,9 @@ msgstr "Команды, эффекты, клипы, настройки или с
 
 msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "Стрелки вверх и вниз выбирают, Enter выполняет, Tab переходит к следующей группе"
+
+msgid "Find moments by describing what is seen in them"
+msgstr "Найти моменты по описанию того, что в кадре"
 
 msgid "{n} more"
 msgstr "ещё {n}"
@@ -15236,6 +15358,15 @@ msgstr "С какими настройками появляются новые �
 
 msgid "None yet"
 msgstr "Пока нет"
+
+msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
+msgstr "Видео и картинки проекта один раз просматриваются в фоне, после этого их можно искать по описанию. С этого компьютера ничего не отправляется"
+
+msgid "Look through footage"
+msgstr "Поиск по описанию"
+
+msgid "Set up"
+msgstr "Настроить"
 
 msgid "Speech and spelling"
 msgstr "Речь и правописание"
