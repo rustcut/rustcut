@@ -1079,6 +1079,12 @@ msgstr ""
 msgid "Rest"
 msgstr "Sisa"
 
+msgid "Highlight"
+msgstr ""
+
+msgid "Highlights"
+msgstr "Highlight"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1089,6 +1095,11 @@ msgstr "Kartu grafismu tidak bisa membaca sebuah video, jadi sekarang prosesor y
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Kartu grafismu tidak bisa membaca video {name}, jadi sekarang prosesor yang membacanya. Info lengkap di Pengaturan > Periksa komputer ini"
+
+# ---------- media/highlights.rs ----------
+
+msgid "{} could not be read"
+msgstr "{} tidak bisa dibaca"
 
 # ---------- media/lacks.rs ----------
 
@@ -1186,11 +1197,6 @@ msgstr "gambar WebP animasi butuh ffmpeg yang lebih baru"
 
 msgid "this is not a video, sound or picture, or it is damaged"
 msgstr "ini bukan video, suara, atau gambar, atau file-nya rusak"
-
-# ---------- media/scenes.rs ----------
-
-msgid "{} could not be read"
-msgstr "{} tidak bisa dibaca"
 
 # ---------- media/things/mod.rs ----------
 
@@ -1843,9 +1849,6 @@ msgstr "Blur lensa"
 
 msgid "bokeh defocus depth camera aperture dof"
 msgstr "bokeh defocus kedalaman kamera aperture dof blur lensa"
-
-msgid "Highlights"
-msgstr "Highlight"
 
 msgid "Shape"
 msgstr "Bentuk"
@@ -6542,6 +6545,9 @@ msgstr "Split di playhead"
 msgid "Split at scene changes"
 msgstr "Split di pergantian adegan"
 
+msgid "Find highlights"
+msgstr ""
+
 msgid "Trim start to playhead"
 msgstr "Trim awal sampai playhead"
 
@@ -6985,6 +6991,9 @@ msgstr "potong iris gunting tambah edit split"
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "deteksi adegan shot deteksi potong video jadi otomatis"
+
+msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+msgstr ""
 
 msgid "razor knife scissors tool"
 msgstr "silet pisau gunting alat cutter"
@@ -8971,6 +8980,155 @@ msgstr "Dari file, proyek yang memakainya ikut membawanya"
 
 msgid "From a file. It may not be passed on, so projects only remember its name"
 msgstr "Dari file. Mungkin tidak boleh disebarkan, jadi proyek hanya mengingat namanya"
+
+# ---------- ui/highlights.rs ----------
+
+msgid "Select a long recording first, on the timeline or in the library"
+msgstr ""
+
+msgid "{} is missing"
+msgstr ""
+
+msgid "Stop looking for highlights"
+msgstr ""
+
+msgid "Highlights {percent}%"
+msgstr ""
+
+msgid "Show the window again"
+msgstr ""
+
+msgid "Highlights are ready"
+msgstr ""
+
+msgid "Listening and looking"
+msgstr ""
+
+msgid "{} left"
+msgstr "Sisa {}"
+
+msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
+msgstr ""
+
+msgid "You can close this window and keep editing, the bar at the top shows how far it is."
+msgstr ""
+
+msgid "Nothing stands out. It's about equally loud and lively all the way through."
+msgstr ""
+
+msgid "What goes on all the time, like music or a loud game, doesn't count."
+msgstr ""
+
+msgid "{} s"
+msgstr ""
+
+msgid "1 chosen, {}"
+msgstr ""
+
+msgid "{} chosen, {}"
+msgstr ""
+
+msgid "Upright 9:16"
+msgstr ""
+
+msgid "For Shorts, Reels and TikTok"
+msgstr ""
+
+msgid "All of it, blurred behind"
+msgstr ""
+
+msgid "The middle fills it"
+msgstr ""
+
+msgid "Onto the timeline, in the order of the recording"
+msgstr ""
+
+msgid "On a new timeline, as the open one has another shape"
+msgstr ""
+
+msgid "Behind everything on the timeline, in the order of the recording"
+msgstr ""
+
+msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
+msgstr ""
+
+msgid "On the recording on the timeline, nothing is cut"
+msgstr ""
+
+msgid "One for each, to finish and export them as separate videos"
+msgstr ""
+
+msgid "A timeline each"
+msgstr ""
+
+msgid "One after another"
+msgstr ""
+
+msgid "Only markers"
+msgstr ""
+
+msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
+msgstr ""
+
+msgid "Recognise speech"
+msgstr "Kenali ucapan"
+
+msgid "All of the recording"
+msgstr ""
+
+msgid "loud"
+msgstr ""
+
+msgid "raised voice"
+msgstr ""
+
+msgid "like laughter"
+msgstr ""
+
+msgid "movement"
+msgstr ""
+
+msgid "Highlight {}"
+msgstr ""
+
+msgid "Choose {}"
+msgstr ""
+
+msgid "Play {}"
+msgstr ""
+
+msgid "The file is missing"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Play this part"
+msgstr ""
+
+msgid "{} to {}"
+msgstr "{} sampai {}"
+
+msgid "Back to the suggested start and end"
+msgstr ""
+
+msgid "The clips have changed in the meantime, try again"
+msgstr "Klipnya sudah berubah sementara itu, coba lagi"
+
+msgid "Kept as parts of the file: {n}. They are in the Source panel"
+msgstr ""
+
+msgid "Markers put on the recording: {n}"
+msgstr ""
+
+msgid "Highlights put on the timeline: {}"
+msgstr ""
+
+msgid "They are on a timeline of their own, the other one stays as it was"
+msgstr ""
+
+msgid "New timelines in the library: {}. This is the first one"
+msgstr ""
 
 # ---------- ui/history.rs ----------
 
@@ -12163,9 +12321,6 @@ msgstr "Mendengarkan"
 msgid "How far a hit has to stand out"
 msgstr "Seberapa menonjol sebuah hentakan harus terdengar"
 
-msgid "{} to {}"
-msgstr "{} sampai {}"
-
 msgid "{hz:.0} Hz"
 msgstr "{hz:.0} Hz"
 
@@ -13618,9 +13773,6 @@ msgstr "Beberapa track punya suara di rentang yang ditandai. Pilih dulu klip yan
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "Di sini tidak ada celah. Klik kanan celah di antara dua klip, atau tandai bagian yang harusnya hening"
 
-msgid "The clips have changed in the meantime, try again"
-msgstr "Klipnya sudah berubah sementara itu, coba lagi"
-
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -14585,9 +14737,6 @@ msgstr "Lebih besar dan warna lain"
 msgid "You can close this window and keep editing. The captions appear when it is done."
 msgstr "Jendela ini boleh ditutup, kamu bisa lanjut mengedit. Caption muncul kalau sudah selesai."
 
-msgid "{} left"
-msgstr "Sisa {}"
-
 msgid "{text}. It hears {n}"
 msgstr "{text}. Yang terdengar {n}"
 
@@ -14610,9 +14759,6 @@ msgstr "Semua file sudah didengarkan. Pencarian bisa menemukan yang diucapkan di
 
 msgid "Files to listen to: {n}, with {} of sound. Then the search finds every sentence in them."
 msgstr "File yang perlu didengarkan: {n}, dengan {} suara. Setelah itu pencarian bisa menemukan tiap kalimat di dalamnya."
-
-msgid "Recognise speech"
-msgstr "Kenali ucapan"
 
 msgid "File {n} of {}: {name}"
 msgstr "File {n} dari {}: {name}"

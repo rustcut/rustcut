@@ -1080,6 +1080,12 @@ msgstr "Остальное"
 msgid "Rest"
 msgstr "Остаток"
 
+msgid "Highlight"
+msgstr "Хайлайт"
+
+msgid "Highlights"
+msgstr "Света"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1090,6 +1096,11 @@ msgstr "Видеокарта не смогла прочитать видео, т
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Видеокарта не смогла прочитать видео {name}, теперь это делает процессор. Подробнее в Настройки > Проверка компьютера"
+
+# ---------- media/highlights.rs ----------
+
+msgid "{} could not be read"
+msgstr "Не удалось прочитать {}"
 
 # ---------- media/lacks.rs ----------
 
@@ -1187,11 +1198,6 @@ msgstr "для движущихся картинок WebP нужен более 
 
 msgid "this is not a video, sound or picture, or it is damaged"
 msgstr "это не видео, не звук и не картинка, или файл повреждён"
-
-# ---------- media/scenes.rs ----------
-
-msgid "{} could not be read"
-msgstr "Не удалось прочитать {}"
 
 # ---------- media/things/mod.rs ----------
 
@@ -1844,9 +1850,6 @@ msgstr "Расфокус"
 
 msgid "bokeh defocus depth camera aperture dof"
 msgstr "боке расфокус глубина резкости камера диафрагма блюр"
-
-msgid "Highlights"
-msgstr "Света"
 
 msgid "Shape"
 msgstr "Форма"
@@ -6545,6 +6548,9 @@ msgstr "Разрезать под плейхедом"
 msgid "Split at scene changes"
 msgstr "Разрезать по сценам"
 
+msgid "Find highlights"
+msgstr "Найти хайлайты"
+
 msgid "Trim start to playhead"
 msgstr "Подрезать начало до плейхеда"
 
@@ -6988,6 +6994,9 @@ msgstr "резать ножницы нож добавить склейку"
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "смена сцены планы кадры склейки монтаж готовое видео автоматически найти разделить"
+
+msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+msgstr "хайлайты лучшие моменты стрим запись твич шортс короткие клипы рилс тикток вертикальные громко смешно авто нарезка"
 
 msgid "razor knife scissors tool"
 msgstr "бритва нож ножницы инструмент"
@@ -8974,6 +8983,155 @@ msgstr "Из файла. Проекты с этим шрифтом хранят 
 
 msgid "From a file. It may not be passed on, so projects only remember its name"
 msgstr "Из файла. Передавать его другим нельзя, поэтому проекты запоминают только название"
+
+# ---------- ui/highlights.rs ----------
+
+msgid "Select a long recording first, on the timeline or in the library"
+msgstr "Сначала выберите длинную запись на таймлайне или в библиотеке"
+
+msgid "{} is missing"
+msgstr "Файл {} не найден"
+
+msgid "Stop looking for highlights"
+msgstr "Остановить поиск хайлайтов"
+
+msgid "Highlights {percent}%"
+msgstr "Хайлайты: {percent}%"
+
+msgid "Show the window again"
+msgstr "Снова показать окно"
+
+msgid "Highlights are ready"
+msgstr "Хайлайты готовы"
+
+msgid "Listening and looking"
+msgstr "Анализ звука и картинки"
+
+msgid "{} left"
+msgstr "Осталось {}"
+
+msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
+msgstr "Ищет моменты, которые громче или живее остальной записи. Что в них происходит, программа не понимает, поэтому просмотрите каждый."
+
+msgid "You can close this window and keep editing, the bar at the top shows how far it is."
+msgstr "Окно можно закрыть и монтировать дальше, прогресс видно на панели сверху."
+
+msgid "Nothing stands out. It's about equally loud and lively all the way through."
+msgstr "Ничего не выделяется: громкость и движение примерно одинаковы на протяжении всей записи."
+
+msgid "What goes on all the time, like music or a loud game, doesn't count."
+msgstr "То, что звучит постоянно, например музыка или громкая игра, не считается."
+
+msgid "{} s"
+msgstr "{} с"
+
+msgid "1 chosen, {}"
+msgstr "Выбран 1, {}"
+
+msgid "{} chosen, {}"
+msgstr "Выбрано {1}, {2}"
+
+msgid "Upright 9:16"
+msgstr "Вертикально 9:16"
+
+msgid "For Shorts, Reels and TikTok"
+msgstr "Для Shorts, Reels и TikTok"
+
+msgid "All of it, blurred behind"
+msgstr "Целиком на размытом фоне"
+
+msgid "The middle fills it"
+msgstr "Середина на весь кадр"
+
+msgid "Onto the timeline, in the order of the recording"
+msgstr "На таймлайн, в том же порядке, что и в записи"
+
+msgid "On a new timeline, as the open one has another shape"
+msgstr "На новый таймлайн, потому что у открытого другой формат кадра"
+
+msgid "Behind everything on the timeline, in the order of the recording"
+msgstr "В конец таймлайна, в том же порядке, что и в записи"
+
+msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
+msgstr "Записи ещё нет на таймлайне, поэтому хайлайты станут отмеченными частями в панели «Исходник»"
+
+msgid "On the recording on the timeline, nothing is cut"
+msgstr "Маркеры на самой записи на таймлайне, ничего не режется"
+
+msgid "One for each, to finish and export them as separate videos"
+msgstr "Каждому свой, чтобы доделать и экспортировать их отдельными видео"
+
+msgid "A timeline each"
+msgstr "Каждому таймлайн"
+
+msgid "One after another"
+msgstr "Друг за другом"
+
+msgid "Only markers"
+msgstr "Только маркеры"
+
+msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
+msgstr "После распознавания речи учитываются и возгласы вроде «да ладно!», а слова не обрезаются на середине."
+
+msgid "Recognise speech"
+msgstr "Распознать речь"
+
+msgid "All of the recording"
+msgstr "Вся запись"
+
+msgid "loud"
+msgstr "громко"
+
+msgid "raised voice"
+msgstr "голос громче"
+
+msgid "like laughter"
+msgstr "похоже на смех"
+
+msgid "movement"
+msgstr "движение"
+
+msgid "Highlight {}"
+msgstr "Хайлайт {}"
+
+msgid "Choose {}"
+msgstr "Выбрать {}"
+
+msgid "Play {}"
+msgstr "Воспроизвести {}"
+
+msgid "The file is missing"
+msgstr "Файл не найден"
+
+msgid "Pause"
+msgstr "Пауза"
+
+msgid "Play this part"
+msgstr "Воспроизвести этот фрагмент"
+
+msgid "{} to {}"
+msgstr "{} до {}"
+
+msgid "Back to the suggested start and end"
+msgstr "Вернуть предложенные начало и конец"
+
+msgid "The clips have changed in the meantime, try again"
+msgstr "Клипы тем временем изменились, попробуйте снова"
+
+msgid "Kept as parts of the file: {n}. They are in the Source panel"
+msgstr "Отмечено частей файла: {n}. Они в панели «Исходник»"
+
+msgid "Markers put on the recording: {n}"
+msgstr "Поставлено маркеров: {n}"
+
+msgid "Highlights put on the timeline: {}"
+msgstr "Хайлайтов добавлено на таймлайн: {}"
+
+msgid "They are on a timeline of their own, the other one stays as it was"
+msgstr "Хайлайты на отдельном таймлайне, прежний не изменился"
+
+msgid "New timelines in the library: {}. This is the first one"
+msgstr "Новых таймлайнов в библиотеке: {}. Открыт первый"
 
 # ---------- ui/history.rs ----------
 
@@ -12166,9 +12324,6 @@ msgstr "Идёт прослушивание"
 msgid "How far a hit has to stand out"
 msgstr "Насколько удар должен выделяться"
 
-msgid "{} to {}"
-msgstr "{} до {}"
-
 msgid "{hz:.0} Hz"
 msgstr "{hz:.0} Гц"
 
@@ -13621,9 +13776,6 @@ msgstr "В выделенном отрезке звучит несколько �
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "Здесь нет пробела. Щёлкните правой кнопкой по промежутку между двумя клипами или выделите часть, где должно быть тихо"
 
-msgid "The clips have changed in the meantime, try again"
-msgstr "Клипы тем временем изменились, попробуйте снова"
-
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -14588,9 +14740,6 @@ msgstr "Крупнее и другим цветом"
 msgid "You can close this window and keep editing. The captions appear when it is done."
 msgstr "Окно можно закрыть и работать дальше. Субтитры появятся, когда всё будет готово."
 
-msgid "{} left"
-msgstr "Осталось {}"
-
 msgid "{text}. It hears {n}"
 msgstr "{text}. Слышен язык: {n}"
 
@@ -14613,9 +14762,6 @@ msgstr "Речь распознана во всех файлах, и поиск 
 
 msgid "Files to listen to: {n}, with {} of sound. Then the search finds every sentence in them."
 msgstr "Файлов: {n}, звука в них: {1}. После распознавания поиск найдёт в них любую фразу."
-
-msgid "Recognise speech"
-msgstr "Распознать речь"
 
 msgid "File {n} of {}: {name}"
 msgstr "Файл {n} из {1}: {name}"

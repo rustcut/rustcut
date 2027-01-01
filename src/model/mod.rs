@@ -47,6 +47,9 @@ mod gaps;
 mod gesture;
 mod globe;
 #[cfg(test)]
+mod highlight_tests;
+mod highlights;
+#[cfg(test)]
 pub mod hostile;
 mod inner;
 mod keyframe;
@@ -158,6 +161,7 @@ pub use font_file::*;
 pub use formula::*;
 pub use gesture::*;
 pub use globe::*;
+pub use highlights::*;
 pub use keyframe::*;
 pub use limits::*;
 pub use listen::*;

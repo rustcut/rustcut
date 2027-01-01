@@ -11,7 +11,7 @@ pub(super) fn show(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
 }
 
 fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
-    ui.set_min_width(230.0);
+    ui.set_min_width(250.0);
     let found = v.menu.and_then(|id| ed.p.find(id));
     let Some((t, i)) = found else {
         // the gap under the mouse, and all of its track
@@ -110,6 +110,9 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     item(ed, ui, Action::Freeze, media && kind == TrackKind::Video);
     if kind == TrackKind::Video && !c.freeze && ed.p.media_of(&c).is_some_and(|m| m.video && !m.still && !m.is_line() && !m.is_lottie()) {
         item(ed, ui, Action::SplitScenes, ed.scenes.is_none());
+    }
+    if !c.freeze && ed.p.media_of(&c).is_some_and(|m| !m.still && !m.is_line() && !m.is_lottie()) {
+        item(ed, ui, Action::FindHighlights, true);
     }
     if ed.p.film_of(&c).is_some() {
         item(ed, ui, Action::CutOut, true);

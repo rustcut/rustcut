@@ -1079,6 +1079,12 @@ msgstr ""
 msgid "Rest"
 msgstr "Resto"
 
+msgid "Highlight"
+msgstr ""
+
+msgid "Highlights"
+msgstr "Altas luces"
+
 # ---------- media/hardware.rs ----------
 
 msgid "Your graphics card gets the colours or the picture of {name} videos wrong, so the processor reads them now. Settings > Check this computer tells you more"
@@ -1089,6 +1095,11 @@ msgstr "Tu tarjeta gráfica no pudo leer un video, así que ahora lo hace el pro
 
 msgid "Your graphics card could not read a {name} video, so the processor does it now. Settings > Check this computer tells you more"
 msgstr "Tu tarjeta gráfica no pudo leer un video {name}, así que ahora lo hace el procesador. Ajustes > Revisar este equipo te dice más"
+
+# ---------- media/highlights.rs ----------
+
+msgid "{} could not be read"
+msgstr "No se pudo leer {}"
 
 # ---------- media/lacks.rs ----------
 
@@ -1186,11 +1197,6 @@ msgstr "las imágenes WebP animadas necesitan un ffmpeg más nuevo"
 
 msgid "this is not a video, sound or picture, or it is damaged"
 msgstr "no es un video, sonido o imagen, o está dañado"
-
-# ---------- media/scenes.rs ----------
-
-msgid "{} could not be read"
-msgstr "No se pudo leer {}"
 
 # ---------- media/things/mod.rs ----------
 
@@ -1843,9 +1849,6 @@ msgstr "Desenfoque de lente"
 
 msgid "bokeh defocus depth camera aperture dof"
 msgstr "bokeh desenfocado profundidad de campo cámara apertura dof"
-
-msgid "Highlights"
-msgstr "Altas luces"
 
 msgid "Shape"
 msgstr "Forma"
@@ -6542,6 +6545,9 @@ msgstr "Dividir en el cabezal"
 msgid "Split at scene changes"
 msgstr "Dividir en los cambios de escena"
 
+msgid "Find highlights"
+msgstr ""
+
 msgid "Trim start to playhead"
 msgstr "Recortar inicio hasta el cabezal"
 
@@ -6985,6 +6991,9 @@ msgstr "cortar tajar tijeras añadir edición"
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "detectar cambios de escena planos cortar video terminado automático"
+
+msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
+msgstr ""
 
 msgid "razor knife scissors tool"
 msgstr "navaja cuchilla tijeras herramienta"
@@ -8971,6 +8980,155 @@ msgstr "De un archivo, los proyectos que la usen la llevan consigo"
 
 msgid "From a file. It may not be passed on, so projects only remember its name"
 msgstr "De un archivo. Puede que no se permita compartirla, así que los proyectos solo recuerdan su nombre"
+
+# ---------- ui/highlights.rs ----------
+
+msgid "Select a long recording first, on the timeline or in the library"
+msgstr ""
+
+msgid "{} is missing"
+msgstr ""
+
+msgid "Stop looking for highlights"
+msgstr ""
+
+msgid "Highlights {percent}%"
+msgstr ""
+
+msgid "Show the window again"
+msgstr ""
+
+msgid "Highlights are ready"
+msgstr ""
+
+msgid "Listening and looking"
+msgstr ""
+
+msgid "{} left"
+msgstr "Quedan {}"
+
+msgid "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
+msgstr ""
+
+msgid "You can close this window and keep editing, the bar at the top shows how far it is."
+msgstr ""
+
+msgid "Nothing stands out. It's about equally loud and lively all the way through."
+msgstr ""
+
+msgid "What goes on all the time, like music or a loud game, doesn't count."
+msgstr ""
+
+msgid "{} s"
+msgstr ""
+
+msgid "1 chosen, {}"
+msgstr ""
+
+msgid "{} chosen, {}"
+msgstr ""
+
+msgid "Upright 9:16"
+msgstr ""
+
+msgid "For Shorts, Reels and TikTok"
+msgstr ""
+
+msgid "All of it, blurred behind"
+msgstr ""
+
+msgid "The middle fills it"
+msgstr ""
+
+msgid "Onto the timeline, in the order of the recording"
+msgstr ""
+
+msgid "On a new timeline, as the open one has another shape"
+msgstr ""
+
+msgid "Behind everything on the timeline, in the order of the recording"
+msgstr ""
+
+msgid "The recording is on no timeline yet, so they become kept parts in the Source panel"
+msgstr ""
+
+msgid "On the recording on the timeline, nothing is cut"
+msgstr ""
+
+msgid "One for each, to finish and export them as separate videos"
+msgstr ""
+
+msgid "A timeline each"
+msgstr ""
+
+msgid "One after another"
+msgstr ""
+
+msgid "Only markers"
+msgstr ""
+
+msgid "With the speech recognised, calls like \"no way!\" count too, and no word is cut in half."
+msgstr ""
+
+msgid "Recognise speech"
+msgstr "Reconocer voz"
+
+msgid "All of the recording"
+msgstr ""
+
+msgid "loud"
+msgstr ""
+
+msgid "raised voice"
+msgstr ""
+
+msgid "like laughter"
+msgstr ""
+
+msgid "movement"
+msgstr ""
+
+msgid "Highlight {}"
+msgstr ""
+
+msgid "Choose {}"
+msgstr ""
+
+msgid "Play {}"
+msgstr ""
+
+msgid "The file is missing"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Play this part"
+msgstr ""
+
+msgid "{} to {}"
+msgstr "{} a {}"
+
+msgid "Back to the suggested start and end"
+msgstr ""
+
+msgid "The clips have changed in the meantime, try again"
+msgstr "Los clips cambiaron mientras tanto, vuelve a intentarlo"
+
+msgid "Kept as parts of the file: {n}. They are in the Source panel"
+msgstr ""
+
+msgid "Markers put on the recording: {n}"
+msgstr ""
+
+msgid "Highlights put on the timeline: {}"
+msgstr ""
+
+msgid "They are on a timeline of their own, the other one stays as it was"
+msgstr ""
+
+msgid "New timelines in the library: {}. This is the first one"
+msgstr ""
 
 # ---------- ui/history.rs ----------
 
@@ -12163,9 +12321,6 @@ msgstr "Escuchándolo"
 msgid "How far a hit has to stand out"
 msgstr "Cuánto tiene que destacar un golpe"
 
-msgid "{} to {}"
-msgstr "{} a {}"
-
 msgid "{hz:.0} Hz"
 msgstr "{hz:.0} Hz"
 
@@ -13618,9 +13773,6 @@ msgstr "Varias pistas tienen sonido en el rango marcado. Selecciona primero el c
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "Aquí no hay hueco. Haz clic derecho en un hueco entre dos clips, o marca la parte que deba quedar en silencio"
 
-msgid "The clips have changed in the meantime, try again"
-msgstr "Los clips cambiaron mientras tanto, vuelve a intentarlo"
-
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -14585,9 +14737,6 @@ msgstr "Más grande y en otro color"
 msgid "You can close this window and keep editing. The captions appear when it is done."
 msgstr "Puedes cerrar esta ventana y seguir editando. Los subtítulos aparecen cuando termine."
 
-msgid "{} left"
-msgstr "Quedan {}"
-
 msgid "{text}. It hears {n}"
 msgstr "{text}. Idioma que oye: {n}"
 
@@ -14610,9 +14759,6 @@ msgstr "Ya se escucharon todos los archivos. La búsqueda encuentra lo que se di
 
 msgid "Files to listen to: {n}, with {} of sound. Then the search finds every sentence in them."
 msgstr "Archivos por escuchar: {n}, con {} de sonido. Después la búsqueda encuentra cada frase."
-
-msgid "Recognise speech"
-msgstr "Reconocer voz"
 
 msgid "File {n} of {}: {name}"
 msgstr "Archivo {n} de {}: {name}"

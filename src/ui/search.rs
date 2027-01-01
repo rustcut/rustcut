@@ -1049,6 +1049,8 @@ mod tests {
             ("chroma key", "Effects: Green screen"),
             ("stabilize", "Effects: Shake reduction"),
             ("split", "Commands: Split at playhead"),
+            ("highlights", "Commands: Find highlights"),
+            ("shorts", "Commands: Find highlights"),
             ("SPLIT at", "Commands: Split at playhead"),
             (if cfg!(target_os = "macos") { "cmd+b" } else { "ctrl+b" }, "Commands: Split at playhead"),
             ("gaussian", "Effects: Gaussian blur"),

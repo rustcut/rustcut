@@ -301,6 +301,7 @@ impl App {
         search::show(ed, &ctx);
         music::show(ed, &ctx);
         super::multicam::show(ed, &ctx);
+        super::highlights::show(ed, &ctx, &self.screen.state);
         if ed.tutorial.tour.is_none() && !ed.tutorial.welcome {
             updating::ask(ed, &ctx);
         }
@@ -493,7 +494,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
                         item(ed, ui, a, true);
                     }
                     ui.separator();
-                    for a in [SplitScenes, FindAlike, CutMarkers, PlaceMarkers] {
+                    for a in [FindHighlights, SplitScenes, FindAlike, CutMarkers, PlaceMarkers] {
                         item(ed, ui, a, true);
                     }
                     ui.separator();
@@ -530,6 +531,7 @@ fn bar(ed: &mut Editor, space: &mut Workspace, ui: &mut egui::Ui) {
             speech::progress(ed, ui);
             crate::ui::split::progress(ed, ui);
             crate::ui::scenes::progress(ed, ui);
+            crate::ui::highlights::progress(ed, ui);
             let ready = if let State::Ready(r) = &*ed.update.lock().unwrap() { Some(r.version.clone()) } else { None };
             if let Some(version) = ready {
                 let about = tf!("rustcut {} is downloaded and will be installed when you close rustcut. Click to do it now", version);
