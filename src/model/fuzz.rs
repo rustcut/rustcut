@@ -6,12 +6,16 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::time::{Duration, Instant};
 
-/// The seeds of a random test: the first `few`, or as many as fit into FUZZ_SECS, from FUZZ_SEED on. FUZZ_SEED alone is only that one.
+/// Seeds that have found something once. Every random test begins with them.
+const FOUND: [u64; 3] = [1798656985681, 1798767243728, 1798767271457];
+
+/// The seeds of a random test: those, then the first `few`, or as many as fit into FUZZ_SECS, from FUZZ_SEED on. FUZZ_SEED alone is only that one.
 /// In a long run a seed that takes minutes ends the program and is named, or nobody would know which one hangs.
 pub struct Seeds {
     now: u64,
     shown: Arc<AtomicU64>,
     left: u64,
+    found: std::slice::Iter<'static, u64>,
     end: Option<Instant>,
 }
 impl Seeds {
@@ -35,7 +39,13 @@ impl Seeds {
                 }
             });
         }
-        Seeds { now: first.unwrap_or(1) - 1, shown, left, end: secs.map(|s| Instant::now() + Duration::from_secs(s)) }
+        Seeds {
+            now: first.unwrap_or(1) - 1,
+            shown,
+            left,
+            found: if first.is_some() { [].iter() } else { FOUND.iter() },
+            end: secs.map(|s| Instant::now() + Duration::from_secs(s)),
+        }
     }
 }
 impl Iterator for Seeds {
@@ -43,6 +53,10 @@ impl Iterator for Seeds {
     fn next(&mut self) -> Option<u64> {
         if self.left == 0 || self.end.is_some_and(|e| Instant::now() > e) {
             return None;
+        }
+        if let Some(known) = self.found.next() {
+            self.shown.store(*known, Relaxed);
+            return Some(*known);
         }
         (self.now, self.left) = (self.now + 1, self.left - 1);
         self.shown.store(self.now, Relaxed);
@@ -52,7 +66,7 @@ impl Iterator for Seeds {
 impl Drop for Seeds {
     fn drop(&mut self) {
         if std::thread::panicking() {
-            eprintln!("FUZZ_SEED={} does it again", self.now);
+            eprintln!("FUZZ_SEED={} does it again", self.shown.load(Relaxed));
         }
     }
 }

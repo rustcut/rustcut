@@ -68,6 +68,23 @@ pub(super) fn bin_track(bin: &mut Timeline, t: &Track, id: Id, lies: Lies) -> us
         bin.tracks.len() - 1
     })
 }
+/// Put a clip there that only lay beside what was cut. It can be longer than the cut and reach over the next one, where another clip
+/// of the same track lies: then there is a second track with this number.
+pub(super) fn bin_guest(bin: &mut Timeline, t: &Track, id: Id, lies: Lies, c: Clip) {
+    let open = |b: &Track| b.id == id && Lies::of(b) == lies && b.free(c.start, c.end());
+    let into = bin.tracks.iter().position(open).unwrap_or_else(|| {
+        let all = bin.tracks.len();
+        match bin_track(bin, t, id, lies) {
+            new if new == all => new,
+            old => {
+                bin.tracks.push(Track { clips: vec![], ..bin.tracks[old].clone() });
+                all
+            }
+        }
+    });
+    bin.tracks[into].clips.push(c);
+    bin.tracks[into].sort();
+}
 /// what a track of the bin has in this part of it
 pub(super) fn between(t: &Track, (from, len): (i64, i64)) -> Vec<&Clip> {
     let first = t.clips.partition_point(|c| c.end() <= from);
@@ -311,7 +328,12 @@ impl Project {
         tracks.iter().for_each(|t| _ = ids.entry(t.id).or_insert_with(|| self.id()));
         let Some(bin) = self.bin.as_mut().map(|b| Arc::make_mut(&mut b.0)) else { return };
         for t in tracks {
-            let into = bin_track(bin, &t, ids[&t.id], Lies::of(&t));
+            let (id, lies) = (ids[&t.id], Lies::of(&t));
+            if lies != Lies::Whole {
+                t.clips.iter().for_each(|c| bin_guest(bin, &t, id, lies, c.clone()));
+                continue;
+            }
+            let into = bin_track(bin, &t, id, lies);
             bin.tracks[into].clips.extend(t.clips);
             bin.tracks[into].sort();
         }

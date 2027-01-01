@@ -311,9 +311,9 @@ impl Project {
         for l in &mut lanes {
             let id = self.track_id_if(l.t, l.seats.iter().any(|s| s.gone.is_some()));
             for mut s in l.seats.extract_if(.., |s| s.gone.is_some()) {
-                let into = bin_track(&mut bin, &self.tracks[l.t], id, if s.kind == Sort::Grouped { Lies::Grouped } else { Lies::Guest });
+                let lies = if s.kind == Sort::Grouped { Lies::Grouped } else { Lies::Guest };
                 (s.c.start, s.c.len, s.c.moved) = (s.gone.expect("it is"), s.len, s.moved);
-                bin.tracks[into].clips.push(s.c);
+                bin_guest(&mut bin, &self.tracks[l.t], id, lies, s.c);
             }
         }
         bin.tracks.iter_mut().for_each(Track::sort);
@@ -635,6 +635,7 @@ impl Project {
             (c.start, c.len, c.trans, c.fade_in, c.fade_out) = (from, b - from, None, 0, 0);
             (c.anim_in, c.anim_out) = (vec![], vec![]);
             c.forget_cuts();
+            c.timing = c.timing.fit(c.len);
             (c.kin, c.id) = (c.family(), self.id());
             self.tracks[t].clips.insert(next, c);
         }
