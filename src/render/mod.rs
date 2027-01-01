@@ -30,6 +30,9 @@ mod material;
 mod material_tests;
 #[cfg(test)]
 mod matte_tests;
+mod morph;
+#[cfg(test)]
+mod morph_tests;
 #[cfg(test)]
 mod nested_tests;
 mod people;
@@ -69,6 +72,7 @@ pub use gpu::*;
 pub use grab::*;
 pub use layout::*;
 pub use material::see_through;
+pub use morph::ALIKE;
 pub use people::*;
 pub use renderer::*;
 pub use scopes::*;

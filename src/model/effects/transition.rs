@@ -26,6 +26,21 @@ pub static ALL: &[TransKind] = &[
     },
     TransKind {
         look: EffectKind {
+            key: MORPH,
+            name: "Morph cut",
+            group: "Basic",
+            search: "smooth cut flow jump interview talking hide seamless face",
+            values: &[],
+            passes: &[full("apart")],
+            room: Room::No,
+            shader: include_str!("../../render/transitions/morph.wgsl"),
+        },
+        ease: Ease::Linear,
+        picture: false,
+        shown: 0.5,
+    },
+    TransKind {
+        look: EffectKind {
             key: "to_black",
             name: "Through black",
             group: "Basic",

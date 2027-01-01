@@ -1285,12 +1285,12 @@ fn scrubbing_a_ramp_shows_the_right_moment() {
 }
 
 /// average difference per colour, 0 to 255
-fn error(a: &[u8], b: &[u8]) -> f64 {
+pub fn error(a: &[u8], b: &[u8]) -> f64 {
     a.iter().zip(b).map(|(a, b)| a.abs_diff(*b) as f64).sum::<f64>() / (a.len() as f64 * 0.75)
 }
 
 /// a picture that is computed, `at` gives red, green and blue from 0 to 1
-fn drawn(w: u32, h: u32, at: impl Fn(f32, f32) -> [f32; 3]) -> std::sync::Arc<crate::media::Frame> {
+pub fn drawn(w: u32, h: u32, at: impl Fn(f32, f32) -> [f32; 3]) -> std::sync::Arc<crate::media::Frame> {
     let px = (0..w * h).flat_map(|i| {
         let [r, g, b] = at((i % w) as f32, (i / w) as f32).map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8);
         [r, g, b, 255]

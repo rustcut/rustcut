@@ -170,6 +170,10 @@ pub fn head(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
         });
         ui.spacing_mut().item_spacing.x = near;
     }
+    let mut flow = ed.p.hide_jumps;
+    if ui.checkbox(&mut flow, t!(super::HIDE)).on_hover_text(t!(super::HIDE_HOW)).changed() {
+        ed.hide_word_jumps(flow);
+    }
     if was != ed.settings.speech {
         ed.save_settings();
     }

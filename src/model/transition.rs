@@ -24,6 +24,9 @@ pub struct Trans {
 /// The number transitions have as an effect, so everything that works on a `Slot` works on their values.
 pub const TRANS: Id = 1 << 41;
 
+/// The kind that moves what is in one picture to where it is in the other, render/morph.rs has the work.
+pub const MORPH: &str = "to_morph";
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub enum Sits {
     /// it starts at the cut, the clip before plays on below it
@@ -100,6 +103,9 @@ impl Trans {
     /// One from a newer version dissolves until that version opens it again.
     pub fn kind(&self) -> &'static TransKind {
         TransKind::find(&self.look.kind).unwrap_or(&effects::transition::ALL[0])
+    }
+    pub fn morphs(&self) -> bool {
+        self.look.kind == MORPH
     }
     /// how far it is, `x` from 0 to 1 by the clock
     pub fn at(&self, x: f32) -> f32 {

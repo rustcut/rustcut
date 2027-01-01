@@ -42,6 +42,9 @@ pub struct Project {
     /// they were on, clips say what of it is missing beside them. See cut_bin.rs
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bin: Option<Line>,
+    /// Wherever words are cut out the picture flows on instead of jumping, see jumps.rs
+    #[serde(default, skip_serializing_if = "no")]
+    pub hide_jumps: bool,
     /// A cut in the transcript was just made or taken back, and what lies over it has found its place already.
     #[serde(skip)]
     pub in_place: bool,
@@ -141,6 +144,7 @@ impl Default for Project {
             shutter: 0.0,
             globe: false,
             sound_end: false,
+            hide_jumps: false,
             next_id: 1,
             range: None,
             markers: vec![],

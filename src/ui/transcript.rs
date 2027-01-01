@@ -24,6 +24,8 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 use tidy::Tidy;
 
+const HIDE: &str = "Hide the jumps";
+const HIDE_HOW: &str = "Where words are cut out, the picture flows on instead of jumping. Cuts between different shots stay as they are";
 /// room for the time above a paragraph, and between two of them
 const HEAD: f32 = 18.0;
 const APART: f32 = 10.0;
@@ -81,6 +83,8 @@ struct Sheet {
     /// the heard words of each track in time: from, to, and place among the shown ones
     lanes: Vec<Vec<(f64, f64, usize)>>,
     unheard: Vec<Voice>,
+    /// the picture jumps somewhere, or would if nothing hid it
+    jumps: bool,
 }
 
 struct Part {
@@ -155,6 +159,7 @@ pub fn keys(ed: &mut Editor, ctx: &Context) {
 
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
     let mut st = std::mem::take(&mut ed.transcript);
+    let was = ed.p.clone();
     ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
     if std::mem::take(&mut st.wanted) {
         match MODELS[super::speech::model(&ed.settings.speech)].item.state() {
@@ -187,6 +192,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     st.sheet = Some(sheet);
     st.keys.clear();
     ed.transcript = st;
+    if ed.p.hide_jumps && was.hide_jumps && !Arc::ptr_eq(&was, &ed.p) {
+        ed.hide_new_jumps(&was);
+    }
 }
 
 /// Nothing is known yet: what this is for, and the button that listens.
@@ -467,7 +475,8 @@ fn lay(ui: &Ui, p: &Arc<Project>, key: u64, t: Transcript, unheard: Vec<Voice>, 
         y += HEAD + high + APART;
     }
     lanes.iter_mut().for_each(|l| l.sort_by(|a, b| a.0.total_cmp(&b.0)));
-    Sheet { p: p.clone(), key, t, items, parts, high: y, lanes, unheard }
+    let jumps = p.hide_jumps || !p.word_jumps().is_empty();
+    Sheet { p: p.clone(), key, t, items, parts, high: y, lanes, unheard, jumps }
 }
 
 fn run_end(text: &str, last: bool) -> Option<char> {
@@ -560,6 +569,8 @@ enum Do {
     Move(usize, bool),
     /// what was cut with Ctrl+X comes back there
     Paste(usize, bool),
+    /// the picture flows on where words were cut out, or jumps
+    Flow(bool),
 }
 
 fn text(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) {
@@ -654,6 +665,7 @@ fn act(ed: &mut Editor, ui: &Ui, st: &mut State, sheet: &Sheet, what: Do) {
         }
         Do::Move(to, after) => carry::put(ed, st, sheet, to, after),
         Do::Paste(to, after) => carry::paste(ed, st, sheet, to, after),
+        Do::Flow(on) => ed.hide_word_jumps(on),
         Do::Cut(r) => {
             let some = is(&r, false);
             if some.is_empty() {
@@ -803,8 +815,21 @@ fn foot_line(ui: &mut Ui, st: &State, sheet: &Sheet) -> Option<Do> {
     ui.horizontal(|ui| {
         ui.set_min_height(theme::BAR);
         if r.is_empty() {
+            let mut left = ui.max_rect();
+            if sheet.jumps {
+                let wide = widgets::toggle_room(ui, HIDE, 130.0).min(left.width());
+                let side = left.with_min_x(left.right() - wide);
+                left.max.x = side.left() - 8.0;
+                if widgets::toggle(ui, side, icons::WAVES, HIDE, sheet.p.hide_jumps).on_hover_text(t!(HIDE_HOW)).clicked() {
+                    out = Some(Do::Flow(!sheet.p.hide_jumps));
+                }
+            }
             let text = t!("Select words, then press Delete or drag them elsewhere");
-            widgets::elide(ui.painter(), ui.max_rect().left_center(), ui.max_rect().width(), text, theme::SMALL, theme::DIM);
+            let whole = ui.painter().layout_no_wrap(text.into(), theme::SMALL, theme::DIM).size().x;
+            // who has cut something knows how
+            if !sheet.jumps || whole <= left.width() {
+                widgets::elide(ui.painter(), left.left_center(), left.width(), text, theme::SMALL, theme::DIM);
+            }
             return;
         }
         if let Some((_, was, new)) = st.fixed.as_ref().filter(|f| r == (f.0..f.0 + 1)) {

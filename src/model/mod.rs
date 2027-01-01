@@ -52,6 +52,7 @@ mod highlights;
 #[cfg(test)]
 pub mod hostile;
 mod inner;
+mod jumps;
 mod keyframe;
 mod limits;
 mod listen;
@@ -162,6 +163,7 @@ pub use formula::*;
 pub use gesture::*;
 pub use globe::*;
 pub use highlights::*;
+pub use jumps::*;
 pub use keyframe::*;
 pub use limits::*;
 pub use listen::*;

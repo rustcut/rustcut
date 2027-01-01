@@ -770,6 +770,9 @@ impl Project {
                 continue;
             };
             let whole = a.cut_after.is_empty() && c.cut_before.is_empty() && self.goes_on(a, &c);
+            if whole {
+                c.trans = c.trans.take().filter(|t| !t.morphs());
+            }
             let one = (whole && c.seam == Seam::Torn && self.camera_of(a) == self.camera_of(&c)).then(|| self.mended(a, &c)).flatten();
             touched = one.is_some();
             match one {

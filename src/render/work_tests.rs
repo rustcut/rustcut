@@ -25,7 +25,7 @@ pub fn count(add: impl FnOnce(&mut Work)) {
 }
 
 /// seconds of processor this program took so far, and this thread alone
-fn used() -> [f64; 2] {
+pub fn used() -> [f64; 2] {
     let of = |p: &str| std::fs::read_to_string(p).unwrap_or_default();
     let all: f64 = std::fs::read_dir("/proc/self/task")
         .into_iter()

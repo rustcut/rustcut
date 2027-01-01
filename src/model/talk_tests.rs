@@ -422,6 +422,25 @@ fn a_transition_stays_when_the_first_word_goes() {
 }
 
 #[test]
+fn jumps_are_hidden_until_the_words_are_back() {
+    let mut p = film("one two um three four um five six");
+    let was = p.clone();
+    cut(&mut p, "um");
+    let jumps = p.word_jumps();
+    assert_eq!((jumps.len(), p.tracks[0].clips.len()), (2, 3));
+    assert_eq!(p.morph(&jumps, &Trans::new(MORPH, 12)), jumps);
+    // what was cut out is there to play on under both
+    assert!((1..3).all(|i| p.tracks[0].around(i) == (6, 6) && p.missing(&p.tracks[0], i) == (0, 0)));
+    // the word behind a cut goes too, and the cut stays hidden
+    cut(&mut p, "three");
+    assert_eq!(p.word_jumps().len(), 2);
+    assert!(p.tracks[0].clips[1..].iter().all(|c| c.trans.as_ref().unwrap().morphs()));
+    back(&mut p, "um three");
+    assert_eq!(p.tracks[0].clips.len(), 1, "a transition keeps the pieces apart");
+    assert_eq!((heard(&p), spans(&p, 0)), (heard(&was), spans(&was, 0)));
+}
+
+#[test]
 fn words_of_files_are_saved_and_limited() {
     let mut p = film("one two");
     let d = crate::media::tests::dir("talks");

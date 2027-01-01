@@ -147,6 +147,11 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
         for group in all.chunk_by(|a, b| a.group == b.group) {
             ui.menu_button(t!(group[0].group), |ui| group.iter().for_each(|k| entry(ui, k, t!(k.name))));
         }
+        let place = ed.p.find(c.id).map(|(t, i)| (&ed.p.tracks[t], i));
+        if place.is_some_and(|(t, i)| [i, i + 1].into_iter().any(|i| i < t.clips.len() && ed.p.jumps_at(t, i))) {
+            ui.separator();
+            item(ed, ui, Action::HideJump, true);
+        }
     });
     ui.menu_button(t!("Sound"), |ui| sounds(ed, ui, &c, kind));
     ui.separator();

@@ -242,7 +242,9 @@ impl Cut {
 
 /// how it looks when it is added
 fn picture(ed: &mut Editor, kind: &TransKind, x: f32, frame: usize) -> Option<ColorImage> {
-    let [a, b] = [0, 1].map(|i| ed.cut.frames[i].get(frame % ed.cut.frames[i].len().max(1)).cloned());
+    let of = |i: usize, n: usize| ed.cut.frames[i].get(n % ed.cut.frames[i].len().max(1)).cloned();
+    // one is for two moments of the same recording
+    let [a, b] = if kind.look.key == MORPH { [of(0, 0), of(0, RATE as usize / 4)] } else { [of(0, frame), of(1, frame)] };
     let f = ed.renderer.turn_picture([&a?, &b?], &ed.settings.defaults().turn(kind.look.key, 1), x);
     Some(ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data))
 }

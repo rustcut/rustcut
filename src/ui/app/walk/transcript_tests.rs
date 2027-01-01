@@ -352,3 +352,56 @@ fn a_corrected_word_is_always_written_like_that() {
     assert!(said(&w).contains("the plank. Now we saw the Planck and"), "one step for all of them");
     assert_eq!(caption(&w), "we saw\nthe plank, yes");
 }
+
+#[test]
+fn jumps_are_hidden_with_one_switch() {
+    for (code, wide) in [("en", 1600.0), ("ru", 1600.0), ("ru", 1100.0)] {
+        let mut w = Walk::new(film(), vec2(wide, 800.0));
+        w.app.ed.settings.language = code.into();
+        w.app.ed.speak();
+        w.hit(Key::T, Modifiers::ALT);
+        w.look("transcript");
+        let hide = t!("Hide the jumps");
+        assert!(w.find(hide).is_none(), "nothing jumps yet");
+        let morphs = |w: &Walk| {
+            let clips = w.app.ed.p.tracks[0].clips.iter();
+            clips.map(|c| c.trans.as_ref().is_some_and(|t| t.morphs() && t.len == 12)).collect::<Vec<_>>()
+        };
+        w.click_word("and,");
+        w.hit(Key::Delete, Modifiers::NONE);
+        w.click_word("I");
+        w.look("the cuts are there");
+        assert_eq!(morphs(&w), [false, false]);
+        w.app.ed.transcript = Default::default();
+        w.look("nothing is chosen");
+        let steps = w.app.ed.steps().1;
+        w.click(hide);
+        w.look("hidden");
+        assert_eq!((morphs(&w), w.app.ed.steps().1), (vec![false, true], steps + 1), "one step");
+        // the next one is hidden in the step that cuts it
+        w.click_word("like");
+        w.hit(Key::Delete, Modifiers::NONE);
+        assert_eq!((morphs(&w), w.app.ed.steps().1), (vec![false, true, true], steps + 2));
+        // and is gone with it, and the clip is whole again when its word comes back
+        w.click_word("like");
+        w.look("back");
+        assert_eq!(morphs(&w), [false, true]);
+        w.app.ed.undo();
+        w.app.ed.undo();
+        assert_eq!(morphs(&w), [false, true]);
+        w.app.ed.undo();
+        assert_eq!((morphs(&w), w.app.ed.p.hide_jumps), (vec![false, false], false));
+        w.app.ed.redo();
+        w.app.ed.transcript = Default::default();
+        w.look("once more");
+        w.click(hide);
+        w.look("they jump again");
+        assert_eq!((morphs(&w), w.app.ed.p.hide_jumps), (vec![false, false], false));
+
+        // one of them by its command
+        w.app.ed.sel = w.app.ed.p.tracks[0].clips.iter().map(|c| c.id).collect();
+        w.app.ed.act(Action::HideJump);
+        w.look("by the command");
+        assert_eq!((morphs(&w), w.app.ed.p.hide_jumps), (vec![false, true], false));
+    }
+}

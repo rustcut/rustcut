@@ -29,6 +29,7 @@ src/
     multicam  several cameras in one compound clip, and a clip of it that says which one is seen
     inner    what in a compound clip still counts outside: beats, named markers, voices that others are lowered under
     spoken   when each word of a caption is said, which one is said now, and how speech is cut into captions
+    jumps    cuts inside of one recording, where the picture jumps, and the morph cuts that hide that
     talk     the words of a file, where each is heard on the timeline, and where to cut so that some are gone
     cutout   takes parts out of all tracks that belong together, and brings them back
     cut_bin  what was cut out by its words, and which clip remembers it
@@ -75,7 +76,7 @@ src/
     bake     a ready-made animation written as keyframes     follow  where a clip is that goes with another
     letters  which word and line a letter is in, and signs that stand in its place
     renderer draws layers, transitions (transitions/, one shader each)    grab  reads the picture back
-    between  pictures between two frames (flow.wgsl finds how things move)    blur  motion blur of layers
+    between  pictures between two frames (flow.wgsl finds how things move)    morph  the same between the two sides of a cut, and how far it can be trusted    blur  motion blur of layers
     shape    shapes and drawings to pixels, on the processor
     space    where layers stand and how a camera sees them, their order and where they cut each other. Only math
     renderer/deep  light, shadows, focus and cuts: what a layer in space needs besides a place
@@ -112,6 +113,7 @@ src/
     voice     the window "Text to speech", and what a voice says in the details
     transcript  what is said as text, in transcript/tidy what "Clean up" marks in it
     export/  the export window, queue: the exports that wait, each with the project as it was, share: the way to the upload pages
+    jumps    hides them where words were cut out, and looks in the background whether the pictures at a cut fit
     scopes   the panel for them
     multicam  the window that puts cameras in step, all of them at once in the player, their pictures on the timeline
     highlights  "Find highlights": the list of suggestions, their ends to pull, and a small player that only decodes the sound it needs

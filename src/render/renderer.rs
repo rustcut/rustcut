@@ -346,6 +346,8 @@ pub struct Renderer {
     passes: Option<Passes>,
     making: Option<std::thread::JoinHandle<Passes>>,
     tweens: HashMap<Id, (Tween, wgpu::BindGroup)>,
+    /// how well the two sides of a morph cut fit, by the clip that comes
+    pub(super) fits: HashMap<Id, [wgpu::Texture; 2]>,
     /// made when the first layer is blurred
     blur: Option<Blur>,
     layer: wgpu::RenderPipeline,
@@ -483,6 +485,7 @@ impl Renderer {
             passes: None,
             making: None,
             tweens: HashMap::new(),
+            fits: HashMap::new(),
             blur: None,
             layer,
             deep: None,
@@ -683,6 +686,7 @@ impl Renderer {
         self.shapes.retain(|id, _| seen(id));
         self.pairs.retain(|id, _| seen(id));
         self.tweens.retain(|id, _| seen(id));
+        self.fits.retain(|id, _| seen(id));
         self.parts.retain(|id, _| seen(id));
         self.skins.retain(|id, _| seen(id));
         if self.texts.len() > 200 {
@@ -794,6 +798,20 @@ impl Renderer {
     }
 
     /// Draw a timeline into `target`, and first of all everything that lies in its compound clips.
+    /// Is there what makes pictures between two others? A thread begins with it.
+    pub(super) fn can_move(&mut self, wait: bool) -> bool {
+        if self.passes.is_none() {
+            let d = self.gpu.device.clone();
+            let making = self.making.take().unwrap_or_else(|| std::thread::spawn(move || Passes::new(&d)));
+            if wait || making.is_finished() {
+                self.passes = making.join().ok();
+            } else {
+                self.making = Some(making);
+            }
+        }
+        self.passes.is_some()
+    }
+
     fn scene(&mut self, p: &Project, frame: i64, size: (u32, u32), wait: bool) -> bool {
         let canvas_px = (size.0 as f32, size.1 as f32);
         let mut ready = true;
@@ -805,14 +823,9 @@ impl Renderer {
         let mut stands: HashMap<Id, Stand> = HashMap::new();
         let mut deeps: Vec<Deep> = vec![];
         let mut panels: Vec<Panel> = vec![];
-        if self.passes.is_none() && p.tracks.iter().flat_map(|t| &t.clips).any(|c| c.between != Between::Repeat) {
-            let d = self.gpu.device.clone();
-            let making = self.making.take().unwrap_or_else(|| std::thread::spawn(move || Passes::new(&d)));
-            if wait || making.is_finished() {
-                self.passes = making.join().ok();
-            } else {
-                self.making = Some(making);
-            }
+        let morphs = |c: &Clip| c.trans.as_ref().is_some_and(|t| t.morphs());
+        if p.tracks.iter().flat_map(|t| &t.clips).any(|c| c.between != Between::Repeat || morphs(c)) {
+            self.can_move(wait);
         }
         let limit = self.limit();
         let mut mattes = Mattes::new(p, frame);
@@ -1463,7 +1476,9 @@ impl Renderer {
 
     /// Can these effects be drawn without making their shaders first? If not a thread begins to.
     pub fn warm(&mut self, kinds: impl Iterator<Item = &'static EffectKind>) -> bool {
-        self.chain.warm(&self.gpu, kinds)
+        let mut morphs = false;
+        let all = self.chain.warm(&self.gpu, kinds.inspect(|k| morphs |= k.key == MORPH));
+        (!morphs || self.can_move(false)) && all
     }
 
     /// Drivers that make a shader when it is used first hold up everybody who draws. One at a time that is short.
@@ -1575,6 +1590,9 @@ impl Renderer {
     /// A transition between two small pictures of the same size, `x` of the way by the clock, for the same cards.
     pub fn turn_picture(&mut self, pics: [&Arc<Frame>; 2], t: &Trans, x: f32) -> Frame {
         let size = (pics[0].w, pics[0].h);
+        if t.morphs() {
+            self.can_move(true);
+        }
         let mut c = Clip::new(Id::MAX, Kind::Text(TextStyle::default()), 0, 1);
         c.trans = Some(t.clone());
         let look = c.trans_now().unwrap();
@@ -1705,7 +1723,17 @@ impl Renderer {
                 let [old, new] = [0, 1].map(|i| self.flat(enc, r, &t.sides[i], t.at[i], r.size));
                 let guide = (!t.sides[2].is_empty()).then(|| self.flat(enc, r, &t.sides[2], t.at[2], r.size));
                 let scene = Scene { solid: guide.is_some(), ..t.scene };
-                let done = self.chain.turn(&gpu, enc, [&old, &new], guide.as_ref(), (&t.look, scene));
+                // without a graphics card that takes a second for each picture, so there it only dissolves while it plays
+                let late = self.quick && gpu.device.adapter_info().device_type == wgpu::DeviceType::Cpu;
+                let done = match &self.passes {
+                    Some(passes) if t.look.kind.key == MORPH && !late => {
+                        let out = self.chain.shelf.take(&gpu.device, r.size.0, r.size.1, chain::DEEP);
+                        let fit = passes.morph(&gpu, enc, [&old, &new], scene.turn[0], &out);
+                        self.fits.insert(scene.clip, fit);
+                        Some(out)
+                    }
+                    _ => self.chain.turn(&gpu, enc, [&old, &new], guide.as_ref(), (&t.look, scene)),
+                };
                 // a broken shader makes a plain cut
                 let (done, rest) = done.map_or((new.clone(), None), |t| (t, Some(new)));
                 [Some(old), guide, rest].into_iter().flatten().for_each(|t| self.chain.shelf.give(t));
