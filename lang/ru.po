@@ -13107,6 +13107,9 @@ msgstr "Команды"
 msgid "Clips on the timeline"
 msgstr "Клипы на таймлайне"
 
+msgid "Said in your files"
+msgstr "Сказано в ваших файлах"
+
 msgid "Not here? On the internet"
 msgstr "Здесь нет? В интернете"
 
@@ -13263,14 +13266,35 @@ msgstr "звуковой эффект аудио"
 msgid "Search sounds at freesound.org"
 msgstr "Поиск звуков на freesound.org"
 
-msgid "Search commands, effects, clips, emoji, settings"
-msgstr "Поиск команд, эффектов, клипов, эмодзи, настроек"
+msgid "Search commands, effects, clips, settings, or what was said"
+msgstr "Команды, эффекты, клипы, настройки или слова из видео"
 
 msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "Стрелки вверх и вниз выбирают, Enter выполняет, Tab переходит к следующей группе"
 
 msgid "{n} more"
 msgstr "ещё {n}"
+
+msgid "Recognise speech in files nobody has listened to yet: {n}"
+msgstr "Распознать речь в файлах, где её ещё не искали: {n}"
+
+msgid "Recognising speech, files left: {left}"
+msgstr "Идёт распознавание речи, осталось файлов: {left}"
+
+msgid "Use {n} of {}"
+msgstr "Место {n} из {}"
+
+msgid "Not on the timeline"
+msgstr "Нет на таймлайне"
+
+msgid "In “{}” at {}"
+msgstr "В «{}» на {}"
+
+msgid "On the timeline at {}"
+msgstr "На таймлайне, {}"
+
+msgid "{n} times on the timeline, next at {}"
+msgstr "{n} {n|раз|раза|раз} на таймлайне, дальше {1}"
 
 msgid "Copy something first"
 msgstr "Сначала что-нибудь скопируйте"
@@ -13774,9 +13798,6 @@ msgstr "Сначала откройте файл в панели «Исходн�
 msgid "This frame is not used on the timeline"
 msgstr "Этого кадра нет на таймлайне"
 
-msgid "Use {n} of {}"
-msgstr "Место {n} из {}"
-
 # ---------- ui/spectrum.rs ----------
 
 msgid "Select a clip with sound to see its tones."
@@ -13831,6 +13852,9 @@ msgstr "Пишет субтитры из речи. Щёлкните, чтобы 
 
 msgid "Speech recognition for the transcript. Click to see more"
 msgstr "Идёт распознавание речи для расшифровки. Нажмите, чтобы открыть её"
+
+msgid "Speech recognition for your files. Click to see more"
+msgstr "Идёт распознавание речи в файлах. Нажмите, чтобы узнать больше"
 
 msgid "Listening {:.0}%"
 msgstr "Прослушивание {:.0}%"
@@ -13927,6 +13951,35 @@ msgstr "Там не слышно, чтобы кто-то говорил"
 
 msgid "You changed the video while it was listening. Captions after that point may be too early or too late"
 msgstr "Пока шло прослушивание, видео изменилось. После этого места субтитры могут спешить или отставать"
+
+# ---------- ui/speech_files.rs ----------
+
+msgid "Recognise speech in your files"
+msgstr "Распознавание речи в файлах"
+
+msgid "All files have been listened to. The search finds what is said in them"
+msgstr "Речь распознана во всех файлах, и поиск находит сказанное в них"
+
+msgid "Files to listen to: {n}, with {} of sound. Then the search finds every sentence in them."
+msgstr "Файлов: {n}, звука в них: {1}. После распознавания поиск найдёт в них любую фразу."
+
+msgid "Recognise speech"
+msgstr "Распознать речь"
+
+msgid "File {n} of {}: {name}"
+msgstr "Файл {n} из {1}: {name}"
+
+msgid "You can close this window and keep editing. The search finds the words of each file as soon as it is done."
+msgstr "Окно можно закрыть и продолжать монтаж. Как только файл готов, поиск находит сказанное в нём."
+
+msgid "Files that could not be listened to: {failed}. {why}"
+msgstr "Файлы, в которых не удалось распознать речь: {failed}. {why}"
+
+msgid "Speech recognised. The search finds what is said in these files now"
+msgstr "Речь распознана. Теперь поиск находит сказанное в этих файлах"
+
+msgid "No speech was recognised"
+msgstr "Речь не распознана"
 
 # ---------- ui/spelling.rs ----------
 
@@ -14333,14 +14386,8 @@ msgstr "Речь станет текстом. Удалите в нём слов�
 msgid "Cut the video by its words"
 msgstr "Монтаж по тексту"
 
-msgid "Recognise speech"
-msgstr "Распознать речь"
-
 msgid "The files on the timeline are missing"
 msgstr "Файлы с таймлайна не найдены"
-
-msgid "No speech was recognised"
-msgstr "Речь не распознана"
 
 msgid "pause {secs:.1} → {keep:.1} s"
 msgstr "пауза {secs:.1} → {keep:.1} с"

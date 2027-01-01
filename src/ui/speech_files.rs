@@ -69,7 +69,7 @@ pub fn show(ed: &mut Editor, ctx: &Context) {
         }
     }
     let mut open = st.open;
-    window(ctx, "Recognise speech in your files", "speech files", &mut open, 440.0, None, |ui| {
+    window(ctx, "Recognise speech in your files", "speech_files", &mut open, 440.0, None, |ui| {
         ui.spacing_mut().item_spacing.y = 8.0;
         if st.run.is_some() {
             running(ed, ui, &mut st);
