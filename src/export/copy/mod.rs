@@ -81,7 +81,7 @@ const EDITING: [&str; 3] = ["prores", "dnxhd", "mjpeg"];
 // stays English
 const SQUARE: [&str; 4] = ["1:1", "N/A", "", "0:1"];
 /// More than this and it is an ordinary export, only worse.
-const MOST: f64 = 0.7;
+const MOST: f64 = 0.6;
 
 fn clock(p: &Project, frame: i64) -> String {
     let s = p.fps.secs(frame);

@@ -67,6 +67,15 @@ fn probed(file: &Path) -> String {
     listed(file, &AtomicBool::new(false)).unwrap().pixels.clone()
 }
 
+/// in steps of 255, also for 10 bit
+fn off(a: &[u8], b: &[u8], pixels: &str) -> f64 {
+    if !pixels.contains("10") {
+        return apart(a, b);
+    }
+    let deep = |x: &[u8]| u16::from_le_bytes([x[0], x[1]]) as f64 / 4.0;
+    a.chunks(2).zip(b.chunks(2)).map(|(a, b)| (deep(a) - deep(b)).abs()).sum::<f64>() / (a.len() / 2) as f64
+}
+
 fn apart(a: &[u8], b: &[u8]) -> f64 {
     a.iter().zip(b).map(|(a, b)| a.abs_diff(*b) as f64).sum::<f64>() / a.len() as f64
 }
@@ -80,11 +89,11 @@ fn same(out: &Path, want: &[(&Path, i64, i64)], pixels: &str) -> usize {
     assert_eq!(got.len(), all.len(), "as many pictures as on the timeline");
     let mut equal = 0;
     for (k, (got, (n, i))) in got.iter().zip(all).enumerate() {
-        let off = apart(got, &source[n][i]);
+        let here = off(got, &source[n][i], pixels);
         equal += (got == &source[n][i]) as usize;
-        assert!(off < 1.5, "picture {k} is {off:.2} from picture {i} of its file");
+        assert!(here < 1.5, "picture {k} is {here:.2} from picture {i} of its file");
         for j in [i.wrapping_sub(1), i + 1] {
-            assert!(source[n].get(j).is_none_or(|o| apart(got, o) > off), "picture {k} is picture {j} and not {i}");
+            assert!(source[n].get(j).is_none_or(|o| off(got, o, pixels) > here), "picture {k} is picture {j} and not {i}");
         }
     }
     equal
@@ -485,4 +494,20 @@ fn files_that_begin_late_end_early_or_have_one_key_frame() {
     let p = project(&d, "30", &[(&src, 20, 100)]);
     assert!(refused(&p, &set(&p, &out)).text.starts_with("Nearly everything"));
     clear(&d);
+}
+
+#[test]
+fn cancel_does_not_wait_for_ffmpeg() {
+    let prog = Progress::default();
+    let start = std::time::Instant::now();
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            prog.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        });
+        let mut c = ffmpeg();
+        c.args(["-re", "-f", "lavfi", "-i", "color=black:s=16x16:d=60", "-f", "rawvideo", "pipe:1"]);
+        assert_eq!(make::heard(c, &prog).map(|o| o.0.len()), Err(crate::export::CANCELLED.to_string()));
+    });
+    assert!(start.elapsed().as_secs() < 20);
 }

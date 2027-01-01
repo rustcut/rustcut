@@ -9,12 +9,14 @@ use crate::lock::Mutex;
 use crate::media::{ffmpeg, free_memory, inside, open, within};
 use crate::model::Fps;
 use std::collections::HashMap;
+use std::io::Read;
 use std::ops::Range;
 use std::path::Path;
+use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::mpsc::sync_channel;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 // stays English
 /// Arguments for pieces that stand beside copied ones: nobody should see which are which, and nothing is shown out of order.
@@ -29,7 +31,7 @@ fn args(encoder: &str, l: &Listed) -> Option<Vec<String>> {
     let mut a = rate_args(encoder, 100, None);
     if encoder.starts_with("lib") && l.rate > 0 {
         // enough for pictures without B-frames, and no end of it where the file itself has little
-        let most = (l.rate * 3).to_string();
+        let most = (l.rate * 2).to_string();
         a.extend(["-maxrate", &most, "-bufsize", &most].map(String::from));
     }
     a.extend(["-c:v", encoder, "-pix_fmt", &pixels, "-bf", "0", "-g", "600"].map(String::from));
@@ -113,10 +115,7 @@ fn encode(plan: &Plan, file: usize, part: &Range<usize>, to: &Path, prog: &Progr
     let pick = format!("select='between(t,{:.6},{:.6})',settb={den}/{num},setpts=N", from - 0.0003, until + 0.0003);
     c.args(["-map", "0:V:0", "-vf", &pick, "-fps_mode", "passthrough", "-frames:v", &part.len().to_string()]);
     c.args(["-enc_time_base", &format!("{den}:{num}")]).args(args(plan.encoder, l).unwrap_or_default()).args(["-f", "mp4"]).arg(to);
-    let out = within(c, Duration::from_secs(600)).map_err(|e| crate::media::no_start("ffmpeg", e))?;
-    if !out.status.success() {
-        return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
-    }
+    heard(c, prog)?;
     let packets = packets(to, &prog.stop)?;
     let data = std::fs::read(to).map_err(|e| e.to_string())?;
     if packets.len() != part.len() {
@@ -265,7 +264,7 @@ impl Plan {
                 s.spawn(|| {
                     while let Some(r) = looks.get(next.fetch_add(1, Relaxed)).filter(|_| !prog.stop.load(Relaxed)) {
                         prog.done.fetch_add(((WHOLE - MUXED) / looks.len()) as i64, Relaxed);
-                        if let Err(e) = plays(file, (l.time(r.start) + l.zero, l.time(r.end - 1) + l.zero), r.len()) {
+                        if let Err(e) = plays(file, (l.time(r.start) + l.zero, l.time(r.end - 1) + l.zero), r.len(), prog) {
                             *bad.lock().unwrap() = Some(e);
                             next.store(looks.len(), Relaxed);
                         }
@@ -278,7 +277,7 @@ impl Plan {
 }
 
 /// Decodes what is shown from one second to the other, and counts it.
-fn plays(file: &Path, (from, to): (f64, f64), count: usize) -> Result<(), String> {
+fn plays(file: &Path, (from, to): (f64, f64), count: usize, prog: &Progress) -> Result<(), String> {
     let mut c = ffmpeg();
     c.args(["-xerror", "-copyts"]);
     if from > 0.1 {
@@ -287,12 +286,49 @@ fn plays(file: &Path, (from, to): (f64, f64), count: usize) -> Result<(), String
     open(&mut c, file);
     let pick = format!("select='between(t,{:.6},{:.6})',scale=16:16,format=gray,settb=1,setpts=N", from - 0.0006, to + 0.0006);
     c.args(["-map", "0:V:0", "-vf", &pick, "-fps_mode", "passthrough", "-frames:v", &count.to_string(), "-f", "rawvideo", "pipe:1"]);
-    let out = within(c, Duration::from_secs(600)).map_err(|e| crate::media::no_start("ffmpeg", e))?;
-    let said = String::from_utf8_lossy(&out.stderr).trim().to_string();
-    if !out.status.success() || !said.is_empty() || out.stdout.len() != count * 256 {
+    let (out, said) = heard(c, prog)?;
+    let got = out.len() / 256;
+    if got != count || !said.is_empty() {
         // stays English
-        let said = format!("{} of {count} pictures from {from:.3} s can be played. {said}", out.stdout.len() / 256);
+        let said = format!("{got} of {count} pictures from {from:.3} s can be played. {said}");
         return Err(said);
     }
     Ok(())
+}
+
+/// What an ffmpeg writes, and what it complains about without giving up: pictures before the one it was sent to may lack others.
+/// It ends with the export, and after ten minutes.
+pub fn heard(mut c: Command, prog: &Progress) -> Result<(Vec<u8>, String), String> {
+    let child = c.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn();
+    let mut child = child.map_err(|e| crate::media::no_start("ffmpeg", e))?;
+    let (mut out, mut err) = (child.stdout.take().unwrap(), child.stderr.take().unwrap());
+    let start = Instant::now();
+    std::thread::scope(|s| {
+        let all = |from: &mut dyn Read| {
+            let mut all = vec![];
+            let _ = from.read_to_end(&mut all);
+            all
+        };
+        let (out, err) = (s.spawn(move || all(&mut out)), s.spawn(move || all(&mut err)));
+        let good = loop {
+            match child.try_wait() {
+                Ok(Some(status)) => break status.success(),
+                Ok(None) if !prog.stop.load(Relaxed) && start.elapsed() < Duration::from_secs(600) => {}
+                _ => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break false;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        };
+        let (out, err) = (out.join().unwrap_or_default(), err.join().unwrap_or_default());
+        let said = String::from_utf8_lossy(&err).trim().to_string();
+        match (prog.stop.load(Relaxed), good) {
+            (true, _) => Err(CANCELLED.into()),
+            (_, true) => Ok((out, said)),
+            // stays English
+            _ => Err(format!("ffmpeg after {} s: {said}", start.elapsed().as_secs())),
+        }
+    })
 }
