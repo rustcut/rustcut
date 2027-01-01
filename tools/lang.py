@@ -278,7 +278,7 @@ def needs(key, same):
 
 # What a macro puts together, or a unit in a table: this script can not see that it is a text.
 PUT_TOGETHER = ["“{name}”"] + [f"{band} {what}" for band in ("Low cut", "Low", "Mid 1", "Mid 2", "High", "High cut") for what in ("frequency", "gain", "sharpness")]
-PUT_TOGETHER += [" oct", " st", "in "]
+PUT_TOGETHER += [" oct", " st", "in ", " /s"]
 
 # texts that are only seen where the context is given, so one without it is not needed
 ELSEWHERE = set()

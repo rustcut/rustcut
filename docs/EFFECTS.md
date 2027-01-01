@@ -82,6 +82,7 @@ It is [WGSL](https://www.w3.org/TR/WGSL/). `fn draw(uv: vec2f) -> vec4f` gets a 
 - `src_at(uv)` is the picture, or what the pass before made. `orig_at(uv)` is always the picture.
 - `v.size` is a value as it is now, with its keyframes.
 - `e.time` are the seconds since the clip began, `e.frame` its frames. The same frame has to look the same each time, so use only these for movement.
+- `beyond_at(uv)` is the picture that goes on mirrored at its edges, for effects that move it. `since_hit(2.0)` goes from 0 to 1 twice a second, for what strikes and fades.
 - `random(place, salt)`, `noise(p, salt)` and `clouds(p, salt)` for chance.
 - In a transition `old_at(uv)` and `new_at(uv)` are the two pictures, and `now()` goes from 0 to 1. It has to begin as the old one and end as the new one.
 - `pass: soften half` draws a pass at half the size, `pass: soften by size` so small that the length `size` is 16 pixels or less. That makes large blurs quick. The last pass is always at full size.

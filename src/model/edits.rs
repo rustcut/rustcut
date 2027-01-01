@@ -422,6 +422,11 @@ impl Edit {
                     let much = if kind == "halftone" { 0.45 } else { 1.0 };
                     m.at_hits(id, "mix", &[(-0.1, 0.0, HOLD), (0.0, much, HOLD), (hold, 0.0, HOLD)]);
                 }
+                let lines = m.effect("speed_lines", &[("amount", 0.0), ("clear", 0.55)]);
+                m.at_hits(lines, "amount", &[(-0.1, 0.0, HOLD), (0.0, 0.7 * s, HOLD), (hold, 0.0, HOLD)]);
+                // a few frames of ink, before one sees what it is
+                let ink = m.effect("impact", &[("amount", 0.0), ("hits", 0.0)]);
+                m.at_hits(ink, "amount", &[(-0.1, 0.0, HOLD), (0.0, 1.0, HOLD), (0.1, 0.0, HOLD)]);
                 let cam = m.effect("move", &[("zoom", 0.0), ("shake", 0.0), ("speed", 18.0)]);
                 m.at_hits(
                     cam,

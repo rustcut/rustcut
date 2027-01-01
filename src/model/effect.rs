@@ -302,6 +302,8 @@ impl EffectNow {
     fn idle(&self) -> bool {
         match self.kind.key {
             LUT => self.lut.is_none(),
+            "shake" | "lens_zoom" | "ghost_zoom" | "flash" | "impact" | "speed_lines" | "glitch" | "pixel_sort" | "neon" | "streaks"
+            | "twinkle" | "film_burn" | "colour_wave" | "colour_trails" => self.get("amount") == 0.0,
             "selective" => ["hue", "saturation", "light", SHOW].iter().all(|k| self.get(k) == 0.0),
             _ => {
                 let same = |(v, now): (&Value, &[f32; 4])| v.kind == ValueKind::Curve || v.default == *now;
@@ -331,6 +333,10 @@ impl EffectNow {
             "blur" | "lens_blur" | "glow" | "pixelate" | "rgb_split" | "shadow" | "outline" | "long_shadow" => self.room(false),
             "luma_key" | "deflicker" | "vignette" | "grain" | "posterise" | "rounded" | "flare" | "leaks" => 0.0,
             "snow" | "rain" | "sparks" | "smoke" | "confetti" | "dust" => 0.0,
+            "flash" | "speed_lines" | "film_burn" | "colour_wave" => 0.0,
+            "neon" => self.get("glow") + 0.02,
+            "thermal" => self.get("soft") + 0.005,
+            "old_computer" | "ascii" => self.get("size") * 1.5,
             _ if self.kind.group == COLOUR => 0.0,
             _ => return None,
         };

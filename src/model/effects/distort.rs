@@ -119,4 +119,19 @@ pub static ALL: &[EffectKind] = &[
         room: Room::No,
         shader: include_str!("../../render/effects/corner_pin.wgsl"),
     },
+    EffectKind {
+        key: "kaleidoscope",
+        name: "Kaleidoscope",
+        group: GROUP,
+        search: "mirror triangles pattern symmetry trippy psychedelic mandala visuals vj loop",
+        values: &[
+            Value { min: 0.25, ..Value::length("size", "Size", 2.0, 0.8) },
+            Value::number("speed", "Speed", 0.0, 5.0, 1.0),
+            Value::share("edges", "Edges", 0.5),
+            Value::point("centre", "Centre"),
+        ],
+        passes: &[full("tube")],
+        room: Room::Soft(&[("size", 0.5)]),
+        shader: include_str!("../../render/effects/kaleidoscope.wgsl"),
+    },
 ];

@@ -4,6 +4,8 @@ mod bake;
 mod between;
 mod blur;
 mod chain;
+#[cfg(test)]
+mod edit_effects_tests;
 mod effect_file;
 mod follow;
 #[cfg(test)]
