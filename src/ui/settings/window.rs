@@ -4,9 +4,10 @@ use crate::lang;
 use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_cache, prepare_cache};
 use crate::ui::files::Pick;
 use crate::ui::widgets::{big, dropdown, icon_button, icons, main, modal, ring, room, scrolls, window};
+use crate::ui::workspace::Panel;
 use crate::ui::{Action, Editor, Settings, export, fetching, keys, theme, updating};
 use crate::update::{self, Channel, State};
-use eframe::egui::{self, Align, DragValue, Key, Layout, Modifiers, RichText, TextEdit, Ui, vec2};
+use eframe::egui::{self, Align, DragValue, Layout, RichText, TextEdit, Ui, vec2};
 use std::cell::RefCell;
 use std::io::ErrorKind;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -97,9 +98,8 @@ pub struct View {
     was_open: bool,
     saved: Option<Settings>,
     search: String,
-    recording: Option<Action>,
-    /// this action wants a key that another one has
-    conflict: Option<(Action, String, Action)>,
+    recording: Option<Choosing>,
+    conflict: Option<Conflict>,
     cache: Arc<AtomicU64>,
     busy: Arc<AtomicBool>,
     folder: RefCell<Pick>,
@@ -676,59 +676,63 @@ pub(super) const GROUPS: [(Action, &str); 9] = [
     (Action::ShowTones, "Panels and tools"),
 ];
 
+/// a key that is being chosen
+#[derive(Clone, PartialEq, Debug)]
+pub struct Choosing {
+    action: Action,
+    panel: Option<Panel>,
+    /// the key it comes in place of, empty for one more
+    old: String,
+    /// was pressed already, a second stroke may follow
+    first: Option<(String, Instant)>,
+}
+
+/// this key is wanted there, and these have it
+struct Conflict {
+    at: Choosing,
+    key: String,
+    users: Vec<presets::User>,
+    /// back to the default, which takes the other keys of the action away
+    reset: bool,
+}
+
 fn shortcuts(ed: &mut Editor, v: &mut View, words: &str, ui: &mut Ui) {
-    let keys = &mut ed.settings.keys;
-    let fits = |a: Action, keys: &std::collections::BTreeMap<Action, String>| {
-        lang::both(a.info().0).contains(words) || keys::typed_out(keys::bound(keys, a)).to_lowercase().contains(words)
+    let s = &mut ed.settings;
+    let fits = |a: Action, s: &Settings| {
+        let more = s.more_keys.iter().filter(|m| m.action == a).map(|m| &*m.key);
+        let mut keys = [keys::bound(&s.keys, a)].into_iter().chain(more);
+        lang::both(a.info().0).contains(words) || keys.any(|k| keys::typed_out(k).to_lowercase().contains(words))
     };
     if words.is_empty() {
         ui.horizontal(|ui| {
             ui.label(t!("Same keys as in"));
             let all = presets::all();
-            let now = all.iter().find(|p| p.1 == *keys).map_or(t!("My own"), |p| p.0);
+            let now = all.iter().find(|p| p.1 == s.keys && s.more_keys.is_empty()).map_or(t!("My own"), |p| p.0);
             dropdown("preset", 130.0, now).show_ui(ui, |ui| {
                 for (name, map) in &all {
                     if ui.selectable_label(now == *name, *name).clicked() {
-                        *keys = map.clone();
+                        (s.keys, s.more_keys) = (map.clone(), vec![]);
                         v.conflict = None;
                     }
                 }
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.add_space(12.0);
-                if ui.add_enabled(!keys.is_empty(), egui::Button::new(t!("Reset all"))).clicked() {
-                    keys.clear();
+                let own = !s.keys.is_empty() || !s.more_keys.is_empty();
+                if ui.add_enabled(own, egui::Button::new(t!("Reset all"))).clicked() {
+                    s.keys.clear();
+                    s.more_keys.clear();
                     v.conflict = None;
                 }
             });
         });
-    } else if !Action::ALL.iter().any(|&a| fits(a, keys)) {
+    } else if !Action::ALL.iter().any(|&a| fits(a, s)) {
         return;
     } else {
         ui.weak(t!("Shortcuts"));
     }
     ui.add_space(4.0);
-
-    if let Some(a) = v.recording {
-        let (typed, click) = ui.input(|i| {
-            let k = i.events.iter().find_map(|e| keys::typed(e, i.modifiers));
-            (k, i.pointer.any_pressed())
-        });
-        match typed {
-            // Escape gets out, except where Escape is the key to set
-            Some((Modifiers::NONE, Key::Escape)) if a != Action::Deselect => v.recording = None,
-            Some((m, k)) => {
-                let k = keys::write(m, k);
-                match presets::user_of(keys, &k, a) {
-                    Some(other) => v.conflict = Some((a, k, other)),
-                    None => presets::bind(keys, a, &k),
-                }
-                v.recording = None;
-            }
-            None if click => v.recording = None,
-            None => {}
-        }
-    }
+    record(s, v, ui);
 
     // to the window's lower edge, or a list among the found things
     let high = if words.is_empty() { (ui.clip_rect().bottom() - ui.cursor().top() - 4.0).max(200.0) } else { 390.0 };
@@ -737,74 +741,210 @@ fn shortcuts(ed: &mut Editor, v: &mut View, words: &str, ui: &mut Ui) {
             if let Some((_, name)) = GROUPS.iter().find(|g| g.0 == a) {
                 group(ui, Find { words, ..Default::default() }, name);
             }
-            let key = keys::bound(keys, a).to_string();
-            let shown = keys::pretty(&key);
-            if !fits(a, keys) {
+            if !fits(a, s) {
                 continue;
             }
-            let line = egui::Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), 26.0));
-            let near = ui.rect_contains_pointer(line);
-            ui.horizontal(|ui| {
-                ui.set_min_height(26.0);
-                ui.label(a.name());
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.add_space(12.0);
-                    let own = keys.contains_key(&a);
-                    let hint = tf!("Back to {}", keys::pretty(a.info().1));
-                    ui.scope(|ui| {
-                        if !own {
-                            ui.set_invisible();
-                        }
-                        if ui.add(egui::Button::new(t!("Reset")).small()).on_hover_text(hint).clicked() {
-                            match presets::user_of(keys, a.info().1, a) {
-                                Some(other) => v.conflict = Some((a, a.info().1.into(), other)),
-                                None => presets::bind(keys, a, a.info().1),
-                            }
-                        }
-                    });
-                    ui.scope(|ui| {
-                        if key.is_empty() || !near {
-                            ui.set_invisible();
-                        }
-                        if ui.add(egui::Button::new(t!("Remove")).small()).on_hover_text(t!("Leave this action without a key")).clicked() {
-                            keys.insert(a, String::new());
-                            v.conflict = None;
-                        }
-                    });
-                    let text = if v.recording == Some(a) {
-                        let held = keys::held(ui.input(|i| i.modifiers));
-                        RichText::new(if held.is_empty() { t!("Press a key").into() } else { held }).color(theme::KEY)
-                    } else if key.is_empty() {
-                        RichText::new(t!("no key")).weak()
-                    } else {
-                        RichText::new(shown)
-                    };
-                    let b = ui
-                        .add(egui::Button::new(text).min_size(vec2(130.0, theme::ROW)))
-                        .on_hover_text(t!("Click, then press the new key"));
-                    if b.clicked() {
-                        v.recording = Some(a);
-                        v.conflict = None;
-                        // a focused button would react to the space bar
-                        ui.memory_mut(|m| m.surrender_focus(b.id));
-                    }
-                });
-            });
-            if let Some((who, k, other)) = v.conflict.clone().filter(|c| c.0 == a) {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(tf!("{} is used by \"{}\".", keys::pretty(&k), other.name())).color(theme::KEY));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add_space(12.0);
-                        if ui.button(t!("Leave it")).clicked() {
-                            v.conflict = None;
-                        }
-                        if ui.button(t!("Use it here")).on_hover_text(t!("The other action is left without a key")).clicked() {
-                            presets::bind(keys, who, &k);
-                            v.conflict = None;
-                        }
-                    });
-                });
+            let mut all = presets::mine(s, a, None);
+            if all.is_empty() {
+                all.push(String::new());
+            }
+            let mut lines: Vec<(Option<Panel>, String)> = all.into_iter().map(|k| (None, k)).collect();
+            lines.extend(s.more_keys.iter().filter(|m| m.action == a && m.panel.is_some()).map(|m| (m.panel, m.key.clone())));
+            // a new one gets its line while it is pressed
+            let new = [v.recording.as_ref(), v.conflict.as_ref().map(|c| &c.at)];
+            if let Some(c) = new.into_iter().flatten().find(|c| c.action == a && !lines.iter().any(|l| (l.0, &l.1) == (c.panel, &c.old))) {
+                lines.push((c.panel, c.old.clone()));
+            }
+            for (i, (panel, key)) in lines.into_iter().enumerate() {
+                shortcut(s, v, ui, (a, panel), &key, i == 0);
             }
         }
     });
+}
+
+/// What is pressed goes to the action that waits for it.
+fn record(s: &mut Settings, v: &mut View, ui: &Ui) {
+    let Some(c) = &mut v.recording else { return };
+    let (typed, click) = ui.input(|i| {
+        let stroke = |e| keys::typed(e, i.modifiers).map(|(m, k)| keys::write(m, k)).or_else(|| keys::clicked(e, i));
+        let held = |e: &&egui::Event| matches!(e, egui::Event::Key { repeat: true, .. });
+        (i.events.iter().filter(|e| !held(e)).find_map(stroke), i.pointer.primary_pressed() || i.pointer.secondary_pressed())
+    });
+    let key = match (typed, c.first.take()) {
+        // Escape gets out, except where Escape is the key to set
+        (Some(k), first) if k == "Escape" && (first.is_some() || c.action != Action::Deselect) => return v.recording = None,
+        (Some(k), _) if k == "Escape" => k,
+        (Some(k), Some((first, _))) => format!("{first}, {k}"),
+        (Some(k), None) => {
+            c.first = Some((k, Instant::now()));
+            return ui.ctx().request_repaint_after(keys::PAUSE);
+        }
+        (None, Some((first, at))) if click || at.elapsed() >= keys::PAUSE => first,
+        (None, Some(first)) => {
+            ui.ctx().request_repaint_after(keys::PAUSE.saturating_sub(first.1.elapsed()));
+            c.first = Some(first);
+            return;
+        }
+        (None, None) if click => return v.recording = None,
+        (None, None) => return,
+    };
+    let at = v.recording.take().unwrap();
+    let users = if key == at.old { vec![] } else { presets::users(s, at.action, at.panel, &key) };
+    if users.is_empty() {
+        presets::change(s, at.action, at.panel, &at.old, &key);
+    } else {
+        v.conflict = Some(Conflict { at, key, users, reset: false });
+    }
+}
+
+/// One key of an action. The first line has the name, the others say what they are for.
+fn shortcut(s: &mut Settings, v: &mut View, ui: &mut Ui, (a, panel): (Action, Option<Panel>), key: &str, first: bool) {
+    let line = egui::Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), 26.0));
+    let near = ui.rect_contains_pointer(line);
+    let here = Choosing { action: a, panel, old: key.into(), first: None };
+    ui.horizontal(|ui| {
+        ui.set_min_height(26.0);
+        if first {
+            ui.label(a.name());
+        } else {
+            ui.add_space(18.0);
+            ui.label(RichText::new(panel.map_or(t!("or"), |p| t!(p.name()))).color(theme::DIM));
+        }
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.add_space(12.0);
+            let own = first && (s.keys.contains_key(&a) || s.more_keys.iter().any(|m| m.action == a));
+            let hint = match a.info().1 {
+                "" => t!("Back to no key").into(),
+                k => tf!("Back to {}", keys::pretty(k)),
+            };
+            ui.scope(|ui| {
+                if !own {
+                    ui.set_invisible();
+                }
+                if ui.add(egui::Button::new(t!("Reset")).small()).on_hover_text(hint).clicked() {
+                    let key = a.info().1.to_string();
+                    let mut alone = s.clone();
+                    presets::reset(&mut alone, a);
+                    let users = if key.is_empty() { vec![] } else { presets::users(&alone, a, None, &key) };
+                    if users.is_empty() {
+                        *s = alone;
+                        v.conflict = None;
+                    } else {
+                        v.conflict = Some(Conflict { at: here.clone(), key, users, reset: true });
+                    }
+                }
+            });
+            ui.scope(|ui| {
+                if key.is_empty() || !near {
+                    ui.set_invisible();
+                }
+                let hint = if first { t!("Leave this action without a key") } else { t!("Take this key away") };
+                if ui.add(egui::Button::new(t!("Remove")).small()).on_hover_text(hint).clicked() {
+                    presets::change(s, a, panel, key, "");
+                    v.conflict = None;
+                }
+            });
+            ui.scope(|ui| {
+                if !first {
+                    ui.set_invisible();
+                }
+                let b = icon_button(ui, icons::PLUS, None, "Another key for this action");
+                egui::Popup::menu(&b).show(|ui| {
+                    let mut add = |panel| {
+                        v.recording = Some(Choosing { action: a, panel, old: String::new(), first: None });
+                        v.conflict = None;
+                    };
+                    if ui.button(t!("One more key")).clicked() {
+                        add(None);
+                    }
+                    ui.separator();
+                    ui.weak(t!("Another key in one panel"));
+                    for (p, name) in Panel::ALL {
+                        if ui.button(t!(name)).clicked() {
+                            add(Some(p));
+                        }
+                    }
+                });
+            });
+            let text = match v.recording.as_ref().filter(|c| (c.action, c.panel, &*c.old) == (a, panel, key)) {
+                Some(Choosing { first: Some((k, _)), .. }) => RichText::new(keys::pretty(k) + ", ...").color(theme::KEY),
+                Some(_) => {
+                    let held = keys::held(ui.input(|i| i.modifiers));
+                    RichText::new(if held.is_empty() { t!("Press a key").into() } else { held }).color(theme::KEY)
+                }
+                None if key.is_empty() => RichText::new(t!("no key")).weak(),
+                None => RichText::new(keys::pretty(key)),
+            };
+            let b = ui
+                .add(egui::Button::new(text).min_size(vec2(130.0, theme::ROW)))
+                .on_hover_text(t!("Click, then press the new key. Two keys after each other or a button of the mouse work too"));
+            if b.clicked() {
+                v.recording = Some(here.clone());
+                v.conflict = None;
+                // a focused button would react to the space bar
+                ui.memory_mut(|m| m.surrender_focus(b.id));
+            }
+        });
+    });
+    if v.conflict.as_ref().is_some_and(|c| c.at == here) {
+        conflict(s, v, ui);
+    } else if !key.is_empty() {
+        for n in presets::notes(s, a, panel, key) {
+            let key = keys::pretty(key);
+            let (text, color) = match n {
+                presets::Note::Lost(b, None) => (tf!("{key} is used by \"{}\".", b.name()), theme::KEY),
+                presets::Note::Lost(b, Some(p)) => (tf!("In the panel {} {key} is \"{}\".", t!(p.name()), b.name()), theme::DIM),
+                presets::Note::Waits(k, b, _) => {
+                    let long = keys::pretty(k);
+                    (tf!("Waits a moment, because {key}, {long} is \"{}\".", b.name()), theme::KEY)
+                }
+                presets::Note::Before(b) => (tf!("Elsewhere {key} is \"{}\".", b.name()), theme::DIM),
+            };
+            ui.horizontal(|ui| {
+                ui.add_space(18.0);
+                ui.label(RichText::new(text).color(color));
+            });
+        }
+    }
+}
+
+fn conflict(s: &mut Settings, v: &mut View, ui: &mut Ui) {
+    let Some(c) = &v.conflict else { return };
+    for u in &c.users {
+        let (key, other, name) = (keys::pretty(&c.key), keys::pretty(&u.key), u.action.name());
+        let mut text = if c.key == u.key {
+            tf!("{key} is used by \"{}\".", name)
+        } else if c.key.len() > u.key.len() {
+            tf!("{key} begins with {other}, which is \"{name}\".")
+        } else {
+            tf!("{other} for \"{name}\" begins with {key}.")
+        };
+        if let Some(p) = u.panel.filter(|_| u.panel != c.at.panel) {
+            text += &format!(" ({})", t!(p.name()));
+        }
+        ui.add(egui::Label::new(RichText::new(text).color(theme::KEY)).wrap());
+    }
+    let (mut done, mut taken) = (false, false);
+    ui.with_layout(Layout::right_to_left(Align::Center).with_main_wrap(false), |ui| {
+        ui.set_max_height(theme::BAR);
+        ui.add_space(12.0);
+        done |= ui.button(t!("Leave it")).clicked();
+        if c.users.iter().all(|u| u.key != c.key)
+            && ui.button(t!("Keep both")).on_hover_text(t!("The shorter one then waits a moment for a second key")).clicked()
+        {
+            (done, taken) = (true, true);
+        }
+        if ui.button(t!("Use it here")).on_hover_text(t!("The other action is left without a key")).clicked() {
+            presets::take(s, &c.users);
+            (done, taken) = (true, true);
+        }
+    });
+    if taken && c.reset {
+        presets::reset(s, c.at.action);
+    } else if taken {
+        presets::change(s, c.at.action, c.at.panel, &c.at.old, &c.key);
+    }
+    if done {
+        v.conflict = None;
+    }
 }

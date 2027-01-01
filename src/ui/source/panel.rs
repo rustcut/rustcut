@@ -2,6 +2,7 @@
 use super::bar;
 use crate::model::*;
 use crate::ui::widgets::{self, choice, drop_frame, icon_button, icons, name_field, play_at, seen, tip};
+use crate::ui::workspace::Panel;
 use crate::ui::{Action, Editor, keys, theme};
 use eframe::egui::{self, Align, Color32, CursorIcon, Layout, Popup, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use eframe::egui_wgpu;
@@ -138,14 +139,14 @@ fn button(ed: &mut Editor, ui: &mut Ui, name: &str, a: Action) {
 
 fn icon(ed: &mut Editor, ui: &mut Ui, sign: &str, a: Action, hint: &str) {
     let r = icon_button(ui, sign, None, hint);
-    let key = keys::pretty(keys::bound(&ed.settings.keys, a));
+    let key = keys::pretty(keys::key_of(&ed.settings, a, &[Panel::Source]));
     if r.on_hover_text(format!("{} ({key})", t!(hint))).clicked() {
         ed.act(a);
     }
 }
 
 fn mark(ed: &mut Editor, ui: &mut Ui, name: &str, hint: &str, a: Action, on: bool) {
-    let key = keys::pretty(keys::bound(&ed.settings.keys, a));
+    let key = keys::pretty(keys::key_of(&ed.settings, a, &[Panel::Source]));
     if ui.add_enabled(on, egui::Button::new(crate::lang::text_in("source", name))).on_hover_text(format!("{} ({key})", t!(hint))).clicked()
     {
         ed.act(a);
@@ -272,7 +273,7 @@ fn keep(ed: &mut Editor, ui: &mut Ui) {
 
 fn more(ed: &mut Editor, ui: &mut Ui, m: &Media, hidden: &Hidden) {
     let mut item = |ui: &mut Ui, name: &str, a: Action| {
-        if ui.add(egui::Button::new(name).shortcut_text(keys::pretty(keys::bound(&ed.settings.keys, a)))).clicked() {
+        if ui.add(egui::Button::new(name).shortcut_text(keys::pretty(keys::key_of(&ed.settings, a, &[Panel::Source])))).clicked() {
             ed.source_focus = true;
             ed.act(a);
             ui.close();

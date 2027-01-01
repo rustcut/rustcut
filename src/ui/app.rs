@@ -248,9 +248,12 @@ impl App {
             let part = ed.export.progress().map(|p| Doing::Exporting((p * 100.0) as u8));
             Now { doing: part.unwrap_or(self.space.doing()), video: ed.p.fps.secs(ed.p.duration()) }
         }));
-        ed.tutorial_keys();
-        super::transcript::keys(ed, &ctx);
-        for a in keys::pressed(&ctx, &ed.settings.keys) {
+        // the second stroke of a sequence is nobody else's
+        if ed.strokes.is_none() {
+            ed.tutorial_keys();
+            super::transcript::keys(ed, &ctx);
+        }
+        for a in keys::pressed(ed, &ctx) {
             ed.act(a);
         }
         ed.dropped = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
@@ -308,7 +311,7 @@ impl App {
         trouble::no_ffmpeg(ed, &ctx);
         tutorial::show(ed, &ctx);
 
-        let mut up = 14.0;
+        let mut up = 14.0 + super::strokes::high(ed, &ctx);
         for (text, bad, at) in &ed.toasts.clone() {
             // each has its own, or a new one gets the width of the one that was there before
             let area = egui::Area::new(egui::Id::unique(("toast", at, text))).order(egui::Order::Tooltip);

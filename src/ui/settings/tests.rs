@@ -212,3 +212,71 @@ fn the_system_keeps_a_secret() {
     real::forget(name);
     assert_eq!(real::open(name, "00"), Err(Gone::Strange));
 }
+
+#[test]
+fn more_keys_are_beside_those_older_versions_read() {
+    use Action::{Marker, Redo, Split, Undo};
+    let mut s = Settings::default();
+    let time = Some(crate::ui::workspace::Panel::Timeline);
+    presets::change(&mut s, Split, None, Split.info().1, "G, M");
+    presets::change(&mut s, Marker, time, "", "Extra1");
+    presets::change(&mut s, Undo, None, "", "F9");
+    assert_eq!((keys::bound(&s.keys, Split), s.keys.len()), ("", 1), "an older one has no key for it, and not a wrong one");
+    assert_eq!(
+        (presets::mine(&s, Split, None), presets::mine(&s, Undo, None)),
+        (vec!["G, M".to_string()], vec!["Ctrl+Z".into(), "F9".into()])
+    );
+    assert_eq!(read(&serde_json::to_string_pretty(&s).unwrap()), (s.clone(), true));
+    // a plain key goes where it can be read by all
+    presets::change(&mut s, Split, None, "", "S");
+    assert_eq!((keys::bound(&s.keys, Split), presets::mine(&s, Split, None).len()), ("S", 2));
+    presets::change(&mut s, Undo, None, "Ctrl+Z", "");
+    assert_eq!(presets::mine(&s, Undo, None), ["F9"]);
+    [Split, Marker, Undo].iter().for_each(|a| presets::reset(&mut s, *a));
+    assert_eq!(s, Settings::default());
+
+    let (r, whole) = read(
+        r#"{"keys": {"Split": "S"}, "more_keys": [{"action": "Fly", "key": "F"}, 3, {"action": "Undo", "key": "F+G"},
+        {"action": "Undo", "panel": "Kitchen", "key": "F9"}, {"action": "Redo", "panel": "Source", "key": "Shift+Ctrl+F9"}]}"#,
+    );
+    assert!(whole && r.keys.len() == 1);
+    assert_eq!(r.more_keys, [keys::More { action: Redo, panel: Some(crate::ui::workspace::Panel::Source), key: "Ctrl+Shift+F9".into() }]);
+}
+
+#[test]
+fn a_key_in_the_way_is_found_before_it_is_set() {
+    use crate::ui::workspace::Panel::{Source, Timeline};
+    use Action::{Camera1, Camera2, Camera3, Marker, Save, Split, Undo};
+    use presets::{Note, User, change, notes, users};
+    let mut s = Settings::default();
+    let who = |s: &Settings, a, panel, key| users(s, a, panel, key).into_iter().map(|u| (u.action, u.panel, u.key)).collect::<Vec<_>>();
+    assert_eq!(who(&s, Split, None, "1"), [(Camera1, None, "1".into())]);
+    assert_eq!(who(&s, Split, None, "1, 2"), [(Camera1, None, "1".into())]);
+    // the same key in one panel is what panels are for, half of a sequence is not
+    assert_eq!(who(&s, Split, Some(Timeline), "1"), []);
+    assert_eq!(who(&s, Split, Some(Timeline), "1, 2"), [(Camera1, None, "1".into())]);
+
+    change(&mut s, Split, Some(Timeline), "", "1");
+    assert_eq!(who(&s, Marker, Some(Timeline), "1"), [(Split, Some(Timeline), "1".into())]);
+    assert_eq!(who(&s, Marker, Some(Source), "1"), []);
+    assert_eq!(notes(&s, Split, Some(Timeline), "1"), [Note::Before(Camera1)]);
+    assert_eq!(notes(&s, Camera1, None, "1"), [Note::Lost(Split, Some(Timeline))]);
+
+    change(&mut s, Marker, Some(Source), "", "2, M");
+    assert_eq!(notes(&s, Camera2, None, "2"), [Note::Waits("M", Marker, Some(Source))]);
+    change(&mut s, Undo, None, "", "3, M");
+    assert_eq!(notes(&s, Camera3, None, "3"), [Note::Waits("M", Undo, None)]);
+    assert!(notes(&s, Undo, None, "3, M").is_empty());
+
+    let all = users(&s, Save, None, "3");
+    assert_eq!(all.iter().map(|u: &User| u.action).collect::<Vec<_>>(), [Undo, Camera3]);
+    presets::take(&mut s, &all);
+    change(&mut s, Save, None, "", "3");
+    assert!(users(&s, Save, None, "3").is_empty() && presets::mine(&s, Undo, None) == ["Ctrl+Z"]);
+    // nothing is in the way with the defaults
+    let s = Settings::default();
+    for &a in Action::ALL {
+        let k = keys::bound(&s.keys, a);
+        assert!(k.is_empty() || users(&s, a, None, k).is_empty() && notes(&s, a, None, k).is_empty(), "{a:?}");
+    }
+}

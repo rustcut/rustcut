@@ -128,6 +128,11 @@ impl View {
         out
     }
 
+    /// clicked last and still there
+    pub fn in_use(&self, ctx: &egui::Context) -> bool {
+        self.focus && self.drawn + 1 >= ctx.cumulative_pass_nr()
+    }
+
     /// what a command does here, false when it is not for keyframes
     fn act(&mut self, ed: &mut Editor, a: Action) -> bool {
         match a {
@@ -241,7 +246,7 @@ impl Editor {
             }
             keys && (v.clips.is_empty() || v.act(self, a))
         } else {
-            v.focus && v.drawn + 1 >= self.ctx.cumulative_pass_nr() && v.act(self, a)
+            v.in_use(&self.ctx) && v.act(self, a)
         };
         self.keys = v;
         used

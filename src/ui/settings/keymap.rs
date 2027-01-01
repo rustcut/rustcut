@@ -4,7 +4,8 @@ use crate::ui::{Action, keys};
 /// A custom shortcut takes precedence over a new default, as in keys::pressed.
 pub(super) fn bound(settings: &Settings, a: Action) -> &str {
     let k = keys::bound(&settings.keys, a);
-    if !settings.keys.contains_key(&a) && settings.keys.values().any(|other| other == k) { "" } else { k }
+    let chosen = |k| settings.keys.values().any(|o| o == k) || settings.more_keys.iter().any(|m| m.panel.is_none() && m.key == k);
+    if !settings.keys.contains_key(&a) && chosen(k) { "" } else { k }
 }
 
 /// Plain text for printing in a fixed-width font, without the icon font of the window.
@@ -14,25 +15,29 @@ pub(super) fn printable(settings: &Settings) -> String {
     for &a in Action::ALL {
         let key = bound(settings, a);
         let mark = if key == a.info().1 { " " } else { "*" };
-        let label = match keys::parse(key) {
-            Some(k) => {
-                // stays English: these are the names in settings files
-                let modifiers = keys::held(k.modifiers).replace("Ctrl", keys::CTRL).replace("Alt", keys::ALT);
-                modifiers + &keys::pretty(k.logical_key.name())
-            }
-            None => t!("no key").to_string(),
-        };
-        width = width.max(label.chars().count());
-        rows.push((a, mark, label));
+        let more: Vec<_> = settings.more_keys.iter().filter(|m| m.action == a && !keys::spelled(&m.key).is_empty()).collect();
+        let label = keys::spelled(key);
+        let main = if label.is_empty() { t!("no key").to_string() } else { label };
+        // one that only has keys older versions can not read
+        let none = keys::parse(key).is_none() && more.iter().any(|m| m.panel.is_none());
+        let all = (!none).then(|| (mark, main, a.name().to_string())).into_iter();
+        let all = all.chain(more.iter().map(|m| {
+            let place = m.panel.map_or(String::new(), |p| format!(" ({})", t!(p.name())));
+            ("*", keys::spelled(&m.key), a.name().to_string() + &place)
+        }));
+        for (i, (mark, label, name)) in all.enumerate() {
+            width = width.max(label.chars().count());
+            rows.push((a, i == 0, mark, label, name));
+        }
     }
 
     // stays English: the labels are translated separately
     let mut text = format!("rustcut — {}     * {}\n", t!("Shortcuts"), t!("My own"));
-    for (a, mark, label) in rows {
-        if let Some((_, name)) = GROUPS.iter().find(|g| g.0 == a) {
+    for (a, first, mark, label, what) in rows {
+        if let Some((_, name)) = GROUPS.iter().find(|g| first && g.0 == a) {
             text += &format!("\n[{}]\n", t!(name));
         }
-        text += &format!("{mark} {label:<width$}  {}\n", a.name());
+        text += &format!("{mark} {label:<width$}  {what}\n");
     }
     text
 }
@@ -61,4 +66,21 @@ fn printed_shortcuts_follow_the_groups_and_current_keys() {
         }
     }
     assert_eq!(lines.next(), None);
+}
+
+#[test]
+fn sequences_and_panels_are_printed() {
+    let mut s = super::Settings::default();
+    let time = Some(crate::ui::workspace::Panel::Timeline);
+    super::presets::change(&mut s, Action::Split, None, Action::Split.info().1, "Ctrl+K, S");
+    super::presets::change(&mut s, Action::Split, time, "", "Extra1");
+    let text = printable(&s);
+    let lines: Vec<String> =
+        text.lines().filter(|l| l.contains(" Split")).map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect();
+    let ctrl = keys::CTRL;
+    assert!(
+        lines.contains(&format!("* {ctrl}+K, S Split at playhead")) && lines.contains(&"* Mouse back Split at playhead (Timeline)".into()),
+        "{lines:?}"
+    );
+    assert_eq!(text.matches("[Clips]").count(), 1);
 }

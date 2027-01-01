@@ -16,10 +16,16 @@ fn shortcut(k: &str) -> bool {
     if k.is_empty() {
         return true;
     }
-    // Require one key the editor can actually receive, in its canonical form.
+    // one key the editor can actually receive, as it writes it
     let Some(s) = keys::parse(k) else { return false };
     let event = egui::Event::Key { key: s.logical_key, physical_key: None, pressed: true, repeat: false, modifiers: s.modifiers };
     keys::typed(&event, s.modifiers).is_some_and(|(m, key)| keys::write(m, key) == k)
+}
+
+/// The same for what stands in `Settings::more_keys`.
+fn possible(k: &str) -> bool {
+    let button = |k: &str| keys::parse(k).is_none() && keys::clean(k).as_deref() == Some(k);
+    keys::clean(k).as_deref() == Some(k) && k.split(", ").all(|k| shortcut(k) || button(k))
 }
 
 pub(super) fn export(s: &Settings) -> String {
@@ -37,6 +43,7 @@ pub(super) fn export(s: &Settings) -> String {
     let mut file = json!({
         "rustcut_settings": 1,
         "keys": keys,
+        "more_keys": s.more_keys.iter().filter(|m| possible(&m.key)).collect::<Vec<_>>(),
         "start_page": s.start_page, "ui_scale": s.ui_scale, "accent": s.accent, "look": s.look, "toolbar": s.toolbar, "density": s.density, "snow": s.snow,
         "one_click": s.one_click, "drop_empty_tracks": s.drop_empty_tracks, "transition": s.transition,
         "autosave_secs": s.autosave_secs, "undo_steps": s.undo_steps,
@@ -65,7 +72,8 @@ fn shortcuts(s: &mut Settings, file: &Value) -> bool {
         let mut conflicts = BTreeSet::new();
         for &a in Action::ALL {
             let k = next.get(&a).copied().unwrap_or_else(|| keys::bound(&s.keys, a));
-            if !k.is_empty() && !seen.insert(k) {
+            let more = |m: &keys::More| m.action != a && m.panel.is_none() && m.key == k;
+            if !k.is_empty() && (!seen.insert(k) || s.more_keys.iter().any(more)) {
                 conflicts.insert(k);
             }
         }
@@ -87,7 +95,17 @@ fn shortcuts(s: &mut Settings, file: &Value) -> bool {
 
 /// Like a local read, take each field separately. Keep the current value where a local read would fall back.
 fn apply(s: &mut Settings, file: &Value) -> bool {
-    let mut any = shortcuts(s, &file["keys"]);
+    let more = super::known_more(file["more_keys"].clone()).ok();
+    if more.is_some() {
+        s.more_keys.clear();
+    }
+    let mut any = shortcuts(s, &file["keys"]) || more.is_some();
+    for m in more.into_iter().flatten().filter(|m| possible(&m.key)) {
+        let same = |u: &super::presets::User| u.key == m.key && u.panel == m.panel;
+        if !super::presets::users(s, m.action, m.panel, &m.key).iter().any(same) && !s.more_keys.contains(&m) {
+            s.more_keys.push(m);
+        }
+    }
     macro_rules! take {
         ($name:ident $(.$field:ident)? $(, $check:expr)?) => {
             if let Ok(value) = serde_json::from_value(file[stringify!($name)]$([stringify!($field)])?.clone())
@@ -145,15 +163,18 @@ pub(super) fn merge(s: &mut Settings, file: &Value, path: &Path) -> Result<bool,
     if new == *s {
         return Ok(false);
     }
-    let changed = new.keys != s.keys;
+    let changed = (&new.keys, &new.more_keys) != (&s.keys, &s.more_keys);
     new.save_to(path, |there, combined| {
         if changed {
             // An old shortcut can shadow a newer default. Check only bindings this write changes, including restored defaults.
             let before = super::known_keys(there["keys"].clone()).unwrap_or_default();
             let keys = super::known_keys(combined["keys"].clone()).unwrap_or_default();
-            if Action::ALL
-                .iter()
-                .any(|&a| before.get(&a) != keys.get(&a) && super::presets::user_of(&keys, keys::bound(&keys, a), a).is_some())
+            let more = |v: &Value| super::known_more(v["more_keys"].clone()).unwrap_or_default();
+            let old = more(there);
+            let all = Settings { keys, more_keys: more(combined), ..Default::default() };
+            let taken = |a, panel, key: &str| super::presets::users(&all, a, panel, key).iter().any(|u| u.panel == panel && u.key == key);
+            if Action::ALL.iter().any(|&a| before.get(&a) != all.keys.get(&a) && taken(a, None, keys::bound(&all.keys, a)))
+                || all.more_keys.iter().any(|m| !old.contains(m) && taken(m.action, m.panel, &m.key))
             {
                 return Err(std::io::Error::other(t!("Shortcut conflict with another window. Reopen rustcut and try again.")));
             }
@@ -365,5 +386,27 @@ mod tests {
         assert_eq!(super::super::read(&std::fs::read_to_string(&path).unwrap()).0, other);
         assert!(!apply(&mut s, &json!({"password": "no", "keys":{"Split":"Ctrl+Z"}})));
         clear(&d);
+    }
+
+    #[test]
+    fn sequences_and_panels_travel_too() {
+        use crate::ui::workspace::Panel;
+        let more = |action, panel, key: &str| keys::More { action, panel, key: key.into() };
+        let mut source = Settings::default();
+        source.keys.insert(Action::Split, "".into());
+        source.more_keys = vec![more(Action::Split, None, "G, M"), more(Action::Marker, Some(Panel::Timeline), "Extra1")];
+        let file: Value = serde_json::from_str(&export(&source)).unwrap();
+        let mut s = Settings { more_keys: vec![more(Action::Undo, None, "F9")], ..Default::default() };
+        assert!(apply(&mut s, &file));
+        assert_eq!((&s.keys, &s.more_keys), (&source.keys, &source.more_keys));
+        // a file of an older version has none and leaves them, but takes no key from them
+        s.more_keys.push(more(Action::Undo, None, "F9"));
+        apply(&mut s, &json!({"keys": {"Play": "F9", "Stop": "F10"}}));
+        assert_eq!((keys::bound(&s.keys, Action::Play), keys::bound(&s.keys, Action::Stop), s.more_keys.len()), ("Space", "F10", 3));
+        // one key twice in a file: the first one has it
+        let two =
+            json!({"more_keys": [{"action": "Undo", "key": "F8"}, {"action": "Redo", "key": "F8"}, {"action": "Redo", "key": "F10"}]});
+        apply(&mut s, &two);
+        assert_eq!(s.more_keys, [more(Action::Undo, None, "F8")]);
     }
 }

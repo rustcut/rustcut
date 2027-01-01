@@ -239,9 +239,10 @@ const SMALL: [&str; 2] = ["picture in picture pip facecam", "layout"];
 /// everything there is, `settings` as `settings::all` says it
 fn everything(ed: &mut Editor, settings: Vec<(Section, String, String)>) -> Vec<Entry> {
     let mut out: Vec<Entry> = panels().collect();
+    let at = ed.in_use();
     for &a in Action::ALL.iter().filter(|a| **a != Action::Search) {
-        let key = keys::bound(&ed.settings.keys, a);
-        out.push(Entry::new(What::Run(a), a.info().0, &[a.words(), &keys::typed_out(key)], &keys::pretty(key)));
+        let all: Vec<String> = keys::of(&ed.settings, a, &at).map(|k| keys::typed_out(k.1)).collect();
+        out.push(Entry::new(What::Run(a), a.info().0, &[a.words(), &all.join(" ")], &ed.key(a)));
     }
     out.extend(timeline(&ed.p));
     for m in &ed.p.media {
@@ -557,8 +558,8 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         s = Search { seen: false, ..old };
     }
     // the key that opened it closes it
-    let own = keys::bound(&ed.settings.keys, Action::Search).to_string();
-    let again = |e: &egui::Event, m| keys::typed(e, m).is_some_and(|(m, k)| !own.is_empty() && keys::write(m, k) == own);
+    let own: Vec<&str> = keys::of(&ed.settings, Action::Search, &[]).map(|k| k.1).collect();
+    let again = |e: &egui::Event, m| keys::typed(e, m).is_some_and(|(m, k)| own.contains(&&*keys::write(m, k)));
     let mut close = s.seen && ctx.input(|i| i.events.iter().any(|e| again(e, i.modifiers)));
     let take = |m, key| ctx.input_mut(|i| i.count_and_consume_key(m, key)) as i64;
     let none = Modifiers::NONE;

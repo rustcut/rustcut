@@ -1,7 +1,7 @@
 use crate::model::*;
 use crate::ui::tracing::Then;
 use crate::ui::workspace::Panel;
-use crate::ui::{Ask, Editor, keys, theme};
+use crate::ui::{Ask, Editor, theme};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -687,7 +687,7 @@ impl Editor {
             }
             Action::Lift | Action::Extract => {
                 let Some(range) = self.p.range else {
-                    let key = |a| keys::pretty(keys::bound(&self.settings.keys, a));
+                    let key = |a| self.key(a);
                     let (from, to) = (key(Action::RangeIn), key(Action::RangeOut));
                     return self.say(tf!("Mark a range first: {from} where it starts, {to} where it ends"));
                 };
