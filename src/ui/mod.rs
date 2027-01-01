@@ -51,6 +51,7 @@ mod snow;
 mod source;
 mod spectrum;
 mod speech;
+mod speech_files;
 mod spelling;
 mod templates;
 #[cfg(test)]

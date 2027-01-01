@@ -7,7 +7,7 @@ use crate::speech::{self, LANGUAGES, MODELS, Order, Progress, Who};
 use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, big, choice, clock, dropdown, main, under, window};
 use crate::ui::workspace::Panel;
-use crate::ui::{Editor, Msg, captions, fetching, theme};
+use crate::ui::{Editor, Msg, captions, fetching, speech_files, theme};
 use eframe::egui::{self, AtomExt, Rect, RichText, ScrollArea, Sense, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -48,6 +48,7 @@ pub struct State {
     wanted: bool,
     find: String,
     run: Option<Run>,
+    pub files: speech_files::State,
 }
 
 struct Run {
@@ -78,6 +79,7 @@ impl State {
     /// another project is opened
     pub fn forget(&mut self) {
         self.run.iter().for_each(|r| r.prog.stop.store(true, Ordering::Relaxed));
+        self.files.stop();
         *self = Default::default();
     }
     pub fn part(&self) -> Option<f32> {
@@ -89,9 +91,14 @@ impl State {
 pub fn progress(ed: &mut Editor, ui: &mut Ui) {
     let captions = ed.speech.part().filter(|_| !ed.speech.open).map(|p| (p, t!("Writes captions from speech. Click to see more")));
     let words = ed.transcript.part().map(|p| (p, t!("Speech recognition for the transcript. Click to see more")));
-    for (i, (part, hint)) in [captions, words].into_iter().enumerate().filter_map(|(i, x)| Some((i, x?))) {
+    let files = ed.speech.files.part().map(|p| (p, t!("Speech recognition for your files. Click to see more")));
+    for (i, (part, hint)) in [captions, words, files].into_iter().enumerate().filter_map(|(i, x)| Some((i, x?))) {
         if ui.add(big(&tf!("Listening {:.0}%", (part * 100.0).floor()))).on_hover_text(hint).clicked() {
-            if i == 0 { ed.speech.open = true } else { ed.show_panel = Some(Panel::Transcript) }
+            match i {
+                0 => ed.speech.open = true,
+                1 => ed.show_panel = Some(Panel::Transcript),
+                _ => speech_files::open(ed),
+            }
         }
         ui.ctx().request_repaint_after(Duration::from_millis(500));
     }
@@ -138,6 +145,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     });
     st.open &= open;
     ed.speech = st;
+    speech_files::show(ed, ctx);
 }
 
 /// a name on the left, and the room beside it

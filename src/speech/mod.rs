@@ -162,14 +162,20 @@ impl Progress {
     }
 }
 
+fn named(name: &str) -> bool {
+    ["music", "song", "музык", "песн"].iter().any(|w| name.to_lowercase().contains(w))
+}
+fn is_song(m: &Media) -> bool {
+    !m.video && !m.is_line() && (!m.beats.at.is_empty() || named(&m.name))
+}
+
 /// Which tracks somebody speaks on, as far as one can tell without listening: all that are heard, but no music. Music is what is
 /// lowered under others, what has beats and what is called so.
 pub fn speaks(p: &Project) -> BTreeSet<usize> {
     let sounds = |t: &Track| p.hears(t) && t.clips.iter().any(|c| p.sounds(c));
     let all: BTreeSet<usize> = (0..p.tracks.len()).filter(|&i| sounds(&p.tracks[i])).collect();
     let voices: BTreeSet<Id> = p.strips().flat_map(|t| t.duck.by.iter().copied()).collect();
-    let named = |name: &str| ["music", "song", "музык", "песн"].iter().any(|w| name.to_lowercase().contains(w));
-    let song = |c: &Clip| p.media_of(c).is_some_and(|m| !m.video && !m.is_line() && (!m.beats.at.is_empty() || named(&m.name)));
+    let song = |c: &Clip| p.media_of(c).is_some_and(is_song);
     let music = |i: &usize| {
         let t = &p.tracks[*i];
         let lowered = !t.duck.by.is_empty() || named(&t.name);
@@ -295,6 +301,28 @@ pub fn unheard(p: &Project, again: bool) -> Vec<Voice> {
     }
     let mut out = vec![];
     look(p, again, &mut BTreeSet::new(), &mut out);
+    out
+}
+
+/// The same for every timeline and for files that are on none. Left out are songs, what comes from a library of sounds, and files
+/// on a timeline where nobody seems to speak in them.
+pub fn unheard_files(p: &Project) -> Vec<Voice> {
+    let mut out = unheard(p, false);
+    let mut used: BTreeSet<Id> = BTreeSet::new();
+    let others = p.media.iter().filter(|m| m.is_line() && m.id != p.open).map(|m| m.id);
+    for id in [p.open].into_iter().chain(others) {
+        let mut q = p.clone();
+        q.open_line(id);
+        unheard(&q, false).into_iter().for_each(|v| {
+            if !out.contains(&v) {
+                out.push(v)
+            }
+        });
+        used.extend(q.tracks.iter().flat_map(|t| &t.clips).filter_map(|c| q.media_of(c)).map(|m| m.id));
+    }
+    let new = |m: &&Media| m.audio && m.talks.is_empty() && !m.is_line() && !is_song(m) && m.credit.is_none() && !used.contains(&m.id);
+    out.extend(p.media.iter().filter(new).map(|m| (m.id, 0, Channel::Both)));
+    out.retain(|v| p.media(v.0).is_some_and(|m| m.path.is_file()));
     out
 }
 

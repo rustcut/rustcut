@@ -141,6 +141,8 @@ pub struct Editor {
     pub settings_view: crate::ui::settings::View,
     /// open while there is one
     pub search: Option<crate::ui::search::Search>,
+    /// the one that found a sentence last, so its key and Enter go on from there
+    pub quoted: Option<crate::ui::search::Search>,
     pub music: crate::ui::music::State,
     pub record: crate::ui::record::State,
     pub lines: crate::ui::lines::State,
@@ -317,6 +319,7 @@ impl Editor {
             tutorial: Default::default(),
             settings_view: Default::default(),
             search: None,
+            quoted: None,
             music: Default::default(),
             record: Default::default(),
             lines: Default::default(),
@@ -607,11 +610,11 @@ impl Editor {
             // the project
             trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
-            multicam,
+            multicam, quoted,
         } = self;
         (*typing, *picked) = Default::default();
         (*writing, *at_rest) = (None, None);
-        *folder = 0;
+        (*folder, *quoted) = (0, None);
         (*trial, *pasting, *skim, *pipette, *source, *lit, *scenes, viewer.expect) = (None, None, None, None, None, None, None, None);
         [tried, focus_text, focus_name, cropping, start_crop, capture].into_iter().for_each(|on| *on = false);
         (*music, *lines, *captions, *loud, *tracing) = Default::default();

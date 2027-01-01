@@ -175,6 +175,25 @@ fn whole_files_are_heard_once() {
     assert_eq!(unheard(&s.p, false), [(two, 0, Channel::Left)]);
 }
 
+#[test]
+fn files_on_no_timeline_can_be_heard_too() {
+    let mut s = Studio::new("unheard_files");
+    let [one, two, song, bell, gone, music, other] = [200.0, 300.0, 400.0, 500.0, 600.0, 700.0, 800.0].map(|f| tone(&mut s, f));
+    let of = |p: &mut Project, id: Id, change: &dyn Fn(&mut Media)| change(p.media.iter_mut().find(|m| m.id == id).unwrap());
+    of(&mut s.p, song, &|m| m.beats.at = vec![0.5]);
+    of(&mut s.p, bell, &|m| m.credit = Some(Default::default()));
+    of(&mut s.p, gone, &|m| m.path = "/nowhere/gone.wav".into());
+    s.clip(0, one, 0, 30, 0).side = Channel::Left;
+    s.clip(1, music, 0, 30, 0);
+    s.p.tracks[1].name = "Music".into();
+    assert_eq!(unheard_files(&s.p), [(one, 0, Channel::Left), (two, 0, Channel::Both), (other, 0, Channel::Both)]);
+    // what is used on another timeline is asked for as it is used there
+    let new = s.p.new_line();
+    s.p.open_line(new);
+    of(&mut s.p, two, &|m| m.talks = vec![Talk::default()]);
+    assert_eq!(unheard_files(&s.p), [(one, 0, Channel::Left), (other, 0, Channel::Both)]);
+}
+
 /// A program that stands in for the engine. On a graphics card it breaks after the first word.
 #[cfg(unix)]
 #[test]

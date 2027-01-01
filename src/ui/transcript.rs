@@ -251,50 +251,66 @@ fn listen(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
 }
 
 fn begin(ed: &mut Editor, st: &mut State) {
-    let c = ed.settings.speech.clone();
-    let which = super::speech::model(&c);
-    let item = MODELS[which].item;
-    let (p, bank) = (ed.base.clone(), ed.bank.clone());
+    let p = ed.base.clone();
     let there = |v: &Voice| p.media(v.0).is_some_and(|m| m.path.is_file());
     let voices: Vec<Voice> = speech::unheard(&p, st.again).into_iter().filter(there).collect();
-    let Some(path) = item.path() else { return };
+    if MODELS[super::speech::model(&ed.settings.speech)].item.path().is_none() {
+        return;
+    }
     if voices.is_empty() {
         return ed.complain("The files on the timeline are missing");
     }
     st.again = false;
     let prog = Arc::new(Progress::default());
     st.run = Some(prog.clone());
-    let order = Order { who: Who::Tracks([0].into()), model: path, language: c.language, card: which == 1 };
+    listen_to(ed, voices, prog.clone(), move |ed, r| {
+        if ed.transcript.run.take_if(|r| Arc::ptr_eq(r, &prog)).is_none() {
+            return;
+        }
+        match r {
+            Ok(false) => ed.complain("No speech was recognised"),
+            Ok(true) => {}
+            Err(e) => ed.complain(e),
+        }
+    });
+}
+
+/// Listen to these sounds in the background and keep what is heard, unless somebody stopped it. `then` gets whether anybody spoke.
+pub(super) fn listen_to(
+    ed: &Editor,
+    voices: Vec<Voice>,
+    prog: Arc<Progress>,
+    then: impl FnOnce(&mut Editor, Result<bool, String>) + Send + 'static,
+) {
+    let c = ed.settings.speech.clone();
+    let which = super::speech::model(&c);
+    let item = MODELS[which].item;
+    let (p, bank) = (ed.base.clone(), ed.bank.clone());
     ed.spawn_here(move || {
-        let r = if item.right() {
-            speech::listen_to(&p, &voices, &bank, &order, &prog)
-        } else {
-            Err(t!("The speech recognition file was damaged and has been deleted. Download it again").into())
+        let order = |model| Order { who: Who::Tracks([0].into()), model, language: c.language, card: which == 1 };
+        let r = match item.path().filter(|_| item.right()) {
+            Some(path) => speech::listen_to(&p, &voices, &bank, &order(path), &prog),
+            None => Err(t!("The speech recognition file was damaged and has been deleted. Download it again").into()),
         };
         Msg::Do(Box::new(move |ed| {
-            if ed.transcript.run.take_if(|r| Arc::ptr_eq(r, &prog)).is_none() {
-                return;
-            }
-            match r {
-                Ok(mut talks) => {
-                    let known = speech::Known::read(&ed.settings.words);
-                    talks.iter_mut().for_each(|t| known.fix(Arc::make_mut(&mut t.words)));
-                    heard(ed, &p, &voices, talks)
+            let r = r.map(|mut talks| {
+                let known = speech::Known::read(&ed.settings.words);
+                talks.iter_mut().for_each(|t| known.fix(Arc::make_mut(&mut t.words)));
+                if !prog.stop.load(Ordering::Relaxed) {
+                    heard(ed, &p, &voices, &talks);
                 }
-                Err(e) => ed.complain(e),
-            }
+                talks.iter().any(|t| !t.words.is_empty())
+            });
+            then(ed, r)
         }))
     });
 }
 
 /// The words are there. They belong to every state of the project, so undo never takes them away.
-fn heard(ed: &mut Editor, was: &Project, voices: &[Voice], talks: Vec<Talk>) {
-    if talks.iter().all(|t| t.words.is_empty()) {
-        ed.complain("No speech was recognised");
-    }
+fn heard(ed: &mut Editor, was: &Project, voices: &[Voice], talks: &[Talk]) {
     ed.in_every_step(|p| {
         let mut p = p.clone();
-        for (v, talk) in voices.iter().zip(&talks) {
+        for (v, talk) in voices.iter().zip(talks) {
             let same = |m: &Media| m.id == v.0 && was.media(v.0).is_some_and(|o| o.path == m.path);
             for m in p.media.iter_mut().filter(|m| same(m)) {
                 let mut talk = talk.clone();
