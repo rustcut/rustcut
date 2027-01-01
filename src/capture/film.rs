@@ -228,6 +228,12 @@ impl Shoot {
         let mut pipe = child.stdin.take().unwrap();
         let stop = match &self.lens {
             Lens::Screen(s @ Screen { cast: Some(cast), .. }) => {
+                // a picture in 4K is 33 MB, and goes through in pieces of 64 KB otherwise
+                #[cfg(target_os = "linux")]
+                // SAFETY: it takes only numbers, and the pipe is open
+                unsafe {
+                    libc::fcntl(std::os::fd::AsRawFd::as_raw_fd(&pipe), libc::F_SETPIPE_SZ, 1 << 20)
+                };
                 let (from, s, cursor, fps) = (cast.clone(), Screen { cast: None, ..s.clone() }, self.cursor, self.fps);
                 std::thread::spawn(move || from.feed(&mut pipe, &s, cursor, fps));
                 Stop::Cast(cast.clone())
