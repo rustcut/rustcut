@@ -41,16 +41,21 @@ jobs:
         env:
           RUSTCUT_NEEDS_32: 1 # the program for 32 bit plugins has to be there
         run: |
-          ./tests.exe --list --format terse 2> /dev/null | tr -d '\r' | sed -n 's/: test$//p' > list.txt
+          # one program for everything below the window, one for the window
+          for p in tests_*.exe; do ./$p --list --format terse 2> /dev/null | tr -d '\r' | sed -n "s/: test$//p" | sed "s/^/$p /"; done > list.txt
           # these take one to three minutes each, so every machine gets one of them
           heavy='render::tests::(effects_.|transitions_.|effect_stacks|animations)|checkup::the_check_runs_to_the_end|ui::app::walk::everything_is_translated|export::tests::sound_and_picture_stay_together_in_ramps|render::together_tests::everything_at_once|render::space_tests::everything_that_works_flat_works_in_space|render::nested_tests::compound_clips_take_effects_like_a_video|render::steady_tests::a_shaking_camera_becomes_calm|ui::agree_tests::files_with_unusual_sound'
-          { grep -xE "$heavy" list.txt; grep -vxE "$heavy" list.txt; } > all.txt
-          mapfile -t mine < <(awk 'NR % 12 == ${{ matrix.part }}' all.txt)
-          echo "${#mine[@]} of $(wc -l < all.txt)"
-          [ ${#mine[@]} -gt 20 ]
+          { grep -xE "\S+ ($heavy)" list.txt; grep -vxE "\S+ ($heavy)" list.txt; } > all.txt
+          awk 'NR % 12 == ${{ matrix.part }}' all.txt > mine.txt
+          echo "$(wc -l < mine.txt) of $(wc -l < all.txt)"
           # some runs stood still for minutes and nobody knew why
           tools/standstill.sh out.txt > standstill.txt 2>&1 & w=$!
-          code=0; ./tests.exe --exact "${mine[@]}" | tee out.txt || code=$?
+          code=0
+          for p in tests_*.exe; do
+            mapfile -t mine < <(sed -n "s/^$p //p" mine.txt)
+            [ ${#mine[@]} -gt 5 ] || { echo "hardly any tests of $p"; code=1; continue; }
+            ./$p --exact "${mine[@]}" | tee -a out.txt || code=$?
+          done
           kill $w 2> /dev/null || true
           cat standstill.txt
           exit $code

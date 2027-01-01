@@ -2322,6 +2322,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "pollster",
  "rfd",
+ "rustcut",
  "serde",
  "serde_json",
  "unicode-bidi",

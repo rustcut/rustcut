@@ -51,7 +51,7 @@ NO_TEXT = re.compile(
 )
 
 TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|b?r(#*)".*?"\1|b?"(?:\\.|[^"\\])*"|\'(?:\\[^\n]*?|[^\'\\\n])\'', re.S)
-TEST = re.compile(r"(?ms)^( *)#\[(?:cfg\(test\)|test)\]\n(?:\1#\[[^\n]*\n)*\1[^\n;]*\{\n.*?^\1\}\n|^( *)#\[cfg\(test\)\]\n[^\n]*;\n")
+TEST = re.compile(r"(?ms)^( *)#\[(?:cfg\((?:test|feature = .testing.)\)|test)\]\n(?:\1#\[[^\n]*\n)*\1[^\n;]*\{\n.*?^\1\}\n|^( *)#\[cfg\((?:test|feature = .testing.)\)\]\n[^\n]*;\n")
 # Names in a table and in a function that hands out &'static str are keys, whoever draws them translates them.
 TABLE = re.compile(r"\b(?:const|static)\s+(?:mut\s+)?\w+\s*:")
 KEYS = re.compile(r"\bfn \w+[^{;]*->[^{;]*&'static (?:str|\[&'static str\])[^{;]*\{")
