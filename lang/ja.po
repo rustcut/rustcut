@@ -7249,6 +7249,30 @@ msgstr "同じエフェクトのクリップを選択"
 msgid "Deselect all"
 msgstr "選択解除"
 
+msgid "Move the clip earlier"
+msgstr ""
+
+msgid "Move the clip later"
+msgstr ""
+
+msgid "Move the clip one track up"
+msgstr ""
+
+msgid "Move the clip one track down"
+msgstr ""
+
+msgid "Start the clip one frame earlier"
+msgstr ""
+
+msgid "Start the clip one frame later"
+msgstr ""
+
+msgid "End the clip one frame earlier"
+msgstr ""
+
+msgid "End the clip one frame later"
+msgstr ""
+
 msgid "Delete"
 msgstr "削除"
 
@@ -7498,6 +7522,12 @@ msgstr "選択"
 msgid "Fullscreen preview"
 msgstr "全画面プレビュー"
 
+msgid "Keyboard to the next part of the window"
+msgstr ""
+
+msgid "Keyboard to the part of the window before"
+msgstr ""
+
 msgid "Show this frame in Source"
 msgstr "このフレームをソースで表示"
 
@@ -7740,6 +7770,15 @@ msgstr "重複 フレーム マーカー スルー編集 2回 同じ"
 
 msgid "extract ripple"
 msgstr "抽出 リップル"
+
+msgid "nudge drag without mouse keyboard frame left right track"
+msgstr ""
+
+msgid "nudge trim edge without mouse keyboard frame"
+msgstr ""
+
+msgid "focus panel without mouse accessibility tab"
+msgstr ""
 
 msgid "in out cut"
 msgstr "イン アウト 切る"
@@ -9021,6 +9060,9 @@ msgstr "コピーしました。チャット、メール、フォルダーに貼
 msgid "The file could not be copied: {e}"
 msgstr "ファイルをコピーできませんでした：{e}"
 
+msgid "Play"
+msgstr "再生"
+
 msgid "Opens it with the player of your system"
 msgstr "パソコンの標準プレーヤーで開きます"
 
@@ -9035,9 +9077,6 @@ msgstr "{}、{}で完了"
 
 msgid "Open folder"
 msgstr "フォルダーを開く"
-
-msgid "Play"
-msgstr "再生"
 
 msgid "Then paste it into a chat, a mail or a folder"
 msgstr "その後、チャット、メール、フォルダーに貼り付けてください"
@@ -9864,6 +9903,9 @@ msgstr "下書き"
 
 msgid "Kept safe on this computer. Give it a name to save it as a project"
 msgstr "このパソコンに安全に保管されています。名前を付けるとプロジェクトとして保存されます"
+
+msgid "Project: {}"
+msgstr ""
 
 msgid "Untitled"
 msgstr "無題"
@@ -11215,6 +11257,9 @@ msgstr "このカーブを削除"
 msgid "Name of the curve"
 msgstr "カーブの名前"
 
+msgid "Speed curve"
+msgstr ""
+
 msgid "Drag a point, or the line to bend it there. Double click adds a point or removes it"
 msgstr "点か、曲げたい所の線をドラッグします。ダブルクリックで点を追加または削除します"
 
@@ -11825,6 +11870,9 @@ msgstr "前の不確かな箇所へ"
 msgid "To the next place where it was not sure"
 msgstr "次の不確かな箇所へ"
 
+msgid "How sure it was"
+msgstr ""
+
 msgid "How sure it was: green is good, yellow is worth a look, red was not found"
 msgstr "確かさ: 緑は良好、黄色は要確認、赤は見つからず"
 
@@ -12140,6 +12188,9 @@ msgid "{secs}s {}f"
 msgstr "{secs}秒{}f"
 
 # ---------- ui/keyframes/plot.rs ----------
+
+msgid "Ruler"
+msgstr ""
 
 msgid "{}   {len} frames long"
 msgstr "{}   長さ{len}フレーム"
@@ -12727,6 +12778,9 @@ msgstr "LUTはまだありません"
 msgid "Drop .cube files on the window, or click here to choose some"
 msgstr ".cubeファイルをウィンドウにドロップするか、ここをクリックして選んでください"
 
+msgid "Choose LUTs"
+msgstr ""
+
 msgid "No looks of your own yet"
 msgstr "自作フィルターはまだありません"
 
@@ -12994,6 +13048,9 @@ msgstr "マーカー"
 
 msgid "Eraser"
 msgstr "消しゴム"
+
+msgid "Colour {}"
+msgstr ""
 
 # ---------- ui/library/sound.rs ----------
 
@@ -13681,6 +13738,12 @@ msgstr "{name}の音量"
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "ドラッグで調整、Shiftで微調整。ダブルクリックで0 dB"
 
+msgid "Too loud"
+msgstr "大きすぎる"
+
+msgid "Not too loud"
+msgstr ""
+
 msgid "It went over 0 dB. Click to reset"
 msgstr "0 dBを超えました。クリックでリセット"
 
@@ -13795,9 +13858,6 @@ msgstr "インとアウトの間の誰も話していない部分からノイズ
 
 msgid "First mark a part where only the noise can be heard, with I and O"
 msgstr "先にIとOで、ノイズだけが聞こえる範囲を指定してください"
-
-msgid "Too loud"
-msgstr "大きすぎる"
 
 msgid "Muddy lows, clarity"
 msgstr "こもった低音、明瞭さ"
@@ -14501,6 +14561,9 @@ msgstr "音量レベル"
 
 msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
 msgstr "このパソコンには重いため、停止するまでプレーヤーの画質が下がります。重いクリップをベイクすると改善します。書き出しは変わりません"
+
+msgid "Player: arrows move the selected clip"
+msgstr ""
 
 msgid "Fit the picture again"
 msgstr "映像を合わせ直す"
@@ -15263,6 +15326,48 @@ msgstr "表示 開く"
 msgid "{} panel"
 msgstr "{}パネル"
 
+msgid "High contrast"
+msgstr ""
+
+msgid "accessibility a11y vision eyes black white theme low vision"
+msgstr ""
+
+msgid "Colours that are easy to tell apart"
+msgstr ""
+
+msgid "accessibility color blind colorblind colour blindness deuteranopia protanopia red green scopes"
+msgstr ""
+
+msgid "Less movement"
+msgstr ""
+
+msgid "accessibility reduced reduce motion animation animations vestibular"
+msgstr ""
+
+msgid "Size of everything"
+msgstr ""
+
+msgid "accessibility zoom larger bigger text font"
+msgstr ""
+
+msgid "Everything with the keyboard"
+msgstr ""
+
+msgid "accessibility focus tab without mouse navigation"
+msgstr ""
+
+msgid "Clips with the keyboard"
+msgstr ""
+
+msgid "accessibility nudge move trim without mouse"
+msgstr ""
+
+msgid "Screen readers"
+msgstr ""
+
+msgid "accessibility blind narrator nvda jaws voiceover orca speak read aloud"
+msgstr ""
+
 msgid "Save at least every"
 msgstr "保存の最長間隔"
 
@@ -15494,6 +15599,9 @@ msgstr "メモリ使用を減らし、動画の縮小コピーを低画質で再
 msgid "It is off, this computer does not need it"
 msgstr "オフです。このパソコンには必要ありません"
 
+msgid "It does not fall while the window moves less, see Easier to use"
+msgstr ""
+
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
 msgstr "「低スペックPC向け」による設定です。別の値を選べば、そのまま保たれます"
 
@@ -15534,6 +15642,9 @@ msgstr "一般"
 
 msgid "Editing"
 msgstr "編集"
+
+msgid "Easier to use"
+msgstr ""
 
 msgid "Playback"
 msgstr "再生"
@@ -15774,6 +15885,33 @@ msgstr "ページとパネル"
 
 msgid "Right click a page at the top to rename, copy, move or remove it. View > Arrange panels lets you drag every panel"
 msgstr "上のページを右クリックすると名前変更・コピー・移動・削除ができます。「表示」>「パネルを配置」で全パネルをドラッグできます"
+
+msgid "To see better"
+msgstr ""
+
+msgid "Black ground, white letters, and a line around every button. The same as the theme in Look"
+msgstr ""
+
+msgid "For eyes that take red for green. Good is blue then, and the histogram shows red, green and blue below each other"
+msgstr ""
+
+msgid "Menus, lists and the cursor stand still, and no snow falls. Nothing changes in your videos"
+msgstr ""
+
+msgid "As the system"
+msgstr ""
+
+msgid "Without a mouse"
+msgstr ""
+
+msgid "Tab goes to the next thing, arrows move in lists and from clip to clip, Enter does it, Escape goes back. {next} goes to the next part of the window, {before} to the one before. Shift+F10 is the right mouse button"
+msgstr ""
+
+msgid "{} and {} move what is selected, {} and {} change where it ends. Enter on a card of the library puts it at the playhead"
+msgstr ""
+
+msgid "Buttons, values, clips and tracks say what they are. A screen reader finds them by itself, there is nothing to switch on here"
+msgstr ""
 
 msgid "Player"
 msgstr "プレーヤー"
@@ -16437,6 +16575,9 @@ msgstr "別の曲"
 msgid "The cuts move to its beats"
 msgstr "カットは曲のビートに移ります"
 
+msgid "Which part of the song"
+msgstr ""
+
 msgid "Heard from {} to {}, of {}"
 msgstr "{}～{}を再生（全{}）"
 
@@ -16445,6 +16586,12 @@ msgstr "{}～{}を表示（全{}）"
 
 msgid "Drag the frame to choose what is shown"
 msgstr "枠をドラッグして表示範囲を選びます"
+
+msgid "Which part of the picture"
+msgstr ""
+
+msgid "Which part of the video"
+msgstr ""
 
 # ---------- ui/theme.rs ----------
 
@@ -16473,6 +16620,9 @@ msgstr "より暗いテーマ"
 
 msgid "Light theme"
 msgstr "ライトテーマ"
+
+msgid "High contrast theme"
+msgstr ""
 
 # ---------- ui/timeline/clips.rs ----------
 
@@ -16588,6 +16738,17 @@ msgstr "音声トラックを追加"
 msgid "Delete track"
 msgstr "トラックを削除"
 
+# ---------- ui/timeline/keyed.rs ----------
+
+msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
+msgstr ""
+
+msgid "{name}, 1 clip"
+msgstr ""
+
+msgid "{name}, {n} clips"
+msgstr ""
+
 # ---------- ui/timeline/line.rs ----------
 
 msgid "Drag it. A double click or {}+click adds or removes a key"
@@ -16633,6 +16794,9 @@ msgstr "マウス位置でプレビュー"
 
 # ---------- ui/timeline/mod.rs ----------
 
+msgid "Overview of the whole video"
+msgstr ""
+
 msgid "1 more track above"
 msgstr "上にあと1トラック"
 
@@ -16647,6 +16811,14 @@ msgstr "下にあと{n}トラック"
 
 msgid "Drag media here to start"
 msgstr "素材をここにドラッグして始めます"
+
+# ---------- ui/timeline/nudge.rs ----------
+
+msgid "Select a clip first"
+msgstr ""
+
+msgid "This track is locked"
+msgstr ""
 
 # ---------- ui/timeline/ruler.rs ----------
 
@@ -16663,6 +16835,9 @@ msgstr "ギャップ"
 
 msgid "Space between left and right"
 msgstr "左右の間の余白"
+
+msgid "Toolbar"
+msgstr ""
 
 msgid "Choose its buttons and drag them where you want them"
 msgstr "ボタンを選び、好きな位置にドラッグします"

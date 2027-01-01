@@ -627,8 +627,12 @@ impl Action {
             Action::JoinCuts => "through edits join clips heal merge unsplit",
             Action::ShowTwice => "duplicate frame markers through edits twice same",
             Action::RippleDelete => "extract ripple",
-            Action::MoveBack | Action::MoveForward | Action::MoveUp | Action::MoveDown => "nudge drag without mouse keyboard frame left right track",
-            Action::StartBack | Action::StartForward | Action::EndBack | Action::EndForward => "nudge trim edge without mouse keyboard frame",
+            Action::MoveBack | Action::MoveForward | Action::MoveUp | Action::MoveDown => {
+                "nudge drag without mouse keyboard frame left right track"
+            }
+            Action::StartBack | Action::StartForward | Action::EndBack | Action::EndForward => {
+                "nudge trim edge without mouse keyboard frame"
+            }
             Action::NextPart | Action::PrevPart => "focus panel without mouse accessibility tab",
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",

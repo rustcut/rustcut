@@ -4,7 +4,7 @@ use crate::export::{Settings, mark};
 use crate::model::Project;
 use crate::render::Renderer;
 use crate::ui::widgets::clock;
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, reach, theme};
 use eframe::egui::{self, Align2, Color32, ColorImage, CursorIcon, Rect, Sense, TextureHandle, Ui, pos2, vec2};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -146,6 +146,10 @@ impl Shot {
             if let Some(at) = r.interact_pointer_pos().filter(|_| r.is_pointer_button_down_on()) {
                 let k = ((at.x - bar.left()) / bar.width()).clamp(0.0, 1.0);
                 self.at = Some(((k * all as f32) as i64).min(all - 1));
+            }
+            let by = reach::arrows(ui, &r, true, false).x as i64;
+            if by != 0 {
+                self.at = Some((frame + by).clamp(0, all - 1));
             }
             let at = pos2(rect.right() + wide, rect.center().y);
             ui.painter().text(at, Align2::RIGHT_CENTER, time, theme::BODY, theme::DIM);

@@ -9,7 +9,7 @@ use crate::ui::library::{freesound, media::picture};
 use crate::ui::settings::UseProxies;
 use crate::ui::source::Viewer;
 use crate::ui::widgets::{big, choice, clock, dropdown, elide, icon_at, icon_button, icons, length, main, play_at, toggle, window};
-use crate::ui::{Action, Editor, Msg, theme, transport};
+use crate::ui::{Action, Editor, Msg, reach, theme, transport};
 use eframe::egui::{self, Align2, Color32, CursorIcon, Painter, Rect, RichText, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
 use eframe::egui_wgpu;
 use std::collections::{HashMap, HashSet};
@@ -551,6 +551,7 @@ fn rows(ed: &mut Editor, ui: &mut Ui, f: &mut Found, m: &Media) {
             let mut shown = on;
             tick.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, tf!("Choose {}", i + 1)));
             let spot = Rect::from_center_size(box_at.center(), vec2(18.0, 18.0));
+            reach::called(ui, box_at, &tf!("Choose {}", i + 1));
             ui.new_child(egui::UiBuilder::new().max_rect(spot).id_salt(("box", k))).add(egui::Checkbox::without_text(&mut shown));
             if tick.clicked() || shown != on {
                 if on {
@@ -744,6 +745,7 @@ fn one(ed: &mut Editor, ui: &mut Ui, screen: &egui_wgpu::RenderState, viewer: &m
     }
     let on = l.playing || l.wanted;
     let r = ui.interact(view, ui.scope_id().with("view"), Sense::click());
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, if on { t!("Pause") } else { t!("Play") }));
     let waits = l.wanted && !l.ready;
     if waits {
         ui.put(Rect::from_center_size(view.center(), vec2(28.0, 28.0)), egui::Spinner::new());
@@ -795,7 +797,8 @@ fn ends(ui: &mut Ui, all: Rect, l: &mut Look, heat: &Heat, h: &Highlight) -> Opt
     let long = l.span.1 - l.span.0;
     let x = |t: f64| rect.left() + ((t - l.span.0) / long) as f32 * rect.width();
     let at = |x: f32| l.span.0 + ((x - rect.left()) / rect.width()).clamp(0.0, 1.0) as f64 * long;
-    let bar = ui.interact(all, ui.scope_id().with("look"), Sense::click_and_drag());
+    let bar = ui.interact(all, ui.scope_id().with("look"), Sense::CLICK | Sense::DRAG);
+    bar.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, t!("Look through the video")));
     let mut go = bar.interact_pointer_pos().filter(|_| bar.is_pointer_button_down_on() || bar.clicked()).map(|p| at(p.x));
     let (a, b) = (x(h.from), x(h.to));
     let paint = ui.painter_at(all);
@@ -820,6 +823,10 @@ fn ends(ui: &mut Ui, all: Rect, l: &mut Look, heat: &Heat, h: &Highlight) -> Opt
         let id = r.id.with("from");
         if r.drag_started() {
             ui.data_mut(|d| d.insert_temp(id, if i == 0 { h.from } else { h.to }));
+        }
+        let by = reach::arrows(ui, &r, true, false).x as f64;
+        if by != 0.0 {
+            moved = Some((i, if i == 0 { h.from } else { h.to } + by * 0.1));
         }
         if let (true, Some(was)) = (r.dragged(), ui.data(|d| d.get_temp::<f64>(id))) {
             let by = r.total_drag_delta().map_or(0.0, |d| d.x) as f64;

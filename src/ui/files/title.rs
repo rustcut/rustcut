@@ -39,6 +39,7 @@ pub fn title(ed: &mut Editor, ui: &mut Ui) {
         return;
     }
     let r = ui.interact(rect, ui.scope_id().with("project name"), egui::Sense::click());
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tf!("Project: {}", name.as_deref().unwrap_or(t!("Untitled")))));
     let mut job = egui::text::LayoutJob::default();
     let format = |font_id, color| egui::TextFormat { font_id, color, ..Default::default() };
     job.append(&seen(name.as_deref().unwrap_or(t!("Untitled"))), 0.0, format(theme::strong(theme::BODY.size), theme::TEXT));

@@ -3,7 +3,7 @@ use crate::audio::{Pcm, spectrogram};
 use crate::model::*;
 use crate::ui::inspector::{Num, number};
 use crate::ui::widgets::{choice, clock, empty, icon_button, icons, readout};
-use crate::ui::{Editor, keys, theme};
+use crate::ui::{Action, Editor, keys, theme};
 use eframe::egui::{
     self, Align2, ColorImage, CursorIcon, Painter, PointerButton, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, TextureHandle, Ui, pos2,
     vec2,
@@ -124,7 +124,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         return;
     }
     let pcm = ed.bank.sound(&ed.p, &m, &c, false);
-    let r = ui.interact(area, ui.scope_id().with("tones"), Sense::click_and_drag());
+    let r = ui.interact(area, ui.scope_id().with("tones"), Sense::CLICK | Sense::DRAG);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, Action::ShowTones.name()));
     navigate(ed, ui, &r, area, own);
     let map = Map { rect: area, look: ed.spectrum.look };
     picture(ed, ui, map, pcm);
@@ -137,7 +138,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         clip.vline(map.x(head), area.top()..=all.bottom(), Stroke::new(1.5, theme::accent()));
     }
     let bar = Rect::from_min_max(area.left_bottom(), pos2(area.right(), all.bottom()));
-    let bar = ui.interact(bar, ui.scope_id().with("time"), Sense::click_and_drag());
+    let bar = ui.interact(bar, ui.scope_id().with("time"), Sense::CLICK | Sense::DRAG);
+    bar.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, t!("Ruler")));
     if let Some(p) = bar.interact_pointer_pos() {
         // with keyframes a moment can come several times, then the one closest to the playhead
         let (t, now) = (map.t(p.x).clamp(own.0, own.1), (ed.head() - c.start) as f64);

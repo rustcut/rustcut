@@ -1,7 +1,7 @@
 use super::{Sel, drive};
 use crate::model::*;
 use crate::ui::widgets::{self, elide, icons, math, side, side_name};
-use crate::ui::{Editor, inspector_animation, theme};
+use crate::ui::{Editor, inspector_animation, reach, theme};
 use eframe::egui::{self, Color32, Painter, Rect, Response, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 
 pub const GAP: f32 = 4.0;
@@ -57,6 +57,7 @@ pub fn group(ui: &mut Ui, name: &str, changed: bool) -> bool {
     ui.add_space(12.0);
     let rect = line(ui, 22.0);
     let r = ui.interact(rect, ui.scope_id().with(("group", name)), Sense::CLICK);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, t!(name)));
     elide(ui.painter(), rect.left_center(), rect.width() - 50.0, t!(name), theme::strong(theme::BODY.size), theme::TEXT);
     if !changed {
         return false;
@@ -142,6 +143,10 @@ impl Row {
         // clickable, but Tab goes from field to field
         let area = ui.interact(label, ui.scope_id().with("name"), Sense::CLICK);
         let name = t!(name);
+        if !name.is_empty() {
+            area.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, name));
+        }
+        reach::called(&ui, rect, name);
         let font = widgets::fitting(ui.painter(), name, label.width());
         let short = ui.painter().layout_no_wrap(name.into(), font.clone(), theme::DIM).size().x > label.width();
         elide(ui.painter(), label.left_center(), label.width(), name, font, theme::DIM);

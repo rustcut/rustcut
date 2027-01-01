@@ -56,6 +56,10 @@ pub struct Reach {
     tab: Option<u64>,
     /// the name of what has the keyboard and shows only a sign
     name: Option<(Id, String)>,
+    /// names of rows, for what stands in them
+    called: Vec<(LayerId, Rect, String)>,
+    /// something was pulled with arrows, when: that is one step for undo, like a drag
+    pulled: Option<f64>,
     /// has to come into view
     bring: Option<Id>,
     /// a list is being scrolled to what lies in this direction: from where, and how often nothing has moved
@@ -136,10 +140,12 @@ pub fn read_out(ctx: &Context) -> bool {
     ctx.viewport(|v| v.this_pass.accesskit_state.is_some())
 }
 
-/// The name of something that shows none, for screen readers.
-pub fn named(r: Response, name: &str) -> Response {
-    r.ctx.accesskit_node_builder(r.id, |n| n.set_label(name));
-    r
+/// What stands in `place` belongs to this name and has none of its own: the slider, number or switch in a row.
+pub fn called(ui: &Ui, place: Rect, name: &str) {
+    if read_out(ui.ctx()) {
+        let at = (ui.layer_id(), place, name.to_string());
+        with(ui.ctx(), |r| r.called.push(at));
+    }
 }
 
 /// It shows only a sign, so its name stands beside it while the keyboard is on it.
@@ -173,7 +179,28 @@ pub fn arrows(ui: &Ui, r: &Response, sideways: bool, up: bool) -> Vec2 {
         return asked;
     }
     keep_arrows(r, sideways, up, true);
-    asked + take_arrows(ui, sideways, up, true)
+    let out = asked + take_arrows(ui, sideways, up, true);
+    if out != Vec2::ZERO {
+        let now = ui.input(|i| i.time);
+        with(ui.ctx(), |k| k.pulled = Some(now));
+    }
+    out
+}
+
+/// Is something being pulled with arrows? Ends by itself a moment after the last stroke.
+pub fn pulling(ctx: &Context) -> bool {
+    const PAUSE: f64 = 0.9;
+    let now = ctx.input(|i| i.time);
+    let left = with(ctx, |r| r.pulled.map(|t| t + PAUSE - now)).filter(|l| *l > 0.0);
+    match left {
+        Some(l) => ctx.request_repaint_after_secs(l as f32),
+        None => with(ctx, |r| r.pulled = None),
+    }
+    left.is_some()
+}
+/// Another command comes, so what was pulled is done. True when something was.
+pub fn let_go(ctx: &Context) -> bool {
+    with(ctx, |r| r.pulled.take()).is_some()
 }
 
 /// the same when those with Shift stay shortcuts
@@ -251,8 +278,14 @@ fn beside(all: &[Rect], of: Rect, dir: Dir) -> Option<usize> {
 
 /// Lines between panels, bars for scrolling and the ground tabs lie on: egui lets the keyboard go there, people have no use for it.
 pub fn only_frame(w: &WidgetRect, all: &[WidgetRect]) -> bool {
-    let holds = |o: &WidgetRect| o.id != w.id && o.sense.is_focusable() && w.rect.contains_rect(o.rect);
-    w.rect.width().min(w.rect.height()) < 11.0 || w.rect.height() < 32.0 && w.rect.width() > 60.0 && all.iter().any(holds)
+    let others = || all.iter().filter(|o| o.id != w.id && o.sense.is_focusable());
+    let holds = |o: &WidgetRect| w.rect.contains_rect(o.rect);
+    let thin = w.rect.width().min(w.rect.height()) < 11.0;
+    // the ground of a menu or a dialog, and what lies behind that
+    let over = w.layer_id.order != Order::Background && w.rect.height() > 32.0;
+    let ground =
+        w.id == w.layer_id.id || over && (others().filter(|o| holds(o)).count() > 2 || others().count() > 0 && others().all(holds));
+    thin || ground || w.rect.height() < 32.0 && w.rect.width() > 60.0 && others().any(holds)
 }
 
 /// what can have the keyboard in one layer, in the order it was drawn
@@ -324,9 +357,8 @@ impl Reach {
     fn out(&self, all: &[WidgetRect], from: &WidgetRect, dir: Dir) -> Option<Id> {
         let lot = self.parts_seen.iter().find(|p| p.ids.contains(&from.id));
         let own = self.set(from.id);
-        let can = |w: &&WidgetRect| {
-            w.id != from.id && lot.is_none_or(|l| l.ids.contains(&w.id)) && own.is_none_or(|s| !s.ids.contains(&w.id))
-        };
+        let can =
+            |w: &&WidgetRect| w.id != from.id && lot.is_none_or(|l| l.ids.contains(&w.id)) && own.is_none_or(|s| !s.ids.contains(&w.id));
         let some: Vec<&WidgetRect> = all.iter().filter(can).collect();
         beside(&some.iter().map(|w| w.rect).collect::<Vec<_>>(), from.rect, dir).map(|i| some[i].id)
     }
@@ -414,9 +446,9 @@ pub fn keys(ed: &Editor, ctx: &Context) {
         go(ctx, r, to);
     }
 
-    let bound = |name: &str| !keys::meant(&ed.settings, &ed.in_use(), name).0.is_empty();
+    let bind = |name: &str| !keys::meant(&ed.settings, &ed.in_use(), name).0.is_empty();
     let held = r.tab.is_some_and(|t| t + 1 >= ctx.cumulative_pass_nr());
-    if !held && !bound("Tab") {
+    if !held && !bind("Tab") {
         let (back, on) = ctx.input_mut(|i| {
             // the one with Shift first, or the other takes both
             (i.count_and_consume_key(Modifiers::SHIFT, Key::Tab), i.count_and_consume_key(Modifiers::NONE, Key::Tab))
@@ -521,7 +553,8 @@ pub fn go_to_part(ctx: &Context, back: bool) {
     let handle = ctx.plugin_or_default::<Reach>();
     let r = &mut *handle.lock();
     let ground = stops(ctx, LayerId::background());
-    let mut all: Vec<(Lot, Vec<WidgetRect>)> = r.parts_seen.iter().filter(|p| !p.ids.is_empty()).map(|p| (p.clone(), ground.clone())).collect();
+    let mut all: Vec<(Lot, Vec<WidgetRect>)> =
+        r.parts_seen.iter().filter(|p| !p.ids.is_empty()).map(|p| (p.clone(), ground.clone())).collect();
     if let Some(f) = open(ctx).pop() {
         let inside = stops(ctx, f);
         all.push((Lot { ids: inside.iter().map(|w| w.id).collect(), first: None }, inside));
@@ -558,7 +591,7 @@ pub fn show(ctx: &Context) {
     let now = focused.and_then(|f| ctx.viewport(|v| v.this_pass.widgets.get(f).copied()));
     let handle = ctx.plugin_or_default::<Reach>();
     let r = &mut *handle.lock();
-    hide_frames(ctx);
+    for_readers(ctx, std::mem::take(&mut r.called));
     let Some(w) = now else { return };
     if r.last.is_none_or(|l| l.id != w.id) {
         r.been.retain(|id| *id != w.id);
@@ -590,17 +623,49 @@ pub fn show(ctx: &Context) {
     }
 }
 
-/// a screen reader does not stop at lines between panels
-fn hide_frames(ctx: &Context) {
-    let layer = LayerId::background();
+/// A screen reader does not stop at lines between panels, and hears the name of a row where the thing in it has none: what
+/// `called` has said, or else the words that stand left of it.
+fn for_readers(ctx: &Context, called: Vec<(LayerId, Rect, String)>) {
     if !read_out(ctx) {
         return;
     }
-    let frames: Vec<Id> = ctx.viewport(|v| {
-        let all = v.this_pass.widgets.layers().find(|l| *l.0 == layer).map_or(&[][..], |l| l.1);
-        all.iter().filter(|w| w.sense.is_focusable() && only_frame(w, all)).map(|w| w.id).collect()
+    let (mut frames, mut things, mut words) = (vec![], vec![], vec![]);
+    ctx.viewport(|v| {
+        for (_, all) in v.this_pass.widgets.layers() {
+            for w in all.iter().filter(|w| w.visible) {
+                match w.sense.is_focusable() {
+                    true if only_frame(w, all) => frames.push(w.id),
+                    true => things.push(*w),
+                    false => words.push(*w),
+                }
+            }
+        }
     });
-    frames.into_iter().for_each(|id| _ = ctx.accesskit_node_builder(id, |n| n.set_hidden()));
+    let says = |text: Option<&str>| text.is_some_and(|t| t.contains(|c: char| c.is_alphanumeric()));
+    let node = |id: Id| ctx.has_accesskit_node(id);
+    frames.into_iter().filter(|id| node(*id)).for_each(|id| _ = ctx.accesskit_node_builder(id, |n| n.set_hidden()));
+    things.retain(|w| {
+        node(w.id)
+            && ctx.accesskit_node_builder(w.id, |n| !says(n.label()) && n.labelled_by().is_empty() && !says(n.placeholder())) == Some(true)
+    });
+    if things.is_empty() {
+        return;
+    }
+    let text = |w: &WidgetRect| {
+        let text = node(w.id).then(|| ctx.accesskit_node_builder(w.id, |n| n.value().map(String::from))).flatten().flatten();
+        text.filter(|t| says(Some(t)))
+    };
+    let words: Vec<(WidgetRect, String)> = words.into_iter().filter_map(|w| Some((w, text(&w)?))).collect();
+    for w in things {
+        let of = |c: &&(LayerId, Rect, String)| c.0 == w.layer_id && c.1.contains(w.rect.center());
+        let beside = |l: &&(WidgetRect, String)| {
+            l.0.layer_id == w.layer_id && l.0.rect.y_range().contains(w.rect.center().y) && l.0.rect.center().x < w.rect.left()
+        };
+        let beside = || words.iter().filter(beside).max_by(|a, b| a.0.rect.right().total_cmp(&b.0.rect.right())).map(|l| &l.1);
+        if let Some(name) = called.iter().rev().find(of).map(|c| &c.2).or_else(beside) {
+            ctx.accesskit_node_builder(w.id, |n| n.set_label(name.as_str()));
+        }
+    }
 }
 
 #[cfg(test)]

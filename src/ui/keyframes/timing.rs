@@ -98,7 +98,8 @@ impl View {
             let flag = [pos2(x(at), ruler.top() + 2.0), pos2(x(at) + 9.0 * d, ruler.top() + 2.0), pos2(x(at), ruler.top() + 11.0)];
             let grip = Rect::from_center_size(pos2(x(at) + 3.0 * d, ruler.top() + 7.0), vec2(18.0, 14.0));
             // clicks too, or the ruler below gets them and moves the playhead
-            let r = ui.interact(grip.intersect(ruler), ui.scope_id().with(("grip", left)), Sense::click_and_drag());
+            let r = ui.interact(grip.intersect(ruler), ui.scope_id().with(("grip", left)), Sense::CLICK | Sense::DRAG);
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, if left { t!("Start") } else { t!("End") }));
             let held = r.hovered() || r.dragged();
             paint.vline(x(at), ruler.y_range(), Stroke::new(1.0, theme::KEY.gamma_multiply(0.35)));
             paint.add(egui::Shape::convex_polygon(

@@ -9,6 +9,7 @@ use eframe::egui::{self, Align2, Button, Color32, DragValue, Rect, Sense, Stroke
 /// a small painted button
 fn icon(ui: &Ui, rect: Rect, name: &str, on: bool, tip: &str, paint: impl FnOnce(&egui::Painter, Color32)) -> bool {
     let r = ui.interact(rect, ui.scope_id().with(name), if on { Sense::click() } else { Sense::hover() });
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, on, tip.split(['\n', ':', '.']).next().unwrap_or(tip)));
     let c = match () {
         _ if !on => theme::ON,
         _ if r.hovered() => theme::TEXT,
@@ -48,6 +49,7 @@ impl View {
                 What::More(n) => {
                     let r = ui.interact(row, ui.scope_id(), Sense::click());
                     let name = if *n > 0 { tf!("Show {n} more") } else { t!("Show only values with keys").into() };
+                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &*name));
                     let c = if r.hovered() { theme::TEXT } else { theme::DIM };
                     text(&ui, row, row.left_center() + vec2(8.0, 0.0), Align2::LEFT_CENTER, name, c);
                     if r.clicked() {
@@ -56,7 +58,9 @@ impl View {
                 }
                 What::Motion => {
                     let tip = t!("This clip has a ready-made animation. Click to turn it into keyframes you can change here.");
-                    let r = ui.interact(row, ui.scope_id(), Sense::click()).on_hover_text(tip);
+                    let r = ui.interact(row, ui.scope_id(), Sense::click());
+                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("Turn its animation into keyframes")));
+                    let r = r.on_hover_text(tip);
                     let c = if r.hovered() { theme::TEXT } else { theme::DIM };
                     text(&ui, row, row.left_center() + vec2(8.0, 0.0), Align2::LEFT_CENTER, t!("Turn its animation into keyframes"), c);
                     if r.clicked() {
@@ -223,6 +227,7 @@ impl View {
         let c = if keyed || r.hovered() { theme::TEXT } else { theme::DIM };
         // "Pos X" says more than "Posi..."
         let full = slot.name();
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &*full));
         let short =
             full.split_once(' ').filter(|_| name.width() < 60.0).map(|(a, b)| format!("{} {b}", a.chars().take(3).collect::<String>()));
         elide(ui.painter(), name.left_center(), name.width(), short.as_deref().unwrap_or(&full), theme::BODY, c);

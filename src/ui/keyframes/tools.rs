@@ -26,6 +26,7 @@ fn stays() -> MenuConfig {
 fn common(ui: &mut Ui, ease: Ease, tip: &str, on: bool) -> Response {
     let tip = t!(tip);
     let (rect, r) = ui.allocate_exact_size(vec2(30.0, 28.0), Sense::click());
+    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), on, tip));
     let c = under(ui.painter(), rect, &r, on, Color32::TRANSPARENT);
     let area = rect.shrink2(vec2(7.0, 8.0));
     let point = |i: usize| {

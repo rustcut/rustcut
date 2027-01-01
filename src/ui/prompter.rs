@@ -378,7 +378,8 @@ fn read(ed: &mut Editor, ui: &mut Ui, area: Rect) {
     let lines = Lines::new(&g, &count, &script);
     let all = script.all();
 
-    let r = ui.interact(area, ui.scope_id().with("words"), Sense::click_and_drag());
+    let r = ui.interact(area, ui.scope_id().with("words"), Sense::CLICK | Sense::DRAG);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, Action::ShowPrompter.name()));
     let wheel = if r.contains_pointer() { ui.input(|i| i.smooth_scroll_delta().y) } else { 0.0 };
     let by = r.drag_delta().y + wheel;
     let s = &mut ed.prompter;

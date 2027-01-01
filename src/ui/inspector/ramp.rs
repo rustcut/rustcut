@@ -134,6 +134,7 @@ fn ready(ed: &mut Editor, ui: &mut Ui, sel: &Sel, now: &Bend, keep: bool) {
             let rect = Rect::from_min_size(area.min + vec2(w * i as f32, 0.0), vec2(w - GAP, TILE));
             let r = ui.interact(rect, ui.scope_id().with(("curve", n * columns + i)), Sense::click());
             let Some((name, bend)) = all.get(*k) else {
+                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("Save")));
                 let color = under(ui.painter(), rect, &r, false, theme::RAISED);
                 icons::paint(ui.painter(), rect.center(), icons::PLUS, icons::SIZE, color, false);
                 ui.painter().text(rect.center_bottom() + vec2(0.0, 9.0), Align2::CENTER_CENTER, t!("Save"), theme::SMALL, theme::DIM);
@@ -193,7 +194,8 @@ fn keep_settings(ed: &mut Editor) {
 fn editor(ed: &mut Editor, ui: &mut Ui, sel: &Sel, c: &Clip, now: &Ramp, bend: &Bend, part: (f64, f64)) -> usize {
     let area = line(ui, HIGH);
     let (id, held_id) = (Name::unique("speed curve"), Name::unique("speed curve held"));
-    let r = ui.interact(area, ui.scope_id().with("speed curve"), Sense::click_and_drag());
+    let r = ui.interact(area, ui.scope_id().with("speed curve"), Sense::CLICK | Sense::DRAG);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, t!("Speed curve")));
     let mut held: Option<Held> = ui.data(|d| d.get_temp::<Option<Held>>(held_id)).flatten();
     let mut chosen: usize = ui.data(|d| d.get_temp(id)).unwrap_or(0);
     let top = held.as_ref().map_or(ceiling(now), |h| h.top);

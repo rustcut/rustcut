@@ -8,6 +8,7 @@ use crate::ui::workspace::Panel;
 use eframe::egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, pos2};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod contrast_tests;
 mod details_tests;
 mod export_tests;
 mod fitting_tests;
@@ -37,6 +38,8 @@ struct Walk {
     /// the name of everything in the last picture
     labels: BTreeMap<egui::accesskit::NodeId, String>,
     nodes: Vec<(egui::accesskit::NodeId, egui::accesskit::Node)>,
+    /// the last picture as it was painted
+    shapes: Vec<egui::epaint::ClippedShape>,
     /// all there was to read
     seen: BTreeSet<String>,
     /// what microphones and the like are called on this computer, nobody translates that
@@ -63,6 +66,15 @@ fn foreign(text: &str, known: &BTreeSet<&str>) -> bool {
 fn tell(what: &str, text: &str, place: &str, all: &mut BTreeMap<String, String>) {
     if all.insert(text.into(), place.into()).is_none() {
         println!("{what}: {text:?}, {place}");
+    }
+}
+
+/// Every test of the window finds what has no name.
+impl std::ops::Drop for Walk {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            assert!(self.nameless.is_empty(), "these need a widget_info: {:#?}", self.nameless);
+        }
     }
 }
 
@@ -110,6 +122,7 @@ impl Walk {
             nameless: BTreeMap::new(),
             labels: BTreeMap::new(),
             nodes: vec![],
+            shapes: vec![],
             seen: BTreeSet::new(),
             devices: crate::audio::mics().into_iter().map(|m| m.name).filter(|n| !n.trim().is_empty()).collect(),
         };
@@ -132,7 +145,11 @@ impl Walk {
         out.textures_delta.clear();
         self.cursor = out.platform_output.cursor_icon;
         if let Some(update) = out.platform_output.accesskit_update {
-            let name = |n: &egui::accesskit::Node| n.label().or(n.value()).unwrap_or_default().to_string();
+            let some = |n: &str| !n.is_empty();
+            let name = |n: &egui::accesskit::Node| {
+                let all = [n.label(), n.value(), n.placeholder()];
+                all.into_iter().flatten().find(|n| some(n)).unwrap_or_default().to_string()
+            };
             self.labels = update.nodes.iter().map(|(id, n)| (*id, name(n))).collect();
             self.nodes = update.nodes;
         }
@@ -140,6 +157,7 @@ impl Walk {
         for s in &out.shapes {
             self.read(&s.shape, s.clip_rect);
         }
+        self.shapes = out.shapes;
         for (i, (a, at, clip)) in self.now.iter().enumerate() {
             for (b, _, _) in self.now[i + 1..].iter().filter(|b| b.2 == *clip && b.1.shrink2(vec2(2.0, 4.0)).intersects(*at)) {
                 tell("lies on each other", &format!("{a} / {b}"), &self.place, &mut self.cut);
@@ -152,7 +170,11 @@ impl Walk {
         let of: BTreeMap<_, _> = nodes.iter().map(|(id, n)| (*id, n)).collect();
         let all: Vec<Vec<egui::WidgetRect>> = self.ctx.viewport(|v| v.prev_pass.widgets.layers().map(|l| l.1.to_vec()).collect());
         let wants = |w: &egui::WidgetRect, all: &[egui::WidgetRect]| {
-            (w.sense.senses_click() || w.sense.is_focusable()) && w.interact_rect.is_positive() && !crate::ui::reach::only_frame(w, all)
+            (w.sense.senses_click() || w.sense.is_focusable())
+                && w.enabled
+                && w.visible
+                && w.interact_rect.is_positive()
+                && !crate::ui::reach::only_frame(w, all)
         };
         for w in all.iter().flat_map(|l| l.iter().filter(|w| wants(w, l))) {
             let node = of.get(&w.id.accesskit_id());
@@ -160,8 +182,9 @@ impl Walk {
             if matches!(role, Some(egui::Role::Window | egui::Role::Dialog)) {
                 continue;
             }
-            let name = node.and_then(|n| n.label().or(n.value()).or(n.placeholder())).unwrap_or_default();
-            if !name.contains(|c: char| c.is_alphanumeric()) {
+            let says = |name: &&str| name.contains(|c: char| c.is_alphanumeric());
+            let name = node.and_then(|n| [n.label(), n.value(), n.placeholder()].into_iter().flatten().find(says)).unwrap_or_default();
+            if name.is_empty() {
                 let r = w.interact_rect;
                 let what = format!("{role:?} {name:?} {:.0}x{:.0}", r.width(), r.height());
                 tell("has no name", &what, &format!("{}, at {:.0} {:.0}", self.place, r.left(), r.top()), &mut self.nameless);
@@ -462,7 +485,7 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
     sweep(&mut w, whole);
     w.app.space = Workspace::default();
     w.app.ed.act(Action::Settings);
-    for section in ["General", "Look", "Playback", "Storage", "Shortcuts", "Check this computer"] {
+    for section in ["General", "Look", "Easier to use", "Playback", "Storage", "Shortcuts", "Check this computer"] {
         w.look("settings");
         let at = w.now.iter().rfind(|n| n.0 == t!(section)).unwrap().1.center();
         w.click_at(at, PointerButton::Primary);
@@ -617,7 +640,17 @@ fn an_effect_dropped_beside_the_clips_becomes_one() {
 #[test]
 fn a_photo_is_stretched_at_its_side() {
     let mut p = Project::default();
-    p.media.push(Media { id: 9, path: "a.png".into(), dur: 5.0, still: true, video: true, w: 640, h: 360, ..Default::default() });
+    p.media.push(Media {
+        id: 9,
+        path: "a.png".into(),
+        name: "a.png".into(),
+        dur: 5.0,
+        still: true,
+        video: true,
+        w: 640,
+        h: 360,
+        ..Default::default()
+    });
     let mut c = Clip::new(1, Kind::Media(9), 0, 600);
     c.anim(Param::Scale).v = 0.5;
     p.tracks[0].clips.push(c);

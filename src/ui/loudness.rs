@@ -3,8 +3,8 @@ use crate::audio::Course;
 use crate::model::SR;
 use crate::ui::mixer::loud;
 use crate::ui::widgets::{clock, empty, icons, readout};
-use crate::ui::{Editor, theme};
-use eframe::egui::{Align2, Mesh, Pos2, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
+use crate::ui::{Action, Editor, theme};
+use eframe::egui::{self, Align2, Mesh, Pos2, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 
 /// LUFS at both edges of the graph
 const TOP: f32 = 0.0;
@@ -65,7 +65,8 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
 }
 
 fn graph(ed: &mut Editor, ui: &mut Ui, area: Rect, c: &Course, target: Option<f32>) {
-    let r = ui.interact(area, ui.scope_id().with("graph"), Sense::click_and_drag());
+    let r = ui.interact(area, ui.scope_id().with("graph"), Sense::CLICK | Sense::DRAG);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, Action::ShowLoudness.name()));
     let paint = ui.painter_at(area.expand2(vec2(24.0, 0.0)));
     paint.rect_filled(area, 0.0, theme::BACK);
     let n = c.short.len().max(1);

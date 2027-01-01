@@ -317,7 +317,9 @@ pub fn pressed(ed: &mut Editor, ctx: &Context) -> Vec<Action> {
     use Action::*;
     let (typing, focused) = (ctx.text_edit_focused(), ctx.memory(|m| m.focused().is_some()));
     let allowed = |a: Action, m: Modifiers| {
-        !typing || matches!(a, NextPart | PrevPart) || (m.command || m.ctrl) && matches!(a, New | Open | Save | SaveAs | Import | Export | Settings | Search)
+        !typing
+            || matches!(a, NextPart | PrevPart)
+            || (m.command || m.ctrl) && matches!(a, New | Open | Save | SaveAs | Import | Export | Settings | Search)
     };
     let (at, now, holds) = (ed.in_use(), Instant::now(), reach::holds(ctx));
     let mut wait = ed.strokes.take();

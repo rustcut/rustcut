@@ -43,6 +43,7 @@ pub(super) fn or_light(s: &Settings, name: &str, about: &'static str) -> &'stati
     let changed = match name {
         HEIGHT => s.player_lines() != s.preview_height,
         PROXIES => s.use_proxies() != s.proxies,
+        SNOW if s.is_calm() => return t!("It does not fall while the window moves less, see Easier to use"),
         SNOW => s.snows() != s.snow,
         _ => false,
     };
@@ -58,10 +59,7 @@ impl Editor {
         if first || pool.lean != now.memory {
             (pool.lean, pool.keep) = (now.memory, kept_pictures());
         }
-        let moves = if now.drawing { 0.0 } else { eframe::egui::Style::default().animation_time };
-        if self.ctx.global_style().animation_time != moves {
-            self.ctx.global_style_mut(|s| s.animation_time = moves);
-        }
+        self.calm_tick(now.drawing);
         if !self.settings.light_told
             && !self.tutorial.welcome
             && self.tutorial.tour.is_none()

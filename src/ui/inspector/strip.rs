@@ -4,7 +4,7 @@ use super::row::{GAP, Num, inside, line, number, seconds, take};
 use crate::audio::Heard;
 use crate::model::*;
 use crate::ui::timeline::{Level, thumbs, wave};
-use crate::ui::{Editor, keys, theme};
+use crate::ui::{Editor, keys, reach, theme};
 use eframe::egui::{self, CursorIcon, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
 
 /// what of the volume is dragged: all of it, or one key
@@ -88,6 +88,10 @@ fn corners(ed: &mut Editor, ui: &mut Ui, paint: &Painter, rect: Rect, sel: &Sel,
         } else if r.double_clicked() {
             fade(ed, sel, start, 0);
         }
+        let by = reach::arrows(ui, &r, true, false).x as i64;
+        if by != 0 {
+            fade(ed, sel, start, len + if start { by } else { -by });
+        }
         r.on_hover_text(tf!("{name}: drag the corner. Double click removes it"));
     }
 }
@@ -141,6 +145,15 @@ pub fn sound(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         });
     } else if r.drag_stopped() {
         ui.data_mut(|d| d.insert_temp(r.id, None::<(Held, f32)>));
+    }
+    let by = -reach::arrows(ui, &r, false, true).y;
+    if by != 0.0 {
+        let louder = |v: f32| (v.max(0.001) * 10f32.powf(by * 0.5 / 20.0)).min(Param::Volume.info().max);
+        sel.change(ed, |c| {
+            let a = c.anim(Param::Volume);
+            a.v = louder(a.v);
+            a.keys.iter_mut().for_each(|k| k.v = louder(k.v));
+        });
     }
     if r.clicked()
         && let Some(at) = r.interact_pointer_pos()

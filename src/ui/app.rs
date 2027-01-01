@@ -7,8 +7,8 @@ use crate::ui::preview::Screen;
 use crate::ui::widgets::{self, item};
 use crate::ui::workspace::Workspace;
 use crate::ui::{
-    Action, Drop, Editor, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, reach, search, settings,
-    speech, theme, trouble, tutorial, updating,
+    Action, Drop, Editor, effect_files, export, files, fonts, inspector, keys, mark, mixer, music, preview, prompter, reach, search,
+    settings, speech, theme, trouble, tutorial, updating,
 };
 use crate::update::State;
 use eframe::egui::{self, Align2, Color32, RichText, vec2};
@@ -83,6 +83,8 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         HWACCEL.store(ed.settings.hwaccel, Ordering::Relaxed);
         theme::set_accent(ed.settings.accent);
         theme::set_look(ed.settings.look);
+        theme::set_apart(ed.settings.apart);
+        settings::ask_calm(&cc.egui_ctx);
         let _ = crate::update::set_proxy(&ed.settings.proxy); // the settings say when it is wrong
         theme::set_size(&cc.egui_ctx, ed.settings.ui_scale, ed.settings.density);
         let max = ed.settings.cache_gb << 30;

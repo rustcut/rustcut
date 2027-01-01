@@ -2,7 +2,7 @@
 //! takes all of it back.
 use super::drag::{Grip, edge};
 use crate::model::*;
-use crate::ui::{Action, Editor};
+use crate::ui::{Action, Editor, reach};
 use std::collections::BTreeSet;
 use std::time::{Duration, Instant};
 
@@ -36,7 +36,7 @@ pub fn nudge(ed: &mut Editor, a: Action) -> bool {
         Action::EndBack => (How::Edge { start: false }, -1),
         Action::EndForward => (How::Edge { start: false }, 1),
         _ => {
-            if ed.nudge.take().is_some() {
+            if ed.nudge.take().is_some() | reach::let_go(&ed.ctx) {
                 ed.commit();
             }
             return false;
@@ -71,7 +71,8 @@ pub fn nudge(ed: &mut Editor, a: Action) -> bool {
 
 fn apply(ed: &mut Editor, n: &Nudge) {
     let base = ed.base.clone();
-    let Some(first) = base.tracks.iter().flat_map(|t| &t.clips).filter(|c| n.of.contains(&c.id)).min_by_key(|c| c.start).map(|c| c.id) else {
+    let Some(first) = base.tracks.iter().flat_map(|t| &t.clips).filter(|c| n.of.contains(&c.id)).min_by_key(|c| c.start).map(|c| c.id)
+    else {
         return;
     };
     match n.how {
@@ -105,12 +106,12 @@ fn on_magnet(p: &Project, ids: &BTreeSet<Id>) -> bool {
     p.magnetic && main.is_some_and(|t| p.tracks[t].clips.iter().any(|c| ids.contains(&c.id)))
 }
 
-/// Is a move with keys still going on? Then it is no step for undo yet.
+/// Is a move with keys still going on, or something else pulled with arrows? Then it is no step for undo yet.
 pub fn nudged(ed: &mut Editor) -> bool {
     let left = ed.nudge.as_ref().map(|n| PAUSE.saturating_sub(n.at.elapsed())).filter(|l| !l.is_zero());
     match left {
         Some(l) => ed.ctx.request_repaint_after(l),
         None => ed.nudge = None,
     }
-    left.is_some()
+    left.is_some() | reach::pulling(&ed.ctx)
 }
