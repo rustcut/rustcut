@@ -597,7 +597,7 @@ impl Action {
             Action::RoughCut => {
                 "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
             }
-            Action::FitSound => "sound effect sfx whoosh swoosh hit impact boom riser click pop transition title suggest matching",
+            Action::FitSound => "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching",
             Action::FindHighlights => {
                 "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
             }

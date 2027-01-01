@@ -412,3 +412,36 @@ fn line(ed: &Editor, ui: &mut Ui, s: &Sound) -> Option<bool> {
     }
     r.on_hover_text(t!("Puts it on a sound track, so that it is at its loudest when it happens")).clicked().then_some(true)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::media::tests::{clear, dir};
+
+    #[test]
+    fn a_typed_title_gets_a_click_for_every_letter() {
+        let d = dir("fittyping");
+        let key = d.join("key.wav");
+        let sound = MADE_SOUNDS.iter().find(|m| m.name == "Key").unwrap().samples();
+        write_to(&sound, &key).unwrap();
+        let (t, bars) = measure(&key).unwrap();
+        assert!(t.secs < 0.1 && bars.len() == BARS && bars[0] > 100);
+        let s = Sound { source: Source::Made, name: "Key".into(), path: key.clone(), credit: None };
+        let m = Suited { what: Happens::Title, name: "Typewriter", at: 40, wants: vec![Wants::Click], letters: vec![0, 6, 15, 30] };
+        let p = Project::default();
+        let keep = d.join("Sounds");
+        let (media, all) = prepare(&s, &m, Wants::Click, t, &p, Some(&keep)).unwrap();
+        assert_eq!((media.path.clone(), media.name.as_str()), (keep.join("Typing.wav"), "Typing"));
+        assert!((media.dur - 1.0 - t.secs).abs() < 0.01 && all.peak == t.peak, "{} {all:?}", media.dur);
+        let pcm = decode(&media.path, Heard::plain(), 2, &[]).unwrap();
+        let loud = |secs: f64| {
+            let at = (secs * SR as f64) as usize;
+            pcm.samples()[at..at + 900].iter().fold(0f32, |a, v| a.max(v[0].abs()))
+        };
+        assert!([0.0, 0.2, 0.5, 1.0].iter().all(|t| loud(*t) > 0.25) && loud(0.35) < 0.01 && loud(0.8) < 0.01);
+        // another kind of sound comes once, whatever is typed
+        let (media, _) = prepare(&s, &m, Wants::Hit, t, &p, Some(&keep)).unwrap();
+        assert_eq!(media.path, keep.join("Key.wav"));
+        clear(&d);
+    }
+}

@@ -7738,7 +7738,7 @@ msgstr "szenenerkennung einstellungen erkennen schnitt fertiges video automatisc
 msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
 msgstr ""
 
-msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop transition title suggest matching"
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching"
 msgstr ""
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"

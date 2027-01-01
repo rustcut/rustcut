@@ -7741,8 +7741,8 @@ msgstr "смена сцены планы кадры склейки монтаж 
 msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
 msgstr "черновой монтаж черновик автоматически авто ии песня музыка бит первый собрать материал клипы шортс рилс нарезка шаблон"
 
-msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop transition title suggest matching"
-msgstr "звуковой эффект вжух свист удар бум нарастание райзер клик щелчок хлопок переход титр подобрать подходящий"
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching"
+msgstr "звуковой эффект вжух свист удар бум нарастание райзер клик щелчок хлопок подобрать подходящий"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
 msgstr "хайлайты лучшие моменты стрим запись твич шортс короткие клипы рилс тикток вертикальные громко смешно авто нарезка"

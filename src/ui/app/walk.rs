@@ -9,8 +9,8 @@ use eframe::egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, pos2
 use std::collections::{BTreeMap, BTreeSet};
 
 mod details_tests;
-mod fitting_tests;
 mod export_tests;
+mod fitting_tests;
 mod highlight_tests;
 mod keys_tests;
 mod rough_tests;
