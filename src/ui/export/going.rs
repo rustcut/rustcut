@@ -216,6 +216,7 @@ pub(super) fn finished(ed: &mut Editor, st: &mut State, high: f32, ui: &mut Ui) 
                     still(ed, shot, &job.project, &job.set, ui, rect);
                 }
                 let r = ui.interact(rect, Id::unique("play the export"), Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
+                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("Play")));
                 if !folder && job.set.format.video() {
                     let c = rect.center();
                     ui.painter().circle_filled(c, 30.0, if r.hovered() { theme::SHADE.gamma_multiply(1.3) } else { theme::SHADE });

@@ -405,6 +405,13 @@ New ones go on top of their section. If you want to change one, bring a reason t
 - **An assistant gets few strong tools, and they call what the buttons call,** (January 2027) see [MCP.md](MCP.md). Thirteen, and `edit` takes a list of steps of which all happen or none. With a small model ten ordinary tasks took two to eight calls each. `rustcut mcp` speaks the protocol itself and hands only calls on, so it also answers while no window is open and finds the window again after a restart.
 - **The port of the window proves itself and asks for a proof,** the secret never goes over it. After a crash its file is still there, and whoever takes that port next must neither learn the secret nor be believed. HTTP was left out: every web page could knock there.
 - **What an assistant finds out about files is no new state of the project,** or its next edit would be refused because of what it did itself.
+- **The keyboard goes through the window by our own rules, not by egui's,** (January 2027) in `ui/reach.rs`. egui visits every single widget with Tab, sixty cards one by one, sends arrows across panels, and presses the button that has the keyboard with Space while that also plays. Menus stay with egui, it does them well.
+- **Arrows are for clips only after Tab or F6.** People who click on the timeline and press an arrow want the next frame, and that may never change. Whoever came with the keyboard sees a line around the clip and gets the other meaning, Escape gives the old one back.
+- **Arrows select the clip they get to.** A line on one clip and the selection on another would delete the wrong one. Shift+Enter is for several.
+- **Names for screen readers are enforced by a test** that looks at every widget in every test of the window, because a sign without a name can not be seen in a picture.
+- **eframe speaks to screen readers through AccessKit:** what the system has on Windows and the Mac, AT-SPI on Linux. That brings zbus and about fifty small libraries along on Linux, all of them MIT or Apache. There is no smaller way.
+- **High contrast is made of what was painted,** like the light theme, and puts a line around grounds of buttons. So a panel nobody thought of is right too.
+- **Another green instead of a list of palettes.** Good and bad are 9 apart (CIE Lab) for people without green cones, with a blue in place of the green more than 30. One switch does it, in the scopes place and letters do.
 
 ## Working
 

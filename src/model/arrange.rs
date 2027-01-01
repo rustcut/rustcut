@@ -111,6 +111,19 @@ impl Project {
         self.settle_down(moving, if cross { 0 } else { dt });
     }
 
+    /// On the magnetic main track: these clips go over the next `by` others, or back over as many before them. False when there are none.
+    pub fn step_over(&mut self, ids: &BTreeSet<Id>, by: i64) -> bool {
+        let Some(&t) = self.of_kind(TrackKind::Video).first().filter(|t| self.magnetic && !self.tracks[**t].lock) else { return false };
+        let clips = &mut self.tracks[t].clips;
+        let Some(before) = clips.iter().position(|c| ids.contains(&c.id)) else { return false };
+        let (own, mut all): (Vec<Clip>, Vec<Clip>) = clips.drain(..).partition(|c| ids.contains(&c.id));
+        let to = (before as i64 + by).clamp(0, all.len() as i64) as usize;
+        all.splice(to..to, own);
+        *clips = all;
+        self.pack_main();
+        to != before
+    }
+
     /// Lifted clips that overlap a neighbour by less than half turn the overlap into a dissolve. False when that is not possible.
     fn cross(&mut self, moving: &mut [(usize, Clip)], dt: i64) -> bool {
         let mut todo = vec![];

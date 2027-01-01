@@ -1,3 +1,4 @@
+mod calm;
 mod check;
 mod keymap;
 mod light;
@@ -8,6 +9,7 @@ mod secrets;
 mod tests;
 mod window;
 
+pub use calm::ask as ask_calm;
 pub use light::{light_hint, light_off};
 #[cfg(test)]
 pub use presets::all as sets;
@@ -103,6 +105,10 @@ pub struct Settings {
     /// the buttons over the timeline, see timeline/toolbar.rs. Empty: those that rustcut comes with
     pub toolbar: Vec<String>,
     pub density: Density,
+    /// whether the window moves less, None: as the system is set up. See calm.rs
+    pub calm: Option<bool>,
+    /// signal colours and scopes for who can not tell red from green, see theme::set_apart
+    pub apart: bool,
     /// around New Year, see snow.rs
     pub snow: bool,
     /// security fixes are announced without it too
@@ -218,6 +224,8 @@ impl Default for Settings {
             look: Look::Dark,
             toolbar: vec![],
             density: Density::Usual,
+            calm: None,
+            apart: false,
             snow: true,
             ask_update: true,
             poll_update: true,
@@ -297,7 +305,7 @@ impl Settings {
         if more { UseProxies::Always } else { self.proxies }
     }
     pub fn snows(&self) -> bool {
-        self.snow && !(now().drawing && self.left(SNOW, &self.snow, &true))
+        self.snow && !self.is_calm() && !(now().drawing && self.left(SNOW, &self.snow, &true))
     }
     pub fn choose_lines(&mut self, lines: u32) {
         self.preview_height = lines;

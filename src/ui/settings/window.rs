@@ -7,7 +7,7 @@ use crate::media::{HWACCEL, cache_at, cache_dir, cache_size, clean_cache, limit_
 use crate::ui::files::Pick;
 use crate::ui::widgets::{big, dropdown, icon_button, icons, main, modal, ring, room, scrolls, window};
 use crate::ui::workspace::Panel;
-use crate::ui::{Action, Editor, Settings, devices, export, fetching, keys, mcp, theme, updating};
+use crate::ui::{Action, Editor, Settings, devices, export, fetching, keys, mcp, reach, theme, updating};
 use crate::update::{self, Channel, State};
 use eframe::egui::{self, Align, DragValue, Layout, RichText, TextEdit, Ui, vec2};
 use std::cell::RefCell;
@@ -22,6 +22,7 @@ pub enum Section {
     General,
     Editing,
     Look,
+    Easier,
     Playback,
     Storage,
     Updates,
@@ -32,10 +33,11 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [(Section, &'static str); 10] = [
+    const ALL: [(Section, &'static str); 11] = [
         (Section::General, "General"),
         (Section::Editing, "Editing"),
         (Section::Look, "Look"),
+        (Section::Easier, "Easier to use"),
         (Section::Playback, "Playback"),
         (Section::Storage, "Storage"),
         (Section::Updates, "Updates and internet"),
@@ -77,6 +79,7 @@ fn rows(section: Section, ed: &mut Editor, v: &View, find: Find, ui: &mut Ui) ->
         Section::General => general(ed, find, ui),
         Section::Editing => editing(ed, find, ui),
         Section::Look => look(ed, find, ui),
+        Section::Easier => easier(ed, find, ui),
         Section::Playback => playback(ed, find, ui),
         Section::Storage => storage(ed, v, find, ui),
         Section::Updates => updates(ed, find, ui),
@@ -130,6 +133,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
     if open && !v.was_open {
         v.saved = Some(ed.settings.clone());
         measure(&v, ctx, None);
+        super::ask_calm(ctx);
     }
     if let Some(folder) = v.folder.get_mut().poll() {
         match prepare_cache(&folder, true) {
@@ -234,6 +238,7 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
         theme::set_size(ctx, ed.settings.ui_scale, ed.settings.density);
         theme::set_accent(ed.settings.accent);
         theme::set_look(ed.settings.look);
+        theme::set_apart(ed.settings.apart);
         let _ = update::set_proxy(&ed.settings.proxy);
         if v.saved.as_ref().is_some_and(|s| s.language != ed.settings.language) {
             ed.speak();
@@ -299,6 +304,7 @@ fn row(ui: &mut Ui, find: Find, name: &str, about: &str, add: impl FnOnce(&mut U
         })
     };
     egui::Sides::new().height(theme::BAR).spacing(16.0).shrink_left().wrap_mode(egui::TextWrapMode::Wrap).show(ui, words, add);
+    reach::called(ui, egui::Rect::from_x_y_ranges(ui.max_rect().x_range(), top..=ui.cursor().top()), t!(name));
     if let Some((_, first)) = find.spot.filter(|s| s.0 == name) {
         let rect = egui::Rect::from_x_y_ranges(ui.max_rect().x_range(), top..=ui.cursor().top() - ui.spacing().item_spacing.y)
             .expand2(vec2(4.0, 3.0));
@@ -617,13 +623,7 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
         }
         left_alone(ui, s, SNOW, |s| &mut s.snow, USUAL.snow);
     });
-    row(ui, find, "Size of texts and buttons", "Larger is easier to read, smaller leaves more room for the timeline", |ui| {
-        let all = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
-        let names = all.map(|x| format!("{:.0}%", x * 100.0));
-        let all: Vec<(f32, &str)> = all.into_iter().zip(names.iter().map(|n| n.as_str())).collect();
-        pick(ui, "scale", &mut s.ui_scale, &all);
-        usual(ui, &mut s.ui_scale, &USUAL.ui_scale);
-    });
+    row(ui, find, "Size of texts and buttons", "Larger is easier to read, smaller leaves more room for the timeline", |ui| scale(ui, s));
     row(ui, find, "Accent colour", "Playhead, selection and the export button. Dark colours are made lighter so they stay visible", |ui| {
         theme::keep(theme::rgb(s.accent), ui.max_rect());
         ui.color_edit_button_srgb(&mut s.accent).on_hover_text(t!("Any other colour"));
@@ -656,6 +656,61 @@ fn look(ed: &mut Editor, find: Find, ui: &mut Ui) {
         "Right click a page at the top to rename, copy, move or remove it. View > Arrange panels lets you drag every panel",
         |_| {},
     );
+}
+
+/// For eyes that need more, and for hands without a mouse.
+fn easier(ed: &mut Editor, find: Find, ui: &mut Ui) {
+    let key = |a| ed.key(a);
+    let (next, before) = (key(Action::NextPart), key(Action::PrevPart));
+    let (moves, trims) = ([Action::MoveBack, Action::MoveForward].map(key), [Action::EndBack, Action::EndForward].map(key));
+    let s = &mut ed.settings;
+    group(ui, find, "To see better");
+    row(ui, find, "High contrast", "Black ground, white letters, and a line around every button. The same as the theme in Look", |ui| {
+        let mut on = s.look == theme::Look::Contrast;
+        if ui.checkbox(&mut on, "").changed() {
+            s.look = if on { theme::Look::Contrast } else { USUAL.look };
+        }
+    });
+    row(
+        ui,
+        find,
+        "Colours that are easy to tell apart",
+        "For eyes that take red for green. Good is blue then, and the histogram shows red, green and blue below each other",
+        |ui| _ = ui.checkbox(&mut s.apart, ""),
+    );
+    row(ui, find, "Less movement", "Menus, lists and the cursor stand still, and no snow falls. Nothing changes in your videos", |ui| {
+        pick(ui, "calm", &mut s.calm, &[(None, t!("As the system")), (Some(true), t!("On")), (Some(false), t!("Off"))]);
+        usual(ui, &mut s.calm, &USUAL.calm);
+    });
+    row(ui, find, "Size of everything", "Larger is easier to read, smaller leaves more room for the timeline", |ui| scale(ui, s));
+    group(ui, find, "Without a mouse");
+    let about = tf!(
+        "Tab goes to the next thing, arrows move in lists and from clip to clip, Enter does it, Escape goes back. {next} goes to the next part of the window, {before} to the one before. Shift+F10 is the right mouse button"
+    );
+    row(ui, find, "Everything with the keyboard", &about, |_| {});
+    let about = tf!(
+        "{} and {} move what is selected, {} and {} change where it ends. Enter on a card of the library puts it at the playhead",
+        moves[0],
+        moves[1],
+        trims[0],
+        trims[1]
+    );
+    row(ui, find, "Clips with the keyboard", &about, |_| {});
+    row(
+        ui,
+        find,
+        "Screen readers",
+        "Buttons, values, clips and tracks say what they are. A screen reader finds them by itself, there is nothing to switch on here",
+        |_| {},
+    );
+}
+
+fn scale(ui: &mut Ui, s: &mut Settings) {
+    let all = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
+    let names = all.map(|x| format!("{:.0}%", x * 100.0));
+    let all: Vec<(f32, &str)> = all.into_iter().zip(names.iter().map(|n| n.as_str())).collect();
+    pick(ui, "scale", &mut s.ui_scale, &all);
+    usual(ui, &mut s.ui_scale, &USUAL.ui_scale);
 }
 
 fn playback(ed: &mut Editor, find: Find, ui: &mut Ui) {

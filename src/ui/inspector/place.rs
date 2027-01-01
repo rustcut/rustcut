@@ -7,7 +7,7 @@ use crate::render::{place, placed};
 use crate::ui::library::text_texture;
 use crate::ui::preview::handles::{self, Drag, View};
 use crate::ui::widgets::{choice, icon_at, icons, toggle, toggle_room, under};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, reach, theme};
 use eframe::egui::{self, Align2, Color32, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -443,6 +443,10 @@ fn dial(ui: &Ui, rect: Rect, now: f32) -> Option<f32> {
     let color = if r.hovered() || r.dragged() { theme::TEXT } else { theme::DIM };
     paint.circle(c, 10.5, theme::BACK, Stroke::new(1.0, color));
     paint.line_segment([c + way * 3.0, c + way * 10.0], Stroke::new(2.0, theme::TEXT));
+    let by = reach::arrows(ui, &r, true, true);
+    if by != Vec2::ZERO {
+        return Some(now + by.x - by.y);
+    }
     let to = r.interact_pointer_pos().filter(|_| r.dragged())?;
     let from = to - r.drag_delta();
     // the exact angle is kept, so steps do not eat slow movements

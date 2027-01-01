@@ -49,6 +49,7 @@ fn button(ed: &mut Editor, ui: &mut Ui, a: Action, size: Vec2, on: bool) {
     };
     let (id, rect) = ui.allocate_space(size);
     let r = if a == Action::Play {
+        crate::ui::reach::heart(ui.ctx(), id);
         widgets::play_at(ui, rect, id, icon, a.name())
     } else {
         widgets::icon_at(ui, rect, id, icon, None, a.name())

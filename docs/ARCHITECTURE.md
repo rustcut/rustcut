@@ -142,7 +142,9 @@ src/
     devices/  what buttons, knobs and sticks do: bind which does what, and learning it, turn moves values, page is their page in the settings
     defaults what new clips, effects and transitions begin with ("Make this the default")
     drag_out files dragged into other programs, on Windows
-    theme/look  the light and the darker theme, made of what was painted
+    theme/look  the other themes, also the one with high contrast, and other signal colours, made of what was painted
+    reach       the window without a mouse: where Tab, F6 and the arrows go, the line around what has the keyboard, names for screen readers
+    timeline/keyed  clips one goes through with arrows     timeline/nudge  clips moved and trimmed with keys
     layouts  several pictures on one canvas, clips that change places
     shared   files that all windows write, the settings and the layout: each puts in only what it has changed
     files/   saving, drafts, watch: which files are there and which came back, start: the page with the last projects, their pictures are made in the background

@@ -7394,6 +7394,30 @@ msgstr "选择带相同特效的片段"
 msgid "Deselect all"
 msgstr "取消全选"
 
+msgid "Move the clip earlier"
+msgstr "片段前移"
+
+msgid "Move the clip later"
+msgstr "片段后移"
+
+msgid "Move the clip one track up"
+msgstr "片段上移一条轨道"
+
+msgid "Move the clip one track down"
+msgstr "片段下移一条轨道"
+
+msgid "Start the clip one frame earlier"
+msgstr "片段开头提前一帧"
+
+msgid "Start the clip one frame later"
+msgstr "片段开头推后一帧"
+
+msgid "End the clip one frame earlier"
+msgstr "片段结尾提前一帧"
+
+msgid "End the clip one frame later"
+msgstr "片段结尾推后一帧"
+
 msgid "Delete"
 msgstr "删除"
 
@@ -7643,6 +7667,12 @@ msgstr "选择"
 msgid "Fullscreen preview"
 msgstr "全屏预览"
 
+msgid "Keyboard to the next part of the window"
+msgstr "键盘焦点移到窗口的下一区域"
+
+msgid "Keyboard to the part of the window before"
+msgstr "键盘焦点移到窗口的上一区域"
+
 msgid "Show this frame in Source"
 msgstr "在源素材中显示当前帧"
 
@@ -7885,6 +7915,15 @@ msgstr "重复帧 标记 直通剪辑点 两次 相同"
 
 msgid "extract ripple"
 msgstr "提取 波纹删除"
+
+msgid "nudge drag without mouse keyboard frame left right track"
+msgstr "微移 不用鼠标拖动 键盘 帧 左 右 轨道"
+
+msgid "nudge trim edge without mouse keyboard frame"
+msgstr "微调 修剪 边缘 不用鼠标 键盘 帧"
+
+msgid "focus panel without mouse accessibility tab"
+msgstr "焦点 面板 不用鼠标 无障碍 辅助功能 tab"
 
 msgid "in out cut"
 msgstr "入点 出点 剪掉"
@@ -9378,6 +9417,9 @@ msgstr "已复制。粘贴到聊天、邮件或文件夹里即可"
 msgid "The file could not be copied: {e}"
 msgstr "无法复制文件：{e}"
 
+msgid "Play"
+msgstr "播放"
+
 msgid "Opens it with the player of your system"
 msgstr "用系统自带的播放器打开"
 
@@ -9392,9 +9434,6 @@ msgstr "{}，用时 {}"
 
 msgid "Open folder"
 msgstr "打开文件夹"
-
-msgid "Play"
-msgstr "播放"
 
 msgid "Then paste it into a chat, a mail or a folder"
 msgstr "然后粘贴到聊天、邮件或文件夹里"
@@ -10116,7 +10155,7 @@ msgid "Look"
 msgstr "查找"
 
 msgid "Look"
-msgstr "查看"
+msgstr "外观"
 
 msgid "None of them are in this folder"
 msgstr "这个文件夹里一个都没有"
@@ -10221,6 +10260,9 @@ msgstr "草稿"
 
 msgid "Kept safe on this computer. Give it a name to save it as a project"
 msgstr "安全地保存在这台电脑上。起个名字即可存为项目"
+
+msgid "Project: {}"
+msgstr "项目：{}"
 
 msgid "Untitled"
 msgstr "未命名"
@@ -11598,6 +11640,9 @@ msgstr "删除这条曲线"
 msgid "Name of the curve"
 msgstr "曲线名称"
 
+msgid "Speed curve"
+msgstr "变速曲线"
+
 msgid "Drag a point, or the line to bend it there. Double click adds a point or removes it"
 msgstr "拖动某个点，或拖动线条使它在该处弯曲。双击添加或删除点"
 
@@ -12205,6 +12250,9 @@ msgstr "跳到上一处不确定的地方"
 msgid "To the next place where it was not sure"
 msgstr "跳到下一处不确定的地方"
 
+msgid "How sure it was"
+msgstr "跟踪可信度"
+
 msgid "How sure it was: green is good, yellow is worth a look, red was not found"
 msgstr "确定程度：绿色好，黄色值得看一眼，红色没找到"
 
@@ -12517,6 +12565,9 @@ msgid "{secs}s {}f"
 msgstr "{secs}秒 {}帧"
 
 # ---------- ui/keyframes/plot.rs ----------
+
+msgid "Ruler"
+msgstr "标尺"
 
 msgid "{}   {len} frames long"
 msgstr "{}   长 {len} 帧"
@@ -13101,6 +13152,9 @@ msgstr "还没有 LUT"
 msgid "Drop .cube files on the window, or click here to choose some"
 msgstr "把 .cube 文件拖到窗口上，或点这里选择"
 
+msgid "Choose LUTs"
+msgstr "选择 LUT"
+
 msgid "No looks of your own yet"
 msgstr "还没有自定义滤镜"
 
@@ -13368,6 +13422,9 @@ msgstr "马克笔"
 
 msgid "Eraser"
 msgstr "橡皮擦"
+
+msgid "Colour {}"
+msgstr "颜色 {}"
 
 # ---------- ui/library/sound.rs ----------
 
@@ -14043,14 +14100,20 @@ msgstr "左 {}，右 {}。双击回到中间"
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "Click to type, drag to change"
-msgstr "点击输入，拖动调节"
-
 msgid "Volume of {name}"
 msgstr "{name} 的音量"
 
+msgid "Click to type, drag to change"
+msgstr "点击输入，拖动调节"
+
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "拖动调节，Shift 微调。双击回到 0 dB"
+
+msgid "Too loud"
+msgstr "太响"
+
+msgid "Not too loud"
+msgstr "未过载"
 
 msgid "It went over 0 dB. Click to reset"
 msgstr "超过了 0 dB。点击复位"
@@ -14163,9 +14226,6 @@ msgstr "从标记之间无人说话的部分学习噪声"
 
 msgid "First mark a part where only the noise can be heard, with I and O"
 msgstr "请先用 I 和 O 标出只听得到噪声的一段"
-
-msgid "Too loud"
-msgstr "太响"
 
 msgid "Muddy lows, clarity"
 msgstr "低频浑浊、清晰度"
@@ -14870,6 +14930,9 @@ msgstr "音量电平"
 msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
 msgstr "这对你的电脑来说有点吃力，停止前播放器会降低清晰度。烘焙耗性能的片段会有帮助，导出不受影响"
 
+msgid "Player: arrows move the selected clip"
+msgstr "播放器：方向键移动所选片段"
+
 msgid "Fit the picture again"
 msgstr "重新适应画面"
 
@@ -15252,6 +15315,9 @@ msgstr "重新查找摄像头，并通过这个录制"
 
 msgid "None was found"
 msgstr "一个也没找到"
+
+msgid "What is recorded"
+msgstr "录制内容"
 
 msgid "Only sound"
 msgstr "仅声音"
@@ -15673,6 +15739,48 @@ msgstr "显示 打开"
 msgid "{} panel"
 msgstr "{}面板"
 
+msgid "High contrast"
+msgstr "高对比度"
+
+msgid "accessibility a11y vision eyes black white theme low vision"
+msgstr "无障碍 辅助功能 视力 眼睛 黑白 主题 低视力"
+
+msgid "Colours that are easy to tell apart"
+msgstr "易于区分的颜色"
+
+msgid "accessibility color blind colorblind colour blindness deuteranopia protanopia red green scopes"
+msgstr "无障碍 色盲 色弱 绿色盲 红色盲 红绿 示波器"
+
+msgid "Less movement"
+msgstr "减少动态效果"
+
+msgid "accessibility reduced reduce motion animation animations vestibular"
+msgstr "无障碍 减弱动态 减少动画 动画 前庭 晕动"
+
+msgid "Size of everything"
+msgstr "整体大小"
+
+msgid "accessibility zoom larger bigger text font"
+msgstr "无障碍 缩放 放大 更大 文字 字体"
+
+msgid "Everything with the keyboard"
+msgstr "全键盘操作"
+
+msgid "accessibility focus tab without mouse navigation"
+msgstr "无障碍 焦点 tab 不用鼠标 导航"
+
+msgid "Clips with the keyboard"
+msgstr "用键盘操作片段"
+
+msgid "accessibility nudge move trim without mouse"
+msgstr "无障碍 微调 移动 修剪 不用鼠标"
+
+msgid "Screen readers"
+msgstr "屏幕阅读器"
+
+msgid "accessibility blind narrator nvda jaws voiceover orca speak read aloud"
+msgstr "无障碍 盲人 讲述人 nvda jaws voiceover orca 朗读 读屏"
+
 msgid "Save at least every"
 msgstr "至少每隔多久保存"
 
@@ -15907,6 +16015,9 @@ msgstr "减少内存占用，播放视频小副本并降低清晰度。你自己
 msgid "It is off, this computer does not need it"
 msgstr "已关闭，这台电脑不需要"
 
+msgid "It does not fall while the window moves less, see Easier to use"
+msgstr "减少动态效果时不下雪，见“辅助功能”"
+
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
 msgstr "由“低配电脑模式”设定。改选其他值后会保持你的选择"
 
@@ -15947,6 +16058,9 @@ msgstr "常规"
 
 msgid "Editing"
 msgstr "剪辑"
+
+msgid "Easier to use"
+msgstr "辅助功能"
 
 msgid "Playback"
 msgstr "播放"
@@ -16193,6 +16307,33 @@ msgstr "页面与面板"
 
 msgid "Right click a page at the top to rename, copy, move or remove it. View > Arrange panels lets you drag every panel"
 msgstr "右键点击顶部的页面可重命名、复制、移动或删除。“视图 > 排列面板”可以拖动每个面板"
+
+msgid "To see better"
+msgstr "看得更清楚"
+
+msgid "Black ground, white letters, and a line around every button. The same as the theme in Look"
+msgstr "黑底白字，每个按钮都有边框。与“外观”里的主题相同"
+
+msgid "For eyes that take red for green. Good is blue then, and the histogram shows red, green and blue below each other"
+msgstr "适合分不清红绿的眼睛。此时“正常”用蓝色表示，直方图的红、绿、蓝上下分开显示"
+
+msgid "Menus, lists and the cursor stand still, and no snow falls. Nothing changes in your videos"
+msgstr "菜单、列表和光标不再有动画，也不下雪。视频内容不受影响"
+
+msgid "As the system"
+msgstr "跟随系统"
+
+msgid "Without a mouse"
+msgstr "不用鼠标"
+
+msgid "Tab goes to the next thing, arrows move in lists and from clip to clip, Enter does it, Escape goes back. {next} goes to the next part of the window, {before} to the one before. Shift+F10 is the right mouse button"
+msgstr "Tab 移到下一项，方向键在列表中和片段之间移动，Enter 确认，Escape 返回。{next} 移到窗口的下一区域，{before} 移到上一区域。Shift+F10 相当于鼠标右键"
+
+msgid "{} and {} move what is selected, {} and {} change where it ends. Enter on a card of the library puts it at the playhead"
+msgstr "{} 和 {} 移动所选内容，{} 和 {} 改变它的结束位置。在素材库的卡片上按 Enter，会把它放到播放头处"
+
+msgid "Buttons, values, clips and tracks say what they are. A screen reader finds them by itself, there is nothing to switch on here"
+msgstr "按钮、数值、片段和轨道都会报出自己是什么。屏幕阅读器会自动识别，这里无需开启任何选项"
 
 msgid "Player"
 msgstr "播放器"
@@ -16853,6 +16994,9 @@ msgstr "换首歌"
 msgid "The cuts move to its beats"
 msgstr "剪辑点移到它的节拍上"
 
+msgid "Which part of the song"
+msgstr "歌曲的哪一段"
+
 msgid "Heard from {} to {}, of {}"
 msgstr "播放 {} 到 {}，共 {}"
 
@@ -16861,6 +17005,12 @@ msgstr "显示 {} 到 {}，共 {}"
 
 msgid "Drag the frame to choose what is shown"
 msgstr "拖动画面选择显示的部分"
+
+msgid "Which part of the picture"
+msgstr "画面的哪一部分"
+
+msgid "Which part of the video"
+msgstr "视频的哪一段"
 
 # ---------- ui/theme.rs ----------
 
@@ -16889,6 +17039,9 @@ msgstr "更深色主题"
 
 msgid "Light theme"
 msgstr "浅色主题"
+
+msgid "High contrast theme"
+msgstr "高对比度主题"
 
 # ---------- ui/timeline/clips.rs ----------
 
@@ -17004,6 +17157,17 @@ msgstr "添加音频轨道"
 msgid "Delete track"
 msgstr "删除轨道"
 
+# ---------- ui/timeline/keyed.rs ----------
+
+msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
+msgstr "{name}，{kind}，{track}，开始于 {from}，时长 {long}"
+
+msgid "{name}, 1 clip"
+msgstr "{name}，1 个片段"
+
+msgid "{name}, {n} clips"
+msgstr "{name}，{n} 个片段"
+
 # ---------- ui/timeline/line.rs ----------
 
 msgid "Drag it. A double click or {}+click adds or removes a key"
@@ -17049,6 +17213,9 @@ msgstr "鼠标悬停预览"
 
 # ---------- ui/timeline/mod.rs ----------
 
+msgid "Overview of the whole video"
+msgstr "整段视频总览"
+
 msgid "1 more track above"
 msgstr "上方还有 1 条轨道"
 
@@ -17063,6 +17230,14 @@ msgstr "下方还有 {n} 条轨道"
 
 msgid "Drag media here to start"
 msgstr "把素材拖到这里开始"
+
+# ---------- ui/timeline/nudge.rs ----------
+
+msgid "Select a clip first"
+msgstr "请先选一个片段"
+
+msgid "This track is locked"
+msgstr "这条轨道已锁定"
 
 # ---------- ui/timeline/ruler.rs ----------
 
@@ -17079,6 +17254,9 @@ msgstr "间隔"
 
 msgid "Space between left and right"
 msgstr "左右两部分之间的空白"
+
+msgid "Toolbar"
+msgstr "工具栏"
 
 msgid "Choose its buttons and drag them where you want them"
 msgstr "挑选按钮，拖到想要的位置"

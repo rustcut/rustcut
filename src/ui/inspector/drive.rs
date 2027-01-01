@@ -326,6 +326,7 @@ fn help(ui: &mut Ui, text: &mut String) {
     for (word, about) in WORDS.iter().chain(&FUNCTIONS) {
         let mut rest = line(ui, 20.0);
         let r = ui.interact(rest, ui.scope_id().with(word), egui::Sense::click());
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, *word));
         let name = take(&mut rest, 128.0);
         let color = if r.hovered() { theme::TEXT } else { theme::DIM };
         elide(ui.painter(), name.left_center(), name.width(), word, theme::BODY, theme::TEXT);

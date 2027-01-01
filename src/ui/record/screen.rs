@@ -560,7 +560,8 @@ fn list(ed: &mut Editor, ui: &mut Ui, id: &str, (all, line): (&[(String, bool)],
 /// What is recorded, or would be. The webcam lies in the corner, as it does in the video afterwards.
 fn film(ed: &mut Editor, ui: &mut Ui, pictures: [Option<Arc<Vec<u8>>>; 2], on: bool) {
     let wide = ui.available_width().min(SMALL[0] as f32);
-    let (row, r) = ui.allocate_exact_size(vec2(ui.available_width(), wide * 9.0 / 16.0), Sense::click_and_drag());
+    let (row, r) = ui.allocate_exact_size(vec2(ui.available_width(), wide * 9.0 / 16.0), Sense::CLICK | Sense::DRAG);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, t!("What is recorded")));
     let rect = Rect::from_center_size(row.center(), vec2(wide, row.height()));
     ui.painter().rect_filled(rect, theme::ROUND, theme::BACK);
     if !(ed.settings.record.desktop || ed.settings.record.webcam) {

@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 mod hidden;
 mod look;
 pub use hidden::film;
-pub use look::{Look, STAGE, dark, edge, keep, set_look, shown};
+pub use look::{Look, STAGE, apart, dark, edge, keep, set_apart, set_look, shown};
 
 // Greys without any tint: a tint around a picture changes how its colours are seen.
 pub const BACK: Color32 = Color32::from_gray(16);
@@ -44,7 +44,7 @@ pub fn accent() -> Color32 {
     let [_, c @ ..] = ACCENT.load(Relaxed).to_be_bytes();
     rgb(c)
 }
-pub fn rgb([r, g, b]: [u8; 3]) -> Color32 {
+pub const fn rgb([r, g, b]: [u8; 3]) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
 /// Dark colours come out lighter: there are dark words on it, and it has to show on a dark ground.
@@ -72,7 +72,8 @@ pub const BAD: Color32 = Color32::from_rgb(240, 84, 92);
 pub const MUTED: Color32 = Color32::from_rgb(136, 28, 32);
 /// a shot that is there twice, and a cut that cuts nothing
 pub const TWICE: Color32 = Color32::from_rgb(196, 140, 255);
-pub const GOOD: Color32 = Color32::from_rgb(110, 190, 110);
+// not quite the green of MARKERS, look.rs has another colour for this one
+pub const GOOD: Color32 = Color32::from_rgb(110, 191, 110);
 
 pub const VIDEO_CLIP: Color32 = Color32::from_rgb(36, 72, 98);
 pub const AUDIO_CLIP: Color32 = Color32::from_rgb(30, 80, 58);
@@ -83,6 +84,9 @@ pub const ADJUST_CLIP: Color32 = Color32::from_rgb(84, 68, 36);
 
 /// marker colours to pick from, they are saved in the project
 pub const MARKERS: [[u8; 3]; 6] = [[255, 214, 92], [240, 84, 92], [110, 190, 110], [90, 160, 220], [180, 120, 210], [232, 232, 232]];
+
+/// what they are called, for who can not tell them apart
+pub const MARKER_NAMES: [&str; 6] = ["Yellow", "Red", "Green", "Blue", "Violet", "White"];
 
 /// one quiet colour per value for its curve, in the order of `Param::PICTURE` and `Param::SOUND`
 const CURVES: [Color32; 15] = [
@@ -182,7 +186,7 @@ pub fn curve(s: Slot) -> Color32 {
 
 pub fn clip([r, g, b]: [u8; 3]) -> Color32 {
     let mut c = Color32::from_rgb(r, g, b);
-    while contrast(TEXT, c) < 4.5 {
+    while contrast(TEXT, c) < look::on_clips() {
         c = c.lerp_to_gamma(Color32::BLACK, 0.05);
     }
     c

@@ -11,6 +11,8 @@ pub enum Scope {
     Histogram,
     /// where the picture is as bright or as dark as it can be, laid over it
     Lost,
+    /// the histogram with red, green and blue below each other, not over each other
+    Rows,
 }
 
 impl Scope {
@@ -216,6 +218,18 @@ mod tests {
         assert!(h == chart(Scope::Histogram));
         let black = charts(&gpu, (64, 36), |_, _| [0; 3])(Scope::Histogram);
         assert!(black[0][3] > 0 && black[300][3] == 0);
+    }
+
+    #[test]
+    fn the_rows_of_the_histogram_keep_the_colours_apart() {
+        let gpu = Gpu::headless().unwrap();
+        let h = charts(&gpu, (640, 360), |_, _| [60, 120, 200])(Scope::Rows);
+        for (i, tone) in [60, 120, 200].into_iter().enumerate() {
+            let lit: Vec<usize> = (0..256).filter(|y| h[y * 512 + tone * 2][3] > 0).collect();
+            assert_eq!((lit[0], lit.len()), (i * 85 + 3, 82), "{i}");
+            let c = h[lit[9] * 512 + tone * 2];
+            assert!((0..3).all(|o| o == i || c[o] < c[i]), "{c:?}");
+        }
     }
 
     #[test]

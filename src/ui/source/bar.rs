@@ -1,7 +1,7 @@
 //! The bar under the source player: look along the whole file, and mark a part with the grips.
 use crate::audio::{PEAK, Pcm};
 use crate::model::*;
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, reach, theme};
 use eframe::egui::{self, Color32, CursorIcon, Rect, Sense, Shape, Stroke, pos2, vec2};
 
 /// width of the grips at the in and out point
@@ -32,6 +32,11 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, all: Rect, p: &Project) {
     let at = |x: f32| ((x - rect.left()) / rect.width()).clamp(0.0, 1.0) as f64 * len as f64;
 
     let bar = ui.interact(all, ui.scope_id().with("scrub"), Sense::click_and_drag());
+    bar.widget_info(|| egui::WidgetInfo::slider(true, p.fps.secs(ed.source_head()), t!("Look through the video")));
+    let by = reach::arrows(ui, &bar, true, false).x as i64;
+    if by != 0 {
+        ed.source_seek(ed.source_head() + by);
+    }
     let mouse = bar.interact_pointer_pos().or(bar.hover_pos());
     let frame = mouse.map(|m| (at(m.x) as i64).min(len - 1));
     if let Some(f) = frame.filter(|_| bar.is_pointer_button_down_on()) {
@@ -52,7 +57,15 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, all: Rect, p: &Project) {
         let x = if i == 0 { x_of(a as f64) - GRIP } else { x_of(b as f64) };
         let grip = Rect::from_min_size(pos2(x, all.top()), vec2(GRIP, all.height()));
         let r = ui.interact(grip, ui.scope_id().with(("grip", i)), Sense::click_and_drag());
+        r.widget_info(|| egui::WidgetInfo::slider(true, p.fps.secs([a, b][i]), if i == 0 { t!("Start") } else { t!("End") }));
         *hot = r.hovered() || r.dragged();
+        let by = reach::arrows(ui, &r, true, false).x as i64;
+        if by != 0 {
+            (a, b) = if i == 0 { ((a + by).clamp(0, b - 1), b) } else { (a, (b + by).clamp(a + 1, len)) };
+            let secs = |f: i64, edge: i64| (f != edge).then(|| p.fps.secs(f));
+            ed.viewer.mark(secs(a, 0), secs(b, len), true);
+            ed.source_seek(if i == 0 { a } else { b - 1 });
+        }
         if let Some(m) = r.interact_pointer_pos().filter(|_| r.dragged()) {
             if i == 0 {
                 a = (at(m.x + GRIP / 2.0).round() as i64).clamp(0, b - 1);

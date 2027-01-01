@@ -4,7 +4,7 @@ use super::{Sel, follow, picture};
 use crate::model::*;
 use crate::render::{Aff, Eye};
 use crate::ui::widgets::{choice, dropdown, fold, icons, toggle, toggle_room};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, reach, theme};
 use eframe::egui::{self, CursorIcon, Pos2, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, Vec2, vec2};
 
 const TURNS: [Param; 2] = [Param::TurnX, Param::TurnY];
@@ -207,6 +207,10 @@ fn ball(ui: &mut Ui, [x, y, z]: [f64; 3], camera: bool) -> Option<[f64; 2]> {
     let r = r.on_hover_text(t!("Drag to turn, with Shift in steps. Double click to turn it back"));
     if r.double_clicked() {
         return Some([0.0; 2]);
+    }
+    let by = reach::arrows(ui, &r, true, true);
+    if by != Vec2::ZERO {
+        return Some(dragged([x, y], by, camera));
     }
     // the exact angles are kept, so steps do not eat slow movements
     let id = r.id.with("exact");

@@ -7394,6 +7394,30 @@ msgstr "Zaznacz klipy z tym samym efektem"
 msgid "Deselect all"
 msgstr "Odznacz wszystko"
 
+msgid "Move the clip earlier"
+msgstr "Przesuń klip wcześniej"
+
+msgid "Move the clip later"
+msgstr "Przesuń klip później"
+
+msgid "Move the clip one track up"
+msgstr "Przesuń klip o ścieżkę w górę"
+
+msgid "Move the clip one track down"
+msgstr "Przesuń klip o ścieżkę w dół"
+
+msgid "Start the clip one frame earlier"
+msgstr "Zacznij klip klatkę wcześniej"
+
+msgid "Start the clip one frame later"
+msgstr "Zacznij klip klatkę później"
+
+msgid "End the clip one frame earlier"
+msgstr "Zakończ klip klatkę wcześniej"
+
+msgid "End the clip one frame later"
+msgstr "Zakończ klip klatkę później"
+
 msgid "Delete"
 msgstr "Usuń"
 
@@ -7643,6 +7667,12 @@ msgstr "Zaznaczanie"
 msgid "Fullscreen preview"
 msgstr "Podgląd na pełnym ekranie"
 
+msgid "Keyboard to the next part of the window"
+msgstr "Klawiatura do następnej części okna"
+
+msgid "Keyboard to the part of the window before"
+msgstr "Klawiatura do poprzedniej części okna"
+
 msgid "Show this frame in Source"
 msgstr "Pokaż tę klatkę w Źródle"
 
@@ -7885,6 +7915,15 @@ msgstr "duplikaty klatek znaczniki through edit dwa razy to samo"
 
 msgid "extract ripple"
 msgstr "extract ripple wytnij i dosuń"
+
+msgid "nudge drag without mouse keyboard frame left right track"
+msgstr "przesuń szturchnij przeciągnij bez myszy klawiatura klatka lewo prawo ścieżka"
+
+msgid "nudge trim edge without mouse keyboard frame"
+msgstr "przesuń przytnij krawędź bez myszy klawiatura klatka"
+
+msgid "focus panel without mouse accessibility tab"
+msgstr "fokus panel bez myszy dostępność tab"
 
 msgid "in out cut"
 msgstr "początek koniec cięcie in out"
@@ -9378,6 +9417,9 @@ msgstr "Skopiowano. Wklej do czatu, maila lub folderu"
 msgid "The file could not be copied: {e}"
 msgstr "Nie udało się skopiować pliku: {e}"
 
+msgid "Play"
+msgstr "Odtwórz"
+
 msgid "Opens it with the player of your system"
 msgstr "Otwiera go w odtwarzaczu systemu"
 
@@ -9392,9 +9434,6 @@ msgstr "{}, gotowe w {}"
 
 msgid "Open folder"
 msgstr "Otwórz folder"
-
-msgid "Play"
-msgstr "Odtwórz"
 
 msgid "Then paste it into a chat, a mail or a folder"
 msgstr "Potem wklej do czatu, maila lub folderu"
@@ -10116,7 +10155,7 @@ msgid "Look"
 msgstr "Szukaj"
 
 msgid "Look"
-msgstr "Zobacz"
+msgstr "Wygląd"
 
 msgid "None of them are in this folder"
 msgstr "W tym folderze nie ma żadnego z nich"
@@ -10221,6 +10260,9 @@ msgstr "Wersja robocza"
 
 msgid "Kept safe on this computer. Give it a name to save it as a project"
 msgstr "Bezpieczna na tym komputerze. Nadaj nazwę, żeby zapisać jako projekt"
+
+msgid "Project: {}"
+msgstr "Projekt: {}"
 
 msgid "Untitled"
 msgstr "Bez nazwy"
@@ -11598,6 +11640,9 @@ msgstr "Usuń tę krzywą"
 msgid "Name of the curve"
 msgstr "Nazwa krzywej"
 
+msgid "Speed curve"
+msgstr "Krzywa prędkości"
+
 msgid "Drag a point, or the line to bend it there. Double click adds a point or removes it"
 msgstr "Przeciągnij punkt albo linię, żeby ją tam wygiąć. Podwójne kliknięcie dodaje lub usuwa punkt"
 
@@ -12205,6 +12250,9 @@ msgstr "Do poprzedniego miejsca bez pewności"
 msgid "To the next place where it was not sure"
 msgstr "Do następnego miejsca bez pewności"
 
+msgid "How sure it was"
+msgstr "Pewność śledzenia"
+
 msgid "How sure it was: green is good, yellow is worth a look, red was not found"
 msgstr "Pewność: zielone to dobrze, żółte warto sprawdzić, czerwone nie znalezione"
 
@@ -12517,6 +12565,9 @@ msgid "{secs}s {}f"
 msgstr "{secs}s {} kl."
 
 # ---------- ui/keyframes/plot.rs ----------
+
+msgid "Ruler"
+msgstr "Linijka"
 
 msgid "{}   {len} frames long"
 msgstr "{}   długość w klatkach: {len}"
@@ -13101,6 +13152,9 @@ msgstr "Nie ma jeszcze LUT-ów"
 msgid "Drop .cube files on the window, or click here to choose some"
 msgstr "Upuść pliki .cube na okno albo kliknij tutaj, żeby je wybrać"
 
+msgid "Choose LUTs"
+msgstr "Wybierz pliki LUT"
+
 msgid "No looks of your own yet"
 msgstr "Nie ma jeszcze własnych filtrów"
 
@@ -13368,6 +13422,9 @@ msgstr "Marker"
 
 msgid "Eraser"
 msgstr "Gumka"
+
+msgid "Colour {}"
+msgstr "Kolor {}"
 
 # ---------- ui/library/sound.rs ----------
 
@@ -14043,14 +14100,20 @@ msgstr "Lewy {}, prawy {}. Podwójne kliknięcie: z powrotem na środek"
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "Click to type, drag to change"
-msgstr "Kliknij, żeby wpisać, przeciągnij, żeby zmienić"
-
 msgid "Volume of {name}"
 msgstr "Głośność: {name}"
 
+msgid "Click to type, drag to change"
+msgstr "Kliknij, żeby wpisać, przeciągnij, żeby zmienić"
+
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "Przeciągnij, Shift daje precyzję. Podwójne kliknięcie: 0 dB"
+
+msgid "Too loud"
+msgstr "Za głośno"
+
+msgid "Not too loud"
+msgstr "Nie za głośno"
 
 msgid "It went over 0 dB. Click to reset"
 msgstr "Przekroczyło 0 dB. Kliknij, żeby zresetować"
@@ -14163,9 +14226,6 @@ msgstr "Uczy się szumu z części między znacznikami, gdzie nikt nie mówi"
 
 msgid "First mark a part where only the noise can be heard, with I and O"
 msgstr "Najpierw zaznacz klawiszami I i O fragment, gdzie słychać tylko szum"
-
-msgid "Too loud"
-msgstr "Za głośno"
 
 msgid "Muddy lows, clarity"
 msgstr "Mulisty dół, czytelność"
@@ -14870,6 +14930,9 @@ msgstr "Poziom dźwięku"
 msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
 msgstr "To dużo dla twojego komputera, więc odtwarzacz traci na ostrości, dopóki nie zatrzymasz. Pomaga wypieczenie ciężkiego klipu, eksport zostaje bez zmian"
 
+msgid "Player: arrows move the selected clip"
+msgstr "Odtwarzacz: strzałki przesuwają zaznaczony klip"
+
 msgid "Fit the picture again"
 msgstr "Dopasuj obraz z powrotem"
 
@@ -15252,6 +15315,9 @@ msgstr "Poszukaj kamerek jeszcze raz i popatrz przez tę"
 
 msgid "None was found"
 msgstr "Nie znaleziono żadnej"
+
+msgid "What is recorded"
+msgstr "Co jest nagrywane"
 
 msgid "Only sound"
 msgstr "Tylko dźwięk"
@@ -15673,6 +15739,48 @@ msgstr "pokaż otwórz"
 msgid "{} panel"
 msgstr "Panel {}"
 
+msgid "High contrast"
+msgstr "Wysoki kontrast"
+
+msgid "accessibility a11y vision eyes black white theme low vision"
+msgstr "dostępność a11y wzrok oczy czarne białe motyw słabowidzący niedowidzący"
+
+msgid "Colours that are easy to tell apart"
+msgstr "Łatwe do rozróżnienia kolory"
+
+msgid "accessibility color blind colorblind colour blindness deuteranopia protanopia red green scopes"
+msgstr "dostępność daltonizm daltonista ślepota barw deuteranopia protanopia czerwony zielony skopy"
+
+msgid "Less movement"
+msgstr "Mniej ruchu"
+
+msgid "accessibility reduced reduce motion animation animations vestibular"
+msgstr "dostępność ogranicz ruch animacja animacje zawroty głowy błędnik"
+
+msgid "Size of everything"
+msgstr "Rozmiar wszystkiego"
+
+msgid "accessibility zoom larger bigger text font"
+msgstr "dostępność zoom powiększ większy tekst czcionka"
+
+msgid "Everything with the keyboard"
+msgstr "Wszystko z klawiatury"
+
+msgid "accessibility focus tab without mouse navigation"
+msgstr "dostępność fokus tab bez myszy nawigacja"
+
+msgid "Clips with the keyboard"
+msgstr "Klipy z klawiatury"
+
+msgid "accessibility nudge move trim without mouse"
+msgstr "dostępność przesuń szturchnij przytnij bez myszy"
+
+msgid "Screen readers"
+msgstr "Czytniki ekranu"
+
+msgid "accessibility blind narrator nvda jaws voiceover orca speak read aloud"
+msgstr "dostępność niewidomy narrator nvda jaws voiceover orca czytaj na głos"
+
 msgid "Save at least every"
 msgstr "Zapisuj co najmniej co"
 
@@ -15907,6 +16015,9 @@ msgstr "Trzyma mniej w pamięci, odtwarza małe kopie twoich filmów i pokazuje 
 msgid "It is off, this computer does not need it"
 msgstr "Jest wyłączone, ten komputer tego nie potrzebuje"
 
+msgid "It does not fall while the window moves less, see Easier to use"
+msgstr "Nie pada, gdy okno ma mniej ruchu, zobacz Łatwiejsza obsługa"
+
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
 msgstr "Ustawione przez „Dla słabych komputerów”. Wybierz coś innego, a tak zostanie"
 
@@ -15947,6 +16058,9 @@ msgstr "Ogólne"
 
 msgid "Editing"
 msgstr "Montaż"
+
+msgid "Easier to use"
+msgstr "Łatwiejsza obsługa"
 
 msgid "Playback"
 msgstr "Odtwarzanie"
@@ -16193,6 +16307,33 @@ msgstr "Strony i panele"
 
 msgid "Right click a page at the top to rename, copy, move or remove it. View > Arrange panels lets you drag every panel"
 msgstr "Kliknij stronę u góry prawym, żeby zmienić nazwę, skopiować, przenieść lub usunąć. W Widok > Rozmieść panele przeciągniesz każdy panel"
+
+msgid "To see better"
+msgstr "Żeby lepiej widzieć"
+
+msgid "Black ground, white letters, and a line around every button. The same as the theme in Look"
+msgstr "Czarne tło, białe litery i ramka wokół każdego przycisku. To samo co motyw w sekcji „Wygląd”"
+
+msgid "For eyes that take red for green. Good is blue then, and the histogram shows red, green and blue below each other"
+msgstr "Dla oczu, które mylą czerwony z zielonym. „Dobrze” jest wtedy niebieskie, a histogram pokazuje czerwień, zieleń i błękit jeden pod drugim"
+
+msgid "Menus, lists and the cursor stand still, and no snow falls. Nothing changes in your videos"
+msgstr "Menu, listy i kursor stoją w miejscu i nie pada śnieg. W twoich filmach nic się nie zmienia"
+
+msgid "As the system"
+msgstr "Jak w systemie"
+
+msgid "Without a mouse"
+msgstr "Bez myszy"
+
+msgid "Tab goes to the next thing, arrows move in lists and from clip to clip, Enter does it, Escape goes back. {next} goes to the next part of the window, {before} to the one before. Shift+F10 is the right mouse button"
+msgstr "Tab przechodzi do następnego elementu, strzałki poruszają po listach i między klipami, Enter zatwierdza, Escape cofa. {next} przechodzi do następnej części okna, {before} do poprzedniej. Shift+F10 to prawy przycisk myszy"
+
+msgid "{} and {} move what is selected, {} and {} change where it ends. Enter on a card of the library puts it at the playhead"
+msgstr "{} i {} przesuwają zaznaczenie, {} i {} zmieniają, gdzie się kończy. Enter na karcie w bibliotece kładzie ją na głowicy"
+
+msgid "Buttons, values, clips and tracks say what they are. A screen reader finds them by itself, there is nothing to switch on here"
+msgstr "Przyciski, wartości, klipy i ścieżki mówią, czym są. Czytnik ekranu znajdzie je sam, nie trzeba tu nic włączać"
 
 msgid "Player"
 msgstr "Odtwarzacz"
@@ -16853,6 +16994,9 @@ msgstr "Inny utwór"
 msgid "The cuts move to its beats"
 msgstr "Cięcia przesuwają się na jego bity"
 
+msgid "Which part of the song"
+msgstr "Która część utworu"
+
 msgid "Heard from {} to {}, of {}"
 msgstr "Słychać od {} do {}, z {}"
 
@@ -16861,6 +17005,12 @@ msgstr "Widać od {} do {}, z {}"
 
 msgid "Drag the frame to choose what is shown"
 msgstr "Przeciągnij kadr, żeby wybrać, co widać"
+
+msgid "Which part of the picture"
+msgstr "Która część obrazu"
+
+msgid "Which part of the video"
+msgstr "Która część filmu"
 
 # ---------- ui/theme.rs ----------
 
@@ -16889,6 +17039,9 @@ msgstr "Ciemniejszy motyw"
 
 msgid "Light theme"
 msgstr "Jasny motyw"
+
+msgid "High contrast theme"
+msgstr "Motyw o wysokim kontraście"
 
 # ---------- ui/timeline/clips.rs ----------
 
@@ -17004,6 +17157,17 @@ msgstr "Dodaj ścieżkę dźwięku"
 msgid "Delete track"
 msgstr "Usuń ścieżkę"
 
+# ---------- ui/timeline/keyed.rs ----------
+
+msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
+msgstr "{name}, {kind}, {track}, początek: {from}, długość: {long}"
+
+msgid "{name}, 1 clip"
+msgstr "{name}, 1 klip"
+
+msgid "{name}, {n} clips"
+msgstr "{name}, {n} {n|klip|klipy|klipów}"
+
 # ---------- ui/timeline/line.rs ----------
 
 msgid "Drag it. A double click or {}+click adds or removes a key"
@@ -17049,6 +17213,9 @@ msgstr "Podgląd pod myszą"
 
 # ---------- ui/timeline/mod.rs ----------
 
+msgid "Overview of the whole video"
+msgstr "Przegląd całego filmu"
+
 msgid "1 more track above"
 msgstr "Jeszcze 1 ścieżka wyżej"
 
@@ -17063,6 +17230,14 @@ msgstr "Więcej ścieżek niżej: {n}"
 
 msgid "Drag media here to start"
 msgstr "Przeciągnij tu media, żeby zacząć"
+
+# ---------- ui/timeline/nudge.rs ----------
+
+msgid "Select a clip first"
+msgstr "Najpierw zaznacz klip"
+
+msgid "This track is locked"
+msgstr "Ta ścieżka jest zablokowana"
 
 # ---------- ui/timeline/ruler.rs ----------
 
@@ -17079,6 +17254,9 @@ msgstr "Przerwa"
 
 msgid "Space between left and right"
 msgstr "Odstęp między lewą a prawą"
+
+msgid "Toolbar"
+msgstr "Pasek narzędzi"
 
 msgid "Choose its buttons and drag them where you want them"
 msgstr "Wybierz jego przyciski i przeciągnij je, gdzie chcesz"

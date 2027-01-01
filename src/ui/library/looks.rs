@@ -96,7 +96,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
         match group {
             luts::GROUP if !some => {
                 empty(ui, area, icons::FOLDER_OPEN, "No LUTs yet", "Drop .cube files on the window, or click here to choose some");
-                if ui.interact(area, id.with("choose"), Sense::click()).clicked() {
+                let r = ui.interact(area, id.with("choose"), Sense::click());
+                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t!("Choose LUTs")));
+                if r.clicked() {
                     luts::choose(ed, luts::on(ids));
                 }
             }

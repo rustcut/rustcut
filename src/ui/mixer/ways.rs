@@ -2,7 +2,7 @@
 use super::parts;
 use crate::model::*;
 use crate::ui::widgets::{icons, side_name, slider, under};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, reach, theme};
 use eframe::egui::{self, Button, CornerRadius, Rect, Response, RichText, Sense, Slider, Stroke, StrokeKind, Ui, pos2, vec2};
 
 fn popup(r: &Response, width: f32, add: impl FnOnce(&mut Ui)) {
@@ -258,6 +258,13 @@ fn room(ed: &mut Editor, ui: &mut Ui, t: usize) {
     let (pan, back) = (ed.strip_value(t, Lane::Pan), ed.strip_value(t, Lane::Back));
     let at = dot(inner, pan, back);
     paint.circle_filled(at, if r.hovered() || r.dragged() { 7.0 } else { 6.0 }, theme::TEXT);
+    let by = reach::arrows(ui, &r, true, true) * vec2(0.02, 0.01);
+    if by.x != 0.0 {
+        ed.set_strip(t, Lane::Pan, (pan + by.x).clamp(-1.0, 1.0));
+    }
+    if by.y != 0.0 {
+        ed.set_strip(t, Lane::Back, (back + by.y).clamp(0.0, 1.0));
+    }
     if let Some(to) = r.interact_pointer_pos().filter(|_| r.dragged() || r.clicked()) {
         // the middle and the walls hold on a little
         let hold = |v: f32, at: f32| if (v - at).abs() < 0.05 && !ui.input(|i| i.modifiers.shift) { at } else { v };

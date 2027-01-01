@@ -2,7 +2,7 @@ use super::row::{GAP, Num, group, line, number, slider, take};
 use super::{Sel, ramp};
 use crate::model::*;
 use crate::ui::widgets::{choice, icons, math, toggle, under};
-use crate::ui::{Editor, theme};
+use crate::ui::{Editor, reach, theme};
 use eframe::egui::{self, Align2, DragValue, Rect, Sense, Ui, UiBuilder, vec2};
 
 pub fn fits(_: &Track, _: &Clip, m: Option<&Media>) -> bool {
@@ -176,6 +176,7 @@ fn speed(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         let mut rest = line(ui, theme::ROW);
         let n = Num { min: 0.1, max: 100.0, slide: (0.1, 100.0), log: true, step: 0.01, decimals: 2, unit: "x" };
         let wide = (rest.width() - 60.0 - GAP).min(232.0);
+        reach::called(ui, rest, t!("Speed"));
         let slid = slider(ui, take(&mut rest, wide), speed, &n);
         if let Some(v) = number(ui, take(&mut rest, 60.0), "", (speed, mixed), &n).or(slid) {
             new = Some(Box::new(move |_| v));

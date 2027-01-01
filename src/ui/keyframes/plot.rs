@@ -183,8 +183,11 @@ impl View {
 
     pub(super) fn plot(&mut self, ed: &mut Editor, ui: &mut Ui, area: Rect, lines: &[Line]) {
         let (ruler, body) = area.split_top_bottom_at_y(area.top() + RULER);
-        let r = ui.interact(body, ui.scope_id().with("plot"), Sense::click_and_drag());
-        let scrub = ui.interact(ruler, ui.scope_id().with("ruler"), Sense::click_and_drag());
+        let r = ui.interact(body, ui.scope_id().with("plot"), Sense::CLICK | Sense::DRAG);
+        let scrub = ui.interact(ruler, ui.scope_id().with("ruler"), Sense::CLICK | Sense::DRAG);
+        for (r, name) in [(&r, t!("Keyframes")), (&scrub, t!("Ruler"))] {
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, name));
+        }
         let mut p = ed.p.clone();
         let from = lines.iter().map(|l| l.start).min().unwrap_or(0);
         let to = lines.iter().map(|l| l.start + l.len).max().unwrap_or(1);

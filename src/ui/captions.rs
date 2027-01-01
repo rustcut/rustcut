@@ -8,7 +8,7 @@ use crate::model::*;
 use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{self, dropdown, elide, icon_at, icons, under};
 use crate::ui::workspace::Panel;
-use crate::ui::{Editor, Msg, picked, spelling, theme};
+use crate::ui::{Action, Editor, Msg, picked, reach, spelling, theme};
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::{
@@ -364,6 +364,7 @@ fn nothing(ed: &mut Editor, ui: &mut Ui, st: &mut State) {
     let high = lines * (theme::BAR + 4.0);
     let above = all.with_max_y((all.bottom() - high - 8.0).max(all.top()));
     let r = ui.interact(above, ui.scope_id().with("open"), Sense::click());
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, Action::ImportCaptions.name()));
     widgets::empty(
         ui,
         above,
@@ -744,6 +745,9 @@ fn line(ed: &mut Editor, ui: &mut Ui, st: &mut State, shown: &[&Clip], i: usize,
     let has = ui.memory(|m| m.has_focus(id));
     // two whole lines, not the upper half of a third
     ui.shrink_clip_rect(if has { area } else { area.with_max_y(area.top() + 36.0) });
+    if has {
+        reach::keep_tab(ui.ctx());
+    }
     let caret = has.then(|| TextEditState::load(ui.ctx(), id)?.cursor.char_range()).flatten();
     if let Some(caret) = caret.filter(|_| !lock) {
         *out = keys(&mut ui, c, shown, i, caret).or(out.take());

@@ -233,6 +233,28 @@ fn moving() {
 }
 
 #[test]
+fn clips_step_over_others_where_the_magnet_closes_gaps() {
+    let (mut p, id) = setup();
+    p.magnetic = true;
+    p.pack_main();
+    let order = |p: &Project| p.tracks[0].clips.iter().map(|c| c.id).collect::<Vec<_>>();
+    let was = order(&p);
+    let n = was.len();
+    assert!(n > 2 && p.step_over(&set(&[was[0]]), 1), "{id:?}");
+    assert_eq!(order(&p)[..2], [was[1], was[0]]);
+    assert!(p.tracks[0].clips.windows(2).all(|w| w[0].end() == w[1].start));
+    p.step_over(&set(&[was[0]]), 99);
+    assert_eq!(order(&p)[n - 1], was[0]);
+    assert!(!p.step_over(&set(&[was[0]]), 1), "it is the last one");
+    p.step_over(&set(&[was[0]]), -99);
+    assert_eq!(order(&p), was);
+    p.step_over(&set(&was[..2]), 1);
+    assert_eq!(order(&p)[..3], [was[2], was[0], was[1]], "two stay together");
+    p.magnetic = false;
+    assert!(!p.step_over(&set(&[was[0]]), 1));
+}
+
+#[test]
 fn a_block_of_clips_keeps_its_shape() {
     let (mut p, id) = setup();
     p.move_clips(&set(&[id[1]]), -90, TrackKind::Video, 1);

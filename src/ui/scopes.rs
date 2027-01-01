@@ -11,6 +11,8 @@ pub struct State {
     made: Option<Result<Scopes, String>>,
     /// a chart for each, which picture is in it and for how many pixels it is
     charts: [Option<(wgpu::Texture, TextureId, u64, (u32, u32))>; 4],
+    /// the charts are for who can not tell red from green, see `theme::apart`
+    apart: bool,
     /// the last pass of the window in which somebody looked
     seen: Option<u64>,
 }
@@ -85,6 +87,11 @@ fn chart(ed: &mut Editor, screen: &Screen, ui: &mut Ui, area: Rect, which: usize
     if let Some((_, id, ..)) = state.charts[which].take_if(|c| c.3 != size) {
         screen.state.renderer.write().free_texture(&id);
     }
+    let apart = theme::apart();
+    if std::mem::replace(&mut state.apart, apart) != apart {
+        state.charts.iter_mut().flatten().for_each(|c| c.2 = u64::MAX);
+    }
+    let rows = sums && apart;
     let (texture, id, done, _) = state.charts[which].get_or_insert_with(|| {
         let t = Scopes::chart(&gpu, scope, size);
         let view = t.create_view(&Default::default());
@@ -92,7 +99,7 @@ fn chart(ed: &mut Editor, screen: &Screen, ui: &mut Ui, area: Rect, which: usize
         (t, id, 0, size)
     });
     if *done != screen.pictures {
-        scopes.draw(&gpu, &ed.renderer.target, scope, texture);
+        scopes.draw(&gpu, &ed.renderer.target, if rows { Scope::Rows } else { scope }, texture);
         *done = screen.pictures;
     }
     let id = *id;
@@ -146,4 +153,13 @@ fn chart(ed: &mut Editor, screen: &Screen, ui: &mut Ui, area: Rect, which: usize
         }
     }
     paint.image(id, place, whole, Color32::WHITE);
+    // which is which also for who does not see it
+    for (i, letter) in ["R", "G", "B"].into_iter().enumerate().filter(|_| words && (rows || scope == Scope::Parade)) {
+        let part = i as f32 / 3.0;
+        let at = if rows { vec2(0.0, part * place.height()) } else { vec2(part * place.width(), 0.0) };
+        if rows && i > 0 {
+            paint.hline(place.x_range(), place.top() + at.y, line);
+        }
+        small(place.min + at + vec2(4.0, 2.0), Align2::LEFT_TOP, letter);
+    }
 }

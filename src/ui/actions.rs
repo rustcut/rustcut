@@ -45,6 +45,14 @@ pub enum Action {
     SelectSameColor,
     SelectSameEffect,
     Deselect,
+    MoveBack,
+    MoveForward,
+    MoveUp,
+    MoveDown,
+    StartBack,
+    StartForward,
+    EndBack,
+    EndForward,
     Delete,
     RippleDelete,
     CloseGaps,
@@ -131,6 +139,8 @@ pub enum Action {
     Blade,
     Select,
     Fullscreen,
+    NextPart,
+    PrevPart,
     MatchFrame,
     MatchBack,
     SourceInsert,
@@ -228,6 +238,14 @@ impl Action {
             SelectSameColor,
             SelectSameEffect,
             Deselect,
+            MoveBack,
+            MoveForward,
+            MoveUp,
+            MoveDown,
+            StartBack,
+            StartForward,
+            EndBack,
+            EndForward,
             Delete,
             RippleDelete,
             CloseGaps,
@@ -314,6 +332,8 @@ impl Action {
             Blade,
             Select,
             Fullscreen,
+            NextPart,
+            PrevPart,
             MatchFrame,
             MatchBack,
             SourceInsert,
@@ -420,6 +440,14 @@ impl Action {
             Action::SelectSameColor => ("Select clips with the same colour", ""),
             Action::SelectSameEffect => ("Select clips with the same effect", ""),
             Action::Deselect => ("Deselect all", "Escape"),
+            Action::MoveBack => ("Move the clip earlier", "Ctrl+Left"),
+            Action::MoveForward => ("Move the clip later", "Ctrl+Right"),
+            Action::MoveUp => ("Move the clip one track up", "Ctrl+Shift+Up"),
+            Action::MoveDown => ("Move the clip one track down", "Ctrl+Shift+Down"),
+            Action::StartBack => ("Start the clip one frame earlier", "Ctrl+Shift+Left"),
+            Action::StartForward => ("Start the clip one frame later", "Ctrl+Shift+Right"),
+            Action::EndBack => ("End the clip one frame earlier", "Shift+Alt+Left"),
+            Action::EndForward => ("End the clip one frame later", "Shift+Alt+Right"),
             Action::Delete => ("Delete", "Delete"),
             Action::RippleDelete => ("Delete and close the gap", "Ctrl+Shift+D"),
             Action::CloseGaps => ("Close the gaps on this track", "Alt+G"),
@@ -506,6 +534,8 @@ impl Action {
             Action::Blade => ("Blade: click to cut", "B"),
             Action::Select => ("Select", "A"),
             Action::Fullscreen => ("Fullscreen preview", "Ctrl+F"),
+            Action::NextPart => ("Keyboard to the next part of the window", "F6"),
+            Action::PrevPart => ("Keyboard to the part of the window before", "Shift+F6"),
             Action::MatchFrame => ("Show this frame in Source", "F"),
             Action::MatchBack => ("Find the source frame on the timeline", "Alt+F"),
             Action::SourceInsert => ("Insert the source, later clips make room", "Comma"),
@@ -597,6 +627,13 @@ impl Action {
             Action::JoinCuts => "through edits join clips heal merge unsplit",
             Action::ShowTwice => "duplicate frame markers through edits twice same",
             Action::RippleDelete => "extract ripple",
+            Action::MoveBack | Action::MoveForward | Action::MoveUp | Action::MoveDown => {
+                "nudge drag without mouse keyboard frame left right track"
+            }
+            Action::StartBack | Action::StartForward | Action::EndBack | Action::EndForward => {
+                "nudge trim edge without mouse keyboard frame"
+            }
+            Action::NextPart | Action::PrevPart => "focus panel without mouse accessibility tab",
             Action::Lift | Action::Extract => "in out cut",
             Action::Split => "cut slice scissors add edit",
             Action::FindFootage => "describe seen content visual media intelligence intellisearch ai smart scene",
@@ -681,6 +718,9 @@ impl Editor {
         if self.devices.end_turn() {
             self.commit();
         }
+        if crate::ui::timeline::nudge(self, a) {
+            return;
+        }
         if a == Action::Paste {
             return self.paste_latest();
         }
@@ -690,6 +730,10 @@ impl Editor {
         let head = self.head();
         let second = self.p.fps.f64().round() as i64;
         match a {
+            Action::NextPart | Action::PrevPart => crate::ui::reach::go_to_part(&self.ctx, a == Action::PrevPart),
+            // `timeline::nudge` does them
+            Action::MoveBack | Action::MoveForward | Action::MoveUp | Action::MoveDown => {}
+            Action::StartBack | Action::StartForward | Action::EndBack | Action::EndForward => {}
             Action::New => self.new_project(),
             Action::NewThumbnail => self.new_thumbnail(),
             Action::Templates => self.show_templates(),

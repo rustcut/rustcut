@@ -35,6 +35,7 @@ pub fn show(ed: &mut Editor, state: &egui_wgpu::RenderState, ui: &mut Ui) {
 
 fn empty(ed: &mut Editor, ui: &mut Ui, all: Rect) {
     let r = ui.interact(all, ui.scope_id().with("import"), Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, Action::Import.name()));
     drop_frame(ui, all.shrink(12.0), r.hovered());
     let hint = t!("Then mark the good part and put it on the timeline.");
     widgets::empty(ui, all, icons::FILM_STRIP, "Drag a file here, or click to import one", hint);
@@ -353,7 +354,8 @@ fn picture(ed: &mut Editor, state: &egui_wgpu::RenderState, ui: &mut Ui, area: R
         }
     }
 
-    let r = ui.interact(area, ui.scope_id().with("picture"), Sense::click_and_drag()).on_hover_cursor(CursorIcon::Grab);
+    let r = ui.interact(area, ui.scope_id().with("picture"), Sense::CLICK | Sense::DRAG).on_hover_cursor(CursorIcon::Grab);
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, m.shown()));
     if r.drag_started()
         && let Some(clip) = (*ed.p).clone().clip_of_part(part.media, part.from, part.to, ed.viewer.take, 0)
     {

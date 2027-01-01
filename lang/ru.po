@@ -7397,6 +7397,30 @@ msgstr "Выделить клипы с тем же эффектом"
 msgid "Deselect all"
 msgstr "Снять выделение"
 
+msgid "Move the clip earlier"
+msgstr "Сдвинуть клип назад"
+
+msgid "Move the clip later"
+msgstr "Сдвинуть клип вперёд"
+
+msgid "Move the clip one track up"
+msgstr "Перенести клип на дорожку выше"
+
+msgid "Move the clip one track down"
+msgstr "Перенести клип на дорожку ниже"
+
+msgid "Start the clip one frame earlier"
+msgstr "Начало клипа на кадр раньше"
+
+msgid "Start the clip one frame later"
+msgstr "Начало клипа на кадр позже"
+
+msgid "End the clip one frame earlier"
+msgstr "Конец клипа на кадр раньше"
+
+msgid "End the clip one frame later"
+msgstr "Конец клипа на кадр позже"
+
 msgid "Delete"
 msgstr "Удалить"
 
@@ -7646,6 +7670,12 @@ msgstr "Выделение"
 msgid "Fullscreen preview"
 msgstr "Просмотр во весь экран"
 
+msgid "Keyboard to the next part of the window"
+msgstr "Клавиатура: следующая часть окна"
+
+msgid "Keyboard to the part of the window before"
+msgstr "Клавиатура: предыдущая часть окна"
+
 msgid "Show this frame in Source"
 msgstr "Показать этот кадр в исходнике"
 
@@ -7888,6 +7918,15 @@ msgstr "дубли кадров повторы одинаковые дважды
 
 msgid "extract ripple"
 msgstr "извлечь рипл"
+
+msgid "nudge drag without mouse keyboard frame left right track"
+msgstr "сдвиг перетащить без мыши клавиатура кадр влево вправо дорожка подвинуть"
+
+msgid "nudge trim edge without mouse keyboard frame"
+msgstr "подрезка край без мыши клавиатура кадр"
+
+msgid "focus panel without mouse accessibility tab"
+msgstr "фокус панель без мыши доступность"
 
 msgid "in out cut"
 msgstr "начало конец вырезать"
@@ -9381,6 +9420,9 @@ msgstr "Скопировано. Вставьте файл в чат, письм�
 msgid "The file could not be copied: {e}"
 msgstr "Не удалось скопировать файл: {e}"
 
+msgid "Play"
+msgstr "Посмотреть"
+
 msgid "Opens it with the player of your system"
 msgstr "Откроет видео в вашем обычном проигрывателе"
 
@@ -9395,9 +9437,6 @@ msgstr "{}, готово за {}"
 
 msgid "Open folder"
 msgstr "Открыть папку"
-
-msgid "Play"
-msgstr "Посмотреть"
 
 msgid "Then paste it into a chat, a mail or a folder"
 msgstr "Потом его можно вставить в чат, письмо или папку"
@@ -10224,6 +10263,9 @@ msgstr "Черновик"
 
 msgid "Kept safe on this computer. Give it a name to save it as a project"
 msgstr "Надёжно хранится на этом компьютере. Дайте ему имя, чтобы сохранить как проект"
+
+msgid "Project: {}"
+msgstr "Проект: {}"
 
 msgid "Untitled"
 msgstr "Без имени"
@@ -11601,6 +11643,9 @@ msgstr "Удалить эту кривую"
 msgid "Name of the curve"
 msgstr "Имя кривой"
 
+msgid "Speed curve"
+msgstr "Кривая скорости"
+
 msgid "Drag a point, or the line to bend it there. Double click adds a point or removes it"
 msgstr "Тяните точку или линию, чтобы изогнуть её. Двойной щелчок ставит или убирает точку"
 
@@ -12208,6 +12253,9 @@ msgstr "К предыдущему месту с сомнениями"
 msgid "To the next place where it was not sure"
 msgstr "К следующему месту с сомнениями"
 
+msgid "How sure it was"
+msgstr "Уверенность трекинга"
+
 msgid "How sure it was: green is good, yellow is worth a look, red was not found"
 msgstr "Точность: зелёный значит хорошо, жёлтый стоит проверить, на красном объекта не видно"
 
@@ -12520,6 +12568,9 @@ msgid "{secs}s {}f"
 msgstr "{secs}с {}к"
 
 # ---------- ui/keyframes/plot.rs ----------
+
+msgid "Ruler"
+msgstr "Линейка"
 
 msgid "{}   {len} frames long"
 msgstr "{}   {len} {len|кадр|кадра|кадров}"
@@ -13104,6 +13155,9 @@ msgstr "LUT пока нет"
 msgid "Drop .cube files on the window, or click here to choose some"
 msgstr "Перетащите файлы .cube в окно или щёлкните здесь, чтобы выбрать"
 
+msgid "Choose LUTs"
+msgstr "Выбрать LUT"
+
 msgid "No looks of your own yet"
 msgstr "Своих фильтров пока нет"
 
@@ -13371,6 +13425,9 @@ msgstr "Маркер"
 
 msgid "Eraser"
 msgstr "Ластик"
+
+msgid "Colour {}"
+msgstr "Цвет {}"
 
 # ---------- ui/library/sound.rs ----------
 
@@ -14046,14 +14103,20 @@ msgstr "Левый {}, правый {}. Двойной щелчок: назад 
 
 # ---------- ui/mixer/parts.rs ----------
 
-msgid "Click to type, drag to change"
-msgstr "Щёлкните, чтобы ввести, тяните, чтобы изменить"
-
 msgid "Volume of {name}"
 msgstr "Громкость: {name}"
 
+msgid "Click to type, drag to change"
+msgstr "Щёлкните, чтобы ввести, тяните, чтобы изменить"
+
 msgid "Drag, Shift is finer. Double click: 0 dB"
 msgstr "Тяните, с Shift точнее. Двойной щелчок: 0 дБ"
+
+msgid "Too loud"
+msgstr "Слишком громко"
+
+msgid "Not too loud"
+msgstr "Без перегрузки"
 
 msgid "It went over 0 dB. Click to reset"
 msgstr "Было выше 0 дБ. Щёлкните, чтобы сбросить"
@@ -14166,9 +14229,6 @@ msgstr "Берёт шум из части между отметками, где 
 
 msgid "First mark a part where only the noise can be heard, with I and O"
 msgstr "Сначала отметьте клавишами I и O часть, где слышен только шум"
-
-msgid "Too loud"
-msgstr "Слишком громко"
 
 msgid "Muddy lows, clarity"
 msgstr "Мутный низ, чёткость"
@@ -14873,6 +14933,9 @@ msgstr "Уровень звука"
 msgid "This is a lot for your computer, so the player is less sharp until you stop. Baking the heavy clip helps, the export stays as it is"
 msgstr "Для компьютера это много, поэтому до остановки картинка менее чёткая. Поможет запечь тяжёлый клип, на экспорт это не влияет"
 
+msgid "Player: arrows move the selected clip"
+msgstr "Плеер: стрелки двигают выбранный клип"
+
 msgid "Fit the picture again"
 msgstr "Снова вписать картинку"
 
@@ -15255,6 +15318,9 @@ msgstr "Искать веб-камеры снова и показать карт
 
 msgid "None was found"
 msgstr "Ничего не найдено"
+
+msgid "What is recorded"
+msgstr "Что записывается"
 
 msgid "Only sound"
 msgstr "Только звук"
@@ -15676,6 +15742,48 @@ msgstr "показать открыть"
 msgid "{} panel"
 msgstr "Панель «{}»"
 
+msgid "High contrast"
+msgstr "Высокий контраст"
+
+msgid "accessibility a11y vision eyes black white theme low vision"
+msgstr "доступность зрение глаза чёрный белый тема слабовидящие специальные возможности"
+
+msgid "Colours that are easy to tell apart"
+msgstr "Легко различимые цвета"
+
+msgid "accessibility color blind colorblind colour blindness deuteranopia protanopia red green scopes"
+msgstr "доступность дальтонизм дальтоник красный зелёный видеоскопы специальные возможности"
+
+msgid "Less movement"
+msgstr "Меньше движения"
+
+msgid "accessibility reduced reduce motion animation animations vestibular"
+msgstr "доступность уменьшить движение анимация укачивает специальные возможности"
+
+msgid "Size of everything"
+msgstr "Размер всего окна"
+
+msgid "accessibility zoom larger bigger text font"
+msgstr "доступность крупнее больше масштаб текст шрифт"
+
+msgid "Everything with the keyboard"
+msgstr "Всё с клавиатуры"
+
+msgid "accessibility focus tab without mouse navigation"
+msgstr "доступность фокус без мыши навигация"
+
+msgid "Clips with the keyboard"
+msgstr "Клипы с клавиатуры"
+
+msgid "accessibility nudge move trim without mouse"
+msgstr "доступность сдвиг подрезка без мыши"
+
+msgid "Screen readers"
+msgstr "Программы чтения с экрана"
+
+msgid "accessibility blind narrator nvda jaws voiceover orca speak read aloud"
+msgstr "доступность незрячие экранный диктор nvda jaws voiceover orca читать вслух скринридер"
+
 msgid "Save at least every"
 msgstr "Сохранять не реже чем раз в"
 
@@ -15910,6 +16018,9 @@ msgstr "Меньше держит в памяти, играет прокси и 
 msgid "It is off, this computer does not need it"
 msgstr "Сейчас выключен, этому компьютеру он не нужен"
 
+msgid "It does not fall while the window moves less, see Easier to use"
+msgstr "Не идёт, пока включено «Меньше движения» в разделе «Удобство»"
+
 msgid "Set by \"For weak computers\". Choose something else and it stays so"
 msgstr "Так выбрано настройкой «Для слабых компьютеров». Выберите другое, и оно останется"
 
@@ -15950,6 +16061,9 @@ msgstr "Общие"
 
 msgid "Editing"
 msgstr "Монтаж"
+
+msgid "Easier to use"
+msgstr "Удобство"
 
 msgid "Playback"
 msgstr "Просмотр"
@@ -16196,6 +16310,33 @@ msgstr "Страницы и панели"
 
 msgid "Right click a page at the top to rename, copy, move or remove it. View > Arrange panels lets you drag every panel"
 msgstr "Щёлкните правой кнопкой по странице вверху, чтобы переименовать, скопировать, передвинуть или убрать её. Вид > Расставить панели позволяет двигать каждую панель"
+
+msgid "To see better"
+msgstr "Чтобы лучше видеть"
+
+msgid "Black ground, white letters, and a line around every button. The same as the theme in Look"
+msgstr "Чёрный фон, белые буквы и рамка вокруг каждой кнопки. То же, что тема в разделе «Вид»"
+
+msgid "For eyes that take red for green. Good is blue then, and the histogram shows red, green and blue below each other"
+msgstr "Для тех, кто путает красный с зелёным. Вместо зелёного сигнала будет синий, а на гистограмме красный, зелёный и синий стоят друг под другом"
+
+msgid "Menus, lists and the cursor stand still, and no snow falls. Nothing changes in your videos"
+msgstr "Меню, списки и курсор не двигаются, снег не идёт. В видео ничего не меняется"
+
+msgid "As the system"
+msgstr "Как в системе"
+
+msgid "Without a mouse"
+msgstr "Без мыши"
+
+msgid "Tab goes to the next thing, arrows move in lists and from clip to clip, Enter does it, Escape goes back. {next} goes to the next part of the window, {before} to the one before. Shift+F10 is the right mouse button"
+msgstr "Tab переходит дальше, стрелки двигаются по спискам и от клипа к клипу, Enter нажимает, Escape возвращает назад. {next}: следующая часть окна, {before}: предыдущая. Shift+F10 заменяет правую кнопку мыши"
+
+msgid "{} and {} move what is selected, {} and {} change where it ends. Enter on a card of the library puts it at the playhead"
+msgstr "{} и {} двигают выбранное, {} и {} меняют его конец. Enter на карточке в библиотеке ставит её на плейхед"
+
+msgid "Buttons, values, clips and tracks say what they are. A screen reader finds them by itself, there is nothing to switch on here"
+msgstr "У кнопок, значений, клипов и дорожек есть имена. Программа чтения находит их сама, включать здесь ничего не нужно"
 
 msgid "Player"
 msgstr "Плеер"
@@ -16856,6 +16997,9 @@ msgstr "Другая песня"
 msgid "The cuts move to its beats"
 msgstr "Склейки встанут на её биты"
 
+msgid "Which part of the song"
+msgstr "Какая часть песни"
+
 msgid "Heard from {} to {}, of {}"
 msgstr "Звучит с {} по {}, всего {}"
 
@@ -16864,6 +17008,12 @@ msgstr "В кадре с {} по {}, всего {}"
 
 msgid "Drag the frame to choose what is shown"
 msgstr "Сдвиньте рамку, чтобы выбрать, что будет в кадре"
+
+msgid "Which part of the picture"
+msgstr "Какая часть картинки"
+
+msgid "Which part of the video"
+msgstr "Какая часть видео"
 
 # ---------- ui/theme.rs ----------
 
@@ -16892,6 +17042,9 @@ msgstr "Ещё темнее"
 
 msgid "Light theme"
 msgstr "Светлая"
+
+msgid "High contrast theme"
+msgstr "Контрастная тема"
 
 # ---------- ui/timeline/clips.rs ----------
 
@@ -17007,6 +17160,17 @@ msgstr "Добавить звуковую дорожку"
 msgid "Delete track"
 msgstr "Удалить дорожку"
 
+# ---------- ui/timeline/keyed.rs ----------
+
+msgid "{name}, {kind}, {track}, starts at {from}, {long} long"
+msgstr "{name}, {kind}, {track}, начало {from}, длина {long}"
+
+msgid "{name}, 1 clip"
+msgstr "{name}, 1 клип"
+
+msgid "{name}, {n} clips"
+msgstr "{name}, клипов: {n}"
+
 # ---------- ui/timeline/line.rs ----------
 
 msgid "Drag it. A double click or {}+click adds or removes a key"
@@ -17052,6 +17216,9 @@ msgstr "Просмотр под мышью"
 
 # ---------- ui/timeline/mod.rs ----------
 
+msgid "Overview of the whole video"
+msgstr "Обзор всего видео"
+
 msgid "1 more track above"
 msgstr "Ещё 1 дорожка выше"
 
@@ -17066,6 +17233,14 @@ msgstr "Ещё {n} {n|дорожка|дорожки|дорожек} ниже"
 
 msgid "Drag media here to start"
 msgstr "Перетащите сюда файлы, чтобы начать"
+
+# ---------- ui/timeline/nudge.rs ----------
+
+msgid "Select a clip first"
+msgstr "Сначала выберите клип"
+
+msgid "This track is locked"
+msgstr "Дорожка заблокирована"
 
 # ---------- ui/timeline/ruler.rs ----------
 
@@ -17082,6 +17257,9 @@ msgstr "Промежуток"
 
 msgid "Space between left and right"
 msgstr "Место между левой и правой частью"
+
+msgid "Toolbar"
+msgstr "Панель инструментов"
 
 msgid "Choose its buttons and drag them where you want them"
 msgstr "Выберите кнопки и перетащите их, куда удобно"

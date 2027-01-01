@@ -1,8 +1,8 @@
 //! The small controls a strip is made of. Each returns the new value only when the mouse changed it.
 use crate::audio::{Reading, Wide};
 use crate::model::*;
-use crate::ui::theme;
 use crate::ui::widgets::{elide, fitting, icons, math, side, side_name, under};
+use crate::ui::{reach, theme};
 use eframe::egui::{
     Align2, Color32, CursorIcon, DragValue, Painter, Pos2, Rect, Response, Role, Sense, Stroke, Ui, WidgetInfo, pos2, vec2,
 };
@@ -76,28 +76,32 @@ pub fn pan(ui: &mut Ui, rect: Rect, now: f32) -> Option<f32> {
 
     let mut new = pull(ui, &r, now, r.drag_delta().x / (slide.width() / 2.0 - 3.0))
         .map(|v| if v.abs() < 0.05 && !ui.input(|i| i.modifiers.shift) { 0.0 } else { v });
+    let by = reach::arrows(ui, &r, true, false).x;
+    if by != 0.0 {
+        new = Some(now + by * 0.01);
+    }
     if r.double_clicked() {
         new = Some(0.0);
     }
     r.on_hover_text(super::pan_text(now));
     let mut v = now as f64 * 100.0;
     let number = DragValue::new(&mut v).range(-100.0..=100.0).speed(0.5).custom_formatter(|v, _| side_name(v)).custom_parser(side);
-    if small_number(ui, text, number).changed() {
+    let r = small_number(ui, text, number);
+    reach::named(&r, t!("Pan"));
+    if r.changed() {
         new = Some(v as f32 / 100.0);
     }
     new.map(|v| v.clamp(-1.0, 1.0)).filter(|v| *v != now)
 }
 
-pub fn decibels(ui: &mut Ui, rect: Rect, now: f32) -> Option<f32> {
+pub fn decibels(ui: &mut Ui, rect: Rect, now: f32, name: &str) -> Option<f32> {
     let mut v = to_db(now).max(FLOOR) as f64;
     let show = |v: f64, _: std::ops::RangeInclusive<usize>| if v <= FLOOR as f64 { "-inf dB".into() } else { tf!("{:.1} dB", v + 0.0) };
     let read = |s: &str| if s.to_lowercase().contains("inf") { Some(FLOOR as f64) } else { math(s) };
     let number = DragValue::new(&mut v).range(FLOOR as f64..=12.0).speed(0.1).custom_formatter(show).custom_parser(read);
-    small_number(ui, rect, number)
-        .on_hover_text(t!("Click to type, drag to change"))
-        .changed()
-        .then_some(fader_gain(v as f32))
-        .filter(|v| *v != now)
+    let r = small_number(ui, rect, number);
+    reach::named(&r, &tf!("Volume of {name}"));
+    r.on_hover_text(t!("Click to type, drag to change")).changed().then_some(fader_gain(v as f32)).filter(|v| *v != now)
 }
 
 fn color(db: f32) -> Color32 {
@@ -137,6 +141,10 @@ pub fn fader(ui: &mut Ui, rect: Rect, needle: Option<&mut Needle>, now: f32, nam
     let db = to_db(now);
     r.widget_info(|| WidgetInfo::slider(true, db as f64, tf!("Volume of {name}")));
     let mut new = pull(ui, &r, fader_place(db), -r.drag_delta().y / run.span()).map(|p| fader_gain(fader_level(p)));
+    let by = -reach::arrows(ui, &r, false, true).y;
+    if by != 0.0 {
+        new = Some(fader_gain((db.max(FLOOR) + by * 0.5).min(12.0)));
+    }
     if r.double_clicked() {
         new = Some(1.0);
     }
@@ -149,6 +157,7 @@ pub fn fader(ui: &mut Ui, rect: Rect, needle: Option<&mut Needle>, now: f32, nam
     let light = Rect::from_min_size(meter.min, vec2(meter.width(), 5.0));
     paint.rect_filled(light, 0.0, if n.clipped { theme::BAD } else { theme::RAISED });
     let clip = ui.interact(light.expand(4.0), ui.scope_id().with("clip"), Sense::click());
+    clip.widget_info(|| WidgetInfo::labeled(Role::Button, true, if n.clipped { t!("Too loud") } else { t!("Not too loud") }));
     if clip.on_hover_text(if n.clipped { t!("It went over 0 dB. Click to reset") } else { t!("Lights up over 0 dB") }).clicked() {
         *n = Needle::default();
     }

@@ -8,7 +8,7 @@ use crate::fetch::State as File;
 use crate::model::*;
 use crate::speech::{self, MODELS, Order, Progress, Voice, Who};
 use crate::ui::widgets::{self, clock, icon_at, icons, main};
-use crate::ui::{Editor, Msg, fetching, settings, theme};
+use crate::ui::{Editor, Msg, fetching, reach, settings, theme};
 use carry::Carry;
 use eframe::egui::text::{CCursor, CCursorRange, LayoutJob, TextFormat};
 use eframe::egui::text_edit::TextEditState;
@@ -1135,6 +1135,7 @@ fn page(ed: &mut Editor, ui: &mut Ui, st: &mut State, sheet: &Sheet) -> Option<D
             ui.memory_mut(|m| m.surrender_focus(focus()));
         }
         let mine = ui.memory(|m| m.has_focus(focus()));
+        reach::keep_arrows(&r, true, true, true);
         if mine {
             let filter = EventFilter { tab: false, horizontal_arrows: true, vertical_arrows: true, escape: false };
             ui.memory_mut(|m| m.set_focus_lock_filter(focus(), filter));
