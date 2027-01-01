@@ -619,14 +619,14 @@ msgstr "Bilder werden kopiert"
 msgid "A 360° video is always drawn anew."
 msgstr "Ein 360°-Video wird immer neu gerechnet."
 
-msgid "The rustcut logo is switched on, see More."
-msgstr "Das rustcut-Logo ist an, siehe Mehr."
+msgid "The rustcut logo is switched on."
+msgstr ""
 
-msgid "Another resolution is chosen above."
-msgstr "Oben ist eine andere Auflösung gewählt."
+msgid "Another resolution is chosen."
+msgstr ""
 
-msgid "Another frame rate is chosen above."
-msgstr "Oben ist eine andere Bildrate gewählt."
+msgid "Another frame rate is chosen."
+msgstr ""
 
 msgid "There is text over the video at {time}."
 msgstr "Bei {time} liegt Text über dem Video."
@@ -828,6 +828,9 @@ msgstr "rustcut ist beim Exportieren auf einen Fehler gestoßen"
 
 msgid "The {name} encoder gave up, so the processor made this video. That is slower, but looks the same."
 msgstr "Der Encoder „{name}“ hat aufgegeben, deshalb hat der Prozessor dieses Video erzeugt. Das ist langsamer, sieht aber genauso aus."
+
+msgid "The file came out too large, so it was made once more to fit."
+msgstr ""
 
 msgid "These effects came with the project and aren't allowed on this computer, so the export is missing them: {strange}"
 msgstr "Diese Effekte kamen mit dem Projekt und sind auf diesem Computer nicht erlaubt, deshalb fehlen sie im Export: {strange}"
@@ -1094,6 +1097,9 @@ msgid "Freesound could not be reached: the program curl did not start"
 msgstr "Freesound war nicht erreichbar: Das Programm curl ist nicht gestartet"
 
 # ---------- lang.rs ----------
+
+msgid "Upright"
+msgstr ""
 
 msgid "Video"
 msgstr "Video"
@@ -8589,6 +8595,410 @@ msgstr "{name} Bilder"
 msgid "{name} stems"
 msgstr "{name} Stems"
 
+# ---------- ui/export/details.rs ----------
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Plays everywhere"
+msgstr "Läuft überall"
+
+msgid "For players on a computer. A file that was cut off still plays"
+msgstr "Für Player am Computer. Eine abgebrochene Datei läuft trotzdem"
+
+msgid "Chapters"
+msgstr "Kapitel"
+
+msgid "Make chapters of the {marks} markers"
+msgstr "Kapitel aus den {marks} Markern erstellen"
+
+msgid "Players show them as places to jump to"
+msgstr "Player zeigen sie als Sprungstellen"
+
+msgid "Watermark"
+msgstr "Wasserzeichen"
+
+msgid "Small rustcut logo in the corner"
+msgstr "Kleines rustcut-Logo in der Ecke"
+
+msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
+msgstr "Erzählt anderen von rustcut. Bleibt bei allen deinen Videos an, bis du es ausschaltest."
+
+msgid "Other files"
+msgstr ""
+
+msgid "Also as"
+msgstr "Auch als"
+
+msgid "One press of the button makes all of these files, one after the other"
+msgstr "Ein Knopfdruck erzeugt alle diese Dateien nacheinander"
+
+msgid "A small one to send: 480 pixels, 20 pictures a second"
+msgstr "Eine kleine zum Verschicken: 480 Pixel, 20 Bilder pro Sekunde"
+
+msgid "Keep these settings"
+msgstr ""
+
+msgid "It gets a line of its own among the goals above"
+msgstr ""
+
+msgid "Resolution"
+msgstr "Auflösung"
+
+msgid "Same as project, {w} x {h}"
+msgstr "Wie Projekt, {w} x {h}"
+
+msgid "Own size, {w} x {h}"
+msgstr "Eigene Größe, {w} x {h}"
+
+msgid "Same as project"
+msgstr ""
+
+msgid "Own size"
+msgstr ""
+
+msgid "W "
+msgstr "B "
+
+msgid "Exact width"
+msgstr ""
+
+msgid "H "
+msgstr "H "
+
+msgid "Exact height"
+msgstr ""
+
+msgid "Another shape than the project, so there are bars beside the video. The picture shows them."
+msgstr ""
+
+msgid "Frame rate"
+msgstr "Bildrate"
+
+msgid "Same as project, {}"
+msgstr "Wie Projekt, {}"
+
+msgid "{} frames per second"
+msgstr "{} Frames pro Sekunde"
+
+msgid "Exact frame rate"
+msgstr "Exakte Bildrate"
+
+msgid "Quality"
+msgstr "Qualität"
+
+msgid "Smaller file"
+msgstr "Kleinere Datei"
+
+msgid "For sending in a chat"
+msgstr "Zum Verschicken im Chat"
+
+msgid "Recommended"
+msgstr "Empfohlen"
+
+msgid "Looks very good everywhere"
+msgstr "Sieht überall sehr gut aus"
+
+msgid "Best"
+msgstr "Beste"
+
+msgid "Hard to tell from the original, large file"
+msgstr "Kaum vom Original zu unterscheiden, große Datei"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Copies the pictures of clips that were only cut, without loss and much faster"
+msgstr "Kopiert die Bilder nur geschnittener Clips, ohne Verlust und viel schneller"
+
+msgid "Set size by"
+msgstr "Größe nach"
+
+msgid "The file gets as large as it takes"
+msgstr ""
+
+msgid "Bitrate"
+msgstr "Bitrate"
+
+msgid "A fixed amount of data per second, when a site asks for it"
+msgstr "Eine feste Datenmenge pro Sekunde, wenn eine Seite das verlangt"
+
+msgid "File size"
+msgstr ""
+
+msgid "Never larger than this, for chats and mail"
+msgstr ""
+
+msgid " MB"
+msgstr ""
+
+msgid " Mbit/s"
+msgstr " Mbit/s"
+
+msgid "YouTube suggests 8 for 1080p and 45 for 4K"
+msgstr "YouTube empfiehlt 8 für 1080p und 45 für 4K"
+
+msgid "Encoder"
+msgstr "Encoder"
+
+msgid "Automatic: {}"
+msgstr "Automatisch: {}"
+
+msgid "Finding out what this computer can do"
+msgstr "Es wird geprüft, was dieser Computer kann"
+
+msgid "Sound quality"
+msgstr "Tonqualität"
+
+msgid "{} kbit/s"
+msgstr "{} kbit/s"
+
+msgid "{k} kbit/s"
+msgstr "{k} kbit/s"
+
+msgid "Speakers"
+msgstr "Lautsprecher"
+
+msgid "All {wide} of the project"
+msgstr "Alle {wide} des Projekts"
+
+msgid "Two"
+msgstr "Zwei"
+
+msgid "Everything mixed down to left and right, plays everywhere"
+msgstr "Alles auf links und rechts zusammengemischt, läuft überall"
+
+msgid "One mix"
+msgstr "Ein Mix"
+
+msgid "The sound as you hear it"
+msgstr "Der Ton, wie du ihn hörst"
+
+msgid "Each track"
+msgstr "Jede Spur"
+
+msgid "A file for every track that can be heard, also through its group"
+msgstr "Eine Datei für jede hörbare Spur, auch über ihre Gruppe"
+
+msgid "Each group"
+msgstr "Jede Gruppe"
+
+msgid "A file for every group and shared effect, and for tracks that are in no group"
+msgstr "Eine Datei für jede Gruppe und jeden gemeinsamen Effekt und für Spuren ohne Gruppe"
+
+msgid "Files"
+msgstr "Dateien"
+
+msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
+msgstr "Alle beginnen gleichzeitig. Sie enthalten Effekte, Fader, Ducking und die Lautstärke des Masters, aber nicht seinen Limiter."
+
+msgid "Not included"
+msgstr "Nicht dabei"
+
+msgid "Their track is hidden"
+msgstr "Ihre Spur ist ausgeblendet"
+
+msgid "In the picture"
+msgstr "Im Bild"
+
+msgid "Always visible, on every phone and site"
+msgstr "Immer sichtbar, auf jedem Handy und jeder Seite"
+
+msgid "Can be turned off"
+msgstr "Abschaltbar"
+
+msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
+msgstr "Als eigene Spur in der Datei. Player wie VLC zeigen sie, viele Seiten und Handys nicht"
+
+# ---------- ui/export/goal.rs ----------
+
+msgid "Highest quality"
+msgstr ""
+
+# ---------- ui/export/going.rs ----------
+
+msgid "{n} seconds"
+msgstr ""
+
+msgid "a minute"
+msgstr ""
+
+msgid "{n} minutes"
+msgstr ""
+
+msgid "{h} h {m} min"
+msgstr ""
+
+msgid "Stopping"
+msgstr "Wird gestoppt"
+
+msgid "About {time} left"
+msgstr ""
+
+msgid "Starting"
+msgstr "Startet"
+
+msgid "You can close this window and keep editing."
+msgstr ""
+
+msgid "Encoder: {}"
+msgstr ""
+
+msgid "Worth another look before you send it"
+msgstr "Vor dem Verschicken noch mal ansehen"
+
+msgid "black"
+msgstr "schwarz"
+
+msgid "Nothing but black, and no fade around it. Often a gap between two clips"
+msgstr "Nur Schwarz ohne Blende drumherum. Oft eine Lücke zwischen zwei Clips"
+
+msgid "silence"
+msgstr "Stille"
+
+msgid "No sound at all for more than three seconds"
+msgstr "Mehr als drei Sekunden gar kein Ton"
+
+msgid "too loud"
+msgstr "zu laut"
+
+msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
+msgstr "Der Ton wird hier oben abgeschnitten und kann knistern. Der Limiter im Mixer verhindert das"
+
+msgid ", {:.0} s"
+msgstr ", {:.0} s"
+
+msgid "and {} more"
+msgstr "und {} weitere"
+
+msgid "This video was made from another timeline, open that one first"
+msgstr "Dieses Video wurde aus einer anderen Timeline erstellt, öffne erst die"
+
+msgid "Opens it with the player of your system"
+msgstr ""
+
+msgid "Your files are ready"
+msgstr "Deine Dateien sind fertig"
+
+msgid "Your export is ready"
+msgstr "Dein Export ist fertig"
+
+msgid "{}, finished in {}"
+msgstr "{}, fertig in {}"
+
+msgid "Open folder"
+msgstr "Ordner öffnen"
+
+msgid "Play"
+msgstr ""
+
+msgid "Then paste it into a chat, a mail or a folder"
+msgstr ""
+
+msgid "Copy the file"
+msgstr ""
+
+msgid "Copied. Paste it into a chat, a mail or a folder"
+msgstr ""
+
+msgid "The file could not be copied: {e}"
+msgstr ""
+
+msgid "Export again"
+msgstr "Erneut exportieren"
+
+msgid "Back to the settings, they are as you left them"
+msgstr ""
+
+msgid "The export did not work"
+msgstr "Der Export hat nicht geklappt"
+
+msgid "Nothing was left behind, and an older file with this name is untouched."
+msgstr "Es wurde nichts zurückgelassen, und eine ältere Datei mit diesem Namen ist unberührt."
+
+msgid "Back to the settings"
+msgstr ""
+
+msgid "Copy the message"
+msgstr "Meldung kopieren"
+
+msgid "Copied"
+msgstr "Kopiert"
+
+msgid "Details for a bug report"
+msgstr "Details für einen Fehlerbericht"
+
+# ---------- ui/export/list.rs ----------
+
+msgid "{w} x {h} at {fps} fps"
+msgstr ""
+
+msgid "Full detail, {shape}"
+msgstr ""
+
+msgid "Upright, {shape}"
+msgstr ""
+
+msgid "Never more than {limit}, {shape}"
+msgstr ""
+
+msgid "{} MB"
+msgstr ""
+
+msgid "Copies your clips as they are, without loss and fast"
+msgstr ""
+
+msgid "Hard to tell from the original, {shape}"
+msgstr ""
+
+msgid "Your own settings"
+msgstr ""
+
+msgid "{name}, changed"
+msgstr ""
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Changed under All settings."
+msgstr ""
+
+msgid "What Discord takes from you. For another limit type it under All settings"
+msgstr ""
+
+msgid "This video is long for so few bytes, so it will look blurred. A marked part of it looks better."
+msgstr ""
+
+msgid "Takes this line away. The settings stay as they are now"
+msgstr ""
+
+msgid "Fill the screen"
+msgstr ""
+
+msgid "What reaches past the sides is cut off, the picture shows it dark"
+msgstr ""
+
+msgid "Show all of it"
+msgstr ""
+
+msgid "The whole picture in the middle, blurred above and below"
+msgstr ""
+
+msgid "Upright already:"
+msgstr ""
+
+msgid "Export this timeline instead"
+msgstr ""
+
+msgid "Makes an upright timeline out of this one and opens it, so you can move what is not in the picture"
+msgstr ""
+
+msgid "Adjust it by hand"
+msgstr ""
+
+msgid "This is an upright timeline of its own. Move what isn't in the picture, then press Export"
+msgstr ""
+
 # ---------- ui/export/mod.rs ----------
 
 msgid "PNG pictures in a new folder"
@@ -8633,47 +9043,14 @@ msgstr "Bild von diesem Frame"
 msgid ", {} long"
 msgstr ", {} lang"
 
-msgid "Give the video a name."
-msgstr "Gib dem Video einen Namen."
+msgid "All settings"
+msgstr ""
 
-msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
-msgstr "DNxHR braucht mindestens 256 x 120. ProRes kann kleiner sein."
+msgid "Everything, {}"
+msgstr "Alles, {}"
 
-msgid "This computer can't write this format. Choose another one under More."
-msgstr "Dieser Computer kann dieses Format nicht schreiben. Wähl unter Mehr ein anderes."
-
-msgid "The marked range is empty."
-msgstr "Der markierte Bereich ist leer."
-
-msgid ", marked range only"
-msgstr ", nur markierter Bereich"
-
-msgid ", {bits} bit"
-msgstr ", {bits} Bit"
-
-msgid ", also as {}"
-msgstr ", auch als {}"
-
-msgid "{what}, about {}"
-msgstr "{what}, etwa {}"
-
-msgid "This name is taken, so this export becomes {}."
-msgstr "Dieser Name ist vergeben, deshalb wird aus diesem Export {}."
-
-msgid "{} is already there. You will be asked what to do with it."
-msgstr "{} gibt es schon. Du wirst gefragt, was damit passieren soll."
-
-msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
-msgstr "Lange GIFs werden riesig und brauchen viel Speicher. Markiere besser einen kurzen Bereich."
-
-msgid "The folder will be called {}."
-msgstr "Der Ordner wird {} heißen."
-
-msgid "Copied pictures are as large as in their files."
-msgstr "Kopierte Bilder sind so groß wie in ihren Dateien."
-
-msgid "The actual size depends on what is in the video."
-msgstr "Die tatsächliche Größe hängt davon ab, was im Video ist."
+msgid "Marked range, {} to {}"
+msgstr "Markierter Bereich, {} bis {}"
 
 msgid "Ends with"
 msgstr "Endet mit"
@@ -8689,6 +9066,60 @@ msgstr "Letztem Ton"
 
 msgid "All of the music, the picture stays black until it ends"
 msgstr "Die ganze Musik, das Bild bleibt bis zum Ende schwarz"
+
+msgid "Give the video a name."
+msgstr "Gib dem Video einen Namen."
+
+msgid "DNxHR has to be at least 256 x 120. ProRes can be smaller."
+msgstr "DNxHR braucht mindestens 256 x 120. ProRes kann kleiner sein."
+
+msgid "This computer can't write this format. Choose another one under All settings."
+msgstr ""
+
+msgid "The marked range is empty."
+msgstr "Der markierte Bereich ist leer."
+
+msgid "The video is too long for such a small file. Mark a part of it, or allow a larger file."
+msgstr ""
+
+msgid ", marked range only"
+msgstr ", nur markierter Bereich"
+
+msgid ", {bits} bit"
+msgstr ", {bits} Bit"
+
+msgid ", also as {}"
+msgstr ", auch als {}"
+
+msgid ", takes about {time}"
+msgstr ""
+
+msgid "{what}, about {}"
+msgstr "{what}, etwa {}"
+
+msgid "This name is taken, so this export becomes {}."
+msgstr "Dieser Name ist vergeben, deshalb wird aus diesem Export {}."
+
+msgid "Only {} are free in this folder, that may not be enough."
+msgstr ""
+
+msgid "{} is already there. You will be asked what to do with it."
+msgstr "{} gibt es schon. Du wirst gefragt, was damit passieren soll."
+
+msgid "Long GIFs get huge and need a lot of memory. It is better to mark a short range."
+msgstr "Lange GIFs werden riesig und brauchen viel Speicher. Markiere besser einen kurzen Bereich."
+
+msgid "The folder will be called {}."
+msgstr "Der Ordner wird {} heißen."
+
+msgid "It never gets larger than you allow."
+msgstr ""
+
+msgid "Copied pictures are as large as in their files."
+msgstr "Kopierte Bilder sind so groß wie in ihren Dateien."
+
+msgid "The actual size depends on what is in the video."
+msgstr "Die tatsächliche Größe hängt davon ab, was im Video ist."
 
 msgid "The sound is {long} longer than the video and fades out with the last picture."
 msgstr "Der Ton ist {long} länger als das Video und wird mit dem letzten Bild ausgeblendet."
@@ -8729,288 +9160,6 @@ msgstr "Nennungen kopieren"
 msgid "Copied, paste it into the description of your video"
 msgstr "Kopiert, füg es in die Beschreibung deines Videos ein"
 
-msgid "Resolution"
-msgstr "Auflösung"
-
-msgid "Same as project, {w} x {h}"
-msgstr "Wie Projekt, {w} x {h}"
-
-msgid "Own size, {w} x {h}"
-msgstr "Eigene Größe, {w} x {h}"
-
-msgid "Frame rate"
-msgstr "Bildrate"
-
-msgid "Same as project, {}"
-msgstr "Wie Projekt, {}"
-
-msgid "{} frames per second"
-msgstr "{} Frames pro Sekunde"
-
-msgid "Quality"
-msgstr "Qualität"
-
-msgid "Smaller file"
-msgstr "Kleinere Datei"
-
-msgid "For sending in a chat"
-msgstr "Zum Verschicken im Chat"
-
-msgid "Recommended"
-msgstr "Empfohlen"
-
-msgid "Looks very good everywhere"
-msgstr "Sieht überall sehr gut aus"
-
-msgid "Best"
-msgstr "Beste"
-
-msgid "Hard to tell from the original, large file"
-msgstr "Kaum vom Original zu unterscheiden, große Datei"
-
-msgid "Original"
-msgstr "Original"
-
-msgid "Copies the pictures of clips that were only cut, without loss and much faster"
-msgstr "Kopiert die Bilder nur geschnittener Clips, ohne Verlust und viel schneller"
-
-msgid "Format"
-msgstr "Format"
-
-msgid "Also as"
-msgstr "Auch als"
-
-msgid "One press of the button makes all of these files, one after the other"
-msgstr "Ein Knopfdruck erzeugt alle diese Dateien nacheinander"
-
-msgid "A small one to send: 480 pixels, 20 pictures a second"
-msgstr "Eine kleine zum Verschicken: 480 Pixel, 20 Bilder pro Sekunde"
-
-msgid "One mix"
-msgstr "Ein Mix"
-
-msgid "The sound as you hear it"
-msgstr "Der Ton, wie du ihn hörst"
-
-msgid "Each track"
-msgstr "Jede Spur"
-
-msgid "A file for every track that can be heard, also through its group"
-msgstr "Eine Datei für jede hörbare Spur, auch über ihre Gruppe"
-
-msgid "Each group"
-msgstr "Jede Gruppe"
-
-msgid "A file for every group and shared effect, and for tracks that are in no group"
-msgstr "Eine Datei für jede Gruppe und jeden gemeinsamen Effekt und für Spuren ohne Gruppe"
-
-msgid "Files"
-msgstr "Dateien"
-
-msgid "All start together. They include effects, faders, ducking and the volume of the master, but not its limiter."
-msgstr "Alle beginnen gleichzeitig. Sie enthalten Effekte, Fader, Ducking und die Lautstärke des Masters, aber nicht seinen Limiter."
-
-msgid "Not included"
-msgstr "Nicht dabei"
-
-msgid "Their track is hidden"
-msgstr "Ihre Spur ist ausgeblendet"
-
-msgid "In the picture"
-msgstr "Im Bild"
-
-msgid "Always visible, on every phone and site"
-msgstr "Immer sichtbar, auf jedem Handy und jeder Seite"
-
-msgid "Can be turned off"
-msgstr "Abschaltbar"
-
-msgid "As a track of its own in the file. Players like VLC show it, many sites and phones do not"
-msgstr "Als eigene Spur in der Datei. Player wie VLC zeigen sie, viele Seiten und Handys nicht"
-
-msgid "My presets"
-msgstr "Meine Presets"
-
-msgid "Type a name and save one"
-msgstr "Namen eintippen und speichern"
-
-msgid "name for a new preset"
-msgstr "Name für neues Preset"
-
-msgid "Save these settings"
-msgstr "Diese Einstellungen speichern"
-
-msgid "Plays everywhere"
-msgstr "Läuft überall"
-
-msgid "For players on a computer. A file that was cut off still plays"
-msgstr "Für Player am Computer. Eine abgebrochene Datei läuft trotzdem"
-
-msgid "Everything, {}"
-msgstr "Alles, {}"
-
-msgid "Marked range"
-msgstr "Markierter Bereich"
-
-msgid "Marked range, {} to {}"
-msgstr "Markierter Bereich, {} bis {}"
-
-msgid "Mark a start and an end on the timeline first"
-msgstr "Markiere erst Anfang und Ende auf der Timeline"
-
-msgid "Exact size"
-msgstr "Exakte Größe"
-
-msgid "different shape from the project"
-msgstr "anderes Seitenverhältnis als das Projekt"
-
-msgid "Exact frame rate"
-msgstr "Exakte Bildrate"
-
-msgid "Set size by"
-msgstr "Größe nach"
-
-msgid "Bitrate"
-msgstr "Bitrate"
-
-msgid "A fixed amount of data per second, when a site asks for it"
-msgstr "Eine feste Datenmenge pro Sekunde, wenn eine Seite das verlangt"
-
-msgid " Mbit/s"
-msgstr " Mbit/s"
-
-msgid "YouTube suggests 8 for 1080p and 45 for 4K"
-msgstr "YouTube empfiehlt 8 für 1080p und 45 für 4K"
-
-msgid "Exact quality"
-msgstr "Exakte Qualität"
-
-msgid "Encoder"
-msgstr "Encoder"
-
-msgid "Automatic: {}"
-msgstr "Automatisch: {}"
-
-msgid "Finding out what this computer can do"
-msgstr "Es wird geprüft, was dieser Computer kann"
-
-msgid "Watermark"
-msgstr "Wasserzeichen"
-
-msgid "Small rustcut logo in the corner"
-msgstr "Kleines rustcut-Logo in der Ecke"
-
-msgid "Tells others about rustcut. It stays on for all your videos until you switch it off."
-msgstr "Erzählt anderen von rustcut. Bleibt bei allen deinen Videos an, bis du es ausschaltest."
-
-msgid "Chapters"
-msgstr "Kapitel"
-
-msgid "Make chapters of the {marks} markers"
-msgstr "Kapitel aus den {marks} Markern erstellen"
-
-msgid "Players show them as places to jump to"
-msgstr "Player zeigen sie als Sprungstellen"
-
-msgid "Speakers"
-msgstr "Lautsprecher"
-
-msgid "All {wide} of the project"
-msgstr "Alle {wide} des Projekts"
-
-msgid "Two"
-msgstr "Zwei"
-
-msgid "Everything mixed down to left and right, plays everywhere"
-msgstr "Alles auf links und rechts zusammengemischt, läuft überall"
-
-msgid "Sound quality"
-msgstr "Tonqualität"
-
-msgid "{} kbit/s"
-msgstr "{} kbit/s"
-
-msgid "{k} kbit/s"
-msgstr "{k} kbit/s"
-
-msgid "Stopping"
-msgstr "Wird gestoppt"
-
-msgid "{} left, {speed:.0} frames per second"
-msgstr "noch {}, {speed:.0} Frames pro Sekunde"
-
-msgid "Starting"
-msgstr "Startet"
-
-msgid "Encoder: {}. "
-msgstr "Encoder: {}. "
-
-msgid "{by}You can close this window and keep editing."
-msgstr "{by}Du kannst dieses Fenster schließen und weiterschneiden."
-
-msgid "Worth another look before you send it"
-msgstr "Vor dem Verschicken noch mal ansehen"
-
-msgid "black"
-msgstr "schwarz"
-
-msgid "Nothing but black, and no fade around it. Often a gap between two clips"
-msgstr "Nur Schwarz ohne Blende drumherum. Oft eine Lücke zwischen zwei Clips"
-
-msgid "silence"
-msgstr "Stille"
-
-msgid "No sound at all for more than three seconds"
-msgstr "Mehr als drei Sekunden gar kein Ton"
-
-msgid "too loud"
-msgstr "zu laut"
-
-msgid "The sound is cut off at the top here and may crackle. The limiter in the mixer prevents that"
-msgstr "Der Ton wird hier oben abgeschnitten und kann knistern. Der Limiter im Mixer verhindert das"
-
-msgid ", {:.0} s"
-msgstr ", {:.0} s"
-
-msgid "and {} more"
-msgstr "und {} weitere"
-
-msgid "This video was made from another timeline, open that one first"
-msgstr "Dieses Video wurde aus einer anderen Timeline erstellt, öffne erst die"
-
-msgid "Your files are ready"
-msgstr "Deine Dateien sind fertig"
-
-msgid "Your export is ready"
-msgstr "Dein Export ist fertig"
-
-msgid "{}, finished in {}"
-msgstr "{}, fertig in {}"
-
-msgid "Open folder"
-msgstr "Ordner öffnen"
-
-msgid "Open file"
-msgstr "Datei öffnen"
-
-msgid "Export again"
-msgstr "Erneut exportieren"
-
-msgid "The export did not work"
-msgstr "Der Export hat nicht geklappt"
-
-msgid "Nothing was left behind, and an older file with this name is untouched."
-msgstr "Es wurde nichts zurückgelassen, und eine ältere Datei mit diesem Namen ist unberührt."
-
-msgid "Details for a bug report"
-msgstr "Details für einen Fehlerbericht"
-
-msgid "Copy the message"
-msgstr "Meldung kopieren"
-
-msgid "Copied"
-msgstr "Kopiert"
-
 # ---------- ui/export/original.rs ----------
 
 msgid "Your clips are only cut. \"Original\" copies them, without loss and much faster."
@@ -9037,8 +9186,8 @@ msgstr "Clips dürfen etwas früher beginnen"
 msgid "Up to {:.1} s, where a key frame is."
 msgstr "Bis zu {:.1} s, wo ein Keyframe liegt."
 
-msgid "So it is encoded in the best quality instead."
-msgstr "Daher wird es stattdessen in bester Qualität kodiert."
+msgid "The clips can't be copied as they are. {why} So the video is encoded in the best quality."
+msgstr ""
 
 msgid "Copy it and let clips begin up to {off:.1} s earlier"
 msgstr "Kopieren und Clips bis zu {off:.1} s früher beginnen lassen"
@@ -9048,6 +9197,11 @@ msgstr "Was danach kommt, macht Platz, also geht nichts verloren. Musik darunter
 
 msgid "Show the place"
 msgstr "Stelle zeigen"
+
+# ---------- ui/export/picture.rs ----------
+
+msgid "Look through the video"
+msgstr ""
 
 # ---------- ui/export/queue.rs ----------
 
@@ -9101,6 +9255,9 @@ msgstr "{bad} von {all} Exporten haben nicht geklappt"
 
 msgid "Remove it from the list"
 msgstr "Aus der Liste entfernen"
+
+msgid "Open file"
+msgstr "Datei öffnen"
 
 msgid "Try again"
 msgstr "Noch mal versuchen"
@@ -10144,9 +10301,6 @@ msgstr "Ausschalten"
 msgid "Double"
 msgstr "Duplizieren"
 
-msgid "Reset"
-msgstr "Zurücksetzen"
-
 msgid "This version does not know this effect. It stays in the project for one that does."
 msgstr "Diese Version kennt diesen Effekt nicht. Er bleibt für eine, die ihn kennt, im Projekt."
 
@@ -10477,12 +10631,6 @@ msgstr "Zeichne die Form im Player. Klick für Ecken, drücken und ziehen für K
 
 msgid "{} points"
 msgstr "{1} {1|Punkt|Punkte}"
-
-msgid "W "
-msgstr "B "
-
-msgid "H "
-msgstr "H "
 
 # ---------- ui/inspector/material.rs ----------
 

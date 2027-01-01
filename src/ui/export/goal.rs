@@ -55,9 +55,9 @@ impl Goal {
 
     pub fn name(&self) -> &str {
         match self {
-            Goal::YouTube => "YouTube",
-            Goal::Phone => "TikTok, Shorts, Reels",
-            Goal::Chat => "Discord",
+            Goal::YouTube => t!("YouTube"),
+            Goal::Phone => t!("TikTok, Shorts, Reels"),
+            Goal::Chat => t!("Discord"),
             Goal::Best => t!("Highest quality"),
             Goal::Mine(name) => name,
         }

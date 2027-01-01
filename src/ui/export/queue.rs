@@ -87,10 +87,8 @@ impl State {
     }
 }
 
-pub(super) fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, all: Vec<Settings>) {
-    let open = Arc::ptr_eq(p, &ed.p);
-    crate::ui::plugins::catch_up(ed);
-    let p = &if open { ed.p.clone() } else { p.clone() };
+/// The plain way to start exports: these files out of this project, one after the other and after those that are on their way.
+pub fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, all: Vec<Settings>) {
     ed.settings.export.folder = PathBuf::from(st.folder.trim());
     ed.save_settings();
     all.into_iter().for_each(|set| add(ed, st, p, set));
@@ -111,7 +109,7 @@ fn next(ed: &Editor, st: &mut State) {
     // a yes to replacing a file is only good for the file that was there
     j.set.replace &= changed(&j.set.path) == j.old;
     let prog = Arc::new(Progress::default());
-    st.run = Some(Run { prog: prog.clone(), start: Instant::now(), first: None });
+    st.run = Some(Run { prog: prog.clone(), start: Instant::now(), left: Default::default(), seen: None, taken: None });
     let (p, set, gpu, bank) = (j.project.clone(), j.set.clone(), ed.renderer.gpu.clone(), ed.bank.fork());
     std::thread::spawn(move || export::run(&p, &set, gpu, &bank, &prog));
 }
@@ -121,8 +119,8 @@ pub(super) fn follow(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
     let Some(r) = &mut st.run else { return };
     ctx.request_repaint_after(Duration::from_millis(150));
     let done = r.prog.done.load(Ordering::Relaxed);
-    if r.first.is_none() && done > 0 && r.prog.stage.lock().unwrap().is_empty() {
-        r.first = Some((Instant::now(), done));
+    if r.prog.stage.lock().unwrap().is_empty() {
+        r.left.next(Instant::now(), done, r.prog.total.load(Ordering::Relaxed));
     }
     let Some(result) = r.prog.end.lock().unwrap().take() else { return };
     let took = r.start.elapsed();
@@ -130,6 +128,10 @@ pub(super) fn follow(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
     let mut finds = std::mem::take(&mut *r.prog.finds.lock().unwrap());
     finds.sort_by(|a, b| a.at.total_cmp(&b.at));
     let i = st.now();
+    let (set, copied) = (&st.jobs[i].set, notes.is_empty() && st.jobs[i].set.copy != export::Copy::No);
+    if result.is_ok() && set.format.video() && !copied && done > 60 {
+        ed.settings.export.speed = done as f64 * set.w as f64 * set.h as f64 / took.as_secs_f64().max(0.1);
+    }
     st.run = None;
     st.exists = None;
     match &result {

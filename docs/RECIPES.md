@@ -116,6 +116,11 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | another window of the system | `ctx.show_viewport_immediate`, and `workspace::ready_for` right before it, or it ends rustcut when something is rendered meanwhile. A panel in one: `ed.float_panel` |
 | open a panel from a command | `ed.show_panel = Some(Panel::...)` |
 | export something | `export::Settings::new(p, path, format)` and what differs, then `export::run`. The end is in `Progress::end` |
+| start an export as the window does, after those that are on their way | `begin(ed, &mut st, &project, files)` in ui/export/queue.rs |
+| what a goal sets for a project, and another goal | `Goal::set` in ui/export/goal.rs, its line `line` in list.rs |
+| a file that may not get larger than this | `Settings::most` with `rate_for` for the bitrate, it is made once more when it does |
+| a wide project for a phone | `p.stand_up(size, whole)`, as a timeline of its own: `p.upright_copy` |
+| a file into the clipboard | `ui::export::copy_file(path)` |
 | tell something about a finished export | `prog.note(..)`, all of them are shown |
 | write a file that every window writes | `ui/shared.rs`: `Was::now` after reading, `was.save` |
 | write a file safely | `model::replace_file`, words for an error: `model::plain(&e)` |
