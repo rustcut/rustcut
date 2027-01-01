@@ -1125,6 +1125,7 @@ impl Project {
         }
         self.everywhere(|p| {
             let before = p.clone();
+            p.forget_takes(media);
             p.tracks.iter_mut().for_each(|t| t.clips.retain(|c| c.kind != Kind::Media(media)));
             p.pack_main();
             p.follow_main(&before);
@@ -1139,6 +1140,9 @@ impl Project {
         let out = std::cell::RefCell::new(Err(t!("no clip uses this file").to_string()));
         self.everywhere(|p| {
             let (ids, before) = (p.users(old), p.clone());
+            if p.replace_unseen(old, new) {
+                _ = out.replace_with(|n| Ok(n.clone().unwrap_or(0)));
+            }
             if ids.is_empty() {
                 return;
             }

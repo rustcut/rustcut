@@ -751,9 +751,7 @@ pub fn takes(ed: &mut Editor, ui: &mut Ui, c: &Clip) {
         let name = rect.left_center() + vec2(8.0, 0.0);
         ui.painter().text(name, Align2::LEFT_CENTER, tf!("Take {}", n + 1), theme::BODY, color);
         let wave = Rect::from_min_max(rect.min + vec2(66.0, 3.0), pos2(bin.left() - 4.0, rect.bottom() - 3.0));
-        let mut own = c.clone();
-        own.kind = Kind::Media(t.media);
-        own.move_source(now.map_or(0.0, |n| t.at - c.takes[n].at).max(-c.src_in));
+        let Some(own) = c.with_take(&ed.p, n, i64::MAX) else { continue };
         if let Some(pcm) = ed.bank.sound(&ed.p, &m, &own, false) {
             crate::ui::timeline::wave(
                 ui.painter(),
@@ -775,7 +773,9 @@ pub fn takes(ed: &mut Editor, ui: &mut Ui, c: &Clip) {
             }
         }
         if r.on_hover_text(&m.name).clicked() {
-            ed.edit().choose_take(c.id, n);
+            if let Err(e) = ed.edit().choose_take(c.id, n) {
+                ed.say(e);
+            }
         }
     }
 }

@@ -72,7 +72,9 @@ pub struct Project {
 }
 
 /// the newest version a file can have
-pub const VERSION: u32 = WRITES;
+pub const VERSION: u32 = TAKES;
+/// Several clips were put together as takes of one place. An older rustcut would mix up those of one file and forget their parts.
+pub const TAKES: u32 = 22;
 /// A text in it has a form behind its letters, parts that look different, or other room between its letters and lines, or it is bent
 /// or goes down. Or its letters bounce, scramble, count, roll or move by the word. An older rustcut would forget some of that and can
 /// not read the rest.

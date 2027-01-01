@@ -625,7 +625,7 @@ fn nothing_that_can_be_made_is_lost_in_a_file() {
         (&REPAIRS_MOST, |p, i| {
             clip(p).repairs.push(Repair { area: Area::Box([i as f64, 100.0], [i as f64 + 1.0, 200.0]), cure: Cure::Fill })
         }),
-        (&TAKES_MOST, |p, i| clip(p).takes.push(Recorded { media: 1, at: i as f64 })),
+        (&TAKES_MOST, |p, i| clip(p).takes.push(Recorded::of(1, i as f64))),
         (&STROKES_MOST, |p, _| {
             if clip(p).shape().is_none() {
                 clip(p).kind = Kind::Shape(Figure::drawing());
