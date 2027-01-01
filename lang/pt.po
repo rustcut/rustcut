@@ -2742,8 +2742,8 @@ msgstr "Borrado"
 msgid "Noise"
 msgstr "Ruído"
 
-msgid "Tracking"
-msgstr "Tracking"
+msgid "Tape slip"
+msgstr "Tracking da fita"
 
 msgid "Old screen"
 msgstr "Tela antiga"
@@ -11270,6 +11270,9 @@ msgid "Space around"
 msgstr "Espaço em volta"
 
 # ---------- ui/inspector/trace.rs ----------
+
+msgid "Tracking"
+msgstr "Tracking"
 
 msgid "Follow a thing"
 msgstr "Rastrear um objeto"
