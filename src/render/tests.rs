@@ -151,7 +151,7 @@ fn animations() {
             // with motion blur the shutter is cut short at the very start
             let last = shot(&mut r, &p, 89, small);
             let blurred = p.clip(video).unwrap().open_shutter(0.0, 0, 0.0) > 0.0;
-            assert!(last == first || blurred && far(&last, &first, 640, 3) < 3.0, "{kind:?} ends where it began");
+            assert!(last == first || blurred && far(&last, &first, 640, 1) < 3.0, "{kind:?} ends where it began");
         }
         assert!(shot(&mut Renderer::new(gpu.clone()), &p, 6, small) == a, "{kind:?} is the same in the export");
         let apart = far(&shot(&mut r, &p, 6, big), &a, 640, 3);

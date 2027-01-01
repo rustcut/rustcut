@@ -2550,7 +2550,7 @@ msgstr "Тень"
 msgid "Zoom tunnel"
 msgstr "Зум-туннель"
 
-msgid "endless infinite zoom droste picture in picture feedback loop recursion hypnotic trippy edit"
+msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
 msgstr "туннель тоннель рекурсия кадр в кадре петля гипноз эффект дросте приближение эдит"
 
 msgid "Next size"
@@ -2798,7 +2798,7 @@ msgstr "звёзды звёздочки блеск сияние бриллиан
 msgid "Film burn"
 msgstr "Прогар плёнки"
 
-msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage transition edit"
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
 msgstr "засветка огонь оранжевый красный плёнка 8 мм винтаж ретро переход эдит"
 
 # ---------- model/effects/particles.rs ----------

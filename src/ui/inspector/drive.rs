@@ -152,7 +152,7 @@ fn one(ed: &mut Editor, ui: &mut Ui, sel: &Sel, s: Slot, c: &Clip, old: &Drive) 
         Source::Marks { fall, .. } => {
             much(ui, &mut d.factor);
             secs(ui, t!("Falls in"), fall);
-            fold(ui, "More", "drive", |ui| add(ui, &mut d.replace));
+            fold(ui, "More", &format!("drive {s:?}"), |ui| add(ui, &mut d.replace));
         }
         Source::Sound { hear, tones, smooth } => {
             const ALL: [(&str, &str, Tones); 4] = [
@@ -166,7 +166,7 @@ fn one(ed: &mut Editor, ui: &mut Ui, sel: &Sel, s: Slot, c: &Clip, old: &Drive) 
                 *tones = ALL[i].2;
             }
             much(ui, &mut d.factor);
-            fold(ui, "More", "drive", |ui| {
+            fold(ui, "More", &format!("drive {s:?}"), |ui| {
                 listen(ui, &p, hear);
                 secs(ui, t!("Falls in"), smooth);
                 add(ui, &mut d.replace);
@@ -187,7 +187,7 @@ fn one(ed: &mut Editor, ui: &mut Ui, sel: &Sel, s: Slot, c: &Clip, old: &Drive) 
                     }
                 });
             }
-            fold(ui, "More", "drive", |ui| {
+            fold(ui, "More", &format!("drive {s:?}"), |ui| {
                 listen(ui, &p, hear);
                 secs(ui, t!("Falls in"), fall);
                 add(ui, &mut d.replace);
@@ -207,7 +207,7 @@ fn one(ed: &mut Editor, ui: &mut Ui, sel: &Sel, s: Slot, c: &Clip, old: &Drive) 
             if let Err(e) = &now {
                 ui.add(egui::Label::new(RichText::new(tf!("{e}. Until then its own value is used")).color(theme::BAD)).wrap());
             }
-            fold(ui, "What it can use", "formula", |ui| help(ui, text));
+            fold(ui, "What it can use", &format!("formula {s:?}"), |ui| help(ui, text));
         }
     }
     if d != *old {

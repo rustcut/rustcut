@@ -97,11 +97,14 @@ fn cards(ed: &mut Editor, ui: &mut Ui) {
             add = Some(Some(e));
         }
         card.drag(ui, e, t!(e.name), draw);
-        card.r.context_menu(|ui| {
-            if effects::offer(ui) {
-                layer(ed, e);
-            }
-        });
+        // these move the picture of a clip, and a layer has none
+        if !["card", "slam", "photo_move"].contains(&e.key) {
+            card.r.context_menu(|ui| {
+                if effects::offer(ui) {
+                    layer(ed, e);
+                }
+            });
+        }
         card.r.on_hover_text(t!(e.hint));
     });
     match add {

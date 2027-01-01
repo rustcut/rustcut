@@ -410,23 +410,21 @@ impl Edit {
             search: "manga anime impact frame halftone cartoon pop art",
             goes: Goes::Moment,
             every: 4,
-            shown: 0.52,
+            shown: 0.62,
             make: |m| {
                 let s = m.s;
-                let hold = (0.3 + 0.15 * s as f64).min(m.gap * 0.5);
-                for (kind, values) in [
-                    ("cartoon", &[("lines", 1.0), ("steps", 4.0), ("vivid", 0.8), ("mix", 0.0)][..]),
-                    ("halftone", &[("size", 0.009), ("soft", 0.15), ("mix", 0.0)][..]),
+                let hold = (0.4 + 0.15 * s as f64).min(m.gap * 0.5).max(0.2);
+                // a few frames of ink first, before one sees what it is
+                const INK: f64 = 0.1;
+                let ink = m.effect("impact", &[("amount", 0.0), ("hits", 0.0)]);
+                m.at_hits(ink, "amount", &[(-INK, 0.0, HOLD), (0.0, 1.0, HOLD), (INK, 0.0, HOLD)]);
+                for (kind, much, values) in [
+                    ("cartoon", 1.0, &[("lines", 1.0), ("steps", 4.0), ("vivid", 0.8), ("mix", 0.0)]),
+                    ("halftone", 0.45, &[("size", 0.009), ("soft", 0.15), ("angle", 45.0), ("mix", 0.0)]),
                 ] {
                     let id = m.effect(kind, values);
-                    let much = if kind == "halftone" { 0.45 } else { 1.0 };
-                    m.at_hits(id, "mix", &[(-0.1, 0.0, HOLD), (0.0, much, HOLD), (hold, 0.0, HOLD)]);
+                    m.at_hits(id, "mix", &[(0.0, 0.0, HOLD), (INK, much, HOLD), (hold, 0.0, HOLD)]);
                 }
-                let lines = m.effect("speed_lines", &[("amount", 0.0), ("clear", 0.55)]);
-                m.at_hits(lines, "amount", &[(-0.1, 0.0, HOLD), (0.0, 0.7 * s, HOLD), (hold, 0.0, HOLD)]);
-                // a few frames of ink, before one sees what it is
-                let ink = m.effect("impact", &[("amount", 0.0), ("hits", 0.0)]);
-                m.at_hits(ink, "amount", &[(-0.1, 0.0, HOLD), (0.0, 1.0, HOLD), (0.1, 0.0, HOLD)]);
                 let cam = m.effect("move", &[("zoom", 0.0), ("shake", 0.0), ("speed", 18.0)]);
                 m.at_hits(
                     cam,
@@ -440,6 +438,8 @@ impl Edit {
                     ],
                 );
                 m.at_hits(cam, "shake", &[(-0.1, 0.0, HOLD), (0.0, 0.03 * s, FALLS), (hold, 0.0, LIN)]);
+                let lines = m.effect("speed_lines", &[("amount", 0.0), ("clear", 0.55)]);
+                m.at_hits(lines, "amount", &[(0.0, 0.0, HOLD), (INK, 0.8 * s, HOLD), (hold, 0.0, HOLD)]);
             },
         },
         Edit {

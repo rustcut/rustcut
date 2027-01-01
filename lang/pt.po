@@ -2549,7 +2549,7 @@ msgstr "Sombra"
 msgid "Zoom tunnel"
 msgstr ""
 
-msgid "endless infinite zoom droste picture in picture feedback loop recursion hypnotic trippy edit"
+msgid "endless infinite zoom droste feedback loop recursion hypnotic trippy edit"
 msgstr ""
 
 msgid "Next size"
@@ -2797,7 +2797,7 @@ msgstr ""
 msgid "Film burn"
 msgstr "Filme queimado"
 
-msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage transition edit"
+msgid "light leak fire orange red overlay 8mm 16mm super 8 reel vintage edit"
 msgstr ""
 
 # ---------- model/effects/particles.rs ----------

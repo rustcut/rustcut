@@ -162,7 +162,7 @@ pub static ALL: &[EffectKind] = &[
         key: "tunnel",
         name: "Zoom tunnel",
         group: GROUP,
-        search: "endless infinite zoom droste picture in picture feedback loop recursion hypnotic trippy edit",
+        search: "endless infinite zoom droste feedback loop recursion hypnotic trippy edit",
         values: &[
             Value { min: 0.3, ..Value::share("size", "Next size", 0.66).upto(0.9) },
             Value::number("speed", "Speed", -3.0, 3.0, 0.5),
