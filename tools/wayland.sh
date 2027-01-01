@@ -70,7 +70,7 @@ press() { point "$1" "$2"; sleep 0.1; xdotool click "${3:-1}"; sleep 0.4; }
 again() {
     [ -z "$pid" ] || { kill $pid; sleep 1; }
     target/debug/rustcut 2> shots/log.txt & pid=$!
-    for i in $(seq 100); do xdotool search --onlyvisible --name rustcut > /dev/null 2>&1 && break; sleep 0.1; done
+    for i in $(seq 300); do xdotool search --onlyvisible --name rustcut > /dev/null 2>&1 && break; sleep 0.1; done
     win=$(xdotool search --onlyvisible --name rustcut | tail -1)
     xdotool windowmove $win 0 0 windowsize $win ${size/x/ }; sleep 0.5; xdotool windowfocus $win; sleep 1.5
 }
@@ -83,7 +83,7 @@ R
 timeout ${LONG:-90} unshare -Urmp --fork --mount-proc bash -ec '
 mount -t overlay overlay -o lowerdir=$root/files/usr:/usr,upperdir=$tmp/up,workdir=$tmp/work /usr
 mount --bind $tmp/x /tmp/.X11-unix
-export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu/mutter-14:/usr/lib/gnome-shell PATH=/usr/bin:$PATH
+export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu/mutter-14:/usr/lib/gnome-shell
 export XDG_RUNTIME_DIR=$tmp/run HOME=$tmp/home XDG_DATA_DIRS=/usr/share XDG_CONFIG_HOME=$tmp/home/.config GSETTINGS_BACKEND=memory
 # one of its own for the system too, the real one belongs to others
 export DBUS_SYSTEM_BUS_ADDRESS=unix:path=$tmp/run/system

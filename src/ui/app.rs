@@ -60,6 +60,11 @@ pub fn start(open: Option<PathBuf>) -> Result<(), String> {
         clipboard_shortcuts: false, // `keys::Clipboard` does it
         #[cfg(target_os = "macos")]
         event_loop_builder: Some(Box::new(|_| mac::prepare())),
+        // accesskit brings winit's Wayland along, where no file can be dropped and no window stays in front or comes back by itself
+        #[cfg(target_os = "linux")]
+        event_loop_builder: std::env::var_os("DISPLAY")
+            .filter(|d| !d.is_empty())
+            .map(|_| -> eframe::EventLoopBuilderHook { Box::new(|new| _ = winit::platform::x11::EventLoopBuilderExtX11::with_x11(new)) }),
         ..Default::default()
     };
     let make = move |cc: &eframe::CreationContext| -> Result<Box<dyn eframe::App>, Box<dyn std::error::Error + Send + Sync>> {
