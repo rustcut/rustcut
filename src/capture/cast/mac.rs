@@ -54,6 +54,7 @@ struct CfString {
     _unknown: [u8; 0],
 }
 // SAFETY: what the headers call it
+// stays English
 unsafe impl RefEncode for CfString {
     const ENCODING_REF: Encoding = Encoding::Pointer(&Encoding::Struct("__CFString", &[]));
 }
@@ -119,9 +120,10 @@ unsafe fn look(cast: &Cast, sample: *const c_void) {
 }
 
 fn class(name: &std::ffi::CStr) -> Result<&'static AnyClass, String> {
+    // stays English
+    const PLACE: &str = "/System/Library/Frameworks/ScreenCaptureKit.framework/ScreenCaptureKit";
     // SAFETY: a part of the system, which stays open for ever
-    let _ =
-        unsafe { libloading::Library::new("/System/Library/Frameworks/ScreenCaptureKit.framework/ScreenCaptureKit") }.map(std::mem::forget);
+    let _ = unsafe { libloading::Library::new(PLACE) }.map(std::mem::forget);
     AnyClass::get(name).ok_or_else(|| t!("To record the screen of a Mac, rustcut needs macOS 12.3 or newer.").into())
 }
 
@@ -129,7 +131,8 @@ fn class(name: &std::ffi::CStr) -> Result<&'static AnyClass, String> {
 pub fn permit() {
     // SAFETY: it takes nothing
     if !unsafe { CGRequestScreenCaptureAccess() } {
-        let place = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"; // stays English
+        // stays English
+        let place = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture";
         let _ = std::process::Command::new("open").arg(place).spawn();
     }
 }
@@ -165,6 +168,7 @@ fn there() -> Answer<There> {
         )
         .into());
     }
+    // stays English
     let class = class(c"SCShareableContent")?;
     // SAFETY: it takes nothing. A program without a window, like the tests, ends in ScreenCaptureKit without a call like this
     unsafe { CGMainDisplayID() };
@@ -253,6 +257,7 @@ unsafe impl Send for Running {}
 /// The pictures of a screen or window, in its size. It is scaled to that when it gets another one.
 pub fn open(s: Screen, fps: u32, cursor: bool, go: &dyn Fn() -> bool) -> Answer<Screen> {
     let all = there()?;
+    // stays English
     let (filters, configs, streams) = (class(c"SCContentFilter")?, class(c"SCStreamConfiguration")?, class(c"SCStream")?);
     let cast = Arc::<Cast>::default();
     let ears = Ears::alloc().set_ivars(Arc::downgrade(&cast));
@@ -290,7 +295,7 @@ pub fn open(s: Screen, fps: u32, cursor: bool, go: &dyn Fn() -> bool) -> Answer<
         });
         (Running(stream, ears), started)
     };
-    started.map_err(|e| tf!("The screen could not be recorded: {e}"))?;
+    started.map_err(|said| tf!("The screen could not be recorded: {said}"))?;
     let weak = Arc::downgrade(&cast);
     std::thread::spawn(move || {
         let Running(stream, _ears) = { running };

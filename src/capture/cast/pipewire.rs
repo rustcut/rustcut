@@ -50,7 +50,8 @@ library! {
 fn lib() -> Option<&'static Lib> {
     static LIB: OnceLock<Option<Lib>> = OnceLock::new();
     LIB.get_or_init(|| {
-        let lib = Lib::load().inspect_err(|e| eprintln!("PipeWire: {e}")).ok()?; // stays English
+        // stays English
+        let lib = Lib::load().inspect_err(|e| eprintln!("PipeWire: {e}")).ok()?;
         // SAFETY: it may be left without the command line, and runs once
         unsafe { (lib.pw_init)(std::ptr::null_mut(), std::ptr::null_mut()) };
         Some(lib)
@@ -356,7 +357,7 @@ impl Stream {
     /// Pictures of `node` go into `cast` from now on, until this is dropped.
     pub fn open(door: OwnedFd, node: u32, fps: u32, cast: Weak<Cast>) -> Result<Stream, String> {
         let lib = lib().ok_or_else(missing)?;
-        let failed = |what: &str| tf!("The screen could not be recorded: {}", format!("PipeWire, {what}"));
+        let failed = |what: &str| tf!("PipeWire could not be opened: {what}");
         let null = std::ptr::null_mut();
         // SAFETY: made in the order the library asks for and checked for null, `drop` ends what is there. Everything it keeps a
         // pointer to is in `own`, which is freed after the stream. `door` becomes its own

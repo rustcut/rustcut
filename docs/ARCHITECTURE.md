@@ -105,6 +105,7 @@ src/
     beats    alike  every sound like one that was pointed at    sync  recordings by their sound, any number of them    turns  who is speaking    remix  music to a length    repair  painted spectrogram
   capture/   recording the screen: the whole recording and its clock (mod), an ffmpeg for each picture (film), which screens and
              windows there are and a key that is heard everywhere (screens), notes of mouse and keys (hands), webcams. The panel is ui/record/screen.rs
+             cast     pictures that the system hands to us: portal and bus ask the desktop on Wayland, pipewire and mac bring them
   export/    format (with the profiles of ProRes and DNxHR), encoders, settings, run, captions (caption files, read and written),
              frames (a folder of pictures), stems (the sound in several files), globe,
              copy/ takes over the pictures of clips that were only cut: mod says whether and which, packets what is in a file, nal the

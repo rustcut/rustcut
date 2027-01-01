@@ -397,7 +397,7 @@ mod wayland {
 
     #[test]
     fn whoever_says_no_hears_why_nothing_happened() {
-        assert_eq!(asked(true, Some(1), "", "", &|| true).0.unwrap_err(), "Nothing was chosen, so nothing was recorded.");
+        assert_eq!(asked(true, Some(1), "", "", &|| true).0.unwrap_err(), "Nothing was chosen.");
         assert_eq!(asked(true, Some(2), "", "", &|| true).0.unwrap_err(), "Your desktop did not allow the recording of the screen.");
         assert!(asked(false, None, "", "", &|| true).0.unwrap_err().contains("Install xdg-desktop-portal"));
         // he lets the question stand and presses stop in rustcut

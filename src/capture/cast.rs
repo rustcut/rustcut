@@ -100,7 +100,8 @@ impl PartialEq for Cast {
 
 impl std::fmt::Debug for Cast {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        f.write_str("Cast") // stays English
+        // stays English
+        f.write_str("Cast")
     }
 }
 
@@ -154,7 +155,7 @@ impl Cast {
         }
         match &i.over {
             _ if i.size != [0; 2] => Ok(i.size.map(|v| v as u32)),
-            Some(why) => Err(tf!("The screen could not be recorded: {why}")),
+            Some(said) => Err(tf!("The screen could not be recorded: {said}")),
             None => Err(t!("The screen could not be recorded: no picture arrived").into()),
         }
     }

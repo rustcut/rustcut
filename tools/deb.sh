@@ -20,7 +20,7 @@ Architecture: amd64
 Maintainer: rustcut <https://github.com/rustcut/rustcut/issues>
 Installed-Size: $(du -sk "$d/usr" | cut -f1)
 Depends: libc6 (>= 2.28), libasound2t64 | libasound2, curl, libx11-6, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0
-Recommends: libvulkan1, mesa-vulkan-drivers, libegl1, libwayland-client0, xdg-utils, xdg-desktop-portal
+Recommends: libvulkan1, mesa-vulkan-drivers, libegl1, libwayland-client0, xdg-utils, xdg-desktop-portal, libpipewire-0.3-0
 Section: video
 Priority: optional
 Homepage: https://rustcut.github.io

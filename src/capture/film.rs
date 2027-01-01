@@ -77,6 +77,7 @@ impl Shoot {
                 if s.cast.is_some() {
                     let raw = ["-f", "rawvideo", "-pixel_format", "bgr0", "-video_size", &size, "-framerate", &fps];
                     // a few large pictures that wait are enough, the clock counts when they are taken
+                    // stays English
                     let name = if cfg!(target_os = "macos") { "ScreenCaptureKit" } else { "PipeWire" };
                     return vec![(name, list(&[&raw[..], &["-thread_queue_size", "2", "-i", "pipe:0"]].concat()))];
                 }

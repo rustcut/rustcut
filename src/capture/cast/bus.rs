@@ -258,7 +258,8 @@ fn whole(kinds: &[u8]) -> Option<usize> {
 /// The first message in there and how long it is. None: not all of it has come yet.
 pub fn unpacked(from: &[u8]) -> Result<Option<(Message, usize)>, String> {
     const MOST: usize = 1 << 27;
-    let strange = || "D-Bus: a message that makes no sense".to_string(); // stays English
+    // stays English
+    let strange = || "D-Bus: a message that makes no sense".to_string();
     let word = |at: usize| from.get(at..at + 4).map(|b| u32::from_ne_bytes(b.try_into().unwrap()) as usize);
     let (Some(body), Some(serial), Some(head)) = (word(4), word(8), word(12)) else { return Ok(None) };
     let begin = (16 + head).next_multiple_of(8);
@@ -318,17 +319,17 @@ fn receive(from: &UnixStream, buf: &mut [u8], files: &mut Vec<OwnedFd>) -> std::
     Ok(n as usize)
 }
 
+// stays English
 impl Bus {
     /// The bus of this user.
     pub fn open() -> Result<Bus, String> {
-        let address = std::env::var("DBUS_SESSION_BUS_ADDRESS").unwrap_or_else(|_| {
-            format!("unix:path={}/bus", std::env::var("XDG_RUNTIME_DIR").unwrap_or_default()) // stays English
-        });
-        let mut last = "D-Bus: no address".to_string(); // stays English
+        let address = std::env::var("DBUS_SESSION_BUS_ADDRESS")
+            .unwrap_or_else(|_| format!("unix:path={}/bus", std::env::var("XDG_RUNTIME_DIR").unwrap_or_default()));
+        let mut last = "D-Bus: no address".to_string();
         for one in address.split(';') {
             match dial(one) {
                 Ok(s) => return Bus::greet(s),
-                Err(e) => last = format!("D-Bus: {e}"), // stays English
+                Err(e) => last = format!("D-Bus: {e}"),
             }
         }
         Err(last)
@@ -345,12 +346,12 @@ impl Bus {
             while !bus.read.ends_with(b"\r\n") {
                 bus.more(Duration::from_millis(200))?;
                 if begin.elapsed() > CALL {
-                    return Err(SILENT.into()); // stays English
+                    return Err(SILENT.into());
                 }
             }
             let said = String::from_utf8_lossy(&std::mem::take(&mut bus.read)).trim().to_string();
             if !said.starts_with(answer) {
-                return Err(format!("D-Bus: {said}")); // stays English
+                return Err(format!("D-Bus: {said}"));
             }
         }
         bus.say(b"BEGIN\r\n")?;
@@ -360,7 +361,7 @@ impl Bus {
     }
 
     fn say(&mut self, bytes: &[u8]) -> Result<(), String> {
-        self.to.write_all(bytes).map_err(|e| format!("D-Bus: {e}")) // stays English
+        self.to.write_all(bytes).map_err(|e| format!("D-Bus: {e}"))
     }
 
     /// Wait for more at most this long.
@@ -368,13 +369,13 @@ impl Bus {
         let mut buf = [0; 8192];
         let _ = self.to.set_read_timeout(Some(most.max(Duration::from_millis(1))));
         match receive(&self.to, &mut buf, &mut self.files) {
-            Ok(0) => Err("D-Bus: the connection was closed".into()), // stays English
+            Ok(0) => Err("D-Bus: the connection was closed".into()),
             Ok(n) => {
                 self.read.extend(&buf[..n]);
                 Ok(())
             }
             Err(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted) => Ok(()),
-            Err(e) => Err(format!("D-Bus: {e}")), // stays English
+            Err(e) => Err(format!("D-Bus: {e}")),
         }
     }
 
@@ -407,7 +408,7 @@ impl Bus {
                 _ => {}
             }
         }
-        Err(SILENT.into()) // stays English
+        Err(SILENT.into())
     }
 
     /// The next signal of this name from this place, None when there was none in that time.

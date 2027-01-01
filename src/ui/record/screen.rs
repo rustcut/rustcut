@@ -205,6 +205,8 @@ impl Editor {
             w.name = name.clone();
         }
         self.settings.record.screen = name;
+        // the one before does not count any more
+        self.save_settings();
     }
 
     /// Let the desktop ask, and show what was chosen.
@@ -403,10 +405,16 @@ fn ask_desktop(ed: &mut Editor, ui: &mut Ui) {
     };
     let (chosen, forgets, free) = (known.is_some(), known.is_some() && !again, !s.choosing);
     let mut hit = false;
-    ui.horizontal(|ui| {
+    let mut both = |ui: &mut Ui| {
         hit = ui.add_enabled(free, egui::Button::new(if chosen || again { t!("Choose another") } else { t!("Choose") })).clicked();
-        ui.label(name);
-    });
+        ui.label(name.as_str());
+    };
+    // in a narrow panel they are longer than a line
+    if ui.available_width() > 300.0 {
+        _ = ui.horizontal(both)
+    } else {
+        both(ui)
+    }
     if let Some(e) = &ed.record.screen.blind[0] {
         said(ui, e);
     }
@@ -555,7 +563,10 @@ fn film(ed: &mut Editor, ui: &mut Ui, pictures: [Option<Arc<Vec<u8>>>; 2], on: b
     if !on && ed.settings.record.desktop {
         let blank = ed.record.screen.shown.iter().all(|s| s.is_none());
         if asks() && blank && ed.record.screen.screens.as_ref().is_some_and(|s| s.is_ok()) {
-            empty(ui, rect, icons::MONITOR, "Choose a screen or a window", "Your desktop shows what there is");
+            // nothing is opened just to show it, there could be a question
+            let again = !ed.settings.record.screen.is_empty();
+            let text = if again { "The same as the last time" } else { "Choose a screen or a window" };
+            empty(ui, rect, icons::MONITOR, text, if again { "Choose another" } else { "Your desktop shows what there is" });
             if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 ed.let_choose();
             }

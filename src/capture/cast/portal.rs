@@ -11,6 +11,10 @@ use std::time::Duration;
 const PORTAL: &str = "org.freedesktop.portal.Desktop";
 const PLACE: &str = "/org/freedesktop/portal/desktop";
 const CAST: &str = "org.freedesktop.portal.ScreenCast";
+// stays English
+const MODES: &str = "AvailableCursorModes";
+// stays English
+const SESSION: &str = "CreateSession";
 
 const MONITOR: u32 = 1;
 const WINDOW: u32 = 2;
@@ -30,7 +34,7 @@ fn nobody(e: String) -> String {
     if e == SILENT {
         return t!("Your desktop did not answer when rustcut asked for the screen. Log in again and try it once more.").into();
     }
-    eprintln!("{e}"); // stays English
+    eprintln!("{e}");
     t!(
         "This desktop has nothing that lets programs record the screen. Install xdg-desktop-portal and the part of it for your desktop, like xdg-desktop-portal-gnome, xdg-desktop-portal-kde or xdg-desktop-portal-wlr, then log in again."
     )
@@ -38,8 +42,8 @@ fn nobody(e: String) -> String {
 }
 
 fn property(bus: &mut Bus, name: &str) -> Result<u32, String> {
-    let args = [Arg::Text(CAST), Arg::Text(name)];
-    let m = bus.call(PORTAL, PLACE, "org.freedesktop.DBus.Properties", "Get", &args)?;
+    // stays English
+    let m = bus.call(PORTAL, PLACE, "org.freedesktop.DBus.Properties", "Get", &[Arg::Text(CAST), Arg::Text(name)])?;
     Ok(m.body.first().and_then(Value::number).unwrap_or(0) as u32)
 }
 
@@ -47,7 +51,7 @@ fn property(bus: &mut Bus, name: &str) -> Result<u32, String> {
 pub fn there() -> Result<bool, String> {
     pipewire::there()?;
     let mut bus = Bus::open().map_err(nobody)?;
-    Ok(property(&mut bus, "AvailableCursorModes").map_err(nobody)? & APART != 0)
+    Ok(property(&mut bus, MODES).map_err(nobody)? & APART != 0)
 }
 
 /// What the desktop agreed to.
@@ -62,32 +66,46 @@ pub struct Door {
     session: String,
 }
 
+fn refused() -> String {
+    t!("Your desktop did not allow the recording of the screen.").into()
+}
+
+fn failed(said: String) -> String {
+    tf!("The screen could not be recorded: {said}")
+}
+
 /// One question of the portal: the answer comes as a signal, when the user has made up his mind.
 fn ask(bus: &mut Bus, member: &str, args: Vec<Arg>, more: Vec<(&str, Is)>, go: &dyn Fn() -> bool) -> Result<Value, String> {
-    let handle = format!("rustcut_{}", member.to_lowercase()); // stays English
+    // stays English
+    let handle = format!("rustcut_{}", member.to_lowercase());
     let options = more.into_iter().chain([("handle_token", Is::Text(&handle))]).collect();
     let args: Vec<Arg> = args.into_iter().chain([Arg::Options(options)]).collect();
-    let answer = bus.call(PORTAL, PLACE, CAST, member, &args)?;
-    let place = answer.body.first().and_then(Value::text).unwrap_or_default().to_string();
+    let begun = bus.call(PORTAL, PLACE, CAST, member, &args).map_err(failed)?;
+    let place = begun.body.first().and_then(Value::text).unwrap_or_default().to_string();
+    // stays English
+    let answer = |bus: &mut Bus| bus.signal(&place, "Response", Duration::from_millis(100)).map_err(failed);
     while go() {
-        let Some(Message { body, .. }) = bus.signal(&place, "Response", Duration::from_millis(100))? else { continue };
+        let Some(Message { body, .. }) = answer(bus)? else { continue };
         return match (body.first().and_then(Value::number), body.into_iter().nth(1)) {
             (Some(0), Some(v)) => Ok(v),
-            (Some(1), _) => Err(t!("Nothing was chosen, so nothing was recorded.").into()),
-            _ => Err(t!("Your desktop did not allow the recording of the screen.").into()),
+            (Some(1), _) => Err(t!("Nothing was chosen.").into()),
+            _ => Err(refused()),
         };
     }
+    // the desktop takes its question back when the connection closes
     Err(String::new())
 }
 
 /// Let the user choose, or open what he chose the last time when `word` still counts. Waits for him.
 pub fn knock(bus: &mut Bus, word: &str, cursor: bool, watch: bool, go: &dyn Fn() -> bool) -> Result<Door, String> {
-    let modes = property(bus, "AvailableCursorModes").map_err(nobody)?;
+    let modes = property(bus, MODES).map_err(nobody)?;
+    // stays English
     let kinds = property(bus, "AvailableSourceTypes").map_err(nobody)?;
     let from = "type='signal',sender='org.freedesktop.portal.Desktop'";
-    bus.call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "AddMatch", &[Arg::Text(from)])?;
+    // stays English
+    bus.call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "AddMatch", &[Arg::Text(from)]).map_err(failed)?;
 
-    let made = ask(bus, "CreateSession", vec![], vec![("session_handle_token", Is::Text("rustcut"))], go)?;
+    let made = ask(bus, SESSION, vec![], vec![("session_handle_token", Is::Text("rustcut"))], go)?;
     let session = made.get("session_handle").and_then(Value::text).unwrap_or_default().to_string();
     let mouse = [(APART, watch), (PAINTED, cursor), (HIDDEN, true)].into_iter().find(|(m, wanted)| *wanted && modes & m != 0);
     let mut wanted = vec![("types", Is::Number((kinds & (MONITOR | WINDOW)).max(MONITOR))), ("persist_mode", Is::Number(2))];
@@ -96,13 +114,16 @@ pub fn knock(bus: &mut Bus, word: &str, cursor: bool, watch: bool, go: &dyn Fn()
     if word.len() == 36 && word.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') {
         wanted.push(("restore_token", Is::Text(word)));
     }
+    // stays English
     ask(bus, "SelectSources", vec![Arg::Path(&session)], wanted, go)?;
+    // stays English
     let got = ask(bus, "Start", vec![Arg::Path(&session), Arg::Text("")], vec![], go)?;
     let first = got.get("streams").and_then(|s| s.list().first()).map(Value::list).unwrap_or_default();
-    let [node, about, ..] = first else { return Err(t!("Your desktop did not allow the recording of the screen.").into()) };
-    let door = bus.call(PORTAL, PLACE, CAST, "OpenPipeWireRemote", &[Arg::Path(&session), Arg::Options(vec![])])?;
+    let [node, about, ..] = first else { return Err(refused()) };
+    // stays English
+    let door = bus.call(PORTAL, PLACE, CAST, "OpenPipeWireRemote", &[Arg::Path(&session), Arg::Options(vec![])]).map_err(failed)?;
     Ok(Door {
-        pipewire: door.files.into_iter().next().ok_or("OpenPipeWireRemote")?, // stays English
+        pipewire: door.files.into_iter().next().ok_or_else(refused)?,
         node: node.number().unwrap_or(0) as u32,
         window: about.get("source_type").and_then(Value::number) == Some(WINDOW as i64),
         word: got.get("restore_token").and_then(Value::text).unwrap_or_default().into(),
@@ -121,7 +142,9 @@ pub fn open(word: &str, fps: u32, cursor: bool, watch: bool, go: &dyn Fn() -> bo
     // the connection has to stay, the desktop ends everything with it
     std::thread::spawn(move || {
         while weak.strong_count() > 0 {
-            match bus.signal(&session, "Closed", Duration::from_millis(100)) {
+            // stays English
+            let closed = bus.signal(&session, "Closed", Duration::from_millis(100));
+            match closed {
                 Ok(None) => continue,
                 _ => weak.upgrade().iter().for_each(|c| c.close(ended())),
             }
