@@ -15039,6 +15039,9 @@ msgstr "Искать веб-камеры снова и показать карт
 msgid "None was found"
 msgstr "Ничего не найдено"
 
+msgid "What is recorded"
+msgstr "Что записывается"
+
 msgid "Only sound"
 msgstr "Только звук"
 

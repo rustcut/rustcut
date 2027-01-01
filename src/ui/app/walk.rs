@@ -183,7 +183,9 @@ impl Walk {
             if matches!(role, Some(egui::Role::Window | egui::Role::Dialog)) {
                 continue;
             }
-            let says = |name: &&str| name.contains(|c: char| c.is_alphanumeric());
+            // emoji are read out too, signs of our own font are not
+            let says =
+                |name: &&str| name.contains(|c: char| c.is_alphanumeric() || c > '\u{2190}' && !('\u{e000}'..='\u{f8ff}').contains(&c));
             let name = node.and_then(|n| [n.label(), n.value(), n.placeholder()].into_iter().flatten().find(says)).unwrap_or_default();
             if name.is_empty() {
                 let r = w.interact_rect;

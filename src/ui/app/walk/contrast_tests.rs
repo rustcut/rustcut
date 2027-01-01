@@ -55,7 +55,8 @@ fn measured(shapes: &[egui::epaint::ClippedShape]) -> Vec<(f32, String)> {
                     let Some(ground) = at(all, middle) else { continue };
                     let mut inks: Vec<Color32> = row.visuals.mesh.vertices.iter().map(|v| v.color).collect();
                     inks.dedup();
-                    let inks = inks.into_iter().map(|c| if c == Color32::PLACEHOLDER { t.fallback_color } else { c });
+                    let own = |c| if c == Color32::PLACEHOLDER { t.fallback_color } else { c };
+                    let inks = inks.into_iter().map(|c| t.override_text_color.unwrap_or(own(c)));
                     for ink in inks.filter(|c| c.a() == 255) {
                         let (a, b) = (light(ink), light(ground));
                         out.push((middle, a.max(b) / a.min(b), format!("{text:?} {ink:?} on {ground:?}")));
@@ -78,6 +79,8 @@ fn every_text_can_be_read_in_every_look() {
     let mut count = 0;
     for (look, name) in Look::ALL {
         let mut w = Walk::new(p.clone(), vec2(1600.0, 900.0));
+        // the settings put it in force again when they are open
+        (w.app.ed.settings.look, w.app.ed.settings.apart) = (look, look == Look::Contrast);
         set_look(look);
         set_apart(look == Look::Contrast);
         let least = if look == Look::Contrast { 7.0 } else { 4.5 };

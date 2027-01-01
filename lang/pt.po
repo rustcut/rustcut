@@ -15036,6 +15036,9 @@ msgstr "Procurar webcams de novo, e pela imagem desta"
 msgid "None was found"
 msgstr "Nenhuma encontrada"
 
+msgid "What is recorded"
+msgstr ""
+
 msgid "Only sound"
 msgstr "Só som"
 

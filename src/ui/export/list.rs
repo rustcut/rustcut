@@ -65,9 +65,11 @@ fn row(ui: &mut Ui, name: &str, l: &Line, on: bool) -> egui::Response {
     under(ui.painter(), rect, &r, on, theme::RAISED);
     let at = rect.min + vec2(10.0, 6.0);
     let below = at + vec2(0.0, name.size().y + 2.0);
-    paint.galley(pos2(rect.right() - 10.0 - size.size().x, at.y), size, theme::DIM);
+    // DIM can not be read on the ground of the chosen one
+    let second = if on { theme::TEXT } else { theme::DIM };
+    paint.galley_with_override_text_color(pos2(rect.right() - 10.0 - size.size().x, at.y), size, second);
     paint.galley(at, name, theme::TEXT);
-    paint.galley_with_override_text_color(below, about, if on { theme::TEXT } else { theme::DIM });
+    paint.galley_with_override_text_color(below, about, second);
     r
 }
 

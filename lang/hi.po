@@ -15036,6 +15036,9 @@ msgstr "वेबकैम फिर खोजें, और इससे दे
 msgid "None was found"
 msgstr "कोई नहीं मिला"
 
+msgid "What is recorded"
+msgstr ""
+
 msgid "Only sound"
 msgstr "सिर्फ़ आवाज़"
 

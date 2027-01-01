@@ -15036,6 +15036,9 @@ msgstr "Erneut nach Webcams suchen, und durch diese schauen"
 msgid "None was found"
 msgstr "Keine gefunden"
 
+msgid "What is recorded"
+msgstr ""
+
 msgid "Only sound"
 msgstr "Nur Ton"
 

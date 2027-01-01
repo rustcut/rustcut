@@ -15036,6 +15036,9 @@ msgstr "ウェブカメラをもう一度探し、このカメラも確認する
 msgid "None was found"
 msgstr "見つかりません"
 
+msgid "What is recorded"
+msgstr ""
+
 msgid "Only sound"
 msgstr "音声のみ"
 

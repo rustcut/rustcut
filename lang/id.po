@@ -15036,6 +15036,9 @@ msgstr "Cari webcam lagi, juga lewat yang ini"
 msgid "None was found"
 msgstr "Tidak ditemukan"
 
+msgid "What is recorded"
+msgstr ""
+
 msgid "Only sound"
 msgstr "Suara saja"
 

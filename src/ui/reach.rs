@@ -297,7 +297,7 @@ pub fn only_frame(w: &WidgetRect, all: &[WidgetRect]) -> bool {
     let ground =
         w.id == w.layer_id.id || over && (others().filter(|o| holds(o)).count() > 2 || others().count() > 0 && others().all(holds));
     // all of a list, to scroll it by dragging
-    let list = !w.sense.senses_click() && others().any(holds);
+    let list = w.sense.senses_drag() && !w.sense.senses_click() && others().any(holds);
     thin || ground || list || w.rect.height() < 32.0 && w.rect.width() > 60.0 && others().any(holds)
 }
 

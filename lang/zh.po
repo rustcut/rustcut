@@ -15036,6 +15036,9 @@ msgstr "重新查找摄像头，并通过这个录制"
 msgid "None was found"
 msgstr "一个也没找到"
 
+msgid "What is recorded"
+msgstr ""
+
 msgid "Only sound"
 msgstr "仅声音"
 

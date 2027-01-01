@@ -15036,6 +15036,9 @@ msgstr "Poszukaj kamerek jeszcze raz i popatrz przez tę"
 msgid "None was found"
 msgstr "Nie znaleziono żadnej"
 
+msgid "What is recorded"
+msgstr ""
+
 msgid "Only sound"
 msgstr "Tylko dźwięk"
 
