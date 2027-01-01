@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build rustcut-speech, the program that writes down what is said: tools/speech/speech.cpp with whisper.cpp. For Windows and
+# Build rustcut-speech, the program that writes down what is said and takes songs apart: tools/speech/*.cpp with whisper.cpp. For Windows and
 # Linux on the build machine with tools/remote.sh tools/speech.sh, for the Mac on a Mac, .github/workflows/mac.yml does it.
 # The parts for the processor and for the graphics card are libraries beside it that it opens while it runs: the best one for
 # the processor, and Vulkan only where a driver is. So nothing has to be installed, and what does not work is left out.
@@ -32,7 +32,7 @@ step() { # name, function and more: run it in a shell of its own, keep the log
     if ("${@:2}") > "$1.log" 2>&1; then echo "built $1"; else echo "FAILED $1"; tail -25 "$1.log"; exit 1; fi
 }
 common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF)
-cpp=(-std=c++17 -O2 -I "$work" -I whisper/include -I whisper/ggml/include "$here/speech/speech.cpp")
+cpp=(-std=c++17 -O2 -I "$work" -I whisper/include -I whisper/ggml/include "$here/speech/speech.cpp" "$here/speech/split.cpp")
 
 if [ "$mac" ]; then
     # every Mac with a chip of Apple has the same, so all of it is one file. Metal comes with macOS
