@@ -82,6 +82,7 @@ fn spec(m: &Media, size: f32) -> Spec {
         hdr: m.hdr,
         matrix: m.matrix.clone(),
         vcodec: m.vcodec.clone(),
+        treat: m.treat,
         dur: m.dur,
     }
 }

@@ -106,6 +106,7 @@ fn look_at(m: &Media) -> Spec {
         hdr: m.hdr,
         matrix: m.matrix.clone(),
         vcodec: m.vcodec.clone(),
+        treat: m.treat,
         dur: m.dur,
     }
 }

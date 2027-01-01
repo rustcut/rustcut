@@ -1,5 +1,7 @@
 use super::folders::{self, Do as Folders, Filter};
+use crate::media::probe_as;
 use crate::model::*;
+use crate::ui::editor::Msg;
 use crate::ui::widgets::{self, big, chip, choice, drop_frame, dropdown, elide, ghost, grid, icons, main, modal, ring, seen};
 use crate::ui::workspace::Panel;
 use crate::ui::{Action, Ask, Editor, Swap, theme};
@@ -580,7 +582,7 @@ fn details(ed: &mut Editor, view: &mut View) {
     if m.filed.folder != 0 {
         lines.push((t!("Folder"), folders::path(&ed.p, m.filed.folder)));
     }
-    let mut filed = m.filed.clone();
+    let (mut filed, mut treat) = (m.filed.clone(), m.treat.chosen());
     let r = modal(&ed.ctx.clone(), "media details", 360.0, |ui| {
         ui.add(egui::Label::new(RichText::new(seen(&m.shown())).heading()).truncate());
         ui.add_space(4.0);
@@ -598,17 +600,70 @@ fn details(ed: &mut Editor, view: &mut View) {
                 ui.end_row();
             }
         });
+        if m.video && !m.is_line() && !m.is_lottie() {
+            treating(ui, &mut treat, m.still);
+        }
         ui.add_space(8.0);
         if ui.add(big("Close")).clicked() {
             ui.close();
         }
     });
+    if treat != m.treat.chosen() {
+        let path = m.path.clone();
+        ed.spawn_here(move || {
+            let new = probe_as(&path, treat);
+            Msg::Do(Box::new(move |ed| match new {
+                Ok(new) => ed.written_over(new),
+                Err(e) => ed.complain(e),
+            }))
+        });
+    }
     if r.should_close() {
         view.details = None;
     }
     if filed != m.filed {
         ed.edit().media.iter_mut().filter(|x| x.id == m.id).for_each(|x| x.filed = filed.clone());
     }
+}
+
+/// for a file that says something wrong about itself
+fn treating(ui: &mut Ui, t: &mut Treat, still: bool) {
+    const TURNS: [&str; 4] = ["As the file says", "A quarter to the right", "Upside down", "A quarter to the left"];
+    const PIXELS: [(Option<f32>, &str); 8] = [
+        (None, "As the file says"),
+        (Some(1.0), "Square pixels"),
+        (Some(12.0 / 11.0), "PAL 4:3"),
+        (Some(16.0 / 11.0), "PAL 16:9"),
+        (Some(10.0 / 11.0), "NTSC 4:3"),
+        (Some(40.0 / 33.0), "NTSC 16:9"),
+        (Some(4.0 / 3.0), "HDV, 1.33"),
+        (Some(2.0), "Anamorphic, 2x"),
+    ];
+    const HALVES: [(Option<bool>, &str); 3] = [(None, "As the file says"), (Some(true), "Smooth them out"), (Some(false), "Leave them")];
+    ui.add_space(8.0);
+    ui.label(t!("When the picture looks wrong")).on_hover_text(t!("Changes how rustcut reads the file, everywhere in the project"));
+    egui::Grid::new("treating").num_columns(2).spacing([16.0, 4.0]).show(ui, |ui| {
+        ui.weak(t!("Turn"));
+        dropdown("turn", 170.0, t!(TURNS[t.turn as usize % 4])).show_ui(ui, |ui| {
+            (0..4).for_each(|i| _ = ui.selectable_value(&mut t.turn, i, t!(TURNS[i as usize])));
+        });
+        ui.end_row();
+        ui.weak(t!("Shape of its pixels"));
+        let now = PIXELS.iter().find(|p| p.0 == t.pixel).map_or(t!("Own value"), |p| t!(p.1));
+        dropdown("pixel", 170.0, now).show_ui(ui, |ui| {
+            PIXELS.iter().for_each(|p| _ = ui.selectable_value(&mut t.pixel, p.0, t!(p.1)));
+        });
+        ui.end_row();
+        if !still {
+            ui.weak(t!("Comb lines"))
+                .on_hover_text(t!("Fine lines at the edges of what moves, in films of old cameras, DVDs and television"));
+            let now = HALVES.iter().find(|h| h.0 == t.halves).map_or("", |h| t!(h.1));
+            dropdown("halves", 170.0, now).show_ui(ui, |ui| {
+                HALVES.iter().for_each(|h| _ = ui.selectable_value(&mut t.halves, h.0, t!(h.1)));
+            });
+            ui.end_row();
+        }
+    });
 }
 
 pub fn kind(m: &Media) -> &'static str {

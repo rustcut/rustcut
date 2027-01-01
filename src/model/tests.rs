@@ -3185,3 +3185,28 @@ fn a_new_track_goes_between_two() {
         assert_eq!((now, names(&q, TrackKind::Audio)), (video.clone(), audio.clone()), "{row}");
     }
 }
+
+#[test]
+fn an_hour_of_hits_can_be_cut() {
+    let (mut p, id) = setup();
+    p.magnetic = false;
+    p.tracks[0].clips.truncate(1);
+    let c = p.clip_mut(id[0]).unwrap();
+    c.len = 110_000;
+    let mark = |t, found| Marker { t, name: "Kick".into(), found, ..Default::default() };
+    c.marks = (1..4000).map(|i| mark(i * 27, true)).chain([mark(50_000, false)]).collect();
+    c.marks.sort_by_key(|m| m.t);
+    let whole = p.clone();
+    let start = std::time::Instant::now();
+    assert_eq!(p.cut_at_marks(&set(&[id[0]]), None), 4000);
+    assert!(start.elapsed().as_secs() < 20, "{:?}", start.elapsed());
+    let all = &p.tracks[0].clips;
+    assert!(all.iter().all(|c| c.marks.iter().filter(|m| m.found).count() <= 1 && c.marks.iter().any(|m| !m.found)));
+    // and two pieces are one again, with the hits of both
+    let (a, b) = (&all[0], &all[1]);
+    assert_eq!(p.without_cut(a, b).unwrap().marks.iter().filter(|m| m.found).count(), 1);
+    let mut p = whole.clone();
+    p.cut(id[0], 60_000);
+    assert_eq!(p.join_needless(&BTreeSet::new()), 1);
+    assert_eq!(p.tracks, whole.tracks);
+}

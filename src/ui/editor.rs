@@ -1,5 +1,5 @@
 use crate::audio::{Bank, Player};
-use crate::media::{Lacks, Proxies, Thumbs, lacks, probe, thumbs};
+use crate::media::{Lacks, Proxies, Thumbs, lacks, probe, probe_as, thumbs};
 use crate::model::*;
 use crate::render::Renderer;
 use crate::ui::captions;
@@ -1336,7 +1336,10 @@ impl Editor {
                     Ask::Open => self.open(&path),
                     Ask::SaveAs => self.save_to(&path),
                     // it can be another version, so look at it again
-                    Ask::Relink(id) => self.spawn_here(move || Msg::Found(id, probe(&path))),
+                    Ask::Relink(id) => {
+                        let treat = self.p.media(id).map(|m| m.treat.chosen()).unwrap_or_default();
+                        self.spawn_here(move || Msg::Found(id, probe_as(&path, treat)))
+                    }
                     Ask::Replace(what) => self.replace_with(what, path),
                     Ask::Fill(at) => self.fill_places(paths, at),
                 }

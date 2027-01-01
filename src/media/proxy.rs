@@ -64,6 +64,7 @@ impl Proxy {
             hdr: m.hdr,
             matrix: m.matrix.clone(),
             vcodec: m.vcodec.clone(),
+            treat: m.treat,
             dur: m.dur,
         };
         Proxy {

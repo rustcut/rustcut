@@ -547,7 +547,8 @@ fn random_edits_leave_a_sound_project() {
                 panic!("seed {seed}, edit {n}, {what}\n{e}");
             }
             edits += 1;
-            if p.duration() > 5_000_000 {
+            // an hour that was cut at every beat is sound, but takes seconds to look through each time
+            if p.duration() > 5_000_000 || p.all_tracks().any(|t| t.clips.len() > 2000) {
                 break;
             }
         }
