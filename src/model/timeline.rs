@@ -945,6 +945,8 @@ impl Project {
                 self.forget_the_last_line();
             }
         }
+        // a piece of the clip it followed can have been inside
+        self.tidy_follow();
         out
     }
 
