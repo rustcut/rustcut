@@ -19,6 +19,7 @@ impl Project {
             let end = c.start + ((at + (p[1] - p[0]) / speed) * fps).round() as i64;
             let mut x = Clip { speed, start, len: (end - start).max(1), group: Some(group), ramp: None, ..c.clone() };
             x.params.remove(&Param::Time);
+            x.timing = x.timing.fit(x.len);
             // frames are coarser than beats, start where the frame does
             x.src_in = (p[0] + ((start - c.start) as f64 / fps - at) * speed).max(0.0);
             // keyframes are reset: they belonged to the old order
