@@ -41,7 +41,7 @@ struct Walk {
 /// Latin words that are not the same in every language. `known` are those, names of keys and what the project has.
 fn foreign(text: &str, known: &BTreeSet<&str>) -> bool {
     let signs = |c: char| !(c.is_alphanumeric() || "-./_+".contains(c));
-    let text = &text.replace("RGB-", "").replace("libx264", "");
+    let text = &text.replace("RGB-", "").replace("MIDI-", "").replace("libx264", "");
     // folders, on Windows they begin with a letter and on a server with two strokes
     if text.starts_with(['/', '~']) || text.starts_with(r"\\") || text.get(1..3) == Some(r":\") {
         return false;

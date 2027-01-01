@@ -153,7 +153,7 @@ fn set_on(ui: &mut Ui, d: &Device, own: &[Bind]) {
         ui.weak(t!("Nothing is set on it yet. Click Learn beside what it should do, then move a knob or press a button"));
         return;
     }
-    fold(ui, "What it does", &d.name, |ui| {
+    fold(ui, "What it does", &tf!("device {}", d.id), |ui| {
         egui::Grid::new(("device", d.id)).spacing(vec2(20.0, 3.0)).show(ui, |ui| {
             for b in &all {
                 ui.label(RichText::new(bind::control_name(&b.control, b.how, &d.name)).color(theme::DIM));

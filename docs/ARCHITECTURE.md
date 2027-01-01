@@ -110,6 +110,8 @@ src/
     beats    alike  every sound like one that was pointed at    sync  recordings by their sound, any number of them    turns  who is speaking    remix  music to a length    repair  painted spectrogram
   capture/   recording the screen: the whole recording and its clock (mod), an ffmpeg for each picture (film), which screens and
              windows there are and a key that is heard everywhere (screens), notes of mouse and keys (hands), webcams. The panel is ui/record/screen.rs
+  devices/   gamepads, MIDI controllers and jog wheels: which are there and what is moved on them. linux, windows and mac listen, midi, pad
+             and wheel say what it means, pretend has some without any. What they do in the window is ui/devices, see DEVICES.md
   export/    format (with the profiles of ProRes and DNxHR), encoders, settings, run, captions (caption files, read and written),
              frames (a folder of pictures), stems (the sound in several files), globe,
              copy/ takes over the pictures of clips that were only cut: mod says whether and which, packets what is in a file, nal the
@@ -136,6 +138,7 @@ src/
     listen   the rows of a loop that listens, with the equaliser
     tracing  things that are followed: jobs, corrections, blur and names. The player marks them in preview/trace, the list is in inspector/trace
     effect_files  the folder with effects of ones own: a thread looks into it and has a second rustcut try what is new, and the question about those of a project
+    devices/  what buttons, knobs and sticks do: bind which does what, and learning it, turn moves values, page is their page in the settings
     defaults what new clips, effects and transitions begin with ("Make this the default")
     drag_out files dragged into other programs, on Windows
     theme/look  the light and the darker theme, made of what was painted
