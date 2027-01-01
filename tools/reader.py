@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """What a screen reader gets to hear of a running rustcut, through the interface of Linux for them (AT-SPI). On the build machine:
-tools/remote.sh "dbus-run-session -- tools/reader.py [--press 'Name'] PROGRAM [ARGUMENTS]"   in a virtual screen, see docs/RECIPES.md
+tools/remote.sh "xvfb-run -a dbus-run-session -- tools/reader.py [--press 'Name'] target/debug/rustcut [PROJECT]"
 Prints every thing with its role, name and value, and what has the focus. --press does the first action of the thing with that name."""
-import subprocess, sys, time
+import os, shutil, subprocess, sys, tempfile, time
 import dbus
 
 args = sys.argv[1:]
@@ -10,6 +10,11 @@ press = []
 while args and args[0] == "--press":
     press.append(args[1])
     args = args[2:]
+# projects save themselves, so work on a copy, and with settings of its own
+own = tempfile.mkdtemp(prefix="rustcut-reader-")
+os.environ["XDG_CONFIG_HOME"] = os.path.join(own, "config")
+if len(args) > 1:
+    args[1] = shutil.copy(args[1], own)
 session = dbus.SessionBus()
 launcher = subprocess.Popen(["/usr/libexec/at-spi-bus-launcher", "--launch-immediately", "--a11y=1", "--screen-reader=1"])
 time.sleep(1)
@@ -59,4 +64,6 @@ try:
         print("  " * deep + role + (f' "{name}"' if name else "") + value + ("   <- focus" if focused else ""))
 finally:
     program.kill()
+    program.wait()
     launcher.kill()
+    shutil.rmtree(own, ignore_errors=True)

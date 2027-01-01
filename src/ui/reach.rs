@@ -679,10 +679,7 @@ fn for_readers(ctx: &Context, called: Vec<(LayerId, Rect, String)>) {
     let says = |text: Option<&str>| text.is_some_and(|t| t.contains(|c: char| c.is_alphanumeric()));
     let node = |id: Id| ctx.has_accesskit_node(id);
     frames.into_iter().filter(|id| node(*id)).for_each(|id| _ = ctx.accesskit_node_builder(id, |n| n.set_hidden()));
-    things.retain(|w| {
-        node(w.id)
-            && ctx.accesskit_node_builder(w.id, |n| !says(n.label()) && n.labelled_by().is_empty() && !says(n.placeholder())) == Some(true)
-    });
+    things.retain(|w| node(w.id) && ctx.accesskit_node_builder(w.id, |n| !says(n.label()) && n.labelled_by().is_empty()) == Some(true));
     if things.is_empty() {
         return;
     }
@@ -698,9 +695,14 @@ fn for_readers(ctx: &Context, called: Vec<(LayerId, Rect, String)>) {
             l.0.layer_id == w.layer_id && of.contains(at) && l.0.rect.center().x < w.rect.left()
         };
         let beside = || words.iter().filter(beside).max_by(|a, b| a.0.rect.right().total_cmp(&b.0.rect.right())).map(|l| &l.1);
-        if let Some(name) = called.iter().rev().find(of).map(|c| &c.2).or_else(beside) {
-            ctx.accesskit_node_builder(w.id, |n| n.set_label(name.as_str()));
-        }
+        let name = called.iter().rev().find(of).map(|c| &c.2).or_else(beside);
+        ctx.accesskit_node_builder(w.id, |n| {
+            // what a field asks for, and in the end what it shows
+            let own = [n.placeholder(), name.map(|n| n.as_str()), n.value()].into_iter().flatten().find(|t| says(Some(t)));
+            if let Some(name) = own.map(String::from) {
+                n.set_label(name);
+            }
+        });
     }
 }
 
