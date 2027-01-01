@@ -29,13 +29,15 @@ typedef std::vector<float> Floats;
 
 const double PI = 3.14159265358979323846;
 const int RATE = 44100, CHUNK = 8 * RATE, FFT = 2048, HOP = 441, BINS = FFT / 2 + 1, FRAMES = CHUNK / HOP + 1;
-// A moment is seen in two pieces, as its authors do it
-const int STEP = CHUNK / 2, FADE = CHUNK / 10;
-const int STEMS = 4, DIM = 384, HEADS = 6, BANDS = 128, FINE = 128, FINE_HEADS = 4, HEAD = 64;
+const int FADE = CHUNK / 10;
+const int STEMS = 4, FINE_HEADS = 4, HEAD = 64;
 const int STRIDES[8] = { 1, 2, 4, 8, 8, 4, 2, 1 };
 // the encoder hears 24000 samples a second
 const int E_LENGTH = CHUNK / 147 * 80, E_FFT = 1024, E_HOP = 240, MELS = 128, PATCHES = 8, STEPS = E_LENGTH / E_HOP / 4;
-const int E_DIM = 1024, E_DEPTH = 24, E_HEADS = 16, LAYERS = E_DEPTH + 1, KNOWN = CHUNK / HOP;
+// of each patch it tells 128 numbers, and that for every layer
+const int TOLD = 128, WIDTH = PATCHES * TOLD, KNOWN = CHUNK / HOP;
+// How wide and deep the two are stands in their files: tools/split.py makes a small one to compare the sums
+int DIM, HEADS, BANDS, FINE, E_DIM, E_DEPTH, E_HEADS, LAYERS;
 
 [[noreturn]] void fail(const std::string & what) {
     fprintf(stderr, "%s\n", what.c_str());
@@ -176,6 +178,15 @@ struct Model {
     static const int NODES = 32768;
 
     void load(const File & encoder, const File & separator) {
+        const auto side = [](const File & f, const char * name, int i) {
+            const auto t = f.tables.find(name);
+            if (t == f.tables.end() || (int) t->second.sides.size() <= i) fail("this is another model");
+            return (int) t->second.sides[i];
+        };
+        E_DIM = side(encoder, "norm.weight", 0), E_HEADS = E_DIM / HEAD;
+        LAYERS = side(separator, "adapters.0.layer_weight", 0), E_DEPTH = LAYERS - 1;
+        DIM = side(separator, "encoder.norm_out.weight", 0), HEADS = DIM / HEAD;
+        FINE = side(separator, "encoder.norm_in.weight", 0), BANDS = side(separator, "encoder.attention.queries", 1);
         ggml_init_params p = { 2048 * ggml_tensor_overhead(), nullptr, true };
         weights = ggml_init(p);
         struct One {
@@ -201,7 +212,7 @@ struct Model {
                 w[(f == &encoder ? "e." : "s.") + name] = x;
                 all.push_back({ x, f, &t, along });
             }
-        if (all.size() < 300 || !ggml_backend_alloc_ctx_tensors(weights, where[0])) fail("there is not enough memory for the model");
+        if (!ggml_backend_alloc_ctx_tensors(weights, where[0])) fail("there is not enough memory for the model");
         for (const One & o : all) {
             Floats v = o.f->floats(*o.table);
             if (o.turned) {
@@ -293,7 +304,7 @@ struct Encoder {
     Floats kernel;
     static const int WIDE = 12, K = 2 * WIDE + 147;
 
-    explicit Encoder(Model & m, const File & separator) : m(m), filters((E_FFT / 2 + 1) * MELS), patches(STEPS * PATCHES * 64), pooled((size_t) LAYERS * STEPS * E_DIM) {
+    explicit Encoder(Model & m, const File & separator) : m(m), filters((E_FFT / 2 + 1) * MELS), patches(STEPS * PATCHES * 64), pooled((size_t) LAYERS * STEPS * WIDTH) {
         // the scale of Slaney: even up to 1000 Hz, then in equal ratios
         const auto mel = [](double f) { return f < 1000 ? f * 3 / 200 : 15 + log(f / 1000) * 27 / log(6.4); };
         const auto hz = [](double m) { return m < 15 ? m * 200 / 3 : 1000 * exp((m - 15) * log(6.4) / 27); };
@@ -374,7 +385,7 @@ struct Encoder {
         m.kept.reserve(2);
         T step = m.numbers(tokens, PATCHES), patch = m.numbers(tokens, 1, PATCHES), step_by = by(STEPS), patch_by = by(PATCHES);
         std::vector<T> all;
-        const auto pool = [&](T x) { all.push_back(m.out(ggml_cont(c, ggml_mean(c, ggml_reshape_3d(c, x, 8, E_DIM / 8, tokens))))); };
+        const auto pool = [&](T x) { all.push_back(m.out(ggml_cont(c, ggml_mean(c, ggml_reshape_3d(c, x, E_DIM / TOLD, TOLD, tokens))))); };
         pool(x);
         for (int i = 0; i < E_DEPTH; i++) {
             x = block(x, "e.blocks." + std::to_string(i) + ".", step, patch, step_by, patch_by);
@@ -382,35 +393,35 @@ struct Encoder {
             pool(x);
         }
         m.run();
-        for (int l = 0; l < LAYERS; l++) ggml_backend_tensor_get(all[l], &pooled[(size_t) l * STEPS * E_DIM], 0, STEPS * E_DIM * sizeof(float));
+        for (int l = 0; l < LAYERS; l++) ggml_backend_tensor_get(all[l], &pooled[(size_t) l * STEPS * WIDTH], 0, STEPS * WIDTH * sizeof(float));
         return take();
     }
 
     std::vector<Floats> take() const {
         std::vector<Floats> out(9);
-        for (int a = 0; a < 9; a++) out[a].assign((size_t) KNOWN * E_DIM, 0.0f);
-        Floats v(E_DIM);
+        for (int a = 0; a < 9; a++) out[a].assign((size_t) KNOWN * WIDTH, 0.0f);
+        Floats v(WIDTH);
         for (int t = 0; t < KNOWN; t++) {
             const float at = std::clamp(((float) (t * 240.0 - 479.5) / 960), 0.0f, STEPS - 1.0f);
             const int left = (int) at, right = std::min(left + 1, STEPS - 1);
             for (int l = 0; l < LAYERS; l++) {
-                const float * p = &pooled[((size_t) l * STEPS + left) * E_DIM], * q = &pooled[((size_t) l * STEPS + right) * E_DIM];
+                const float * p = &pooled[((size_t) l * STEPS + left) * WIDTH], * q = &pooled[((size_t) l * STEPS + right) * WIDTH];
                 float mean = 0, var = 0;
-                for (int i = 0; i < E_DIM; i++) v[i] = p[i] + (q[i] - p[i]) * (at - left), mean += v[i];
-                mean /= E_DIM;
-                for (int i = 0; i < E_DIM; i++) v[i] -= mean, var += v[i] * v[i];
-                const float k = 1 / sqrtf(var / E_DIM + 1e-5f);
+                for (int i = 0; i < WIDTH; i++) v[i] = p[i] + (q[i] - p[i]) * (at - left), mean += v[i];
+                mean /= WIDTH;
+                for (int i = 0; i < WIDTH; i++) v[i] -= mean, var += v[i] * v[i];
+                const float k = 1 / sqrtf(var / WIDTH + 1e-5f);
                 for (int a = 0; a < 9; a++) {
                     const int stride = a ? STRIDES[a - 1] : 1;
                     if (t % stride) continue;
-                    float * o = &out[a][(size_t) t / stride * E_DIM];
-                    const float * w = &by[a][(size_t) l * E_DIM];
-                    for (int i = 0; i < E_DIM; i++) o[i] += v[i] * k * w[i];
+                    float * o = &out[a][(size_t) t / stride * WIDTH];
+                    const float * w = &by[a][(size_t) l * WIDTH];
+                    for (int i = 0; i < WIDTH; i++) o[i] += v[i] * k * w[i];
                 }
             }
             for (int a = 0; a < 9; a++) {
                 const int stride = a ? STRIDES[a - 1] : 1;
-                if (t % stride == 0) for (int i = 0; i < E_DIM; i++) out[a][(size_t) t / stride * E_DIM + i] += add[a][i];
+                if (t % stride == 0) for (int i = 0; i < WIDTH; i++) out[a][(size_t) t / stride * WIDTH + i] += add[a][i];
             }
         }
         return out;
@@ -459,7 +470,8 @@ struct Separator {
             h = along(ggml_mul(c, half(0), ggml_sigmoid(c, half(1))), n + "conv.conv", 1);
             x = ggml_add(c, x, m.linear(ggml_silu(c, m.rms(h, n + "conv.norm_out")), n + "conv.proj_out"));
         }
-        h = ggml_gelu_erf(c, m.linear(m.rms(x, n + "feed_forward.0"), n + "feed_forward.1"));
+        // the one without erf is a table on the processor, nobody can tell them apart
+        h = ggml_gelu(c, m.linear(m.rms(x, n + "feed_forward.0"), n + "feed_forward.1"));
         return m.rms(ggml_add(c, x, m.linear(h, n + "feed_forward.3")), n + "norm");
     }
     // numbers that were learned ask along the frequencies. x is [FINE, keys, frames]
@@ -480,7 +492,7 @@ struct Separator {
     T adapter(const Floats & known, int i, int64_t frames) {
         ggml_context * c = m.c;
         const std::string n = "s.adapters." + std::to_string(i) + ".";
-        T x = m.give(GGML_TYPE_F32, known.data(), E_DIM, i ? (KNOWN - 1) / STRIDES[i - 1] + 1 : KNOWN);
+        T x = m.give(GGML_TYPE_F32, known.data(), WIDTH, i ? (KNOWN - 1) / STRIDES[i - 1] + 1 : KNOWN);
         x = along(m.linear(ggml_gelu_erf(c, m.linear(x, n + "proj_in")), n + "proj_out"), n + "conv", 1);
         return ggml_reshape_3d(c, ggml_pad(c, x, 0, (int) (frames - x->ne[1]), 0, 0), DIM, 1, frames);
     }
@@ -671,11 +683,13 @@ int split(FILE * encoder, FILE * separator, int threads, bool gpu) {
     Separator part{ m };
     // the model knows them as drums, bass, rest, voice
     const int ORDER[STEMS] = { 3, 0, 1, 2 };
+    // Its authors look at every moment in two pieces. On a processor one has to do, it is nearly twice as quick and 0.1 to 0.6 dB worse
+    const int step = gpu && m.where.size() > 1 ? CHUNK / 2 : CHUNK - FADE;
     Input in;
     std::vector<Floats> made(STEMS);
     Floats sum((size_t) 8 * CHUNK, 0.0f), weight(CHUNK, 0.0f);
     // the first begins before the sound does
-    for (int64_t from = STEP - CHUNK; in.until(from + CHUNK), from < in.n; from += STEP) {
+    for (int64_t from = step - CHUNK; in.until(from + CHUNK), from < in.n; from += step) {
         const Floats sound = in.piece(from);
         part.run(sound, hear.run(sound), made);
         for (int i = 0; i < CHUNK; i++) {
@@ -683,14 +697,14 @@ int split(FILE * encoder, FILE * separator, int threads, bool gpu) {
             weight[i] += w;
             for (int k = 0; k < STEMS; k++) for (int ch = 0; ch < 2; ch++) sum[8 * i + 2 * k + ch] += w * made[ORDER[k]][2 * i + ch];
         }
-        const int a = (int) std::clamp<int64_t>(-from, 0, STEP), b = (int) std::clamp<int64_t>(in.n - from, a, STEP);
+        const int a = (int) std::clamp<int64_t>(-from, 0, step), b = (int) std::clamp<int64_t>(in.n - from, a, step);
         for (int i = a; i < b; i++) for (int k = 0; k < 8; k++) sum[8 * i + k] /= weight[i];
         if (fwrite(&sum[8 * a], 8 * sizeof(float), b - a, stdout) != (size_t) (b - a)) fail("nobody listens any more");
         fflush(stdout);
-        std::move(sum.begin() + 8 * STEP, sum.end(), sum.begin());
-        std::fill(sum.end() - 8 * STEP, sum.end(), 0.0f);
-        std::move(weight.begin() + STEP, weight.end(), weight.begin());
-        std::fill(weight.end() - STEP, weight.end(), 0.0f);
+        std::move(sum.begin() + 8 * step, sum.end(), sum.begin());
+        std::fill(sum.end() - 8 * step, sum.end(), 0.0f);
+        std::move(weight.begin() + step, weight.end(), weight.begin());
+        std::fill(weight.end() - step, weight.end(), 0.0f);
     }
     _Exit(0);
 }

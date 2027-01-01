@@ -31,7 +31,8 @@ echo "2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987  voice.bi
 step() { # name, function and more: run it in a shell of its own, keep the log
     if ("${@:2}") > "$1.log" 2>&1; then echo "built $1"; else echo "FAILED $1"; tail -25 "$1.log"; exit 1; fi
 }
-common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF)
+# LLAMAFILE are quicker products of matrices for the processor, a quarter less time for a song
+common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=ON -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF)
 cpp=(-std=c++17 -O2 -I "$work" -I whisper/include -I whisper/ggml/include "$here/speech/speech.cpp" "$here/speech/split.cpp")
 
 if [ "$mac" ]; then

@@ -14,7 +14,7 @@ pub use window::{MY_WORDS, Section, View, all, go, show};
 
 use crate::ui::shared::{Lists, Was, all_of, both};
 use crate::ui::theme::{Density, Look};
-use crate::ui::{Action, export, keys, prompter, record, speech, voice};
+use crate::ui::{Action, export, keys, prompter, record, speech, split, voice};
 use crate::update::Channel;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
@@ -148,6 +148,7 @@ pub struct Settings {
     pub words: String,
     pub check_spelling: bool,
     pub voice: voice::Choice,
+    pub split: split::Choice,
     pub export_presets: BTreeMap<String, export::Choice>,
     /// speed curves the user saved
     pub curves: BTreeMap<String, crate::model::Bend>,
@@ -224,6 +225,7 @@ impl Default for Settings {
             words: String::new(),
             check_spelling: true,
             voice: Default::default(),
+            split: Default::default(),
             export_presets: BTreeMap::new(),
             curves: BTreeMap::new(),
             own_defaults: Default::default(),

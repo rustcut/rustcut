@@ -1,5 +1,5 @@
 //! The button that fetches a file for a tool, and the bar while it comes. Nothing is fetched without a click.
-use crate::fetch::{Item, State};
+use crate::fetch::{self, Item, State};
 use crate::ui::export::size_name;
 use crate::ui::widgets::{big, clock, main};
 use crate::ui::{Editor, theme};
@@ -18,19 +18,24 @@ fn progress(got: u64, all: u64, since: Option<(f64, u64)>) -> (f32, String) {
 
 /// Draws nothing once the file is here. True in the moment somebody clicks to fetch it.
 pub fn show(ed: &mut Editor, ui: &mut Ui, item: &'static Item) -> bool {
-    let id = ui.scope_id().with(item.file);
-    let (now, all) = (ui.input(|i| i.time), size_name(item.size));
+    show_all(ed, ui, &[item])
+}
+/// The same for files that only work together: one button and one bar.
+pub fn show_all(ed: &mut Editor, ui: &mut Ui, items: &[&'static Item]) -> bool {
+    let id = ui.scope_id().with(items[0].file);
+    let size: u64 = items.iter().map(|i| i.size).sum();
+    let (now, all) = (ui.input(|i| i.time), size_name(size));
     let wide = vec2(ui.available_width().min(260.0), theme::BAR);
     let mut go = false;
-    match item.state() {
+    match fetch::together(items) {
         State::Here => return false,
         State::Loading(got) => {
             let began = ui.data_mut(|d| *d.get_temp_mut_or_insert_with(id, || (now, got)));
-            let (part, text) = progress(got, item.size, Some((now - began.0, began.1)));
+            let (part, text) = progress(got, size, Some((now - began.0, began.1)));
             bar(ui, part, wide.x);
             ui.label(text);
             if ui.add(big("Stop").min_size(wide)).on_hover_text(t!("What is downloaded stays, you can continue later")).clicked() {
-                item.stop();
+                items.iter().for_each(|i| i.stop());
             }
             ui.ctx().request_repaint_after(Duration::from_millis(200));
             return false;
@@ -45,18 +50,20 @@ pub fn show(ed: &mut Editor, ui: &mut Ui, item: &'static Item) -> bool {
             go = ui.add(main(&tf!("Download {all}")).min_size(wide)).clicked();
         }
         State::Part(got) => {
-            go |= ui.add(main(&tf!("Download the other {}", size_name(item.size - got))).min_size(wide)).clicked();
+            go |= ui.add(main(&tf!("Download the other {}", size_name(size - got))).min_size(wide)).clicked();
         }
         State::Failed(e) => {
             ui.label(RichText::new(e).color(theme::KEY));
             go |= ui.add(main("Try again").min_size(wide)).clicked();
         }
     }
-    ui.weak(tf!("From {}, only once. After that it works without the internet", item.host()));
+    ui.weak(tf!("From {}, only once. After that it works without the internet", items[0].host()));
     if go {
         ui.data_mut(|d| d.remove::<(f64, u64)>(id));
-        let ctx = ed.ctx.clone();
-        item.fetch(move |_| ctx.request_repaint());
+        for i in items.iter().filter(|i| i.state() != State::Here) {
+            let ctx = ed.ctx.clone();
+            i.fetch(move |_| ctx.request_repaint());
+        }
     }
     go
 }

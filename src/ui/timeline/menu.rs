@@ -211,6 +211,7 @@ fn sounds(ed: &mut Editor, ui: &mut egui::Ui, c: &Clip, kind: TrackKind) {
     let (sounds, wide) = m.map_or((0, false), |m| (m.sounds.len(), m.sounds.get(c.sound as usize).is_none_or(|s| s.channels > 1)));
     item(ed, ui, Action::SeparateSounds, sounds > 1);
     item(ed, ui, Action::SeparateSides, wide && sounds > 0);
+    item(ed, ui, Action::SplitSong, sound && !c.muted);
     ui.separator();
     ui.menu_button(t!("Beats"), |ui| {
         ui.set_min_width(230.0);
