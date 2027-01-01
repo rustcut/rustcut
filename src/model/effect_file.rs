@@ -256,6 +256,12 @@ fn let_go(all: &mut Vec<EffectFile>, path: &Path, which: impl Fn(&EffectFile) ->
     all.iter_mut().filter(|f| here(f)).for_each(|f| f.path = None);
 }
 
+/// Something saved brings these, and they ask like those of a project. One that is known stays as it is, the open project may use it.
+pub fn saved_effect_files(texts: &[Arc<str>]) {
+    let new: Vec<_> = texts.iter().filter(|t| effect_file(&key_and_name(t).0).is_none()).cloned().collect();
+    bring_effect_files(&new);
+}
+
 /// The project that is open now brings these. They wait until somebody has said yes, and then until they were tried.
 pub fn bring_effect_files(texts: &[Arc<str>]) {
     // when two have the same id the first one counts, as in `needed_files`

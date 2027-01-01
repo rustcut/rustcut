@@ -2,6 +2,7 @@ mod actions;
 #[cfg(test)]
 mod agree_tests;
 mod alike;
+mod alike_colour;
 mod app;
 pub mod bake;
 mod captions;

@@ -1993,6 +1993,20 @@ impl Renderer {
         out
     }
 
+    /// A copy of the picture as it is now, for another one beside it. Says whether `into` is a new texture.
+    pub fn keep(&self, into: &mut Option<wgpu::Texture>) -> bool {
+        let size = (self.target.width(), self.target.height());
+        let fresh = into.as_ref().is_none_or(|t| (t.width(), t.height()) != size);
+        let t = match into {
+            Some(t) if !fresh => t,
+            _ => into.insert(canvas(&self.gpu.device, size.0, size.1, self.target.format())),
+        };
+        let mut enc = self.gpu.device.create_command_encoder(&Default::default());
+        enc.copy_texture_to_texture(self.target.as_image_copy(), t.as_image_copy(), t.size());
+        self.gpu.submit(enc);
+        fresh
+    }
+
     /// The picture of a clip that is on the canvas right now, as it came out of its file.
     /// That of a compound clip was drawn, so it is read back.
     pub fn source_picture(&mut self, id: Id) -> Option<Arc<Frame>> {

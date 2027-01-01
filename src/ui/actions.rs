@@ -49,6 +49,10 @@ pub enum Action {
     CloseGaps,
     CloseAllGaps,
     JoinCuts,
+    AroundCut,
+    BeforeAfter,
+    ShowLost,
+    MatchColour,
     Lift,
     Extract,
     Split,
@@ -220,6 +224,10 @@ impl Action {
             CloseGaps,
             CloseAllGaps,
             JoinCuts,
+            AroundCut,
+            BeforeAfter,
+            ShowLost,
+            MatchColour,
             Lift,
             Extract,
             Split,
@@ -400,6 +408,10 @@ impl Action {
             Action::CloseGaps => ("Close the gaps on this track", "Alt+G"),
             Action::CloseAllGaps => ("Close the gaps in all tracks", "Shift+G"),
             Action::JoinCuts => ("Take away cuts that cut nothing", ""),
+            Action::ShowLost => ("Show what is burnt or black", ""),
+            Action::BeforeAfter => ("Before and after the effects, side by side", ""),
+            Action::AroundCut => ("Play around the cut, again and again", "Shift+Space"),
+            Action::MatchColour => ("Match the colours to the clip beside it", ""),
             Action::Lift => ("Remove the range, leave a gap", "Semicolon"),
             Action::Extract => ("Remove the range and close the gap", "Quote"),
             Action::Split => ("Split at playhead", "Ctrl+B"),
@@ -551,6 +563,10 @@ impl Action {
             Action::SelectSameFile => "source media",
             Action::SelectSameColor => "color label",
             Action::SelectSameEffect => "shared effects audio video",
+            Action::ShowLost => "zebra clipping overexposed underexposed highlights shadows false colour color",
+            Action::BeforeAfter => "compare original without effects grade wipe",
+            Action::AroundCut => "loop repeat preview edit trim playback",
+            Action::MatchColour => "color colour grade same look camera similar copy tone balance",
             Action::JoinCuts => "through edits join clips heal merge unsplit",
             Action::ShowTwice => "duplicate frame markers through edits twice same",
             Action::RippleDelete => "extract ripple",
@@ -938,6 +954,11 @@ impl Editor {
                 self.settings.show_twice = !self.settings.show_twice;
                 self.save_settings();
             }
+            Action::MatchColour => self.match_colour(),
+            Action::ShowLost => self.overlay.lost = !self.overlay.lost,
+            Action::BeforeAfter => self.overlay.split = !self.overlay.split,
+            Action::AroundCut if self.around.is_some() => self.play(0.0),
+            Action::AroundCut => self.play_around_cut(),
             Action::JoinCuts => {
                 let at = self.selected();
                 let places: Vec<_> =
@@ -1069,6 +1090,8 @@ impl Editor {
             | Action::DetachAudio
             | Action::CloseGaps
             | Action::JoinCuts
+            | Action::MatchColour
+            | Action::AroundCut
             | Action::CloseAllGaps => self.p.tracks.iter().any(|t| !t.clips.is_empty()),
             _ => true,
         }

@@ -193,6 +193,7 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
     if let Some(mut m) = now.filter(|_| picked.is_none() && added.is_none() && gone.is_none()) {
         let info = m.kind.info();
         let before = m.clone();
+        let mut long = 0;
         ui.add_space(4.0);
         if !(m.kind.whole() || m.beat > 0 && m.listen.is_none()) {
             ui.horizontal(|ui| {
@@ -231,6 +232,19 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
             });
             if !counts(first.words().unwrap_or("")) {
                 ui.add(egui::Label::new(egui::RichText::new(t!("Write a number into the text, and it counts up to it.")).weak()).wrap());
+            }
+            if let Some(to) = time_in(first.words().unwrap_or("")) {
+                let secs = (to - m.from).abs();
+                let want = (secs * p.fps.f64()).round() as i64;
+                let runs = m.len == want && m.ease == Ease::Linear;
+                ui.weak(t!("Seconds are counted here, 90 is 1:30"));
+                if want > 0 && (!runs || first.len < want) {
+                    let hint = t!("One second of it takes one second, and the clip is long enough for all of it");
+                    if ui.button(t!("Let it run like a clock")).on_hover_text(hint).clicked() {
+                        (m.len, m.ease) = (want, Ease::Linear);
+                        long = want;
+                    }
+                }
             }
         }
         if m.kind == MotionKind::Credits {
@@ -308,6 +322,11 @@ pub fn show(ed: &mut Editor, ui: &mut egui::Ui, id: Id) {
             keys = ui.button(t!("Turn into keyframes")).on_hover_text(tip).clicked();
         });
         // only what was touched, other selected clips keep the rest of their settings
+        for id in &ids {
+            if let Some(c) = ed.p.clip(*id).filter(|c| c.len < long).cloned() {
+                ed.edit().trim_end(*id, c.start + long, false);
+            }
+        }
         if m != before {
             let from: Arc<Project> = ui.data(|d| d.get_temp(key.with("gap"))).unwrap_or(p.clone());
             let lens = if m.gap != before.gap { as_fast(ed, &from, &ids, nth, m.gap) } else { BTreeMap::new() };

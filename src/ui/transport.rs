@@ -117,6 +117,9 @@ fn view(ed: &mut Editor, ui: &mut Ui, room: Room) {
     }
     ui.separator();
     ui.checkbox(&mut o.meter, t!("Sound level"));
+    ui.checkbox(&mut o.lost, Action::ShowLost.name())
+        .on_hover_text(t!("Red stripes where it is burnt to white, blue ones where it is black"));
+    ui.checkbox(&mut o.split, Action::BeforeAfter.name()).on_hover_text(t!("Drag the line over the picture"));
     let mut looping = ed.looping;
     if ui.checkbox(&mut looping, tf!("Loop   {}", ed.key(Action::Loop))).changed() {
         ed.act(Action::Loop);

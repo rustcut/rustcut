@@ -112,6 +112,7 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
     }
     if ed.p.film_of(&c).is_some() {
         item(ed, ui, Action::CutOut, true);
+        item(ed, ui, Action::MatchColour, true);
     }
     if kind == TrackKind::Video && film_below(ed, &c) {
         item(ed, ui, Action::BehindPeople, true);

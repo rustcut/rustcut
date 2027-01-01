@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::time::{Duration, Instant};
 
 /// Seeds that have found something once. Every random test begins with them.
-const FOUND: [u64; 4] = [1798656985681, 1798767243728, 1798767271457, 1798769324466];
+const FOUND: [u64; 5] = [1798656985681, 1798767243728, 1798767271457, 1798769324466, 1798770154439];
 
 /// The seeds of a random test: those, then the first `few`, or as many as fit into FUZZ_SECS, from FUZZ_SEED on. FUZZ_SEED alone is only that one.
 /// In a long run a seed that takes minutes ends the program and is named, or nobody would know which one hangs.

@@ -9,6 +9,8 @@ pub enum Scope {
     Parade,
     Vector,
     Histogram,
+    /// where the picture is as bright or as dark as it can be, laid over it
+    Lost,
 }
 
 impl Scope {
@@ -23,7 +25,11 @@ impl Scope {
         (Scope::Histogram, "Histogram", "How much of the picture is how bright, dark on the left and bright on the right"),
     ];
     pub fn size(self) -> (u32, u32) {
-        (if self == Scope::Vector { 256 } else { 512 }, 256)
+        match self {
+            Scope::Vector => (256, 256),
+            Scope::Lost => (4096, 4096),
+            _ => (512, 256),
+        }
     }
 }
 
@@ -176,6 +182,27 @@ mod tests {
         let at: Vec<_> = (0..65536).filter(|i| vector[*i][3] > 0).map(|i| (i % 256, i / 256)).collect();
         assert_eq!(at, [(101, 12), (128, 128)]);
         assert!(vector[12 * 256 + 101][0] > vector[12 * 256 + 101][2]);
+    }
+
+    #[test]
+    fn what_is_lost_gets_stripes_and_the_rest_stays() {
+        let gpu = Gpu::headless().unwrap();
+        let scopes = Scopes::new(&gpu).unwrap();
+        let mut r = Renderer::new(gpu.clone());
+        let picture = canvas(&gpu.device, 256, 64, wgpu::TextureFormat::Rgba8Unorm);
+        let bars = [[0; 3], [255; 3], [255, 0, 0], [6, 6, 6]];
+        let data: Vec<u8> = (0..256 * 64).flat_map(|i: usize| bars[i % 256 / 64].into_iter().chain([255])).collect();
+        let layout = wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(256 * 4), rows_per_image: None };
+        gpu.queue.write_texture(picture.as_image_copy(), &data, layout, picture.size());
+        r.target = Scopes::chart(&gpu, Scope::Lost, (256, 64));
+        scopes.draw(&gpu, &picture, Scope::Lost, &r.target);
+        let c = r.grab(false).read(&gpu).unwrap();
+        let of = |bar: usize| {
+            let all: Vec<&[u8]> = c.chunks(4).enumerate().filter(|(i, p)| i % 256 / 64 == bar && p[3] > 0).map(|x| x.1).collect();
+            (all.len() * 100 / (64 * 64), all.first().map(|p| p[0] > p[2]))
+        };
+        assert!((45..56).contains(&of(0).0) && (45..56).contains(&of(1).0), "{:?} {:?}", of(0), of(1));
+        assert_eq!((of(0).1, of(1).1, of(2), of(3)), (Some(false), Some(true), (0, None), (0, None)));
     }
 
     #[test]

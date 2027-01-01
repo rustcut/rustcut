@@ -87,13 +87,13 @@ impl State {
     }
 }
 
-pub(super) fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, set: Settings) {
+pub(super) fn begin(ed: &mut Editor, st: &mut State, p: &Arc<Project>, all: Vec<Settings>) {
     let open = Arc::ptr_eq(p, &ed.p);
     crate::ui::plugins::catch_up(ed);
     let p = &if open { ed.p.clone() } else { p.clone() };
     ed.settings.export.folder = PathBuf::from(st.folder.trim());
     ed.save_settings();
-    add(ed, st, p, set);
+    all.into_iter().for_each(|set| add(ed, st, p, set));
 }
 
 fn add(ed: &Editor, st: &mut State, p: &Arc<Project>, set: Settings) {
@@ -127,6 +127,8 @@ pub(super) fn follow(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
     let Some(result) = r.prog.end.lock().unwrap().take() else { return };
     let took = r.start.elapsed();
     let (notes, left) = (std::mem::take(&mut *r.prog.notes.lock().unwrap()), r.prog.left.load(Ordering::Relaxed));
+    let mut finds = std::mem::take(&mut *r.prog.finds.lock().unwrap());
+    finds.sort_by(|a, b| a.at.total_cmp(&b.at));
     let i = st.now();
     st.run = None;
     st.exists = None;
@@ -136,6 +138,9 @@ pub(super) fn follow(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
         Ok(p) if !ed.show_export => {
             ed.say(tf!("Exported {}", name(p)));
             notes.iter().for_each(|n| ed.say(n));
+            if !finds.is_empty() {
+                ed.say(tf!("{} places in it are worth another look, see Export", finds.len()));
+            }
         }
         _ => {}
     }
@@ -144,7 +149,12 @@ pub(super) fn follow(ed: &mut Editor, st: &mut State, ctx: &egui::Context) {
     } else {
         let bytes = result.as_ref().ok().map_or(0, |p| size(p));
         let result = result.map_err(|e| e.chars().take(1).flat_map(char::to_uppercase).chain(e.chars().skip(1)).collect::<String>());
-        st.jobs[i].done = Some(Done { result, took, bytes, notes, left });
+        // the sound of the same video in another format has the same silence
+        let p = &st.jobs[i].project;
+        let told = st.jobs[..i].iter().filter(|j| Arc::ptr_eq(&j.project, p)).filter_map(|j| j.done.as_ref());
+        let told: Vec<_> = told.flat_map(|d| d.finds.clone()).collect();
+        finds.retain(|f| !told.contains(f));
+        st.jobs[i].done = Some(Done { result, took, bytes, notes, finds, left });
     }
     next(ed, st);
 }
@@ -217,6 +227,8 @@ enum Do {
     Down,
     Remove,
     Again,
+    /// to this second of its timeline
+    Look(f64),
 }
 
 fn list(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
@@ -238,6 +250,10 @@ fn list(ed: &mut Editor, st: &mut State, ui: &mut Ui) {
         Do::Up => st.shift(i, -1),
         Do::Down => st.shift(i, 1),
         Do::Remove => _ = st.jobs.remove(i),
+        Do::Look(at) => {
+            let p = st.jobs[i].project.clone();
+            super::go_to(ed, &p, at);
+        }
         Do::Again => {
             let j = st.jobs.remove(i);
             st.jobs.push(Job { done: None, ..j });
@@ -297,7 +313,10 @@ fn row(j: &Job, can: (bool, bool), ui: &mut Ui, mut act: impl FnMut(Do)) {
         Some(Done { result: Err(e), .. }) => {
             ui.label(e.split("\n\n").next().unwrap_or(e)).on_hover_text(e);
         }
-        Some(d) => d.notes.iter().for_each(|n| _ = ui.weak(n)),
+        Some(d) => {
+            d.notes.iter().for_each(|n| _ = ui.weak(n));
+            super::places(ui, &d.finds).into_iter().for_each(|at| act(Do::Look(at)));
+        }
         _ => {}
     }
 }
@@ -308,7 +327,7 @@ mod tests {
     use crate::export::{CANCELLED, Format};
     use crate::media::probe;
     use crate::media::tests::{clear, dir};
-    use crate::model::{Clip, Kind, TextStyle};
+    use crate::model::{Clip, Fps, Kind, MATERIAL_PRESETS, TextStyle};
     use crate::render::{Gpu, Renderer};
 
     fn editor(frames: i64) -> Editor {
@@ -364,6 +383,30 @@ mod tests {
         let when = |n: &str| changed(&d.join(n)).unwrap();
         assert!(when("wide.mp4") <= when("long.mp4") && when("long.mp4") <= when("tall.mp4"));
         assert_eq!(std::fs::read_dir(&d).unwrap().count(), 3, "nothing else is left");
+        clear(&d);
+    }
+
+    #[test]
+    fn a_hole_in_the_video_is_told_once() {
+        let d = dir("queue-hole");
+        let (mut ed, mut st) = (editor(20), State::default());
+        let p = ed.edit();
+        let id = p.id();
+        let full = |id, start| {
+            let mut c = Clip::new(id, Kind::Adjust, start, 20);
+            c.kind = MATERIAL_PRESETS.iter().find(|m| m.name == "Colour bars").unwrap().clip(Fps { num: 30, den: 1 }, 20).kind;
+            c
+        };
+        p.tracks[0].clips = vec![full(id, 0), full(id + 1, 23)];
+        (p.magnetic, p.next_id) = (false, id + 2);
+        let all = ["a.mp4", "b.mkv"].map(|n| set(&ed.p, d.join(n)));
+        all.into_iter().for_each(|s| add(&ed, &mut st, &ed.p.clone(), s));
+        go_on(&mut ed, &mut st, |st| !st.running());
+        let finds = |i: usize| st.jobs[i].done.as_ref().unwrap().finds.clone();
+        let hole = crate::export::Flaw { what: crate::export::What::Black, at: ed.p.fps.secs(20), len: ed.p.fps.secs(3) };
+        assert_eq!((finds(0), finds(1)), (vec![hole], vec![]));
+        super::super::go_to(&mut ed, &st.jobs[0].project.clone(), hole.at);
+        assert_eq!(ed.head(), 20);
         clear(&d);
     }
 

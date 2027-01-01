@@ -218,3 +218,12 @@ fn captions_in_compound_clips_are_seen_outside() {
     is(&apart, &was);
     assert!(apart.tracks.iter().any(|t| t.captions && t.clips.len() == 3));
 }
+
+#[test]
+fn a_caption_that_is_gone_too_soon_is_known() {
+    let fps = Fps { num: 25, den: 1 };
+    let of = |text: &str, len| Clip::new(1, Kind::Text(TextStyle { text: text.into(), ..Default::default() }), 0, len).too_fast(fps);
+    assert_eq!(of("Это никто не успеет\nпрочесть целиком", 25), Some(35.0));
+    assert_eq!(of("Это никто не успеет\nпрочесть целиком", 50), None);
+    assert_eq!(of("Да!", 2), None, "a short one is seen at once");
+}

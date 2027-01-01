@@ -16,6 +16,10 @@ pub struct State {
 }
 
 impl State {
+    /// None when this computer can not measure pictures
+    pub fn ready(&mut self, gpu: &crate::render::Gpu) -> Option<&Scopes> {
+        self.made.get_or_insert_with(|| Scopes::new(gpu)).as_ref().ok()
+    }
     /// The player has a new picture: are the charts of the old one still on screen?
     pub fn open(&self, pass: u64) -> bool {
         self.seen.is_some_and(|s| s + 1 >= pass)

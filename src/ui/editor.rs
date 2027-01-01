@@ -112,6 +112,8 @@ pub struct Editor {
     /// it plays, but the mouse holds the playhead: silence, and nothing moves until the button is let go
     pub(super) held: bool,
     pub looping: bool,
+    /// the clip whose beginning is played again and again, until somebody stops it
+    pub around: Option<Id>,
     /// a few seconds of a clip are played to try something: where the playhead was, and where it stops
     listen: Option<(i64, i64)>,
     /// the playhead while standing still, ask `head()`
@@ -303,6 +305,7 @@ impl Editor {
             rate: 0.0,
             held: false,
             looping: false,
+            around: None,
             listen: None,
             at: 0,
             player: Player::new(bank.clone()),
@@ -616,11 +619,11 @@ impl Editor {
             // the project
             trial, tried, typing, picked, writing, at_rest, pasting, keys, files, export, music, record, lines, bake, prompter, captions, speech, voice, transcript, spectrum, loud, skim,
             focus_text, focus_name, cropping, start_crop, masking, draw, layouts, tracing, scenes, pipette, capture, source, lit, folder, viewer, mixer,
-            multicam, quoted,
+            multicam, quoted, around,
         } = self;
         (*typing, *picked) = Default::default();
         (*writing, *at_rest) = (None, None);
-        (*folder, *quoted) = (0, None);
+        (*folder, *quoted, *around) = (0, None, None);
         (*trial, *pasting, *skim, *pipette, *source, *lit, *scenes, viewer.expect) = (None, None, None, None, None, None, None, None);
         [tried, focus_text, focus_name, cropping, start_crop, capture].into_iter().for_each(|on| *on = false);
         (*music, *lines, *captions, *loud, *tracing) = Default::default();
@@ -806,6 +809,7 @@ impl Editor {
         }
         self.rate = rate;
         if rate == 0.0 {
+            self.around = None;
             self.player.pause();
         }
         self.seek(self.at);
@@ -823,10 +827,32 @@ impl Editor {
     /// wants to hear the music that is left there.
     fn span(&self) -> (i64, i64) {
         let end = self.p.duration();
+        if let Some(part) = self.around.and_then(|id| self.beside_cut(id)) {
+            return part;
+        }
         match self.recording() {
             true => (0, i64::MAX),
             false => self.p.range.filter(|_| self.looping).unwrap_or((0, if self.at > end { self.p.length() } else { end })),
         }
+    }
+
+    /// Two seconds on each side of where this clip begins now, it can be trimmed meanwhile.
+    fn beside_cut(&self, id: Id) -> Option<(i64, i64)> {
+        let (cut, long) = (self.p.clip(id)?.start, (self.p.fps.f64() * 2.0).round() as i64);
+        Some(((cut - long).max(0), (cut + long).min(self.p.length())))
+    }
+    /// Play the cut that is closest to the playhead again and again, on the tracks of what is selected or on any.
+    pub fn play_around_cut(&mut self) {
+        let (head, sel) = (self.head(), self.selected());
+        let mine = |t: &&Track| sel.is_empty() || t.clips.iter().any(|c| sel.contains(&c.id));
+        let cuts = self.p.tracks.iter().filter(mine).flat_map(|t| &t.clips).filter(|c| c.start > 0);
+        let Some((id, _)) = cuts.map(|c| (c.id, (c.start - head).abs())).min_by_key(|c| c.1) else {
+            return self.say("There is no cut here yet");
+        };
+        self.play(0.0);
+        self.around = Some(id);
+        self.at = self.span().0;
+        self.play(1.0);
     }
 
     /// `p` for the ears: music that is longer than the video fades out at its end, as in the export.
@@ -861,7 +887,7 @@ impl Editor {
         let p = if self.recording() { self.heard() } else { self.recorded() };
         let p = self.until_end(p);
         let (from, to) = self.span();
-        let round = Some((from, to)).filter(|_| self.looping && !self.recording() && to > from);
+        let round = Some((from, to)).filter(|_| (self.looping || self.around.is_some()) && !self.recording() && to > from);
         self.player.update(&p, round);
         self.renderer.round = round;
         let head = self.head();
@@ -912,11 +938,12 @@ impl Editor {
             return;
         }
         if let Ok(exe) = std::env::current_exe()
-            && self.settings.opens != exe
+            && (self.settings.opens != exe || !self.settings.opens_videos)
         {
-            self.settings.opens = exe.clone();
+            let projects = self.settings.opens != exe;
+            (self.settings.opens, self.settings.opens_videos) = (exe.clone(), true);
             self.save_settings();
-            std::thread::spawn(move || crate::opens::with(&exe));
+            std::thread::spawn(move || crate::opens::with(&exe, projects));
         }
     }
     pub fn accept_update(&mut self, offer: Offer) {

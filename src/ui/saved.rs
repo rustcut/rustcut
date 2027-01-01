@@ -19,6 +19,10 @@ pub trait Saved: Serialize + DeserializeOwned + Clone + Send + Sync + 'static {
     fn text(&self) -> serde_json::Result<Vec<u8>> {
         serde_json::to_vec(self)
     }
+    /// the files of effects that came with it, `text` is all of its file
+    fn files(&self, _text: &[u8]) -> Vec<Arc<str>> {
+        vec![]
+    }
 }
 
 impl Saved for Vec<VisualEffect> {
@@ -28,15 +32,26 @@ impl Saved for Vec<VisualEffect> {
         tidy_effects(self);
         Ok(())
     }
-    /// here the table of a LUT is part of its effect, there is no project that has it
+    /// here the table of a LUT and the file of an effect are part of the effect, there is no project that has them
     fn text(&self) -> serde_json::Result<Vec<u8>> {
         let mut all = serde_json::to_value(self)?;
         for (i, e) in self.iter().enumerate() {
             if let Some(table) = e.lut.as_ref().and_then(|l| l.table.as_ref()) {
                 all[i]["lut"] = serde_json::to_value(table)?;
             }
+            if let Some(f) = effect_file(&e.kind) {
+                all[i]["file"] = serde_json::to_value(f.text)?;
+            }
         }
         serde_json::to_vec(&all)
+    }
+    fn files(&self, text: &[u8]) -> Vec<Arc<str>> {
+        #[derive(serde::Deserialize)]
+        struct One {
+            file: Option<Arc<str>>,
+        }
+        let all: Vec<One> = serde_json::from_slice(text).unwrap_or_default();
+        all.into_iter().filter_map(|o| o.file).collect()
     }
 }
 
@@ -59,6 +74,9 @@ impl Saved for Project {
     }
     fn text(&self) -> serde_json::Result<Vec<u8>> {
         serde_json::to_vec(&self.packed())
+    }
+    fn files(&self, _: &[u8]) -> Vec<Arc<str>> {
+        self.effect_files.clone()
     }
 }
 
@@ -108,6 +126,7 @@ fn read<T: Saved>(path: &Path) -> Result<T, String> {
     let text = std::fs::read(path).map_err(|e| plain(&e))?;
     let mut what: T = serde_json::from_slice(&text).map_err(|_| t!(T::NOT))?;
     what.check()?;
+    saved_effect_files(&what.files(&text));
     Ok(what)
 }
 
@@ -289,11 +308,11 @@ fn rename<T: Saved>(ui: &mut Ui, item: &Item<T>) {
 
 fn choices<T: Saved>(ui: &mut Ui, item: &Item<T>) {
     if ui.button(t!("Save as a file to share")).clicked() {
-        let (from, name) = (item.path.clone(), format!("{}.json", item.name));
+        let (what, name) = (item.what.clone(), format!("{}.json", item.name));
         let ctx = ui.ctx().clone();
         std::thread::spawn(move || {
             if let Some(to) = rfd::FileDialog::new().add_filter("rustcut", &["json"]).set_file_name(name).save_file() {
-                done::<T>(&ctx, std::fs::copy(from, to).map(|_| ()).map_err(|e| tf!("could not save: {}", plain(&e))));
+                done::<T>(&ctx, write(&to, &what).map_err(|e| tf!("could not save: {e}")));
             }
         });
         ui.close();
@@ -316,6 +335,34 @@ fn choices<T: Saved>(ui: &mut Ui, item: &Item<T>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn effects_from_files_bring_them_along() {
+        let text: std::sync::Arc<str> =
+            include_str!("effect_files/effect.wgsl").replace("id: ID", "id: mine").replace("NAME", "Mine").into();
+        bring_effect_files(&[text.clone()]);
+        let key = effect_files()[0].key.clone();
+        let d = crate::media::tests::dir("presets-with-files");
+        let path = d.join("mine.json");
+        let mut one = Clip::new(1, Kind::Text(TextStyle::default()), 0, 10);
+        one.effects = vec![serde_json::from_value(serde_json::json!({"id": 1, "kind": key})).unwrap()];
+        write(&path, &one.effects).unwrap();
+        // on another computer nobody knows it, and it does not run before somebody has said yes
+        let there = path.clone();
+        std::thread::spawn(move || {
+            assert!(effect_files().is_empty());
+            let back: Vec<VisualEffect> = read(&there).unwrap();
+            let f = effect_file(&back[0].kind).unwrap();
+            assert!(f.asks && f.text == text);
+            // one that is known stays
+            let other: std::sync::Arc<str> = format!("{text}\n").into();
+            saved_effect_files(&[other]);
+            assert!(effect_file(&back[0].kind).unwrap().text == text);
+        })
+        .join()
+        .unwrap();
+        crate::media::tests::clear(&d);
+    }
 
     #[test]
     fn saved_things_come_back_checked() {

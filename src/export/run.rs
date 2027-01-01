@@ -256,6 +256,7 @@ fn text_file(sound: &Path, n: usize) -> PathBuf {
 }
 
 fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progress, part: &Path, sound: &Path) -> Result<(), String> {
+    prog.finds.lock().unwrap().clear();
     let mut p = project.clone();
     // what is marked but not exported says nothing about the end
     p.range = set.range;
@@ -336,11 +337,13 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
         let (mut at, end) = (p.fps.sample(from), p.fps.sample(to));
         let mut block = vec![0f32; 48000 * channels];
         let mut mixer = Mixer::new(None);
+        let mut heard_all = review::Sounds::default();
         mixer.boost = matched(heard, bank, (at, end), &prog.stop);
         while at < end && !stopped() {
             let n = (end - at).min(48000) as usize;
             mixer.mix_to(heard, bank, at, 1, &mut block[..n * channels], channels);
             plugins::all_worked()?;
+            heard_all.next(Some(&block[..n * channels]), channels, SR);
             f.write_all(bytemuck::cast_slice(&block[..n * channels])).map_err(file_error)?;
             at += n as i64;
             if !picture {
@@ -348,6 +351,8 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
             }
         }
         f.flush().map_err(file_error)?;
+        heard_all.next(None, channels, SR);
+        prog.finds.lock().unwrap().extend(heard_all.finds(p.fps.sample(from), SR));
         // it asks its plugins once more
         drop(mixer);
         plugins::all_worked()?;
@@ -490,8 +495,13 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
         std::thread::scope(|s| {
             // draw, read back and write overlap: three frames are on the way at any time
             let (tx, rx) = sync_channel::<Vec<u8>>(if lean { 1 } else { 4 });
+            let (fps, looks) = (p.fps, set.format.video() && !clear);
             let writer = s.spawn(move || {
+                let mut seen = review::Pictures::default();
                 for mut f in rx {
+                    if looks {
+                        seen.next(Some(&f), nv12, fps);
+                    }
                     if clear {
                         frames::straight(&mut f);
                     }
@@ -500,6 +510,8 @@ fn work(project: &Project, set: &Settings, gpu: Gpu, bank: &Bank, prog: &Progres
                     }
                     prog.done.fetch_add(1, Ordering::Relaxed);
                 }
+                seen.next(None, nv12, fps);
+                prog.finds.lock().unwrap().extend(seen.finds(from, fps));
             });
             // An encoder can freeze, a driver of a graphics card for example. Waiting for it must not stop `stopped`.
             let give = |mut d: Vec<u8>| loop {

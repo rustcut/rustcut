@@ -28,6 +28,9 @@ What a person hits goes before anything below. These parts are new and were only
 | Search in everything that was said | Hours of real speech |
 | Key sequences, keys per panel, buttons of the mouse | A real mouse with side buttons |
 | The crash report with the crab | A real crash on Windows |
+| One clip with the colours of another | Two real cameras |
+| "Open with" for videos | Windows by hand, KDE and GNOME, does the usual player stay |
+| What an export found: black, silent, too loud | Finished films of people |
 | Several cameras, voice recording, beats | Real cameras, microphones and songs |
 
 ## Then, in this order
@@ -47,7 +50,6 @@ The rest is in [ROADMAP.md](../ROADMAP.md). What only film studios and teams nee
 - Captions made while two people talk mix their words.
 - Keys pressed in a plugin's own window do not reach rustcut, and on Linux these windows need X11 or XWayland.
 - Followers of a ticker with a gap go with one of its copies.
-- A saved animation or set of effects does not bring its effect files along.
 - Export in a thumbnail project makes a video of five seconds.
 - In an MP4 with a variable frame rate, jumping to the last frame before a key frame can show the next one.
 - A video is opened by ffmpeg with all rights of the user. A closed room for it is wanted before 1.0.

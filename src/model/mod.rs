@@ -1,3 +1,4 @@
+mod alike_colour;
 mod animation;
 mod arrange;
 mod automation;
@@ -120,6 +121,7 @@ mod twice;
 mod visual;
 mod words;
 
+pub use alike_colour::like_that;
 pub use animation::*;
 pub use arrange::Landing;
 pub use automation::*;
@@ -130,7 +132,7 @@ pub use blend::*;
 pub use bytes::*;
 pub use captions::*;
 pub use clip::*;
-pub use count::counts;
+pub use count::{counts, time_in};
 pub use credit::*;
 pub use curve::*;
 #[cfg(test)]
