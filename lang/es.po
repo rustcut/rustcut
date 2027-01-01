@@ -588,7 +588,7 @@ msgid "{}: following an object failed: {e}"
 msgstr "{}: falló el seguimiento de un objeto: {e}"
 
 msgid "{}: it could not be read to the end. Remove \"Shake reduction\" and \"Flicker removal\" from its clips to export without them"
-msgstr "{}: no se pudo leer hasta el final. Quita «Reducción de temblor» y «Quitar parpadeo» de sus clips para exportar sin ellos"
+msgstr "{}: no se pudo leer hasta el final. Quita «Estabilizar» y «Quitar parpadeo» de sus clips para exportar sin ellos"
 
 msgid "Analysing the camera movement"
 msgstr "Analizando el movimiento de cámara"
@@ -1623,7 +1623,7 @@ msgstr "El margen es «soft» u «open», después una longitud y cuántas veces
 # ---------- model/effects/blur.rs ----------
 
 msgid "Gaussian blur"
-msgstr "Desenfoque gaussiano"
+msgstr "Desenf. gaussiano"
 
 msgid "soft defocus smooth unsharp"
 msgstr "desenfoque suave difuminar borroso gaussiano blur suavizar"
@@ -1632,7 +1632,7 @@ msgid "Radius"
 msgstr "Radio"
 
 msgid "Directional blur"
-msgstr "Desenfoque de movimiento"
+msgstr "Desenf. direccional"
 
 msgid "motion speed smear linear streak"
 msgstr "movimiento velocidad estela barrido lineal blur direccional rastro"
@@ -1653,7 +1653,7 @@ msgid "Centre"
 msgstr "Centro"
 
 msgid "Zoom blur"
-msgstr "Desenfoque de zoom"
+msgstr "Desenf. de zoom"
 
 msgid "speed rush radial burst focus"
 msgstr "velocidad zoom radial estallido foco acelerar"
@@ -2315,7 +2315,7 @@ msgid "Corners"
 msgstr "Esquinas"
 
 msgid "Shake reduction"
-msgstr "Reducción de temblor"
+msgstr "Estabilizar"
 
 msgid "stabilise stabilize steady warp shaky handheld camera smooth gimbal"
 msgstr "estabilizar estabilización firme temblorosa en mano cámara suave gimbal"
@@ -2362,7 +2362,7 @@ msgid "Middle"
 msgstr "Centrado"
 
 msgid "Rounded corners"
-msgstr "Esquinas redondeadas"
+msgstr "Esquinas curvas"
 
 msgid "round border radius circle pill crop"
 msgstr "redondo borde radio círculo píldora recortar"
@@ -2662,7 +2662,7 @@ msgid "move shove scroll"
 msgstr "mover empujar desplazar scroll"
 
 msgid "Motion blur"
-msgstr "Desenfoque de movimiento"
+msgstr "Desenf. movimiento"
 
 msgid "cover over move in"
 msgstr "cubrir encima entrar"
@@ -4127,7 +4127,7 @@ msgid "both ends distance between"
 msgstr "ambos extremos distancia entre"
 
 msgid "Dashed arrow"
-msgstr "Flecha discontinua"
+msgstr "Flecha de trazos"
 
 msgid "dotted line point way route"
 msgstr "línea de puntos señalar camino ruta"
@@ -4202,7 +4202,7 @@ msgid "polygon six"
 msgstr "polígono seis"
 
 msgid "Focus corners"
-msgstr "Esquinas de enfoque"
+msgstr "Visor"
 
 msgid "camera viewfinder frame target"
 msgstr "cámara visor marco objetivo"

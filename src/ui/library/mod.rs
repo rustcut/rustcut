@@ -180,6 +180,8 @@ mod tests {
 
     #[test]
     fn names_fit_under_their_cards() {
+        // all at once, whoever translates wants the whole list
+        let mut bad = vec![];
         for lang in &crate::lang::ALL {
             crate::lang::speak(lang.code);
             let mut fonts = Fonts::new(Default::default(), theme::fonts());
@@ -198,12 +200,17 @@ mod tests {
                 .chain(space)
                 .chain(titles::TITLES.iter().map(|t| t.name))
                 .map(|n| (n, 104.0));
-            let long: Vec<_> = all.chain(SHAPE_PRESETS.iter().map(|s| (s.name, 88.0))).filter(|(n, w)| wide(n) > *w).collect();
-            assert!(long.is_empty(), "{}: {long:?}", lang.code);
+            let cards = all.chain(SHAPE_PRESETS.iter().map(|s| (s.name, 88.0)));
             let kinds = EffectKind::all().chain(TransKind::all().map(|k| &k.look)).chain(&SHAPES);
             let label = crate::ui::inspector::row::label(300.0);
-            let long: Vec<_> = kinds.flat_map(|k| k.values).filter(|v| wide(v.name) > label).map(|v| v.name).collect();
-            assert!(long.is_empty(), "{}: {long:?}", lang.code);
+            for (name, most) in cards.chain(kinds.flat_map(|k| k.values).map(|v| (v.name, label))) {
+                let is = wide(name);
+                if is > most {
+                    bad.push(format!("{} {name}: {} is {is:.0} of {most:.0} wide", lang.code, t!(name)));
+                }
+            }
         }
+        (bad.sort(), bad.dedup());
+        assert!(bad.is_empty(), "{bad:#?}");
     }
 }

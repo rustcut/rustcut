@@ -4127,7 +4127,7 @@ msgid "both ends distance between"
 msgstr "kedua ujung jarak antara"
 
 msgid "Dashed arrow"
-msgstr "Panah putus-putus"
+msgstr "Panah putus"
 
 msgid "dotted line point way route"
 msgstr "garis titik tunjuk jalan rute"
