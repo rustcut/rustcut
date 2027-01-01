@@ -6274,6 +6274,9 @@ msgstr "Вставить только настройки"
 msgid "Default for new clips"
 msgstr "Настройки новых клипов"
 
+msgid "Keep in the library"
+msgstr "Сохранить в библиотеку"
+
 msgid "Change the toolbar"
 msgstr "Настроить панель инструментов"
 
@@ -6732,6 +6735,9 @@ msgstr "второй экран монитор открепить отдельн
 
 msgid "customise buttons icons order timeline"
 msgstr "настроить кнопки значки порядок панель таймлайн изменить"
+
+msgid "save own sticker logo music sound reuse favourite favorite yours"
+msgstr "сохранить свой стикер логотип музыка звук избранное свои повторно"
 
 msgid "make this the default standard usual preset start values"
 msgstr "по умолчанию сделать стандартным обычные начальные значения настройки новых"
@@ -10701,6 +10707,9 @@ msgstr "Поставить на таймлайн"
 
 # ---------- ui/library/elements.rs ----------
 
+msgid "Your own logos, stickers and animations, in every project"
+msgstr "Ваши логотипы, стикеры и анимации, в любом проекте"
+
 msgid "Shapes"
 msgstr "Фигуры"
 
@@ -11227,6 +11236,9 @@ msgstr "Ластик"
 
 # ---------- ui/library/sound.rs ----------
 
+msgid "Your own music and sounds, in every project"
+msgstr "Ваша музыка и звуки, в любом проекте"
+
 msgid "The music and sounds of this project"
 msgstr "Музыка и звуки этого проекта"
 
@@ -11572,6 +11584,77 @@ msgstr "Неоновое кольцо"
 
 msgid "Rising dots"
 msgstr "Летящие точки"
+
+# ---------- ui/library/yours.rs ----------
+
+msgid "Sticker"
+msgstr "Стикер"
+
+msgid "only pictures, stickers, sounds and videos with transparency can be kept"
+msgstr "сохранить можно только картинки, стикеры, звуки и видео с прозрачностью"
+
+msgid "Unnamed"
+msgstr "Без названия"
+
+msgid "{name} is in the library now: {}, Yours"
+msgstr "{name} теперь в библиотеке: «{}», «Свои»"
+
+msgid "{name} is in the library already: {}, Yours"
+msgstr "{name} уже есть в библиотеке: «{}», «Свои»"
+
+msgid "{n} files are in the library now, under Yours"
+msgstr "{n} {n|файл|файла|файлов} теперь в библиотеке, в группе «Свои»"
+
+msgid "Only pictures, stickers, sounds and videos with transparency can be kept in the library"
+msgstr "В библиотеку можно сохранить только картинки, стикеры, звуки и видео с прозрачностью"
+
+msgid "Try another word"
+msgstr "Попробуйте другое слово"
+
+msgid "Could not change the library: {e}"
+msgstr "Не удалось изменить библиотеку: {e}"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Copying files into the library"
+msgstr "Файлы копируются в библиотеку"
+
+msgid "Add files"
+msgstr "Добавить файлы"
+
+msgid "They stay here for every project. Or right click a file you already use: Keep in the library"
+msgstr "Они останутся здесь для всех проектов. Или нажмите правой кнопкой на файл в проекте: «Сохранить в библиотеку»"
+
+msgid "Drop your music and sounds here or click"
+msgstr "Перетащите сюда музыку и звуки или нажмите"
+
+msgid "Drop your logos and stickers here or click"
+msgstr "Перетащите сюда логотипы и стикеры или нажмите"
+
+msgid "This is a sound, not music"
+msgstr "Это звук, а не музыка"
+
+msgid "This is music"
+msgstr "Это музыка"
+
+msgid "Remove from the library"
+msgstr "Убрать из библиотеки"
+
+msgid "Copy {} into the library?"
+msgstr "Скопировать {} в библиотеку?"
+
+msgid "rustcut keeps a copy of its own, so it is still there when the original is moved or deleted."
+msgstr "rustcut хранит свою копию, поэтому файл останется, даже если оригинал переместить или удалить."
+
+msgid "Free on that disk: {}"
+msgstr "Свободно на диске: {}"
+
+msgid "Remove {} from the library?"
+msgstr "Убрать {} из библиотеки?"
+
+msgid "Projects that use it have a copy of their own and stay as they are."
+msgstr "В проектах, где это уже есть, лежит своя копия, там ничего не изменится."
 
 # ---------- ui/lines.rs ----------
 
@@ -12474,9 +12557,6 @@ msgstr "Поделиться"
 msgid "How to add something of your own, on github.com"
 msgstr "Как добавить своё, на github.com"
 
-msgid "Search"
-msgstr "Поиск"
-
 msgid "Already mine"
 msgstr "Уже моё"
 
@@ -12512,9 +12592,6 @@ msgstr "Взять все {rest} из набора {}"
 
 msgid "Show its page"
 msgstr "Открыть страницу набора"
-
-msgid "Remove from the library"
-msgstr "Убрать из библиотеки"
 
 # ---------- ui/paste.rs ----------
 
@@ -13336,6 +13413,9 @@ msgstr "горячие клавиши хоткеи раскладка"
 
 msgid "picture in picture pip facecam"
 msgstr "картинка в картинке пип вебка"
+
+msgid "yours library"
+msgstr "свои библиотека"
 
 msgid "look filter"
 msgstr "фильтр стиль лук"

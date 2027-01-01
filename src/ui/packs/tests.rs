@@ -131,7 +131,7 @@ fn a_sticker_and_a_sound_go_into_the_video_with_their_authors() {
         assert!(m.credit.as_ref().is_some_and(|c| c.pack.ends_with(&file.to_lowercase().replace(' ', "-"))));
         let c = ed.p.tracks.iter().flat_map(|t| &t.clips).find(|c| c.media() == Some(m.id)).unwrap();
         assert_eq!(c.start, 30);
-        assert!(m.audio || (c.get(Param::Scale, 0.0), c.len) == (STICKER, 150));
+        assert!(m.audio || (c.get(Param::Scale, 0.0), c.len) == (yours::STICKER, 150));
     }
     assert!(ed.credits().is_empty(), "CC0 asks for nothing");
     // gone from the library, still in the project

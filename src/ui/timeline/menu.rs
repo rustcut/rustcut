@@ -152,6 +152,7 @@ fn lines(ed: &mut Editor, v: &mut View, ui: &mut egui::Ui) {
         ui.close();
     }
     item(ed, ui, Action::MatchFrame, media);
+    item(ed, ui, Action::KeepInLibrary, ed.can(Action::KeepInLibrary));
     if ui
         .add_enabled(media, egui::Button::new(t!("Replace file")))
         .on_hover_text(tf!("Effects and keyframes stay. Or hold {} and drop a file on the clip", keys::ALT))

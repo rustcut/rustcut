@@ -522,7 +522,7 @@ impl Editor {
             At::Named("styles" | "text_colour" | "text_size") => self.open_tab = Some("Text"),
             At::Named("speeds") => self.open_tab = Some("Speed"),
             At::Named("key_place") => self.open_tab = Some("Position"),
-            At::Job(_) if library::at(&self.ctx) == "Sound" => library::open_part(&self.ctx, "Sound", "sound", 3),
+            At::Job(_) if library::at(&self.ctx) == "Sound" => library::open_part(&self.ctx, "Sound", "sound", 4),
             At::Tab("Sound") if library::at(&self.ctx) == "Sound" => library::open_first(&self.ctx, "Sound"),
             At::Seen(id) => {
                 self.play(0.0);

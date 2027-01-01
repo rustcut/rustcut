@@ -20,6 +20,7 @@ pub mod text;
 pub mod titles;
 pub mod transitions;
 pub mod visuals;
+pub mod yours;
 
 pub use text::{pictures, styles, text_texture};
 
@@ -74,6 +75,11 @@ fn choose(ui: &mut Ui, id: &str, parts: &[(&str, &str, &str)]) -> (usize, bool) 
     (new.unwrap_or(open), new.is_some())
 }
 
+/// The part that is open until somebody has chosen one.
+fn begin(ui: &Ui, parts: &str, part: usize) {
+    ui.data_mut(|d| _ = d.get_temp_mut_or(egui::Id::unique(parts), part));
+}
+
 /// open this part of a tab the next time, by its number
 fn go_to(ctx: &egui::Context, tab_name: &str, parts: &str, part: usize) {
     show_tab(ctx, tab_name);
@@ -102,7 +108,7 @@ pub fn part(ctx: &egui::Context, parts: &str) -> usize {
 }
 /// this tab, with the parts of all as they are at the start, for the tutorial
 pub fn open_first(ctx: &egui::Context, name: &str) {
-    ["texts", "sound", "elements"].into_iter().for_each(|parts| go_to(ctx, name, parts, 0));
+    [("texts", 0), ("sound", 1), ("elements", 1)].into_iter().for_each(|(parts, part)| go_to(ctx, name, parts, part));
 }
 pub fn open_part(ctx: &egui::Context, name: &str, parts: &str, part: usize) {
     go_to(ctx, name, parts, part);
@@ -142,6 +148,9 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     let new: Vec<_> = ed.dropped.extract_if(.., |f| crate::ui::effect_files::is_effect(f)).collect();
     if !new.is_empty() {
         crate::ui::effect_files::add(ed, new);
+    }
+    if ui.rect_contains_pointer(all) && !ed.dropped.is_empty() {
+        yours::dropped(ed, TABS[open].0);
     }
     if !ed.over_tracks && ui.input(|i| !i.raw.hovered_files.is_empty()) {
         ring(ui.painter(), all, true);

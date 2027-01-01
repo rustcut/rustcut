@@ -51,8 +51,10 @@ impl State {
     /// How far the sound with this number is, 0 while it is on its way. Whoever shows it asks in every picture, or it falls silent.
     pub fn heard(&mut self, id: u64, now: i64) -> Option<f32> {
         let on = self.playing.as_ref().filter(|p| p.0 == id).map(|p| now as f32 / p.1.duration().max(1) as f32);
+        let on = on.or((self.wanted == Some(id)).then_some(0.0));
+        // also before it plays: it would fall silent in the moment it arrives
         self.shown |= on.is_some();
-        on.or((self.wanted == Some(id)).then_some(0.0))
+        on
     }
     /// how its wave looks, known once it was heard
     pub fn wave(&self, id: u64) -> Option<&Vec<u8>> {
@@ -685,6 +687,13 @@ mod tests {
         assert_eq!((ed.freesound.found.len(), ed.freesound.trouble.clone()), (25, None));
         let _ = std::fs::remove_file(cache_dir().join(format!("freesound-{}.heard", first + 3)));
         clear(&d);
+    }
+
+    #[test]
+    fn a_sound_that_is_waited_for_counts_as_shown() {
+        let mut s = State { wanted: Some(5), ..Default::default() };
+        assert_eq!((s.heard(4, 0), s.shown), (None, false));
+        assert_eq!((s.heard(5, 0), s.shown), (Some(0.0), true));
     }
 
     #[test]

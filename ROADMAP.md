@@ -365,7 +365,7 @@ These run on your PC. Models are downloaded only when you first use a tool.
 - [ ] VST3, CLAP and VST2 plugins for sound. *So far: CLAP, VST3 and VST2 plugins run in processes of their own, on tracks and clips. They are set as they were when the project was saved, and their values can have keys. Their own windows open too. Missing: a click in the list of plugins that uses one, the question about a stranger's project saying which plugins are not installed, and less memory for plugins that are missing and very late (32 of them on 8 tracks take 1 GB). Keys in their windows do not reach rustcut, and Linux needs X11 or XWayland for them.*
 
 **Library**
-- [ ] Local library for templates, stickers, sounds, music, LUTs, fonts and presets. *So far: all but music and stickers of your own. Stickers and sounds that others share stay in it once you took them.*
+- [x] Local library for templates, stickers, sounds, music, LUTs, fonts and presets. *Your own logos, stickers, music and sounds are under Yours in Elements and Sound: drop them there, or right click a file or a clip, Keep in the library.*
 - [x] Templates with slots, where you only drop in your own media
 - [ ] Free community packs, with the licence of each item shown. *So far: built, with five packs of our own in [packs/](packs/README.md). They are shown once the repository rustcut/packs is there.*
 

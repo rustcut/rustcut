@@ -237,13 +237,35 @@ fn is_right(file: &Path, size: u64, sum: &str) -> bool {
 
 /// A copy in a folder, under the first name that is free. One that is there already is not copied again.
 pub fn put_into(from: &Path, dir: &Path, name: &str, ending: &str) -> std::io::Result<PathBuf> {
+    static N: AtomicUsize = AtomicUsize::new(0);
     std::fs::create_dir_all(dir)?;
-    let bytes = std::fs::read(from)?;
-    let of = |i: usize| dir.join(if i == 1 { format!("{name}.{ending}") } else { format!("{name} {i}.{ending}") });
-    let to = (1..).map(of).find(|p| !p.exists() || std::fs::read(p).is_ok_and(|b| b == bytes)).unwrap();
-    if !to.exists() {
-        replace_file(&to, &bytes)?;
+    let dot = if ending.is_empty() { "" } else { "." };
+    let of = |i: usize| dir.join(if i == 1 { format!("{name}{dot}{ending}") } else { format!("{name} {i}{dot}{ending}") });
+    let (size, mut sum) = (std::fs::metadata(from)?.len(), None);
+    let mut same = |p: &Path| -> std::io::Result<bool> {
+        if std::fs::metadata(p)?.len() != size {
+            return Ok(false);
+        }
+        if sum.is_none() {
+            sum = Some(sha256(std::fs::File::open(from)?)?);
+        }
+        Ok(sum == Some(sha256(std::fs::File::open(p)?)?))
+    };
+    let to = (1..).map(of).find(|p| !p.exists() || same(p).unwrap_or(false)).unwrap();
+    if to.exists() {
+        return Ok(to);
     }
+    // they can be larger than the memory, and a half one must not have the name of a whole one
+    let part = dir.join(format!(".rustcut-{}-{}.part", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+    let copy = || {
+        // `fs::copy` would take along that the file is read-only, and Windows would never delete it
+        let (mut read, mut write) = (std::fs::File::open(from)?, std::fs::File::create_new(&part)?);
+        std::io::copy(&mut read, &mut write)?;
+        write.sync_all()?;
+        drop(write);
+        rename_file(&part, &to)
+    };
+    copy().inspect_err(|_| _ = std::fs::remove_file(&part))?;
     Ok(to)
 }
 

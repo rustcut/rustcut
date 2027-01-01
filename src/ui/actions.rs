@@ -31,6 +31,7 @@ pub enum Action {
     Paste,
     PasteSettings,
     MakeDefault,
+    KeepInLibrary,
     ChangeToolbar,
     PlayerWindow,
     Duplicate,
@@ -201,6 +202,7 @@ impl Action {
             Paste,
             PasteSettings,
             MakeDefault,
+            KeepInLibrary,
             ChangeToolbar,
             PlayerWindow,
             Duplicate,
@@ -380,6 +382,7 @@ impl Action {
             Action::Paste => ("Paste", "Ctrl+V"),
             Action::PasteSettings => ("Paste settings only", "Ctrl+Alt+V"),
             Action::MakeDefault => ("Default for new clips", ""),
+            Action::KeepInLibrary => ("Keep in the library", ""),
             Action::ChangeToolbar => ("Change the toolbar", ""),
             Action::PlayerWindow => ("Player in a window of its own", ""),
             Action::Duplicate => ("Duplicate", "Ctrl+D"),
@@ -542,6 +545,7 @@ impl Action {
             Action::PasteSettings => "attributes effects copy grade",
             Action::PlayerWindow => "second screen monitor float undock detach preview external",
             Action::ChangeToolbar => "customise buttons icons order timeline",
+            Action::KeepInLibrary => "save own sticker logo music sound reuse favourite favorite yours",
             Action::MakeDefault => "make this the default standard usual preset start values",
             Action::Duplicate => "clone",
             Action::SelectSameFile => "source media",
@@ -657,6 +661,7 @@ impl Editor {
             Action::PasteSettings => crate::ui::inspector::attributes::ask(self),
             Action::PlayerWindow => self.float_panel = Some(Panel::Player),
             Action::ChangeToolbar => crate::ui::timeline::change_toolbar(&self.ctx),
+            Action::KeepInLibrary => crate::ui::library::yours::keep_clips(self),
             Action::MakeDefault => crate::ui::inspector::attributes::ask_default(self),
             // `copy` would leave the clipboard as it is, and something else be pasted
             Action::Duplicate if self.selected().is_empty() => {}
@@ -1038,6 +1043,7 @@ impl Editor {
             | Action::BehindPeople
             | Action::MakeDefault
             | Action::MakeCompound => !self.sel.is_empty(),
+            Action::KeepInLibrary => crate::ui::library::yours::can_keep(self),
             Action::PutTakes | Action::NextTake | Action::PrevTake | Action::SpreadTakes => self.can_take(a),
             Action::Paste => self.clipboard.is_some() || !self.keys.clipboard.is_empty() || self.something_elsewhere(),
             Action::PasteSettings => self.clipboard.is_some() && !self.sel.is_empty(),

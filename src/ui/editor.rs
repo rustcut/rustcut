@@ -1057,7 +1057,7 @@ impl Editor {
     }
 
     /// Whoever takes a file from another computer by hand knows that computer.
-    fn chosen(&mut self, paths: &[PathBuf]) {
+    pub(super) fn chosen(&mut self, paths: &[PathBuf]) {
         paths.iter().filter_map(|p| away::computer(p)).for_each(|c| self.connect(&c));
     }
 

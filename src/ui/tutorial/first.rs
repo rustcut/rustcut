@@ -370,7 +370,7 @@ pub const PARTS: &[Part] = &[
                         text: "Speaking of sound, it's awfully quiet. How about some music? Open Sound.",
                         at: Spot::Tab("Sound"),
                         see: LIBRARY,
-                        until: Any(&[Within("Sound", "sound", 0), Has(Tune)]),
+                        until: Any(&[Within("Sound", "sound", 1), Has(Tune)]),
                         ..LINE
                     },
                     Line {
@@ -715,7 +715,7 @@ pub const PARTS: &[Part] = &[
                         text: "And a little love. Open Elements, then Emoji.",
                         at: Spot::Part("Emoji"),
                         see: LIBRARY,
-                        until: Any(&[Within("Elements", "elements", 2), Has(Heart)]),
+                        until: Any(&[Within("Elements", "elements", 3), Has(Heart)]),
                         ..LINE
                     },
                     Line { text: "Click the heart.", at: Spot::Named(HEART), lit: &[HEART], see: LIBRARY, until: Has(Heart), ..LINE },
