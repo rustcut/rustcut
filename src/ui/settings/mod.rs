@@ -139,6 +139,8 @@ pub struct Settings {
     pub mark: bool,
     /// what the last export used
     pub export: export::Choice,
+    /// what the last timeline for another editor used
+    pub exchange: crate::ui::exchange::Choice,
     /// what the last recording used
     pub record: record::Choice,
     pub prompter: prompter::Choice,
@@ -217,6 +219,7 @@ impl Default for Settings {
             discord: false,
             mark: false,
             export: Default::default(),
+            exchange: Default::default(),
             record: Default::default(),
             prompter: Default::default(),
             tools: Default::default(),
