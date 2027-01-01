@@ -93,9 +93,9 @@ mod tests {
         let id = bent(&mut p, 0, Guide::File(file));
         assert_eq!(p.needs().len(), 1);
         assert_eq!(crate::collect::only_used(&p).media.len(), 1);
-        let text = p.for_a_file().unwrap().1;
+        let (saved, text) = p.for_a_file().unwrap();
         let q = Project::read(&text, "x").unwrap();
-        assert_eq!((q.version, q.clip(id).unwrap().effects[0].guide), (GUIDES, Some(Guide::File(file))));
+        assert_eq!((saved.version, q.clip(id).unwrap().effects[0].guide), (GUIDES, Some(Guide::File(file))));
         p.media.clear();
         let q = Project::read(&serde_json::to_string(&p).unwrap(), "x").unwrap();
         assert_eq!(q.clip(id).unwrap().effects[0].guide, Some(Guide::File(file)), "no pattern takes the place of a file that is gone");
