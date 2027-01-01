@@ -5,7 +5,7 @@ use crate::model::*;
 use crate::ui::inspector::effects::targets;
 use crate::ui::inspector::row::{self, Num};
 use crate::ui::widgets::{self, CARD_NAME, Card, empty, grid, icon_at, icons, ring};
-use crate::ui::{Action, Editor, inspector_animation, theme};
+use crate::ui::{Action, Editor, fitting, inspector_animation, theme};
 use eframe::egui::{self, Color32, ColorImage, Painter, Rect, RichText, Sense, TextEdit, TextureHandle, Ui, pos2, vec2};
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
@@ -256,6 +256,7 @@ pub fn bar(ed: &mut Editor, ui: &mut Ui, ids: &BTreeSet<Id>) {
         return take_off(ed, ids);
     }
     settings(ed, ui, ids, Some(&w));
+    fitting::button(ed, ui, ids, Happens::Edit);
     ui.interact(all.with_max_x(cross.left()), ui.scope_id().with("edit name"), Sense::hover())
         .on_hover_text(t!("It's made of what you see below and in the tabs Animation and Speed. You can change all of it by hand"));
     ui.add_space(6.0);

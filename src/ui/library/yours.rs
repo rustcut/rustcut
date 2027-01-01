@@ -85,7 +85,7 @@ pub fn number(sha256: &str) -> u64 {
 }
 
 /// A name as every system takes it for a file.
-fn safe(name: &str) -> String {
+pub fn safe(name: &str) -> String {
     let bad = |c: char| c.is_control() || r#"/\:*?"<>|"#.contains(c);
     let s: String = name.chars().take(NAME).map(|c| if bad(c) { '_' } else { c }).collect();
     let s = s.trim().trim_end_matches(['.', ' ']);

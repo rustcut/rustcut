@@ -1,5 +1,6 @@
 mod cache;
 mod find;
+mod footage;
 #[cfg(test)]
 mod formats;
 mod frame;
@@ -33,6 +34,7 @@ pub use cache::*;
 #[cfg(feature = "testing")]
 pub use find::tests as coloured;
 pub use find::*;
+pub use footage::{Survey, survey};
 pub use frame::*;
 pub use hardware::*;
 #[cfg(feature = "testing")]

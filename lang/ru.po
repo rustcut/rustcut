@@ -34,6 +34,45 @@ msgstr "клипа уже нет"
 msgid "these clips are silent, or too short to measure"
 msgstr "в этих клипах тишина или они слишком короткие, чтобы измерить громкость"
 
+# ---------- audio/made.rs ----------
+
+msgid "Whoosh"
+msgstr "Вжух"
+
+msgid "Quick whoosh"
+msgstr "Быстрый вжух"
+
+msgid "Deep whoosh"
+msgstr "Низкий вжух"
+
+msgid "Hit"
+msgstr "Удар"
+
+msgid "Deep hit"
+msgstr "Низкий удар"
+
+msgid "Soft hit"
+msgstr "Мягкий удар"
+
+msgid "Riser"
+msgstr "Нарастание"
+
+msgid "Long riser"
+msgstr "Долгое нарастание"
+
+msgid "Click"
+msgstr "Клик"
+
+msgid "Key"
+msgstr "Клавиша"
+
+msgctxt "speech"
+msgid "Pop"
+msgstr "Крупнее"
+
+msgid "Pop"
+msgstr "Хлопок"
+
 # ---------- audio/pcm.rs ----------
 
 msgid "this timeline is longer than a day"
@@ -1221,6 +1260,9 @@ msgstr "Хайлайт"
 msgid "Highlights"
 msgstr "Света"
 
+msgid "Rough cut"
+msgstr "Черновой монтаж"
+
 # ---------- media/find/mod.rs ----------
 
 msgid "The part of rustcut that finds footage does not work here"
@@ -1368,13 +1410,6 @@ msgstr "Приближение"
 
 msgid "Zoom out"
 msgstr "Отдаление"
-
-msgctxt "speech"
-msgid "Pop"
-msgstr "Крупнее"
-
-msgid "Pop"
-msgstr "Хлопок"
 
 msgid "Slam"
 msgstr "Удар"
@@ -2985,9 +3020,6 @@ msgstr "Подсветка мыши"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
 msgstr "курсор клик указатель кольцо круг пятно урок обучение запись экрана мышка"
-
-msgid "Click"
-msgstr "Клик"
 
 msgid "Ring"
 msgstr "Кольцо"
@@ -4808,6 +4840,14 @@ msgstr "в новом файле нет звука"
 
 msgid "a compound clip can't be a take"
 msgstr "составной клип не может быть дублем"
+
+# ---------- model/rough.rs ----------
+
+msgid "Nothing in this footage can be used: it is black or too short"
+msgstr "В этом материале нечего взять: он чёрный или слишком короткий"
+
+msgid "Every shot in this footage is shorter than a beat of the song"
+msgstr "Все планы в этом материале короче одного бита песни"
 
 # ---------- model/shape.rs ----------
 
@@ -7260,6 +7300,12 @@ msgstr "Найти похожие моменты"
 msgid "Find highlights"
 msgstr "Найти хайлайты"
 
+msgid "Make a rough cut"
+msgstr "Собрать черновой монтаж"
+
+msgid "Add a fitting sound"
+msgstr "Подобрать звук"
+
 msgid "Trim start to playhead"
 msgstr "Подрезать начало до плейхеда"
 
@@ -7712,6 +7758,12 @@ msgstr "похожие такие же кадры планы картинка е
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "смена сцены планы кадры склейки монтаж готовое видео автоматически найти разделить"
+
+msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+msgstr "черновой монтаж черновик автоматически авто ии песня музыка бит первый собрать материал клипы шортс рилс нарезка шаблон"
+
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching"
+msgstr "звуковой эффект вжух свист удар бум нарастание райзер клик щелчок хлопок подобрать подходящий"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
 msgstr "хайлайты лучшие моменты стрим запись твич шортс короткие клипы рилс тикток вертикальные громко смешно авто нарезка"
@@ -9942,6 +9994,65 @@ msgstr "Следующее место на таймлайне"
 
 msgid "Show the file in the library"
 msgstr "Показать файл в библиотеке"
+
+# ---------- ui/fitting.rs ----------
+
+msgid "Select a clip with a transition, an edit or an animation first"
+msgstr "Сначала выберите клип с переходом, эдитом или анимацией"
+
+msgid "The clip has changed in the meantime, try again"
+msgstr "Клип тем временем изменился, попробуйте ещё раз"
+
+msgid "The sound is there and ends at that moment"
+msgstr "Звук добавлен и кончается в этот момент"
+
+msgid "The sound is there, its loudest moment is where it happens"
+msgstr "Звук добавлен, его самое громкое место попадает точно в момент"
+
+msgid "Add a sound"
+msgstr "Добавить звук"
+
+msgid "Sounds that suit it, out of those you have"
+msgstr "Подходящие звуки из тех, что у вас есть"
+
+msgid "The cut"
+msgstr "Склейка"
+
+msgid "For: {}"
+msgstr "Для чего: {}"
+
+msgid "The song gets loud here: a riser before it and a hit on it belong together."
+msgstr "Здесь песня становится громкой: хорошо подойдут нарастание до этого места и удар прямо на нём."
+
+msgid "None of your own sounds suits it. These are made by rustcut and free to use."
+msgstr "Среди ваших звуков подходящих нет. Эти сделаны в rustcut, их можно брать свободно."
+
+msgid "Listening to your sounds"
+msgstr "Слушаю ваши звуки"
+
+msgid "Search freesound.org for \"{word}\""
+msgstr "Искать «{word}» на freesound.org"
+
+msgid "Opens the search in the library, with this word in it"
+msgstr "Откроет поиск в библиотеке с этим словом"
+
+msgid "Add {name}"
+msgstr "Добавить: {name}"
+
+msgid "Play it with the picture"
+msgstr "Прослушать вместе с картинкой"
+
+msgid "In this project"
+msgstr "В этом проекте"
+
+msgid "Yours, in the library"
+msgstr "Ваш, из библиотеки"
+
+msgid "Made by rustcut"
+msgstr "Сделан в rustcut"
+
+msgid "Puts it on a sound track, so that it is at its loudest when it happens"
+msgstr "Кладёт его на звуковую дорожку так, чтобы самое громкое место попало в нужный момент"
 
 # ---------- ui/fonts.rs ----------
 
@@ -14421,6 +14532,9 @@ msgstr "Первое видео задаёт размер и частоту ка
 msgid "Choose files on this computer"
 msgstr "Выбрать файлы на этом компьютере"
 
+msgid "rustcut picks the good parts and puts them on the beat of a song"
+msgstr "rustcut выберет удачные места и разложит их по битам песни"
+
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
@@ -14850,6 +14964,170 @@ msgstr "В выделенном отрезке звучит несколько �
 
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "Здесь нет пробела. Щёлкните правой кнопкой по промежутку между двумя клипами или выделите часть, где должно быть тихо"
+
+# ---------- ui/rough.rs ----------
+
+msgid "None of these files can be read"
+msgstr "Ни один из этих файлов не читается"
+
+msgid "This song can't be read, so the cut goes without it"
+msgstr "Эта песня не читается, монтаж будет без неё"
+
+msgid "Stop looking through the footage"
+msgstr "Прекратить просмотр материала"
+
+msgid "Rough cut {percent}%"
+msgstr "Черновик {percent}%"
+
+msgid "The rough cut is ready"
+msgstr "Черновой монтаж готов"
+
+msgid "Looking through the footage"
+msgstr "Просматриваю материал"
+
+msgid "Bring in the videos and photos first. Then rustcut picks the good parts and puts them on the beat of a song."
+msgstr "Сначала добавьте видео и фото. Потом rustcut выберет удачные места и разложит их по битам песни."
+
+msgid "Footage"
+msgstr "Материал"
+
+msgid "Everything in the library"
+msgstr "Всё из библиотеки"
+
+msgid "The chosen files: {}"
+msgstr "Выбранные файлы: {}"
+
+msgid "Videos: {} ({})"
+msgstr "Видео: {} ({})"
+
+msgid "Photos: {photos}"
+msgstr "Фото: {photos}"
+
+msgid "Missing, left out: {gone}"
+msgstr "Не найдены и пропущены: {gone}"
+
+msgid "Song"
+msgstr "Песня"
+
+msgid "No song"
+msgstr "Без песни"
+
+msgid "Import a song"
+msgstr "Импортировать песню"
+
+msgid "Calm"
+msgstr "Спокойно"
+
+msgid "Lively"
+msgstr "Живо"
+
+msgid "Long shots and soft transitions, for travel, family and nature"
+msgstr "Длинные планы и мягкие переходы: путешествия, семья, природа"
+
+msgid "A cut every second or two and a zoom now and then, for nearly everything"
+msgstr "Склейка каждые секунду-две, иногда зум: подходит почти для всего"
+
+msgid "Quick cuts, shakes and fast transitions, for games, sports and edits"
+msgstr "Частые склейки, тряска и быстрые переходы: игры, спорт, эдиты"
+
+msgid "Whole song"
+msgstr "Вся песня"
+
+msgid "All good parts"
+msgstr "Всё удачное"
+
+msgid "Other"
+msgstr "Другая"
+
+msgid "Shape of the video"
+msgstr "Форма видео"
+
+msgid "Sound of the footage"
+msgstr "Звук материала"
+
+msgid "Quiet"
+msgstr "Тихо"
+
+msgid "Just audible under the song"
+msgstr "Едва слышен под песней"
+
+msgid "Unchanged"
+msgstr "Без изменений"
+
+msgid "For footage in which somebody speaks"
+msgstr "Для материала, где говорят"
+
+msgid "Sentences stay whole, and the song gets quieter while somebody speaks"
+msgstr "Фразы остаются целыми, а песня под речью становится тише"
+
+msgid "Recognise the speech of the files first and sentences stay whole"
+msgstr "Сначала распознайте речь в файлах, и фразы останутся целыми"
+
+msgid "It measures movement, sharpness, shaking and how loud the song is. It doesn't understand what a picture shows, so look at the result. It comes on a timeline of its own, nothing else changes."
+msgstr "Он измеряет движение, резкость, тряску и громкость песни. Что на картинке, он не понимает, так что просмотрите результат. Монтаж появится на отдельном таймлайне, остальное не изменится."
+
+msgid "Too dark"
+msgstr "Слишком темно"
+
+msgid "Blurred"
+msgstr "Не в фокусе"
+
+msgid "Shaking"
+msgstr "Трясётся"
+
+msgid "Nothing moves"
+msgstr "Ничего не движется"
+
+msgid "Twice the same"
+msgstr "Повторы"
+
+msgid "Too short"
+msgstr "Слишком коротко"
+
+msgid "1 shot, {secs}"
+msgstr "1 план, {secs}"
+
+msgid "{n} shots, {secs}"
+msgstr "{n} {n|план|плана|планов}, {secs}"
+
+msgid "Without a song, so the cuts go by time."
+msgstr "Песни нет, поэтому склейки идут по времени."
+
+msgid "Every cut is on a beat. The liveliest shot is at {}, where the song gets loud."
+msgstr "Каждая склейка на бите. Самый живой план стоит на {}, где песня становится громкой."
+
+msgid "Every cut is on a beat."
+msgstr "Каждая склейка на бите."
+
+msgid "This song has no steady beat, so the cuts go by time."
+msgstr "У этой песни нет ровного бита, поэтому склейки идут по времени."
+
+msgid "The good parts only last for {}. More footage makes it longer."
+msgstr "Удачных мест хватило только на {}. Добавьте материала, и будет длиннее."
+
+msgid "Left out"
+msgstr "Не вошло"
+
+msgid "Use it all the same"
+msgstr "Всё равно брать"
+
+msgid "Everything on the timeline can be changed as usual."
+msgstr "На таймлайне всё можно менять как обычно."
+
+msgid "Another one"
+msgstr "Другой вариант"
+
+msgid "The same wishes, other shots. This one stays"
+msgstr "Пожелания те же, планы другие. Этот вариант останется"
+
+msgid "Other wishes"
+msgstr "Другие пожелания"
+
+msgid "Keep only this one"
+msgstr "Оставить только этот"
+
+msgid "Removes the other rough cuts of this list"
+msgstr "Удалит остальные варианты из этого списка"
 
 # ---------- ui/saved.rs ----------
 
@@ -16644,9 +16922,6 @@ msgid "Cut {n} and beep {beeps}"
 msgstr "Вырезать {n}, запикать {beeps}"
 
 # ---------- ui/transport.rs ----------
-
-msgid "Shape of the video"
-msgstr "Форма видео"
 
 msgid "Less sharp during playback, to keep up"
 msgstr "При воспроизведении менее чётко, чтобы успевать"

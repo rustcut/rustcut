@@ -55,7 +55,7 @@ struct Fit {
 }
 
 /// below this no beat is taken
-const SURE: f32 = 0.5;
+pub const SURE: f32 = 0.5;
 
 /// the sound of a whole file, waits until it is decoded
 fn whole(bank: &Bank, p: &Project, m: &Media, sound: u8) -> Option<Arc<Pcm>> {

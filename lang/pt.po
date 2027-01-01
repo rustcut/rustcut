@@ -33,6 +33,45 @@ msgstr "o clipe não existe mais"
 msgid "these clips are silent, or too short to measure"
 msgstr "estes clipes estão sem som ou são curtos demais para medir"
 
+# ---------- audio/made.rs ----------
+
+msgid "Whoosh"
+msgstr "Whoosh"
+
+msgid "Quick whoosh"
+msgstr "Whoosh rápido"
+
+msgid "Deep whoosh"
+msgstr "Whoosh grave"
+
+msgid "Hit"
+msgstr "Pancada"
+
+msgid "Deep hit"
+msgstr "Pancada grave"
+
+msgid "Soft hit"
+msgstr "Pancada suave"
+
+msgid "Riser"
+msgstr "Riser"
+
+msgid "Long riser"
+msgstr "Riser longo"
+
+msgid "Click"
+msgstr "Clique"
+
+msgid "Key"
+msgstr "Tecla"
+
+msgctxt "speech"
+msgid "Pop"
+msgstr "Destacar"
+
+msgid "Pop"
+msgstr "Pop"
+
 # ---------- audio/pcm.rs ----------
 
 msgid "this timeline is longer than a day"
@@ -1002,10 +1041,10 @@ msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Stem Fission, da Meta, arquivo 2 de 2"
 
 msgid "SigLIP 2, by Google"
-msgstr ""
+msgstr "SigLIP 2, do Google"
 
 msgid "Finds footage by describing what is in it"
-msgstr ""
+msgstr "Acha material pela descrição do que aparece"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "Outra janela do rustcut já está baixando"
@@ -1220,10 +1259,13 @@ msgstr "Destaque"
 msgid "Highlights"
 msgstr "Realces"
 
+msgid "Rough cut"
+msgstr "Corte bruto"
+
 # ---------- media/find/mod.rs ----------
 
 msgid "The part of rustcut that finds footage does not work here"
-msgstr ""
+msgstr "A parte do rustcut que procura no material não funciona aqui"
 
 msgid "{} could not be read"
 msgstr "não foi possível ler {}"
@@ -1367,13 +1409,6 @@ msgstr "Aproximar"
 
 msgid "Zoom out"
 msgstr "Afastar"
-
-msgctxt "speech"
-msgid "Pop"
-msgstr "Destacar"
-
-msgid "Pop"
-msgstr "Pop"
 
 msgid "Slam"
 msgstr "Pancada"
@@ -2984,9 +3019,6 @@ msgstr "Destacar o mouse"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
 msgstr "cursor clique ponteiro anel círculo foco tutorial gravação de tela"
-
-msgid "Click"
-msgstr "Clique"
 
 msgid "Ring"
 msgstr "Anel"
@@ -4806,6 +4838,14 @@ msgstr "o novo arquivo não tem som"
 
 msgid "a compound clip can't be a take"
 msgstr "um clipe composto não pode ser um take"
+
+# ---------- model/rough.rs ----------
+
+msgid "Nothing in this footage can be used: it is black or too short"
+msgstr "Nada deste material serve: está preto ou é curto demais"
+
+msgid "Every shot in this footage is shorter than a beat of the song"
+msgstr "Todos os planos deste material são mais curtos que uma batida da música"
 
 # ---------- model/shape.rs ----------
 
@@ -7249,13 +7289,19 @@ msgid "Split at scene changes"
 msgstr "Dividir nas mudanças de cena"
 
 msgid "Find footage by describing it"
-msgstr ""
+msgstr "Achar material descrevendo"
 
 msgid "Find footage like this"
-msgstr ""
+msgstr "Achar material como este"
 
 msgid "Find highlights"
 msgstr "Achar destaques"
+
+msgid "Make a rough cut"
+msgstr "Fazer um corte bruto"
+
+msgid "Add a fitting sound"
+msgstr "Adicionar um som que combine"
 
 msgid "Trim start to playhead"
 msgstr "Aparar o início até a agulha"
@@ -7702,13 +7748,19 @@ msgid "cut slice scissors add edit"
 msgstr "cortar fatiar tesoura adicionar edição"
 
 msgid "describe seen content visual media intelligence intellisearch ai smart scene"
-msgstr ""
+msgstr "descrever visto conteúdo visual mídia inteligência intellisearch ia cena inteligente"
 
 msgid "similar shots same looks alike more picture visual search ai"
-msgstr ""
+msgstr "planos parecidos semelhantes mesmo visual mais imagem busca visual ia"
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "detecção de cenas tomadas detectar corte vídeo pronto automático"
+
+msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+msgstr "corte bruto rough cut montagem automático auto edit ia música batida primeiro rascunho montar material clipes shorts reels modelo"
+
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching"
+msgstr "efeito sonoro sfx whoosh swoosh pancada impacto boom riser clique pop sugerir combinar"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
 msgstr "destaques highlights melhores momentos live stream vod twitch shorts cortes clipes reels tiktok vertical alto engraçado automático ia"
@@ -9836,91 +9888,91 @@ msgstr "{name} agora é mais curto, e {n} clipes passam do final dele"
 # ---------- ui/find_footage.rs ----------
 
 msgid "Car at night"
-msgstr ""
+msgstr "Carro à noite"
 
 msgid "Somebody laughing"
-msgstr ""
+msgstr "Alguém rindo"
 
 msgid "The sea from above"
-msgstr ""
+msgstr "O mar visto de cima"
 
 msgid "A dog in the snow"
-msgstr ""
+msgstr "Um cachorro na neve"
 
 msgid "Select a video or picture first, or move the playhead over one"
-msgstr ""
+msgstr "Selecione primeiro um vídeo ou imagem, ou coloque a agulha sobre um"
 
 msgid "Import videos or pictures first"
-msgstr ""
+msgstr "Importe vídeos ou imagens primeiro"
 
 msgid "Then describe the moment you look for"
-msgstr ""
+msgstr "Depois descreva o momento que procura"
 
 msgid "Back to the files"
-msgstr ""
+msgstr "Voltar aos arquivos"
 
 msgid "Like this picture"
-msgstr ""
+msgstr "Como esta imagem"
 
 msgid "Describe something instead"
-msgstr ""
+msgstr "Descrever algo"
 
 msgid "Describe what you look for"
-msgstr ""
+msgstr "Descreva o que você procura"
 
 msgid "Find moments by what is seen in them"
-msgstr ""
+msgstr "Ache momentos pelo que aparece neles"
 
 msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
-msgstr ""
+msgstr "Digite “carro à noite”, no seu idioma, e aparecem os momentos que mais se parecem."
 
 msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
-msgstr ""
+msgstr "Para isso seus vídeos e imagens são analisados uma vez, em segundo plano: uma hora de vídeo em cinco a dez minutos num notebook. Pausa enquanto algo toca ou é exportado."
 
 msgid "Nothing of your footage leaves this computer."
-msgstr ""
+msgstr "Nada do seu material sai deste computador."
 
 msgid "Look through the files"
-msgstr ""
+msgstr "Analisar os arquivos"
 
 msgid "Go on looking through the files"
-msgstr ""
+msgstr "Continuar analisando os arquivos"
 
 msgid "Pause looking through the files"
-msgstr ""
+msgstr "Pausar a análise dos arquivos"
 
 msgid "Paused at file {n} of {all}"
-msgstr ""
+msgstr "Pausado no arquivo {n} de {all}"
 
 msgid "File {n} of {all}, waits until the computer is free"
-msgstr ""
+msgstr "Arquivo {n} de {all}, espera o computador ficar livre"
 
 msgid "Looking through file {n} of {all}, {} left"
-msgstr ""
+msgstr "Analisando o arquivo {n} de {all}, faltam {}"
 
 msgid "Looking through file {n} of {all}"
-msgstr ""
+msgstr "Analisando o arquivo {n} de {all}"
 
 msgid "What is done can be found already. You can go on working meanwhile"
-msgstr ""
+msgstr "O que já foi analisado já pode ser encontrado. Enquanto isso você pode continuar trabalhando"
 
 msgid "Could not be read: {names}"
-msgstr ""
+msgstr "Não foi possível ler: {names}"
 
 msgid "For example"
-msgstr ""
+msgstr "Por exemplo"
 
 msgid "Nothing has been looked through yet"
-msgstr ""
+msgstr "Nada foi analisado ainda"
 
 msgid "The first moments show up here soon"
-msgstr ""
+msgstr "Os primeiros momentos já vão aparecer aqui"
 
 msgid "The closest there is"
-msgstr ""
+msgstr "O mais próximo que há"
 
 msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
-msgstr ""
+msgstr "O melhor vem primeiro. Se nada nos seus arquivos servir, ainda assim aparece o que chega mais perto"
 
 msgid "Add at the playhead"
 msgstr "Adicionar na agulha"
@@ -9932,13 +9984,72 @@ msgid "Add to timeline"
 msgstr "Adicionar à linha do tempo"
 
 msgid "More like this"
-msgstr ""
+msgstr "Mais como este"
 
 msgid "Next use on the timeline"
 msgstr "Próximo uso na linha do tempo"
 
 msgid "Show the file in the library"
-msgstr ""
+msgstr "Mostrar o arquivo na biblioteca"
+
+# ---------- ui/fitting.rs ----------
+
+msgid "Select a clip with a transition, an edit or an animation first"
+msgstr "Selecione primeiro um clipe com transição, edit ou animação"
+
+msgid "The clip has changed in the meantime, try again"
+msgstr "O clipe mudou nesse meio-tempo, tente de novo"
+
+msgid "The sound is there and ends at that moment"
+msgstr "O som foi colocado e termina naquele momento"
+
+msgid "The sound is there, its loudest moment is where it happens"
+msgstr "O som foi colocado, o ponto mais alto cai bem onde acontece"
+
+msgid "Add a sound"
+msgstr "Adicionar um som"
+
+msgid "Sounds that suit it, out of those you have"
+msgstr "Sons que combinam, entre os que você tem"
+
+msgid "The cut"
+msgstr "O corte"
+
+msgid "For: {}"
+msgstr "Para: {}"
+
+msgid "The song gets loud here: a riser before it and a hit on it belong together."
+msgstr "A música cresce aqui: um riser antes e uma pancada em cima combinam."
+
+msgid "None of your own sounds suits it. These are made by rustcut and free to use."
+msgstr "Nenhum dos seus sons combina. Estes são feitos pelo rustcut e de uso livre."
+
+msgid "Listening to your sounds"
+msgstr "Ouvindo seus sons"
+
+msgid "Search freesound.org for \"{word}\""
+msgstr "Buscar “{word}” no freesound.org"
+
+msgid "Opens the search in the library, with this word in it"
+msgstr "Abre a busca na biblioteca com esta palavra"
+
+msgid "Add {name}"
+msgstr "Adicionar {name}"
+
+msgid "Play it with the picture"
+msgstr "Tocar com a imagem"
+
+msgid "In this project"
+msgstr "Neste projeto"
+
+msgid "Yours, in the library"
+msgstr "Seu, na biblioteca"
+
+msgid "Made by rustcut"
+msgstr "Feito pelo rustcut"
+
+msgid "Puts it on a sound track, so that it is at its loudest when it happens"
+msgstr "Coloca numa faixa de som, para o ponto mais alto cair bem na hora"
 
 # ---------- ui/fonts.rs ----------
 
@@ -14418,6 +14529,9 @@ msgstr "O primeiro vídeo define o tamanho e a taxa de quadros"
 msgid "Choose files on this computer"
 msgstr "Escolher arquivos neste computador"
 
+msgid "rustcut picks the good parts and puts them on the beat of a song"
+msgstr "O rustcut escolhe as partes boas e coloca na batida de uma música"
+
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
@@ -14848,6 +14962,170 @@ msgstr "Várias faixas têm som no trecho marcado. Selecione o clipe com a voz p
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "Não há espaço vazio aqui. Clique com o botão direito em um espaço entre dois clipes ou marque a parte que deve ficar em silêncio"
 
+# ---------- ui/rough.rs ----------
+
+msgid "None of these files can be read"
+msgstr "Nenhum destes arquivos pode ser lido"
+
+msgid "This song can't be read, so the cut goes without it"
+msgstr "Não dá para ler esta música, então o corte vai sem ela"
+
+msgid "Stop looking through the footage"
+msgstr "Parar de analisar o material"
+
+msgid "Rough cut {percent}%"
+msgstr "Corte bruto {percent}%"
+
+msgid "The rough cut is ready"
+msgstr "O corte bruto está pronto"
+
+msgid "Looking through the footage"
+msgstr "Analisando o material"
+
+msgid "Bring in the videos and photos first. Then rustcut picks the good parts and puts them on the beat of a song."
+msgstr "Primeiro traga os vídeos e as fotos. Depois o rustcut escolhe as partes boas e coloca na batida de uma música."
+
+msgid "Footage"
+msgstr "Material"
+
+msgid "Everything in the library"
+msgstr "Tudo da biblioteca"
+
+msgid "The chosen files: {}"
+msgstr "Os arquivos escolhidos: {}"
+
+msgid "Videos: {} ({})"
+msgstr "Vídeos: {} ({})"
+
+msgid "Photos: {photos}"
+msgstr "Fotos: {photos}"
+
+msgid "Missing, left out: {gone}"
+msgstr "Faltando, ficaram de fora: {gone}"
+
+msgid "Song"
+msgstr "Música"
+
+msgid "No song"
+msgstr "Sem música"
+
+msgid "Import a song"
+msgstr "Importar uma música"
+
+msgid "Calm"
+msgstr "Calmo"
+
+msgid "Lively"
+msgstr "Animado"
+
+msgid "Long shots and soft transitions, for travel, family and nature"
+msgstr "Planos longos e transições suaves, para viagem, família e natureza"
+
+msgid "A cut every second or two and a zoom now and then, for nearly everything"
+msgstr "Um corte a cada um ou dois segundos e um zoom de vez em quando, para quase tudo"
+
+msgid "Quick cuts, shakes and fast transitions, for games, sports and edits"
+msgstr "Cortes rápidos, tremores e transições velozes, para jogos, esportes e edits"
+
+msgid "Whole song"
+msgstr "Música inteira"
+
+msgid "All good parts"
+msgstr "Tudo que é bom"
+
+msgid "Other"
+msgstr "Outra"
+
+msgid "Shape of the video"
+msgstr "Formato do vídeo"
+
+msgid "Sound of the footage"
+msgstr "Som do material"
+
+msgid "Quiet"
+msgstr "Baixo"
+
+msgid "Just audible under the song"
+msgstr "Quase não se ouve sob a música"
+
+msgid "Unchanged"
+msgstr "Sem mudança"
+
+msgid "For footage in which somebody speaks"
+msgstr "Para material em que alguém fala"
+
+msgid "Sentences stay whole, and the song gets quieter while somebody speaks"
+msgstr "As frases ficam inteiras, e a música abaixa enquanto alguém fala"
+
+msgid "Recognise the speech of the files first and sentences stay whole"
+msgstr "Reconheça primeiro a fala dos arquivos e as frases ficam inteiras"
+
+msgid "It measures movement, sharpness, shaking and how loud the song is. It doesn't understand what a picture shows, so look at the result. It comes on a timeline of its own, nothing else changes."
+msgstr "Ele mede movimento, nitidez, tremor e o volume da música. Não entende o que a imagem mostra, então confira o resultado. Vem numa linha do tempo própria, nada mais muda."
+
+msgid "Too dark"
+msgstr "Escuro demais"
+
+msgid "Blurred"
+msgstr "Desfocado"
+
+msgid "Shaking"
+msgstr "Tremido"
+
+msgid "Nothing moves"
+msgstr "Nada se mexe"
+
+msgid "Twice the same"
+msgstr "Repetido"
+
+msgid "Too short"
+msgstr "Curto demais"
+
+msgid "1 shot, {secs}"
+msgstr "1 plano, {secs}"
+
+msgid "{n} shots, {secs}"
+msgstr "{n} {n|plano|planos}, {secs}"
+
+msgid "Without a song, so the cuts go by time."
+msgstr "Sem música, então os cortes seguem o tempo."
+
+msgid "Every cut is on a beat. The liveliest shot is at {}, where the song gets loud."
+msgstr "Todo corte cai numa batida. O plano mais animado está em {}, onde a música cresce."
+
+msgid "Every cut is on a beat."
+msgstr "Todo corte cai numa batida."
+
+msgid "This song has no steady beat, so the cuts go by time."
+msgstr "Esta música não tem batida firme, então os cortes seguem o tempo."
+
+msgid "The good parts only last for {}. More footage makes it longer."
+msgstr "As partes boas só dão {}. Com mais material fica mais longo."
+
+msgid "Left out"
+msgstr "De fora"
+
+msgid "Use it all the same"
+msgstr "Usar mesmo assim"
+
+msgid "Everything on the timeline can be changed as usual."
+msgstr "Tudo na linha do tempo pode ser mudado como sempre."
+
+msgid "Another one"
+msgstr "Outra versão"
+
+msgid "The same wishes, other shots. This one stays"
+msgstr "Os mesmos pedidos, outros planos. Esta fica"
+
+msgid "Other wishes"
+msgstr "Outros pedidos"
+
+msgid "Keep only this one"
+msgstr "Ficar só com esta"
+
+msgid "Removes the other rough cuts of this list"
+msgstr "Remove os outros cortes brutos desta lista"
+
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -14953,7 +15231,7 @@ msgid "Said in your files"
 msgstr "Dito nos seus arquivos"
 
 msgid "Seen in your files, the closest there is"
-msgstr ""
+msgstr "Visto nos seus arquivos, o mais próximo que há"
 
 msgid "Not here? On the internet"
 msgstr "Não está aqui? Na internet"
@@ -15139,7 +15417,7 @@ msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "Cima e baixo para escolher, Enter para executar, Tab para o próximo grupo"
 
 msgid "Find moments by describing what is seen in them"
-msgstr ""
+msgstr "Ache momentos descrevendo o que aparece neles"
 
 msgid "{n} more"
 msgstr "mais {n}"
@@ -15357,13 +15635,13 @@ msgid "None yet"
 msgstr "Nenhum ainda"
 
 msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
-msgstr ""
+msgstr "Os vídeos e imagens de um projeto são analisados uma vez, em segundo plano, e podem ser achados descrevendo o que aparece. Nada sai deste computador"
 
 msgid "Look through footage"
-msgstr ""
+msgstr "Analisar o material"
 
 msgid "Set up"
-msgstr ""
+msgstr "Configurar"
 
 msgid "Speech and spelling"
 msgstr "Fala e ortografia"
@@ -16641,9 +16919,6 @@ msgid "Cut {n} and beep {beeps}"
 msgstr "Cortar {n} e bipar {beeps}"
 
 # ---------- ui/transport.rs ----------
-
-msgid "Shape of the video"
-msgstr "Formato do vídeo"
 
 msgid "Less sharp during playback, to keep up"
 msgstr "Menos nítido na reprodução, para acompanhar"

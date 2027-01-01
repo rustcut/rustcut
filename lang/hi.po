@@ -33,6 +33,45 @@ msgstr "क्लिप अब नहीं है"
 msgid "these clips are silent, or too short to measure"
 msgstr "ये क्लिप साइलेंट हैं, या नापने के लिए बहुत छोटी हैं"
 
+# ---------- audio/made.rs ----------
+
+msgid "Whoosh"
+msgstr "व्हूश"
+
+msgid "Quick whoosh"
+msgstr "तेज़ व्हूश"
+
+msgid "Deep whoosh"
+msgstr "गहरा व्हूश"
+
+msgid "Hit"
+msgstr "हिट"
+
+msgid "Deep hit"
+msgstr "गहरी हिट"
+
+msgid "Soft hit"
+msgstr "हल्की हिट"
+
+msgid "Riser"
+msgstr "राइज़र"
+
+msgid "Long riser"
+msgstr "लंबा राइज़र"
+
+msgid "Click"
+msgstr "क्लिक"
+
+msgid "Key"
+msgstr "की क्लिक"
+
+msgctxt "speech"
+msgid "Pop"
+msgstr "बड़ा"
+
+msgid "Pop"
+msgstr "पॉप"
+
 # ---------- audio/pcm.rs ----------
 
 msgid "this timeline is longer than a day"
@@ -1002,10 +1041,10 @@ msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Meta का Stem Fission, फ़ाइल 2/2"
 
 msgid "SigLIP 2, by Google"
-msgstr ""
+msgstr "Google का SigLIP 2"
 
 msgid "Finds footage by describing what is in it"
-msgstr ""
+msgstr "फ़ुटेज में क्या है, यह बताकर उसे खोजता है"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "rustcut की एक और विंडो इसे पहले से डाउनलोड कर रही है"
@@ -1220,10 +1259,13 @@ msgstr "हाइलाइट"
 msgid "Highlights"
 msgstr "हाइलाइट"
 
+msgid "Rough cut"
+msgstr "रफ़ कट"
+
 # ---------- media/find/mod.rs ----------
 
 msgid "The part of rustcut that finds footage does not work here"
-msgstr ""
+msgstr "rustcut का फ़ुटेज खोजने वाला हिस्सा यहाँ काम नहीं करता"
 
 msgid "{} could not be read"
 msgstr "{} पढ़ी नहीं जा सकी"
@@ -1367,13 +1409,6 @@ msgstr "ज़ूम इन"
 
 msgid "Zoom out"
 msgstr "ज़ूम आउट"
-
-msgctxt "speech"
-msgid "Pop"
-msgstr "बड़ा"
-
-msgid "Pop"
-msgstr "पॉप"
 
 msgid "Slam"
 msgstr "स्लैम"
@@ -2984,9 +3019,6 @@ msgstr "माउस हाइलाइट"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
 msgstr "कर्सर क्लिक पॉइंटर रिंग गोला स्पॉट ट्यूटोरियल स्क्रीन रिकॉर्डिंग"
-
-msgid "Click"
-msgstr "क्लिक"
 
 msgid "Ring"
 msgstr "रिंग"
@@ -4806,6 +4838,14 @@ msgstr "नई फ़ाइल में आवाज़ नहीं है"
 
 msgid "a compound clip can't be a take"
 msgstr "कंपाउंड क्लिप टेक नहीं बन सकती"
+
+# ---------- model/rough.rs ----------
+
+msgid "Nothing in this footage can be used: it is black or too short"
+msgstr "इस फ़ुटेज में काम का कुछ नहीं: यह काला है या बहुत छोटा"
+
+msgid "Every shot in this footage is shorter than a beat of the song"
+msgstr "इस फ़ुटेज का हर शॉट गाने की एक बीट से छोटा है"
 
 # ---------- model/shape.rs ----------
 
@@ -7249,13 +7289,19 @@ msgid "Split at scene changes"
 msgstr "सीन बदलने पर स्प्लिट करें"
 
 msgid "Find footage by describing it"
-msgstr ""
+msgstr "बताकर फ़ुटेज खोजें"
 
 msgid "Find footage like this"
-msgstr ""
+msgstr "ऐसा ही फ़ुटेज खोजें"
 
 msgid "Find highlights"
 msgstr "हाइलाइट खोजें"
+
+msgid "Make a rough cut"
+msgstr "रफ़ कट बनाएँ"
+
+msgid "Add a fitting sound"
+msgstr "मिलता-जुलता साउंड जोड़ें"
 
 msgid "Trim start to playhead"
 msgstr "शुरुआत प्लेहेड तक ट्रिम करें"
@@ -7702,13 +7748,19 @@ msgid "cut slice scissors add edit"
 msgstr "कट स्लाइस कैंची ऐड एडिट काटना"
 
 msgid "describe seen content visual media intelligence intellisearch ai smart scene"
-msgstr ""
+msgstr "बताना देखा कंटेंट विज़ुअल मीडिया स्मार्ट सर्च ai सीन"
 
 msgid "similar shots same looks alike more picture visual search ai"
-msgstr ""
+msgstr "मिलते-जुलते शॉट वही दिखता जैसा और तस्वीर विज़ुअल सर्च ai"
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "सीन एडिट डिटेक्शन शॉट पहचान कट तैयार वीडियो ऑटोमैटिक"
+
+msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+msgstr "रफ़ कट मोंटाज ऑटोमैटिक ऑटो एडिट ai गाना म्यूज़िक बीट पहला ड्राफ़्ट जोड़ना फ़ुटेज क्लिप shorts reels टेम्पलेट"
+
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching"
+msgstr "साउंड इफ़ेक्ट sfx व्हूश whoosh swoosh हिट इम्पैक्ट बूम राइज़र क्लिक पॉप सुझाव मैच"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
 msgstr "हाइलाइट बेस्ट मोमेंट स्ट्रीम vod twitch shorts छोटी क्लिप reels tiktok वर्टिकल तेज़ आवाज़ मज़ेदार ऑटो ऑटोमैटिक ai"
@@ -9836,91 +9888,91 @@ msgstr "{name} अब छोटी है, और {n} क्लिप उसक�
 # ---------- ui/find_footage.rs ----------
 
 msgid "Car at night"
-msgstr ""
+msgstr "रात में कार"
 
 msgid "Somebody laughing"
-msgstr ""
+msgstr "कोई हँस रहा है"
 
 msgid "The sea from above"
-msgstr ""
+msgstr "ऊपर से समंदर"
 
 msgid "A dog in the snow"
-msgstr ""
+msgstr "बर्फ़ में कुत्ता"
 
 msgid "Select a video or picture first, or move the playhead over one"
-msgstr ""
+msgstr "पहले कोई वीडियो या तस्वीर चुनें, या प्लेहेड उस पर ले जाएँ"
 
 msgid "Import videos or pictures first"
-msgstr ""
+msgstr "पहले वीडियो या तस्वीरें इम्पोर्ट करें"
 
 msgid "Then describe the moment you look for"
-msgstr ""
+msgstr "फिर वह पल बताएँ जो आप खोज रहे हैं"
 
 msgid "Back to the files"
-msgstr ""
+msgstr "फ़ाइलों पर वापस"
 
 msgid "Like this picture"
-msgstr ""
+msgstr "इस तस्वीर जैसा"
 
 msgid "Describe something instead"
-msgstr ""
+msgstr "इसकी जगह लिखकर बताएँ"
 
 msgid "Describe what you look for"
-msgstr ""
+msgstr "बताएँ आप क्या खोज रहे हैं"
 
 msgid "Find moments by what is seen in them"
-msgstr ""
+msgstr "पलों को उनमें दिखने वाली चीज़ से खोजें"
 
 msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
-msgstr ""
+msgstr "अपनी भाषा में “रात में कार” लिखें, और उसके सबसे करीब के पल दिखेंगे।"
 
 msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
-msgstr ""
+msgstr "इसके लिए आपके वीडियो और तस्वीरें एक बार बैकग्राउंड में देखी जाती हैं: लैपटॉप पर एक घंटे का वीडियो पाँच से दस मिनट में। कुछ चल रहा हो या एक्सपोर्ट हो रहा हो तो यह रुक जाता है।"
 
 msgid "Nothing of your footage leaves this computer."
-msgstr ""
+msgstr "आपके फ़ुटेज का कुछ भी इस कंप्यूटर से बाहर नहीं जाता।"
 
 msgid "Look through the files"
-msgstr ""
+msgstr "फ़ाइलें देखें"
 
 msgid "Go on looking through the files"
-msgstr ""
+msgstr "फ़ाइलें देखना जारी रखें"
 
 msgid "Pause looking through the files"
-msgstr ""
+msgstr "फ़ाइलें देखना रोकें"
 
 msgid "Paused at file {n} of {all}"
-msgstr ""
+msgstr "फ़ाइल {n}/{all} पर रुका है"
 
 msgid "File {n} of {all}, waits until the computer is free"
-msgstr ""
+msgstr "फ़ाइल {n}/{all}, कंप्यूटर के खाली होने का इंतज़ार"
 
 msgid "Looking through file {n} of {all}, {} left"
-msgstr ""
+msgstr "फ़ाइल {n}/{all} देखी जा रही है, {} बाकी"
 
 msgid "Looking through file {n} of {all}"
-msgstr ""
+msgstr "फ़ाइल {n}/{all} देखी जा रही है"
 
 msgid "What is done can be found already. You can go on working meanwhile"
-msgstr ""
+msgstr "जितना हो चुका है वह अभी खोजा जा सकता है। इस बीच आप काम करते रह सकते हैं"
 
 msgid "Could not be read: {names}"
-msgstr ""
+msgstr "पढ़ी नहीं जा सकीं: {names}"
 
 msgid "For example"
-msgstr ""
+msgstr "जैसे"
 
 msgid "Nothing has been looked through yet"
-msgstr ""
+msgstr "अभी कुछ नहीं देखा गया है"
 
 msgid "The first moments show up here soon"
-msgstr ""
+msgstr "पहले पल जल्द यहाँ दिखेंगे"
 
 msgid "The closest there is"
-msgstr ""
+msgstr "सबसे करीब के नतीजे"
 
 msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
-msgstr ""
+msgstr "सबसे अच्छा सबसे पहले आता है। आपकी फ़ाइलों में कुछ ठीक न बैठे, तब भी सबसे करीब वाला दिखता है"
 
 msgid "Add at the playhead"
 msgstr "प्लेहेड पर जोड़ें"
@@ -9932,13 +9984,72 @@ msgid "Add to timeline"
 msgstr "टाइमलाइन पर जोड़ें"
 
 msgid "More like this"
-msgstr ""
+msgstr "ऐसे और"
 
 msgid "Next use on the timeline"
 msgstr "टाइमलाइन पर अगला इस्तेमाल"
 
 msgid "Show the file in the library"
-msgstr ""
+msgstr "लाइब्रेरी में फ़ाइल दिखाएँ"
+
+# ---------- ui/fitting.rs ----------
+
+msgid "Select a clip with a transition, an edit or an animation first"
+msgstr "पहले ट्रांज़िशन, एडिट या एनिमेशन वाली कोई क्लिप चुनें"
+
+msgid "The clip has changed in the meantime, try again"
+msgstr "इस बीच क्लिप बदल गई है, फिर कोशिश करें"
+
+msgid "The sound is there and ends at that moment"
+msgstr "साउंड जुड़ गया है और उसी पल पर ख़त्म होता है"
+
+msgid "The sound is there, its loudest moment is where it happens"
+msgstr "साउंड जुड़ गया है, उसका सबसे तेज़ हिस्सा ठीक उसी पल पर है"
+
+msgid "Add a sound"
+msgstr "साउंड जोड़ें"
+
+msgid "Sounds that suit it, out of those you have"
+msgstr "आपके पास मौजूद में से इस पर जँचने वाले साउंड"
+
+msgid "The cut"
+msgstr "कट"
+
+msgid "For: {}"
+msgstr "किसके लिए: {}"
+
+msgid "The song gets loud here: a riser before it and a hit on it belong together."
+msgstr "यहाँ गाना तेज़ होता है: उससे पहले राइज़र और उस पर हिट साथ अच्छे लगते हैं।"
+
+msgid "None of your own sounds suits it. These are made by rustcut and free to use."
+msgstr "आपके अपने साउंड में से कोई नहीं जँचता। ये rustcut ने बनाए हैं और मुफ़्त इस्तेमाल हो सकते हैं।"
+
+msgid "Listening to your sounds"
+msgstr "आपके साउंड सुने जा रहे हैं"
+
+msgid "Search freesound.org for \"{word}\""
+msgstr "freesound.org पर “{word}” खोजें"
+
+msgid "Opens the search in the library, with this word in it"
+msgstr "लाइब्रेरी में यह शब्द भरकर सर्च खोलता है"
+
+msgid "Add {name}"
+msgstr "{name} जोड़ें"
+
+msgid "Play it with the picture"
+msgstr "तस्वीर के साथ चलाएँ"
+
+msgid "In this project"
+msgstr "इस प्रोजेक्ट में"
+
+msgid "Yours, in the library"
+msgstr "लाइब्रेरी में आपका"
+
+msgid "Made by rustcut"
+msgstr "rustcut का बनाया"
+
+msgid "Puts it on a sound track, so that it is at its loudest when it happens"
+msgstr "इसे साउंड ट्रैक पर रखता है, ताकि इसका सबसे तेज़ हिस्सा उसी पल पर पड़े"
 
 # ---------- ui/fonts.rs ----------
 
@@ -14418,6 +14529,9 @@ msgstr "पहला वीडियो साइज़ और फ़्रे�
 msgid "Choose files on this computer"
 msgstr "इस कंप्यूटर पर फ़ाइलें चुनें"
 
+msgid "rustcut picks the good parts and puts them on the beat of a song"
+msgstr "rustcut अच्छे हिस्से चुनकर उन्हें गाने की बीट पर रखता है"
+
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
@@ -14848,6 +14962,170 @@ msgstr "मार्क की गई रेंज में कई ट्रै
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "यहाँ कोई गैप नहीं है। दो क्लिप के बीच के गैप पर राइट क्लिक करें, या वह हिस्सा मार्क करें जो शांत होना चाहिए"
 
+# ---------- ui/rough.rs ----------
+
+msgid "None of these files can be read"
+msgstr "इनमें से कोई फ़ाइल पढ़ी नहीं जा सकती"
+
+msgid "This song can't be read, so the cut goes without it"
+msgstr "यह गाना पढ़ा नहीं जा सकता, इसलिए कट इसके बिना बनेगा"
+
+msgid "Stop looking through the footage"
+msgstr "फ़ुटेज देखना रोकें"
+
+msgid "Rough cut {percent}%"
+msgstr "रफ़ कट {percent}%"
+
+msgid "The rough cut is ready"
+msgstr "रफ़ कट तैयार है"
+
+msgid "Looking through the footage"
+msgstr "फ़ुटेज देखा जा रहा है"
+
+msgid "Bring in the videos and photos first. Then rustcut picks the good parts and puts them on the beat of a song."
+msgstr "पहले वीडियो और फ़ोटो लाएँ। फिर rustcut अच्छे हिस्से चुनकर उन्हें गाने की बीट पर रखता है।"
+
+msgid "Footage"
+msgstr "फ़ुटेज"
+
+msgid "Everything in the library"
+msgstr "लाइब्रेरी का सब कुछ"
+
+msgid "The chosen files: {}"
+msgstr "चुनी हुई फ़ाइलें: {}"
+
+msgid "Videos: {} ({})"
+msgstr "वीडियो: {} ({})"
+
+msgid "Photos: {photos}"
+msgstr "फ़ोटो: {photos}"
+
+msgid "Missing, left out: {gone}"
+msgstr "नहीं मिलीं, छोड़ी गईं: {gone}"
+
+msgid "Song"
+msgstr "गाना"
+
+msgid "No song"
+msgstr "बिना गाने के"
+
+msgid "Import a song"
+msgstr "गाना इम्पोर्ट करें"
+
+msgid "Calm"
+msgstr "शांत"
+
+msgid "Lively"
+msgstr "चुस्त"
+
+msgid "Long shots and soft transitions, for travel, family and nature"
+msgstr "लंबे शॉट और नरम ट्रांज़िशन, सफ़र, परिवार और कुदरत के लिए"
+
+msgid "A cut every second or two and a zoom now and then, for nearly everything"
+msgstr "हर एक-दो सेकंड पर कट और बीच-बीच में ज़ूम, लगभग हर चीज़ के लिए"
+
+msgid "Quick cuts, shakes and fast transitions, for games, sports and edits"
+msgstr "तेज़ कट, शेक और तेज़ ट्रांज़िशन, गेम, खेल और एडिट के लिए"
+
+msgid "Whole song"
+msgstr "पूरा गाना"
+
+msgid "All good parts"
+msgstr "सारे अच्छे हिस्से"
+
+msgid "Other"
+msgstr "दूसरा"
+
+msgid "Shape of the video"
+msgstr "वीडियो का शेप"
+
+msgid "Sound of the footage"
+msgstr "फ़ुटेज की आवाज़"
+
+msgid "Quiet"
+msgstr "धीमी"
+
+msgid "Just audible under the song"
+msgstr "गाने के नीचे बस सुनाई भर"
+
+msgid "Unchanged"
+msgstr "जैसी है"
+
+msgid "For footage in which somebody speaks"
+msgstr "ऐसे फ़ुटेज के लिए जिसमें कोई बोलता है"
+
+msgid "Sentences stay whole, and the song gets quieter while somebody speaks"
+msgstr "वाक्य पूरे रहते हैं, और किसी के बोलते समय गाना धीमा हो जाता है"
+
+msgid "Recognise the speech of the files first and sentences stay whole"
+msgstr "पहले फ़ाइलों की स्पीच पहचानें, तो वाक्य पूरे रहेंगे"
+
+msgid "It measures movement, sharpness, shaking and how loud the song is. It doesn't understand what a picture shows, so look at the result. It comes on a timeline of its own, nothing else changes."
+msgstr "यह हलचल, शार्पनेस, कंपन और गाने की तेज़ी नापता है। तस्वीर में क्या है यह नहीं समझता, इसलिए नतीजा देख लें। यह अपनी अलग टाइमलाइन पर आता है, और कुछ नहीं बदलता।"
+
+msgid "Too dark"
+msgstr "बहुत अँधेरा"
+
+msgid "Blurred"
+msgstr "धुंधला"
+
+msgid "Shaking"
+msgstr "हिलता हुआ"
+
+msgid "Nothing moves"
+msgstr "कुछ नहीं हिलता"
+
+msgid "Twice the same"
+msgstr "एक जैसा दो बार"
+
+msgid "Too short"
+msgstr "बहुत छोटा"
+
+msgid "1 shot, {secs}"
+msgstr "1 शॉट, {secs}"
+
+msgid "{n} shots, {secs}"
+msgstr "{n} शॉट, {secs}"
+
+msgid "Without a song, so the cuts go by time."
+msgstr "गाना नहीं है, इसलिए कट समय के हिसाब से हैं।"
+
+msgid "Every cut is on a beat. The liveliest shot is at {}, where the song gets loud."
+msgstr "हर कट बीट पर है। सबसे जोशीला शॉट {} पर है, जहाँ गाना तेज़ होता है।"
+
+msgid "Every cut is on a beat."
+msgstr "हर कट बीट पर है।"
+
+msgid "This song has no steady beat, so the cuts go by time."
+msgstr "इस गाने की बीट एक-सी नहीं है, इसलिए कट समय के हिसाब से हैं।"
+
+msgid "The good parts only last for {}. More footage makes it longer."
+msgstr "अच्छे हिस्से सिर्फ़ {} के हैं। ज़्यादा फ़ुटेज से यह लंबा होगा।"
+
+msgid "Left out"
+msgstr "छोड़े गए"
+
+msgid "Use it all the same"
+msgstr "फिर भी इस्तेमाल करें"
+
+msgid "Everything on the timeline can be changed as usual."
+msgstr "टाइमलाइन पर सब कुछ हमेशा की तरह बदला जा सकता है।"
+
+msgid "Another one"
+msgstr "एक और"
+
+msgid "The same wishes, other shots. This one stays"
+msgstr "वही पसंद, दूसरे शॉट। यह वाला रहता है"
+
+msgid "Other wishes"
+msgstr "पसंद बदलें"
+
+msgid "Keep only this one"
+msgstr "सिर्फ़ यही रखें"
+
+msgid "Removes the other rough cuts of this list"
+msgstr "इस लिस्ट के बाकी रफ़ कट हटाता है"
+
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -14953,7 +15231,7 @@ msgid "Said in your files"
 msgstr "आपकी फ़ाइलों में कहा गया"
 
 msgid "Seen in your files, the closest there is"
-msgstr ""
+msgstr "आपकी फ़ाइलों में दिखा, सबसे करीब वाला"
 
 msgid "Not here? On the internet"
 msgstr "यहाँ नहीं? इंटरनेट पर"
@@ -15139,7 +15417,7 @@ msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "चुनने के लिए ऊपर-नीचे, चलाने के लिए Enter, अगले ग्रुप के लिए Tab"
 
 msgid "Find moments by describing what is seen in them"
-msgstr ""
+msgstr "दिखने वाली चीज़ बताकर पल खोजें"
 
 msgid "{n} more"
 msgstr "{n} और"
@@ -15357,13 +15635,13 @@ msgid "None yet"
 msgstr "अभी कोई नहीं"
 
 msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
-msgstr ""
+msgstr "प्रोजेक्ट के वीडियो और तस्वीरें एक बार बैकग्राउंड में देखी जाती हैं, फिर उनमें क्या है यह बताकर उन्हें खोजा जा सकता है। कुछ भी इस कंप्यूटर से बाहर नहीं जाता"
 
 msgid "Look through footage"
-msgstr ""
+msgstr "फ़ुटेज देखना"
 
 msgid "Set up"
-msgstr ""
+msgstr "सेट अप करें"
 
 msgid "Speech and spelling"
 msgstr "बोली और स्पेलिंग"
@@ -16641,9 +16919,6 @@ msgid "Cut {n} and beep {beeps}"
 msgstr "{n} काटें और {beeps} पर बीप"
 
 # ---------- ui/transport.rs ----------
-
-msgid "Shape of the video"
-msgstr "वीडियो का शेप"
 
 msgid "Less sharp during playback, to keep up"
 msgstr "साथ चलने के लिए प्लेबैक के दौरान कम शार्प"

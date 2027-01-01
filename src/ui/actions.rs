@@ -61,6 +61,8 @@ pub enum Action {
     FindFootage,
     FindLike,
     FindHighlights,
+    RoughCut,
+    FitSound,
     TrimStart,
     TrimEnd,
     Freeze,
@@ -234,6 +236,8 @@ impl Action {
             AroundCut,
             BeforeAfter,
             FindHighlights,
+            RoughCut,
+            FitSound,
             ShowLost,
             MatchColour,
             Lift,
@@ -432,6 +436,8 @@ impl Action {
             Action::FindFootage => ("Find footage by describing it", ""),
             Action::FindLike => ("Find footage like this", ""),
             Action::FindHighlights => ("Find highlights", ""),
+            Action::RoughCut => ("Make a rough cut", ""),
+            Action::FitSound => ("Add a fitting sound", ""),
             Action::TrimStart => ("Trim start to playhead", "Q"),
             Action::TrimEnd => ("Trim end to playhead", "W"),
             Action::Freeze => ("Freeze frame", "Shift+F"),
@@ -596,6 +602,10 @@ impl Action {
             Action::FindFootage => "describe seen content visual media intelligence intellisearch ai smart scene",
             Action::FindLike => "similar shots same looks alike more picture visual search ai",
             Action::SplitScenes => "scene edit detection shots detect cut finished video automatic",
+            Action::RoughCut => {
+                "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+            }
+            Action::FitSound => "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching",
             Action::FindHighlights => {
                 "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
             }
@@ -774,6 +784,8 @@ impl Editor {
             Action::FindFootage => self.find_footage(None),
             Action::FindLike => self.find_like(),
             Action::FindHighlights => self.find_highlights(),
+            Action::RoughCut => self.rough_cut(),
+            Action::FitSound => self.fit_sound(),
             Action::TrimStart | Action::TrimEnd => {
                 for id in self.under_head(head) {
                     let ripple = self.ripple;

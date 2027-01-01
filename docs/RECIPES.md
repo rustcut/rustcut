@@ -136,6 +136,12 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | where it stands in the world | `stands_in_space(p, clip, frame, leads)`, with leads from `leads_with(p, clip, Some(clip.family()))` |
 | where a new shot begins in a file | `media::scene_changes(media, part, go)`, seconds of the file, exact also at a variable rate. Cut a clip there: `p.cut_at_scenes(id, &seconds)` |
 | the lively moments of a long file | `media::liveliness(media, part, &go)` measures it as a stream, `Heat::new` compares it with itself, `heat.pick(many, secs)` chooses. Clips, markers or timelines of them: `p.highlights_in_a_row`, `mark_highlights`, `highlights_apart` |
+| a first cut out of footage and a song | `media::survey(files, &go)` measures, `audio::tune_of(samples, beats)` says how loud the song is where and `tune.drop()` where it lets go, `p.rough_cut(..)` makes a timeline of it. In the window `ed.rough_cut()`, which keeps what was measured |
+| how bright, sharp, shaky and lively a file is from moment to moment | `Footage` from the same `media::survey` |
+| what a sound could go with in a clip, and when it is at its fastest | `p.moments(id)` |
+| what kind of sound a file is: length, peak, rise, noise or tone, loudness | `audio::traits(samples)`, does it suit: `Wants::Hit.fits(name, &traits)` |
+| a whoosh, hit, riser or click without a file | `audio::MADE_SOUNDS` |
+| a sound whose peak is on a frame, together with a clip | `p.add_fitting(media, peak, at, gain, clip)` |
 | a few seconds of the sound of a long file at once, without decoding all of it | `media::sound_part` |
 | the line around a thing that was clicked on | `media::thing_at`, None until it was looked at. Everything the project needs: `render::things_in`, for `things_wanted` in the window and `things_finish` before an export. In a mask that is ready to be drawn it is in `MaskNow::rings` |
 | what the mouse and the keys did in a recording, and a zoom, a spot or labels from it | `p.hands(clip)`, `p.aid(id, Aid::Zoom, on, 1.8)`, is it there: `p.has_aid(clip, aid)` |

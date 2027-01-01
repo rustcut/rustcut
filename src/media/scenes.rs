@@ -98,7 +98,7 @@ struct Maybe {
     before: Rc<Look>,
 }
 
-struct Shots {
+pub(super) struct Shots {
     w: usize,
     h: usize,
     last: Option<Rc<Look>>,
@@ -109,7 +109,7 @@ struct Shots {
 }
 
 impl Shots {
-    fn new(w: usize, h: usize) -> Shots {
+    pub(super) fn new(w: usize, h: usize) -> Shots {
         Shots { w, h, last: None, recent: VecDeque::new(), new: vec![], maybe: vec![] }
     }
 
@@ -127,7 +127,7 @@ impl Shots {
         Look { half: (0..w * h / 4).map(half).collect(), raw, light }
     }
 
-    fn add(&mut self, at: f64, data: &[u8]) {
+    pub(super) fn add(&mut self, at: f64, data: &[u8]) {
         let now = Rc::new(self.look(data));
         let Some(last) = self.last.clone() else {
             self.recent.push_back((at, now.clone()));
@@ -210,7 +210,7 @@ impl Shots {
     }
 
     /// A change of shot has to stand out from what goes on around it: in a wild shot every picture is half new.
-    fn found(mut self, from: f64, to: f64) -> Vec<f64> {
+    pub(super) fn found(mut self, from: f64, to: f64) -> Vec<f64> {
         self.maybe.retain(|m| m.at - from > SHORTEST - 0.002 && to - m.at > SHORTEST - 0.002);
         self.maybe.retain(|m| {
             let at = |t: f64| self.new.partition_point(|n| n.0 < t);

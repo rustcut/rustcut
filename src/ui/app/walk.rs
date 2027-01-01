@@ -10,9 +10,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod details_tests;
 mod export_tests;
+mod fitting_tests;
 mod footage_tests;
 mod highlight_tests;
 mod keys_tests;
+mod rough_tests;
 mod transcript_tests;
 mod tutorial_tests;
 mod typing_tests;

@@ -404,3 +404,13 @@ New ones go on top of their section. If you want to change one, bring a reason t
   A third crate for `render/`, `export/` and what goes with them would help a change there by about six seconds more, and nothing else: of 700 commits 90 touched only these. It needs a package of its own, whose tests start in another folder, and ten tests of the lower folders use exports. Not worth it now.
 - **Features are split over people by area,** the foundation is built first and merged before others build on it.
 - **Mathematical exactness is checked, taste is checked by eye.** Both, not one of them.
+
+## Rough cuts and fitting sounds (January 2027)
+
+- **A rough cut goes by measurements and says so.** Brightness, sharpness, the way of the camera and what moves besides, ten times a second, and how loud the song is. No network looks for faces: finding people takes a download and seconds for every second of footage.
+- **Sharpness is fine lines against coarse ones in the sharpest tenth of the picture,** so a face in front of a blurred background is sharp, and the limit follows the footage, because old tapes are soft everywhere.
+- **Glances are a whole number of pictures of the file apart.** At ten a second a pan at 24 fps went two pictures, then three, and counted as shaking.
+- **A file is looked at whole unless less than 40 % of it would be enough:** every part is decoded from its key frame on, and with those 10 s apart two thirds took longer than all.
+- **The same shot never comes twice.** When the good parts are over the cut is shorter than asked for, and the window says so.
+- **Our own sounds are made while the program runs,** from noise and sines. No files of strangers, no licence, 200 lines. They were judged by envelope, spectrum and loudness.
+- **A sound is linked to its clip by a group and not by `Follow`,** which is for places in the picture. So it is moved, copied and deleted along.

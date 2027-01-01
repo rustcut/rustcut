@@ -33,6 +33,45 @@ msgstr "klipnya sudah tidak ada"
 msgid "these clips are silent, or too short to measure"
 msgstr "klip-klip ini senyap, atau terlalu pendek untuk diukur"
 
+# ---------- audio/made.rs ----------
+
+msgid "Whoosh"
+msgstr "Whoosh"
+
+msgid "Quick whoosh"
+msgstr "Whoosh cepat"
+
+msgid "Deep whoosh"
+msgstr "Whoosh rendah"
+
+msgid "Hit"
+msgstr "Hantaman"
+
+msgid "Deep hit"
+msgstr "Hantaman rendah"
+
+msgid "Soft hit"
+msgstr "Hantaman lembut"
+
+msgid "Riser"
+msgstr "Riser"
+
+msgid "Long riser"
+msgstr "Riser panjang"
+
+msgid "Click"
+msgstr "Klik"
+
+msgid "Key"
+msgstr "Tombol"
+
+msgctxt "speech"
+msgid "Pop"
+msgstr "Pop"
+
+msgid "Pop"
+msgstr "Pop"
+
 # ---------- audio/pcm.rs ----------
 
 msgid "this timeline is longer than a day"
@@ -1002,10 +1041,10 @@ msgid "Stem Fission, by Meta, file 2 of 2"
 msgstr "Stem Fission, dari Meta, file 2 dari 2"
 
 msgid "SigLIP 2, by Google"
-msgstr ""
+msgstr "SigLIP 2, dari Google"
 
 msgid "Finds footage by describing what is in it"
-msgstr ""
+msgstr "Menemukan footage lewat deskripsi isinya"
 
 msgid "Another rustcut window is already downloading it"
 msgstr "Jendela rustcut lain sedang mengunduhnya"
@@ -1220,10 +1259,13 @@ msgstr "Highlight"
 msgid "Highlights"
 msgstr "Highlight"
 
+msgid "Rough cut"
+msgstr "Rough cut"
+
 # ---------- media/find/mod.rs ----------
 
 msgid "The part of rustcut that finds footage does not work here"
-msgstr ""
+msgstr "Bagian rustcut yang mencari footage tidak berfungsi di sini"
 
 msgid "{} could not be read"
 msgstr "{} tidak bisa dibaca"
@@ -1367,13 +1409,6 @@ msgstr "Zoom in"
 
 msgid "Zoom out"
 msgstr "Zoom out"
-
-msgctxt "speech"
-msgid "Pop"
-msgstr "Pop"
-
-msgid "Pop"
-msgstr "Pop"
 
 msgid "Slam"
 msgstr "Hentak"
@@ -2984,9 +3019,6 @@ msgstr "Sorot mouse"
 
 msgid "cursor click pointer ring circle spot tutorial screen recording"
 msgstr "kursor klik pointer cincin lingkaran sorot tutorial rekam layar"
-
-msgid "Click"
-msgstr "Klik"
 
 msgid "Ring"
 msgstr "Cincin"
@@ -4806,6 +4838,14 @@ msgstr "file baru itu tidak ada suaranya"
 
 msgid "a compound clip can't be a take"
 msgstr "klip gabungan tidak bisa jadi take"
+
+# ---------- model/rough.rs ----------
+
+msgid "Nothing in this footage can be used: it is black or too short"
+msgstr "Tidak ada yang bisa dipakai dari footage ini: hitam atau terlalu pendek"
+
+msgid "Every shot in this footage is shorter than a beat of the song"
+msgstr "Semua shot di footage ini lebih pendek dari satu beat lagu"
 
 # ---------- model/shape.rs ----------
 
@@ -7249,13 +7289,19 @@ msgid "Split at scene changes"
 msgstr "Split di pergantian adegan"
 
 msgid "Find footage by describing it"
-msgstr ""
+msgstr "Cari footage lewat deskripsi"
 
 msgid "Find footage like this"
-msgstr ""
+msgstr "Cari footage mirip ini"
 
 msgid "Find highlights"
 msgstr "Cari highlight"
+
+msgid "Make a rough cut"
+msgstr "Buat rough cut"
+
+msgid "Add a fitting sound"
+msgstr "Tambah suara yang cocok"
 
 msgid "Trim start to playhead"
 msgstr "Trim awal sampai playhead"
@@ -7702,13 +7748,19 @@ msgid "cut slice scissors add edit"
 msgstr "potong iris gunting tambah edit split"
 
 msgid "describe seen content visual media intelligence intellisearch ai smart scene"
-msgstr ""
+msgstr "deskripsi jelaskan terlihat isi visual media kecerdasan pencarian pintar ai adegan"
 
 msgid "similar shots same looks alike more picture visual search ai"
-msgstr ""
+msgstr "shot mirip sama tampilan serupa lagi gambar pencarian visual ai"
 
 msgid "scene edit detection shots detect cut finished video automatic"
 msgstr "deteksi adegan shot deteksi potong video jadi otomatis"
+
+msgid "rough cut montage automatic auto edit ai song music beat first draft assemble footage clips shorts reels template"
+msgstr "rough cut montage otomatis auto edit ai lagu musik beat draf pertama susun footage klip shorts reels template"
+
+msgid "sound effect sfx whoosh swoosh hit impact boom riser click pop suggest matching"
+msgstr "efek suara sfx whoosh swoosh hantaman impact boom dentuman riser klik pop saran cocok"
 
 msgid "highlights best moments stream vod twitch shorts short clips reels tiktok vertical loud funny auto automatic ai"
 msgstr "highlight momen terbaik stream vod twitch shorts klip pendek reels tiktok vertikal keras lucu auto otomatis ai"
@@ -9836,91 +9888,91 @@ msgstr "{name} sekarang lebih pendek, dan {n} klip melewati ujungnya"
 # ---------- ui/find_footage.rs ----------
 
 msgid "Car at night"
-msgstr ""
+msgstr "Mobil di malam hari"
 
 msgid "Somebody laughing"
-msgstr ""
+msgstr "Orang tertawa"
 
 msgid "The sea from above"
-msgstr ""
+msgstr "Laut dari atas"
 
 msgid "A dog in the snow"
-msgstr ""
+msgstr "Anjing di salju"
 
 msgid "Select a video or picture first, or move the playhead over one"
-msgstr ""
+msgstr "Pilih video atau gambar dulu, atau taruh playhead di salah satunya"
 
 msgid "Import videos or pictures first"
-msgstr ""
+msgstr "Impor video atau gambar dulu"
 
 msgid "Then describe the moment you look for"
-msgstr ""
+msgstr "Lalu jelaskan momen yang kamu cari"
 
 msgid "Back to the files"
-msgstr ""
+msgstr "Kembali ke file"
 
 msgid "Like this picture"
-msgstr ""
+msgstr "Seperti gambar ini"
 
 msgid "Describe something instead"
-msgstr ""
+msgstr "Pakai deskripsi saja"
 
 msgid "Describe what you look for"
-msgstr ""
+msgstr "Jelaskan yang kamu cari"
 
 msgid "Find moments by what is seen in them"
-msgstr ""
+msgstr "Cari momen berdasarkan apa yang terlihat"
 
 msgid "Type “car at night”, in your language, and the moments that come closest to it are shown."
-msgstr ""
+msgstr "Ketik \"mobil di malam hari\", dalam bahasamu, dan momen yang paling mendekati akan muncul."
 
 msgid "For this your videos and pictures are looked through once, in the background: an hour of video in five to ten minutes on a laptop. It pauses while something plays or is exported."
-msgstr ""
+msgstr "Untuk ini video dan gambarmu diperiksa sekali di latar belakang: satu jam video butuh lima sampai sepuluh menit di laptop. Berhenti sebentar saat ada yang diputar atau diekspor."
 
 msgid "Nothing of your footage leaves this computer."
-msgstr ""
+msgstr "Footage kamu tidak ada yang keluar dari komputer ini."
 
 msgid "Look through the files"
-msgstr ""
+msgstr "Periksa file"
 
 msgid "Go on looking through the files"
-msgstr ""
+msgstr "Lanjut memeriksa file"
 
 msgid "Pause looking through the files"
-msgstr ""
+msgstr "Jeda pemeriksaan file"
 
 msgid "Paused at file {n} of {all}"
-msgstr ""
+msgstr "Dijeda di file {n} dari {all}"
 
 msgid "File {n} of {all}, waits until the computer is free"
-msgstr ""
+msgstr "File {n} dari {all}, menunggu komputer senggang"
 
 msgid "Looking through file {n} of {all}, {} left"
-msgstr ""
+msgstr "Memeriksa file {n} dari {all}, {} lagi"
 
 msgid "Looking through file {n} of {all}"
-msgstr ""
+msgstr "Memeriksa file {n} dari {all}"
 
 msgid "What is done can be found already. You can go on working meanwhile"
-msgstr ""
+msgstr "Yang sudah selesai bisa langsung dicari. Sementara itu kamu bisa lanjut kerja"
 
 msgid "Could not be read: {names}"
-msgstr ""
+msgstr "Tidak bisa dibaca: {names}"
 
 msgid "For example"
-msgstr ""
+msgstr "Contohnya"
 
 msgid "Nothing has been looked through yet"
-msgstr ""
+msgstr "Belum ada yang diperiksa"
 
 msgid "The first moments show up here soon"
-msgstr ""
+msgstr "Momen pertama segera muncul di sini"
 
 msgid "The closest there is"
-msgstr ""
+msgstr "Yang paling mendekati"
 
 msgid "The best comes first. When nothing in your files fits, this still shows what comes closest to it"
-msgstr ""
+msgstr "Yang terbaik ada di depan. Kalaupun tidak ada yang pas di file kamu, yang paling mendekati tetap ditampilkan"
 
 msgid "Add at the playhead"
 msgstr "Tambah di playhead"
@@ -9932,13 +9984,72 @@ msgid "Add to timeline"
 msgstr "Tambah ke timeline"
 
 msgid "More like this"
-msgstr ""
+msgstr "Lebih banyak seperti ini"
 
 msgid "Next use on the timeline"
 msgstr "Pemakaian berikutnya di timeline"
 
 msgid "Show the file in the library"
-msgstr ""
+msgstr "Tampilkan file di library"
+
+# ---------- ui/fitting.rs ----------
+
+msgid "Select a clip with a transition, an edit or an animation first"
+msgstr "Pilih dulu klip yang punya transisi, edit, atau animasi"
+
+msgid "The clip has changed in the meantime, try again"
+msgstr "Klipnya sudah berubah, coba lagi"
+
+msgid "The sound is there and ends at that moment"
+msgstr "Suaranya terpasang dan berakhir di momen itu"
+
+msgid "The sound is there, its loudest moment is where it happens"
+msgstr "Suaranya terpasang, bagian terkerasnya pas di momennya"
+
+msgid "Add a sound"
+msgstr "Tambah suara"
+
+msgid "Sounds that suit it, out of those you have"
+msgstr "Suara yang cocok, dari yang kamu punya"
+
+msgid "The cut"
+msgstr "Cut-nya"
+
+msgid "For: {}"
+msgstr "Untuk: {}"
+
+msgid "The song gets loud here: a riser before it and a hit on it belong together."
+msgstr "Lagunya mengeras di sini: riser sebelumnya dan hantaman tepat di situ saling melengkapi."
+
+msgid "None of your own sounds suits it. These are made by rustcut and free to use."
+msgstr "Tidak ada suaramu yang cocok. Yang ini buatan rustcut dan bebas dipakai."
+
+msgid "Listening to your sounds"
+msgstr "Mendengarkan suaramu"
+
+msgid "Search freesound.org for \"{word}\""
+msgstr "Cari \"{word}\" di freesound.org"
+
+msgid "Opens the search in the library, with this word in it"
+msgstr "Membuka pencarian di library, dengan kata ini"
+
+msgid "Add {name}"
+msgstr "Tambah {name}"
+
+msgid "Play it with the picture"
+msgstr "Putar bersama gambar"
+
+msgid "In this project"
+msgstr "Di proyek ini"
+
+msgid "Yours, in the library"
+msgstr "Punyamu, di library"
+
+msgid "Made by rustcut"
+msgstr "Buatan rustcut"
+
+msgid "Puts it on a sound track, so that it is at its loudest when it happens"
+msgstr "Menaruhnya di track suara, sehingga paling keras tepat saat momennya"
 
 # ---------- ui/fonts.rs ----------
 
@@ -14418,6 +14529,9 @@ msgstr "Video pertama menentukan ukuran dan frame rate"
 msgid "Choose files on this computer"
 msgstr "Pilih file di komputer ini"
 
+msgid "rustcut picks the good parts and puts them on the beat of a song"
+msgstr "rustcut memilih bagian bagus dan menaruhnya di beat lagu"
+
 # ---------- ui/preview/pipette.rs ----------
 
 msgid "This is almost grey. \"Black screen\" is made for black and white backgrounds."
@@ -14848,6 +14962,170 @@ msgstr "Beberapa track punya suara di rentang yang ditandai. Pilih dulu klip yan
 msgid "There is no gap here. Right click a gap between two clips, or mark the part that should be quiet"
 msgstr "Di sini tidak ada celah. Klik kanan celah di antara dua klip, atau tandai bagian yang harusnya hening"
 
+# ---------- ui/rough.rs ----------
+
+msgid "None of these files can be read"
+msgstr "Tidak satu pun file ini bisa dibaca"
+
+msgid "This song can't be read, so the cut goes without it"
+msgstr "Lagu ini tidak bisa dibaca, jadi cut dibuat tanpanya"
+
+msgid "Stop looking through the footage"
+msgstr "Berhenti memeriksa footage"
+
+msgid "Rough cut {percent}%"
+msgstr "Rough cut {percent}%"
+
+msgid "The rough cut is ready"
+msgstr "Rough cut sudah siap"
+
+msgid "Looking through the footage"
+msgstr "Memeriksa footage"
+
+msgid "Bring in the videos and photos first. Then rustcut picks the good parts and puts them on the beat of a song."
+msgstr "Masukkan video dan foto dulu. Lalu rustcut memilih bagian bagus dan menaruhnya di beat lagu."
+
+msgid "Footage"
+msgstr "Footage"
+
+msgid "Everything in the library"
+msgstr "Semua di library"
+
+msgid "The chosen files: {}"
+msgstr "File yang dipilih: {}"
+
+msgid "Videos: {} ({})"
+msgstr "Video: {} ({})"
+
+msgid "Photos: {photos}"
+msgstr "Foto: {photos}"
+
+msgid "Missing, left out: {gone}"
+msgstr "Tidak ada, dilewati: {gone}"
+
+msgid "Song"
+msgstr "Lagu"
+
+msgid "No song"
+msgstr "Tanpa lagu"
+
+msgid "Import a song"
+msgstr "Impor lagu"
+
+msgid "Calm"
+msgstr "Kalem"
+
+msgid "Lively"
+msgstr "Semangat"
+
+msgid "Long shots and soft transitions, for travel, family and nature"
+msgstr "Shot panjang dan transisi lembut, untuk liburan, keluarga, dan alam"
+
+msgid "A cut every second or two and a zoom now and then, for nearly everything"
+msgstr "Cut tiap satu dua detik dan sesekali zoom, cocok untuk hampir semua"
+
+msgid "Quick cuts, shakes and fast transitions, for games, sports and edits"
+msgstr "Cut cepat, guncangan, dan transisi kilat, untuk game, olahraga, dan edits"
+
+msgid "Whole song"
+msgstr "Seluruh lagu"
+
+msgid "All good parts"
+msgstr "Semua bagian bagus"
+
+msgid "Other"
+msgstr "Lain"
+
+msgid "Shape of the video"
+msgstr "Bentuk video"
+
+msgid "Sound of the footage"
+msgstr "Suara footage"
+
+msgid "Quiet"
+msgstr "Pelan"
+
+msgid "Just audible under the song"
+msgstr "Hanya terdengar samar di bawah lagu"
+
+msgid "Unchanged"
+msgstr "Tidak diubah"
+
+msgid "For footage in which somebody speaks"
+msgstr "Untuk footage yang ada orang bicaranya"
+
+msgid "Sentences stay whole, and the song gets quieter while somebody speaks"
+msgstr "Kalimat tetap utuh, dan lagu mengecil saat ada yang bicara"
+
+msgid "Recognise the speech of the files first and sentences stay whole"
+msgstr "Kenali ucapan di file dulu, maka kalimat tetap utuh"
+
+msgid "It measures movement, sharpness, shaking and how loud the song is. It doesn't understand what a picture shows, so look at the result. It comes on a timeline of its own, nothing else changes."
+msgstr "Yang diukur gerakan, ketajaman, goyangan, dan kerasnya lagu. Isi gambar tidak dipahami, jadi cek hasilnya. Masuk ke timeline sendiri, yang lain tidak berubah."
+
+msgid "Too dark"
+msgstr "Terlalu gelap"
+
+msgid "Blurred"
+msgstr "Buram"
+
+msgid "Shaking"
+msgstr "Goyang"
+
+msgid "Nothing moves"
+msgstr "Tidak ada gerak"
+
+msgid "Twice the same"
+msgstr "Dobel"
+
+msgid "Too short"
+msgstr "Terlalu pendek"
+
+msgid "1 shot, {secs}"
+msgstr "1 shot, {secs}"
+
+msgid "{n} shots, {secs}"
+msgstr "{n} shot, {secs}"
+
+msgid "Without a song, so the cuts go by time."
+msgstr "Tanpa lagu, jadi cut mengikuti waktu."
+
+msgid "Every cut is on a beat. The liveliest shot is at {}, where the song gets loud."
+msgstr "Semua cut pas di beat. Shot paling hidup ada di {}, saat lagunya mengeras."
+
+msgid "Every cut is on a beat."
+msgstr "Semua cut pas di beat."
+
+msgid "This song has no steady beat, so the cuts go by time."
+msgstr "Lagu ini tidak punya beat tetap, jadi cut mengikuti waktu."
+
+msgid "The good parts only last for {}. More footage makes it longer."
+msgstr "Bagian bagusnya hanya cukup untuk {}. Tambah footage supaya lebih panjang."
+
+msgid "Left out"
+msgstr "Tidak dipakai"
+
+msgid "Use it all the same"
+msgstr "Tetap pakai"
+
+msgid "Everything on the timeline can be changed as usual."
+msgstr "Semua di timeline bisa diubah seperti biasa."
+
+msgid "Another one"
+msgstr "Versi lain"
+
+msgid "The same wishes, other shots. This one stays"
+msgstr "Keinginan sama, shot lain. Yang ini tetap ada"
+
+msgid "Other wishes"
+msgstr "Ubah keinginan"
+
+msgid "Keep only this one"
+msgstr "Simpan ini saja"
+
+msgid "Removes the other rough cuts of this list"
+msgstr "Menghapus rough cut lain di daftar ini"
+
 # ---------- ui/saved.rs ----------
 
 msgid "this is not a saved set of effects"
@@ -14953,7 +15231,7 @@ msgid "Said in your files"
 msgstr "Diucapkan di file-mu"
 
 msgid "Seen in your files, the closest there is"
-msgstr ""
+msgstr "Terlihat di file kamu, yang paling mendekati"
 
 msgid "Not here? On the internet"
 msgstr "Tidak ada di sini? Di internet"
@@ -15139,7 +15417,7 @@ msgid "Up and Down to choose, Enter to run it, Tab for the next group"
 msgstr "Atas dan Bawah untuk memilih, Enter untuk menjalankan, Tab untuk grup berikutnya"
 
 msgid "Find moments by describing what is seen in them"
-msgstr ""
+msgstr "Cari momen dengan menjelaskan apa yang terlihat"
 
 msgid "{n} more"
 msgstr "{n} lagi"
@@ -15357,13 +15635,13 @@ msgid "None yet"
 msgstr "Belum ada"
 
 msgid "Videos and pictures of a project are looked through once, in the background, and can be found by describing what is in them. Nothing leaves this computer"
-msgstr ""
+msgstr "Video dan gambar proyek diperiksa sekali di latar belakang, lalu bisa dicari dengan menjelaskan isinya. Tidak ada yang keluar dari komputer ini"
 
 msgid "Look through footage"
-msgstr ""
+msgstr "Periksa footage"
 
 msgid "Set up"
-msgstr ""
+msgstr "Siapkan"
 
 msgid "Speech and spelling"
 msgstr "Ucapan dan ejaan"
@@ -16641,9 +16919,6 @@ msgid "Cut {n} and beep {beeps}"
 msgstr "Potong {n} dan bip {beeps}"
 
 # ---------- ui/transport.rs ----------
-
-msgid "Shape of the video"
-msgstr "Bentuk video"
 
 msgid "Less sharp during playback, to keep up"
 msgstr "Kurang tajam saat diputar, supaya tidak keteteran"
