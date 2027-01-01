@@ -216,8 +216,8 @@ fn what_is_slow_after_a_change_stays_on() {
 fn what_was_slow_once_is_there_with_the_next_play() {
     let s = long("plugin-tired", plugin("tired", "tired"));
     let dry = whole_of(&s);
-    play(&mut Mixer::new(None), &s, 0, 4.6);
-    assert_eq!(trouble(&s.p.tracks[0].effects[0]), Some(No::Slow));
+    let out = play(&mut Mixer::new(None), &s, 0, 4.6);
+    assert_eq!(trouble(&s.p.tracks[0].effects[0]), Some(No::Slow), "{}", story(&s, &out, &dry));
     again(&s.p);
     let secs = heard(&play(&mut Mixer::new(None), &s, 0, 3.0), &dry, 0.5);
     assert!(secs > 0.1, "{secs} s");
