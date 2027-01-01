@@ -182,6 +182,8 @@ impl Project {
             let new = self.tracks.iter().flat_map(|t| t.clips.windows(2).filter(new));
             let new: Vec<Id> = new.map(|w| w[1].id).collect();
             cut.extend(new);
+            // a loop of an hour has thousands of beats, and the next ones are all behind these
+            cut.retain(|id| self.clip(*id).is_some_and(|c| c.end() > at));
         }
         count
     }

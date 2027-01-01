@@ -34,6 +34,14 @@ impl Clip {
     }
 }
 
+impl Clip {
+    /// Markers of a search stay only where they are seen, those somebody put are there again when the clip gets longer.
+    pub(super) fn drop_far_finds(&mut self) {
+        let len = self.len;
+        self.marks.retain(|m| !m.found || (0..len).contains(&m.t));
+    }
+}
+
 impl Project {
     /// Every marker that can be seen with its place on the timeline, in order.
     pub fn marks(&self) -> Vec<(i64, Mark, &Marker)> {

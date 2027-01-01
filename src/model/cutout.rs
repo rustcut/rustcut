@@ -19,6 +19,9 @@ pub(super) struct Return {
 
 /// The same clip but for its number, its group and what is missing around it.
 fn like(c: &Clip, of: &Clip) -> bool {
+    let mut of = of.clone();
+    of.drop_far_finds(); // one that was cut by an older rustcut still has them
+    let of = &of;
     let src_in = if (c.src_in - of.src_in).abs() < 1e-6 { of.src_in } else { c.src_in };
     let (id, kin, seed, camera, group, seam) = (of.id, of.kin, of.seed, of.camera, of.group, of.seam);
     let (cut_before, cut_after, moved) = (of.cut_before.clone(), of.cut_after.clone(), of.moved.clone());
@@ -796,9 +799,14 @@ impl Project {
     /// One clip of two that were one, when cutting it again gives the same.
     pub(super) fn mended(&self, a: &Clip, b: &Clip) -> Option<Clip> {
         let mut one = a.clone();
+        one.drop_far_finds();
         one.set_tail(a.len + b.len, self.fps);
         (one.fade_out, one.anim_out, one.cut_after) = (b.fade_out, b.anim_out.clone(), b.cut_after.clone());
         one.moved.iter_mut().for_each(|m| m.join(0, b.len));
+        if b.marks.iter().any(|m| m.found) {
+            one.marks.extend(b.marks.iter().filter(|m| m.found).map(|m| Marker { t: m.t + a.len, ..m.clone() }));
+            one.marks.sort_by_key(|m| m.t);
+        }
         for m in b.moved.iter().filter(|m| a.moved.iter().all(|o| o.cut != m.cut)) {
             one.moved.push(m.clone());
             one.moved.last_mut().expect("just now").join(a.len, 0);
