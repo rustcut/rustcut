@@ -38,7 +38,7 @@ pub static READY: [Ready; 6] = [
         kind: DISPLACE,
         name: "Under water",
         search: "sea pool underwater waves caustics dive",
-        values: &[("pattern", 2.0), ("by", SLOPES), ("across", 0.06), ("down", 0.06), ("size", 1.1), ("fringe", 0.3), ("light", 0.45)],
+        values: &[("pattern", 2.0), ("by", SLOPES), ("across", 0.03), ("down", 0.03), ("size", 1.1), ("fringe", 0.3), ("light", 0.45)],
         beat: &[],
     },
     Ready {
@@ -48,8 +48,8 @@ pub static READY: [Ready; 6] = [
         values: &[
             ("pattern", 0.0),
             ("by", SLOPES),
-            ("across", 0.08),
-            ("down", 0.08),
+            ("across", 0.05),
+            ("down", 0.05),
             ("size", 1.6),
             ("soft", 0.02),
             ("fringe", 0.2),

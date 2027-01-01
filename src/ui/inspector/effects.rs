@@ -371,7 +371,9 @@ fn presets(ed: &mut Editor, ui: &mut Ui, sel: &Sel, first: &Clip) {
         ui.horizontal_wrapped(|ui| ui.weak(t!("Save the effects of a clip here to use them again on others.")));
     }
     ui.separator();
-    saved::field(ui, Some(&first.effects).filter(|e| !e.is_empty()));
+    // tracks and files have other numbers in other projects
+    let bare: Vec<VisualEffect> = first.effects.iter().map(|e| VisualEffect { guide: None, ..e.clone() }).collect();
+    saved::field(ui, Some(&bare).filter(|e| !e.is_empty()));
     if !first.effects.is_empty() {
         ui.separator();
         grading::export(ed, ui, first);
