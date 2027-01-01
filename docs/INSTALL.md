@@ -1,10 +1,12 @@
 # Installing rustcut
 
-**Windows 10 or 11:** get the `windows.zip` from the [newest release](https://github.com/rustcut/rustcut/releases/latest), unpack it into a folder of its own and start `rustcut.exe`. Keep the other files next to it. Windows may warn about an unknown publisher, because the program is not signed with a paid certificate.
+**Windows 10 or 11:** get the `windows-setup.exe` from the [newest release](https://github.com/rustcut/rustcut/releases/latest) and start it. It installs for your user only and needs no administrator. Windows may warn about an unknown publisher, because the program is not signed with a paid certificate: click **More info**, then **Run anyway**.
 
-**Linux** (glibc 2.28 or newer: Ubuntu 20.04, Debian 10, Fedora 29 and later): unpack the `linux.tar.gz` and start `rustcut`. Nothing has to be installed but the driver of your graphics card.
+Without installing: get the `windows.zip` instead, unpack it into a folder of its own and start `rustcut.exe`. Keep the other files next to it. Both update themselves.
 
-**Mac with an Apple chip (M1 or newer), macOS 11 or later:** get the `macos.tar.gz`, open it with a double click and drag `rustcut` into your Applications folder. Everything it needs is inside. rustcut is not signed with a paid Apple certificate, so macOS stops it the first time:
+**Linux** (glibc 2.28 or newer: Ubuntu 20.04, Debian 10, Fedora 29 and later): on Ubuntu, Debian and Mint open the `linux-amd64.deb` with a double click, or `sudo apt install ./rustcut-VERSION-linux-amd64.deb`. That one does not update itself, rustcut tells you when there is a new one. Anywhere else, or to have it update itself, unpack the `linux.tar.gz` and start `rustcut`. It puts itself into the menu, and nothing has to be installed but the driver of your graphics card.
+
+**Mac with an Apple chip (M1 or newer), macOS 11 or later:** get the `macos.dmg`, open it and drag `rustcut` into your Applications folder. Everything it needs is inside. rustcut is not signed with a paid Apple certificate, so macOS stops it the first time:
 
 1. Start rustcut. macOS says that it could not check it. Click **Done**, not "Move to Trash".
 2. Open the Apple menu, **System Settings**, **Privacy & Security**, and scroll down to **Security**. Click **Open Anyway** next to rustcut. The button is there for about an hour after step 1.
@@ -13,9 +15,23 @@
 That is needed once, updates start without it. [Apple describes the same steps here.](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)
 The Mac version is new and was only tried on machines at GitHub so far, so please tell us how it goes on yours. There is none for Intel Macs yet.
 
+## Removing it
+
+**Windows, installed:** Settings, Apps, rustcut, Uninstall. It asks what else should go: downloaded models and temporary files, and your settings, presets, drafts and backups, which stay unless you tick them. Your projects, videos and recordings are never touched.
+
+**The .deb:** `sudo apt remove rustcut`, or the button in your app store.
+
+**Windows zip, Linux, Mac:** delete the folder or the app. What rustcut keeps for you is here:
+
+| | Settings, presets, drafts, backups | Models and temporary files |
+|---|---|---|
+| Windows | `%APPDATA%\rustcut` | `%LOCALAPPDATA%\rustcut` |
+| Linux | `~/.config/rustcut` | `~/.local/share/rustcut`, `~/.cache/rustcut` |
+| Mac | `~/Library/Application Support/rustcut` | `models` in the same folder, `~/Library/Caches/rustcut` |
+
 ## Opening projects with a double click
 
-The first time rustcut starts from a folder it tells Windows or Linux that `.rustcut` files belong to it, for your user only. If you choose another program later, that stays. On a Mac the package does it. To take it back on Windows, delete `HKEY_CURRENT_USER\Software\Classes\.rustcut` and `rustcut.project` beside it, on Linux `~/.local/share/applications/rustcut.desktop` and `~/.local/share/mime/packages/rustcut.xml`.
+The first time rustcut starts from a folder it tells Windows or Linux that `.rustcut` files belong to it, for your user only. If you choose another program later, that stays. On a Mac the package does it. The uninstaller takes it back. By hand on Windows, delete `HKEY_CURRENT_USER\Software\Classes\.rustcut` and `rustcut.project` beside it, on Linux `~/.local/share/applications/rustcut.desktop` and `~/.local/share/mime/packages/rustcut.xml`.
 
 ## What it contacts
 
@@ -29,9 +45,9 @@ You are right to ask that about a program from the internet that nobody has sign
 - **Windows says "unknown publisher"** because a certificate for signing costs money every year, and rustcut makes none. It says that about every new program without one. Some virus scanners guess in the same way. If yours names something, please [tell us](https://discord.gg/5M2BxscqTw) which scanner and which name.
 - **Check that you have the file we made.** Every release has a `sha256.txt`. The long number in it has to be the same as the one your computer works out:
 
-  Windows: `certutil -hashfile rustcut-VERSION-windows.zip SHA256`
+  Windows: `certutil -hashfile rustcut-VERSION-windows-setup.exe SHA256`
   Linux: `sha256sum rustcut-VERSION-linux.tar.gz`
-  Mac: `shasum -a 256 rustcut-VERSION-macos.tar.gz`
+  Mac: `shasum -a 256 rustcut-VERSION-macos.dmg`
 
 - **Updates are signed.** rustcut installs one only when it was signed with our key, which is on no website and no build machine.
 

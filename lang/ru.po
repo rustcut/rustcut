@@ -1215,6 +1215,10 @@ msgstr "тишина"
 msgid "{name} to {}"
 msgstr "{name} на {}"
 
+msgctxt "teleprompter"
+msgid "Read"
+msgstr "Чтение"
+
 msgid "Read"
 msgstr "Чтение"
 
@@ -15509,6 +15513,9 @@ msgstr "rustcut {}, сейчас {}"
 msgid "This one closes a security hole: {why}. Don't skip it."
 msgstr "Эта версия закрывает дыру в безопасности: {why}. Пожалуйста, не пропускайте её."
 
+msgid "Open the page with the new version"
+msgstr "Открыть страницу с новой версией"
+
 msgid "Update and restart"
 msgstr "Обновить и перезапустить"
 
@@ -15517,6 +15524,9 @@ msgstr "Обновить, когда закрою"
 
 msgid "Not now"
 msgstr "Не сейчас"
+
+msgid "Get the .deb there and open it, as you did the first time."
+msgstr "Скачайте там .deb и откройте его, как в первый раз."
 
 msgid "It downloads while you work. After a restart your project is open again."
 msgstr "Загрузка не мешает работать. После перезапуска ваш проект снова откроется."

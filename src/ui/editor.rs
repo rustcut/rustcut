@@ -947,6 +947,9 @@ impl Editor {
         }
     }
     pub fn accept_update(&mut self, offer: Offer) {
+        if update::packaged() {
+            return self.ctx.open_url(egui::OpenUrl::new_tab(update::page(&offer)));
+        }
         self.updating = true;
         let ctx = self.ctx.clone();
         update::accept(&self.update, offer, move || ctx.request_repaint());

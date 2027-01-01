@@ -280,7 +280,7 @@ fn tools(ed: &mut Editor, ui: &mut Ui, writing: bool, wide: bool) {
     let rect = ui.allocate_exact_size(vec2(116.0, theme::BAR), Sense::hover()).0;
     let items = [
         (crate::lang::text_in("teleprompter", "Write"), t!("Change the text"), writing),
-        (t!("Read"), t!("Large text that scrolls"), !writing),
+        (crate::lang::text_in("teleprompter", "Read"), t!("Large text that scrolls"), !writing),
     ];
     if let Some(i) = choice(ui, rect, &items) {
         ed.prompter.writing = i == 0;

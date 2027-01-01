@@ -1,6 +1,7 @@
-//! Goes through the whole window in Russian without a screen, reads every text that is drawn, and says which are still
+//! Goes through the whole window in Russian, or with WALK=de in German, without a screen, reads every text that is drawn, and says which are still
 //! English and which do not fit. `cargo test everything_in_russian -- --ignored --nocapture` also puts the mouse everywhere.
 use super::*;
+use crate::lang;
 use crate::media::tests::{clear, dir, make};
 use crate::model::*;
 use crate::ui::workspace::Panel;
@@ -70,7 +71,8 @@ impl Walk {
         let gpu = Gpu { device: state.device.clone(), queue: state.queue.clone(), ..gpu };
         let mut ed = Editor::new(ctx.clone(), Renderer::new(gpu));
         ed.settings = Default::default();
-        ed.settings.language = "ru".into();
+        // WALK=de looks at how another language fits, with the test below that is ignored
+        ed.settings.language = std::env::var("WALK").unwrap_or("ru".into());
         ed.speak();
         ed.replace_project(p, None);
         let app = App {
@@ -283,20 +285,20 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
     let sweep = |w: &mut Walk, part: Rect| step.into_iter().for_each(|s| w.sweep(part, s));
     sweep(&mut w, whole);
     let library = Rect::from_min_max(pos2(0.0, 40.0), pos2(size.x * 0.25, size.y * 0.6));
-    for tab in ["Медиа", "Текст", "Элементы", "Эффекты", "Фильтры", "Переходы", "Звук"] {
+    for tab in ["Media", "Text", "Elements", "Effects", "Looks", "Transitions", "Sound"] {
         w.place = format!("library {tab}");
-        w.click(tab);
+        w.click(t!(tab));
         let parts: &[&str] = match tab {
-            "Текст" => &["Плоский", "3D"],
-            "Элементы" => &["Фигуры", "Рисовать", "Эмодзи", "Фоны", "3D", "Раскладки"],
-            "Звук" => &["Файлы", "Freesound", "Голос", "Музыка", "Визуализаторы"],
+            "Text" => &["Flat", "3D"],
+            "Elements" => &["Shapes", "Draw", "Emoji", "Materials", "3D", "Layouts"],
+            "Sound" => &["Files", "Freesound", "Voice", "Music", "Visualisers"],
             _ => &[],
         };
         w.look(&format!("library {tab}"));
         sweep(&mut w, library);
         for part in parts {
-            if w.find(part).is_some() {
-                w.click(part);
+            if w.find(t!(part)).is_some() {
+                w.click(t!(part));
             }
             w.look(&format!("library {tab} {part}"));
             // cards get their pictures one after the other
@@ -340,13 +342,12 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
         sweep(&mut w, whole);
     }
     w.app.space = Workspace::default();
-    for menu in ["Файл", "Правка", "Инструменты", "Вид"] {
+    for menu in ["File", "Edit", "Tools", "View"] {
         w.look("bar");
-        w.click(menu);
+        w.click(t!(menu));
         w.look(&format!("menu {menu}"));
-        for inside in ["Недавние проекты", "Выделение", "Промежутки и отрезок", "Добавить", "Составной клип"]
-        {
-            if let Some(at) = w.find(inside) {
+        for inside in ["Recent projects", "Select", "Gaps and marked range", "Add", "Compound clip"] {
+            if let Some(at) = w.find(t!(inside)) {
                 w.go(at);
                 w.look(&format!("menu {menu}, {inside}"));
             }
@@ -354,7 +355,8 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
         w.key(Key::Escape);
         w.key(Key::Escape);
     }
-    for name in ["Видео 1", "Аудио 1", "фильм.mp4", "Монтаж", "привет", "Нет"] {
+    for name in [&*lang::given("Video 1"), &lang::given("Audio 1"), "фильм.mp4", lang::text_in("page", "Cut"), "привет", t!("None")]
+    {
         let Some(at) = w.now.iter().rfind(|n| n.0 == name).map(|n| n.1.center()) else { continue };
         w.place = format!("right click on {name}");
         w.click_at(at, PointerButton::Secondary);
@@ -370,7 +372,7 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
         c.add_effect(kind);
         w.app.ed.open_tab = Some("Effects");
         w.look(&format!("effect {}", kind.name));
-        w.click_rows("Ещё");
+        w.click_rows(t!("More"));
     }
     w.app.ed.open_tab = Some("Video");
     for kind in TransKind::all() {
@@ -415,19 +417,18 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
     sweep(&mut w, whole);
     w.app.space = Workspace::default();
     w.app.ed.act(Action::Settings);
-    for section in ["Общие", "Вид", "Просмотр", "Хранение", "Сочетания клавиш", "Проверка компьютера"]
-    {
+    for section in ["General", "Look", "Playback", "Storage", "Shortcuts", "Check this computer"] {
         w.look("settings");
-        let at = w.now.iter().rfind(|n| n.0 == section).unwrap().1.center();
+        let at = w.now.iter().rfind(|n| n.0 == t!(section)).unwrap().1.center();
         w.click_at(at, PointerButton::Primary);
         w.look(&format!("settings {section}"));
         sweep(&mut w, whole.shrink2(size * 0.2));
     }
     // the title must stay on the screen, in whatever language it is
-    w.click("Общие");
-    let title = w.now.iter().rfind(|n| n.0 == "Настройки").unwrap().1;
+    w.click(t!("General"));
+    let title = w.now.iter().rfind(|n| n.0 == t!("Settings")).unwrap().1;
     assert!(title.top() > 8.0, "the settings are higher than the window: {title:?}");
-    w.click("Русский");
+    w.click(lang::now().name);
     w.look("settings, languages");
     assert!(w.find("English").is_some(), "{:?}", w.now);
     w.key(Key::Escape);
@@ -443,8 +444,8 @@ fn walk(p: &Project, size: egui::Vec2, step: Option<f32>) -> Walk {
     w.key(Key::Escape);
     w.app.ed.act(Action::Export);
     w.look("export");
-    if w.find("Ещё").is_some() {
-        w.click("Ещё");
+    if w.find(t!("More")).is_some() {
+        w.click(t!("More"));
     }
     w.look("export, more");
     sweep(&mut w, whole.shrink2(size * 0.2));

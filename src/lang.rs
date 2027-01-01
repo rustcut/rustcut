@@ -62,7 +62,7 @@ pub static ALL: [Lang; 10] = [
         file: Some(include_str!("../lang/es.po")),
         emoji: include_str!("../lang/es.emoji.txt"),
         form: two,
-        point: ",",
+        point: ".",
         room: 1.4,
     },
     Lang {

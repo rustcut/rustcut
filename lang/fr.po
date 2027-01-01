@@ -1214,6 +1214,10 @@ msgstr ""
 msgid "{name} to {}"
 msgstr ""
 
+msgctxt "teleprompter"
+msgid "Read"
+msgstr "Lire"
+
 msgid "Read"
 msgstr ""
 
@@ -15506,6 +15510,9 @@ msgstr ""
 msgid "This one closes a security hole: {why}. Don't skip it."
 msgstr ""
 
+msgid "Open the page with the new version"
+msgstr ""
+
 msgid "Update and restart"
 msgstr ""
 
@@ -15513,6 +15520,9 @@ msgid "Update when I close it"
 msgstr ""
 
 msgid "Not now"
+msgstr ""
+
+msgid "Get the .deb there and open it, as you did the first time."
 msgstr ""
 
 msgid "It downloads while you work. After a restart your project is open again."

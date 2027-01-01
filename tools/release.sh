@@ -27,17 +27,17 @@ notes=$(cat)
 # 0.2.0-alpha.1, -beta.1 and -staging.1 only go to people on those channels: rustcut reads that from the version. At GitHub the
 # newest one is always "Latest", so that whoever comes to download finds one file and not a list
 rm -rf dist && mkdir dist
-rsync -a -e "ssh -o ControlPath=/tmp/rustcut-ssh-$(basename "$PWD")" --include='*.zip' --include='*.tar.gz' --include=sha256.txt --exclude='*' "$dist/" dist/
+rsync -a -e "ssh -o ControlPath=/tmp/rustcut-ssh-$(basename "$PWD")" --include='*.zip' --include='*-setup.exe' --include='*.deb' --include='*.tar.gz' --include=sha256.txt --exclude='*' "$dist/" dist/
 cd dist
 sha256sum -c sha256.txt
-files=("rustcut-$version-windows.zip" "rustcut-$version-linux.tar.gz")
+files=("rustcut-$version-windows-setup.exe" "rustcut-$version-windows.zip" "rustcut-$version-linux.tar.gz" "rustcut-$version-linux-amd64.deb")
 # GitHub built and tried the one for the Mac when this commit was pushed, see .github/workflows/mac.yml
 export GH_TOKEN=$(gh auth token -u mehhovcki-ai)
 id=$(gh run list -R "$repo" -w mac -c "$(git rev-parse HEAD)" -s success -L 1 --json databaseId --jq '.[0].databaseId // empty')
 if [ -n "$id" ]; then
     gh run download "$id" -R "$repo" -n package -D mac
-    (cd mac && sha256sum -c sha256-macos.txt) && mv "mac/rustcut-$version-macos.tar.gz" . && cat mac/sha256-macos.txt >> sha256.txt
-    files+=("rustcut-$version-macos.tar.gz")
+    (cd mac && sha256sum -c sha256-macos.txt) && mv mac/rustcut-$version-macos.{tar.gz,dmg} . && cat mac/sha256-macos.txt >> sha256.txt
+    files+=("rustcut-$version-macos.dmg" "rustcut-$version-macos.tar.gz")
 else
     echo "there is no Mac package of this commit, the release goes out without one"
 fi

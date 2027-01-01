@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=rustcut
+Comment=Video editor
+Comment[ru]=Видеоредактор
+Comment[zh_CN]=视频编辑器
+Comment[hi]=वीडियो एडिटर
+Comment[es]=Editor de video
+Comment[fr]=Montage vidéo
+Comment[pt_BR]=Editor de vídeo
+Comment[id]=Editor video
+Comment[de]=Videoschnitt
+Comment[ja]=動画編集
+Exec=EXE %f
+Icon=rustcut
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+MimeType=application/x-rustcut;video/mp4;video/x-m4v;video/quicktime;video/x-matroska;video/webm;video/x-msvideo;video/x-ms-wmv;video/mp2t;video/mpeg;video/x-flv;

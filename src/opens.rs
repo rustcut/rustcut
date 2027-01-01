@@ -62,22 +62,28 @@ fn write(key: &str, name: &str, value: &str) -> bool {
     unsafe { RegSetKeyValueW(USER, key.as_ptr(), name.as_ptr(), TEXT, value.as_ptr(), value.len() as u32 * 2) == 0 }
 }
 
+/// What the list of programs in the settings of Windows says, when the installer has put rustcut on it. An update changes the version.
+#[cfg(windows)]
+pub fn version(dir: &Path, version: &str) {
+    if dir.join("uninstall.exe").exists() {
+        write(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\rustcut", "DisplayVersion", version);
+    }
+}
+
 #[cfg(target_os = "macos")]
 pub fn with(_: &Path, _: bool) {}
 
+/// with EXE for the place of the program. The package for Ubuntu takes the same files, tools/deb.sh
 #[cfg(target_os = "linux")]
-const KINDS: [&str; 10] = [
-    "video/mp4",
-    "video/x-m4v",
-    "video/quicktime",
-    "video/x-matroska",
-    "video/webm",
-    "video/x-msvideo",
-    "video/x-ms-wmv",
-    "video/mp2t",
-    "video/mpeg",
-    "video/x-flv",
-];
+const DESKTOP: &str = include_str!("../assets/linux/rustcut.desktop");
+#[cfg(target_os = "linux")]
+const MIME: &str = include_str!("../assets/linux/rustcut.xml");
+
+/// the kinds of videos in there
+#[cfg(target_os = "linux")]
+fn kinds() -> Vec<&'static str> {
+    DESKTOP.split(['=', ';', '\n']).filter(|k| k.starts_with("video/")).collect()
+}
 
 /// `projects`: .rustcut files are given to it too. Once for each place of the program, somebody may have chosen another one since.
 #[cfg(target_os = "linux")]
@@ -96,7 +102,7 @@ pub fn with(exe: &Path, projects: bool) {
         let out = Command::new("xdg-mime").args(["query", "default", kind]).stderr(Stdio::null()).output();
         out.map_or(String::new(), |o| String::from_utf8_lossy(&o.stdout).trim().to_string())
     };
-    let before = KINDS.map(player);
+    let before: Vec<_> = kinds().into_iter().map(player).collect();
     if write(&data, exe).is_err() {
         return;
     }
@@ -107,7 +113,7 @@ pub fn with(exe: &Path, projects: bool) {
         run(&["xdg-mime".as_ref(), "default".as_ref(), "rustcut.desktop".as_ref(), "application/x-rustcut".as_ref()]);
     }
     // where nobody has chosen a player, the system takes the first that it finds, and that would be rustcut now
-    for (kind, old) in KINDS.iter().zip(before) {
+    for (kind, old) in kinds().into_iter().zip(before) {
         if !old.is_empty() && old != player(kind) {
             run(&["xdg-mime".as_ref(), "default".as_ref(), old.as_ref(), kind.as_ref()]);
         }
@@ -118,17 +124,10 @@ pub fn with(exe: &Path, projects: bool) {
 fn write(data: &Path, exe: &Path) -> std::io::Result<()> {
     // these would need two kinds of escapes in there, and nobody has them in a path
     let Some(exe) = exe.to_str().filter(|e| !e.contains(['"', '`', '$', '\\', '%', '\n'])) else { return Ok(()) };
-    let desktop = format!(
-        "[Desktop Entry]\nType=Application\nName=rustcut\nComment=Video editor\nComment[ru]=Видеоредактор\nExec=\"{exe}\" %f\nIcon=rustcut\n\
-         Terminal=false\nCategories=AudioVideo;Video;AudioVideoEditing;\nMimeType=application/x-rustcut;{};\n",
-        KINDS.join(";")
-    );
-    let mime = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n  \
-                <mime-type type=\"application/x-rustcut\">\n    <comment>rustcut project</comment>\n    <icon name=\"rustcut\"/>\n    \
-                <glob pattern=\"*.rustcut\"/>\n  </mime-type>\n</mime-info>\n";
+    let desktop = DESKTOP.replace("EXE", &format!("\"{exe}\""));
     let files: [(&str, &[u8]); 3] = [
         ("icons/hicolor/256x256/apps/rustcut.png", include_bytes!("../assets/icon/rustcut.png")),
-        ("mime/packages/rustcut.xml", mime.as_bytes()),
+        ("mime/packages/rustcut.xml", MIME.as_bytes()),
         ("applications/rustcut.desktop", desktop.as_bytes()),
     ];
     for (name, text) in files {

@@ -42,9 +42,9 @@ Cutting, titles, transitions, effects, colour, sound, templates that only need y
 
 ## Install
 
-**Windows:** unpack the `windows.zip` and start `rustcut.exe`.\
-**Linux:** unpack the `linux.tar.gz` and start `rustcut`.\
-**Mac** with an M1 or newer: open the `macos.tar.gz` and drag rustcut into Applications.
+**Windows:** start the `windows-setup.exe`. It asks for no administrator. Or unpack the `windows.zip`, that needs no installing.\
+**Linux:** open the `.deb` on Ubuntu, Debian or Mint. Anywhere else unpack the `linux.tar.gz` and start `rustcut`.\
+**Mac** with an M1 or newer: open the `macos.dmg` and drag rustcut into Applications.
 
 Windows and macOS will both grumble at the first start, because we do not pay them for a certificate. [What to click, and how to check that the file is really ours](docs/INSTALL.md).
 
