@@ -124,6 +124,13 @@ fn the_export_window_fits_in_every_language() {
         }
         w.click(t!("All settings"));
         w.look("export, settings");
+        for e in ["h264_nvenc", "h264_amf", "h264_qsv", "h264_vaapi", "h264_videotoolbox", "libx264"] {
+            let words = tf!("Automatic: {}", t!(crate::export::encoder_name(e)));
+            let wide = w.ctx.fonts_mut(|f| f.layout_no_wrap(words.clone(), theme::BODY, theme::TEXT)).size().x;
+            if wide > 270.0 {
+                wrong.push(format!("{}: {words} is {wide} wide", l.code));
+            }
+        }
         let cut = w.cut.iter().filter(|c| !was.contains(c.0) && !c.0.contains(d.to_str().unwrap()));
         wrong.extend(cut.map(|c| format!("{}: {c:?}", l.code)));
     }
