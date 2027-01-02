@@ -54,7 +54,9 @@ jobs:
           for p in tests_*.exe; do
             mapfile -t mine < <(sed -n "s/^$p //p" mine.txt)
             [ ${#mine[@]} -gt 5 ] || { echo "hardly any tests of $p"; code=1; continue; }
-            ./$p --exact "${mine[@]}" | tee -a out.txt || code=$?
+            # Each window test draws on all processors. With four at once a thread waited seconds for its turn, and another test failed every time
+            case $p in *window*) n=2 ;; *) n=4 ;; esac
+            ./$p --test-threads $n --exact "${mine[@]}" | tee -a out.txt || code=$?
           done
           kill $w 2> /dev/null || true
           cat standstill.txt
