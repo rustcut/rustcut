@@ -8,6 +8,7 @@ Free video editor for Windows and Linux, in Rust, GPL-3.0-only.
 - Look at the ui after changing it: `tools/remote.sh "tools/shot.sh name project <<'X' ... X"`, then read `shots/name.png`. The script feeds mouse and keys with xdotool.
 - Logic in `model/`, `media/`, `render/`, `audio/`, `export/` gets a test in that folder's `tests.rs` that fails when it breaks.
 - `docs/UI.md` says how the interface should feel. Follow it for anything on screen.
+- One thing is in one place. Before a commit `tools/copies.py` names functions that look like one that is there already, also of somebody else.
 - Smallest code that does the job. No new crate for what a few lines do. No trait with one implementation.
 - Take ideas from other editors, not their code. rustcut is GPL-3.0-only, a new library has to fit that: tools/licences.py checks it when packaging.
 - Few comments, see below.

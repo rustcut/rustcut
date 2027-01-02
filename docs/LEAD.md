@@ -22,7 +22,7 @@ General rules do not belong in it, they are in CLAUDE.md and docs/START.md. The 
 
 ## Merging
 
-1. Read the diff outside their own files, and the riskiest part inside.
+1. Read the diff outside their own files, and the riskiest part inside. `tools/copies.py BASE` names functions in it that are there already somewhere else, `tools/merge.sh` shows them too: bring the two together before the merge, or know why not.
 2. `tools/merge.sh BRANCH`: two branches can each be right and not fit together, so it compiles the result before there is a commit of it. Then `tools/check.sh`, then use the feature yourself in the window. Reports are written in good faith and still miss things: half of all merges needed a small fix.
 3. Do what the report leaves for you, or hand it out. Nothing stays only in a report.
 4. Tell the others what changed for them.

@@ -47,6 +47,10 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | how a clip moves from one of its frames to the next | `moves_in` in render/renderer/mosh.rs, in blocks, found once in the background |
 | an effect with values of its own as a card | an entry in `READY` (model/ready.rs), values that follow the beat too |
 | what an effect does to a small picture | `renderer.effect_picture` |
+| the picture of a card that plays under the mouse | `moving` in library/mod.rs keeps them, `time_for` makes them one after the other, `CARD` is their size |
+| a window that shows how far a job is | `fetching::waiting`, with `time_left` and `guess` for how long it still takes |
+| noise, or a pick that is the same on every computer | `Chance` |
+| an easing backwards, the four sides of a crop | `ease.mirrored()`, `Param::CROP` |
 | a new kind of card in the library | `Card::plus` for the click, a `put` that adds it without the panel, and a variant of `What` in ui/search.rs |
 | effects as a clip of their own | `ed.add_layer(Clip::layer(fps, &effects), None)` at the playhead, one to drop somewhere: `Clip::layer` |
 | tell the user | `ed.say("...")`, a problem: `ed.complain("...")` |
@@ -65,6 +69,8 @@ How the common jobs are done here. If a recipe is wrong, fix the recipe too.
 | what was copied last, here or in another program | `ui/paste.rs`: `look()`, never in the thread of the window. A kind of its own is a variant of `Copied` |
 | a folder beside the project for files rustcut makes | `ed.beside("Name")`, before the first save it is the one for recordings |
 | new clips over everything one sees at that time, on one track | `p.place_over(kind, clips)` |
+| read the pictures of a file | `Spec::of(m, w, h)` is all of it from the beginning, `Spec::one_by_one` the same where a photo is one picture, what differs goes in front: `Spec { src_in: from, ..Spec::of(m, w, h) }` |
+| a thread that looks through files in the background, with a model | `Works` and `Hand` in media/hand.rs start it, end it and say when it is broken, `threads()` is how many the network may take |
 | start ffmpeg | `media::ffmpeg()`, a file to read: `media::open(&mut c, path)`, one that may hang: `media::within(c, most)` |
 | move the playhead by hand, with its sound | `ed.scrub(frame)`, by a command that only goes there: `ed.seek` |
 | play a few seconds of a clip to try something | `ed.listen_to(id)`, the playhead comes back |

@@ -12,7 +12,7 @@ Look for, in this order:
 4. What happens with nothing selected, several clips, locked tracks, very long and very short clips, missing files, a narrow panel, a drag that is cancelled, the same key pressed twice?
 5. Windows: file locks, open files, paths, a filter that tools/ffmpeg.sh does not have.
 6. The window by docs/UI.md: would a person who never edited guess it? Anything that looks like a default?
-7. Code that exists already elsewhere, and code nobody needs.
+7. Code that exists already elsewhere (`tools/copies.py` names what looks like it), and code nobody needs.
 
 Prove it: write the failing test, or do it with the mouse through tools/shot.sh and read the picture. Do not report what you did not reproduce as a fact, mark it as a suspicion. Do not fix anything.
 
