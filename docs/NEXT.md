@@ -1,6 +1,6 @@
 # Where to go on
 
-Written on 27 December 2026, when work paused, and brought up to 0.5.0-beta.4 on 1 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
+Written on 27 December 2026, when work paused, and brought up to 0.5.0-beta.5 on 2 January 2027. Nothing is half built: every branch is merged. Whoever goes on begins here.
 
 ## First: what people report
 
