@@ -70,6 +70,14 @@ impl Renderer {
 }
 
 #[test]
+fn the_player_is_dark_until_the_first_picture_is_there() {
+    let mut r = Renderer::new(Gpu::headless().unwrap());
+    assert!(r.red([102, 240]).is_some());
+    let px = r.grab(false).read(&r.gpu.clone()).unwrap();
+    assert!(px.iter().all(|v| *v == 0), "the window shows {:?} while effects are built", &px[..4]);
+}
+
+#[test]
 fn a_thread_builds_what_a_project_needs() {
     use crate::export::tests::put;
     use crate::media::tests::{clear, dir, make};

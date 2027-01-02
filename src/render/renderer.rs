@@ -574,8 +574,10 @@ impl Renderer {
         self.compose(&mut layers, (&[], &[], &mut vec![], &mut []), &mut [], &mut [], &mut [], (w, h));
         self.pictures.remove(&id);
         let gpu = self.gpu.clone();
-        let px = self.grab(false).read(&gpu).ok()?;
-        let at = (8 * 16 + 8) * 4;
+        let px = self.grab(false).read(&gpu);
+        // the player shows this one until the effects of its first picture are built
+        self.target = canvas(&gpu.device, w, h, wgpu::TextureFormat::Rgba8Unorm);
+        let (px, at) = (px.ok()?, (8 * 16 + 8) * 4);
         Some(px[at] > 200 && px[at + 1] < 50 && px[at + 2] < 50)
     }
 
