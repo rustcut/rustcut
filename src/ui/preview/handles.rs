@@ -153,8 +153,6 @@ struct Handles {
     top: Pos2,
 }
 
-const SIDES: [Param; 4] = [Param::CropL, Param::CropT, Param::CropR, Param::CropB];
-
 impl Handles {
     fn new(s: &Seen, v: View, area: Rect) -> Handles {
         let corners = s.quad.map(|q| v.show(q));
@@ -237,8 +235,8 @@ pub(super) fn dragged(c: &Clip, t: f64, grab: Grab, natural: Vec2, canvas: Vec2,
             let along = along(side);
             let size = c.scales(t)[side % 2] * if side % 2 == 0 { natural.x } else { natural.y };
             let d = (to - from).dot(along) / size.max(1.0) * if side < 2 { 1.0 } else { -1.0 };
-            let room = 0.99 - g(SIDES[(side + 2) % 4]);
-            vec![(SIDES[side], (g(SIDES[side]) + d).min(room))]
+            let room = 0.99 - g(Param::CROP[(side + 2) % 4]);
+            vec![(Param::CROP[side], (g(Param::CROP[side]) + d).min(room))]
         }
     };
     for (p, v) in &mut out {
@@ -597,16 +595,16 @@ fn pull(ed: &mut Editor, d: &mut Drag, v: View, mut to: Vec2, shift: bool, free:
                 let u = placed(&base, c, d.head, natural.into(), &leads);
                 let uv = |p: Vec2| u.find(p.x, p.y).map(|q| q[side % 2]);
                 let by = uv(on_canvas).zip(uv(d.from)).map_or(0.0, |(a, b)| a - b) * if side < 2 { 1.0 } else { -1.0 };
-                let room = 0.99 - c.get(SIDES[(side + 2) % 4], t);
-                vec![(SIDES[side], (c.get(SIDES[side], t) + by).clamp(0.0, room.max(0.0)))]
+                let room = 0.99 - c.get(Param::CROP[(side + 2) % 4], t);
+                vec![(Param::CROP[side], (c.get(Param::CROP[side], t) + by).clamp(0.0, room.max(0.0)))]
             }
             _ => new,
         };
     }
     if let (Grab::Crop(side), Some(shape)) = (d.grab, ed.crop_shape) {
         let [wide, high] = c.ratio(t);
-        let crop = SIDES.map(|p| new.iter().find(|n| n.0 == p).map_or(c.get(p, t), |n| n.1));
-        new = SIDES.into_iter().zip(shaped(crop, side, shape * natural.y * high / (natural.x * wide))).collect();
+        let crop = Param::CROP.map(|p| new.iter().find(|n| n.0 == p).map_or(c.get(p, t), |n| n.1));
+        new = Param::CROP.into_iter().zip(shaped(crop, side, shape * natural.y * high / (natural.x * wide))).collect();
     }
     if let (Grab::Stretch(_), Some(true), Some(s), Some((p, v))) = (d.grab, dotted(c), c.style(t), new.first()) {
         let wide = lines_of(&s, natural, canvas, v / c.get(*p, t).max(1e-4));

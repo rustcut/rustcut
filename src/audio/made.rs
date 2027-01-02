@@ -34,16 +34,6 @@ impl MadeSound {
     }
 }
 
-struct Noise(u32);
-impl Noise {
-    fn next(&mut self) -> f32 {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 17;
-        self.0 ^= self.0 << 5;
-        self.0 as f32 / u32::MAX as f32 * 2.0 - 1.0
-    }
-}
-
 /// A filter whose frequency may change with every sample: what is below it, around it and above it (after Andrew Simper, 2013).
 #[derive(Default, Clone, Copy)]
 struct Sweep {
@@ -72,7 +62,7 @@ fn edge(i: usize, n: usize) -> f32 {
 
 /// Air that comes closer, passes at `peak` of its length from left to right, and goes. `deep`: how much of it one feels.
 fn whoosh(secs: f32, peak: f32, (low, high): (f32, f32), deep: f32, seed: u32) -> Vec<Frame> {
-    let (n, mut dice) = (length(secs), Noise(seed * 7919));
+    let (n, mut dice) = (length(secs), Chance(seed * 7919));
     let (mut air, mut body, mut hiss) = ([Sweep::default(); 2], [Sweep::default(); 2], [Sweep::default(); 2]);
     (0..n)
         .map(|i| {
@@ -82,9 +72,9 @@ fn whoosh(secs: f32, peak: f32, (low, high): (f32, f32), deep: f32, seed: u32) -
             // it sounds lower once it is past
             let hz = low * (high / low).powf(near.powf(1.3)) * if x > peak { 0.85 } else { 1.0 };
             let side = ((x - peak) * 2.5).clamp(-1.0, 1.0) * 0.65;
-            let both = dice.next();
+            let both = dice.noise();
             std::array::from_fn(|c| {
-                let v = both * 0.6 + dice.next() * 0.55;
+                let v = both * 0.6 + dice.noise() * 0.55;
                 let [_, band, _] = air[c].step(v, hz, 1.1);
                 let [_, _, top] = hiss[c].step(v, hz * 3.0, 0.7);
                 let [deeper, ..] = body[c].step(v, 90.0 + hz * 0.12, 0.8);
@@ -97,7 +87,7 @@ fn whoosh(secs: f32, peak: f32, (low, high): (f32, f32), deep: f32, seed: u32) -
 
 /// Something heavy lands: a low tone that falls to `hz`, the knock of it, and a room that rings on.
 fn hit(secs: f32, hz: f32, knock: f32, seed: u32) -> Vec<Frame> {
-    let (n, mut dice) = (length(secs), Noise(seed * 7919));
+    let (n, mut dice) = (length(secs), Chance(seed * 7919));
     let (mut turn, mut burst, mut room) = (0f32, [Sweep::default(); 2], [Sweep::default(); 2]);
     (0..n)
         .map(|i| {
@@ -106,7 +96,7 @@ fn hit(secs: f32, hz: f32, knock: f32, seed: u32) -> Vec<Frame> {
             let tone = (TAU * turn).sin() * (-t / (secs * 0.22)).exp();
             let end = (1.0 - i as f32 / n as f32).powi(2) * (i as f32 / 24.0).min(1.0);
             std::array::from_fn(|c| {
-                let v = dice.next();
+                let v = dice.noise();
                 let [_, band, top] = burst[c].step(v, 1700.0, 0.6);
                 let short = (band + 0.5 * top) * (-t / 0.022).exp() * knock * 1.6;
                 let [deep, ..] = room[c].step(v, 900.0 * (-t / (secs * 0.3)).exp() + 120.0, 0.7);
@@ -119,7 +109,7 @@ fn hit(secs: f32, hz: f32, knock: f32, seed: u32) -> Vec<Frame> {
 
 /// It gets louder, higher and quicker, and stops where something happens.
 fn riser(secs: f32, seed: u32) -> Vec<Frame> {
-    let (n, mut dice) = (length(secs), Noise(seed * 7919));
+    let (n, mut dice) = (length(secs), Chance(seed * 7919));
     let (mut air, mut dull, mut turns, mut beat) = ([Sweep::default(); 2], [Sweep::default(); 2], [0f32; 6], 0f32);
     (0..n)
         .map(|i| {
@@ -148,7 +138,7 @@ fn riser(secs: f32, seed: u32) -> Vec<Frame> {
                 tones[k % 2] += 2.0 * *turn - 1.0 - soft(*turn);
             }
             std::array::from_fn(|c| {
-                let [_, band, _] = air[c].step(dice.next(), 400.0 * 20f32.powf(x), 0.9);
+                let [_, band, _] = air[c].step(dice.noise(), 400.0 * 20f32.powf(x), 0.9);
                 let [low, ..] = dull[c].step(tones[c] * 0.16 + tones[1 - c] * 0.05, 300.0 + 3800.0 * x * x, 0.8);
                 (band * 0.9 + low) * loud * shiver
             })
@@ -158,12 +148,12 @@ fn riser(secs: f32, seed: u32) -> Vec<Frame> {
 
 /// Something small is struck: a few tones that are over at once, and the touch itself.
 fn click(tones: &[(f32, f32)], touch: f32, seed: u32) -> Vec<Frame> {
-    let (n, mut dice, mut soft) = (length(0.09), Noise(seed * 7919), Sweep::default());
+    let (n, mut dice, mut soft) = (length(0.09), Chance(seed * 7919), Sweep::default());
     (0..n)
         .map(|i| {
             let t = i as f32 / SR as f32;
             let ring: f32 = tones.iter().map(|(hz, long)| (TAU * hz * t).sin() * (-t / long).exp()).sum();
-            let [low, ..] = soft.step(dice.next(), 5200.0, 0.7);
+            let [low, ..] = soft.step(dice.noise(), 5200.0, 0.7);
             [(ring + low * touch * (-t / 0.0022).exp()) * edge(i * 8, n * 8); 2]
         })
         .collect()
@@ -185,9 +175,9 @@ fn pop() -> Vec<Frame> {
 pub fn again_and_again(s: &[Frame], at: &[f64]) -> Vec<Frame> {
     let last = at.iter().fold(0f64, |a, b| a.max(*b));
     let mut out = vec![[0f32; 2]; (last * SR as f64) as usize + s.len()];
-    let mut dice = Noise(4711);
+    let mut dice = Chance(4711);
     for t in at {
-        let (from, loud) = ((t * SR as f64) as usize, 0.82 + 0.18 * dice.next());
+        let (from, loud) = ((t * SR as f64) as usize, 0.82 + 0.18 * dice.noise());
         for (o, v) in out[from..].iter_mut().zip(s) {
             *o = [0, 1].map(|c| o[c] + v[c] * loud);
         }

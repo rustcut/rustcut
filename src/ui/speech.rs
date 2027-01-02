@@ -4,11 +4,12 @@ use crate::fetch::State as File;
 use crate::lang::text_in;
 use crate::model::*;
 use crate::speech::{self, LANGUAGES, MODELS, Order, Progress, Who};
+use crate::ui::fetching::{time_left, waiting};
 use crate::ui::saved::{self, TextLook};
-use crate::ui::widgets::{self, big, choice, clock, dropdown, main, under, window};
+use crate::ui::widgets::{self, big, choice, dropdown, main, under, window};
 use crate::ui::workspace::Panel;
 use crate::ui::{Editor, Msg, captions, fetching, speech_files, theme};
-use eframe::egui::{self, AtomExt, Rect, RichText, ScrollArea, Sense, Ui, pos2, vec2};
+use eframe::egui::{self, AtomExt, Rect, ScrollArea, Sense, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -329,19 +330,10 @@ fn running(ui: &mut Ui, st: &mut State) {
 /// How much of the sound was listened to. True when somebody wants no more of it.
 pub fn how_far(ui: &mut Ui, prog: &Progress, hint: &'static str) -> bool {
     let (part, all) = (prog.part(), prog.all.load(Ordering::Relaxed));
-    ui.label(RichText::new(format!("{:.0}%", (part * 100.0).floor())).font(theme::strong(theme::BIG)));
-    ui.add(egui::ProgressBar::new(part).desired_height(8.0).corner_radius(theme::ROUND).fill(theme::TEXT));
-    let text = match prog.left() {
-        Some(secs) => tf!("{} left", clock(secs.max(1.0))),
-        None if all == 0 => t!("Preparing the sound").into(),
-        None => t!("Listening").into(),
-    };
+    let text = time_left(prog.left(), if all == 0 { t!("Preparing the sound") } else { t!("Listening") });
     let language = prog.language.lock().unwrap().clone();
     let name = language.and_then(|c| LANGUAGES.iter().find(|l| l.0 == c)).map(|l| t!(l.1));
-    ui.label(name.map_or(text.clone(), |n| tf!("{text}. It hears {n}")));
-    ui.weak(t!(hint));
-    ui.ctx().request_repaint_after(Duration::from_millis(250));
-    ui.add(big("Cancel")).clicked()
+    waiting(ui, part, name.map_or(text.clone(), |n| tf!("{text}. It hears {n}")), &[t!(hint)])
 }
 
 /// lists that came from speech, and how many captions each has

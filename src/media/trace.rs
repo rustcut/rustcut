@@ -68,23 +68,7 @@ fn spec(m: &Media, size: f32) -> Spec {
     // the least is for things that fill the picture
     let k = (SIDE / (size * m.h as f32).max(1.0)).max(270.0 / m.h as f32).min(1.0);
     let even = |x: u32| ((x as f32 * k / 2.0).round() as u32 * 2).max(16);
-    Spec {
-        path: m.path.clone(),
-        src_in: 0.0,
-        speed: 1.0,
-        fps: Fps::nearest(m.fps),
-        reverse: None,
-        hold: false,
-        still: false,
-        w: even(m.w),
-        h: even(m.h),
-        alpha: false,
-        hdr: m.hdr,
-        matrix: m.matrix.clone(),
-        vcodec: m.vcodec.clone(),
-        treat: m.treat,
-        dur: m.dur,
-    }
+    Spec::of(m, even(m.w), even(m.h))
 }
 
 /// Pictures `from..to` one after the other, each into `each` until that has enough.

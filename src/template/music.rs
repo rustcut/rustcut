@@ -1,6 +1,6 @@
 //! The music of our own templates. It is computed, so it belongs to nobody, takes no room in the program, and its beats are
 //! known to the sample: the first one is at 0.
-use crate::model::{Beats, SR};
+use crate::model::{Beats, Chance, SR};
 use std::f32::consts::TAU;
 
 /// A song as a list of bars. Each string says what plays in every bar, a letter for each instrument:
@@ -21,17 +21,6 @@ fn pitch(note: u8) -> f32 {
     440.0 * 2f32.powf((note as f32 - 69.0) / 12.0)
 }
 
-/// the same noise on every computer
-struct Noise(u32);
-impl Noise {
-    fn next(&mut self) -> f32 {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 17;
-        self.0 ^= self.0 << 5;
-        self.0 as f32 / u32::MAX as f32 * 2.0 - 1.0
-    }
-}
-
 /// a saw out of its lowest tones, so it does not hiss
 fn saw(phase: f32, tones: usize) -> f32 {
     (1..=tones).map(|n| (phase * n as f32 * TAU).sin() / n as f32).sum::<f32>() * 0.6
@@ -40,7 +29,7 @@ fn saw(phase: f32, tones: usize) -> f32 {
 struct Mix {
     out: Vec<[f32; 2]>,
     wet: Vec<[f32; 2]>,
-    noise: Noise,
+    noise: Chance,
 }
 
 impl Mix {
@@ -50,7 +39,7 @@ impl Mix {
         let gain = [(1.0 - side).min(1.0), (1.0 + side).min(1.0)];
         for i in 0..(secs * SR as f64) as usize {
             let Some(o) = self.out.get_mut(from + i) else { break };
-            let v = sound(i as f32 / SR as f32, self.noise.next());
+            let v = sound(i as f32 / SR as f32, self.noise.noise());
             for s in 0..2 {
                 o[s] += v * gain[s];
                 self.wet[from + i][s] += v * gain[s] * room;
@@ -87,7 +76,7 @@ impl Song {
     /// all of it, with two seconds in which it rings out
     pub fn play(&self) -> Vec<[f32; 2]> {
         let n = ((self.secs() + 2.0) * SR as f64) as usize;
-        let mut m = Mix { out: vec![[0.0; 2]; n], wet: vec![[0.0; 2]; n], noise: Noise(0x2545_f491) };
+        let mut m = Mix { out: vec![[0.0; 2]; n], wet: vec![[0.0; 2]; n], noise: Chance(0x2545_f491) };
         let step = 15.0 / self.bpm;
         let hits = |pattern: &'static str| pattern.bytes().enumerate().filter(|h| h.1 != b'.').map(|(i, h)| (i as f64 * step, h));
         for (n, bar) in self.bars.iter().enumerate() {

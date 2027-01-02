@@ -4,7 +4,7 @@ use crate::ui::export::size_name;
 use crate::ui::widgets::{big, clock, main};
 use crate::ui::{Editor, theme};
 use eframe::egui::{self, RichText, Ui, vec2};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// How far it is from 0 to 1, and in words. `since` is how many bytes were here some seconds ago.
 fn progress(got: u64, all: u64, since: Option<(f64, u64)>) -> (f32, String) {
@@ -66,6 +66,27 @@ pub fn show_all(ed: &mut Editor, ui: &mut Ui, items: &[&'static Item]) -> bool {
         }
     }
     go
+}
+
+/// A job that somebody waits for in a window: how far it is, what it does now and what else to know. True when Cancel is pressed.
+pub fn waiting(ui: &mut Ui, part: f32, now: String, hints: &[&str]) -> bool {
+    ui.label(RichText::new(format!("{:.0}%", (part * 100.0).floor())).font(theme::strong(theme::BIG)));
+    bar(ui, part, ui.available_width());
+    ui.label(now);
+    hints.iter().for_each(|h| _ = ui.weak(*h));
+    ui.ctx().request_repaint_after(Duration::from_millis(250));
+    ui.add(big("Cancel")).clicked()
+}
+
+/// How long it still takes, `or` while nobody can say.
+pub fn time_left(secs: Option<f64>, or: &str) -> String {
+    secs.map_or(or.into(), |s| tf!("{} left", clock(s.max(1.0))))
+}
+
+/// Seconds left of a job that began at `since`, None at the beginning, which says little about the rest.
+pub fn guess(part: f32, since: Instant) -> Option<f64> {
+    let gone = since.elapsed().as_secs_f64();
+    (part > 0.02 && gone > 3.0).then(|| gone / part as f64 * (1.0 - part as f64))
 }
 
 pub fn bar(ui: &mut Ui, part: f32, width: f32) {

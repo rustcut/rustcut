@@ -130,23 +130,7 @@ fn look(m: &Media, (from, to): (f64, f64), go: &dyn Fn(f32) -> bool) -> Option<S
     let fps = Fps { den: rate.den * (rate.f64() * GLANCE).round().max(1.0) as u32, ..rate };
     let step = fps.secs(1);
     let count = if m.still { 1 } else { ((to - from) / step - 1e-6).ceil().max(1.0) as usize };
-    let spec = Spec {
-        path: m.path.clone(),
-        src_in: from,
-        speed: 1.0,
-        fps,
-        reverse: None,
-        hold: false,
-        still: m.still,
-        w: w as u32,
-        h: h as u32,
-        alpha: false,
-        hdr: m.hdr,
-        matrix: m.matrix.clone(),
-        vcodec: m.vcodec.clone(),
-        treat: m.treat,
-        dur: m.dur,
-    };
+    let spec = Spec { src_in: from, fps, still: m.still, ..Spec::of(m, w as u32, h as u32) };
     let mut c = ffmpeg();
     if crate::light::now().memory {
         c.args(["-threads", "2"]);

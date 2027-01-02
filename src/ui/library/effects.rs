@@ -4,7 +4,7 @@ use crate::model::*;
 use crate::ui::editor::Msg;
 use crate::ui::inspector::effects::{TAB, targets};
 use crate::ui::library::edits::knows_beats;
-use crate::ui::library::ready;
+use crate::ui::library::{ready, time_for};
 use crate::ui::widgets::{CARD_NAME, Card, dropdown, empty, grid, icons};
 use crate::ui::{Editor, effect_files, theme};
 use eframe::egui::{Color32, ColorImage, Painter, Rect, TextEdit, TextureHandle, Ui, pos2, vec2};
@@ -312,11 +312,9 @@ pub fn still(ed: &mut Editor, ui: &Ui, name: &str, what: &[VisualEffect], left: 
         if !ready(ed, ui, what.iter().filter_map(|e| e.kind())) {
             return None;
         }
-        if *left == 0 {
-            ui.ctx().request_repaint();
+        if !time_for(ui, left) {
             return None;
         }
-        *left -= 1;
         // the first picture has nothing before it that could echo
         let at = |e: &VisualEffect| match e.kind() {
             Some(k) if k.looks_back() => 20,

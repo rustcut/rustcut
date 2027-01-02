@@ -316,12 +316,8 @@ mod tests {
     #[test]
     fn eight_bit_are_enough_and_fifty_hours_are_quick() {
         let noise = |seed: u32| -> Vec<f32> {
-            let mut x = seed.wrapping_mul(2654435761) | 1;
-            let mut next = || {
-                (x ^= x << 13, x ^= x >> 17, x ^= x << 5);
-                x as f32 / u32::MAX as f32 - 0.5
-            };
-            (0..DEEP).map(|_| next()).collect()
+            let mut dice = crate::model::Chance(seed.wrapping_mul(2654435761) | 1);
+            (0..DEEP).map(|_| dice.noise()).collect()
         };
         let (a, b) = (even(noise(1)), even(noise(2)));
         let mix = even(a.iter().zip(&b).map(|(a, b)| a + b * 0.5).collect());

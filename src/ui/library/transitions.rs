@@ -2,7 +2,7 @@ use crate::media::Frame;
 use crate::model::*;
 use crate::ui::editor::Msg;
 use crate::ui::library::effects::{RATE, stand_in};
-use crate::ui::library::ready;
+use crate::ui::library::{ready, time_for};
 use crate::ui::widgets::{CARD_NAME, Card, dropdown, empty, grid, icons, ring};
 use crate::ui::{Editor, effect_files, theme};
 use eframe::egui::{self, Color32, ColorImage, DragValue, Painter, Rect, TextEdit, TextureHandle, Ui, pos2};
@@ -255,11 +255,9 @@ fn still(ed: &mut Editor, ui: &Ui, kind: &'static TransKind, left: &mut u32) -> 
         if !ready(ed, ui, [&kind.look].into_iter()) {
             return None;
         }
-        if *left == 0 {
-            ui.ctx().request_repaint();
+        if !time_for(ui, left) {
             return None;
         }
-        *left -= 1;
         let image = picture(ed, kind, kind.shown, 0)?;
         ed.cut.cards.insert(key, ui.ctx().load_texture("transition", image, Default::default()));
     }

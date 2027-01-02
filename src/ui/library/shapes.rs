@@ -3,11 +3,13 @@ use crate::model::*;
 use crate::render::shape_picture;
 use crate::ui::preview::draw::{Brush, Tool};
 use crate::ui::widgets::{CARD_NAME, Card, chip, choice, empty, grid, icons, ring, toggle};
-use crate::ui::{Editor, inspector::row, theme};
+use crate::ui::{
+    Editor,
+    inspector::row,
+    library::{CARD, moving},
+    theme,
+};
 use eframe::egui::{Color32, ColorImage, Painter, Rect, Sense, Stroke, StrokeKind, TextEdit, TextureHandle, Ui, pos2, vec2};
-use std::collections::HashMap;
-
-const CARD: (u32, u32) = (320, 180);
 
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
     let id = ui.scope_id().with("find");
@@ -26,10 +28,11 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     grid(ui, all.len() + pen as usize, 88.0, |w| (w * 9.0 / 16.0).round() + CARD_NAME, &mut |ui, i, rect| {
         let Some(&what) = (if pen { i.checked_sub(1).map(|i| &all[i]) } else { all.get(i) }) else { return own(ed, ui, rect) };
         let card = Card::new(ui, rect, t!(what.name));
-        let tex = picture(ed, ui, what, card.over);
+        let tex = picture(ui, what, card.over);
         let draw = |paint: &Painter, r: Rect| {
             paint.rect_filled(r, theme::ROUND, theme::STAGE);
-            paint.image(tex.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+            let all = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+            tex.iter().for_each(|t| _ = paint.image(t.id(), r, all, Color32::WHITE));
         };
         draw(ui.painter(), card.pic);
         let on = matches!(ed.draw.tool, Some(Tool::Shape(s)) if s.name == what.name);
@@ -81,35 +84,13 @@ fn own(ed: &mut Editor, ui: &mut Ui, rect: Rect) {
 }
 
 /// Pictures of the shapes. Under the mouse a card draws itself again and again.
-pub fn picture(ed: &Editor, ui: &Ui, what: &'static ShapePreset, over: bool) -> TextureHandle {
-    let id = ui.scope_id().with("pictures");
-    let mut all: HashMap<&'static str, TextureHandle> = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-    let c = what.clip(Fps { num: 30, den: 1 });
-    let since = id.with(what.name);
-    let make = |t: f64| {
+pub fn picture(ui: &Ui, what: &'static ShapePreset, over: bool) -> Option<TextureHandle> {
+    moving(ui, ui.scope_id().with("pictures"), 0, what.name, over, |secs| {
+        let c = what.clip(Fps { num: 30, den: 1 });
+        let t = secs.map_or(149.0, |s| (s * 30.0) % (c.drawn_in().unwrap_or(0) as f64 + 36.0));
         let f = shape_picture(&c, t, CARD, true);
-        ColorImage::from_rgba_premultiplied([f.w as usize, f.h as usize], &f.data)
-    };
-    if over {
-        let now = ui.input(|i| i.time);
-        let from: f64 = ui.data_mut(|d| *d.get_temp_mut_or(since, now));
-        let t = ((now - from) * 30.0) % (c.drawn_in().unwrap_or(0) as f64 + 36.0);
-        ui.ctx().request_repaint();
-        let mut tex = all.get("").cloned().unwrap_or_else(|| ui.ctx().load_texture("moving shape", make(t), Default::default()));
-        tex.set(make(t), Default::default());
-        all.insert("", tex.clone());
-        ui.data_mut(|d| d.insert_temp(id, all));
-        return tex;
-    }
-    ui.data_mut(|d| d.remove_temp::<f64>(since));
-    let _ = ed;
-    if let Some(tex) = all.get(what.name) {
-        return tex.clone();
-    }
-    let tex = ui.ctx().load_texture("shape", make(149.0), Default::default());
-    all.insert(what.name, tex.clone());
-    ui.data_mut(|d| d.insert_temp(id, all));
-    tex
+        Some(ColorImage::from_rgba_premultiplied([f.w as usize, f.h as usize], &f.data))
+    })
 }
 
 pub fn draw(ed: &mut Editor, ui: &mut Ui) {

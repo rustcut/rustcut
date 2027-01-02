@@ -104,23 +104,7 @@ pub fn camera_progress(path: &Path) -> Option<Result<f32, ()>> {
 
 fn spec(m: &Media) -> Spec {
     let w = (m.w as f64 * SIDE as f64 / m.h.max(1) as f64 / 2.0).round() as u32 * 2;
-    Spec {
-        path: m.path.clone(),
-        src_in: 0.0,
-        speed: 1.0,
-        fps: Fps::nearest(m.fps),
-        reverse: None,
-        hold: false,
-        still: false,
-        w: w.clamp(32, 640),
-        h: SIDE,
-        alpha: false,
-        hdr: m.hdr,
-        matrix: m.matrix.clone(),
-        vcodec: m.vcodec.clone(),
-        treat: m.treat,
-        dur: m.dur,
-    }
+    Spec::of(m, w.clamp(32, 640), SIDE)
 }
 
 fn file(s: &Spec) -> Option<PathBuf> {

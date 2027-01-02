@@ -23,23 +23,7 @@ const LEAST: f32 = 0.42;
 pub fn scene_changes(m: &Media, (from, to): (f64, f64), mut go: impl FnMut(f64) -> bool) -> Result<Vec<f64>, String> {
     let from = from.max(0.0);
     let side = |a: u32, b: u32| ((SIDE * a) as f32 / a.max(b).max(1) as f32 / 8.0).round().max(2.0) as u32 * 8;
-    let s = Spec {
-        path: m.path.clone(),
-        src_in: from,
-        speed: 1.0,
-        fps: Fps::nearest(m.fps),
-        reverse: None,
-        hold: false,
-        still: false,
-        w: side(m.w, m.h),
-        h: side(m.h, m.w),
-        alpha: false,
-        hdr: m.hdr,
-        matrix: m.matrix.clone(),
-        vcodec: m.vcodec.clone(),
-        treat: m.treat,
-        dur: m.dur,
-    };
+    let s = Spec { src_in: from, ..Spec::of(m, side(m.w, m.h), side(m.h, m.w)) };
     // graphics cards refuse some files halfway, then the processor starts over
     for hwaccel in [true, false] {
         if hwaccel && hardware::usable(&s, true) != Some(true) {

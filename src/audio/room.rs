@@ -59,13 +59,8 @@ fn quiet(s: &Pcm, near: usize) -> Vec<(usize, usize)> {
 fn more(pieces: &[Vec<Frame>], len: usize) -> Vec<Frame> {
     let fft = Fft::new(SPAN);
     let wide = hann(SPAN);
-    let mut dice = 0x2545_f491u32;
-    let mut roll = || {
-        dice ^= dice << 13;
-        dice ^= dice >> 17;
-        dice ^= dice << 5;
-        dice as f32 / u32::MAX as f32
-    };
+    let mut dice = Chance(0x2545_f491);
+    let mut roll = || dice.roll() as f32 / u32::MAX as f32;
     let all: usize = pieces.iter().map(Vec::len).sum();
     let mut out = vec![[0f32; 2]; len + 2 * SPAN];
     for at in (0..len + SPAN).step_by(HOP) {

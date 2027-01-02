@@ -4,6 +4,7 @@ mod footage;
 #[cfg(test)]
 mod formats;
 mod frame;
+mod hand;
 mod hardware;
 mod hdr;
 mod highlights;

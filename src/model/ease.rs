@@ -165,7 +165,7 @@ impl Ease {
     }
 
     /// the same way walked backwards
-    pub(super) fn mirrored(self) -> Ease {
+    pub fn mirrored(self) -> Ease {
         match self {
             Ease::In => Ease::Out,
             Ease::Out => Ease::In,

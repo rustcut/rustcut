@@ -3,6 +3,7 @@
 use crate::media::{cache_dir, liveliness, probe, sound_part};
 use crate::model::*;
 use crate::render::fit;
+use crate::ui::fetching::{guess, time_left, waiting};
 use crate::ui::inspector::place::{How, Spot, sent};
 use crate::ui::inspector::row;
 use crate::ui::library::{freesound, media::picture};
@@ -337,18 +338,11 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context, screen: &egui_wgpu::RenderStat
 fn looking(ui: &mut Ui, job: &Job, m: &Media) -> bool {
     let part = job.watch.part.load(Relaxed) as f32 / 1000.0;
     ui.add(egui::Label::new(RichText::new(crate::ui::widgets::seen(&m.shown())).color(theme::DIM)).truncate());
-    ui.label(RichText::new(format!("{:.0}%", (part * 100.0).floor())).font(theme::strong(theme::BIG)));
-    ui.add(egui::ProgressBar::new(part).desired_height(8.0).corner_radius(theme::ROUND).fill(theme::TEXT));
-    let gone = job.since.elapsed().as_secs_f64();
-    // the first seconds say little about the rest
-    let left = (part > 0.02 && gone > 3.0).then(|| gone / part as f64 * (1.0 - part as f64));
-    ui.label(left.map_or(t!("Listening and looking").to_string(), |s| tf!("{} left", clock(s.max(1.0)))));
-    ui.weak(t!(
+    let now = time_left(guess(part, job.since), t!("Listening and looking"));
+    let what = t!(
         "Looks for moments that are louder or livelier than the rest of the recording. It doesn't understand what happens in them, so have a look at each one."
-    ));
-    ui.weak(t!("You can close this window and keep editing, the bar at the top shows how far it is."));
-    ui.ctx().request_repaint_after(Duration::from_millis(250));
-    ui.add(big("Cancel")).clicked()
+    );
+    waiting(ui, part, now, &[what, t!("You can close this window and keep editing, the bar at the top shows how far it is.")])
 }
 
 /// what one wants to have done with the chosen ones

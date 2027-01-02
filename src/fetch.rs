@@ -182,6 +182,11 @@ impl Item {
         Some(dir.join(self.file)).filter(|p| length(p) == self.size)
     }
 
+    /// All of it, None when it is not here or not what its authors made.
+    pub fn read(&self) -> Option<Vec<u8>> {
+        self.path().filter(|_| self.right()).and_then(|p| std::fs::read(p).ok())
+    }
+
     /// Is it still what its authors made? Reads all of it the first time in every run, so not for the thread of the window. One
     /// that is not is thrown away, it can be fetched again.
     pub fn right(&self) -> bool {

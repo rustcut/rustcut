@@ -1,5 +1,5 @@
 //! Edits with one click, and the ready-made animations, on the selected clips. What an edit is made of says model/edits.rs.
-use super::{choose, effects, looks, ready};
+use super::{CARD, choose, effects, looks, moving, ready, time_for};
 use crate::media::Frame;
 use crate::model::*;
 use crate::ui::inspector::effects::targets;
@@ -7,7 +7,7 @@ use crate::ui::inspector::row::{self, Num};
 use crate::ui::widgets::{self, CARD_NAME, Card, empty, grid, icon_at, icons, ring};
 use crate::ui::{Action, Editor, fitting, inspector_animation, theme};
 use eframe::egui::{self, Color32, ColorImage, Painter, Rect, RichText, Sense, TextEdit, TextureHandle, Ui, pos2, vec2};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 type Show = fn(&mut Editor, &mut Ui);
@@ -262,7 +262,6 @@ pub fn bar(ed: &mut Editor, ui: &mut Ui, ids: &BTreeSet<Id>) {
     ui.add_space(6.0);
 }
 
-const CARD: (u32, u32) = (320, 180);
 const LEN: i64 = 60;
 
 /// Two seconds of this footage with the edit on.
@@ -296,58 +295,20 @@ pub fn picture(ed: &mut Editor, ui: &Ui, e: &'static Edit, over: bool, left: &mu
         return None;
     }
     let first = Arc::as_ptr(&ed.reel.frames[0]) as usize;
-    let id = egui::Id::unique(("edits", crate::lang::now().code));
-    let (of, mut all): (usize, HashMap<&'static str, TextureHandle>) = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-    if of != first {
-        all.clear();
-    }
-    let since = id.with(e.key);
-    let start = if over {
-        let now = ui.input(|i| i.time);
-        Some(ui.data_mut(|d| *d.get_temp_mut_or(since, now)))
-    } else {
-        ui.data_mut(|d| d.remove_temp::<f64>(since));
-        None
-    };
-    let done = all.get(e.key).cloned();
-    if done.is_some() && !over {
-        return done;
-    }
-    let film = film(&ed.reel.frames, e);
-    if done.is_none() {
-        let kinds: Vec<_> = film.tracks.iter().flat_map(|t| &t.clips).flat_map(|c| &c.effects).filter_map(|e| e.kind()).collect();
-        if !ready(ed, ui, kinds.into_iter()) {
-            return None;
+    moving(ui, egui::Id::unique("edits"), first, e.key, over, |secs| {
+        let film = film(&ed.reel.frames, e);
+        if secs.is_none() {
+            let kinds: Vec<_> = film.tracks.iter().flat_map(|t| &t.clips).flat_map(|c| &c.effects).filter_map(|e| e.kind()).collect();
+            if !ready(ed, ui, kinds.into_iter()) || !time_for(ui, left) {
+                return None;
+            }
         }
-        if *left == 0 {
-            ui.ctx().request_repaint();
-            return None;
-        }
-        *left -= 1;
-    }
-    let frame = match start.filter(|_| done.is_some()) {
-        Some(from) => (((ui.input(|i| i.time) - from) * film.fps.f64()) as i64) % LEN,
-        None => (e.shown * LEN as f32) as i64,
-    };
-    let frames = ed.reel.frames.clone();
-    let mut f = ed.renderer.film_picture(&frames, &film, frame, CARD);
-    f.data.chunks_exact_mut(4).for_each(|p| p[3] = 255);
-    let image = ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data);
-    // one more that all cards under the mouse share
-    let name = if done.is_some() { "" } else { e.key };
-    let tex = match all.get(name).cloned() {
-        Some(mut t) => {
-            t.set(image, Default::default());
-            t
-        }
-        None => ui.ctx().load_texture("edit", image, Default::default()),
-    };
-    all.insert(name, tex.clone());
-    ui.data_mut(|d| d.insert_temp(id, (first, all)));
-    if done.is_some() {
-        ui.ctx().request_repaint();
-    }
-    Some(tex)
+        let frame = secs.map_or((e.shown * LEN as f32) as i64, |s| (s * film.fps.f64()) as i64 % LEN);
+        let frames = ed.reel.frames.clone();
+        let mut f = ed.renderer.film_picture(&frames, &film, frame, CARD);
+        f.data.chunks_exact_mut(4).for_each(|p| p[3] = 255);
+        Some(ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data))
+    })
 }
 
 #[cfg(test)]

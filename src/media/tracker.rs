@@ -1,6 +1,7 @@
 //! Follows something from picture to picture, from grey pictures and where the thing is. Knows nothing about files.
 //! Three looks per picture, each wrong at other moments: a learned filter (after Danelljan's DSST and Bolme's MOSSE), points
 //! followed one by one (Lucas and Kanade, RANSAC), and the pictures from before laid over it.
+use crate::model::Chance;
 use crate::model::plane::{Mat, P, at, corners, homography, mul, solve, undo};
 use std::f64::consts::TAU;
 
@@ -515,13 +516,8 @@ fn agreed(a: &[P], b: &[P], ends: [P; 4], flat: bool, near: f64) -> Option<(Mat,
         return None;
     }
     // always the same dice, so the same video gives the same answer
-    let mut dice = 0x2545_F491u32;
-    let mut roll = || {
-        dice ^= dice << 13;
-        dice ^= dice >> 17;
-        dice ^= dice << 5;
-        dice as usize % n
-    };
+    let mut dice = Chance(0x2545_F491);
+    let mut roll = || dice.roll() as usize % n;
     let fit = |a: &[P], b: &[P]| if flat { homography(a, b, |_| 1.0) } else { similar(a, b) };
     let off = |m: &Mat, i: usize| {
         let p = at(m, a[i]);

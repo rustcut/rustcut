@@ -1,7 +1,7 @@
 use crate::media::Thumbs;
 use crate::model::*;
 use crate::render::shape_picture;
-use crate::ui::library::ready;
+use crate::ui::library::{CARD, ready, time_for};
 use crate::ui::thumbs::Strip;
 use crate::ui::widgets::{CARD_NAME, Card, empty, grid, icons};
 use crate::ui::{Action, Editor, theme};
@@ -29,7 +29,6 @@ impl Swatches {
 
 /// the moment cards show: a countdown and a progress bar are on their way then
 const STILL: f64 = 2.2;
-const CARD: (u32, u32) = (320, 180);
 
 /// everything that can be put into a video without having a file
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
@@ -124,11 +123,9 @@ pub fn still(ed: &mut Editor, ui: &Ui, what: &'static MaterialPreset, left: &mut
         if !ready(ed, ui, kind.into_iter()) {
             return None;
         }
-        if *left == 0 {
-            ui.ctx().request_repaint();
+        if !time_for(ui, left) {
             return None;
         }
-        *left -= 1;
         let image = picture(ed, what, STILL)?;
         ed.swatches.cards.insert(what.name, ui.ctx().load_texture("material", image, Default::default()));
     }

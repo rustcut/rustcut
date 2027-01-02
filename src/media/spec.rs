@@ -26,6 +26,32 @@ pub struct Spec {
 }
 
 impl Spec {
+    /// All of a file from its beginning, at its own rate and in this size.
+    pub(super) fn of(m: &Media, w: u32, h: u32) -> Spec {
+        Spec {
+            path: m.path.clone(),
+            src_in: 0.0,
+            speed: 1.0,
+            fps: Fps::nearest(m.fps),
+            reverse: None,
+            hold: false,
+            still: false,
+            w,
+            h,
+            alpha: false,
+            hdr: m.hdr,
+            matrix: m.matrix.clone(),
+            vcodec: m.vcodec.clone(),
+            treat: m.treat,
+            dur: m.dur,
+        }
+    }
+    /// The same to look at each picture, a photo has one.
+    pub(super) fn one_by_one(m: &Media, w: u32, h: u32) -> Spec {
+        let all = Spec::of(m, w, h);
+        if m.still { Spec { fps: Fps { num: 1, den: 1 }, hold: true, still: true, ..all } } else { all }
+    }
+
     pub fn frame_bytes(&self) -> usize {
         let n = self.w as usize * self.h as usize;
         if self.alpha { n * 4 } else { n * 3 / 2 }

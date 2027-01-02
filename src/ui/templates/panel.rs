@@ -282,12 +282,10 @@ fn text(ed: &mut Editor, ui: &mut Ui, c: &Clip) {
     ui.add_space(4.0);
 }
 
-const CROP: [Param; 4] = [Param::CropL, Param::CropT, Param::CropR, Param::CropB];
-
 /// Which part of a clip is seen, of its picture and of its time. Both are pulled.
 fn part(ed: &mut Editor, ui: &mut Ui, p: &Project, c: &Clip, m: &Media) {
-    let crop = CROP.map(|e| c.get(e, 0.0));
-    let still = CROP.iter().all(|e| c.params.get(e).is_none_or(|a| a.keys.is_empty()));
+    let crop = Param::CROP.map(|e| c.get(e, 0.0));
+    let still = Param::CROP.iter().all(|e| c.params.get(e).is_none_or(|a| a.keys.is_empty()));
     let cropped = still && (crop[0] + crop[2]).max(crop[1] + crop[3]) > 0.005;
     let slides = !m.still && !m.loops && !c.freeze && c.fits() != Fit::Again && m.dur - (c.part(p.fps).1 - c.part(p.fps).0) > 0.02;
     if !cropped && !slides {

@@ -996,7 +996,7 @@ fn picture(ed: &mut Editor, ui: &Ui, rect: Rect, what: &What, left: &mut u32) {
         }
         What::Shape(s) => {
             paint.rect_filled(rect, theme::ROUND, theme::STAGE);
-            show(Some(shapes::picture(ed, ui, s, false)));
+            show(shapes::picture(ui, s, false));
         }
         What::Material(m) => show(materials::still(ed, ui, m, left)),
         What::Scene(s) => show(space::scene_picture(ed, ui, s, left)),

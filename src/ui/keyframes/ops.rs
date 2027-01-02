@@ -153,23 +153,12 @@ pub fn reverse(p: &mut Project, sel: &Sel) -> Sel {
     remap(p, sel, false, |_, keys| {
         // an ease belongs to the way after its key, so it moves to the other end of that way
         let last = keys.last().map_or(Ease::Linear, |k| k.ease);
-        let ways: Vec<Ease> = keys.iter().rev().skip(1).map(|k| mirror(k.ease)).chain([last]).collect();
+        let ways: Vec<Ease> = keys.iter().rev().skip(1).map(|k| k.ease.mirrored()).chain([last]).collect();
         keys.reverse();
         for (k, ease) in keys.iter_mut().zip(ways) {
             (k.t, k.ease) = (lo + hi - k.t, ease);
         }
     })
-}
-
-fn mirror(e: Ease) -> Ease {
-    match e {
-        Ease::In => Ease::Out,
-        Ease::Out => Ease::In,
-        Ease::Curve(c, Dir::In) => Ease::Curve(c, Dir::Out),
-        Ease::Curve(c, Dir::Out) => Ease::Curve(c, Dir::In),
-        Ease::Bezier(x1, y1, x2, y2) => Ease::Bezier(1.0 - x2, 1.0 - y2, 1.0 - x1, 1.0 - y1),
-        e => e,
-    }
 }
 
 /// the first selected key of every value lands on `head`

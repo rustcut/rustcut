@@ -13,7 +13,6 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 const PLACE: [Param; 5] = [Param::X, Param::Y, Param::Scale, Param::Width, Param::Height];
-pub const CROP: [Param; 4] = [Param::CropL, Param::CropT, Param::CropR, Param::CropB];
 
 /// a place a clip can be sent to with one click
 pub struct Spot {
@@ -69,7 +68,7 @@ pub fn cut(natural: Vec2, ratio: f32) -> [f32; 4] {
 }
 
 fn crop_of(c: &Clip, t: f64) -> [f32; 4] {
-    CROP.map(|p| c.get(p, t))
+    Param::CROP.map(|p| c.get(p, t))
 }
 
 fn same(a: &[f32], b: &[f32]) -> bool {
@@ -93,7 +92,7 @@ pub fn sent(c: &Clip, t: i64, natural: Vec2, canvas: Vec2, spot: &Spot) -> Value
         _ if same(&crop_of(&c, t as f64), &half) => Some([0.0; 4]),
         _ => None,
     };
-    for (p, v) in CROP.into_iter().zip(crop.into_iter().flatten()) {
+    for (p, v) in Param::CROP.into_iter().zip(crop.into_iter().flatten()) {
         c.anim(p).set(t, v);
     }
     c.anim(Param::Scale).set(t, 1.0);
@@ -101,7 +100,7 @@ pub fn sent(c: &Clip, t: i64, natural: Vec2, canvas: Vec2, spot: &Spot) -> Value
     let k = if spot.how == How::Fit || whole && spot.how == How::Cut { k.min_elem() } else { k.max_elem() };
     c.anim(Param::Scale).set(t, k.clamp(0.01, 10.0));
     align(&mut c, t, natural, canvas, area, Vec2::splat(spot.lean));
-    PLACE.into_iter().chain(CROP).map(|p| (p, c.get(p, t as f64))).collect()
+    PLACE.into_iter().chain(Param::CROP).map(|p| (p, c.get(p, t as f64))).collect()
 }
 
 /// Send every selected clip to where `to` says, which gets the clip, its frame, its size and that of the canvas.
@@ -468,8 +467,8 @@ const SHAPES: [(&str, &str, Option<f32>); 5] = [
 
 /// The crop is made in the player, where there is room to aim. Here is the switch for it and the usual shapes.
 pub fn crop(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
-    if group(ui, "Crop", changed(sel, &CROP)) {
-        reset(ed, sel, &CROP);
+    if group(ui, "Crop", changed(sel, &Param::CROP)) {
+        reset(ed, sel, &Param::CROP);
         ed.crop_shape = None;
     }
     let mut rest = line(ui, theme::ROW);
@@ -500,7 +499,7 @@ pub fn crop(ed: &mut Editor, ui: &mut Ui, sel: &Sel) {
         if let Some(shape) = SHAPES[i].2 {
             send(ed, sel, |c, t, natural, _| {
                 let natural = natural * Vec2::from(c.ratio(t as f64));
-                CROP.into_iter().zip(cut(natural, shape)).collect()
+                Param::CROP.into_iter().zip(cut(natural, shape)).collect()
             });
         }
     }

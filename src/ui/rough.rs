@@ -3,6 +3,7 @@
 use crate::audio::{Bank, Onsets, find_beats, tune_of};
 use crate::media::survey;
 use crate::model::*;
+use crate::ui::fetching::{guess, time_left, waiting};
 use crate::ui::inspector::row;
 use crate::ui::library::{folders, media::picture};
 use crate::ui::widgets::{big, choice, clock, dropdown, icon_button, icons, main, ring, window};
@@ -286,14 +287,8 @@ fn looking(ed: &mut Editor, ui: &mut Ui) {
     let Some(job) = &ed.rough.job else { return };
     let part = job.part.load(Relaxed) as f32 / 1000.0;
     ui.weak(if job.files == 1 { t!("1 file").to_string() } else { tf!("{} files", job.files) });
-    ui.label(RichText::new(format!("{:.0}%", (part * 100.0).floor())).font(theme::strong(theme::BIG)));
-    ui.add(egui::ProgressBar::new(part).desired_height(8.0).corner_radius(theme::ROUND).fill(theme::TEXT));
-    let gone = job.since.elapsed().as_secs_f64();
-    let left = (part > 0.02 && gone > 3.0).then(|| gone / part as f64 * (1.0 - part as f64));
-    ui.label(left.map_or(t!("Looking through the footage").to_string(), |s| tf!("{} left", clock(s.max(1.0)))));
-    ui.weak(t!("You can close this window and keep editing, the bar at the top shows how far it is."));
-    ui.ctx().request_repaint_after(Duration::from_millis(250));
-    if ui.add(big("Cancel")).clicked() {
+    let now = time_left(guess(part, job.since), t!("Looking through the footage"));
+    if waiting(ui, part, now, &[t!("You can close this window and keep editing, the bar at the top shows how far it is.")]) {
         ed.rough.job = None;
     }
 }

@@ -7,6 +7,7 @@ mod tests;
 
 use crate::fetch::THINGS;
 use crate::lock::{Condvar, Mutex};
+use crate::media::hand::{Hand, Works, threads};
 use crate::media::*;
 use crate::model::*;
 use net::{Found, MASK, SIDE};
@@ -60,22 +61,29 @@ enum Task {
     Go { back: bool },
 }
 
-#[derive(Default)]
 struct Shop {
     ways: Option<HashMap<u64, Way>>,
     /// what somebody waits for goes first, then the open project
     waiting: Vec<Wish>,
     wishes: Vec<Wish>,
     stopped: Option<HashSet<PathBuf>>,
-    running: bool,
-    leaving: bool,
-    /// the file with the model is not what it should be
-    broken: bool,
+    hand: Hand,
 }
-static SHOP: Mutex<Shop> =
-    Mutex::new(Shop { ways: None, waiting: vec![], wishes: vec![], stopped: None, running: false, leaving: false, broken: false });
+static SHOP: Mutex<Shop> = Mutex::new(Shop { ways: None, waiting: vec![], wishes: vec![], stopped: None, hand: Hand::IDLE });
 /// whenever there is something new to do or to see
 static NEWS: Condvar = Condvar::new();
+
+impl Works for Shop {
+    fn at() -> (&'static Mutex<Shop>, &'static Condvar) {
+        (&SHOP, &NEWS)
+    }
+    fn hand(&mut self) -> &mut Hand {
+        &mut self.hand
+    }
+    fn work() {
+        work()
+    }
+}
 
 fn shop() -> MutexGuard<'static, Shop> {
     SHOP.lock().unwrap()
@@ -91,24 +99,7 @@ pub struct Wanted<'a> {
 
 fn look_at(m: &Media) -> Spec {
     let side = SIDE as u32;
-    let fps = if m.still { Fps { num: 1, den: 1 } } else { Fps::nearest(m.fps) };
-    Spec {
-        path: m.path.clone(),
-        src_in: 0.0,
-        speed: 1.0,
-        fps,
-        reverse: None,
-        hold: m.still,
-        still: m.still,
-        w: side,
-        h: side,
-        alpha: true,
-        hdr: m.hdr,
-        matrix: m.matrix.clone(),
-        vcodec: m.vcodec.clone(),
-        treat: m.treat,
-        dur: m.dur,
-    }
+    Spec { alpha: true, ..Spec::one_by_one(m, side, side) }
 }
 
 /// The picture that is up at a moment. It counts one millisecond early, as in `Spec`.
@@ -242,7 +233,7 @@ impl Shop {
         out.into_iter().map(|w| w.1).collect()
     }
     fn next(&self) -> Option<(u64, Task)> {
-        if self.leaving || self.broken || !here() {
+        if self.hand.leaving || self.hand.broken || !here() {
             return None;
         }
         let all = self.waiting.iter().map(|w| (w, true)).chain(self.wishes.iter().map(|w| (w, false)));
@@ -260,18 +251,10 @@ impl Shop {
     }
     /// Have somebody look when there is something to look at.
     fn begin(&mut self) {
-        if self.running {
+        if self.hand.running {
             NEWS.notify_all();
         } else if self.closed().is_some() || self.next().is_some() {
-            self.running = true;
-            std::thread::spawn(|| {
-                let r = std::panic::catch_unwind(work);
-                let mut s = shop();
-                s.running = false;
-                // nobody may wait for something that never comes
-                s.broken |= r.is_err();
-                NEWS.notify_all();
-            });
+            self.start();
         }
     }
 }
@@ -281,7 +264,7 @@ fn here() -> bool {
 }
 /// Is what it takes to find things on this computer?
 pub fn things_ready() -> bool {
-    here() && !shop().broken
+    here() && !shop().hand.broken
 }
 
 /// The line around a thing `secs` into its file, None when nobody has looked there yet, and no ring when it is not in the picture.
@@ -308,7 +291,7 @@ pub fn thing_going(w: &Wanted) -> Going {
     let mut s = shop();
     let stopped = s.stopped.as_ref().is_some_and(|s| s.contains(&w.media.path));
     let mut g = Going { done: 0, all: 0, nobody: true, stopped, failed: None };
-    g.failed = s.broken.then(|| t!("The part of rustcut that finds things does not work here").into());
+    g.failed = s.hand.broken.then(|| t!("The part of rustcut that finds things does not work here").into());
     for wish in s.wish(w) {
         let way = &s.ways.as_ref().unwrap()[&wish.way];
         let (low, high) = way.part(wish.part);
@@ -358,7 +341,7 @@ pub fn things_finish(w: &Wanted, on: impl Fn(usize) -> bool) {
         drop(s);
         let go = on(thing_going(w).done);
         s = shop();
-        if !open || !go || s.broken || s.leaving || !here() && s.closed().is_none() {
+        if !open || !go || s.hand.broken || s.hand.leaving || !here() && s.closed().is_none() {
             break;
         }
         s = NEWS.wait_timeout(s, Duration::from_millis(300)).unwrap().0;
@@ -378,18 +361,9 @@ pub(super) fn forget_lost_things() {
     shop().ways.iter_mut().for_each(|w| w.retain(|_, w| w.failed.is_none()));
 }
 
-/// rustcut is closed. When this is over no ffmpeg of ours runs any more.
+/// See `Works::leave`.
 pub fn things_leave() {
-    let mut s = shop();
-    s.leaving = true;
-    NEWS.notify_all();
-    while s.running {
-        let (next, late) = NEWS.wait_timeout(s, Duration::from_secs(3)).unwrap();
-        s = next;
-        if late.timed_out() {
-            return;
-        }
-    }
+    Shop::leave();
 }
 
 /// the picture somebody clicked on last, it is asked again with the next click
@@ -409,7 +383,7 @@ fn work() {
             }
             let (next, late) = NEWS.wait_timeout(s, STAY).unwrap();
             s = next;
-            if s.leaving || late.timed_out() && s.closed().is_none() && s.next().is_none() {
+            if s.hand.leaving || late.timed_out() && s.closed().is_none() && s.next().is_none() {
                 return;
             }
         };
@@ -417,12 +391,10 @@ fn work() {
         if net.is_none() {
             // somebody has just deleted it, the button to fetch it comes back
             let Some(file) = model() else { return };
-            // Half of what the system counts are the real cores, and somebody goes on editing meanwhile
-            let threads = std::thread::available_parallelism().map_or(2, |n| (n.get() / 2).clamp(1, 12));
-            net = Net::new(&file, threads);
+            net = Net::new(&file, threads());
         }
         let Some(net) = &net else {
-            shop().broken = true;
+            shop().hand.broken = true;
             return;
         };
         if let Err(e) = look(net, &mut last, job)
@@ -435,7 +407,7 @@ fn work() {
 }
 #[cfg(not(feature = "testing"))]
 fn model() -> Option<Vec<u8>> {
-    THINGS.path().filter(|_| THINGS.right()).and_then(|p| std::fs::read(p).ok())
+    THINGS.read()
 }
 #[cfg(feature = "testing")]
 use tests::model;

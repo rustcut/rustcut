@@ -3,6 +3,7 @@
 //! pictures that nobody has looked at yet are looked at. The part at the playhead comes first and is shown as soon as it is there.
 use crate::fetch::PEOPLE;
 use crate::lock::{Condvar, Mutex};
+use crate::media::hand::{Hand, Works, threads};
 use crate::media::*;
 use crate::model::*;
 use net::Net;
@@ -71,14 +72,23 @@ struct Shop {
     /// what somebody waits for goes first, then the open project
     waiting: Vec<Wish>,
     wishes: Vec<Wish>,
-    running: bool,
-    leaving: bool,
-    /// the file with the model is not what it should be
-    broken: bool,
+    hand: Hand,
 }
-static SHOP: Mutex<Shop> = Mutex::new(Shop { films: None, waiting: vec![], wishes: vec![], running: false, leaving: false, broken: false });
+static SHOP: Mutex<Shop> = Mutex::new(Shop { films: None, waiting: vec![], wishes: vec![], hand: Hand::IDLE });
 /// whenever a picture is there, or none will come any more
 static NEWS: Condvar = Condvar::new();
+
+impl Works for Shop {
+    fn at() -> (&'static Mutex<Shop>, &'static Condvar) {
+        (&SHOP, &NEWS)
+    }
+    fn hand(&mut self) -> &mut Hand {
+        &mut self.hand
+    }
+    fn work() {
+        work()
+    }
+}
 
 fn shop() -> MutexGuard<'static, Shop> {
     SHOP.lock().unwrap()
@@ -109,23 +119,7 @@ impl Film {
         let places = if cfg!(feature = "testing") && std::env::var_os("RUSTCUT_PEOPLE").is_none() { 160.0 * 96.0 } else { PLACES };
         let k = (places / (m.w.max(1) as f64 * m.h.max(1) as f64)).sqrt().min(1.0);
         let side = |x: u32| ((x as f64 * k / 16.0).round() as u32 * 16).clamp(32, 2048);
-        let spec = Spec {
-            path: m.path.clone(),
-            src_in: 0.0,
-            speed: 1.0,
-            fps: if m.still { Fps { num: 1, den: 1 } } else { Fps::nearest(m.fps) },
-            reverse: None,
-            hold: m.still,
-            still: m.still,
-            w: side(m.w),
-            h: side(m.h),
-            alpha: false,
-            hdr: m.hdr,
-            matrix: m.matrix.clone(),
-            vcodec: m.vcodec.clone(),
-            treat: m.treat,
-            dur: m.dur,
-        };
+        let spec = Spec::one_by_one(m, side(m.w), side(m.h));
         let count = if m.still { 1 } else { usize::MAX };
         Film { spec, file: None, end: 0, at: vec![], count, shown: None, stopped: false, failed: None, opening: true, mark: Arc::default() }
     }
@@ -253,7 +247,7 @@ impl Shop {
     }
     /// The picture to look at next.
     fn next(&self) -> Option<(PathBuf, usize)> {
-        if self.leaving || self.broken {
+        if self.hand.leaving || self.hand.broken {
             return None;
         }
         let waiting = self.waiting.iter().map(|w| (w, true));
@@ -267,23 +261,15 @@ impl Shop {
     }
     /// Have somebody look when there is something to look at.
     fn begin(&mut self) {
-        if !self.running && self.next().is_some() {
-            self.running = true;
-            std::thread::spawn(|| {
-                let r = std::panic::catch_unwind(work);
-                let mut s = shop();
-                s.running = false;
-                // nobody may wait for something that never comes
-                s.broken |= r.is_err();
-                NEWS.notify_all();
-            });
+        if !self.hand.running && self.next().is_some() {
+            self.start();
         }
     }
 }
 
 /// Is what it takes to find people on this computer?
 pub fn people_ready() -> bool {
-    here() && !shop().broken
+    here() && !shop().hand.broken
 }
 fn here() -> bool {
     cfg!(feature = "testing") || PEOPLE.path().is_some()
@@ -313,7 +299,7 @@ pub fn people_finish(m: &Media, part: (f64, f64), on: impl Fn(usize) -> bool) {
         s.begin();
         let f = s.film(m);
         let done = f.part(part).filter(|k| f.known(*k)).count();
-        if f.failed.is_some() || !f.missing(part) || s.broken || s.leaving || !here() || !on(done) {
+        if f.failed.is_some() || !f.missing(part) || s.hand.broken || s.hand.leaving || !here() || !on(done) {
             break;
         }
         s = NEWS.wait_timeout(s, Duration::from_millis(300)).unwrap().0;
@@ -352,7 +338,7 @@ pub fn people_wanted(all: &[(&Media, (f64, f64), Option<f64>)]) {
 
 pub fn people_going(m: &Media, part: (f64, f64)) -> Going {
     let mut s = shop();
-    let broken = s.broken.then(|| t!("The part of rustcut that finds people does not work here").to_string());
+    let broken = s.hand.broken.then(|| t!("The part of rustcut that finds people does not work here").to_string());
     let f = s.film(m);
     let part = (f.index(part.0), f.index(part.1));
     let all = f.part(part).count();
@@ -373,17 +359,9 @@ pub fn people_stop(m: &Media, stop: bool) {
     shop().film(m).stopped = stop;
 }
 
-/// rustcut is closed. When this is over no ffmpeg of ours runs any more, an update may be replacing it.
+/// See `Works::leave`.
 pub fn people_leave() {
-    let mut s = shop();
-    s.leaving = true;
-    while s.running {
-        let (next, late) = NEWS.wait_timeout(s, Duration::from_secs(3)).unwrap();
-        s = next;
-        if late.timed_out() {
-            return;
-        }
-    }
+    Shop::leave();
 }
 
 fn work() {
@@ -392,12 +370,10 @@ fn work() {
         if net.is_none() {
             // somebody has just deleted it, the button to fetch it comes back
             let Some(file) = model() else { return };
-            // Half of what the system counts are the real cores, and somebody goes on editing meanwhile
-            let threads = std::thread::available_parallelism().map_or(2, |n| (n.get() / 2).clamp(1, 12));
-            net = Net::new(&file, threads);
+            net = Net::new(&file, threads());
         }
         let Some(net) = &mut net else {
-            shop().broken = true;
+            shop().hand.broken = true;
             return;
         };
         if let Err(e) = look(net, &path, first)
@@ -410,7 +386,7 @@ fn work() {
 }
 #[cfg(not(feature = "testing"))]
 fn model() -> Option<Vec<u8>> {
-    PEOPLE.path().filter(|_| PEOPLE.right()).and_then(|p| std::fs::read(p).ok())
+    PEOPLE.read()
 }
 #[cfg(feature = "testing")]
 use tests::model;
@@ -466,7 +442,7 @@ fn look(net: &mut Net, path: &Path, first: usize) -> Result<(), String> {
         }
         NEWS.notify_all();
         let on = |(p, n): &(PathBuf, usize)| p == path && (k + 1..=k + AHEAD.max(first - begin)).contains(n);
-        if done.is_err() || k >= first && !s.next().as_ref().is_some_and(on) || s.leaving {
+        if done.is_err() || k >= first && !s.next().as_ref().is_some_and(on) || s.hand.leaving {
             break;
         }
     }

@@ -51,23 +51,7 @@ impl Proxy {
     pub(super) fn new(m: &Media) -> Proxy {
         let k = (SIDE as f64 / m.w.min(m.h).max(1) as f64).min(1.0);
         let even = |x: u32| ((x as f64 * k / 2.0).round() as u32 * 2).max(2);
-        let spec = Spec {
-            path: m.path.clone(),
-            src_in: 0.0,
-            speed: 1.0,
-            fps: Fps::nearest(m.fps),
-            reverse: None,
-            hold: false,
-            still: false,
-            w: even(m.w),
-            h: even(m.h),
-            alpha: false,
-            hdr: m.hdr,
-            matrix: m.matrix.clone(),
-            vcodec: m.vcodec.clone(),
-            treat: m.treat,
-            dur: m.dur,
-        };
+        let spec = Spec::of(m, even(m.w), even(m.h));
         Proxy {
             spec,
             frames: Mutex::new(Frames { file: None, at: vec![], stage: Stage::Waiting }),

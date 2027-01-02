@@ -1,3 +1,4 @@
+use super::CARD;
 use crate::model::*;
 use crate::ui::saved::{self, TextLook};
 use crate::ui::widgets::{CARD_NAME, Card, grid, icons};
@@ -65,19 +66,17 @@ pub fn saved_picture(ed: &mut Editor, ui: &Ui, name: &str, look: &Project) -> Op
     if let Some((_, tex)) = old.filter(|o| o.0 == p) {
         return Some(tex);
     }
-    let f = ed.renderer.project_picture(&p, 0, SOLID_CARD);
+    let f = ed.renderer.project_picture(&p, 0, CARD);
     let image = egui::ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data);
     let tex = ui.ctx().load_texture("text", image, Default::default());
     ui.data_mut(|d| d.insert_temp(slot, (p, tex.clone())));
     Some(tex)
 }
 
-const SOLID_CARD: (u32, u32) = (320, 180);
-
 /// In the middle of `r`, a text of `long` pixels as wide as that. Small ones stay smaller than titles, wide ones have to fit.
 pub fn paint_style(paint: &Painter, r: Rect, t: &TextureHandle, long: f32) {
     let size = t.resolution_vec2();
-    let k = if t.resolution() == [SOLID_CARD.0 as usize, SOLID_CARD.1 as usize] {
+    let k = if t.resolution() == [CARD.0 as usize, CARD.1 as usize] {
         r.width() / size.x
     } else {
         (r.width() / long).min((r.width() - 12.0) / size.x).min((r.height() - 8.0) / size.y)

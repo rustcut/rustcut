@@ -21,8 +21,6 @@ pub enum Fit {
 }
 const SLOWER: f64 = 0.5;
 
-const CROP: [Param; 4] = [Param::CropL, Param::CropT, Param::CropR, Param::CropB];
-
 pub(super) fn bend(a: &mut Anim, f: impl Fn(f32) -> f32) {
     a.v = f(a.v);
     a.keys.iter_mut().for_each(|k| k.v = f(k.v));
@@ -58,7 +56,7 @@ impl Clip {
         let masked = !self.masks.is_empty() || self.effects.iter().any(|e| !e.masks.is_empty());
         let fold = !masked && !moves(Param::Width) && !moves(Param::Height);
         let ratio = if fold { self.ratio(0.0) } else { [1.0; 2] };
-        let base = CROP.map(|p| self.get(p, 0.0));
+        let base = Param::CROP.map(|p| self.get(p, 0.0));
         let motions = [&self.anim_in, &self.anim_out, &self.anim_loop].iter().any(|m| !m.is_empty());
         let turns = motions || moves(Param::Scale) || moves(Param::Rotation);
         let anchor = [Param::AnchorX, Param::AnchorY].map(|p| self.get(p, 0.0) / 2.0);
@@ -76,12 +74,12 @@ impl Clip {
         let mut new = plan(base);
         // Of a crop that moves nobody knows which part is meant, and the spot it turns around has to lie on the new picture. Then
         // that covers all of the old one.
-        let kept = CROP.into_iter().any(moves) || turns && (0..2).any(|i| to(new, i, anchor[i]).abs() > 0.5);
+        let kept = Param::CROP.into_iter().any(moves) || turns && (0..2).any(|i| to(new, i, anchor[i]).abs() > 0.5);
         if kept {
             new = plan([0.0; 4]);
         }
         let (k, off, more) = new;
-        for (n, p) in CROP.into_iter().enumerate() {
+        for (n, p) in Param::CROP.into_iter().enumerate() {
             let m = more[n % 2];
             let side = 2.0 * m * if n < 2 { lean[n] } else { 1.0 - lean[n - 2] };
             if kept || m > 1e-5 {

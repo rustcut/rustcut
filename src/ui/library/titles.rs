@@ -1,11 +1,11 @@
 //! Ready texts that move: names, titles, credits. Each is a few ordinary clips in one group, and whoever types writes over them.
+use super::{CARD, moving, time_for};
 use crate::lang::sample;
 use crate::model::*;
 use crate::render::roll_of;
 use crate::ui::widgets::{CARD_NAME, Card, grid};
 use crate::ui::{Editor, theme};
 use eframe::egui::{self, Color32, ColorImage, Painter, Rect, TextureHandle, Ui, pos2};
-use std::collections::HashMap;
 
 pub struct Title {
     pub name: &'static str,
@@ -348,8 +348,6 @@ pub fn show(ed: &mut Editor, ui: &mut Ui) {
     }
 }
 
-const CARD: (u32, u32) = (320, 180);
-
 /// a timeline with only this in it, and how long that is
 fn film(ed: &mut Editor, title: &Title) -> (Project, i64) {
     let own = std::mem::replace(&mut ed.p, Project { magnetic: false, ..Default::default() }.into());
@@ -369,49 +367,15 @@ fn film(ed: &mut Editor, title: &Title) -> (Project, i64) {
 
 /// The picture of a card. Under the mouse it plays, None while others are drawn.
 pub fn picture(ed: &mut Editor, ui: &Ui, title: &'static Title, over: bool, left: &mut u32) -> Option<TextureHandle> {
-    let id = egui::Id::unique(("titles", crate::lang::now().code));
-    let mut all: HashMap<&'static str, TextureHandle> = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-    let since = id.with(title.name);
-    let start = if over {
-        let now = ui.input(|i| i.time);
-        Some(ui.data_mut(|d| *d.get_temp_mut_or(since, now)))
-    } else {
-        ui.data_mut(|d| d.remove_temp::<f64>(since));
-        None
-    };
-    let done = all.get(title.name).cloned();
-    if done.is_some() && !over {
-        return done;
-    }
-    if done.is_none() {
-        if *left == 0 {
-            ui.ctx().request_repaint();
+    moving(ui, egui::Id::unique("titles"), 0, title.name, over, |secs| {
+        if secs.is_none() && !time_for(ui, left) {
             return None;
         }
-        *left -= 1;
-    }
-    let (p, len) = film(ed, title);
-    let frame = match start.filter(|_| done.is_some()) {
-        Some(from) => ((ui.input(|i| i.time) - from) * p.fps.f64()) as i64 % (len + 10),
-        None => len / 2,
-    };
-    let f = ed.renderer.project_picture(&p, frame, CARD);
-    let image = ColorImage::from_rgba_premultiplied([f.w as usize, f.h as usize], &f.data);
-    // one more that all cards under the mouse share
-    let name = if done.is_some() { "" } else { title.name };
-    let tex = match all.get(name).cloned() {
-        Some(mut t) => {
-            t.set(image, Default::default());
-            t
-        }
-        None => ui.ctx().load_texture("title", image, Default::default()),
-    };
-    all.insert(name, tex.clone());
-    ui.data_mut(|d| d.insert_temp(id, all));
-    if done.is_some() {
-        ui.ctx().request_repaint();
-    }
-    Some(tex)
+        let (p, len) = film(ed, title);
+        let frame = secs.map_or(len / 2, |s| (s * p.fps.f64()) as i64 % (len + 10));
+        let f = ed.renderer.project_picture(&p, frame, CARD);
+        Some(ColorImage::from_rgba_premultiplied([f.w as usize, f.h as usize], &f.data))
+    })
 }
 
 #[cfg(test)]

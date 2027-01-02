@@ -40,7 +40,6 @@ const PLACE: [Param; 11] = [
 ];
 /// What of a shape is its look. The rest makes an arrow of a line.
 const SHAPE_LOOK: [&str; 10] = ["fill", "colour", "second", "angle", "ink", "thick", "dash", "gap", "ends", "tip"];
-const CROP: [Param; 4] = [Param::CropL, Param::CropT, Param::CropR, Param::CropB];
 
 impl Part {
     // speed first, it moves the keyframes that are there
@@ -76,7 +75,7 @@ impl Part {
         match (self, a) {
             (Part::Place, Address::Clip(p)) => PLACE.contains(p),
             (Part::Place, Address::Effect(of, ..)) => [BODY, GLOBE].contains(of),
-            (Part::Crop, Address::Clip(p)) => CROP.contains(p),
+            (Part::Crop, Address::Clip(p)) => Param::CROP.contains(p),
             (Part::Look, Address::Clip(p)) => *p == Param::Opacity,
             (Part::Text, Address::Clip(p)) => Param::TEXT.contains(p),
             (Part::Sound, Address::Clip(p)) => Param::SOUND.contains(p),
@@ -133,7 +132,7 @@ impl Part {
                 c.stand(from.space.is_some());
                 (c.flip_h, c.flip_v) = (from.flip_h, from.flip_v);
             }
-            Part::Crop => params(c, &CROP),
+            Part::Crop => params(c, &Param::CROP),
             Part::Mask => (c.masks, c.matte) = (from.masks.clone(), from.matte),
             Part::Look => {
                 params(c, &[Param::Opacity]);

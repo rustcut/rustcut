@@ -57,6 +57,8 @@ pub struct ParamInfo {
 }
 
 impl Param {
+    /// left, top, right, bottom
+    pub const CROP: [Param; 4] = [Param::CropL, Param::CropT, Param::CropR, Param::CropB];
     pub const PICTURE: [Param; 13] = [
         Param::X,
         Param::Y,

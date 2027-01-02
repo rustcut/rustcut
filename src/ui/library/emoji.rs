@@ -1,6 +1,7 @@
 //! All emoji, found by their names. On the video one is a text with a single letter, so it is sharp at any size and
 //! everything a text can do works, an outline like that of a sticker too.
 use super::shapes::put;
+use super::time_for;
 use crate::model::*;
 use crate::ui::widgets::{adds, dropdown, empty, ghost};
 use crate::ui::{Editor, theme};
@@ -23,11 +24,9 @@ pub fn picture(ed: &mut Editor, ui: &Ui, sign: &str, left: &mut u32) -> Option<T
     if let Some(tex) = ui.data(|d| d.get_temp::<TextureHandle>(id)) {
         return Some(tex);
     }
-    if *left == 0 {
-        ui.ctx().request_repaint();
+    if !time_for(ui, left) {
         return None;
     }
-    *left -= 1;
     let f = ed.renderer.text_picture(&TextStyle { size: 56.0, ..Emoji::style(sign) }, 1080, 1080);
     let image = ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data);
     let tex = ui.ctx().load_texture("emoji", image, Default::default());

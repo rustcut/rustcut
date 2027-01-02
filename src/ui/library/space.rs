@@ -1,14 +1,13 @@
 //! Things in space: ready scenes, a camera and its ways to move, lights, a floor.
 use crate::model::*;
 use crate::ui::inspector::place::bounds;
-use crate::ui::library::ready;
+use crate::ui::library::{CARD, moving, ready, time_for};
 use crate::ui::widgets::{CARD_NAME, Card, choice, empty, grid};
 use crate::ui::{Editor, theme};
 use eframe::egui::{self, Color32, ColorImage, Painter, Rect, Sense, TextEdit, TextureHandle, Ui, pos2, vec2};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
-const CARD: (u32, u32) = (320, 180);
 const LEN: i64 = 90;
 
 pub fn show(ed: &mut Editor, ui: &mut Ui) {
@@ -338,48 +337,32 @@ fn still(what: &SpacePreset) -> i64 {
 
 /// The picture of a preset. Under the mouse it moves, None while others are drawn.
 fn picture(ed: &mut Editor, ui: &Ui, what: What, over: bool, left: &mut u32) -> Option<TextureHandle> {
-    let id = egui::Id::unique("3D pictures");
-    let mut all: HashMap<&'static str, TextureHandle> = ui.data(|d| d.get_temp(id)).unwrap_or_default();
-    let since = id.with(what.name());
-    let make = |ed: &mut Editor, frame: i64| {
-        let mut f = ed.renderer.project_picture(&what.film(), frame, CARD);
+    moving(ui, egui::Id::unique("3D pictures"), 0, what.name(), over, |secs| {
+        let film = what.film();
+        let frame = match secs {
+            Some(s) => {
+                let t = ((s * 30.0) as i64 + LEN / 2) % (2 * LEN);
+                if t < LEN { t } else { 2 * LEN - 1 - t }
+            }
+            None => {
+                if !time_for(ui, left) {
+                    return None;
+                }
+                if !ed.renderer.warm_space(everything_in_space) {
+                    ui.ctx().request_repaint_after(std::time::Duration::from_millis(30));
+                    return None;
+                }
+                let grounds = film.tracks.iter().flat_map(|t| &t.clips).filter_map(|c| c.material()?.kind()).collect::<Vec<_>>();
+                if !ready(ed, ui, grounds.into_iter()) {
+                    return None;
+                }
+                what.still()
+            }
+        };
+        let mut f = ed.renderer.project_picture(&film, frame, CARD);
         f.data.chunks_exact_mut(4).for_each(|p| p[3] = 255);
-        ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data)
-    };
-    if over && all.contains_key(what.name()) {
-        let now = ui.input(|i| i.time);
-        let from: f64 = ui.data_mut(|d| *d.get_temp_mut_or(since, now));
-        let t = (((now - from) * 30.0) as i64 + LEN / 2) % (2 * LEN);
-        ui.ctx().request_repaint();
-        let image = make(ed, if t < LEN { t } else { 2 * LEN - 1 - t });
-        let mut tex = all.get("").cloned().unwrap_or_else(|| ui.ctx().load_texture("moving 3D", image.clone(), Default::default()));
-        tex.set(image, Default::default());
-        all.insert("", tex.clone());
-        ui.data_mut(|d| d.insert_temp(id, all));
-        return Some(tex);
-    }
-    ui.data_mut(|d| d.remove_temp::<f64>(since));
-    if let Some(tex) = all.get(what.name()) {
-        return Some(tex.clone());
-    }
-    if *left == 0 {
-        ui.ctx().request_repaint();
-        return None;
-    }
-    if !ed.renderer.warm_space(everything_in_space) {
-        ui.ctx().request_repaint_after(std::time::Duration::from_millis(30));
-        return None;
-    }
-    let film = what.film();
-    let grounds = film.tracks.iter().flat_map(|t| &t.clips).filter_map(|c| c.material()?.kind()).collect::<Vec<_>>();
-    if !ready(ed, ui, grounds.into_iter()) {
-        return None;
-    }
-    *left -= 1;
-    let tex = ui.ctx().load_texture("3D", make(ed, what.still()), Default::default());
-    all.insert(what.name(), tex.clone());
-    ui.data_mut(|d| d.insert_temp(id, all));
-    Some(tex)
+        Some(ColorImage::from_rgba_unmultiplied([f.w as usize, f.h as usize], &f.data))
+    })
 }
 
 /// Not a test: every card large, at its start, as it is shown and at its end.

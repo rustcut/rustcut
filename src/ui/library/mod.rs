@@ -1,7 +1,8 @@
 use crate::model::{EffectKind, Media};
 use crate::ui::widgets::{self, choice, icons, ring};
 use crate::ui::{Drop, Editor, packs, theme, tutorial};
-use eframe::egui::{self, Sense, Ui, vec2};
+use eframe::egui::{self, ColorImage, Sense, TextureHandle, Ui, vec2};
+use std::collections::HashMap;
 
 pub mod edits;
 pub mod effects;
@@ -44,6 +45,60 @@ const TABS: [(&str, &str, Show); 8] = [
     ("Transitions", icons::FLIP_HORIZONTAL, transitions::show),
     ("Sound", icons::MUSIC_NOTES, sound::show),
 ];
+
+/// how large the small pictures on cards are made
+const CARD: (u32, u32) = (320, 180);
+
+/// Is there time to make one more picture now? Otherwise the card stays empty until the next one of the window.
+fn time_for(ui: &Ui, left: &mut u32) -> bool {
+    if *left == 0 {
+        ui.ctx().request_repaint();
+        return false;
+    }
+    *left -= 1;
+    true
+}
+
+/// The picture of a card that moves under the mouse. `make` gets how many seconds the mouse has been there, None for the picture at
+/// rest, which is made once in every language, and again when `of` is another.
+fn moving(
+    ui: &Ui,
+    id: egui::Id,
+    of: usize,
+    name: &'static str,
+    over: bool,
+    make: impl FnOnce(Option<f64>) -> Option<ColorImage>,
+) -> Option<TextureHandle> {
+    let of = (of, crate::lang::now().code);
+    let (was, mut all): ((usize, &'static str), HashMap<&'static str, TextureHandle>) = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+    if was != of {
+        all.clear();
+    }
+    let (rest, since, now) = (all.get(name).cloned(), id.with(name), ui.input(|i| i.time));
+    if !over {
+        ui.data_mut(|d| d.remove_temp::<f64>(since));
+        if rest.is_some() {
+            return rest;
+        }
+    }
+    let secs = rest.is_some().then(|| now - ui.data_mut(|d| *d.get_temp_mut_or(since, now)));
+    let image = make(secs)?;
+    // the mouse is on one card only, so all share the one that moves
+    let key = if secs.is_some() { "" } else { name };
+    let tex = match all.get(key).cloned() {
+        Some(mut t) => {
+            t.set(image, Default::default());
+            t
+        }
+        None => ui.ctx().load_texture("card", image, Default::default()),
+    };
+    all.insert(key, tex.clone());
+    ui.data_mut(|d| d.insert_temp(id, (of, all)));
+    if secs.is_some() {
+        ui.ctx().request_repaint();
+    }
+    Some(tex)
+}
 
 /// Can a card with these effects be drawn at once? Otherwise it stays empty for a moment and the window goes on.
 fn ready(ed: &mut Editor, ui: &Ui, kinds: impl Iterator<Item = &'static EffectKind>) -> bool {

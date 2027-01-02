@@ -137,17 +137,13 @@ pub fn show(ed: &mut Editor, ctx: &egui::Context) {
 /// True when somebody wants no more of it.
 fn running(ui: &mut Ui, prog: &Progress) -> bool {
     let part = prog.part();
-    ui.label(RichText::new(format!("{:.0}%", (part * 100.0).floor())).font(theme::strong(theme::BIG)));
-    fetching::bar(ui, part, ui.available_width());
-    ui.label(match prog.left() {
-        Some(secs) => tf!("{} left", clock(secs.max(1.0))),
-        None if prog.all.load(Relaxed) == 0 => t!("Preparing the sound").into(),
-        None if part >= 1.0 => t!("Writing the files").into(),
-        None => t!("Listening to the first seconds").into(),
-    });
-    ui.weak(t!("You can close this window and keep editing. The parts appear when it is done."));
-    ui.ctx().request_repaint_after(Duration::from_millis(250));
-    ui.add(big("Cancel")).clicked()
+    let now = match () {
+        _ if prog.all.load(Relaxed) == 0 => t!("Preparing the sound"),
+        _ if part >= 1.0 => t!("Writing the files"),
+        _ => t!("Listening to the first seconds"),
+    };
+    let hint = t!("You can close this window and keep editing. The parts appear when it is done.");
+    fetching::waiting(ui, part, fetching::time_left(prog.left(), now), &[hint])
 }
 
 /// How long a second of sound takes where nobody has tried it yet, for the processor: the time of one core that counts.

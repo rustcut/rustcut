@@ -8,6 +8,7 @@ pub mod tests;
 
 use crate::fetch::FOOTAGE;
 use crate::lock::{Condvar, Mutex};
+use crate::media::hand::{Hand, Works, threads};
 use crate::media::people::net::Crew;
 use crate::media::*;
 use crate::model::*;
@@ -53,26 +54,33 @@ struct Film {
     failed: Option<String>,
 }
 
-#[derive(Default)]
 struct Shop {
     films: Option<HashMap<PathBuf, Film>>,
     /// what the open project has, in the order in which it is looked through
     wanted: Vec<PathBuf>,
     /// the computer is needed for something else
     rest: bool,
-    running: bool,
-    leaving: bool,
-    /// the file with the model is not what it should be
-    broken: bool,
+    hand: Hand,
     /// seconds of film that are done in a second
     pace: Option<f64>,
 }
-static SHOP: Mutex<Shop> =
-    Mutex::new(Shop { films: None, wanted: vec![], rest: false, running: false, leaving: false, broken: false, pace: None });
+static SHOP: Mutex<Shop> = Mutex::new(Shop { films: None, wanted: vec![], rest: false, hand: Hand::IDLE, pace: None });
 /// whenever there is something new to do or to see
 static NEWS: Condvar = Condvar::new();
 /// stays once somebody has needed it, its matrices are in a file that is mapped
 static NET: Mutex<Option<Arc<Net>>> = Mutex::new(None);
+
+impl Works for Shop {
+    fn at() -> (&'static Mutex<Shop>, &'static Condvar) {
+        (&SHOP, &NEWS)
+    }
+    fn hand(&mut self) -> &mut Hand {
+        &mut self.hand
+    }
+    fn work() {
+        work()
+    }
+}
 
 fn shop() -> MutexGuard<'static, Shop> {
     SHOP.lock().unwrap()
@@ -206,7 +214,7 @@ impl Shop {
     }
     /// What to look through now: a film, or as many photos as there are threads.
     fn next(&self) -> Vec<PathBuf> {
-        if self.rest || self.leaving || self.broken || !here() {
+        if self.rest || self.hand.leaving || self.hand.broken || !here() {
             return vec![];
         }
         let mut left = self.of_project().filter(|f| f.opened && !f.done && f.failed.is_none()).peekable();
@@ -215,17 +223,10 @@ impl Shop {
     }
     /// Have somebody look when there is something to look at.
     fn begin(&mut self) {
-        if self.running {
+        if self.hand.running {
             NEWS.notify_all();
         } else if self.closed().is_some() || !self.next().is_empty() {
-            self.running = true;
-            std::thread::spawn(|| {
-                let r = std::panic::catch_unwind(work);
-                let mut s = shop();
-                s.running = false;
-                s.broken |= r.is_err();
-                NEWS.notify_all();
-            });
+            self.start();
         }
     }
 }
@@ -235,7 +236,7 @@ fn here() -> bool {
 }
 /// Is what it takes on this computer?
 pub fn footage_ready() -> bool {
-    here() && !shop().broken
+    here() && !shop().hand.broken
 }
 
 /// The files that shall be looked through, once for each picture of the window, none when nobody has asked for it. With `rest` the
@@ -248,7 +249,7 @@ pub fn footage_wanted(all: &[&Media], rest: bool) {
     files.sort_by(|a, b| (!a.still, a.dur).partial_cmp(&(!b.still, b.dur)).unwrap_or(std::cmp::Ordering::Equal));
     let same = s.rest == rest && s.wanted.iter().eq(files.iter().map(|m| &m.path)) && files.iter().all(|m| s.film(&m.path).is_some());
     if same {
-        return if !s.running {
+        return if !s.hand.running {
             s.begin()
         };
     }
@@ -263,7 +264,7 @@ pub fn footage_wanted(all: &[&Media], rest: bool) {
 
 pub fn footage_going() -> LookedThrough {
     let s = shop();
-    let mut g = LookedThrough { resting: s.rest, broken: s.broken, ..Default::default() };
+    let mut g = LookedThrough { resting: s.rest, broken: s.hand.broken, ..Default::default() };
     let (mut all, mut left) = (0.0, 0.0);
     for f in s.of_project() {
         g.files += 1;
@@ -291,30 +292,16 @@ pub(super) fn forget_lost_footage() {
 
 /// The model is about to be deleted. Windows does not do that while somebody has it open.
 pub fn footage_let_go() {
-    let mut s = shop();
-    let (wanted, _) = (std::mem::take(&mut s.wanted), NET.lock().unwrap().take());
+    let wanted = std::mem::take(&mut shop().wanted);
     NEWS.notify_all();
-    let end = Instant::now() + Duration::from_secs(3);
-    while s.running && Instant::now() < end {
-        s = NEWS.wait_timeout(s, Duration::from_millis(100)).unwrap().0;
-    }
-    s.wanted = wanted;
+    Shop::ended();
+    NET.lock().unwrap().take();
+    shop().wanted = wanted;
 }
 
-/// rustcut is closed. When this is over no ffmpeg of ours runs any more.
+/// See `Works::leave`.
 pub fn footage_leave() {
-    let mut s = shop();
-    s.leaving = true;
-    NEWS.notify_all();
-    let end = Instant::now() + Duration::from_secs(3);
-    while s.running && Instant::now() < end {
-        s = NEWS.wait_timeout(s, Duration::from_millis(100)).unwrap().0;
-    }
-}
-
-/// Half of what the system counts are the real cores, and somebody goes on editing meanwhile.
-fn threads() -> usize {
-    std::thread::available_parallelism().map_or(2, |n| (n.get() / 2).clamp(1, 12))
+    Shop::leave();
 }
 
 /// This thread only gets what others leave.
@@ -378,7 +365,7 @@ fn work() {
             }
             let (next, late) = NEWS.wait_timeout(s, STAY).unwrap();
             s = next;
-            if s.leaving || late.timed_out() && s.closed().is_none() && s.next().is_empty() {
+            if s.hand.leaving || late.timed_out() && s.closed().is_none() && s.next().is_empty() {
                 return;
             }
         };
@@ -386,7 +373,7 @@ fn work() {
         let Some(net) = network() else {
             // somebody has just deleted it, or it is not the right one
             let mut s = shop();
-            s.broken = here();
+            s.hand.broken = here();
             return;
         };
         std::thread::scope(|s| {
@@ -407,23 +394,7 @@ fn work() {
 }
 
 fn spec(m: &Media, from: f64) -> Spec {
-    Spec {
-        path: m.path.clone(),
-        src_in: from,
-        speed: 1.0,
-        fps: Fps { num: (1.0 / STEP) as u32, den: 1 },
-        reverse: None,
-        hold: m.still,
-        still: m.still,
-        w: SIDE as u32,
-        h: SIDE as u32,
-        alpha: false,
-        hdr: m.hdr,
-        matrix: m.matrix.clone(),
-        vcodec: m.vcodec.clone(),
-        treat: m.treat,
-        dur: m.dur,
-    }
+    Spec { src_in: from, fps: Fps { num: (1.0 / STEP) as u32, den: 1 }, ..Spec::one_by_one(m, SIDE as u32, SIDE as u32) }
 }
 
 /// The most seconds between two key frames at the beginning of a file, None when it does not say.
@@ -503,10 +474,10 @@ fn passes(net: &Arc<Net>, path: &Path, m: &Media) -> Result<(), String> {
 /// Stays as long as the computer has something better to do. False when this file is not wanted any more.
 fn go_on(path: &Path) -> bool {
     let mut s = shop();
-    while s.rest && !s.leaving && s.wanted.iter().any(|p| p == path) {
+    while s.rest && !s.hand.leaving && s.wanted.iter().any(|p| p == path) {
         s = NEWS.wait_timeout(s, STAY).unwrap().0;
     }
-    !s.leaving && s.wanted.iter().any(|p| p == path) && s.film(path).is_some_and(|f| f.opened)
+    !s.hand.leaving && s.wanted.iter().any(|p| p == path) && s.film(path).is_some_and(|f| f.opened)
 }
 
 fn pass(net: &Arc<Net>, m: &Media, spec: &Spec, hwaccel: bool, gap: Option<f64>) -> Result<Pass, String> {
