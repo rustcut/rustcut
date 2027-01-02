@@ -182,8 +182,9 @@ pub mod tests {
         let mut many = dll(true, &["Other"]);
         many[0x200 + 24..0x200 + 28].copy_from_slice(&0x00ff_ffffu32.to_le_bytes());
         many.resize(80 << 20, 0);
+        std::fs::write(d.join("a.dll"), &many).unwrap();
         let begin = std::time::Instant::now();
-        assert_eq!(is(&many, true), Is::Other);
+        assert_eq!(look(&d.join("a.dll"), true), Is::Other);
         assert!(begin.elapsed() < std::time::Duration::from_secs(2), "{:?}", begin.elapsed());
         // whatever a file says, nothing is read that is not there
         let good = dll(true, &["VSTPluginMain"]);

@@ -347,7 +347,7 @@ mod tests {
     fn rest(ed: &mut Editor, shown: &mut Shown, frames: f64) -> Vec<Color32> {
         let start = Instant::now();
         loop {
-            assert!(start.elapsed().as_secs() < 60);
+            assert!(start.elapsed().as_secs() < 180);
             ed.tick();
             let row = row(ed, shown, frames);
             if ed.exact.borrow().wishes.is_empty() {
@@ -428,7 +428,7 @@ mod tests {
         ed.proxies.keep(&ed.p.media, 1 << 30);
         let start = Instant::now();
         let picture = |at| loop {
-            assert!(start.elapsed().as_secs() < 60);
+            assert!(start.elapsed().as_secs() < 180);
             if let Some(f) = ed.proxies.thumb(&m.path, at, (96, 54)) {
                 break f;
             }

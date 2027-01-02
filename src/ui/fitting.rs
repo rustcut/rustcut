@@ -1,6 +1,6 @@
 //! "Add a sound": what one has that suits a transition, an edit or a title, to be heard together with the picture and put there with
 //! one click. What suits is in model/fitting.rs.
-use crate::audio::{Heard, MADE_SOUNDS, MadeSound, again_and_again, decode, traits, write_to};
+use crate::audio::{Frame, Heard, MADE_SOUNDS, MadeSound, again_and_again, decode, traits, write_to};
 use crate::freesound::BARS;
 use crate::media::{cache_dir, probe};
 use crate::model::*;
@@ -74,21 +74,25 @@ impl State {
 fn made_path(m: &MadeSound) -> PathBuf {
     cache_dir().join(format!("made-1-{}.wav", m.name.to_lowercase().replace(' ', "-")))
 }
-fn made() -> Vec<PathBuf> {
+fn made() -> Known {
     let there = |m: &MadeSound| {
-        let path = made_path(m);
-        (path.exists() || write_to(&m.samples(), &path).is_ok()).then_some(path)
+        let (path, samples) = (made_path(m), m.samples());
+        (path.exists() || write_to(&samples, &path).is_ok()).then(|| (path, known(&samples)))
     };
     MADE_SOUNDS.iter().filter_map(there).collect()
 }
 
+fn known(sound: &[Frame]) -> Option<(Traits, Vec<u8>)> {
+    let t = traits(sound)?;
+    let n = sound.len();
+    let loudest = |part: &[Frame]| part.iter().flatten().fold(0f32, |a, v| a.max(v.abs()));
+    let bars = (0..BARS).map(|i| (loudest(&sound[i * n / BARS..((i + 1) * n).div_ceil(BARS)]) * 255.0) as u8).collect();
+    Some((t, bars))
+}
 fn measure(path: &Path) -> Option<(Traits, Vec<u8>)> {
     let m = probe(path).ok().filter(|m| m.audio && m.dur <= LONGEST)?;
     let pcm = decode(path, Heard::plain(), m.sounds.first().map_or(2, |s| s.channels), &[]).ok()?;
-    let t = traits(pcm.samples())?;
-    let n = pcm.peaks.len();
-    let bars = (0..BARS).map(|i| (pcm.loudest(i * n / BARS..((i + 1) * n).div_ceil(BARS)) * 255.0) as u8).collect();
-    Some((t, bars))
+    known(pcm.samples())
 }
 
 impl Editor {
@@ -164,8 +168,8 @@ impl Editor {
         let (tx, ctx) = (self.tx(), self.ctx.clone());
         self.spawn(move || {
             for job in jobs {
-                let files = job.unwrap_or_else(made);
-                let some: Known = files.into_iter().map(|p| (p.clone(), crate::lock::caught(|| measure(&p)).flatten())).collect();
+                let each = |p: PathBuf| (p.clone(), crate::lock::caught(|| measure(&p)).flatten());
+                let some: Known = job.map_or_else(made, |files| files.into_iter().map(each).collect());
                 let _ = tx.send(Msg::Do(Box::new(move |ed| ed.fitting.known.extend(some))));
                 ctx.request_repaint();
             }
