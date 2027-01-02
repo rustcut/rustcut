@@ -74,6 +74,8 @@ osascript -e 'tell application "System Events" to key code 101 using command dow
 no_microphone; sleep 2; no_microphone; shot 9-answered
 cmd w; gone "Cmd+W"
 ls "$HOME/Library/Application Support/rustcut" "$HOME/Library/Caches/rustcut"
+note="$HOME/Library/Application Support/rustcut/crash.txt" # there from the start, and empty as long as nothing died
+[ ! -s "$note" ] || { cat "$note"; exit 1; }
 [ ! -e "$HOME/.config/rustcut" ] && [ ! -e "$HOME/.cache/rustcut" ]
 
 echo "== exports"
