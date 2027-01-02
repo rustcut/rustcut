@@ -22,7 +22,7 @@ cmd() { osascript -e "tell application \"System Events\" to keystroke \"$1\" usi
 # macOS asks about the microphone when sound is played on a device that has an input too. The question lies over our window
 no_microphone() {
     osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to click (first button of window 1 whose name starts with "Don")' > /dev/null 2>&1 \
-        && echo "ASKED FOR THE MICROPHONE, nobody has pressed Record" || true
+        && echo "it asked for the microphone" || true
 }
 runs() { pgrep -f "$app/Contents/MacOS/rustcut" > /dev/null; }
 gone() { for i in $(seq 20); do runs || { echo "it closed"; return; }; sleep 0.5; done; shot still-there; echo "it did not close: $1"; exit 1; }
@@ -39,7 +39,7 @@ in=$app/Contents/MacOS
 "$in/ffmpeg" -v error -y -f lavfi -i mandelbrot=s=1280x720:r=25 -t 4 -c:v libx264 -pix_fmt yuv420p "$HOME/Movies/second.mp4"
 
 echo "== a video opened with it"
-open -a "$app" "$HOME/Movies/first film.mp4"; sleep 9; runs; no_microphone; shot 1-video
+open -a "$app" "$HOME/Movies/first film.mp4"; sleep 9; runs; [ -z "$(no_microphone)" ] || echo "ASKED FOR THE MICROPHONE, nobody has pressed Record"; shot 1-video
 mouse c 95 21; sleep 1; shot 2-menu; press $esc
 /opt/homebrew/bin/cliclick kd:ctrl; mouse c 400 740; /opt/homebrew/bin/cliclick ku:ctrl; sleep 1; shot 3-ctrl-click; press $esc
 cmd i; sleep 3; shot 4-import; press $esc; sleep 1
@@ -71,7 +71,7 @@ echo "== a double click on the project"
 open "$project"; sleep 7; runs; shot 8-project
 osascript -e 'tell application "System Events" to key code 101 using command down'; sleep 4; shot 8-record # Cmd+F9, and macOS has not allowed it
 # macOS asks about the microphone in a window of its own, which takes every key until it has its answer
-osascript -e 'tell application "System Events" to key code 36'; sleep 2; shot 9-answered
+no_microphone; sleep 2; no_microphone; shot 9-answered
 cmd w; gone "Cmd+W"
 ls "$HOME/Library/Application Support/rustcut" "$HOME/Library/Caches/rustcut"
 [ ! -e "$HOME/.config/rustcut" ] && [ ! -e "$HOME/.cache/rustcut" ]
