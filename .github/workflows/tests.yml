@@ -9,7 +9,7 @@ on:
         description: the tests, a file of the release "tests"
         required: true
 concurrency: # a newer one makes the older pointless
-  group: tests
+  group: stress-${{ inputs.program }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -33,29 +33,15 @@ jobs:
           gh release download tests -p "$PROGRAM" -O tests.zip & gh release download ffmpeg-small -p ffmpeg-small.zip & wait
           mkdir ffmpeg-small && 7z x -offmpeg-small ffmpeg-small.zip > /dev/null && 7z x tests.zip > /dev/null
           echo "$(cygpath -w "$PWD/ffmpeg-small")" >> "$GITHUB_PATH"
-      - name: the installer and its way back, with a small program in the place of rustcut
-        if: matrix.part == 0
-        run: tools/try-setup.ps1 ./rustcut-windows-setup.exe
-      - name: every twelfth test
+      - name: one test again and again
         shell: bash
-        env:
-          RUSTCUT_NEEDS_32: 1 # the program for 32 bit plugins has to be there
         run: |
-          # one program for everything below the window, one for the window
-          for p in tests_*.exe; do ./$p --list --format terse 2> /dev/null | tr -d '\r' | sed -n "s/: test$//p" | sed "s/^/$p /"; done > list.txt
-          # these take one to three minutes each, so every machine gets one of them
-          heavy='render::tests::(effects_.|transitions_.|effect_stacks|animations)|checkup::the_check_runs_to_the_end|ui::app::walk::everything_is_translated|ui::app::walk::export_tests::the_export_window_fits_in_every_language|ui::app::walk::tutorial_tests::a_new_person_goes_through_the_course|ui::agree_tests::small_pictures_show_what_the_clip_shows|export::tests::sound_and_picture_stay_together_in_ramps|render::together_tests::everything_at_once|render::space_tests::everything_that_works_flat_works_in_space|render::nested_tests::compound_clips_take_effects_like_a_video|render::steady_tests::a_shaking_camera_becomes_calm|ui::agree_tests::files_with_unusual_sound'
-          { grep -xE "\S+ ($heavy)" list.txt; grep -vxE "\S+ ($heavy)" list.txt; } > all.txt
-          awk 'NR % 12 == ${{ matrix.part }}' all.txt > mine.txt
-          echo "$(wc -l < mine.txt) of $(wc -l < all.txt)"
-          # some runs stood still for minutes and nobody knew why
-          tools/standstill.sh out.txt > standstill.txt 2>&1 & w=$!
-          code=0
-          for p in tests_*.exe; do
-            mapfile -t mine < <(sed -n "s/^$p //p" mine.txt)
-            [ ${#mine[@]} -gt 5 ] || { echo "hardly any tests of $p"; code=1; continue; }
-            ./$p --exact "${mine[@]}" | tee -a out.txt || code=$?
+          p=tests_window.exe; one=ui::app::walk::fitting_tests::a_sound_for_a_transition_is_heard_and_stays
+          ./$p --list --format terse 2> /dev/null | tr -d '\r' | sed -n "s/: test$//p" | grep -v $one | awk 'NR % 12 == ${{ matrix.part }}' > mine.txt
+          (while sleep 4; do echo "AT $(date +%T) $(tasklist /FO CSV /NH | tr -d '\r' | grep -ciE '"ff(mpeg|probe)')ff $(powershell -NoProfile -Command 'Get-CimInstance Win32_Process | Where-Object { $_.Name -like "ff*.exe" } | ForEach-Object { "$([int]((Get-Date)-$_.CreationDate).TotalSeconds)s $($_.CommandLine)" }' | tr -d '\r' | cut -c1-230 | paste -sd'|')"; done) > ps.txt 2>&1 & w=$!
+          for i in 1 2 3; do s=$SECONDS; ./$p --exact $one > o.txt 2>&1; echo "ALONE $i exit $? $((SECONDS - s))s"; done
+          for i in 1 2; do
+            s=$SECONDS; mapfile -t mine < mine.txt; echo "--- with others $i $(date +%T)" >> ps.txt
+            ./$p --exact "${mine[@]}" $one > o.txt 2>&1; echo "BESIDE $i exit $? $((SECONDS - s))s $(grep -E "fitting_tests.*(ok|FAILED)" o.txt | head -1)"; grep -E 'there is no' o.txt | cut -c1-60 || true
           done
-          kill $w 2> /dev/null || true
-          cat standstill.txt
-          exit $code
+          kill $w; cat ps.txt
