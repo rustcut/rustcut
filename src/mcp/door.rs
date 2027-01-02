@@ -201,8 +201,12 @@ fn welcome(i: &Inside, s: TcpStream, secret: &str, tools: &Value, take: &Take) -
     if i.shut.load(Relaxed) || i.ended.lock().unwrap().contains(&run) {
         let _ = s.shutdown(Shutdown::Both);
     }
-    // what was asked before the door closed is not answered any more
-    serve(&s, out, tools, |c| if i.shut.load(Relaxed) { Err(CLOSED.into()) } else { take(Call { run: run.clone(), ..c }) });
+    // what was asked before the door closed, or before somebody showed them out, is not done any more
+    serve(&s, out, tools, |c| match () {
+        _ if i.shut.load(Relaxed) => Err(CLOSED.into()),
+        _ if i.ended.lock().unwrap().contains(&run) => Err(ENDED.into()),
+        _ => take(Call { run: run.clone(), ..c }),
+    });
     i.guests.lock().unwrap().retain(|g| g.stream.peer_addr().is_ok_and(|a| a != me));
     Ok(())
 }
@@ -315,7 +319,15 @@ pub fn relay(dir: &Path, input: impl Read, output: impl Write + Send, tools: &Va
             *link = None;
             *link = Some(Link::new(dir, &run)?);
         }
-        link.as_mut().expect("it was just made").call(&c)
+        let got = link.as_mut().expect("it was just made").call(&c);
+        if got.as_ref().is_err_and(|e| e == LOST) {
+            // the door says why, and the call itself is not made again: it may have happened
+            *link = match Link::new(dir, &run) {
+                Err(e) if e == ENDED => return Err(e),
+                new => new.ok(),
+            };
+        }
+        got
     });
     Ok(())
 }

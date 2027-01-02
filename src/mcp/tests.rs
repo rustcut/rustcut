@@ -320,6 +320,13 @@ fn who_was_shown_out_stays_out() {
     for _ in 0..2 {
         assert!(c.call("echo", json!({})).0.contains("ended your access"));
     }
+    // also in the middle of a call
+    let mut c = Client::new(&d);
+    c.call("echo", json!({}));
+    c.say(&modern(9, "tools/call", json!({ "name": "wait" })));
+    door.end(&door.guests().pop().unwrap());
+    let v = c.hear();
+    assert!(v["result"]["content"][0]["text"].as_str().unwrap().contains("ended your access"), "{v}");
     assert!(!other.call("echo", json!({})).1, "the others stay");
     drop(door);
     clear(&d);
